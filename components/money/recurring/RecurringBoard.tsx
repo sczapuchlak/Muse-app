@@ -78,7 +78,7 @@ function Rows({ rows, label, today, onOpen }: { rows: BoardRow[]; label: string;
 }
 
 export function MoneyRecurring({ today, onOpen }: { today: string; onOpen: MoneyOpen }) {
-  const { state } = useMoney(), [kind, setKind] = useState<string>("all"), [frequency, setFrequency] = useState("all"), [search, setSearch] = useState(""), [category, setCategory] = useState(""), [method, setMethod] = useState(""), [source, setSource] = useState(""), [status, setStatus] = useState(""), [autopay, setAutopay] = useState(""), [open, setOpen] = useState(false), [sort, setSort] = useState<BoardSort | "grouped">("grouped"), [toggled, setToggled] = useState<Partial<Record<Group, boolean>>>({});
+  const { state, status } = useMoney(), [kind, setKind] = useState<string>("all"), [frequency, setFrequency] = useState("all"), [search, setSearch] = useState(""), [category, setCategory] = useState(""), [method, setMethod] = useState(""), [source, setSource] = useState(""), [status, setStatus] = useState(""), [autopay, setAutopay] = useState(""), [open, setOpen] = useState(false), [sort, setSort] = useState<BoardSort | "grouped">("grouped"), [toggled, setToggled] = useState<Partial<Record<Group, boolean>>>({});
   const anchor = useRef<HTMLButtonElement>(null), table = useRef<HTMLElement>(null);
   // Sort and open groups are remembered on this device; filters reset with the page.
   useEffect(() => { const t = window.setTimeout(() => { try { const s = window.localStorage.getItem(SORT_KEY); if (boardSorts.some((x) => x.id === s)) setSort(s as BoardSort); const g = JSON.parse(window.localStorage.getItem(GROUPS_KEY) ?? "{}"); if (g && typeof g === "object") setToggled(g); } catch { /* defaults */ } }, 0); return () => window.clearTimeout(t); }, []);
@@ -119,7 +119,7 @@ export function MoneyRecurring({ today, onOpen }: { today: string; onOpen: Money
             <h3><button type="button" aria-expanded={on} onClick={() => toggle(g)}><MuseIcon name="chevron" size={14} /><span className="muse-rec-group-name">{g}</span><b className="muse-rec-count">{list.length}</b><span className="muse-rec-group-total">{total.monthlyCents > 0 && <>≈ {formatMoney(total.monthlyCents)}<small>/mo</small></>}{total.unknown > 0 && <small> · {total.unknown} without an amount</small>}</span></button></h3>
             {on && <ul className="muse-rec-rows"><Rows rows={list} label={g} today={today} onOpen={onOpen} /></ul>}
           </section>; })}
-      {!state.recurring.length && <div className="muse-rec-empty"><MuseMark icon="repeat" tone={5} size="lg" /><p><strong>Nothing recurring yet.</strong> Add rent, utilities or a subscription and Muse shows what’s coming and what’s paid.</p><button className="muse-button button-primary" type="button" onClick={add}>+ Add recurring</button></div>}
+      {!state.recurring.length && status.loaded && <div className="muse-rec-empty"><MuseMark icon="repeat" tone={5} size="lg" /><p><strong>Nothing recurring yet.</strong> Add rent, utilities or a subscription and Muse shows what’s coming and what’s paid.</p><button className="muse-button button-primary" type="button" onClick={add}>+ Add recurring</button></div>}
       {state.recurring.length > 0 && !shown.length && <p className="card-description muse-rec-none">Nothing matches.{narrowed && <button type="button" className="text-button" onClick={() => { clear(); setSearch(""); setKind("all"); }}>Show everything</button>}</p>}
     </section>
     <div className="muse-rec-foot"><SubscriptionAudit today={today} onOpen={onOpen} /><ByCategory today={today} /></div>
