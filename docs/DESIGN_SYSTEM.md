@@ -938,7 +938,7 @@ A theme may paint its canvas from one of Stephanie's reference images by setting
 - Callout row: icon tile (emoji on its own soft tile), title, a dotted line of preview values, the header field right-aligned, chevron only when there is more.
 - Library card scenes drift very slowly (14–18s, 2px) and their stars stay still; nothing speeds up on hover (Nov 26: "the in and out of the stars is a lot").
 
-## Meals V2 and the Rituals week (Nov 30) — on branch `feat/meals-rituals-v2`, Staging acceptance pending
+## Meals V2 and the Rituals week (Nov 30) — SHIPPED (PRs #270, #271)
 
 From her two references (a seven-column meal planner for structure; the Rituals mock for the week). Supersedes, once accepted, the "Monday–Sunday rows" in *Nourish composition* and the Rituals week strip + Today's sky.
 
@@ -947,14 +947,14 @@ From her two references (a seven-column meal planner for structure; the Rituals 
 - Same records as before (assignments, saved meals); no schema change. The selected day is Wellness's date; a day's name selects it.
 - Week title and arrows are `WellnessWeekNav`, shared with Goals ("This week / Last week / Next week · range", "Back to this week"). No second weekday strip on desktop or tablet; phones get the Goals day strip (`.muse-ww-strip`, one dot per meal, filled when planned) and show one day.
 - Column surface is the Planner week's (`.muse-planner-surface`) with Agenda's Safari rules: ring as the column's own gradient border, no live blur, still stars, no masks, instant hover reveals.
-- Meal card: tinted by its meal's ink (`--b/--l/--d/--s`, same tones as the meal marks), title (three lines max), known macros, and ⋯ with Edit / Move to another day / Copy to other days / Remove from this day (confirmed). Move and Copy left the card face for the menu: the columns are too narrow for two visible pills. Drag and drop is unchanged.
+- Meal card: tinted by its meal's ink (`--b/--l/--d/--s`, same tones as the meal marks), title (three lines max), known macros, and ⋯ with Edit / Move to another day / Copy to other days / Remove from this day (confirmed). Move and Copy left the card face for the menu (approved Nov 30). Drag and drop is unchanged.
 - Empty meal: a small dashed "+ Add". Filled meal: a small + beside its name. Today: stronger ring, a soft wash from the top, accent date, a star; never a filled column. Past days stay editable and are never marked missed.
 - The day's known nutrition closes the column as a two-by-two (all four fields, coverage disclosed).
 - Narrower than seven readable columns (≤1040px of week): the week scrolls sideways inside itself, never the page.
 - No meal photos: assignments and saved meals have no image field. Adding one is a schema change for her to decide.
 
 **Rituals (Week + Grid)**
-- Header: the day top right (`DateNavigator`, as on Wellness). Toolbar: ‹ This week ▾ › (the menu picks week/month/year and returns to now), Grid | Focus (`MuseSegmented`; hidden for Year), then View archived, Manage groups, + Add ritual.
-- The week at a glance (`RitualWeekGlance`) replaces the week strip and Today's sky: a moon that waxes with the week's completed daily goals, kind headline words, seven day nodes that pick the day (hollow → filling ring → lit check; dotted thread, lit between days with something done) and the week's percentage. Counts are `weekDailyGoals` in `lib/rituals.ts`, the same definition as the group meters; the band equals their sum.
+- No header date picker and no Grid | Focus (her call, Nov 30): ‹ This week ▾ › moves the period (the menu picks week/month/year and returns to now) and the week at a glance picks the day. Week and Month are grids; Year is the one-ritual year sheet. Then View archived, Manage groups, + Add ritual.
+- The week at a glance (`RitualWeekGlance`) replaces the week strip and Today's sky (retired Nov 30, "too much for now"; `RitualsSky` kept unused): a little constellation of seven Muse stars that light one by one with the week's completed daily goals (a moon was tried first and read as a black circle in dark themes), kind headline words, seven day nodes that pick the day (hollow → filling ring → lit check; dotted thread, lit between days with something done) and the week's percentage. Counts are `weekDailyGoals` in `lib/rituals.ts`, the same definition as the group meters; the band equals their sum.
 - Each group: its chosen gradient is a 7px side border running top to bottom; the theme ring takes the group's colours; its mark uses the same gradient. One header line: mark, name, "n rituals · n logged this week", done/total THIS WEEK, bar, %, +, collapse.
 - Rows are a table: Ritual (emoji, name, streak flame + count, ⋯) | Rhythm (with weekly progress for weekly goals and connection source) | seven small day orbs. The selected day is one soft column in the group's colour. Phones: name over rhythm, the picked day's orb only.

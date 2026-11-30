@@ -7,8 +7,6 @@ import { weekDates } from "@/lib/dates";
 import { entryFor, type RitualDefinition } from "@/lib/rituals";
 import { MusePageHeader } from "../MusePageHeader";
 import { RitualWeekGlance } from "./RitualWeekGlance";
-import { DateNavigator } from "../DateNavigator";
-import { MuseSegmented } from "../design/MuseSegmented";
 import "../wellness/WellnessWeek.css";
 import { MuseOverflowMenu } from "../MuseOverflowMenu";
 import { MuseIcon } from "../MuseIcon";
@@ -36,27 +34,27 @@ function RitualsView() {
   const [date, setDate] = useMuseDate(dailyEditSample.date.iso);
   const [archived,setArchived]=useState(false);
   const [editor, setEditor] = useState<Editor | null>(null);
-  // Tracker view (#85): period, layout and focused ritual, remembered per device. Week + Grid is the original screen.
+  // Tracker view (#85): period and focused ritual, remembered per device. Nov 30: no Grid | Focus choice any more; Week and
+  // Month are grids, Year is the one-ritual year sheet.
   const [tracker, setTracker] = useState<{ period: TrackerPeriod; layout: TrackerLayout; habitId: string }>({ period: "week", layout: "grid", habitId: "all" });
   useEffect(() => { const t = window.setTimeout(() => { try { const v = JSON.parse(window.localStorage.getItem("muse.rituals.tracker") ?? "{}"); setTracker({ period: ["week", "month", "year"].includes(v.period) ? v.period : "week", layout: v.layout === "grid" ? "grid" : v.layout ? "focus" : "grid", habitId: typeof v.habitId === "string" ? v.habitId : "all" }); } catch { /* per device only */ } }, 0); return () => window.clearTimeout(t); }, []);
   const changeTracker = (patch: Partial<typeof tracker>) => setTracker((v) => { const next = { ...v, ...patch }; try { window.localStorage.setItem("muse.rituals.tracker", JSON.stringify(next)); } catch { /* per device only */ } return next; });
   const today = useMuseToday(profile.timeZone);
   const week = weekDates(date);
   // Year is always the year sheet (Focus); a year "grid" isn't a view.
-  const period = tracker.period, layout: TrackerLayout = period === "year" ? "focus" : tracker.layout, classic = period === "week" && layout === "grid";
+  const period = tracker.period, layout: TrackerLayout = period === "year" ? "focus" : "grid", classic = period === "week" && layout === "grid";
   const trackable = state.rituals.filter((r) => archived ? r.status === "archived" : r.status !== "archived");
   const focusId = layout === "focus" ? (trackable.some((r) => r.id === tracker.habitId) ? tracker.habitId : trackable[0]?.id ?? "all") : "all";
   const noun = period === "week" ? "week" : period === "month" ? "month" : "year";
   return <main className="muse-page muse-rituals-page">
-    {/* Rituals V2 (Nov 30, her reference): the day sits top right as on Wellness; ‹ This week › moves the period; in the
-        week grid the days of the week at a glance pick the day (it replaces the separate week strip and Today's sky). */}
-    <MusePageHeader title="Rituals"><DateNavigator date={date} onChange={setDate} /></MusePageHeader>
+    {/* Rituals V2 (Nov 30): one way through time again. ‹ This week › moves the period and the days of the week at a
+        glance pick the day, so the header has no date picker (it replaces the week strip and Today's sky). */}
+    <MusePageHeader title="Rituals" />
     <RitualCapture>
     <div className="muse-rituals-toolbar"><nav className="muse-rituals-period" aria-label={`Ritual ${noun} navigation`}><button className="muse-ww-round" type="button" aria-label={`Previous ${noun}`} onClick={() => setDate(shiftPeriod(period, date, -1))}><MuseIcon name="chevron" size={16} /></button>
       <MuseChoiceMenu label="Period" icon="calendar" valueLabel={relativePeriod(period, date, today)} options={[{ id: "week", label: "This week" }, { id: "month", label: "This month" }, { id: "year", label: "This year" }]} selectedIds={[]} onSelect={(id) => { changeTracker({ period: id as TrackerPeriod }); if (today) setDate(today); }} />
       <button className="muse-ww-round" data-next type="button" aria-label={`Next ${noun}`} onClick={() => setDate(shiftPeriod(period, date, 1))}><MuseIcon name="chevron" size={16} /></button></nav>
     <div className="muse-tracker-controls">
-      {period !== "year" && <MuseSegmented label="Layout" className="muse-rituals-layout" value={layout} onChange={(id) => changeTracker({ layout: id })} options={[{ id: "grid", label: <><MuseIcon name="columns" size={15} />Grid</> }, { id: "focus", label: <><MuseIcon name="focus" size={15} />Focus</> }]} />}
       {layout !== "grid" && trackable.length > 0 && <MuseChoiceMenu label="Ritual" searchable valueLabel={trackable.find((r) => r.id === focusId)?.name ?? "All rituals"} options={[...trackable.map((r) => ({ id: r.id, label: r.name, accent: state.groups.find((g) => g.id === r.groupId)?.accent }))]} selectedIds={[focusId]} onSelect={(id) => changeTracker({ habitId: id })} />}
     </div><div className="muse-rituals-actions muse-wide-only"><button className="muse-button button-ghost" type="button" aria-pressed={archived} onClick={()=>setArchived(value=>!value)}>{archived?"Back to tracking":"View archived"}</button><button className="muse-button" type="button" onClick={(event) => setEditor({ kind: "groups", anchor: event.currentTarget })}>Manage groups</button><button className="muse-button button-primary" type="button" onClick={(event) => setEditor({ kind: state.groups.length?"ritual":"groups", anchor: event.currentTarget })}>+ Add ritual</button></div>
     {/* #101 Phones: the less frequent management actions live in one ⋯ menu beside a compact + Add. */}

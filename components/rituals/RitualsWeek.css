@@ -5,14 +5,22 @@
 /* ── Toolbar: ‹ This week ▾ ›, Grid | Focus, then the actions ── */
 .muse-rituals-period{display:flex;align-items:center;gap:8px;min-width:0}
 .muse-rituals-period .muse-ww-round[aria-label^="Previous"] svg{transform:rotate(90deg)}.muse-rituals-period .muse-ww-round[data-next] svg{transform:rotate(-90deg)}
-.muse-rituals-layout .muse-icon,.muse-rituals-layout svg{margin-right:6px;vertical-align:-2px}
 .muse-rituals-toolbar>.muse-tracker-controls{display:flex;align-items:center;gap:10px;margin-right:auto;margin-left:6px}
 
 /* ── The week at a glance ── */
-.muse-rglance{--rglance-a:var(--chart-3);--rglance-b:var(--chart-1);--rglance-moon-a:var(--chart-2);--rglance-moon-b:var(--chart-1);display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:0;margin:0 0 var(--space-4);padding:16px 22px;border-radius:var(--card-radius)}
+.muse-rglance{--rglance-a:var(--chart-3);--rglance-b:var(--chart-1);--rglance-c:var(--chart-2);display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:0;margin:0 0 var(--space-4);padding:16px 22px;border-radius:var(--card-radius)}
 .muse-rglance>*{min-width:0}
 .muse-rglance-intro{display:flex;align-items:center;gap:16px;padding-right:24px}
-.muse-rglance-moon{flex:none;width:78px;height:78px;filter:drop-shadow(0 0 14px color-mix(in srgb,var(--rglance-moon-a) 55%,transparent))}
+/* The week's little sky: seven stars on a faint thread; done goals light them, each in one of the three theme inks */
+.muse-rglance-sky{position:relative;flex:none;width:104px;height:80px}
+.muse-rglance-sky>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.muse-rglance-sky polyline{fill:none;stroke:color-mix(in srgb,var(--foreground) 18%,transparent);stroke-width:1;stroke-dasharray:2 3;vector-effect:non-scaling-stroke}
+.muse-rglance-sky polyline[data-lit]{stroke:color-mix(in srgb,var(--rglance-a) 70%,transparent);stroke-dasharray:none;stroke-width:1.2}
+.muse-rglance-sky>span{position:absolute;display:grid;translate:-50% -50%;line-height:0;color:color-mix(in srgb,var(--foreground) 30%,transparent)}
+.muse-rglance-sky>span[data-lit]{color:var(--rglance-a);filter:drop-shadow(0 0 5px color-mix(in srgb,var(--rglance-a) 75%,transparent))}
+.muse-rglance-sky>span[data-lit]:nth-child(3n+3){color:var(--rglance-b);filter:drop-shadow(0 0 5px color-mix(in srgb,var(--rglance-b) 75%,transparent))}
+.muse-rglance-sky>span[data-lit]:nth-child(3n+4){color:var(--rglance-c);filter:drop-shadow(0 0 5px color-mix(in srgb,var(--rglance-c) 75%,transparent))}
+.muse-rglance-sky .muse-star{fill:currentColor;color:inherit}
 .muse-rglance-copy{display:grid;gap:4px;min-width:0}
 .muse-rglance-kicker,.muse-rglance-sub{margin:0;color:var(--text-muted);font-size:.66rem;font-weight:650;letter-spacing:.16em;text-transform:uppercase}
 .muse-rglance-copy h2{margin:0;font-family:var(--font-editorial);font-style:italic;font-weight:var(--type-editorial-weight,500);font-size:clamp(1.3rem,1.8vw,1.6rem);line-height:1.15}
@@ -133,7 +141,7 @@
  .muse-rituals-period .muse-ww-round{width:44px;height:44px}
  .muse-rituals-toolbar:not(#\#)>.muse-tracker-controls{margin:0}
  .muse-rglance{grid-template-columns:minmax(0,1fr);padding:14px}
- .muse-rglance-intro{padding:0;gap:12px}.muse-rglance-moon{width:56px;height:56px}
+ .muse-rglance-intro{padding:0;gap:12px}.muse-rglance-sky{width:72px;height:58px}
  .muse-rglance-days{grid-row:2;padding:10px 0 0}
  .muse-rglance-days button{padding:6px 0 8px}
  .muse-rglance-score{grid-row:3;padding:10px 0 0;border-top:1px solid var(--divider)}
