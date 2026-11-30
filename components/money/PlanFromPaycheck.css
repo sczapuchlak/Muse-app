@@ -1,0 +1,28 @@
+/* Paychecks V2: one list. Recurring rows are ordinary planning rows with a small origin chip. */
+.muse-plan{display:grid;gap:10px;min-width:0}
+.muse-plan-strip{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0;padding:8px 13px;border:1px solid var(--divider);border-radius:13px;color:var(--text-muted);font-size:.84rem}
+.muse-plan-strip strong{color:var(--foreground);font-weight:600}
+.muse-plan-strip .text-button{margin-left:auto}
+.muse-plan-strip[data-found]{border-color:color-mix(in srgb,var(--chart-3) 40%,transparent);background:color-mix(in srgb,var(--chart-3) 9%,transparent)}
+.muse-plan-ask{display:grid;gap:5px;padding:9px 13px;border:1px solid color-mix(in srgb,var(--chart-4) 42%,transparent);border-radius:13px;background:color-mix(in srgb,var(--chart-4) 9%,transparent);font-size:.84rem}
+.muse-plan-ask :is(p,ul){margin:0;padding:0;list-style:none}
+.muse-plan-ask li{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;min-height:32px}
+.muse-plan-ask li>span{flex:1 1 240px;min-width:0}
+.muse-plan-ask small{color:var(--text-muted)}
+.muse-plan-foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.muse-plan-left{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-left:auto;color:var(--text-muted);font-size:.8rem}
+.muse-plan-origin{display:inline-flex;margin-right:7px;vertical-align:1px;align-items:center;gap:4px;flex:none;padding:0 8px;border:0;border-radius:999px;background:color-mix(in srgb,var(--chart-5) 17%,transparent);color:color-mix(in oklch,var(--chart-5) 40%,var(--foreground));font:600 .68rem/1.7 var(--font-ui);cursor:pointer}
+.muse-plan-origin:hover{background:color-mix(in srgb,var(--chart-5) 30%,transparent)}
+.muse-plan-origin:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+.muse-money-allocation-title>small .muse-plan-status[data-status=overdue]{color:var(--urgency-ink);font-weight:600}
+.muse-money-allocation-title>small .muse-plan-status[data-status=paid]{color:color-mix(in oklch,#2fbf7f 42%,var(--foreground));font-weight:600}
+.muse-paychecks-view .muse-plan .muse-money-paged-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:minmax(58px,auto);gap:0 var(--space-6,28px);margin:0;padding:0;list-style:none}
+.muse-plan .muse-money-allocation-row{position:relative;padding-left:14px}
+.muse-plan .muse-money-allocation-row::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:4px;border-radius:4px;background:var(--money-accent,var(--glass-border))}
+.muse-plan .muse-money-paged .muse-money-allocation-row{border-bottom:1px solid var(--divider)}
+.muse-plan-obligation{display:grid;gap:2px;padding:10px 13px;border:1px solid color-mix(in srgb,var(--chart-5) 36%,transparent);border-radius:13px;background:color-mix(in srgb,var(--chart-5) 9%,transparent);font-size:.84rem}
+.muse-plan-obligation p{margin:0}
+@container muse-content (max-width:980px){.muse-paychecks-view .muse-plan .muse-money-paged-list{grid-template-columns:minmax(0,1fr)}}
+.muse-plan .muse-money-allocation-identity>.muse-ledger-name{flex:0 1 auto;overflow:hidden;overflow-wrap:normal;text-overflow:ellipsis;white-space:nowrap}
+.muse-plan .muse-money-allocation-identity>.muse-choice-menu{flex:0 2 auto;max-width:150px}
+.muse-plan .muse-money-allocation-title>small{line-height:1.7}

@@ -36,7 +36,7 @@ test('#101 the shared date setter keeps one identity so URL re-syncs cannot snap
 test('#101 shared phone patterns exist once and screens use them',()=>{
  const css=read('app/design-language.css');
  for(const pattern of ['.muse-search-row','.muse-control-row','.muse-scroll-fade','.muse-phone-only','.muse-wide-only'])assert.ok(css.includes(pattern),pattern);
- for(const f of ['components/envision/bucket/BucketList.tsx','components/collections/Collections.tsx','components/money/Money.tsx','components/money/MoneyRecurring.tsx'])assert.match(read(f),/muse-search-row/,f);
+ for(const f of ['components/envision/bucket/BucketList.tsx','components/collections/Collections.tsx','components/money/Money.tsx','components/money/recurring/RecurringBoard.tsx'])assert.match(read(f),/muse-search-row/,f);
  assert.match(read('components/planner/PlannerUtilities.tsx'),/data-rows="date-actions"/);
  assert.match(read('components/planner/Agenda.tsx'),/data-rows="date-actions"/);
  assert.match(read('components/rituals/Rituals.tsx'),/muse-rituals-phone-actions muse-phone-only/);

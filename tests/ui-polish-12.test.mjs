@@ -82,7 +82,7 @@ test('#12 small pieces: list columns, Allocation label, Crystal hidden, shared t
  assert.match(read('supabase/migrations/20261130000300_list_columns.sql'),/section_columns smallint not null default 0 check \(section_columns between 0 and 3\)/);
  assert.match(read('components/lists/ListView.tsx'),/data-columns=\{list\.columns\}/);
  assert.doesNotMatch(read('components/money/MoneyPaychecks.tsx'),/Add allocation|Allocation \/ category/);
- assert.match(read('components/money/MoneyPaychecks.tsx'),/Planned from this paycheck/);
+ assert.match(read('components/money/PlanFromPaycheck.tsx'),/Planned from this paycheck/);
  assert.match(read('lib/material-preference.ts'),/offeredMaterials: readonly Material\[\] = \["frosted"\]/);
  assert.match(read('app/globals.css'),/\.muse-filter-toolbar \{ display:flex/);
  assert.match(read('components/whimsy/TarotExperience.tsx'),/muse-filter-toolbar/);

@@ -1,6 +1,6 @@
 import {validAccent,type AccentColor} from "./appearance-values";
 import { nextRecurringDate,recurrenceLabel,recurringError,type RecurringPayment,type ManualPaymentMethod } from "./recurring";
-import { billOccurrences,occurrenceStatus,planActual,reconcile } from "./money-reconcile";
+import { billOccurrences,occurrenceStatus,planActual,planCategory,planRows,reconcile } from "./money-reconcile";
 import { validDate } from "./dates";
 import type { MuseIconName } from "@/components/MuseIcon";
 export const moneyAccents=["primary","secondary","pop","warm","info"] as const;
@@ -8,7 +8,10 @@ export type MoneyAccent=AccentColor;
 export type MoneyCategory={id:string;name:string;accent:MoneyAccent;icon?:MuseIconName;archived:boolean;subcategories:{id:string;name:string}[]};
 export type MoneyTag={id:string;name:string;archived:boolean};
 export type AllocationGroup={id:string;name:string;accent:MoneyAccent};
-export type Paycheck={id:string;name:string;receivedDate:string;periodStart:string;periodEnd:string;expectedCents?:number;actualCents?:number;note?:string;templateId?:string};
+export type Paycheck={id:string;name:string;receivedDate:string;periodStart:string;periodEnd:string;expectedCents?:number;actualCents?:number;note?:string;templateId?:string;
+ /** While on, what Recurring expects in these dates is part of the plan (derived, see planRows). Turned off when the period
+  *  ends and its rows are kept. */
+ autoBills?:boolean};
 export type Allocation={id:string;paycheckId:string;name:string;plannedCents:number;
  /** Retired planning group (kept on older rows; shown only until the row has a category). */
  groupId?:string;categoryId?:string;subcategoryId?:string;actualCents?:number;dueDate?:string;billId?:string;cardId?:string;note?:string};
@@ -44,7 +47,7 @@ export const splitRemainder=(transaction:Pick<MoneyTransaction,"amountCents"|"sp
 export function monthPeriod(date:string):MoneyPeriod {const [year,month]=date.split("-").map(Number);return {start:`${date.slice(0,7)}-01`,end:new Date(Date.UTC(year,month,0,12)).toISOString().slice(0,10),label:new Intl.DateTimeFormat("en-US",{month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(`${date}T12:00:00Z`))};}
 export function paycheckPeriod(paycheck:Paycheck):MoneyPeriod{return {start:paycheck.periodStart,end:paycheck.periodEnd,label:paycheck.name};}
 export function currentPaycheck(state:MoneyState,date:string){return [...state.paychecks].sort((a,b)=>b.receivedDate.localeCompare(a.receivedDate)).find((item)=>date>=item.periodStart&&date<=item.periodEnd)??[...state.paychecks].filter((item)=>item.receivedDate<=date).sort((a,b)=>b.receivedDate.localeCompare(a.receivedDate))[0]??state.paychecks[0];}
-export function paycheckSummary(state:MoneyState,paycheck:Paycheck){const rows=state.allocations.filter((row)=>row.paycheckId===paycheck.id),planned=rows.reduce((sum,row)=>sum+row.plannedCents,0),basis=paycheck.actualCents??paycheck.expectedCents;return {rows,planned,basis,basisKind:paycheck.actualCents!==undefined?"received":"expected",remaining:basis===undefined?null:basis-planned,fullyAllocated:basis!==undefined&&basis>0&&rows.length>0&&planned===basis};}
+export function paycheckSummary(state:MoneyState,paycheck:Paycheck){const rows=planRows(state,paycheck).rows,planned=rows.reduce((sum,row)=>sum+row.plannedCents,0),basis=paycheck.actualCents??paycheck.expectedCents;return {rows,planned,basis,basisKind:paycheck.actualCents!==undefined?"received":"expected",remaining:basis===undefined?null:basis-planned,fullyAllocated:basis!==undefined&&basis>0&&rows.length>0&&planned===basis};}
 export const periodTransactions=(state:MoneyState,period:MoneyPeriod)=>state.transactions.filter((item)=>inPeriod(item.date,period));
 /** Why a transaction in the ledger isn't spending, if it isn't. Moves between your own accounts (transfers) never are;
  *  neither is paying a card from a bank account, whose purchases already counted (see cardPayments in money-reconcile). */
@@ -108,15 +111,15 @@ function updateBalance(state:MoneyState,cardId:string|undefined,delta:number):Mo
 export function planSegments(state:MoneyState,rows:Allocation[]):{id:string;name:string;accent:MoneyAccent;amount:number}[]{
  const out=new Map<string,{id:string;name:string;accent:MoneyAccent;amount:number;order:number}>();
  for(const row of rows){
-  const ci=state.categories.findIndex((c)=>c.id===row.categoryId),cat=state.categories[ci],card=cat?undefined:state.cards.find((c)=>c.id===row.cardId),group=cat||card?undefined:state.groups.find((g)=>g.id===row.groupId);
+  const ci=state.categories.findIndex((c)=>c.id===planCategory(state,row)),cat=state.categories[ci],card=cat?undefined:state.cards.find((c)=>c.id===row.cardId),group=cat||card?undefined:state.groups.find((g)=>g.id===row.groupId);
   const id=cat?cat.id:card?`card:${card.id}`:group?`group:${group.id}`:"none",seg=out.get(id)??{id,name:cat?.name??(card?`${card.name} payment`:undefined)??group?.name??"Not categorized",accent:cat?.accent??card?.accent??group?.accent??"info",amount:0,order:cat?ci:card?5000:group?10000:20000};
   seg.amount+=row.plannedCents;out.set(id,seg);
  }
  return [...out.values()].filter((s)=>s.amount>0).sort((a,b)=>a.order-b.order).map((s)=>({id:s.id,name:s.name,accent:s.accent,amount:s.amount}));
 }
 /** A planned amount's label: Category › Subcategory, or its old planning group's name until it has a category. */
-export function planLabel(state:MoneyState,row:Pick<Allocation,"categoryId"|"subcategoryId"|"groupId">&{cardId?:string}){
- const cat=state.categories.find((c)=>c.id===row.categoryId),sub=cat?.subcategories.find((s)=>s.id===row.subcategoryId);
+export function planLabel(state:MoneyState,row:Pick<Allocation,"categoryId"|"subcategoryId"|"groupId">&{cardId?:string;billId?:string}){
+ const resolved=planCategory(state,row),cat=state.categories.find((c)=>c.id===resolved),sub=cat?.subcategories.find((s)=>s.id===row.subcategoryId);
  if(cat)return {name:sub?`${cat.name} › ${sub.name}`:cat.name,accent:cat.accent,legacy:false};
  const card=row.cardId?state.cards.find((c)=>c.id===row.cardId):undefined;
  if(card)return {name:`${card.name} payment`,accent:card.accent,legacy:false};
@@ -130,7 +133,10 @@ export function categoryUses(state:MoneyState,categoryId:string,subcategoryId?:s
  const parts=[[counts.planned,"planned amount"],[counts.spending,"purchase"],[counts.bills,"bill"],[counts.recurring,"recurring payment"]].filter(([n])=>n).map(([n,w])=>`${n} ${w}${n===1?"":"s"}`);
  return {total:counts.planned+counts.spending+counts.bills+counts.recurring,summary:parts.length>1?`${parts.slice(0,-1).join(", ")} and ${parts.at(-1)}`:parts[0]??""};
 }
-export function templateFromPaycheck(state:MoneyState,paycheck:Paycheck,id:string,name:string):PaycheckTemplate {return {id,name,expectedCents:paycheck.expectedCents,allocations:state.allocations.filter((item)=>item.paycheckId===paycheck.id).map(({name,plannedCents,groupId,categoryId,subcategoryId,billId,cardId,note})=>({name,plannedCents,groupId,categoryId,subcategoryId,billId,cardId,note}))};}
+export function templateFromPaycheck(state:MoneyState,paycheck:Paycheck,id:string,name:string):PaycheckTemplate {return {id,name,expectedCents:paycheck.expectedCents,allocations:state.allocations.filter((item)=>item.paycheckId===paycheck.id).flatMap(({name,plannedCents,groupId,categoryId,subcategoryId,billId,cardId,note})=>{
+ // A recurring bill's date belongs to its own paycheck; the next one finds its own dates by itself.
+ const dated=state.bills.find((b)=>b.id===billId)?.recurringId;if(dated&&!categoryId&&!cardId)return [];
+ return [{name,plannedCents,groupId,categoryId,subcategoryId,billId:dated?undefined:billId,cardId,note}];})};}
 function reduceMoney(state:MoneyState,action:MoneyAction):MoneyState {
   if(moneyError(state,action))return state;
   if(action.type==="delete-category"){

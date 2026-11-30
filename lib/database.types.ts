@@ -2222,14 +2222,14 @@ isOneToOne: false
                   ]
                 },"paychecks": {
                   Row: {
-                    "actual_cents": number | null,"captured_time_zone": string,"created_at": string,"currency": string,"expected_cents": number | null,"id": string,"name": string,"note": string | null,"period_end": string,"period_start": string,"position": number,"received_date": string,"template_id": string | null,"updated_at": string,"user_id": string
+                    "auto_bills": boolean,"actual_cents": number | null,"captured_time_zone": string,"created_at": string,"currency": string,"expected_cents": number | null,"id": string,"name": string,"note": string | null,"period_end": string,"period_start": string,"position": number,"received_date": string,"template_id": string | null,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "actual_cents"?: number | null,"captured_time_zone": string,"created_at"?: string,"currency"?: string,"expected_cents"?: number | null,"id": string,"name": string,"note"?: string | null,"period_end": string,"period_start": string,"position"?: number,"received_date": string,"template_id"?: string | null,"updated_at"?: string,"user_id": string
+                    "auto_bills"?: boolean,"actual_cents"?: number | null,"captured_time_zone": string,"created_at"?: string,"currency"?: string,"expected_cents"?: number | null,"id": string,"name": string,"note"?: string | null,"period_end": string,"period_start": string,"position"?: number,"received_date": string,"template_id"?: string | null,"updated_at"?: string,"user_id": string
                   }
                   Update: {
-                    "actual_cents"?: number | null,"captured_time_zone"?: string,"created_at"?: string,"currency"?: string,"expected_cents"?: number | null,"id"?: string,"name"?: string,"note"?: string | null,"period_end"?: string,"period_start"?: string,"position"?: number,"received_date"?: string,"template_id"?: string | null,"updated_at"?: string,"user_id"?: string
+                    "auto_bills"?: boolean,"actual_cents"?: number | null,"captured_time_zone"?: string,"created_at"?: string,"currency"?: string,"expected_cents"?: number | null,"id"?: string,"name"?: string,"note"?: string | null,"period_end"?: string,"period_start"?: string,"position"?: number,"received_date"?: string,"template_id"?: string | null,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -2445,14 +2445,14 @@ isOneToOne: false
                 },"recurring_commitments": {
                   Row: {
                     "amount_behavior": string,"amount_cents": number | null,"anchor_date": string,"billing_source": string,"cancelled_date": string | null,"captured_time_zone": string,"card_id": string | null,"category_id": string | null,"created_at": string,"currency": string,"end_date": string | null,"id": string,"interval_count": number,"interval_unit": string,"manage_at": string | null,"name": string,"note": string | null,"payment_method_id": string | null,"position": number,"status": string,"updated_at": string,"user_id": string
-                   "show_in_bills": boolean,}
+                   "show_in_bills": boolean,"kind": string | null,"autopay": boolean,"audit": string | null,"audited_on": string | null,}
                   ComputedFields: never
                   Insert: {
                     "amount_behavior": string,"amount_cents"?: number | null,"anchor_date": string,"billing_source": string,"cancelled_date"?: string | null,"captured_time_zone": string,"card_id"?: string | null,"category_id"?: string | null,"created_at"?: string,"currency"?: string,"end_date"?: string | null,"id": string,"interval_count": number,"interval_unit": string,"manage_at"?: string | null,"name": string,"note"?: string | null,"payment_method_id"?: string | null,"position"?: number,"status": string,"updated_at"?: string,"user_id": string
-                   "show_in_bills"?: boolean,}
+                   "show_in_bills"?: boolean,"kind"?: string | null,"autopay"?: boolean,"audit"?: string | null,"audited_on"?: string | null,}
                   Update: {
                     "amount_behavior"?: string,"amount_cents"?: number | null,"anchor_date"?: string,"billing_source"?: string,"cancelled_date"?: string | null,"captured_time_zone"?: string,"card_id"?: string | null,"category_id"?: string | null,"created_at"?: string,"currency"?: string,"end_date"?: string | null,"id"?: string,"interval_count"?: number,"interval_unit"?: string,"manage_at"?: string | null,"name"?: string,"note"?: string | null,"payment_method_id"?: string | null,"position"?: number,"status"?: string,"updated_at"?: string,"user_id"?: string
-                   "show_in_bills"?: boolean,}
+                   "show_in_bills"?: boolean,"kind"?: string | null,"autopay"?: boolean,"audit"?: string | null,"audited_on"?: string | null,}
                   Relationships: [
                     {
       foreignKeyName: "recurring_commitments_user_id_card_id_fkey"
@@ -2696,6 +2696,34 @@ isOneToOne: false
                   }
                   Update: {
                     "avatar_id"?: string,"created_at"?: string,"creator"?: boolean,"discoverable"?: boolean,"display_name"?: string,"participation"?: string,"public_id"?: string,"updated_at"?: string,"user_id"?: string,"username"?: string,"username_changed_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"debt_plans": {
+                  Row: {
+                    "cards": Json,"created_at": string,"custom_order": string[],"debt_free_month": string | null,"ended_on": string | null,"extra_cents": number,"hybrid_first_id": string | null,"id": string,"interest_cents": number | null,"monthly_cents": number,"one_times": Json,"started_on": string,"strategy": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cards": Json,"created_at"?: string,"custom_order"?: string[],"debt_free_month"?: string | null,"ended_on"?: string | null,"extra_cents": number,"hybrid_first_id"?: string | null,"id": string,"interest_cents"?: number | null,"monthly_cents": number,"one_times"?: Json,"started_on": string,"strategy": string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "cards"?: Json,"created_at"?: string,"custom_order"?: string[],"debt_free_month"?: string | null,"ended_on"?: string | null,"extra_cents"?: number,"hybrid_first_id"?: string | null,"id"?: string,"interest_cents"?: number | null,"monthly_cents"?: number,"one_times"?: Json,"started_on"?: string,"strategy"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"debt_settings": {
+                  Row: {
+                    "custom_order": string[],"excluded_card_ids": string[],"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "custom_order"?: string[],"excluded_card_ids"?: string[],"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "custom_order"?: string[],"excluded_card_ids"?: string[],"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     
@@ -4022,6 +4050,9 @@ isOneToOne: false
                            },
 "save_whimsy_record":
 { Args: { "p_command_id": string,"p_delete"?: boolean,"p_expected_revision": number,"p_kind": string,"p_record": Json }; Returns: Json
+                           },
+"save_debt_plan":
+{ Args: { "p_plan": Json }; Returns: string
                            },
 "set_card_accents":
 { Args: { "p_accents": Json }; Returns: undefined

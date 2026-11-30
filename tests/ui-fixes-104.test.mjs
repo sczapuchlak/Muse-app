@@ -100,7 +100,7 @@ test('#104 Money: the summary keeps projection and actual apart and invents noth
   assert.match(body,/spent=spendingTotal\(state,period\)/,'spent is recorded transactions only');
   assert.doesNotMatch(body,/bills|recurring|upcoming/i,'bills are never added to spending');
   assert.match(body,/Choose a paycheck period to see income/);
-  assert.match(read('components/money/MoneyRecurring.tsx'),/'Paused','Ended'/);
+  assert.match(read('lib/recurring-board.ts'),/"Paused", "Ended"/);
 });
 
 test('#104 Future Log: own entries only; dated entries stay inside their month; no tasks or intentions',()=>{

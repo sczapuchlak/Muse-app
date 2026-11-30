@@ -36,6 +36,22 @@ Write down the answers before you build. Put them in the PR description or the f
 6. **Place in the cycle.** Plan a paycheck → record purchases and payments in Spending → plans and bills reconcile → review ties.
 7. **Now or later.** Now: all of the above. Later (not built): suggesting a link for a payment that matches a bill's amount and date.
 
+### Money V2: Recurring, Paychecks and Cards with Debt Lab (implemented; Staging acceptance pending)
+
+1. **Authoritative source.** One owner per idea:
+   - **Recurring payment** (`recurring_commitments`) owns the obligation: name, amount, category, schedule, status, and now its type (bill/subscription/other, never guessed), autopay and the audit answer.
+   - **Occurrence** (one due date) is derived from the schedule. A `bills` row is stored only when something is saved about that date: paid, its own amount, or a link.
+   - **Paycheck allocation** owns money set aside for something. A recurring row is derived while `paychecks.auto_bills` is on and becomes an allocation linked to its date only when its amount is changed. Funding is never paying.
+   - **Transactions** own what happened. **Card payments** own debt settled. **Paid** is the date's confirmation or the payments linked to it, never autopay or a date passing.
+   - **Debt Lab** owns `debt_settings` (custom order, left-out cards) and `debt_plans` (a saved plan with the balances, APRs and minimums it was projected from). Projections are computed (`lib/debt-lab.ts`, integer cents) and never stored.
+2. **Related owners.** Cards own balances (opening balance + purchases − payments). Paycheck plans own intent; Debt Lab only reads card plans.
+3. **Duplicates.** None. A recurring payment shows in Recurring, in the paycheck whose dates hold it (one paycheck when periods overlap: the latest received), and in Coming up, all from one record. A recurring row never takes purchases by category, so a linked payment counts once. A hand-made row with a matching name is asked about, never doubled. Saving a plan never touches a card, payment or paycheck.
+4. **Optional relationships.** allocation → due date (split across paychecks; a payment fills this paycheck's share first), transaction → due date, recurring → card or payment method, plan → its snapshot. Name matches are hints the person confirms.
+5. **Patterns.** Shared Money panel (gradient ring), `MuseHeading`, `MuseMark`, `MuseSegmented`, `MuseChoiceMenu` chips, `MuseOverflowMenu`, `Paged`, `EntryCarousel`, `GlassPopover`, `MuseDrawer`.
+6. **Place in the cycle.** Recurring says what's coming → the paycheck sets money aside → Spending records it → the date shows paid → Debt Lab shows the balance shrinking against the saved plan.
+7. **Snapshots.** When a paycheck's dates end, its recurring rows are saved as they stood (once), so later changes in Recurring never rewrite a past plan. Changing a recurring payment moves only future unpaid dates that still use the old amount or schedule.
+8. **Now or later.** Now: all of the above and export. Later (not built): generating paychecks from a pay schedule; loans in Debt Lab; promotional APRs.
+
 ### Money → Spending: No-Spend Challenge (implemented; Staging acceptance pending)
 
 1. **Authoritative source.** Money owns `no_spend_days` (one confirmed answer and optional note per date) and `no_spend_settings` (on/off, start date, suggestions, excluded category ids, intention). Streaks, rates and suggestions are computed (`lib/no-spend.ts`) and never stored.
