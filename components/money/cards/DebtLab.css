@@ -74,7 +74,7 @@
 .muse-debt-none h2{margin:0;font-family:var(--font-editorial)}
 .muse-debt-center{margin:auto;text-align:center}
 /* One height for all four views, so switching never moves the page. */
-@container muse-content (min-width:801px){.muse-debt{min-height:492px}}
+@container muse-content (min-width:801px){.muse-debt:not(.muse-debt-waiting){min-height:492px}}
 .muse-debt-plan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.62fr);gap:16px;flex:1}
 .muse-debt-strategies{display:flex;flex-direction:column;gap:9px;min-width:0}
 .muse-debt-strategies>div{display:grid;flex:1;grid-auto-rows:minmax(58px,auto);align-content:space-between;gap:8px}
@@ -319,3 +319,31 @@
 @media (pointer:coarse){.muse-wallet-pay,.muse-debt-strategy .muse-choice-trigger{min-height:34px}.muse-debt-moves button{height:26px;width:40px}.muse-debt-tabs>button{min-height:38px}.muse-debt-onetime button{width:32px;height:32px}.muse-debt-slider>span>button{min-height:32px;padding-inline:8px}}
 @media (prefers-reduced-motion:reduce){.muse-debt-strategy{transition:none}}
 @media (forced-colors:active){.muse-cards .muse-wallet-card:not(#\#){background:Canvas;color:CanvasText;border:1px solid CanvasText}.muse-wallet-card *{color:CanvasText!important}}
+
+/* ── Before rates: compact, with a sketch of what appears ── */
+.muse-debt-lab .muse-debt-waiting,.muse-cards .muse-debt-waiting{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:stretch;gap:26px;padding:20px 22px;overflow:hidden}
+.muse-debt-waiting-copy{display:flex;flex-direction:column;gap:12px;min-width:0}
+.muse-debt-waiting-copy>p{margin:0;max-width:56ch;color:var(--text-muted);line-height:1.5}
+.muse-debt-waiting-copy>p strong{color:var(--foreground);font-family:var(--font-editorial);font-size:1.08em}
+.muse-debt-ready{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;max-width:420px;font-size:.84rem;color:var(--text-muted)}
+.muse-debt-ready b{color:var(--foreground);font-family:var(--font-editorial);font-size:1.15rem}
+.muse-debt-ready>i{display:block;height:8px;overflow:hidden;border-radius:9px;background:color-mix(in srgb,var(--foreground) 14%,transparent)}
+.muse-debt-ready>i>i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--chart-1),var(--chart-5),var(--chart-2))}
+.muse-debt-unlocks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:auto 0 0;padding:0;list-style:none}
+.muse-debt-unlocks li{display:flex;align-items:center;gap:9px;min-width:0;padding:8px 11px;border:1px solid color-mix(in srgb,var(--chart-5) 26%,var(--divider));border-radius:13px;background:linear-gradient(120deg,color-mix(in srgb,var(--chart-5) 10%,transparent),transparent 70%)}
+.muse-debt-unlocks span{display:grid;min-width:0}
+.muse-debt-unlocks strong{font-weight:600;font-size:.88rem}
+.muse-debt-unlocks small{overflow:hidden;color:var(--text-muted);font-size:.72rem;text-overflow:ellipsis;white-space:nowrap}
+.muse-debt-sketch{position:relative;display:flex;flex-direction:column;gap:6px;min-width:0;min-height:230px;margin:0;padding:14px 16px 12px;border:1px solid color-mix(in srgb,var(--chart-2) 26%,var(--divider));border-radius:18px;background:radial-gradient(120% 90% at 100% 100%,color-mix(in srgb,var(--chart-2) 16%,transparent),transparent 60%),linear-gradient(160deg,color-mix(in srgb,var(--chart-5) 12%,transparent),transparent 60%)}
+.muse-debt-sketch svg{flex:1;width:100%;min-height:160px;opacity:.85}
+.muse-debt-sketch svg .muse-debt-line{vector-effect:non-scaling-stroke}
+.muse-debt-sketch-end{position:absolute;right:20px;top:16px;display:grid;justify-items:end;gap:1px;color:var(--foreground);text-align:right}
+.muse-debt-sketch-end svg{flex:none;width:18px;min-height:0;color:#f2c14e;filter:drop-shadow(0 0 8px #f2c14e)}
+.muse-debt-sketch-end b{font-family:var(--font-editorial);font-weight:600;font-size:1.05rem}
+.muse-debt-sketch-end small{color:var(--text-muted);font-size:.74rem}
+.muse-debt-sketch figcaption{display:flex;gap:16px;color:var(--text-muted);font-size:.76rem}
+.muse-debt-sketch figcaption span{display:inline-flex;align-items:center;gap:7px}
+.muse-debt-sketch figcaption i{width:18px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--chart-2),var(--chart-5))}
+.muse-debt-sketch figcaption [data-dash] i{height:0;border-top:2px dashed var(--text-muted);background:none}
+.muse-debt-setup input::placeholder{color:color-mix(in srgb,var(--text-muted) 70%,transparent);font-style:italic}
+@container muse-content (max-width:800px){.muse-debt-lab .muse-debt-waiting,.muse-cards .muse-debt-waiting{grid-template-columns:minmax(0,1fr)}.muse-debt-sketch{min-height:200px}}

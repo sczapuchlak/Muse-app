@@ -51,7 +51,7 @@ export function DebtLab({ lab, today, onOpen, onPaychecks, onOrder }: { lab: Deb
   };
   if (lab.phase === "loading") return <section className="muse-money-panel muse-debt" aria-busy="true"><p className="card-description">Opening Debt Lab…</p></section>;
   if (lab.phase !== "ready") return <section className="muse-money-panel muse-debt"><MuseHeading level={2} icon="crystal" tone={5} title="Debt Lab" description={lab.phase === "unavailable" ? "Debt Lab isn’t switched on here yet. Your cards are unaffected." : "Debt Lab couldn’t load."} />{lab.phase === "error" && <button type="button" className="muse-button" onClick={lab.retry}>Try again</button>}</section>;
-  if (!debts.length) return <>{missing.length > 0 && <Setup missing={missing} />}<section className="muse-money-panel muse-debt muse-debt-none"><MuseMark icon="crystal" tone={5} size="lg" /><h2>{owedCents > 0 ? "Debt Lab is waiting on a rate" : "Nothing to pay down"}</h2><p className="card-description">{owedCents > 0 ? left.length && !unknownApr.length ? "Every card with a balance is left out of the plan." : "Add an APR to a card with a balance and Muse can project a payoff date. An unknown rate is never treated as 0%." : "No card has a balance. Anything you’ve paid off stays in its history."}</p>{left.map((c) => <button key={c.id} type="button" className="muse-button" onClick={() => exclude(c.id, false)}>Include {c.name}</button>)}{plan && <button type="button" className="text-button" onClick={() => void lab.endPlan(plan, today)}>Finish the saved plan</button>}</section></>;
+  if (!debts.length) return <>{missing.length > 0 && <Setup missing={missing} />}<Waiting owedCents={owedCents} cards={state.cards.filter((c) => c.balanceCents > 0).length} ready={state.cards.filter((c) => c.balanceCents > 0 && c.apr !== undefined).length} left={left} onInclude={(id) => exclude(id, false)} plan={plan} onEnd={() => plan && void lab.endPlan(plan, today)} /></>;
   return <div className="muse-debt-lab">
     {missing.length > 0 && <Setup missing={missing} />}
     <div className="muse-debt-row" data-row="plan">
@@ -74,6 +74,33 @@ export function DebtLab({ lab, today, onOpen, onPaychecks, onOrder }: { lab: Deb
     <RoadToZero view={view} />
     <Assumptions view={view} />
   </div>;
+}
+
+/** Before anything can be projected: what's owed, how close it is, and a sketch of what appears once the rates are in. */
+function Waiting({ owedCents, cards, ready, left, onInclude, plan, onEnd }: { owedCents: number; cards: number; ready: number; left: { id: string; name: string }[]; onInclude: (id: string) => void; plan?: DebtPlan; onEnd: () => void }) {
+  const clear = owedCents <= 0, onlyLeft = !clear && left.length > 0 && ready + left.length >= cards;
+  return <section className="muse-money-panel muse-debt muse-debt-waiting" aria-label="Debt Lab">
+    <div className="muse-debt-waiting-copy">
+      <MuseHeading level={2} size="lg" icon="crystal" tone={5} title="Debt Lab" kicker={clear ? "All clear" : onlyLeft ? "Everything is left out" : "Waiting on a rate"} />
+      {clear ? <p><strong>No card has a balance.</strong> Anything you paid off stays in its history, and Debt Lab wakes up the moment one does.</p>
+        : <p><strong>{formatMoney(owedCents)}</strong> owed across {cards} {cards === 1 ? "card" : "cards"}. {onlyLeft ? "Put a card back in the plan to see its payoff." : <>Add each card’s APR above and Muse works out your debt-free date, the interest it costs and the best order to pay. An unknown rate is never treated as 0%.</>}</p>}
+      {!clear && <div className="muse-debt-ready"><span><b>{ready}</b> of {cards} ready</span><i role="progressbar" aria-label="Cards with a rate" aria-valuemin={0} aria-valuemax={cards} aria-valuenow={ready}><i style={{ width: `${cards ? (ready / cards) * 100 : 0}%` }} /></i></div>}
+      <ul className="muse-debt-unlocks" aria-label="What Debt Lab shows">{strategies.map((s) => <li key={s}><MuseMark icon={strategyIcon[s]} tone={({ avalanche: 1, snowball: 2, hybrid: 5, custom: 4 } as const)[s]} size="sm" /><span><strong>{strategyInfo[s].name}</strong><small>{strategyInfo[s].tag}</small></span></li>)}</ul>
+      {left.length > 0 && <p className="muse-debt-left">Left out: {left.map((c) => <button key={c.id} type="button" className="text-button" onClick={() => onInclude(c.id)}>+ {c.name}</button>)}</p>}
+      {plan && <button type="button" className="text-button" onClick={onEnd}>Finish the saved plan</button>}
+    </div>
+    <figure className="muse-debt-sketch" aria-hidden="true">
+      <svg viewBox="0 0 420 220" preserveAspectRatio="none"><defs><linearGradient id="debt-sketch-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="muse-debt-fill-a" /><stop offset="1" className="muse-debt-fill-b" /></linearGradient><linearGradient id="debt-sketch-line" x1="0" y1="0" x2="1" y2="0"><stop offset="0" className="muse-debt-line-a" /><stop offset="1" className="muse-debt-line-b" /></linearGradient></defs>
+        {[40, 90, 140, 190].map((y) => <line key={y} className="muse-debt-grid" x1="8" x2="412" y1={y} y2={y} />)}
+        <path d={clear ? "M10 190 L410 190 L410 200 L10 200Z" : "M10 34 C 90 50 140 82 200 116 S 320 186 382 190 L382 200 L10 200Z"} fill="url(#debt-sketch-fill)" />
+        <path className="muse-debt-line" stroke="url(#debt-sketch-line)" d={clear ? "M10 190 L410 190" : "M10 34 C 90 50 140 82 200 116 S 320 186 382 190"} />
+        {!clear && <path className="muse-debt-line" data-series="dash" d="M10 34 C 120 52 220 98 410 142" />}
+        {!clear && [[86, 52], [176, 102], [286, 166]].map(([x, y], i) => <circle key={i} className="muse-debt-dot" cx={x} cy={y} r="5" />)}
+      </svg>
+      <span className="muse-debt-sketch-end"><MuseStar size={18} /><b>{clear ? "Debt-free" : "Your debt-free date"}</b><small>{clear ? "right now" : "appears here"}</small></span>
+      <figcaption><span><i />Your plan</span>{!clear && <span data-dash><i />Minimums only</span>}</figcaption>
+    </figure>
+  </section>;
 }
 
 function Strategies({ view, change, customOrder }: { view: LabView; change: (s: Partial<Scenario>) => void; customOrder: string[] }) {
