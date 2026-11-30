@@ -7,6 +7,7 @@ import { dayLabel, docText, fieldValue, presetOf, siteName, type CardData, type 
 import { countdown } from "./SpaceHero";
 import { spaceVars } from "./cardLook";
 import { SpaceImg } from "./SpaceMedia";
+import { SpaceScene } from "./SpaceScene";
 import type { MuseMarkIcon } from "@/components/design/MuseHeading";
 import { scheduleState } from "@/lib/lists/schedule";
 import { useDailyData } from "../daily/DailyData";
@@ -137,7 +138,7 @@ function ListCard({ list, stat, today, onOpen }: { list: MuseList; stat: CardSta
   return <li className="muse-lists-card" style={style}>
     <i className="muse-space-card-edge" aria-hidden="true" />
     <button type="button" className="muse-lists-card-open" onClick={onOpen} aria-label={`Open ${list.title}`}>
-      <span className="muse-lists-cover" data-preset={list.preset} data-photo={list.cover ? true : undefined} aria-hidden="true">{list.cover ? <span className="muse-space-card-cover" style={{ "--focus": `${list.cover.focus}%` } as CSSProperties}><SpaceImg image={list.cover.image} thumb alt="" /></span> : <span className="muse-space-band" />}{when && <span className="muse-space-countdown">{when}</span>}<span className="muse-lists-card-icon">{list.icon ?? "✦"}</span>{list.pinned && <span className="muse-lists-pinned"><MuseIcon name="pin" size={11} />Pinned</span>}</span>
+      <span className="muse-lists-cover" data-preset={list.preset} data-photo={list.cover ? true : undefined} aria-hidden="true">{list.cover ? <span className="muse-space-card-cover" style={{ "--focus": `${list.cover.focus}%` } as CSSProperties}><SpaceImg image={list.cover.image} thumb alt="" /></span> : <span className="muse-space-band"><SpaceScene seed={list.id} kind={list.isTemplate ? "template" : stat.trip ? "trip" : stat.home ? "home" : stat.gifts ? "gifts" : list.preset === "scheduled" ? "routine" : list.preset === "checklist" ? "checklist" : "space"} /></span>}{when && <span className="muse-space-countdown">{when}</span>}<span className="muse-lists-card-icon">{list.icon ?? "✦"}</span>{list.pinned && <span className="muse-lists-pinned"><MuseIcon name="pin" size={11} />Pinned</span>}</span>
       <span className="muse-lists-card-text"><span className="muse-lists-kind">{list.isTemplate ? "Template" : stat.trip ? "Trip" : list.preset === "scheduled" ? "Routine" : list.preset === "project" ? "Space" : "Checklist"}</span><strong>{list.title}</strong>
         {list.description && <span className="muse-lists-desc">{list.description}</span>}</span>
       {stat.next.length > 0 ? <span className="muse-lists-next" data-lines={stat.asLines || undefined}>{stat.next.map((title, i) => <span key={i}><i />{title}</span>)}{stat.more > 0 ? <small>+{stat.more} more</small> : stat.more === 0 && stat.total - stat.done > stat.next.length && <small>+{stat.total - stat.done - stat.next.length} more</small>}</span>

@@ -702,3 +702,29 @@ input.muse-space-block-title{all:revert;font:inherit;font-size:.8rem;min-height:
  opacity:.92}
 .muse-space-band::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,transparent 55%,color-mix(in srgb,var(--glass-background) 55%,transparent))}
 .muse-lists .muse-lists-card:hover .muse-space-band{opacity:1}
+/* The landscape (round 3): sky, glow, sun, three hills deepening into the card; one detail per kind */
+.muse-lists:not(#\#) .muse-lists-card-open>.muse-lists-cover:not([data-photo]){height:118px}
+.muse-space-band{overflow:hidden}
+.muse-space-band::after{content:none}
+.muse-scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.muse-scene-sky-a{stop-color:color-mix(in srgb,var(--a) 70%,#fff 30%)}
+.muse-scene-sky-b{stop-color:color-mix(in srgb,var(--a) 55%,var(--b))}
+.muse-scene-sky-c{stop-color:var(--b)}
+.muse-scene-glow-a{stop-color:#fff;stop-opacity:.55}
+.muse-scene-glow-b{stop-color:#fff;stop-opacity:0}
+.muse-scene-sun{fill:#fff9ea}
+.muse-scene-sky-cut{fill:color-mix(in srgb,var(--a) 60%,var(--b))}
+.muse-scene-hill[data-l="3"]{fill:color-mix(in srgb,var(--b) 62%,#fff 18%);opacity:.85}
+.muse-scene-hill[data-l="2"]{fill:color-mix(in srgb,color-mix(in srgb,var(--a) 55%,var(--b)) 72%,var(--background))}
+.muse-scene-hill[data-l="1"]{fill:color-mix(in srgb,var(--b) 26%,var(--glass-background))}
+.muse-scene-star{fill:#fff;opacity:.85}
+.muse-scene-cloud{fill:#fff;opacity:.78}
+.muse-scene-line,.muse-scene-plane-fold{fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+.muse-scene-plane-fold{stroke:color-mix(in srgb,var(--a) 50%,#fff);opacity:1}
+.muse-scene-trail{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-dasharray:2 7;opacity:.85}
+.muse-scene-plane{fill:#fff}
+.muse-scene-bubble{fill:rgb(255 255 255 / .18);stroke:#fff;stroke-width:1.5;opacity:.9}
+.muse-scene-confetti{fill:#fff}.muse-scene-confetti[data-i="1"]{fill:color-mix(in srgb,var(--a) 40%,#fff)}.muse-scene-confetti[data-i="2"]{fill:#ffe48a}
+.muse-scene-house path{fill:color-mix(in srgb,var(--a) 40%,#fff 45%)}
+.muse-scene-window{fill:#fff3c4}
+.muse-lists .muse-lists-card:hover .muse-scene-sun{filter:drop-shadow(0 0 8px #fff)}
