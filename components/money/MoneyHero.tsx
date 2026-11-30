@@ -1,6 +1,6 @@
 import {useState,type CSSProperties} from "react";
 import {accentStyle} from "@/lib/appearance-values";
-import {categorySpending,comingUp,formatMoney,paycheckSummary,periodTransactions,spendingTransactions,spendingTotal,type MoneyPeriod,type Paycheck,planSegments } from "@/lib/money";
+import {categorySpending,comingUp,formatMoney,paycheckSummary,spendingTransactions,spendingTotal,type MoneyPeriod,type Paycheck,planSegments } from "@/lib/money";
 import {AchievementBadge} from "../AchievementStar";
 import {MuseIcon} from "../MuseIcon";
 import {useMoney} from "./MoneyStore";
@@ -50,7 +50,7 @@ export function PeriodTrack({period,today}:{period:MoneyPeriod;today:string}){
  const nextPay=state.paychecks.filter(item=>item.receivedDate>period.end).sort((a,b)=>a.receivedDate.localeCompare(b.receivedDate))[0];
  return <ol className="muse-money-track" aria-label={`Each day of ${period.label}`} style={{"--days":count} as CSSProperties}>
   {days.map((day,i)=>{const amount=spent.get(day),pins=due.filter(item=>item.date===day),state=day<today?"past":day===today?"today":"future";
-   return <li key={day} data-state={state} data-weekend={[0,6].includes(new Date(utc(day)).getUTCDay())||undefined} title={`${fmt(day,{weekday:"short",month:"short",day:"numeric"})}${amount?` · ${formatMoney(amount)} spent`:""}${pins.map(p=>` · ${p.name} due`).join("")}`}>
+   return <li key={day} data-state={state} data-tick={i===0||i===count-1||day===today||Number(day.slice(8))%5===0||undefined} data-weekend={[0,6].includes(new Date(utc(day)).getUTCDay())||undefined} title={`${fmt(day,{weekday:"short",month:"short",day:"numeric"})}${amount?` · ${formatMoney(amount)} spent`:""}${pins.map(p=>` · ${p.name} due`).join("")}`}>
     <span className="muse-money-track-pins">{pins.slice(0,3).map(pin=><i key={pin.id} data-kind={pin.kind}/>)}</span>
     <span className="muse-money-track-bar" style={{"--h":amount?Math.max(.08,amount/max):0} as CSSProperties}/>
     <span className="muse-money-track-day">{i===0||day.endsWith("-01")?<small>{fmt(day,{month:"short"})}</small>:null}{Number(day.slice(8))}</span>
@@ -106,12 +106,12 @@ export function PaycheckHero({paycheck,period,today,onOpen,onPlan,compact}:{payc
 }
 
 /** Where it went: one ribbon of category shares and a tile per category, each in its own colour. */
-export function SpendingMix({period}:{period:MoneyPeriod}){
+export function SpendingMix({period,rows:size=4}:{period:MoneyPeriod;rows?:number}){
  const {state}=useMoney(),rows=categorySpending(state,period),total=rows.reduce((sum,row)=>sum+row.amount,0);
  if(!rows.length)return <div className="muse-daily-empty"><DailyArt kind="coins"/><p className="card-description">No spending recorded for this period.</p></div>;
  return <div className="muse-money-mix">
   <div className="muse-money-mix-ribbon" role="img" aria-label={rows.map(row=>`${row.name} ${formatMoney(row.amount)}`).join(", ")}>{rows.map(row=><span key={row.id} data-money-accent={row.accent} style={{...accentStyle(row.accent),flexGrow:row.amount}}/>)}</div>
-  <RankedBars rows={rows.map(row=>({id:row.id||"unassigned",name:row.name,accent:row.accent,value:row.amount,note:`${Math.round(row.amount/total*100)}%`}))} label="Spending by category"/>
+  <RankedBars rows={rows.map(row=>({id:row.id||"unassigned",name:row.name,accent:row.accent,value:row.amount,note:`${Math.round(row.amount/total*100)}%`}))} label="Spending by category" size={size}/>
  </div>;
 }
 
@@ -132,9 +132,9 @@ export function PlanActualGauges({paycheck,period}:{paycheck:Paycheck;period:Mon
   </li>;}}/>{(()=>{const planned=rows.reduce((sum,row)=>sum+(row.planned??0),0),recorded=rows.reduce((sum,row)=>sum+row.actual,0),over=rows.filter(row=>row.planned!==null&&row.actual>row.planned).length;return <dl className="muse-money-facts"><div><dt>Planned</dt><dd>{formatMoney(planned)}</dd><small>{rows.filter(row=>row.planned!==null).length} categories</small></div><div><dt>Recorded</dt><dd>{formatMoney(recorded)}</dd><small>this period</small></div><div><dt>{planned===0?"Unplanned":recorded>planned?"Over plan":"Still in plan"}</dt><dd>{formatMoney(Math.abs(planned-recorded))}</dd><small>{planned===0?"No plan for this period yet":over?`${over} ${over===1?"category":"categories"} over`:"Nothing over plan"}</small></div></dl>;})()}</>;
 }
 
-/** Three quick reads of the period's spending: pace, the biggest day and the largest single purchase. */
+/** Three quick reads of the period's spending: pace, the biggest day and the largest single purchase. Purchases only. */
 export function SpendingFacts({period,today}:{period:MoneyPeriod;today:string}){
- const {state}=useMoney(),items=periodTransactions(state,period);
+ const {state}=useMoney(),items=spendingTransactions(state,period);
  if(!items.length)return null;
  const byDay=new Map<string,number>();for(const item of items)byDay.set(item.date,(byDay.get(item.date)??0)+item.amountCents);
  const through=today<period.end?today:period.end,elapsed=Math.max(1,Math.round((utc(through<period.start?period.start:through)-utc(period.start))/DAY)+1);
@@ -142,7 +142,7 @@ export function SpendingFacts({period,today}:{period:MoneyPeriod;today:string}){
  return <dl className="muse-money-facts">
   <div><dt>Per day</dt><dd>{formatMoney(Math.round(items.reduce((sum,item)=>sum+item.amountCents,0)/elapsed))}</dd><small>over {elapsed} {elapsed===1?"day":"days"}</small></div>
   <div><dt>Biggest day</dt><dd>{formatMoney(bigDayAmount)}</dd><small>{fmt(bigDay,{weekday:"short",month:"short",day:"numeric"})}</small></div>
-  <div><dt>Largest purchase</dt><dd>{formatMoney(largest.amountCents)}</dd><small>{largest.merchant}</small></div>
+  <div><dt>Largest<span> purchase</span></dt><dd>{formatMoney(largest.amountCents)}</dd><small>{largest.merchant}</small></div>
  </dl>;
 }
 
@@ -155,7 +155,7 @@ export function Paged<T>({items,size,label,render}:{items:T[];size:number;label:
  </div>;
 }
 /** Ranked bars: biggest first, every bar on the same scale (across pages too), each with its share. */
-function RankedBars({rows,label}:{rows:{id:string;name:string;accent?:string;value:number;note?:string}[];label:string}){
+function RankedBars({rows,label,size=4}:{size?:number;rows:{id:string;name:string;accent?:string;value:number;note?:string}[];label:string}){
  const max=Math.max(1,...rows.map(row=>row.value)),sorted=[...rows].sort((a,b)=>b.value-a.value);
- return <Paged items={sorted} size={4} label={label} render={row=><li key={row.id} className="muse-money-rank" data-money-accent={row.accent} style={accentStyle(row.accent as never)}><span className="muse-money-rank-name">{row.name}</span><span className="muse-money-rank-track" aria-hidden="true"><span style={{width:`${row.value/max*100}%`}}/></span><span className="muse-money-rank-figures"><b>{formatMoney(row.value)}</b>{row.note&&<small>{row.note}</small>}</span></li>}/>;
+ return <Paged items={sorted} size={size} label={label} render={row=><li key={row.id} className="muse-money-rank" data-money-accent={row.accent} style={accentStyle(row.accent as never)}><span className="muse-money-rank-name">{row.name}</span><span className="muse-money-rank-track" aria-hidden="true"><span style={{width:`${row.value/max*100}%`}}/></span><span className="muse-money-rank-figures"><b>{formatMoney(row.value)}</b>{row.note&&<small>{row.note}</small>}</span></li>}/>;
 }

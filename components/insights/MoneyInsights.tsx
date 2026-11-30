@@ -8,13 +8,13 @@ import {InsightPanel} from './InsightPanel';
 import {InsightChart} from './InsightChart';
 import {useMuseState} from '../MuseSession';
 import {MuseChoiceMenu} from '../MuseChoiceMenu';
-import {formatMoney,categorySpending} from '@/lib/money';
+import {formatMoney,categoryTotals} from '@/lib/money';
 import {shortDate} from '@/lib/display-date';
 import {compareCounts} from '@/lib/insights/ranges';
 import type {ReturnTypeOfMetrics} from '@/lib/insights/metrics';
 import type {NormalizedInsights} from '@/lib/insights/normalize';
 export function MoneyInsights({revelations=[],metrics,previous,compare,input,onDate}:{revelations?:Revelation[];metrics:ReturnTypeOfMetrics;previous:ReturnTypeOfMetrics;compare:boolean;input:NormalizedInsights;onDate:(date:string)=>void}){const {money}=metrics,[category,setCategory]=useState(''),[savings,setSavings]=useMuseState('insights-savings-category','',true),comparison=compareCounts(money.spending,previous.money.spending,previous.money.transactions.length>0&&money.transactions.length>0);
- const categoryRows=money.transactions.flatMap(item=>{if(!category)return [{item,share:item.amountCents}];const match=categorySpending({...input.money,transactions:[item]},{...metrics.range,label:'Selected range'}).find(row=>(row.id||'unassigned')===category);return match?[{item,share:match.amount}]:[];});
+ const categoryRows=money.transactions.flatMap(item=>{if(!category)return [{item,share:item.amountCents}];const match=categoryTotals(input.money,[item]).find(row=>(row.id||'unassigned')===category);return match?[{item,share:match.amount}]:[];});
  const categoryData=money.categories.map((item)=>({id:item.id||'unassigned',label:item.name,color:accentCss(item.accent),amount:item.amount}));
  return <div className="muse-insight-sections"><InsightPanel title="Where your money has gone"><div className="muse-insight-money-total"><strong>{formatMoney(money.spending)}</strong><span>{money.transactions.length} recorded transactions · USD</span></div>{compare&&<p className="small-label">{comparison.difference===null?'Recorded-spending comparisons need transactions in both periods.':`Previous recorded spending ${formatMoney(previous.money.spending)} · ${comparison.percent===null?'percentage unavailable against a zero base':`${Math.abs(comparison.percent).toFixed(1)}% ${comparison.percent>=0?'higher':'lower'}`}.`} No records is not proof of no spending.</p>}<InsightChart title="Recorded spending over time" description="Transaction dates only. Credit-card purchases count once; payments, bills, expected recurring charges and money planned for savings does not become spending." kind="line" unit="money" labelKey="date" data={money.byDate} series={[{key:'spending',label:'Recorded spending',color:'var(--chart-3)'}]} hasData={money.transactions.length>0} onInspect={onDate}/></InsightPanel>
  <InsightPanel title="Financial revelations">{revelations.length?<RevelationList items={revelations}/>:<p className="card-description">A little more recorded financial history is needed for a supported observation.</p>}</InsightPanel>

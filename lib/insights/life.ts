@@ -1,11 +1,11 @@
-import {categorySpending,allocationActual,spendingTotal,periodTransactions} from '../money';
+import {categorySpending,allocationActual,spendingTotal,spendingTransactions} from '../money';
 import {nextRecurringDate,recurrenceLabel} from '../recurring';
 import {dailyNutrition} from '../nourish';
 import {mealSlots,mealLabels} from '../models';
 import {shiftDate,weekDates} from '../dates';
 import {within,rangeDays,type InsightRange} from './ranges';
 import type {NormalizedInsights} from './normalize';
-export function moneyMetrics(input:NormalizedInsights,range:InsightRange){const state=input.money,period={...range,label:'Selected range'},transactions=periodTransactions(state,period),categories=categorySpending(state,period),paychecks=state.paychecks.filter((paycheck)=>within(paycheck.receivedDate,range));
+export function moneyMetrics(input:NormalizedInsights,range:InsightRange){const state=input.money,period={...range,label:'Selected range'},transactions=spendingTransactions(state,period),categories=categorySpending(state,period),paychecks=state.paychecks.filter((paycheck)=>within(paycheck.receivedDate,range));
  const paycheckIds=new Set(paychecks.map((item)=>item.id)),allocations=state.allocations.filter((item)=>paycheckIds.has(item.paycheckId)).map((allocation)=>({...allocation,actual:allocationActual(state,allocation)}));
  const recurring=state.recurring.flatMap((item)=>{const occurrences:{id:string;recordId:string;date:string;name:string;amount:number|null;estimated:boolean;frequency:string}[]=[];let date=nextRecurringDate(item,range.start),count=0;while(date&&date<=range.end&&count++<733){occurrences.push({id:`${item.id}/${date}`,recordId:item.id,date,name:item.name,amount:item.amountCents??null,estimated:item.amountBehavior==='estimated',frequency:recurrenceLabel(item.recurrence)});date=nextRecurringDate(item,shiftDate(date,1));}return occurrences;});
  return {transactions,categories,paychecks,allocations,spending:spendingTotal(state,period),byDate:rangeDays(range).map((date)=>({date,spending:transactions.some(item=>item.date===date)?spendingTotal(state,{start:date,end:date,label:date}):null})),income:paychecks.reduce((sum,item)=>sum+(item.actualCents??0),0),incomeRecorded:paychecks.filter((item)=>item.actualCents!==undefined).length,planned:allocations.reduce((sum,item)=>sum+item.plannedCents,0),recordedAllocationActual:allocations.reduce((sum,item)=>sum+(item.actual??0),0),actualCoverage:allocations.filter((item)=>item.actual!==null).length,recurring,expected:recurring.reduce((sum,item)=>sum+(item.amount??0),0),unknownExpected:recurring.filter((item)=>item.amount===null).length};

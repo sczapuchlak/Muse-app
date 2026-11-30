@@ -833,6 +833,8 @@ A Little Moment is its own record (one per local date). It is never stored in Da
 - Series "Next up" is never an announced installment; missing whole numbers are reported, never assumed.
 - Reflections pages are set and concise: three wins, three memories; older pages keep their content.
 - Money summaries keep projected (paycheck, planned) and actual (recorded spending) apart.
+- **One definition of spending** (`spendingTransactions`, approved Nov 30): transfers and payments to a card are never spending in any total, count, chart, category, fact, Insight or No-Spend suggestion. They stay in the ledger, labelled, and still count toward paycheck plans and balances. A debit transaction is a card payment when its category matches only card plans in its paycheck; marking it "Not from a paycheck" makes it spending. Purchases on a card, loan payments and bill payments are spending.
+- **No-Spend Challenge** (Money → Spending) is owned by Money, never duplicated as a ritual. The person confirms each day; transactions only suggest, and a day never changes a transaction.
 
 ## Google Calendar (#35) — phase 1 approved 2026-11-08; implemented on feature branch, no hosted migration yet
 

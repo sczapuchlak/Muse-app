@@ -1332,6 +1332,16 @@ Approved 2026-11-17 (planning groups duplicated categories: "I would just use th
 - **Ring, ribbon and "Where it goes"** divide each paycheck by category (`planSegments`); rows show Category › Subcategory (`planLabel`). Insights' savings figure uses a chosen **Savings category**.
 - **Delete.** The category editor lists each subcategory as a rename field with Delete; the category has **Delete category** (Archive still keeps history instead). If something uses it, a confirmation names how many planned amounts, purchases, bills and recurring payments; they stay, without that category (or, for a subcategory, keep the category). Unused ones delete directly. Deleted categories are recorded so a stale tab can't bring them back.
 
+## Money: Spending V2 and the No-Spend Challenge — Staging acceptance pending
+
+- **Three columns** under the summary strip: Where it went, Day by day, No-Spend Challenge. One locked row height (940px of content and up); lists page inside it. Tablet: two charts, then the challenge full width; phone: stacked. The ledger pages 15 at a time.
+- **Scope.** The first two keep the reporting period. The challenge is by calendar month: it opens on today's month when the period holds today, otherwise the month the period mostly covers; its own arrows are independent, and changing the period re-opens it on that period's month.
+- **A day** is no-spend, spending, not marked or future. An empty day is never a success. Today's ring is not a classification. Future days can't be marked. Choosing an answer never toggles: choose the other one, or Clear.
+- **Suggestions** (optional): counted purchases suggest a spending day; none suggests confirming no-spend. Transfers, card payments (separate records), excluded categories or subcategories, and purchases linked to a bill (a setting) don't count. Splits count part by part; a purchase with no category counts. Nothing is ever marked automatically.
+- **Streak:** consecutive confirmed no-spend dates across months. Unmarked today never breaks it. An unmarked past day ends the run until it is filled in, and then the run is recounted.
+- **Success rate:** confirmed no-spend days ÷ elapsed days in the month, from the day the challenge began (or the earliest marked day). Today joins once marked. Unmarked days are named beside it, never counted as spending.
+- **Full view:** `/money?view=spending&challenge=1`, inside Spending (no new tab). Turning the challenge off keeps every day.
+
 ## Money: paycheck actuals and financial record cohesion — local, awaiting approval to commit
 
 Spec 2026-11-17 ("Paycheck Actuals & Financial Record Cohesion", plus: one recurring bill funded by several plans and paid in parts; recurring bills in both Bills and Recurring; paycheck bills populated automatically).
