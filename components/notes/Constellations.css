@@ -261,3 +261,50 @@
  .muse-thought-card:is(:hover,:focus-within)>.muse-thought-top .muse-thought-actions{background:linear-gradient(90deg,transparent,var(--glass-background) 14px)}
 }
 .muse-thought-card>.muse-thought-top .muse-thought-actions{display:flex;flex-direction:row-reverse;align-items:center}
+
+/* ── Modern notes (Nov 30: "outdated and dusty, I want modern") ──
+   Calm glass cards: a soft wash and a hairline border in the note's tag colour, no tape, no tilt, crisp sans titles,
+   round checks. A gentle lift and glow on hover. Untagged notes are neutral glass. */
+.muse-constellation-results:not(#\#) .muse-thought-card{
+ --note:var(--item-accent,color-mix(in srgb,var(--foreground) 40%,transparent));
+ transform:none;padding:16px 16px 12px;border-radius:18px;border:1px solid color-mix(in srgb,var(--note) 30%,var(--glass-border));
+ background:radial-gradient(130% 90% at 0% 0%,color-mix(in srgb,var(--note) 17%,transparent),transparent 62%),linear-gradient(var(--glass-background),var(--glass-background));
+ box-shadow:0 1px 0 color-mix(in srgb,#fff 6%,transparent) inset,0 10px 24px -20px rgb(0 0 0 / .55)}
+.muse-constellation-results:not(#\#) .muse-thought-card::after{content:none}
+.muse-constellation-results:not([data-layout=list]):not(#\#) .muse-thought-card:is(:hover,:focus-within){transform:translateY(-2px);border-color:color-mix(in srgb,var(--note) 55%,var(--glass-border));box-shadow:0 16px 32px -22px color-mix(in srgb,var(--note) 90%,transparent)}
+.muse-constellation-results:not(#\#) .muse-thought-card[data-dragging]{opacity:.45}
+/* Type: a crisp sans title, calm body */
+.muse-constellation-results .muse-thought-card .muse-thought-open h2{font-family:var(--font-ui,inherit);font-weight:650;font-size:1rem;letter-spacing:-.01em;line-height:1.3}
+.muse-constellation-results .muse-thought-card .muse-thought-open p{font-size:.86rem;line-height:1.5}
+.muse-constellation-results .muse-thought-card>.small-label{display:inline-flex;align-items:center;gap:8px;margin:10px 0 4px;color:color-mix(in srgb,var(--note) 60%,var(--foreground));font-weight:650;letter-spacing:.08em}
+/* Round checks in the note's colour */
+.muse-constellation-results .muse-thought-checklist{display:grid;gap:2px;margin:2px 0 0}
+.muse-constellation-results .muse-thought-checklist label{gap:10px;min-height:30px;font-size:.86rem}
+.muse-constellation-results .muse-thought-checklist input{-webkit-appearance:none;appearance:none;display:grid;flex:none;width:18px;height:18px;margin:0;border:1.5px solid color-mix(in srgb,var(--note) 60%,var(--text-muted));border-radius:50%;background:transparent;cursor:pointer;transition:background-color .15s ease,border-color .15s ease}
+.muse-constellation-results .muse-thought-checklist input:checked{border-color:transparent;background:var(--note) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3.2 3L15 6.5' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/13px no-repeat}
+.muse-constellation-results .muse-thought-checklist input:focus-visible{outline:2px solid var(--focus-ring,var(--accent-primary));outline-offset:2px}
+.muse-constellation-results .muse-thought-checklist [data-complete=true]{color:var(--text-muted);text-decoration-color:color-mix(in srgb,var(--note) 60%,transparent)}
+/* Tags: soft pills in their colour, the date a whisper */
+.muse-constellation-results .muse-thought-card .muse-board-card-tags .muse-board-tag{padding:2px 9px;border-radius:999px;border:0;background:color-mix(in srgb,var(--item-accent,var(--note)) 20%,transparent);color:color-mix(in srgb,var(--item-accent,var(--note)) 75%,var(--foreground));font-size:.7rem;font-weight:600}
+.muse-constellation-results .muse-thought-card .muse-board-card-tags .muse-board-tag::before{content:none}
+.muse-constellation-results .muse-thought-card .muse-board-reminder-chip{padding:4px 10px;border-radius:999px;border:0;background:color-mix(in srgb,var(--note) 16%,transparent);color:var(--foreground);font-size:.74rem}
+@media (prefers-reduced-motion:reduce){.muse-constellation-results:not(#\#) .muse-thought-card{transition:none}.muse-constellation-results:not(#\#) .muse-thought-card:is(:hover,:focus-within){transform:none}}
+
+/* Header numbers at a glance (shared with nothing else yet; Rituals' score style) */
+.muse-ms-glance{display:flex;align-items:stretch;margin:0}
+.muse-ms-glance>div{display:flex;flex-direction:column-reverse;justify-content:center;gap:2px;padding:0 18px;border-left:1px solid var(--divider)}
+.muse-ms-glance>div:first-child{border-left:0;padding-left:0}
+.muse-ms-glance dd{margin:0;font-family:var(--font-editorial);font-size:1.85rem;font-weight:500;line-height:1}
+.muse-ms-glance dd small{font-size:.55em;color:var(--text-muted)}
+.muse-ms-glance dt{color:var(--text-muted);font-size:.62rem;font-weight:650;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
+.muse-board-hero[data-compact] .muse-ms-glance-slot{display:flex;align-items:center;justify-content:flex-end;min-width:0}
+@container muse-content (max-width:900px){.muse-ms-glance>div{padding:0 12px}.muse-ms-glance dd{font-size:1.5rem}}
+@container muse-content (max-width:640px){.muse-board-hero[data-compact] .muse-ms-glance-slot{grid-column:1/-1;grid-row:auto;justify-content:space-between;margin-top:4px}.muse-ms-glance{width:100%;justify-content:space-between}.muse-ms-glance>div{padding:0 8px}.muse-ms-glance dt{font-size:.56rem;letter-spacing:.08em}}
+/* A note's look (Nov 30, round 3: "a top thicker border of whatever gradient colour that tag is"): a 6px band in the
+   tag's paint (its gradient when it has one) across the top, painted as a background layer so it follows the rounded
+   corners, over a richer wash of the same colour. */
+.muse-constellation-results:not(#\#) .muse-thought-card{
+ --note-band:var(--tag-paint,linear-gradient(90deg,var(--note),color-mix(in srgb,var(--note) 55%,var(--accent-secondary))));
+ padding-top:20px;border-color:color-mix(in srgb,var(--note) 42%,var(--glass-border));
+ background:var(--note-band) top/100% 6px no-repeat,radial-gradient(140% 100% at 0% 0%,color-mix(in srgb,var(--note) 26%,transparent),transparent 64%),linear-gradient(var(--glass-background),var(--glass-background))}
+.muse-constellation-results:not(#\#) .muse-thought-card>.muse-thought-top{top:13px}

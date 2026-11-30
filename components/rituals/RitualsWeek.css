@@ -52,7 +52,8 @@
 
 /* ── A group: its gradient runs down the left edge; the theme ring takes the group's colours ── */
 .muse-ritual-group.muse-rg{--card-border-gradient:linear-gradient(100deg,color-mix(in srgb,var(--ritual-gradient-start) 85%,transparent),color-mix(in srgb,var(--ritual-gradient-end) 45%,transparent) 45%,color-mix(in srgb,var(--ritual-gradient-start) 28%,transparent));--ritual-group-padding:0;padding:12px 18px 10px 26px;overflow:hidden}
-.muse-ritual-group.muse-rg::before{inset:0 auto 0 0;width:7px;height:auto;border-radius:var(--card-radius) 0 0 var(--card-radius);background:var(--ritual-side-gradient,linear-gradient(180deg,var(--ritual-gradient-start),var(--ritual-gradient-end)));box-shadow:0 0 16px color-mix(in srgb,var(--ritual-gradient-start) 60%,transparent)}
+/* The strip is square; the group clips it (overflow:hidden + its radius), so it curves with the corners. */
+.muse-ritual-group.muse-rg::before{inset:0 auto 0 0;width:7px;height:auto;border-radius:0;background:var(--ritual-side-gradient,linear-gradient(180deg,var(--ritual-gradient-start),var(--ritual-gradient-end)));box-shadow:0 0 16px color-mix(in srgb,var(--ritual-gradient-start) 60%,transparent)}
 .muse-rg-head{display:flex;align-items:center;gap:14px;min-height:48px}
 .muse-rg .muse-rg-mark.muse-mark{--mark-a:var(--ritual-gradient-start)!important;--mark-b:var(--ritual-gradient-end)!important}
 /* The name is never clipped (the italic serif "g" in "glow" lost its tail to overflow:hidden); the count gives way first. */

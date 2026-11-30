@@ -965,3 +965,13 @@ From her two references (a seven-column meal planner for structure; the Rituals 
 - **Spaces:** each section wears its colour as a 6px side edge, top to bottom (section accent, else the space's colour/gradient), as Rituals groups do. An empty space's library card shows its sections as chips, or three faint lines of a checklist waiting, instead of a blank body.
 - **Rituals:** group names are never clipped; a connected ritual shows a small link mark by its name (tooltip names the source) instead of a "From …" pill under the rhythm.
 - **Planner:** Agenda is hidden from the tabs (`visiblePlannerTabs`); `?view=agenda` still opens it so event links keep working.
+
+## Mindspace redesign, round 2 (Nov 30) — SHIPPED (PR #273)
+
+Her review of #272: the corner graphics were "ugly little … mini versions", the notes "outdated and dusty, I want modern", the library "window with the stars" dated, and straight edge strips didn't sit in rounded boxes.
+- **Headers:** no corner art (`MindspaceArt` and `ListHeroArt` removed). Sticky Board shows its numbers as a glance (`MindspaceGlance`: big editorial figures, small labels, dividers); the Spaces library header stays numberless (her Nov 26 rule) and is just its title band.
+- **Modern notes:** calm glass cards, a soft wash and hairline border in the tag's colour, no tape, no tilt, sans titles, round checks in the note's colour, soft tag pills, a gentle lift on hover.
+- **Library cards:** a short **soft colour band** in the space's own colours (her pick over a no-cover card or photo-first) replaces the drawn scenes and stars; gradient edge; bigger title; what's next as hairline rows with round checks; progress as a ring with the count.
+- **Space page header:** the corner star art became a score (big %, "x of y done", bar in the space's colours).
+- **Edges everywhere** (Rituals groups, Spaces sections, library cards) are square strips clipped by the container's rounded corner, so they curve with it.
+- **Notes, round 3:** a 6px band in the tag's paint (its gradient when it has one) across the top of each note, painted as a background layer so it follows the corners, over a richer wash.
