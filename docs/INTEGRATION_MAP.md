@@ -220,3 +220,15 @@ Cohesion check: Books owns DNF and its reading cycle, while import provenance ho
 | Planned-meal nutrition (fallback, labelled) | `meal_assignments` | Meals |
 
 Week summaries, streak, balance and monthly trends are derived at read time (`lib/wellness-week.ts`, `lib/wellness-aggregates.ts`) and never stored. Planner tasks and Rituals are not copied into the week.
+
+## Rituals → Routines (Cohesion Check, Nov 30) — implemented, acceptance pending
+
+"Rituals = did I do it? Routines = help me do it."
+
+1. **Authoritative source.** Routines owns `routines`, `routine_steps`, `routine_step_templates`, `routine_sessions`, `routine_runs` (the one session in progress) and `routine_settings`.
+2. **Related owners.** Rituals owns habits and entries; Wellness owns goals, movement and water; Envision owns aspirations; Books owns reading time; Planner owns task time.
+3. **Duplicates.** None. A linked Ritual, goal or aspiration is an id plus a name snapshot. Reading a book is never timed here: that activity opens Books. Task time stays in Planner. Practice time is not added to global Insights, so nothing is counted twice.
+4. **Optional relationships.** All of them. A session may mark Rituals when it is saved, through the Rituals store (its only writer), once per session: a checkbox is ticked, a duration Ritual gains the minutes, a weekly-target Ritual counts one. The mark is recorded on the session (`pending`, `applied`, `already`, `unavailable`, `reversed`), so removing or correcting a session takes back exactly what it added. Connected Rituals aren't offered (they read their own source). Goals and aspirations are only named beside the practice; their progress is never changed and no percentage is inferred for a skill.
+5. **Patterns.** `AtlasBand`, `PagedList`, `Donut`, `MuseHeading`, `MuseSegmented`, `MusePaintPicker`, `EmojiButton`, `uploadBoardImage`/`SpaceImg`, `useMuseDialog`, Muse sounds, the Spaces pointer drag, the Books long-stretch question.
+6. **Place in the cycle.** Live: between intending (Intentions, Goals) and reflecting (Rituals history, practice history).
+7. **Now or later.** Now: everything above. Later, with a decision: goals that count practice time, a Skills home, a Planner task link, reminders.

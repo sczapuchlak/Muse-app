@@ -979,3 +979,11 @@ Her review of #272: the corner graphics were "ugly little … mini versions", th
 ## Spaces card illustrations (Nov 30, round 3) — SHIPPED (PR #274)
 
 Her: "the actual space containers are kind of ugly … I want pretty images, even if it's just illustrations" and "cooler gradients". Library card covers are now `SpaceScene`: a full-width landscape in the space's own colours (rich three-stop sky, glowing sun or crescent, three rolling hills deepening into the card), one detail per kind (trip: paper plane and trail; routine: bubbles; checklist: clouds and birds; home: a little house; gifts: confetti), seeded by the space id. SVG, no motion, theme-agnostic (colours come from the space).
+
+## Routines (Nov 30) — implemented, acceptance pending
+
+- **Library:** the Atlas band (own art: a ring of time with a star for its hand), a one-card Quick timer, compact routine cards (gradient tile and edge in the routine's two inks `--rt-a`/`--rt-b`, a step strip drawn to the routine's real proportions, Start), then equal-height rows: donut and bars | this week beside last and eight weeks; paged sessions | hold history. A week is compared with the same weekday last week, never a Monday with a whole week. No statistic panels before there is a first session.
+- **One routine:** read first (band, numbered steps, every session by day, holds); editing is a separate, explicit view.
+- **Builder:** one typed line is one step ("Pigeon 60s each side", "Rest 15s"); details open per step. Drag handles work for mouse, pen and touch (placement comes from the pointer event, never the last painted frame); arrow keys on the handle and Move up/down are the alternatives. Unsaved work survives a reload of an existing routine.
+- **Runner:** the only immersive surface. The routine's inks are the sky; the ring is the clock, a star leads it, one bead per step. Motion stops under reduced motion and Quiet magic.
+- **Indicator:** a small pill above the phone menu or bottom right on desktop; it can be made smaller, never dismissed into loss.

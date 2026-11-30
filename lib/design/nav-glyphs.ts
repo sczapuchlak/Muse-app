@@ -12,6 +12,7 @@ export const navGlyphs:Record<string,Art>={
  'insights:overview':a('bars',1),'insights:plans':a('checklist',3),'insights:mood':a('smile',2),'insights:money':a('coins',4),'insights:nourish':a('pulse',5),'insights:astrology':a('planet',7),'insights:collections':a('openbook',6),
  'journal:today':a('quill',5),'journal:journals':a('journal',2),'journal:history':a('openbook',7),'journal:insights':a('bars',4),
  'mindspace:board':a('lightbulb',4),'mindspace:lists':a('list',1),
+ 'rituals:rituals':a('flame',2),'rituals:routines':a('hourglass',1),
  'wellness:mood':a('smile',2),'wellness:goals':a('target',1),'wellness:plan':a('utensils',4),'wellness:grocery':a('basket',3),
  'books:dashboard':a('pie',5),'books:library':a('openbook',2),'books:plans':a('calendar',8),'books:atlas':a('globe',6),
  'tarot:table':a('spread',6),'tarot:grimoire':a('scroll',4),'tarot:journal':a('journal',2),

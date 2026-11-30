@@ -3,7 +3,7 @@ import type {ReactNode} from 'react';
 import {MuseIcon,type MuseIconName} from '@/components/MuseIcon';
 
 export type BandStat={icon:MuseIconName;value:string;label:string};
-export type BandArtKind='overview'|'patterns'|'milestones';
+export type BandArtKind='overview'|'patterns'|'milestones'|'practice';
 const Grad=({id}:{id:string})=><defs><linearGradient id={id} x1="0" y1="0" x2="1" y2="1"><stop offset="0" style={{stopColor:'var(--accent-primary)'}}/><stop offset="1" style={{stopColor:'var(--accent-secondary)'}}/></linearGradient></defs>;
 const spark='M0 -9 Q1.6 -1.6 9 0 Q1.6 1.6 0 9 Q-1.6 1.6 -9 0 Q-1.6 -1.6 0 -9Z';
 /**
@@ -22,6 +22,10 @@ export function BandArt({kind}:{kind:BandArtKind}){
   <circle className="muse-band-glow" cx="38" cy="34" r="15"/><path className="muse-band-ray" d="M38 8v6M20 16l4 4M56 16l-4 4M12 32h6M58 32h6"/>
   <path fill="none" stroke={`url(#${g})`} strokeWidth="5" strokeLinecap="round" d="M6 42c6-5 12-5 18 0s12 5 18 0 12-5 18 0 8 4 10 2"/>
   <path fill="none" stroke={`url(#${g})`} strokeWidth="4" strokeLinecap="round" opacity=".7" d="M10 52c6-4 11-4 16 0s11 4 16 0 11-4 16 0 6 3 8 1"/></svg></span>;
+  // Routines (Rituals): a ring of time, most of the way round, with a star where the hand is.
+ if(kind==='practice')return <span className="muse-band-art" data-kind={kind} aria-hidden="true"><svg viewBox="0 0 76 64"><Grad id={g}/>
+  <circle cx="38" cy="33" r="23" fill="none" stroke="color-mix(in srgb,var(--foreground) 14%,transparent)" strokeWidth="5"/><path fill="none" stroke={`url(#${g})`} strokeWidth="6" strokeLinecap="round" d="M38 10a23 23 0 1 1-21.6 31"/>
+  <path className="muse-band-glow" transform="translate(16.4 41)" d={spark}/><path className="muse-band-line" d="M38 22v11l7 5"/><circle className="muse-band-dot" cx="66" cy="12" r="1.7"/><circle className="muse-band-dot" cx="10" cy="14" r="1.3"/></svg></span>;
  return <span className="muse-band-art" data-kind={kind} aria-hidden="true"><svg viewBox="0 0 76 64"><Grad id={g}/>
   <rect fill={`url(#${g})`} x="12" y="50" width="52" height="9" rx="2.5"/><rect fill={`url(#${g})`} opacity=".8" x="16" y="40" width="44" height="9" rx="2.5"/><rect fill={`url(#${g})`} opacity=".62" x="20" y="30" width="38" height="9" rx="2.5"/>
   <path className="muse-band-line" d="M20 54.5h10M24 44.5h8M28 34.5h7"/><path className="muse-band-pole" d="M44 30V6"/><path className="muse-band-glow" d="M44 6l16 5-16 6z"/>
