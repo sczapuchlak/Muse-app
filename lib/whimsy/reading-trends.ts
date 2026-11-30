@@ -71,7 +71,7 @@ export function movementLine(key:TrendKey,m:Movement):string{
   default:return `${amount} fewer than the 30 days before`;
  }
 }
-export const movementBadge=(m:Movement)=>m.tone==='up'?`↗ ${m.percent}%`:m.tone==='down'?`↘ ${m.percent}%`:m.tone==='new'?'↗ new':m.tone==='same'?'→ steady':'';
+export const movementBadge=(m:Movement)=>m.tone==='up'?`↗\uFE0E ${m.percent}%`:m.tone==='down'?`↘\uFE0E ${m.percent}%`:m.tone==='new'?'↗\uFE0E new':m.tone==='same'?'→ steady':'';
 
 /** Where each metric opens in the Reading Atlas. */
 export const TREND_DESTINATIONS:Record<TrendKey,string>={

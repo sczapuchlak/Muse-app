@@ -701,7 +701,17 @@ Stephanie approved importing the HeartYearning Dream Symbols Dataset with attrib
   - A recorded zero is real.
   - A missing duration or nutrient makes the measurement incomplete, never zero.
   - Copy is non-punitive: "Below target", not "Failed".
-- **Supported scope only.** Steps and sleep are not tracked, and external health connections need separate approval.
+- **Supported scope only.** Sleep is not tracked, steps are typed by hand, and external health connections need separate approval.
+
+### Weekly Wellness V2 — approved November 2026
+
+- Wellness keeps its four tabs. Goals is one page: the goals band (the week on screen), the Monday–Sunday week, then Progress & Trends.
+- The week is a view. Workouts are the existing planned movement, completed records and outcomes; water is the Daily Edit total; steps are the existing step days. Nothing is entered twice.
+- Several workouts share a day and complete independently. Only today or earlier can be checked off. A rest day is an outcome: never a workout, never a miss. One workout of the same name per day (the existing rule).
+- Moving a plan never moves a completed record. "Repeat last week" copies plans (never completions) to today onward, with undo. It is a copy, not a recurrence engine, and is the approved way to repeat a routine; rule-based recurrence is not planned.
+- Nutrition is optional and hidden until shown. Daily totals are typed (`nutrition_days`), separate from planned meals; with no entry, a planned-meal total may show, labelled "planned". Nothing is copied from meals unless asked. Nutrition goals keep measuring planned meals as before.
+- Workout streak is weeks in a row with at least one completed workout; an open week never breaks it. (The earlier page had no streak; this is new and derived.)
+- Workout kinds and macros use charts 1–3, the only inks distinct in every theme.
 
 ## Insights 2.0 — Life at a Glance (#97) — approved November 2026
 

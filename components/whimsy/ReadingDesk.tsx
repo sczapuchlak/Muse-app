@@ -27,7 +27,7 @@ function Spotlight({book,sessions,cover,busy,canStart,onOpen,onStart,onLog,onMov
   <CoverGlow url={book.coverUrl}/>
   <button type="button" className="muse-desk-spot-cover" onClick={onOpen} aria-label={`Open ${book.title}`} tabIndex={-1}>{cover}</button>
   <div className="muse-desk-spot-body">
-   <h4><button type="button" className="muse-desk-spot-title" onClick={onOpen}>{book.title}</button></h4>
+   <h4><button type="button" className="muse-desk-spot-title" onClick={onOpen} title={book.title}><span className="muse-desk-spot-name">{book.title}</span></button></h4>
    <p className="muse-desk-tile-author">{book.author||'Author not recorded'}</p>
    <ul className="muse-desk-spot-facts">{book.startedOn&&<li><MuseIcon name="calendar" size={14}/><span>Started {startedLabel(book.startedOn)}</span></li>}{seconds>0&&<li><MuseIcon name="timer" size={14}/><span>{readTime(seconds)} read</span></li>}</ul>
    <div className="muse-desk-spot-progress">
@@ -66,7 +66,7 @@ export function ReadingDesk({books,sessions,renderCover,busy,canStart,onOpen,onS
    {book?<div className="muse-desk-split" data-alone={others.length===0||undefined}>
     <div className="muse-desk-current"><span className="muse-desk-current-label">Current read</span><Spotlight key={book.id} book={book} sessions={sessions} cover={renderCover(book)} busy={busy} canStart={canStart} onOpen={()=>onOpen(book)} onStart={()=>onStart(book)} onLog={()=>onLog(book)} onMove={status=>onMove(book,status)}/></div>
     {others.length>0&&<div className="muse-desk-others"><div className="muse-desk-others-head"><span className="muse-desk-others-label">Also reading</span>{pages>1&&<span className="muse-desk-others-nav"><small className="type-numeric">{page*SHOWN+1}–{Math.min(others.length,page*SHOWN+SHOWN)} of {others.length}</small><button type="button" aria-label="Previous books" disabled={page===0} onClick={()=>setAt(page-1)}><MuseIcon name="chevron" size={14}/></button><button type="button" aria-label="Next books" disabled={page>=pages-1} onClick={()=>setAt(page+1)}><MuseIcon name="chevron" size={14}/></button></span>}</div>
-     <div className="muse-desk-picks" role="list" aria-label="Your other books">{shown.map(b=>{const pct=percentOf(b,sessions);return <button key={b.id} type="button" role="listitem" className="muse-desk-also" aria-label={`Show ${b.title}${pct!==null?`, ${pct}% read`:''}`} title={b.title} onClick={()=>setPicked(b.id)}>
+     <div className="muse-desk-picks" data-count={shown.length} role="list" aria-label="Your other books">{shown.map(b=>{const pct=percentOf(b,sessions);return <button key={b.id} type="button" role="listitem" className="muse-desk-also" aria-label={`Show ${b.title}${pct!==null?`, ${pct}% read`:''}`} title={b.title} onClick={()=>setPicked(b.id)}>
       <span className="muse-desk-pick-cover"><Cover book={b}/></span><span className="muse-desk-also-copy"><strong>{b.title}</strong><small>{b.author||'Author not recorded'}</small>{pct!==null?<><span className="muse-desk-also-meter" style={{'--fill':`${Math.max(pct,3)}%`} as CSSProperties}><i/></span><small className="type-numeric">{pct}% read</small></>:<small>Progress not recorded</small>}</span></button>;})}</div></div>}
    </div>:empty}
   </section>

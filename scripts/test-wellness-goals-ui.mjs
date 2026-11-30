@@ -22,7 +22,7 @@ const {readPlanner,writePlanner}=load('lib/data/planner'),{createTask}=load('lib
 const {readMoney}=load('lib/data/money'),{persistedInsights}=load('lib/insights/persisted'),{calculateInsights}=load('lib/insights/metrics'),{recapFacts}=load('lib/insights/across');
 const zone='America/Los_Angeles',today=todayInTimeZone(zone),now=()=>new Date().toISOString(),uuid=()=>crypto.randomUUID();
 const users=[],directory=mkdtempSync(join(tmpdir(),'muse-wellness-ui-'));let chrome,socket,captured=0;
-async function account(label){const email=`${label}-${uuid()}@example.test`;const invite=must(await admin.auth.admin.generateLink({type:'invite',email}));users.push(invite.user.id);const link=must(await admin.auth.admin.generateLink({type:'magiclink',email}));const c=createClient(url,process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,options);must(await c.auth.verifyOtp({type:'magiclink',token_hash:link.properties.hashed_token}));const profile=must(await c.from('profiles').select('revision').single());must(await c.rpc('save_account_preferences',{p_expected_revision:profile.revision,p_command_id:uuid(),p_patch:{time_zone:zone}}));return {c,id:invite.user.id,email};}
+async function account(label){const email=`${label}-${uuid()}@example.test`;const invite=must(await admin.auth.admin.generateLink({type:'invite',email}));users.push(invite.user.id);const link=must(await admin.auth.admin.generateLink({type:'magiclink',email}));const c=createClient(url,process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,options);must(await c.auth.verifyOtp({type:'magiclink',token_hash:link.properties.hashed_token}));const profile=must(await c.from('profiles').select('revision').single());must(await c.rpc('save_account_preferences',{p_expected_revision:profile.revision,p_command_id:uuid(),p_patch:{time_zone:zone}}));sql(`update public.profiles set time_zone_confirmed_at=now(),onboarded_at=now() where id='${invite.user.id}'`);return {c,id:invite.user.id,email};}
 try{
  // ---------- Synthetic history (owner writes through the real RPCs) ----------
  const a=await account('wellness-ui');
@@ -90,15 +90,18 @@ try{
  await send('Page.enable');await send('Runtime.enable');await send('Network.enable');await viewport(1280);
  const signIn=must(await admin.auth.admin.generateLink({type:'magiclink',email:a.email}));
  await send('Page.navigate',{url:`${origin}/auth/confirm?token_hash=${encodeURIComponent(signIn.properties.hashed_token)}&type=email&next=${encodeURIComponent('/nourish?view=goals')}`});
- await until(()=>!!document.querySelector('.muse-wellness-goals .muse-goal-card'),'Wellness → Goals loads with goal cards');
+ await until(()=>!!document.querySelector('.muse-ww-band .muse-ww-measure'),'Wellness → Goals loads with the goals band');
+ assert.match(await evaluate(()=>document.querySelector('.muse-wellness-goals').innerText),new RegExp(`By month[\\s\\S]*${today.slice(0,4)}`),'year label resolves');
+ // V2 (Nov 29): goal cards open from the band's Details.
+ await click('Details','.muse-ww-bandlinks button');await until(()=>!!document.querySelector('#wellness-goal-details .muse-goal-card'),'Goal cards open in Details');
 
  // ---------- Goals: planned nutrition, historical targets, missing vs completed ----------
- const goalsText=await evaluate(()=>document.querySelector('.muse-wellness-goals').innerText);
- assert.match(goalsText,/Protein \(planned\)/);assert.match(goalsText,/From planned meals, not confirmed intake/);assert.match(goalsText,new RegExp(`By month[\\s\\S]*${today.slice(0,4)}`),'year label resolves');
+ const goalsText=await evaluate(()=>document.querySelector('#wellness-goal-details').innerText);
+ assert.match(goalsText,/Protein \(planned\)/);assert.match(goalsText,/From planned meals, not confirmed intake/);
  assert.ok(await evaluate(()=>{const card=[...document.querySelectorAll('.muse-goal-card')].find(c=>c.innerText.includes('Protein (planned)'));return !!card&&!/^(Met|Below target)$/.test(card.querySelector('.muse-goal-chip').textContent.trim());}),'Planned nutrition never shows a plain Met/Below target chip');
  assert.ok(await evaluate(()=>[...document.querySelectorAll('.muse-goal-card')].some(c=>c.innerText.includes('Workouts · per week')&&[...c.querySelectorAll('.muse-goal-strip li')].some(li=>li.title.includes('of 3 sessions'))&&[...c.querySelectorAll('.muse-goal-strip li')].some(li=>li.title.includes('of 4 sessions')))),'Strip shows earlier weeks against their earlier target');
  assert.ok(await evaluate(()=>{const h=document.querySelector('.muse-goal-card-hydration');return !!h.querySelector('li[data-status="unknown"]')&&!!h.querySelector('li[data-status="missed"]')&&!!h.querySelector('li[data-status="achieved"]');}),'Hydration distinguishes no record, below goal and met');
- await capture('goals','.muse-wellness-goals');
+ await capture('goals','#wellness-goal-details');
  // Create, edit within the period, pause, resume and retire through the UI; confirm each on the server.
  await click('Add a goal');await until(()=>!!document.querySelector('#wellness-goal-editor[open]'),'Goal editor opens');
  await capture('goal-editor','#wellness-goal-editor');

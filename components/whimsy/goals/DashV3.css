@@ -320,3 +320,52 @@ a.muse-dv3-title:hover h3{text-decoration:underline;text-underline-offset:4px;te
 @container muse-desk (max-width:460px){.muse-dv4 .muse-desk-spot-cover:not(#\#):not(#\#){height:auto;width:96px;max-height:none}}
 /* The spotlight is no longer a card (its glow is off here): no rounded clip, which shaved the cover's top-left border. */
 .muse-dv4 .muse-dash-reading .muse-desk-split .muse-desk-spot:not(#\#):not(#\#){border-radius:0;overflow:visible;isolation:auto}
+
+/* ── iPad (Safari), Nov 29 ───────────────────────────────────────────────────────────────────────────────────────
+   Nothing here is sized from its row's height: Safari resolves an `auto` column holding a height:100% book to the wrong
+   width, so a tall title pushed the details out of the card. Covers take a width from the card (cqi) and their height
+   from 2:3; rows grow with what is in them instead of letting it overlap; a title's line limit sits on a span, because
+   Safari ignores it on a button. One book in a place made for more fills the place. */
+.muse-dv4 .muse-dash-reading .muse-desk-reading:not(#\#):not(#\#){grid-template-rows:auto minmax(min-content,1fr)!important}
+.muse-dv4 .muse-desk-current,.muse-dv4 .muse-dash-reading .muse-desk-others:not(#\#):not(#\#){grid-template-rows:auto minmax(min-content,1fr)}
+.muse-dv4 .muse-dash-reading .muse-desk-split .muse-desk-spot:not(#\#):not(#\#):not(#\#){grid-template-columns:clamp(96px,23cqi,176px) minmax(0,1fr)!important;grid-template-rows:minmax(min-content,1fr) auto}
+.muse-dv4 .muse-desk-spot-cover:not(#\#):not(#\#):not(#\#){width:100%;height:auto;max-height:none;box-sizing:border-box;aspect-ratio:2/3;align-self:start}
+.muse-dv4 .muse-desk-spot-body:not(#\#):not(#\#){min-height:min-content;max-width:100%}
+.muse-dv4 .muse-desk-spot-body:not(#\#)>*{flex:none;min-width:0;max-width:100%}
+.muse-dv4 .muse-desk-spot-title:not(#\#):not(#\#){display:block;width:100%;-webkit-line-clamp:unset;white-space:normal}
+.muse-desk-spot-name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;padding-bottom:.08em}
+.muse-dv4 .muse-desk-spot-pages:not(#\#):not(#\#){flex-wrap:wrap;gap:2px 10px}
+.muse-dv4 .muse-desk-pool{max-width:100%}
+.muse-dv4 .muse-desk-also:not(#\#):not(#\#){grid-template-columns:clamp(48px,11cqi,74px) minmax(0,1fr)!important;height:auto;min-height:0}
+.muse-dv4 .muse-desk-also .muse-desk-pick-cover:not(#\#):not(#\#){display:block;width:100%!important;height:auto;max-height:none;aspect-ratio:2/3}
+.muse-dv4 .muse-dash-reading .muse-desk-split .muse-desk-picks:not(#\#):not(#\#){height:auto;grid-template-rows:repeat(2,minmax(min-content,1fr))!important}
+@container muse-desk (min-width:461px){
+ .muse-dv4 .muse-dash-reading .muse-desk-split .muse-desk-picks[data-count="1"]:not(#\#):not(#\#){grid-template-rows:minmax(min-content,1fr)!important}
+ .muse-dv4 .muse-desk-picks[data-count="1"] .muse-desk-also:not(#\#):not(#\#){grid-template-columns:minmax(0,1fr)!important;align-content:center;justify-items:center;gap:12px!important;padding:14px!important;text-align:center!important}
+ .muse-dv4 .muse-desk-picks[data-count="1"] .muse-desk-pick-cover:not(#\#):not(#\#):not(#\#){width:clamp(80px,17cqi,130px)!important}
+ .muse-dv4 .muse-desk-picks[data-count="1"] .muse-desk-also-copy{width:100%}
+}
+@container muse-desk (max-width:460px){
+ .muse-dv4 .muse-dash-reading .muse-desk-split .muse-desk-spot:not(#\#):not(#\#):not(#\#){grid-template-columns:96px minmax(0,1fr)!important}
+ .muse-dv4 .muse-desk-also:not(#\#):not(#\#){grid-template-columns:52px minmax(0,1fr)!important}
+ .muse-dv4 .muse-dash-reading .muse-desk-split .muse-desk-picks:not(#\#):not(#\#){grid-template-rows:none!important}
+}
+/* Goals: the header stays with its list; any extra height is shared between the rows */
+.muse-dv4-goals>.muse-dv3-goals:not(#\#){grid-template-rows:auto minmax(min-content,1fr);align-content:stretch}
+.muse-dv4-goals>.muse-dv3-goals>.muse-dv3-goal-list{align-content:space-between}
+/* Up next: a place with no book yet is a dashed cover */
+.muse-dv3-room>a{display:grid;gap:3px;color:inherit;text-decoration:none}
+.muse-dv3-roomcover{display:grid;place-items:center;width:100%;aspect-ratio:2/3;margin-bottom:6px;box-sizing:border-box;border:1.5px dashed color-mix(in srgb,var(--foreground) 24%,transparent);border-radius:4px 9px 9px 4px;color:var(--text-muted);background:color-mix(in srgb,var(--accent-primary) 5%,transparent);transition:border-color 160ms ease,color 160ms ease}
+.muse-dv3-room>a:hover .muse-dv3-roomcover{border-color:var(--accent-primary);color:var(--accent-primary)}
+.muse-dv3-covers li.muse-dv3-room strong{color:var(--text-muted)}
+/* the comparison arrow is drawn (iPadOS turns the arrow character into an emoji) */
+.muse-dv3-stats em{display:inline-flex;align-items:center;gap:4px}
+.muse-dv3-stats em[data-tone="up"] svg,.muse-dv3-stats em[data-tone="new"] svg{transform:rotate(-45deg)}
+.muse-dv3-stats em[data-tone="down"] svg{transform:rotate(45deg)}
+/* the title follows the card's width and gets three lines, so a long name reads whole */
+.muse-dv4 .muse-desk-spot-title:not(#\#):not(#\#){font-size:clamp(1.15rem,4cqi,1.75rem)!important}
+.muse-desk-spot-name{-webkit-line-clamp:3}
+.muse-dv3-yearbooks .muse-cal-cover-blank{display:grid;place-items:center;width:100%;height:100%;padding:2px;box-sizing:border-box;font-size:.34rem;line-height:1.1;text-align:center;overflow:hidden;background:var(--surface-control)}
+.muse-dv3-yearbooks li[data-empty]{align-content:center}
+.muse-dv4>.muse-dv3-last30 .muse-dv3-stats dt:not(#\#){overflow:visible;white-space:normal;letter-spacing:.02em;line-height:1.2}
+@container muse-content (min-width:901px) and (max-width:1060px){.muse-dv4>.muse-dv3-last30:not(#\#){height:auto!important;overflow:visible}}

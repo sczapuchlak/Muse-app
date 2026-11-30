@@ -56,7 +56,7 @@ export function Nourish() {const {profile}=useDailyData();
     <MealIdeas date={date}/>
     <details className="muse-saved-meals-drawer" open={savedRequested||undefined}><summary><span>Saved meals</span><small>{state.savedMeals.length} saved · reuse them when adding a meal</small></summary><SavedMealLibrary/></details>
     </>}
-    {view==="goals"&&<WellnessGoals today={today} timeZone={profile.timeZone}/>}
+    {view==="goals"&&<WellnessGoals today={today} timeZone={profile.timeZone} date={date} onDate={changeDate}/>}
     {view==="grocery"&&<GroceryList/>}
     {editor?.kind==="meal"&&<MealEditor date={editor.date} slot={editor.slot} initial={editor.initial} anchor={editor.anchor} onSaved={editor.onSaved} onClose={()=>setEditor(null)}/>}
     {editor?.kind==="place"&&<MealPlacementEditor meal={editor.meal} mode={editor.mode} anchor={editor.anchor} onSaved={trigger} onClose={()=>setEditor(null)}/>}

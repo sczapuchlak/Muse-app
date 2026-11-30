@@ -180,3 +180,17 @@ Cohesion check: Books stays the one owner. A finished read is a completion insid
 ### Books Import 2.0 (#143) — feature branch
 
 Cohesion check: Books owns DNF and its reading cycle, while import provenance holds the original source snapshot. Review editions/ISBN corrections affect proposed metadata, never source evidence or existing Muse values. Existing Series installments are optional references; their order/role/decoration remain in Series. Catalog search/editions reuse the existing authenticated providers. No second Library, Atlas record or completion tracker is introduced. Migration/acceptance gates and local verification: [BOOK_IMPORT_143](BOOK_IMPORT_143.md).
+
+## Weekly Wellness V2 — Cohesion Check (Nov 29)
+
+| Shown in the week | Authoritative home | Also edited in |
+| --- | --- | --- |
+| Planned workouts, outcomes | `movement_days` / `movement_day_types` / `movement_day_outcomes` | Daily Edit → Movement |
+| Completed workouts, minutes | `movement_records` | Daily Edit → Movement |
+| Water total, daily goal | `hydration_days`, `hydration_settings` | Daily Edit → Water |
+| Steps, step goal | `step_days`, `step_settings` | Daily Edit → Movement |
+| Goals | `wellness_goals`, `wellness_goal_versions` | Daily Edit glance and Insights read only |
+| Entered nutrition totals, targets | `nutrition_days`, `nutrition_settings` (new, owner-only) | — |
+| Planned-meal nutrition (fallback, labelled) | `meal_assignments` | Meals |
+
+Week summaries, streak, balance and monthly trends are derived at read time (`lib/wellness-week.ts`, `lib/wellness-aggregates.ts`) and never stored. Planner tasks and Rituals are not copied into the week.

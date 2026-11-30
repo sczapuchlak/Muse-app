@@ -33,8 +33,8 @@ export const goalMetricInfo:Record<GoalMetric,{label:string;unit:string;periods:
 };
 /** Hydration keeps its existing tracker goal (saved per day), so it is reported, not duplicated as a second goal. */
 export const creatableGoalMetrics=goalMetrics.filter(metric=>metric!=='water');
-/** Tracked elsewhere or not at all: listed so the UI can explain rather than invent a tracker. */
-export const unsupportedGoalMetrics=[{label:'Steps',reason:'Muse does not record steps yet, and external health connections need separate approval.'},{label:'Sleep',reason:'Muse does not record sleep duration yet.'}];
+/** Not recorded at all: listed so the UI can explain rather than invent a tracker. (Steps keep their own daily goal.) */
+export const unsupportedGoalMetrics=[{label:'Sleep',reason:'Muse does not record sleep duration yet.'}];
 
 export function goalSpec(goal:Pick<WellnessGoal,'metric'>,unit?:string):MetricSpec{
  switch(goal.metric){
