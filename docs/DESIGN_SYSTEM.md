@@ -975,3 +975,7 @@ Her review of #272: the corner graphics were "ugly little … mini versions", th
 - **Space page header:** the corner star art became a score (big %, "x of y done", bar in the space's colours).
 - **Edges everywhere** (Rituals groups, Spaces sections, library cards) are square strips clipped by the container's rounded corner, so they curve with it.
 - **Notes, round 3:** a 6px band in the tag's paint (its gradient when it has one) across the top of each note, painted as a background layer so it follows the corners, over a richer wash.
+
+## Spaces card illustrations (Nov 30, round 3) — SHIPPED (PR #274)
+
+Her: "the actual space containers are kind of ugly … I want pretty images, even if it's just illustrations" and "cooler gradients". Library card covers are now `SpaceScene`: a full-width landscape in the space's own colours (rich three-stop sky, glowing sun or crescent, three rolling hills deepening into the card), one detail per kind (trip: paper plane and trail; routine: bubbles; checklist: clouds and birds; home: a little house; gifts: confetti), seeded by the space id. SVG, no motion, theme-agnostic (colours come from the space).
