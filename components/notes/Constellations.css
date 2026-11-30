@@ -212,3 +212,52 @@
 @keyframes muse-mindspace-twinkle{0%,100%{opacity:.35;transform:scale(.7)}50%{opacity:1;transform:scale(1.15)}}
 @keyframes muse-mindspace-drift{from{transform:translate(0,0)}to{transform:translate(0,-4px)}}
 @keyframes muse-mindspace-sway{from{transform:translateX(0)}to{transform:translateX(-10px)}}
+
+/* Sticky Board polish (Nov 30, in the Meals V2 / Rituals language). The board fills its panel; a card leads with its
+   words: pin and ⋯ float in the corner (shown on hover; a pinned card always shows its pin), and the date is one quiet
+   line at the foot beside its tags. Hover reveals are instant (Safari layer flashing, see Agenda). */
+.muse-constellation-results:not([data-layout=list]) .muse-constellation-board{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));justify-content:stretch}
+.muse-constellation-results[data-layout=compact] .muse-constellation-board{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+.muse-constellation-results .muse-thought-card{padding:14px 14px 12px;border-radius:14px}
+.muse-thought-card>.muse-thought-top{position:absolute;top:8px;right:6px;z-index:2;min-height:0}
+.muse-thought-card>.muse-thought-top .muse-note-icon{width:26px;height:26px;min-width:26px;min-height:26px}
+.muse-thought-card>.muse-thought-top .muse-overflow-trigger{width:26px;height:26px;min-width:26px;min-height:26px;padding:0}
+@media (hover:hover) and (pointer:fine){
+ .muse-thought-card>.muse-thought-top .muse-thought-actions>*{opacity:0}
+ .muse-thought-card:is(:hover,:focus-within)>.muse-thought-top .muse-thought-actions>*,
+ .muse-thought-card>.muse-thought-top[data-pinned] .muse-thought-actions>button[aria-pressed="true"]{opacity:1}
+}
+.muse-thought-card>.muse-thought-top button[aria-pressed="true"]{color:var(--item-accent,var(--accent-primary))}
+/* Leave room for the corner controls on the first line only */
+.muse-thought-card .muse-thought-open{padding-top:2px}
+.muse-thought-card .muse-thought-open>:first-child{padding-right:52px}
+.muse-thought-card .muse-thought-open h2{font-size:1.06rem;line-height:1.25}
+.muse-thought-card .muse-thought-open p{color:color-mix(in srgb,var(--foreground) 74%,transparent)}
+.muse-thought-card .muse-thought-open h2+p{margin-top:6px}
+.muse-thought-card>.small-label{margin:8px 0 2px;font-size:.66rem;letter-spacing:.06em;text-transform:uppercase}
+/* Foot: tags, then the date on the right */
+.muse-thought-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 8px;margin-top:10px}
+.muse-thought-foot>.muse-board-card-tags{margin:0}
+.muse-thought-foot>time{margin-left:auto;color:var(--text-muted);font-size:.66rem;font-weight:600;letter-spacing:.04em;white-space:nowrap;opacity:.8}
+/* Filters first; making and editing tags sit quietly at the end of the row */
+.muse-board-filter-row .muse-board-tag-action{border-style:dashed;background:transparent;color:var(--text-muted)}
+.muse-board-filter-row .muse-board-tag-action:first-of-type{margin-left:6px}
+/* Corner controls never sit on the title; a pinned pin is a quiet coloured mark, not a boxed button */
+.muse-thought-card .muse-thought-open>:first-child{padding-right:62px}
+.muse-thought-card>.muse-thought-top .muse-note-icon[aria-pressed="true"]{border-color:transparent;background:transparent;box-shadow:none}
+.muse-board-reminder-chip{display:inline-flex;align-items:center;gap:6px}
+/* Compact hero: the numbers read as one quiet line under the title, so they never run into Catch a thought */
+@container muse-content (min-width:641px){.muse-board-hero[data-compact] .muse-journal-hero-copy{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"kicker actions" "title actions" "stats actions";gap:2px 22px}}
+.muse-board-hero[data-compact] .muse-journal-stats{justify-content:flex-start;flex-wrap:wrap;gap:2px 0;margin-top:4px}
+.muse-board-hero[data-compact] .muse-journal-stats>div{padding:0;border:0;background:none;box-shadow:none;gap:5px}
+.muse-board-hero[data-compact] .muse-journal-stats>div+div::before{content:"·";margin:0 10px;color:var(--text-muted)}
+.muse-board-hero[data-compact] .muse-journal-stats dt{order:2;font-size:.74rem;font-weight:500;letter-spacing:0;text-transform:none;color:var(--text-muted)}
+.muse-board-hero[data-compact] .muse-journal-stats dd{order:1;margin:0;font-size:.95rem;font-weight:650}
+.muse-board-hero[data-compact] .muse-journal-stats dd small{font-size:.74rem;font-weight:500;color:var(--text-muted)}
+/* Desktop: the corner controls appear over a soft fade on hover, so titles only give up room for the pin */
+@media (hover:hover) and (pointer:fine){
+ .muse-thought-card .muse-thought-open>:first-child{padding-right:22px}
+ .muse-thought-card>.muse-thought-top .muse-thought-actions{border-radius:999px;padding-left:14px}
+ .muse-thought-card:is(:hover,:focus-within)>.muse-thought-top .muse-thought-actions{background:linear-gradient(90deg,transparent,var(--glass-background) 14px)}
+}
+.muse-thought-card>.muse-thought-top .muse-thought-actions{display:flex;flex-direction:row-reverse;align-items:center}
