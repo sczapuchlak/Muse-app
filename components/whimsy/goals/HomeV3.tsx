@@ -11,7 +11,7 @@ import {challengeFor,challengeProgress} from '@/lib/whimsy/reading-challenge';
 import {monthProgress} from '@/lib/whimsy/reading-goals';
 import type {DailyGoal,GoalStreakDetail} from '@/lib/whimsy/daily-goal';
 import {completionEvents,cycleSessions,sessionSeconds} from '@/lib/whimsy/reading-stats';
-import {formatTrend,movement,movementBadge,movementLine,readingTrends,type Trend,type TrendKey} from '@/lib/whimsy/reading-trends';
+import {formatTrend,movement,movementLine,readingTrends,type Trend,type TrendKey} from '@/lib/whimsy/reading-trends';
 import {Cover} from '../atlas/CoverCalendar';
 import {monthInk} from '../plans/PlanArt';
 import {monthLong,planBooks,type GoalView} from './BooksHome';
@@ -48,7 +48,7 @@ export function GoalsCompact({books,goals,entries,today,dailyGoal,dailyDetail,on
    <button type="button" className="muse-button button-ghost muse-goal-addpill" onClick={()=>onNewGoal()}><MuseIcon name="plus" size={13}/>Add goal</button></header>
   <div className="muse-dv3-goal-list">
    {yp?<div className="muse-dv3-goal muse-dv3-yeargoal"><span className="muse-dv3-goal-icon" aria-hidden="true"><MuseIcon name="book" size={17}/></span><span className="muse-dv3-goal-copy"><strong>{year} reading goal</strong><small>{yp.done} of {yp.target} books</small></span><b className="type-numeric">{yp.percent}%</b>
-     <ol className="muse-dv3-yearbooks" aria-label={`${yp.done} of ${yp.target} books finished in ${year}`}>{Array.from({length:Math.min(Math.max(yp.target,yp.done),60)},(_,i)=>{const r=[...yp.reads].reverse()[i];return <li key={r?r.readId:`slot${i}`} data-empty={!r||undefined}>{r?<Link href={`/collections/books/${r.bookId}`} title={`${r.title} · finished ${r.finishedOn}`}>{r.coverUrl?<img src={r.coverUrl} alt="" loading="lazy" referrerPolicy="no-referrer"/>:<span>{r.title.slice(0,18)}</span>}</Link>:<span className="type-numeric">{i+1}</span>}</li>;})}</ol></div>
+     <ol className="muse-dv3-yearbooks" aria-label={`${yp.done} of ${yp.target} books finished in ${year}`}>{Array.from({length:Math.min(Math.max(yp.target,yp.done),60)},(_,i)=>{const r=[...yp.reads].reverse()[i];return <li key={r?r.readId:`slot${i}`} data-empty={!r||undefined}>{r?<Link href={`/collections/books/${r.bookId}`} title={`${r.title} · finished ${r.finishedOn}`}><Cover book={{title:r.title,coverUrl:r.coverUrl}}/></Link>:<span className="type-numeric">{i+1}</span>}</li>;})}</ol></div>
     :row('book',`${year} reading goal`,'Not set yet',empty('Set a goal'),undefined,()=>onNewGoal('year'))}
    {mp.source!=='none'?row('calendar',name,<>{mp.done} of {mp.target} books{mp.source==='plan'?' · from your plan':''}</>,<><Meter percent={mp.percent} label={`${name}: ${mp.done} of ${mp.target} books`}/><b className="type-numeric">{mp.percent}%</b></>)
     :row('calendar',name,'Nothing planned yet',empty('Plan or set a goal'),undefined,()=>onNewGoal('month'))}
@@ -59,7 +59,7 @@ export function GoalsCompact({books,goals,entries,today,dailyGoal,dailyDetail,on
  </section>;
 }
 
-/** Up next: four covers at a time from the plan, with the month each is planned for. */
+/** Up next: four places at a time (a place with no book yet is a dashed cover that opens the plan), from the plan, with the month each is planned for. */
 export function UpNextCompact({entries,loaded,books,today,onOpenBook}:{entries:readonly PlanEntry[];loaded:boolean;books:readonly Book[];today:string;onOpenBook:(id:string)=>void}){
  const items=upNextQueue(entries,books,today,12),[at,setAt]=useState(0),pages=Math.max(1,Math.ceil(items.length/4)),page=Math.min(at,pages-1),shown=items.slice(page*4,page*4+4);
  return <section className="muse-home-card muse-dv3-upnext" aria-labelledby="dv3-upnext">
@@ -67,7 +67,7 @@ export function UpNextCompact({entries,loaded,books,today,onOpenBook}:{entries:r
    <Link href="/collections/plans?spin=1" className="muse-button muse-spin-pill"><MuseIcon name="sparkle" size={13}/>Spin a book</Link><Pager at={page} pages={pages} label="books" onAt={setAt}/></header>
   {!loaded?<div className="muse-dv3-covers" aria-busy="true"/>:items.length?<ol className="muse-dv3-covers" aria-label="Up next, from your plan">{shown.map((i,n)=><li key={i.book.id} style={i.kind==='month'?monthInk(i.period):undefined}><button type="button" onClick={()=>onOpenBook(i.book.id)} aria-label={`${page*4+n+1}. ${i.book.title}`}>
     <span className="muse-dv3-cover"><Cover book={i.book}/><span className="muse-dv3-tag">{page===0&&n===0?'Next':i.kind==='month'?monthShort(i.period):'Anytime'}</span></span>
-    <strong>{i.book.title}</strong><small>{i.book.author||'Author not recorded'}</small></button></li>)}</ol>
+    <strong>{i.book.title}</strong><small>{i.book.author||'Author not recorded'}</small></button></li>)}{Array.from({length:4-shown.length},(_,n)=><li key={`room${n}`} className="muse-dv3-room"><Link href="/collections/plans" {...(n?{tabIndex:-1,'aria-hidden':true}:{})}><span className="muse-dv3-roomcover"><MuseIcon name="plus" size={18}/></span>{n===0&&<><strong>Plan a book</strong><small>Add to your plan</small></>}</Link></li>)}</ol>
    :<Link href="/collections/plans" className="muse-dv3-empty">Plan {monthLong(periodOf('month',today))} and your next reads line up here.</Link>}
  </section>;
 }
@@ -78,7 +78,7 @@ export function Last30({books,sessions,today}:{books:Book[];sessions:ReadingSess
  return <section className="muse-home-card muse-dv3-last30" aria-labelledby="dv3-last30">
   <header className="muse-dv3-head"><Link href="/collections/reading-atlas" className="muse-dv3-title"><MuseMark icon="trend" tone={6} size="sm" className="muse-books-mark"/><h3 id="dv3-last30">Your last 30 days</h3></Link><span className="muse-dv3-range type-numeric">{dayShort(t.current.start)} – {dayShort(t.current.end)}</span></header>
   <dl className="muse-dv3-stats">{([['pages','Pages read',t.pages],['finished','Books finished',t.finished],['time','Time reading',t.time]] as [TrendKey,string,Trend][]).map(([k,lbl,tr])=>{const mv=movement(tr);return <div key={k} data-tone={mv.tone}><dt>{lbl}</dt><dd className="type-numeric">{k==='time'?(tr.current>=3600?`${(tr.current/3600).toFixed(1)}h`:`${Math.round(tr.current/60)}m`):Math.round(tr.current).toLocaleString('en-US')}</dd>
-   {mv.tone!=='none'&&<em data-tone={mv.tone}>{mv.tone==='up'?'↗':mv.tone==='down'?'↘':mv.tone==='new'?'↗':'→'} {mv.percent!==null?`${mv.percent}%`:mv.tone==='new'?'new':'steady'}</em>}
+   {mv.tone!=='none'&&<em data-tone={mv.tone}><MuseIcon name="arrow" size={13}/>{mv.percent!==null?`${mv.percent}%`:mv.tone==='new'?'new':'steady'}</em>}
    <span>{movementLine(k,mv)}</span><span className="sr-only">{formatTrend(k,tr.current)}</span></div>;})}</dl>
   <div className="muse-dv3-activity"><span className="muse-dv3-activity-label">Pages per day</span>
    <span className="muse-dv3-bars" role="img" aria-label={`Pages per day for the last 30 days, ${Math.round(t.pages.current)} in all`}>{t.pages.daily.map((v,i)=><i key={i} data-on={v>0||undefined} title={`${v} pages`} style={{'--h':`${v>0?Math.max(10,Math.round(100*v/max)):4}%`} as CSSProperties}/>)}</span>

@@ -2700,6 +2700,34 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"nutrition_days": {
+                  Row: {
+                    "calories": number | null,"captured_time_zone": string,"carbs": number | null,"created_at": string,"fat": number | null,"local_date": string,"protein": number | null,"revision": number,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "calories"?: number | null,"captured_time_zone"?: string,"carbs"?: number | null,"created_at"?: string,"fat"?: number | null,"local_date": string,"protein"?: number | null,"revision"?: number,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "calories"?: number | null,"captured_time_zone"?: string,"carbs"?: number | null,"created_at"?: string,"fat"?: number | null,"local_date"?: string,"protein"?: number | null,"revision"?: number,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"nutrition_settings": {
+                  Row: {
+                    "calories": number | null,"carbs": number | null,"fat": number | null,"protein": number | null,"shown": boolean,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "calories"?: number | null,"carbs"?: number | null,"fat"?: number | null,"protein"?: number | null,"shown"?: boolean,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "calories"?: number | null,"carbs"?: number | null,"fat"?: number | null,"protein"?: number | null,"shown"?: boolean,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"step_days": {
                   Row: {
                     "captured_time_zone": string,"created_at": string,"goal": number,"local_date": string,"revision": number,"source": string,"steps": number,"updated_at": string,"user_id": string

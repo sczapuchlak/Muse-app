@@ -1,16 +1,18 @@
 "use client";
 import {useState,type FormEvent} from "react";
-import Link from "next/link";
 import {useWellness} from "../WellnessStore";
 import {MuseModal} from "../MuseModal";
 import {MuseIcon} from "../MuseIcon";
-import {MuseHeading,MuseMark,MuseStatRow,MuseStatTile,type MuseTone} from "../design/MuseHeading";
+import {GoalsBand} from "../wellness/GoalsBand";
+import {WellnessWeek} from "../wellness/WellnessWeek";
+import {WellnessTrends} from "../wellness/WellnessTrends";
+import {useWeekNutrition,useWeekSteps} from "../wellness/useWeekData";
 import {weekDates} from "@/lib/dates";
 import {goalStatusLabel,creatableGoalMetrics,currentVersion,goalHistory,goalMetricInfo,adherence,newGoal,withVersion,unsupportedGoalMetrics,type GoalMetric,type GoalPeriod,type GoalPeriodResult,type GoalPeriodStatus,type WellnessGoal,type GoalDirection} from "@/lib/wellness-goals";
-import {hydrationHistory,wellnessPeriodSummary,wellnessSeries} from "@/lib/wellness-aggregates";
-import {movementCategoryLabels} from "@/lib/progress/movement";
+import {hydrationHistory} from "@/lib/wellness-aggregates";
 import type {ProgressSources} from "@/lib/progress/engine";
 import "./WellnessGoals.css";
+import "../wellness/WellnessWeek.css";
 
 const statusLabels:Record<GoalPeriodStatus,string>={achieved:"Met","missed":"Below target",unknown:"No complete record","in-progress":"In progress",paused:"Paused",inactive:"Not tracking",upcoming:"Upcoming"};
 const label=(status:GoalPeriodStatus,goal?:WellnessGoal)=>goal?goalStatusLabel(status,goalMetricInfo[goal.metric].basis):statusLabels[status];
@@ -19,53 +21,38 @@ const periodWord=(period:GoalPeriod)=>period==="week"?"week":"day";
 const currentLabel=(period:GoalPeriod)=>period==="week"?"This week":"Today";
 const rangeLabel=(result:GoalPeriodResult,period:GoalPeriod)=>{const f=(d:string,o:Intl.DateTimeFormatOptions)=>new Intl.DateTimeFormat("en-US",{...o,timeZone:"UTC"}).format(new Date(`${d}T12:00:00Z`));return period==="week"?`Week of ${f(result.start,{month:"short",day:"numeric"})}`:f(result.start,{weekday:"short",month:"short",day:"numeric"});};
 
-/** Wellness goals: optional, versioned targets reported against the records Wellness already owns. */
-export function WellnessGoals({today,timeZone}:{today:string;timeZone:string}){
+/**
+ * Wellness → Goals (V2, Nov 29): one coordinated page. Goals for the week on screen, the week itself (plan and track),
+ * then progress and trends. Goals stay optional, versioned targets reported against the records Wellness already owns.
+ */
+export function WellnessGoals({today,timeZone,date,onDate}:{today:string;timeZone:string;date:string;onDate:(date:string)=>void}){
  const {state,status,dispatch}=useWellness();
- const [editor,setEditor]=useState<{goal?:WellnessGoal;metric?:GoalMetric;anchor:HTMLElement|null}|null>(null);
- // "today" is unknown until the client clock resolves, so the year follows it until the person picks another.
- const [chosenYear,setYear]=useState<string|null>(null),year=chosenYear??today.slice(0,4);
+ const [editor,setEditor]=useState<{goal?:WellnessGoal;metric?:GoalMetric;anchor:HTMLElement|null}|null>(null),[details,setDetails]=useState<{focus?:string}|null>(null);
+ const dates=weekDates(date),steps=useWeekSteps(dates,timeZone),nutrition=useWeekNutrition(dates,timeZone);
  if(!status.loaded||!today)return <p role="status" className="small-label">Loading your Wellness records…</p>;
  const sources:ProgressSources={timeZone,wellness:state};
  const goals=state.goals;
  const live=(goals??[]).filter(goal=>currentVersion(goal)?.status!=="inactive"),retired=(goals??[]).filter(goal=>currentVersion(goal)?.status==="inactive");
- const week=wellnessPeriodSummary(state,weekDates(today)[0],"week",today);
- // Start at the first month with any record: earlier months were not tracked, which is not the same as zero.
- const allMonths=wellnessSeries(state,`${year}-01-01`,`${year}-12-31`,"month",today),first=allMonths.findIndex(m=>m.workouts||m.hydration.recordedDays),months=first<0?[]:allMonths.slice(first);
- const hasHistory=state.activities.length>0||state.water.length>0;
  const save=(goal:WellnessGoal)=>dispatch({kind:"goal/save",goal});
  const setStatus=(goal:WellnessGoal,next:"active"|"paused"|"inactive")=>save(withVersion(goal,today,{status:next},new Date().toISOString()));
- return <section className="muse-wellness-goals" aria-label="Wellness goals">
-  <div className="muse-goals-head">
-   <h2 className="sr-only">Goals</h2><p className="small-label muse-goals-intro">Optional targets, measured from what you already log in Wellness and Daily Edit. Paused time never counts against you.</p>
-   {goals&&<button type="button" className="muse-button button-primary" onClick={event=>setEditor({anchor:event.currentTarget})}><MuseIcon name="plus" size={16}/>Add a goal</button>}
-  </div>
+ const ordered=details?.focus?[...live].sort((a,b)=>Number(b.id===details.focus)-Number(a.id===details.focus)):live;
+ const card=(goal:WellnessGoal)=><GoalCard key={goal.id} goal={goal} sources={sources} today={today} onEdit={anchor=>setEditor({goal,anchor})} onStatus={next=>setStatus(goal,next)}/>;
+ return <section className="muse-wellness-goals muse-ww" aria-label="Wellness goals">
+  <h2 className="sr-only">Goals</h2>
   {!goals&&<p className="muse-goals-notice" role="status">Goals, workout categories and durations need the latest database update. Your existing Wellness records are unaffected.</p>}
-
-  <section className="muse-goals-week" aria-label="This week so far">
-   <MuseHeading icon="movement" tone={1} title="This week so far" kicker="Monday onward"/>
-   <MuseStatRow label="This week so far">
-    <MuseStatTile icon="movement" tone={1} label="Workouts" value={week.workouts} note={`${week.workoutDays} ${week.workoutDays===1?"day":"days"}`}/>
-    <MuseStatTile icon="summit" tone={5} label="Strength · Cardio" value={`${week.byCategory.strength} · ${week.byCategory.cardio}`} note={`${week.byCategory.mobility} mobility · ${week.byCategory.other} other`}/>
-    <MuseStatTile icon="clock" tone={4} label="Minutes" value={number(week.minutes)} note={week.sessionsWithoutDuration?`${week.sessionsWithoutDuration} without a time`:"All sessions timed"}/>
-    <MuseStatTile icon="water" tone={6} label="Hydration" value={`${week.hydration.metDays} / ${week.hydration.recordedDays}`} note="days at your water goal / logged"/>
-   </MuseStatRow>
-  </section>
-
-  {goals&&<div className="muse-goals-grid">
-   <HydrationCard state={state} today={today}/>
-   {live.map(goal=><GoalCard key={goal.id} goal={goal} sources={sources} today={today} onEdit={anchor=>setEditor({goal,anchor})} onStatus={next=>setStatus(goal,next)}/>)}
-   {!live.length&&<div className="muse-empty-state muse-goals-empty" data-variant="quiet"><span className="muse-goals-empty-art" aria-hidden="true"><i/><i/><i/></span><p><strong>No goals yet.</strong> Start with one that fits this season.</p><div>{(["workouts","strength-workouts","workout-minutes","nutrition-protein"] as GoalMetric[]).map((metric,i)=><button key={metric} type="button" className="muse-button button-ghost muse-goals-seed" onClick={event=>setEditor({metric,anchor:event.currentTarget})}><MuseMark icon={(["movement","summit","clock","meals"] as const)[i]} tone={([1,5,4,2] as MuseTone[])[i]} size="sm"/>{goalMetricInfo[metric].label}</button>)}</div></div>}
-  </div>}
-  {retired.length>0&&<details className="muse-goals-retired"><summary>Retired goals ({retired.length})</summary><div className="muse-goals-grid">{retired.map(goal=><GoalCard key={goal.id} goal={goal} sources={sources} today={today} onEdit={anchor=>setEditor({goal,anchor})} onStatus={next=>setStatus(goal,next)}/>)}</div></details>}
-
-  <section className="muse-goals-year" aria-label={`Wellness by month, ${year}`}>
-   <div className="muse-goals-year-head"><MuseHeading icon="calendar" tone={3} title="By month"/><nav className="muse-week-jump" aria-label="Year"><button type="button" className="muse-button" aria-label="Previous year" onClick={()=>setYear(String(Number(year)-1))}>‹</button><span className="muse-goals-year-label">{year}</span><button type="button" className="muse-button" aria-label="Next year" disabled={year>=today.slice(0,4)} onClick={()=>setYear(String(Number(year)+1))}>›</button></nav></div>
-   {!hasHistory||!months.length?<p className="small-label">{hasHistory?`No movement or water records in ${year}.`:"Once you mark movement done or log water, monthly totals appear here."}</p>:<div className="muse-goals-table-wrap" tabIndex={0} role="region" aria-label="Monthly Wellness totals"><table className="muse-goals-table"><thead><tr><th scope="col">Month</th><th scope="col">Workouts</th><th scope="col">Strength</th><th scope="col">Cardio</th><th scope="col">Minutes</th><th scope="col">Water goal days</th></tr></thead>
-    <tbody>{months.map(month=>{const max=Math.max(1,...months.map(m=>m.workouts));const quiet=!month.workouts&&!month.hydration.recordedDays;return <tr key={month.start} data-quiet={quiet||undefined}><th scope="row">{new Intl.DateTimeFormat("en-US",{month:"short",timeZone:"UTC"}).format(new Date(`${month.start}T12:00:00Z`))}</th><td><span className="muse-goals-bar" style={{inlineSize:`${month.workouts/max*100}%`}} aria-hidden="true"/><span className="muse-goals-num">{month.workouts}</span></td><td>{month.byCategory.strength}</td><td>{month.byCategory.cardio}</td><td>{number(month.minutes)}{month.sessionsWithoutDuration>0&&<small> +{month.sessionsWithoutDuration} untimed</small>}</td><td>{month.hydration.recordedDays?`${month.hydration.metDays} of ${month.hydration.recordedDays}`:<span className="small-label">—</span>}</td></tr>;})}</tbody></table></div>}
-   <p className="small-label">Weeks start on Monday. Categories: {Object.values(movementCategoryLabels).join(", ")} — set them under Movement → Manage in Daily Edit.</p>
-  </section>
-  <p className="small-label muse-goals-unsupported">Not tracked yet: {unsupportedGoalMetrics.map(item=>`${item.label} (${item.reason})`).join(" ")}</p>
+  <GoalsBand date={date} today={today} timeZone={timeZone} steps={steps} onGoals={focus=>setDetails({focus})} onAdd={(metric,anchor)=>setEditor({metric,anchor:anchor??null})}/>
+  <WellnessWeek date={date} today={today} onDate={onDate} steps={steps} nutrition={nutrition}/>
+  <WellnessTrends today={today}/>
+  {details&&<MuseModal id="wellness-goal-details" label="Your goals" title="Your goals" returnFocus={null} onClose={()=>setDetails(null)}>
+   <div className="muse-ww-details">
+    <p className="small-label">Optional targets, measured from what you already log in Wellness and Daily Edit. Paused time never counts against you.</p>
+    <div className="muse-goals-grid">{details.focus==="water"&&<HydrationCard state={state} today={today}/>}{ordered.map(card)}{details.focus!=="water"&&<HydrationCard state={state} today={today}/>}</div>
+    {!live.length&&<div className="muse-empty-state muse-goals-empty" data-variant="quiet"><span className="muse-goals-empty-art" aria-hidden="true"><i/><i/><i/></span><p><strong>No goals yet.</strong> Start with a goal.</p></div>}
+    {retired.length>0&&<details className="muse-goals-retired"><summary>Retired goals ({retired.length})</summary><div className="muse-goals-grid">{retired.map(card)}</div></details>}
+    {goals&&<button type="button" className="muse-button button-primary muse-ww-addgoal" onClick={event=>setEditor({anchor:event.currentTarget})}><MuseIcon name="plus" size={16}/>Add a goal</button>}
+    <p className="small-label muse-goals-unsupported">Not tracked yet: {unsupportedGoalMetrics.map(item=>`${item.label} (${item.reason})`).join(" ")}</p>
+   </div>
+  </MuseModal>}
   {editor&&goals&&<GoalEditor key={editor.goal?.id??editor.metric??"new"} goal={editor.goal} initialMetric={editor.metric} goals={goals} today={today} returnFocus={editor.anchor} onSave={goal=>{save(goal);setEditor(null);}} onClose={()=>setEditor(null)}/>}
  </section>;
 }
@@ -97,7 +84,7 @@ function HydrationCard({state,today}:{state:Parameters<typeof hydrationHistory>[
   <div className="muse-goal-progress"><div className="muse-goal-meter" role="meter" aria-valuemin={0} aria-valuemax={target} aria-valuenow={current.value} aria-label={`Today: ${number(current.value)} of ${number(target)} ${unit}`}><span style={{inlineSize:`${target?Math.min(100,current.value/target*100):0}%`}}/></div><p className="small-label">Today: {number(current.value)} of {number(target)} {unit}</p></div>
   <Strip results={results} period="day"/>
   <p className="small-label">{summary.rate===null?"Log water on a few days to see your rhythm.":`Met ${summary.achieved} of ${summary.achieved+summary.missed} logged days`}{summary.unknown?` · ${summary.unknown} days not logged`:""}. Each day keeps the goal you had that day.</p>
-  <footer><Link className="text-button" href={`/?date=${today}`}>Change in Daily Edit → Water</Link></footer>
+  <footer><span className="small-label">Change it from any day’s water in your week.</span></footer>
  </article>;
 }
 
