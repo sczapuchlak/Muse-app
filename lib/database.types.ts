@@ -2714,6 +2714,90 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"routines": {
+                  Row: {
+                    "archived_at": string | null,"auto_advance": boolean,"created_at": string,"description": string | null,"emoji": string | null,"id": string,"kind": string,"links": Json,"name": string,"paint": Json | null,"position": number,"timer": Json,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"auto_advance"?: boolean,"created_at"?: string,"description"?: string | null,"emoji"?: string | null,"id": string,"kind": string,"links"?: Json,"name": string,"paint"?: Json | null,"position"?: number,"timer"?: Json,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"auto_advance"?: boolean,"created_at"?: string,"description"?: string | null,"emoji"?: string | null,"id"?: string,"kind"?: string,"links"?: Json,"name"?: string,"paint"?: Json | null,"position"?: number,"timer"?: Json,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"routine_steps": {
+                  Row: {
+                    "config": Json,"created_at": string,"id": string,"name": string,"position": number,"routine_id": string,"type": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "config"?: Json,"created_at"?: string,"id": string,"name": string,"position": number,"routine_id": string,"type": string,"user_id"?: string
+                  }
+                  Update: {
+                    "config"?: Json,"created_at"?: string,"id"?: string,"name"?: string,"position"?: number,"routine_id"?: string,"type"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"routine_step_templates": {
+                  Row: {
+                    "config": Json,"created_at": string,"id": string,"name": string,"type": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "config"?: Json,"created_at"?: string,"id": string,"name": string,"type": string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "config"?: Json,"created_at"?: string,"id"?: string,"name"?: string,"type"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"routine_sessions": {
+                  Row: {
+                    "captured_time_zone": string,"created_at": string,"emoji": string | null,"ended_at": string,"id": string,"links": Json,"local_date": string,"mode": string,"name": string,"notes": string | null,"paint": Json | null,"paused_seconds": number,"results": Json,"routine_id": string | null,"started_at": string,"status": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "captured_time_zone": string,"created_at"?: string,"emoji"?: string | null,"ended_at": string,"id": string,"links"?: Json,"local_date": string,"mode": string,"name": string,"notes"?: string | null,"paint"?: Json | null,"paused_seconds"?: number,"results": Json,"routine_id"?: string | null,"started_at": string,"status": string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "captured_time_zone"?: string,"created_at"?: string,"emoji"?: string | null,"ended_at"?: string,"id"?: string,"links"?: Json,"local_date"?: string,"mode"?: string,"name"?: string,"notes"?: string | null,"paint"?: Json | null,"paused_seconds"?: number,"results"?: Json,"routine_id"?: string | null,"started_at"?: string,"status"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"routine_runs": {
+                  Row: {
+                    "payload": Json,"revision": number,"session_id": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "payload": Json,"revision"?: number,"session_id": string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "payload"?: Json,"revision"?: number,"session_id"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"routine_settings": {
+                  Row: {
+                    "pomodoro": Json,"presets": number[],"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "pomodoro"?: Json,"presets"?: number[],"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "pomodoro"?: Json,"presets"?: number[],"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"debt_settings": {
                   Row: {
                     "custom_order": string[],"excluded_card_ids": string[],"updated_at": string,"user_id": string
@@ -4050,6 +4134,15 @@ isOneToOne: false
                            },
 "save_whimsy_record":
 { Args: { "p_command_id": string,"p_delete"?: boolean,"p_expected_revision": number,"p_kind": string,"p_record": Json }; Returns: Json
+                           },
+"save_routine":
+{ Args: { "p_routine": Json,"p_steps": Json }; Returns: undefined
+                           },
+"save_routine_run":
+{ Args: { "p_expected": number,"p_payload": Json }; Returns: number
+                           },
+"finish_routine_run":
+{ Args: { "p_session": Json }; Returns: boolean
                            },
 "save_debt_plan":
 { Args: { "p_plan": Json }; Returns: string

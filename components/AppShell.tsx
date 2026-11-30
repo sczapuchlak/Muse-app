@@ -27,6 +27,7 @@ import { PlannerProvider } from "./PlannerStore";
 import { MuseSessionProvider } from "./MuseSession";
 import { RitualProvider } from "./rituals/RitualStore";
 import { ConnectedRitualsProvider } from "./rituals/ConnectedRituals";
+import { RoutineDock } from "./routines/RoutineDock";
 import { MoneyProvider } from "./money/MoneyStore";
 import "./AppShell.css";
 import { ThemeReviewBar } from "./ThemeReviewBar";
@@ -116,6 +117,7 @@ function AppShellContent({ children, profile:initialProfile }: { children: React
         <GlassPopover id="muse-more-navigation" label="More from Muse" open={moreOpen} anchorRef={moreRef} onClose={() => setMoreOpen(false)} width={340} align="end">
           <div className="muse-more-destinations">{[...desktopGroups, "Tools" as const].map((group) => { const items = moreItems.filter((item) => item.group === group); return items.length ? <div className="muse-more-group" key={group} role="group" aria-label={group === "Tools" ? "Account" : group}>{group !== "Tools" && <p className="muse-nav-group-label">{group}</p>}{items.map((item) => <NavDestination key={item.id} item={item} path={path} userId={profile.id} onNavigate={() => setMoreOpen(false)} />)}</div> : null; })}<LogoutButton/></div>
         </GlassPopover>
+        <RoutineDock userId={profile.id} timeZone={profile.timeZone} />
       </div></ConnectedRitualsProvider></RitualProvider></MoneyProvider></NourishProvider></WellnessProvider></PlannerProvider></NotesProvider></ConstellationsProvider></CollectionsDataProvider></WhimsyDataProvider></AstrologyDataProvider>
     </DailyDataProvider></MuseSessionProvider>
   );

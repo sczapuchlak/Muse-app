@@ -106,7 +106,7 @@ test('aspirations speak through the Almanac, and only from real changes',()=>{
 
 test('#117: Aspirations lives in Envision; Rituals keeps Habits intact and old links redirect',()=>{
  const rituals=read('components/rituals/Rituals.tsx'),envision=read('components/envision/Envision.tsx');
- assert.doesNotMatch(rituals,/<Aspirations|<BucketList|MuseSectionNav/,'Rituals is Habits only, with no extra tabs');assert.match(rituals,/<RitualCapture>/);
+ assert.doesNotMatch(rituals,/<Aspirations|<BucketList/,'Rituals holds no Envision views');assert.deepEqual([...rituals.matchAll(/\{ id: "(\w+)", label: "\w+", href: "\/rituals/g)].map(m=>m[1]),['rituals','routines'],'and exactly two of its own (Routines V1, Nov 30)');assert.match(rituals,/<RitualCapture>/);
  assert.match(envision,/view === "aspirations" && <Aspirations \/>/);assert.match(envision,/<Suspense /,'search params need a boundary');
  assert.match(read('next.config.ts'),/source: "\/rituals", has: \[\{ type: "query", key: "view", value: "aspirations" \}\], destination: "\/envision"/);
  const {ProgressRing,progressText}=load('components/envision/aspirations/parts');
