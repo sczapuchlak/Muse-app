@@ -1,6 +1,7 @@
 import {accentStyle} from "@/lib/appearance-values";
 import { AchievementBadge } from "../AchievementStar";
 import { formatMoney,paycheckSummary,categorySpending,planSegments,type Paycheck,type MoneyPeriod } from "@/lib/money";
+import {planCategory,planRows} from "@/lib/money-reconcile";
 import { useMoney } from "./MoneyStore";
 
 export function AllocationRibbon({paycheck}:{paycheck:Paycheck}){
@@ -12,6 +13,6 @@ export function SpendingChart({period}:{period:MoneyPeriod}){
  return <div className="muse-money-chart">{rows.map((row)=><div key={row.id} data-money-accent={row.accent} style={accentStyle(row.accent)}><div><span>{row.name}</span><strong>{formatMoney(row.amount)}</strong></div><div className="muse-money-bar-track"><span style={{width:`${row.amount/max*100}%`}}/></div></div>)}{!rows.length&&<p className="card-description">No spending recorded for this period.</p>}</div>;
 }
 export function PlanActualChart({paycheck,period}:{paycheck:Paycheck;period:MoneyPeriod}){
- const {state}=useMoney(),actual=categorySpending(state,period),categories=state.categories.map((category)=>{const allocations=state.allocations.filter((row)=>row.paycheckId===paycheck.id&&row.categoryId===category.id&&!row.cardId);return {...category,planned:allocations.length?allocations.reduce((sum,row)=>sum+row.plannedCents,0):null,actual:actual.find((row)=>row.id===category.id)?.amount??0};}).filter((row)=>row.planned!==null||row.actual>0),max=Math.max(...categories.flatMap((row)=>[row.planned??0,row.actual]),1);
+ const {state}=useMoney(),actual=categorySpending(state,period),categories=state.categories.map((category)=>{const allocations=planRows(state,paycheck).rows.filter(row=>planCategory(state,row)===category.id&&!row.cardId);return {...category,planned:allocations.length?allocations.reduce((sum,row)=>sum+row.plannedCents,0):null,actual:actual.find((row)=>row.id===category.id)?.amount??0};}).filter((row)=>row.planned!==null||row.actual>0),max=Math.max(...categories.flatMap((row)=>[row.planned??0,row.actual]),1);
  return <div className="muse-money-chart"><p className="small-label">Planned for selected paycheck · actual recorded in this period</p>{categories.map((row)=><div key={row.id} data-money-accent={row.accent} style={accentStyle(row.accent)}><div><span>{row.name}</span><strong>{formatMoney(row.planned)} / {formatMoney(row.actual)}</strong></div><div className="muse-money-bar-track muse-money-plan-bar"><span style={{width:`${(row.planned??0)/max*100}%`}}/></div><div className="muse-money-bar-track"><span style={{width:`${row.actual/max*100}%`}}/></div><small>{row.planned===null?"Nothing planned from a paycheck":row.actual>row.planned?`${formatMoney(row.actual-row.planned)} over plan`:`${formatMoney(row.planned-row.actual)} under plan`}</small></div>)}</div>;
 }

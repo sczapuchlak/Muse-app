@@ -1,6 +1,7 @@
 import {useState,type CSSProperties} from "react";
 import {accentStyle} from "@/lib/appearance-values";
 import {categorySpending,comingUp,formatMoney,paycheckSummary,spendingTransactions,spendingTotal,type MoneyPeriod,type Paycheck,planSegments } from "@/lib/money";
+import {planCategory,planRows} from "@/lib/money-reconcile";
 import {AchievementBadge} from "../AchievementStar";
 import {MuseIcon} from "../MuseIcon";
 import {useMoney} from "./MoneyStore";
@@ -121,7 +122,7 @@ export function SpendingMix({period,rows:size=4}:{period:MoneyPeriod;rows?:numbe
  */
 export function PlanActualGauges({paycheck,period}:{paycheck:Paycheck;period:MoneyPeriod}){
  const {state}=useMoney(),actual=categorySpending(state,period);
- const rows=state.categories.map(category=>{const allocations=state.allocations.filter(row=>row.paycheckId===paycheck.id&&row.categoryId===category.id&&!row.cardId);return {...category,planned:allocations.length?allocations.reduce((sum,row)=>sum+row.plannedCents,0):null,actual:actual.find(row=>row.id===category.id)?.amount??0};}).filter(row=>row.planned!==null||row.actual>0);
+ const rows=state.categories.map(category=>{const allocations=planRows(state,paycheck).rows.filter(row=>planCategory(state,row)===category.id&&!row.cardId);return {...category,planned:allocations.length?allocations.reduce((sum,row)=>sum+row.plannedCents,0):null,actual:actual.find(row=>row.id===category.id)?.amount??0};}).filter(row=>row.planned!==null||row.actual>0);
  if(!rows.length)return <p className="card-description">Nothing planned or recorded in this period yet.</p>;
  const scale=Math.max(1,...rows.map(row=>Math.max(row.planned??0,row.actual)));
  return <><p className="small-label">Planned from {paycheck.name} · recorded in {period.label} · one scale for every row</p><Paged items={[...rows].sort((a,b)=>Math.max(b.planned??0,b.actual)-Math.max(a.planned??0,a.actual))} size={5} label="Plan and actual by category" render={row=>{const over=row.planned!==null&&row.actual>row.planned;

@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { parseMoney,moneyText,formatMoney,moneyError,type MoneyTransaction } from "@/lib/money";
-import { billOccurrences,occurrenceRecord,paycheckFor,reconcile } from "@/lib/money-reconcile";
+import { expectedOccurrences,occurrenceRecord,paycheckFor,reconcile } from "@/lib/money-reconcile";
 import { shiftDate } from "@/lib/dates";
 import { useMoney } from "./MoneyStore";
 import { MuseDrawer } from "../MuseDrawer";
@@ -16,7 +16,7 @@ export function TransactionEditor({initial,date,anchor,onClose,onSaved}:{initial
  // Bills a payment on this date is likely for: unpaid ones due within a month around it (15 days either side), the one
  // already linked always kept. "Show more bills" widens to 45 days either side for an early or late payment.
  const billWindow=wideBills?45:15,unpaid=(o:{billId?:string;key:string;confirmed?:boolean;paidCents:number;amountCents:number})=>bill===o.billId||bill===o.key||!(o.confirmed||(o.amountCents>0&&o.paidCents>=o.amountCents));
- const billChoices=day?billOccurrences(state,shiftDate(day,-billWindow),shiftDate(day,billWindow),bill?[bill]:[]).filter(unpaid):[];
+ const billChoices=day?expectedOccurrences(state,shiftDate(day,-billWindow),shiftDate(day,billWindow),bill?[bill]:[]).filter(unpaid):[];
  const keyFor=(id:string)=>billChoices.find((o)=>o.billId===id)?.key??id;
  const total=parseMoney(amount),sum=splits.reduce((n,item)=>n+(parseMoney(item.amount)??0),0),remaining=total===undefined?null:total-sum;
  return <MuseDrawer title={initial?"Edit transaction":"Add transaction"} returnFocus={anchor} onClose={onClose}><form className="muse-money-form" onSubmit={(event)=>{event.preventDefault();if(!status.loaded||status.error)return;if(total===undefined||splits.some((item)=>parseMoney(item.amount)===undefined)){setError("Enter valid amounts with at most two decimal places.");return;}const chosenBill=billChoices.find((o)=>o.key===bill||(!!bill&&o.billId===bill)),billRecord=chosenBill?occurrenceRecord(chosenBill,state):undefined,billStored=!billRecord||state.bills.some((b)=>b.id===billRecord.id);const record:MoneyTransaction={id:initial?.id??captureId,merchant:merchant.trim(),amountCents:total,date:day,categoryId:category||undefined,subcategoryId:subcategory||undefined,tagIds:tags,paymentMethodId:payment.startsWith("method:")?payment.slice(7):undefined,paymentMethod:state.cards.some((item)=>item.id===payment)?"card":payment,cardId:state.cards.some((item)=>item.id===payment)?payment:undefined,note:note||undefined,allocationId:allocation&&allocation!=="none"?allocation:undefined,...(allocation==="none"?{unplanned:true}:{}),...(transfer?{transfer:true}:{}),...(billRecord?{billId:billRecord.id}:{}),splits:splits.map((item)=>({id:item.id,amountCents:parseMoney(item.amount)!,categoryId:item.categoryId||undefined,subcategoryId:item.subcategoryId||undefined}))};const action={type:"save" as const,collection:"transactions" as const,record},message=moneyError(billStored?state:{...state,bills:[...state.bills,billRecord!]},action);if(message){setError(message);return;}if(billRecord&&!billStored)dispatch({type:"save",collection:"bills",record:billRecord});dispatch(action);onSaved();onClose();}}>

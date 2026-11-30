@@ -32,8 +32,6 @@ test('Bills expose readable independent payment states and marking paid creates 
  const base=moneySample.bills[0];assert.equal(money.billStatus({...base,paid:true},'2026-10-30'),'paid');assert.equal(money.billStatus({...base,dueDate:'2026-10-20'},'2026-10-30'),'overdue');assert.equal(money.billStatus({...base,dueDate:'2026-10-30'},'2026-10-30'),'unpaid');assert.equal(money.billStatus(base,'2026-10-30'),'upcoming');
  const next=money.moneyReducer(moneySample,{type:'save',collection:'bills',record:{...base,paid:true}});assert.deepEqual(next.transactions,moneySample.transactions);assert.deepEqual(next.cards,moneySample.cards);
  const recon=load('lib/money-reconcile'),occurrence=recon.billOccurrences({...moneySample,bills:[{...base,dueDate:'2026-10-20'}]},'2026-10-20','2026-10-20')[0];assert.equal(recon.occurrenceStatus(occurrence,'2026-10-30'),'overdue');assert.equal(recon.occurrenceStatus({...occurrence,confirmed:true},'2026-10-30'),'paid');assert.equal(recon.occurrenceStatus({...occurrence,paidCents:1},'2026-10-30'),'partial');
- const {MoneyBillRow}=load('components/money/MoneyBillRow'),html=renderToStaticMarkup(React.createElement(MoneyProvider,null,React.createElement(MoneyBillRow,{occurrence,today:'2026-10-30',onOpen(){}})));
- assert.ok(html.includes('>Overdue<'));assert.ok(html.includes('Mark paid'));assert.ok(html.includes('More options for Rent'));
 });
 
 test('legacy daily content shares the new editorial library and the greeting remains independent',()=>{

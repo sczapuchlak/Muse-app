@@ -100,7 +100,7 @@ test('Money sections render one shared model, compact ledger, vivid charts and M
  const overview=render(views.MoneyOverview,{paycheck:moneySample.paychecks[0],period,today:'2026-10-30',onSpending(){}});
  assert.ok(overview.includes('Current paycheck'));assert.ok(overview.includes('muse-money-ring'),'the pay-period hero shows planning as a ring');assert.ok(overview.includes('$130.00'));assert.ok(overview.includes('Coming up'));
  const paycheck=render(views.MoneyPaychecks,{paycheck:moneySample.paychecks[0],onSelect(){}});assert.ok(paycheck.includes('Use template'));assert.ok(paycheck.includes('Save changes to template'));assert.ok(paycheck.includes('$218.00'));
- const cards=render(views.MoneyCards,{});assert.ok(cards.includes('utilization unknown'));assert.ok(cards.includes('Unknown'));assert.ok(cards.includes('Record payment'));
+ const cards=render(load('components/money/cards/MoneyCards').MoneyCards,{today:'2026-10-30',onPaychecks(){}});assert.ok(cards.includes('muse-wallet-card'));assert.ok(cards.includes('Add limit'));assert.ok(cards.includes('Add APR'));assert.ok(cards.includes('Record a payment on'));
  const categories=render(views.MoneyCategories,{});assert.ok(categories.includes('Subcategories')||categories.includes('Skincare'));assert.ok(categories.includes('Archive category'));
  const ledger=render(views.MoneyTransactions,{period,filters:{search:'Sephora',category:'',tag:'treat',payment:''}});assert.ok(ledger.includes('Sephora'));assert.ok(!ledger.includes('Whole Foods'));assert.ok(!ledger.includes('<select'));
  for(const html of [overview,paycheck,cards,categories])assert.ok(!html.includes('<select'));
