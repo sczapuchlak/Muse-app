@@ -57,7 +57,8 @@ test('Daily Edit and Nourish slots read the same modified assignment collection'
  assert.ok(html.includes('data-module="nourish"'));
  assert.ok(html.includes('/nourish?date=2026-10-29'));
  assert.ok(html.includes('Manage meals'));
- assert.ok(html.includes('Copy'));
+ assert.ok(html.includes('More options for Steak + rice'),'Move/Copy live in the meal\'s ⋯ menu');
+ assert.match(readFileSync(resolve(root,'components/nourish/MealSlot.tsx'),'utf8'),/Move to another day[\s\S]*Copy to other days/);
  assert.ok(!html.includes('type="range"'));
 });
 
@@ -190,5 +191,5 @@ test('assigned meal tiles prioritize known macros and keep source/note data out 
  state=domain.nourishReducer(state,{type:'assignment/save',assignment:meal});
  const html=renderToStaticMarkup(React.createElement(NourishProvider,{initialState:state},React.createElement(MealSlot,{date:meal.date,slot:meal.slot,onOpen(){},onPlace(){}})));
  for(const value of ['Cal 520','P 42g','C 38g','F 21g'])assert.ok(html.includes(value),value);
- assert.ok(!html.includes('The corner café'));assert.ok(!html.includes('Saved meal'));assert.equal(state.assignments.find((entry)=>entry.id===meal.id).note,'The corner café');assert.ok(html.includes('>Move<'));assert.ok(html.includes('>Copy<'));assert.ok(html.includes('draggable="true"'));
+ assert.ok(!html.includes('The corner café'));assert.ok(!html.includes('Saved meal'));assert.equal(state.assignments.find((entry)=>entry.id===meal.id).note,'The corner café');assert.ok(html.includes('More options for A one-off lunch'));assert.ok(html.includes('draggable="true"'));
 });

@@ -6,7 +6,7 @@ const read=(p)=>readFileSync(new URL(`../${p}`,import.meta.url),'utf8');
 test('#104 Frosted: page-level panels share the card glass instead of the nested subtle surface',()=>{
   const css=read('app/materials.css');
   const rule=css.slice(css.indexOf('Page sheets (#104)'));
-  for(const c of ['.muse-hero','.muse-panel','.muse-empty-state[data-variant]','.muse-collections-controls','.muse-fortune-stage','.muse-books-panel','.muse-nourish-week'])assert.ok(rule.includes(c),c);
+  for(const c of ['.muse-hero','.muse-panel','.muse-empty-state[data-variant]','.muse-collections-controls','.muse-fortune-stage','.muse-books-panel'])assert.ok(rule.includes(c),c);
   assert.match(rule,/background-color: var\(--glass-background\)/);
   assert.match(rule,/:not\(:is\(\.muse-card/,'nested copies keep the subtle surface');
 });
@@ -30,10 +30,12 @@ test('#104 Theme selector: dock icon is centered regardless of rail-footer align
 });
 
 test('#104 My Meals: one sheet, slot-colored chips, toolbar rules no longer leak into the week strip',()=>{
+  // Meals V2 (Nov 30): meals sit in seven day columns; each slot keeps its own ink from the shared meal palette.
   assert.match(read('components/nourish/MealSlot.tsx'),/data-slot=\{slot\}/);
-  const css=read('components/nourish/Nourish.css');
-  assert.match(css,/\.muse-meal-slot\[data-slot="breakfast"\][^{]*\{--meal-ink:var\(--chart-4\)\}/);
-  assert.doesNotMatch(css,/\.muse-nourish-toolbar nav\b/);
+  const css=read('components/nourish/MealWeek.css');
+  assert.match(css,/\.muse-mw-slot\{--meal-ink:var\(--b\)/);
+  assert.match(read('components/nourish/Nourish.css'),/\.muse-mw,\.muse-meal-ideas\{--b:var\(--chart-4\)/);
+  assert.doesNotMatch(read('components/nourish/Nourish.css'),/\.muse-nourish-toolbar/);
 });
 
 import {load} from './helpers.mjs';

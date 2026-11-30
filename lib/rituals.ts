@@ -224,6 +224,16 @@ export function ritualReducer(state: RitualState, action: RitualAction): RitualS
  * Unknown elapsed days can lack completion credit without being classified as Missed.
  * This prototype has no approved fractional-adherence model: Partial is not full credit.
  */
+/**
+ * A week's daily goals: completed over elapsed scheduled opportunities, day by day (through today; partial is not full
+ * credit, future days count nothing). Weekly targets and "X times a week" rituals keep their own meters. One definition
+ * for the group meters and the week at a glance on Rituals.
+ */
+export function weekDailyGoals(state:RitualState,rituals:RitualDefinition[],week:string[],today:string){
+  const daily=rituals.filter((ritual)=>ritual.type!=="weekly-target"&&!flexible(ritual));
+  const days=week.map((date)=>{const future=!today||date>today,due=future?[]:daily.filter((ritual)=>ritualOpportunity(state,ritual,date));return {date,future,total:due.length,done:due.filter((ritual)=>ritualCell(state,ritual,date,today).status==="complete").length};});
+  return {days,done:days.reduce((n,day)=>n+day.done,0),total:days.reduce((n,day)=>n+day.total,0)};
+}
 export function ritualDayProgress(state:RitualState,date:string,today:string) {
   const scheduled=state.rituals.filter((ritual)=>ritual.type!=="weekly-target"&&ritualOpportunity(state,ritual,date));
   const completed=scheduled.filter((ritual)=>ritualCell(state,ritual,date,today).status==="complete").length;

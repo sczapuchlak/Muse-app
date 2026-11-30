@@ -127,6 +127,12 @@ button.muse-ww-check:disabled{cursor:default}button.muse-ww-check:disabled circl
 
 /* A day, opened */
 .muse-ww-strip{display:none}
+/* The phone day strip, shared by Goals and Meals (it only shows where a phone layout turns it on). */
+.muse-ww-strip button{display:grid;justify-items:center;align-content:start;gap:2px;min-height:68px;padding:8px 0 6px;border:1.5px solid transparent;border-radius:16px;background:none;color:inherit;font:inherit;cursor:pointer}
+.muse-ww-strip span{font-size:.72rem;color:var(--text-muted)}.muse-ww-strip strong{font-family:var(--font-editorial);font-size:1.2rem;font-weight:600}
+.muse-ww-strip em{display:flex;gap:3px;height:7px;margin-top:2px}.muse-ww-strip em i{width:7px;height:7px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--cat)}.muse-ww-strip em i[data-done]{background:var(--cat)}
+.muse-ww-strip button[data-today] strong{color:var(--accent-primary)}
+.muse-ww-strip button[aria-pressed="true"]{background:linear-gradient(var(--glass-background),var(--glass-background)) padding-box,linear-gradient(var(--background),var(--background)) padding-box,var(--card-border-gradient,linear-gradient(140deg,var(--accent-primary),var(--accent-secondary))) border-box}
 .muse-ww-daypanel{display:none;margin-top:16px;padding-top:16px;border-top:1px solid var(--ww-rule)}
 .muse-ww-daypanel[data-open]{display:block}
 .muse-ww-daypanel>header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
@@ -222,11 +228,6 @@ button.muse-ww-check:disabled{cursor:default}button.muse-ww-check:disabled circl
  .muse-ww-head{gap:10px}.muse-ww-nav{width:100%;justify-content:space-between;flex-wrap:wrap}.muse-ww-link{order:4;width:100%}.muse-ww-round{width:44px;height:44px}.muse-ww-year .muse-ww-round{width:40px;height:40px}.muse-ww-pill{min-height:40px}
  .muse-ww-grid{display:none}
  .muse-ww-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
- .muse-ww-strip button{display:grid;justify-items:center;align-content:start;gap:2px;min-height:68px;padding:8px 0 6px;border:1.5px solid transparent;border-radius:16px;background:none;color:inherit;font:inherit;cursor:pointer}
- .muse-ww-strip span{font-size:.72rem;color:var(--text-muted)}.muse-ww-strip strong{font-family:var(--font-editorial);font-size:1.2rem;font-weight:600}
- .muse-ww-strip em{display:flex;gap:3px;height:7px;margin-top:2px}.muse-ww-strip em i{width:7px;height:7px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--cat)}.muse-ww-strip em i[data-done]{background:var(--cat)}
- .muse-ww-strip button[data-today] strong{color:var(--accent-primary)}
- .muse-ww-strip button[aria-pressed="true"]{background:linear-gradient(var(--glass-background),var(--glass-background)) padding-box,linear-gradient(var(--background),var(--background)) padding-box,var(--card-border-gradient,linear-gradient(140deg,var(--accent-primary),var(--accent-secondary))) border-box}
  .muse-ww-daypanel,.muse-ww-daypanel[data-open]{display:block;margin-top:14px;padding-top:14px}.muse-ww-dayclose{display:none}
  .muse-ww-daygrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}
  .muse-ww-trends{grid-template-columns:minmax(0,1fr)}.muse-ww-trends>.muse-ww-card{padding:16px;border-radius:22px}.muse-ww-bars{gap:2px}

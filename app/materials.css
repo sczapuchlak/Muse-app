@@ -24,7 +24,7 @@
 }
 /* Higher specificity keeps component background shorthands from erasing the material.
    These are cheap painted light layers; there is no extra nested blur or animated filter. */
-:root[data-material] :is(.muse-sheet, .muse-card, .muse-aspirations-stats>div, .muse-aspirations-attention>div, .muse-aspiration-card, .muse-profile-hero, .muse-showcase, .muse-insight-panel, .muse-notes-workspace, .muse-money-panel, .muse-planning-rail, .muse-day-drop, .muse-planner-surface, .muse-ritual-group, .muse-nourish-day, .muse-planner-task, .muse-meal-entry, .muse-saved-meal, .muse-grocery-section, .muse-popover-panel, .muse-drawer, .muse-modal) {
+:root[data-material] :is(.muse-sheet, .muse-card, .muse-aspirations-stats>div, .muse-aspirations-attention>div, .muse-aspiration-card, .muse-profile-hero, .muse-showcase, .muse-insight-panel, .muse-notes-workspace, .muse-money-panel, .muse-planning-rail, .muse-day-drop, .muse-planner-surface, .muse-ritual-group, .muse-planner-task, .muse-mw-meal, .muse-saved-meal, .muse-grocery-section, .muse-popover-panel, .muse-drawer, .muse-modal) {
   --surface-feedback-shadow: 0 0 0 transparent;
   --material-depth-shadow: var(--card-shadow);
   background-image:
@@ -35,14 +35,14 @@
   box-shadow: var(--surface-feedback-shadow), var(--material-depth-shadow), inset 0 1px 0 color-mix(in srgb, var(--glass-edge) 75%, transparent), inset 1px 0 0 color-mix(in srgb, var(--accent-secondary) 14%, transparent), inset -1px -1px 0 color-mix(in srgb, var(--accent-warm) 12%, transparent);
 }
 /* Blur only primary glass sheets and existing floating surfaces, never each nested entry. */
-:root[data-material] :is(.muse-sheet, .muse-card, .muse-aspirations-stats>div, .muse-aspirations-attention>div, .muse-aspiration-card, .muse-profile-hero, .muse-showcase, .muse-insight-panel, .muse-notes-workspace, .muse-money-panel, .muse-planning-rail, .muse-day-drop, .muse-planner-surface, .muse-ritual-group, .muse-nourish-day, .muse-grocery-section, .muse-popover-panel, .muse-drawer, .muse-modal, .muse-collections-controls, .muse-fortune-stage, .muse-nourish-week, .muse-stream-composer, .muse-series-hero, .muse-series-rows, .muse-streak-panel, .muse-desk-reading, .muse-cal, .muse-year, .muse-atlas-ribbon, .muse-streaks-hero, .muse-streaks-calendar, .muse-streaks-milestones, .muse-streaks-runs, .muse-collections-library-page[data-layout="library"], .muse-collections-board-section, .muse-plans, .muse-upnext, .muse-streaks-heat, .muse-streaks-weekdays, .muse-desk-goal, .muse-atlas-chips > li) {
+:root[data-material] :is(.muse-sheet, .muse-card, .muse-aspirations-stats>div, .muse-aspirations-attention>div, .muse-aspiration-card, .muse-profile-hero, .muse-showcase, .muse-insight-panel, .muse-notes-workspace, .muse-money-panel, .muse-planning-rail, .muse-day-drop, .muse-planner-surface, .muse-ritual-group, .muse-grocery-section, .muse-popover-panel, .muse-drawer, .muse-modal, .muse-collections-controls, .muse-fortune-stage, .muse-stream-composer, .muse-series-hero, .muse-series-rows, .muse-streak-panel, .muse-desk-reading, .muse-cal, .muse-year, .muse-atlas-ribbon, .muse-streaks-hero, .muse-streaks-calendar, .muse-streaks-milestones, .muse-streaks-runs, .muse-collections-library-page[data-layout="library"], .muse-collections-board-section, .muse-plans, .muse-upnext, .muse-streaks-heat, .muse-streaks-weekdays, .muse-desk-goal, .muse-atlas-chips > li) {
   -webkit-backdrop-filter: blur(var(--material-blur)) saturate(var(--material-saturation));
   backdrop-filter: blur(var(--material-blur)) saturate(var(--material-saturation));
 }
 
 /* Quieter painted refraction at the nested task/meal level, with no added blur. */
-:root[data-material] :is(.muse-planner-task, .muse-meal-entry) { --material-internal-light: 4%; --material-specular: 20%; }
-:root[data-material="frosted"] :is(.muse-planner-task, .muse-meal-entry) { --material-internal-light: 1%; --material-specular: 10%; }
+:root[data-material] :is(.muse-planner-task, .muse-mw-meal) { --material-internal-light: 4%; --material-specular: 20%; }
+:root[data-material="frosted"] :is(.muse-planner-task, .muse-mw-meal) { --material-internal-light: 1%; --material-specular: 10%; }
 /* Material depth composes with drop/drag feedback instead of overriding it. */
 :root[data-material] .muse-drop-zone[data-drop-active="true"] { --surface-feedback-shadow: 0 0 16px var(--wash-aqua); }
 :root[data-material] :is(.muse-drag-surface, .muse-planner-task)[data-dragging="true"] { --surface-feedback-shadow: var(--muse-edge-glow); }
@@ -53,7 +53,7 @@
 :root[data-theme="disco-damage"][data-material="crystal"] { --material-reflection:5%; --material-internal-light:2%; --material-specular:18%; }
 /* Same weight as the shared material rule (it still replaces it), so each card's own aura and tone gradients win in Disco
    exactly as they do in every other theme (Stephanie, Nov 13: "the container gradients are gone in Disco"). */
-:root[data-material]:where([data-theme="disco-damage"]) :is(.muse-card,.muse-insight-panel,.muse-notes-workspace,.muse-money-panel,.muse-planning-rail,.muse-day-drop,.muse-ritual-group,.muse-nourish-day,.muse-planner-task,.muse-meal-entry,.muse-saved-meal,.muse-grocery-section,.muse-popover-panel,.muse-drawer,.muse-modal,.muse-login-glass) {
+:root[data-material]:where([data-theme="disco-damage"]) :is(.muse-card,.muse-insight-panel,.muse-notes-workspace,.muse-money-panel,.muse-planning-rail,.muse-day-drop,.muse-ritual-group,.muse-planner-task,.muse-mw-meal,.muse-saved-meal,.muse-grocery-section,.muse-popover-panel,.muse-drawer,.muse-modal,.muse-login-glass) {
  background-image:linear-gradient(175deg,color-mix(in srgb,var(--icon-gradient-highlight) 5%,transparent),transparent 12%,transparent 92%,color-mix(in srgb,var(--accent-aqua) 3%,transparent));
  box-shadow:var(--surface-feedback-shadow,0 0 transparent),var(--material-depth-shadow,var(--card-shadow)),inset 0 1px 0 var(--glass-edge),inset 1px 0 0 color-mix(in srgb,var(--accent-aqua) 12%,transparent),inset -1px -1px 0 color-mix(in srgb,var(--accent-pink) 10%,transparent);
 }
@@ -69,7 +69,7 @@
 /* Page sheets (#104): panels that sit directly on the page background use the same glass as cards, so Frosted and
    Crystal read as one app. Nested copies keep the lighter subtle surface. Blur for the top-level
    ones comes from the shared blur list above. */
-:root[data-material] :is(.muse-stat-tile, .muse-hero, .muse-panel, .muse-empty-state[data-variant]:not([data-variant="quiet"]), .muse-collections-controls, .muse-fortune-stage, .muse-books-panel, .muse-nourish-week, .muse-streak-panel, .muse-desk-reading, .muse-cal, .muse-year, .muse-atlas-ribbon, .muse-streaks-hero, .muse-streaks-calendar, .muse-streaks-milestones, .muse-streaks-runs, .muse-collections-library-page[data-layout="library"], .muse-plans, .muse-upnext, .muse-streaks-heat, .muse-streaks-weekdays, .muse-desk-goal, .muse-atlas-chips > li):not(:is(.muse-card, .muse-panel, .muse-hero, .muse-insight-panel, .muse-books-panel, .muse-modal, .muse-drawer, .muse-popover-panel) *) {
+:root[data-material] :is(.muse-stat-tile, .muse-hero, .muse-panel, .muse-empty-state[data-variant]:not([data-variant="quiet"]), .muse-collections-controls, .muse-fortune-stage, .muse-books-panel, .muse-streak-panel, .muse-desk-reading, .muse-cal, .muse-year, .muse-atlas-ribbon, .muse-streaks-hero, .muse-streaks-calendar, .muse-streaks-milestones, .muse-streaks-runs, .muse-collections-library-page[data-layout="library"], .muse-plans, .muse-upnext, .muse-streaks-heat, .muse-streaks-weekdays, .muse-desk-goal, .muse-atlas-chips > li):not(:is(.muse-card, .muse-panel, .muse-hero, .muse-insight-panel, .muse-books-panel, .muse-modal, .muse-drawer, .muse-popover-panel) *) {
   background-color: var(--glass-background);
   box-shadow: var(--card-shadow), inset 0 1px 0 color-mix(in srgb, var(--glass-edge) 75%, transparent);
 }

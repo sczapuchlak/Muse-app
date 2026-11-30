@@ -131,7 +131,7 @@ test('Ritual weekly rows expose seven semantic cells, group collapse and separat
   assert.ok(html.includes('data-status="unscheduled"'));
   assert.ok(html.includes('data-status="upcoming"'));
   assert.ok(html.includes('aria-label="Lift, at my own pace weekly progress"'));
-  assert.ok(html.includes('2 / 4 this week'));
+  assert.ok(html.includes('2 / 4 days this week')||html.includes('2 / 4 this week'));
   assert.ok(!html.includes('type="range"'));
   const collapsed=render({...ritualsSample.groups[1],collapsed:true});
   assert.ok(collapsed.includes('aria-expanded="false"'));

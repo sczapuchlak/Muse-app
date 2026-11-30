@@ -1,34 +1,4 @@
-.muse-nourish-toolbar, .muse-nourish-toolbar .muse-week-jump { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); }
-.muse-nourish-toolbar { justify-content: space-between; margin-bottom: var(--module-toolbar-gap); }
-.muse-nourish-toolbar-days{flex:1 1 350px;max-width:520px;min-width:min(100%,320px);margin-left:auto}
-.muse-nourish-toolbar-days .muse-week-strip{width:100%;max-width:none;margin:0}
-.muse-nourish-toolbar{gap:var(--space-2) var(--space-4);margin-bottom:var(--space-3)}
-@media(max-width:760px){.muse-nourish-toolbar-days{flex-basis:100%;max-width:none;margin-left:0}}
-.muse-nourish-toolbar .muse-week-jump > button { min-width: var(--touch-target); }
 .muse-nourish-page > .muse-week-strip { max-width: none; width: 100%; margin: 0 0 var(--module-week-gap); }
-.muse-nourish-week { display: flex; flex-direction: column; gap: var(--space-3); }
-.muse-meal-week-heading, .muse-nourish-day { display: grid; grid-template-columns: 80px repeat(4,minmax(130px,1fr)); gap: var(--space-3); }
-.muse-meal-week-heading { padding: 0 var(--space-4); color: var(--text-muted); font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; }
-.muse-nourish-day { padding: var(--space-4); background: var(--planning-container-background); border: 1px solid var(--glass-border); border-top-color: var(--glass-edge); border-radius: var(--card-radius); backdrop-filter: blur(var(--material-blur)); box-shadow: var(--card-shadow); }
-.muse-nourish-day[data-selected="true"] { border-color: var(--selected-border); }
-.muse-meal-day-heading { display: flex; flex-direction: column; gap: var(--space-2); align-items: flex-start; padding: var(--space-2) 0; }
-.muse-meal-day-heading h2 { margin: 0; font-weight: 500; }
-.muse-meal-day-heading time { display: flex; flex-direction: column; gap: var(--space-1); }
-.muse-meal-day-heading time > span { font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); }
-.muse-meal-day-heading strong { font-size: 1.7rem; line-height: 1; font-weight: 550; }
-.muse-meal-slot { position: relative; display: flex; flex-direction: column; align-items: stretch; min-width: 0; min-height: 112px; padding: var(--space-2); border: 1px solid var(--divider); border-radius: var(--control-radius); background: var(--surface-subtle); }
-.muse-meal-slot-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.muse-meal-entries { max-height: 250px; overflow-y: auto; overscroll-behavior: contain; list-style: none; margin: 0; padding: 0 0 var(--space-2); scrollbar-width: thin; }
-.muse-meal-entry { padding: var(--space-2); border: 1px solid var(--planning-task-border); border-radius: var(--control-radius); background: var(--planning-task-background); }
-.muse-meal-entry + .muse-meal-entry { margin-top: var(--space-2); }
-.muse-meal-title { width: 100%; min-height: var(--touch-target); padding: 0; color: var(--foreground); border: 0; border-radius: var(--space-1); background: transparent; text-align: left; font-size: .82rem; font-weight: 500; overflow-wrap: anywhere; }
-.muse-meal-note { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-.muse-meal-meta { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-1); margin-top: var(--space-1); }
-.muse-meal-meta .small-label { margin-right: auto; font-size: .6rem; }
-.muse-meal-meta .text-button { padding-inline: var(--space-1); font-size: .65rem; }
-.muse-meal-drag { cursor: grab; text-decoration: none; }
-.muse-meal-add { align-self: flex-start; margin-top: auto; padding-inline: var(--space-1); }
-.muse-slot-feedback { position: absolute; bottom: 24px; right: 25px; pointer-events: none; }
 .muse-meal-form { display: flex; flex-direction: column; gap: var(--space-4); }
 .muse-meal-form h3, .muse-meal-picker h3 { margin: 0 0 var(--space-2); font-size: .88rem; font-weight: 600; }
 .muse-meal-form label { display: flex; flex-direction: column; gap: var(--space-2); color: var(--text-muted); font-size: .78rem; }
@@ -44,19 +14,6 @@
 .muse-meal-form .editor-actions { margin-top:0; }
 .muse-meal-form input[type="url"] { width: 100%; min-height: var(--touch-target); padding: var(--space-2) var(--space-3); color: var(--foreground); background: var(--surface-control); border: 1px solid var(--glass-border); border-radius: var(--control-radius); }
 .muse-feedback-anchor { position: relative; }
-@container muse-content (max-width: 850px) and (min-width: 761px) { .muse-meal-week-heading,.muse-nourish-day { grid-template-columns: 64px repeat(4,minmax(110px,1fr)); gap: var(--space-2); } }
-@container muse-content (max-width: 760px) {
-  .muse-meal-week-heading { display: none; }
-  .muse-nourish-day { grid-template-columns: minmax(0,1fr); }
-  .muse-nourish-day[data-selected="false"] { display: none; }
-  .muse-meal-day-heading { flex-direction: row; justify-content: space-between; }
-  .muse-meal-day-heading time { flex-direction: row; align-items: baseline; gap: var(--space-2); }
-  .muse-meal-slot-title { position: static; width: auto; height: auto; clip-path: none; margin: 0 0 var(--space-2); font-size: .8rem; font-weight: 600; color: var(--ink-pink); }
-  .muse-meal-slot { min-height: 100px; padding: var(--space-3); }
-  .muse-meal-drag { display: none; }
-  .muse-meal-meta { justify-content: flex-end; }
-}
-@media (hover: none) { .muse-meal-drag { display: none; } }
 
 /* Nourish's three experiences share one domain store and the existing Muse controls. */
 .muse-nourish-sections { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-5); }
@@ -79,7 +36,6 @@
 .muse-nutrition-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--space-3); padding-block: var(--space-2) var(--space-3); }
 .muse-nutrition-fields label { min-width: 0; }
 .muse-nutrition-fields input { width: 100%; }
-.muse-nourish-day > .muse-nutrition-total { grid-column: 2 / -1; }
 .muse-grocery-section { min-width: 0; background: var(--glass-background); padding: var(--space-3); border: 1px solid var(--glass-border); border-radius: var(--floating-radius); }
 .muse-grocery-section ul { list-style: none; margin: 0; padding: 0; }
 .muse-grocery-item { display: flex; align-items: center; gap: var(--space-2); padding-block: var(--space-1); }
@@ -92,7 +48,6 @@
 .muse-grocery-item[data-complete="true"] strong { text-decoration: line-through; }
 
 @container muse-content (max-width: 600px) { .muse-nourish-section-heading { flex-wrap: wrap; } .muse-library-toolbar > .muse-search { max-width: none; } }
-@container muse-content (max-width: 760px) { .muse-nourish-day > .muse-nutrition-total { grid-column: 1 / -1; } }
 
 .muse-saved-meal-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .muse-saved-meal-actions { display: flex; align-items: center; flex-shrink: 0; }
@@ -146,41 +101,7 @@
 .muse-grocery-icon:hover { color:var(--action-primary); background:var(--surface-hover); }
 @container muse-content (max-width:740px) { .muse-grocery-capture { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } .muse-grocery-capture > label:first-child { grid-column:1/-1; } .muse-grocery-capture > button { grid-column:1/-1; justify-content:center; } }
 @media(pointer:coarse) { .muse-grocery-icon,.muse-grocery-check { width:44px; flex-basis:44px; } }
-/* Keep the weekday selector anchored to the right of week navigation. */
-.muse-nourish-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px 20px}
-.muse-nourish-toolbar .muse-week-jump{flex:0 1 auto;justify-content:flex-start}
-.muse-nourish-toolbar-days{flex:0 1 520px;width:min(100%,520px);max-width:520px;min-width:0;margin-left:auto}
-@media(max-width:900px){.muse-nourish-toolbar-days{flex-basis:100%;max-width:none;width:100%;margin-left:0}}
 
-/* ---------- #98 meal planner facelift: compact rows, chips for meals, quiet empty slots ---------- */
-/* Week strip lines up with the right edge of the plan (the spark anchor no longer takes a flex slot). */
-.muse-nourish-toolbar{position:relative}
-.muse-nourish-toolbar>.muse-feedback-anchor{position:absolute;right:0;top:0;pointer-events:none}
-.muse-nourish-toolbar-days .muse-week-strip{margin:0 0 0 auto}
-.muse-nourish-week{gap:var(--space-2)}
-.muse-meal-week-heading{padding:0 var(--space-4);font-weight:700}
-.muse-nourish-day{align-items:start;padding:var(--space-3) var(--space-4);gap:var(--space-3);border-radius:20px}
-.muse-nourish-day[data-today="true"]{border-color:color-mix(in srgb,var(--accent-primary) 45%,var(--glass-border))}
-.muse-meal-day-heading{flex-direction:row;align-items:baseline;gap:var(--space-2);padding:6px 0 0}
-.muse-meal-day-heading time{flex-direction:row;align-items:baseline;gap:6px}
-.muse-meal-day-heading strong{font-size:1.25rem}
-.muse-meal-slot{min-height:0;padding:0;border:0;background:transparent;gap:6px}
-.muse-meal-entries{display:grid;gap:6px;padding:0;max-height:none}
-.muse-meal-entry+.muse-meal-entry{margin-top:0}
-.muse-meal-entry{position:relative;display:grid;gap:2px;padding:8px 10px;border-radius:14px;border:1px solid color-mix(in srgb,var(--accent-primary) 28%,var(--planning-task-border,var(--glass-border)));
- background:linear-gradient(135deg,color-mix(in srgb,var(--accent-primary) 12%,transparent),color-mix(in srgb,var(--accent-pop,var(--accent-secondary)) 8%,transparent)),var(--planning-task-background,var(--surface-subtle))}
-.muse-meal-title{min-height:0;font-size:.88rem;font-weight:600;line-height:1.3;white-space:normal}
-.muse-meal-meta{margin-top:2px;gap:4px}
-.muse-meal-action{min-height:24px;padding:1px 9px;border-radius:999px;border:1px solid var(--glass-border);background:var(--surface-subtle);color:var(--text-muted);font:inherit;font-size:.7rem;font-weight:600;cursor:pointer}
-.muse-meal-action:hover{color:var(--foreground);border-color:var(--selected-border)}
-.muse-meal-action:focus-visible{outline:2px solid var(--focus-ring,var(--accent-primary));outline-offset:2px}
-@media (hover:hover) and (pointer:fine){.muse-meal-entry:not(:hover):not(:focus-within) .muse-meal-meta{display:none}}
-.muse-meal-add{align-self:stretch;display:flex;align-items:center;justify-content:center;gap:6px;min-height:34px;margin:0;padding:4px 10px;border-radius:12px;border:1px dashed var(--glass-border);background:transparent;color:var(--text-muted);font:inherit;font-size:.8rem;cursor:pointer}
-.muse-meal-slot:not([data-empty]) .muse-meal-add{align-self:flex-start;min-height:26px;padding:0 10px;border-radius:999px}
-.muse-meal-add:hover{color:var(--foreground);border-style:solid;border-color:var(--selected-border);background:var(--surface-subtle)}
-.muse-meal-add:focus-visible{outline:2px solid var(--focus-ring,var(--accent-primary));outline-offset:2px}
-.muse-meal-add span{font-weight:700}
-.muse-meal-slot[data-drop-active="true"]{outline:2px dashed var(--selected-border);outline-offset:3px;border-radius:12px}
 /* Saved meals: a compact drawer under the week, not a destination of its own. */
 .muse-saved-meals-drawer{margin-top:var(--space-5);border:1px solid var(--glass-border);border-radius:20px;background:var(--glass-background);padding:0 var(--space-4)}
 .muse-saved-meals-drawer>summary{display:flex;align-items:baseline;gap:var(--space-3);padding:var(--space-4) 0;cursor:pointer;list-style:none}
@@ -191,46 +112,6 @@
 .muse-saved-meals-drawer>summary small{color:var(--text-muted);font-size:.8rem}
 .muse-saved-meals-drawer[open]{padding-bottom:var(--space-4)}
 @media (prefers-reduced-motion:reduce){.muse-saved-meals-drawer>summary::before{transition:none}}
-.muse-nourish-toolbar-days .muse-week-strip{justify-content:space-between}
-/* Meal chip: title and its Move/Copy on one line, so hidden actions never leave a gap. */
-.muse-meal-entry{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
-.muse-meal-entry>.muse-meal-title{flex:1 1 auto;width:auto;min-width:0}
-.muse-meal-entry>.muse-meal-meta{margin:0;flex:none}
-.muse-meal-entry>:not(.muse-meal-title):not(.muse-meal-meta){flex-basis:100%}
-
-/* My Meals (#104): one frosted sheet for the week, days as rows, meals as color-coded chips — no box in a box. */
-.muse-meal-slot[data-slot="breakfast"],.muse-meal-week-heading [data-slot="breakfast"]{--meal-ink:var(--chart-4)}
-.muse-meal-slot[data-slot="lunch"],.muse-meal-week-heading [data-slot="lunch"]{--meal-ink:var(--chart-6)}
-.muse-meal-slot[data-slot="dinner"],.muse-meal-week-heading [data-slot="dinner"]{--meal-ink:var(--chart-1)}
-.muse-meal-slot[data-slot="snacks"],.muse-meal-week-heading [data-slot="snacks"]{--meal-ink:var(--chart-3)}
-.muse-nourish-week{gap:0;padding:6px 8px;border:1px solid var(--glass-border);border-top-color:var(--glass-edge);border-radius:var(--card-radius);background:var(--glass-background)}
-.muse-meal-week-heading{padding:10px 12px 8px;border-bottom:1px solid var(--divider)}
-.muse-meal-week-heading [data-slot]{display:inline-flex;align-items:center;gap:7px;color:color-mix(in srgb,var(--meal-ink) 70%,var(--foreground))}
-.muse-meal-week-heading [data-slot]::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--meal-ink);box-shadow:0 0 8px color-mix(in srgb,var(--meal-ink) 60%,transparent)}
-:root .muse-nourish-week .muse-nourish-day,:root[data-material] .muse-nourish-week .muse-nourish-day{position:relative;padding:10px 12px;border:0;border-radius:14px;background:transparent;background-image:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;}
-.muse-nourish-week .muse-nourish-day+.muse-nourish-day::before{content:"";position:absolute;inset:0 12px auto;height:1px;background:var(--divider)}
-:root .muse-nourish-week .muse-nourish-day:hover{background:color-mix(in srgb,var(--surface-hover) 55%,transparent)}
-:root .muse-nourish-week .muse-nourish-day[data-today="true"]{background:linear-gradient(90deg,color-mix(in srgb,var(--accent-primary) 13%,transparent),transparent 60%)}
-:root .muse-nourish-week .muse-nourish-day[data-selected="true"]{box-shadow:inset 3px 0 0 var(--accent-primary)}
-.muse-nourish-day[data-today="true"] .muse-meal-day-heading strong{background:var(--icon-gradient,linear-gradient(135deg,var(--accent-primary),var(--accent-pop)));-webkit-background-clip:text;background-clip:text;color:transparent}
-.muse-nourish-week .muse-meal-entry,:root[data-material] .muse-nourish-week .muse-meal-entry{padding:6px 10px;border:1px solid color-mix(in srgb,var(--meal-ink) 38%,transparent);border-radius:12px;background:linear-gradient(120deg,color-mix(in srgb,var(--meal-ink) 20%,transparent),color-mix(in srgb,var(--meal-ink) 7%,transparent));box-shadow:none}
-.muse-nourish-week .muse-meal-entry .muse-meal-title{font-weight:600}
-.muse-nourish-week .muse-meal-slot[data-empty] .muse-meal-add{justify-content:flex-start;min-height:32px;border:0;color:var(--text-muted);opacity:.55}
-.muse-nourish-week .muse-meal-slot:not([data-empty]) .muse-meal-add{min-height:22px;padding:0 8px;border:0;opacity:.6}
-.muse-nourish-week .muse-nourish-day:hover .muse-meal-add,.muse-nourish-week .muse-meal-add:focus-visible{opacity:1}
-.muse-nourish-week .muse-meal-add:hover{color:var(--foreground);background:color-mix(in srgb,var(--meal-ink) 14%,transparent)}
-@media (hover:none){.muse-nourish-week .muse-meal-add{opacity:1}}
-.muse-nourish-week .muse-meal-slot:not([data-empty]){flex-direction:row;flex-wrap:wrap;align-items:flex-start;gap:4px}
-.muse-nourish-week .muse-meal-slot:not([data-empty]) .muse-meal-entries{flex:1 1 0;min-width:0;display:grid;gap:4px}
-.muse-nourish-week .muse-meal-slot:not([data-empty]) .muse-meal-add{align-self:center;width:24px;min-width:24px;padding:0;justify-content:center;border-radius:50%}
-.muse-nourish-week .muse-nourish-day:not([data-selected="false"])~.muse-nourish-day::before{display:block}
-@container muse-content (max-width: 760px){
- .muse-nourish-week .muse-nourish-day::before{display:none}
- .muse-nourish-week .muse-meal-slot,.muse-nourish-week .muse-meal-slot:not([data-empty]){display:grid;grid-template-columns:76px minmax(0,1fr) auto;align-items:center;gap:6px;padding:4px 0}
- .muse-nourish-week .muse-meal-slot-title{margin:0;color:color-mix(in srgb,var(--meal-ink) 75%,var(--foreground))}
- .muse-nourish-week .muse-meal-slot[data-empty] .muse-meal-entries{display:none}
- .muse-nourish-week .muse-meal-slot[data-empty] .muse-meal-add{grid-column:2 / -1;min-height:36px}
-}
 
 /* Glow-up 2: the Grocery desk. Title, note and the add form sit together on one opaque panel with a basket mark and a
    faint gingham corner (a market-tote nod), so nothing floats on the page background. */
@@ -240,19 +121,9 @@
 .muse-grocery-mark.muse-mark{width:30px;height:30px;border-radius:10px}
 .muse-grocery-mark.muse-mark svg{width:15px;height:15px}
 
-/* ── Wellness glow-up (Nov 2026): the meal plan as a menu card ─────────────────────────────────────────────── */
-/* One meal palette for the week grid and Meal ideas. */
-.muse-nourish-week,.muse-meal-ideas{--b:var(--chart-4);--l:var(--chart-1);--d:var(--chart-6);--s:var(--chart-2)}
-.muse-meal-week-heading>[data-slot]{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-editorial);font-weight:600;font-size:.95rem;letter-spacing:0;text-transform:none;color:var(--foreground)}
-.muse-meal-week-heading>[data-slot]::before{content:"";width:22px;height:22px;border-radius:7px;background:var(--c);box-shadow:0 6px 12px -8px var(--c)}
-.muse-meal-week-heading>[data-slot=breakfast]{--c:var(--b)}.muse-meal-week-heading>[data-slot=lunch]{--c:var(--l)}.muse-meal-week-heading>[data-slot=dinner]{--c:var(--d)}.muse-meal-week-heading>[data-slot=snacks]{--c:var(--s)}
-.muse-meal-slot{--c:var(--b);padding:4px}
-.muse-meal-slot[data-slot=lunch]{--c:var(--l)}.muse-meal-slot[data-slot=dinner]{--c:var(--d)}.muse-meal-slot[data-slot=snacks]{--c:var(--s)}
-.muse-meal-slot[data-empty] .muse-meal-add{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:40px;border-radius:12px;border:1.5px dashed color-mix(in srgb,var(--c) 45%,transparent);background:color-mix(in srgb,var(--c) 6%,transparent);color:color-mix(in oklab,var(--c) 70%,var(--foreground));font-size:.8rem;font-weight:650;transition:background .2s,border-color .2s,transform .2s}
-.muse-meal-slot[data-empty] .muse-meal-add:hover{background:color-mix(in srgb,var(--c) 14%,transparent);border-color:var(--c);transform:translateY(-1px)}
-.muse-meal-slot .muse-meal-entries>li{border-radius:12px;background:color-mix(in srgb,var(--c) 14%,var(--glass-background));border-left:3px solid var(--c)}
-.muse-nourish-day[data-today=true]{background:linear-gradient(90deg,color-mix(in srgb,var(--accent-primary) 10%,transparent),transparent 70%)}
-@media (prefers-reduced-motion:reduce){.muse-meal-slot[data-empty] .muse-meal-add{transition:none}.muse-meal-slot[data-empty] .muse-meal-add:hover{transform:none}}
+/* ── Wellness glow-up (Nov 2026) ── */
+/* One meal palette for the week columns (MealWeek.css) and Meal ideas. */
+.muse-mw,.muse-meal-ideas{--b:var(--chart-4);--l:var(--chart-1);--d:var(--chart-6);--s:var(--chart-2)}
 
 /* ---------- Meal ideas: loose ideas for the week, to shop from (under the week's plan) ---------- */
 .muse-meal-ideas{display:grid;gap:16px;margin-top:var(--space-5,20px);padding:clamp(16px,2.2vw,26px);border:1px solid var(--glass-border);border-radius:var(--card-radius,22px);background:radial-gradient(70% 90% at 0% 0%,color-mix(in srgb,var(--chart-4) 12%,transparent),transparent 60%),radial-gradient(60% 80% at 100% 0%,color-mix(in srgb,var(--chart-3) 9%,transparent),transparent 60%),var(--glass-background);box-shadow:var(--card-shadow)}
@@ -287,8 +158,7 @@
 .muse-meal-ideas[data-closed]{gap:0}
 .muse-meal-ideas-grid[hidden]{display:none}
 /* Meal headings use the shared gradient tile (MuseMark) with each meal's glyph, not a plain colour square. */
-.muse-meal-week-heading>[data-slot]::before,.muse-meal-idea-card>header::before{content:none;display:none}
-.muse-meal-week-heading>[data-slot]>.muse-mark{flex:none}
+.muse-meal-idea-card>header::before{content:none;display:none}
 /* Narrow cards (four across): contents shrink to the card; long ideas wrap their box rather than spill past the edge. */
 .muse-meal-idea-card{grid-template-columns:minmax(0,1fr)}
 .muse-meal-idea-card>*{min-width:0}
