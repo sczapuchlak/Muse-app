@@ -146,7 +146,7 @@ test('shared Wellness summaries count categories, untimed sessions and hydration
 test('Rituals surfaces read the connected view while writes stay with the Ritual owner',async()=>{
  const {readFileSync}=await import('node:fs');const {join}=await import('node:path');const {root}=await import('./helpers.mjs');
  const read=p=>readFileSync(join(root,p),'utf8');
- for(const file of ['components/rituals/Rituals.tsx','components/rituals/RitualGroup.tsx','components/rituals/RitualWeekNavigator.tsx','components/rituals/LittleRituals.tsx','components/insights/useInsightsSources.ts'])assert.match(read(file),/useRitualView\(\)/,file);
+ for(const file of ['components/rituals/Rituals.tsx','components/rituals/RitualGroup.tsx','components/rituals/RitualWeekGlance.tsx','components/rituals/LittleRituals.tsx','components/insights/useInsightsSources.ts'])assert.match(read(file),/useRitualView\(\)/,file);
  const cell=read('components/rituals/RitualWeekCell.tsx');assert.match(cell,/data-connected="true"/);assert.match(cell,/Edit the source record to change it/);
  const editor=read('components/rituals/RitualEditor.tsx');assert.match(editor,/materializeConnection\(initial/);assert.match(editor,/disabled=\{!state\.connectionsEnabled\}/);
  assert.match(read('components/AppShell.tsx'),/<ConnectedRitualsProvider timeZone=\{profile\.timeZone\}>/);
