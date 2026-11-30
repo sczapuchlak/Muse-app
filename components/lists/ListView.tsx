@@ -3,7 +3,7 @@ import { MuseChoiceMenu } from "../MuseChoiceMenu";
 import { frequencyGroups, itemGroups, itemSorts, sortItems, type ItemGroup, type ItemSort } from "@/lib/lists/order";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type DragEvent, type FormEvent, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { accentCss } from "@/lib/appearance-values";
-import { isDone, listAccents, progress, LIMITS, type ListField, type ListItem, type ListSection, type MuseList } from "@/lib/lists/model";
+import { listAccents, progress, LIMITS, type ListField, type ListItem, type ListSection, type MuseList } from "@/lib/lists/model";
 import { itemHistory, periodFor, plannedOn, scheduleState, type ListEvent } from "@/lib/lists/schedule";
 import { shiftDate } from "@/lib/dates";
 import { usePlanner } from "../PlannerStore";
@@ -12,7 +12,6 @@ import { MuseIcon } from "../MuseIcon";
 import { GlassPopover } from "../GlassPopover";
 import { MuseModal } from "../MuseModal";
 import { EmojiButton, EmojiGlyph, EmojiPicker } from "../EmojiPicker";
-import { ListHeroArt } from "./ListHeroArt";
 import { useAspirations } from "../envision/aspirations/useAspirations";
 import { addItem, addSection, bundleOf, copyList, deleteList, deleteSection, moveItem, moveSection, removeEvent, reorderSections, resetChecklist, syncTaskCopies, toggleItem, updateItem, updateList, updateSection, useLists } from "./ListsStore";
 import { effectiveEvents, linkedTask, plannerEvents, toggleViaPlanner } from "./taskLink";
@@ -117,7 +116,7 @@ export function ListView({ listId, today, onBack, onOpen }: { listId: string; to
       <div className="muse-list-titles">
         <InlineText className="muse-list-title" value={list.title} max={LIMITS.title} label="Space title" onSave={(title) => updateList(list.id, { title })} />
         <InlineText className="muse-list-desc" value={list.description ?? ""} max={LIMITS.description} label="Description" placeholder="Add a description" onSave={(d) => updateList(list.id, { description: d || null })} />
-        <p className="small-label muse-list-meta">{list.isTemplate ? "Template · " : ""}{b.sections.length > 0 && `${b.sections.length} section${b.sections.length === 1 ? "" : "s"} · `}{prog.total > 0 ? `${prog.done} of ${prog.total} done · ${Math.round(prog.pct)}%` : "Nothing to tick off yet"}</p>
+        <p className="small-label muse-list-meta">{list.isTemplate ? "Template · " : ""}{b.sections.length > 0 && `${b.sections.length} section${b.sections.length === 1 ? "" : "s"}${prog.total > 0 ? "" : " · "}`}{prog.total > 0 ? "" : "Nothing to tick off yet"}</p>
         {(list.startDate || costs.count > 0 || kinds.cards + kinds.notes + kinds.photos + kinds.links > 0) && <p className="muse-space-chips">
           {list.startDate && <span data-tone="date"><MuseIcon name="calendar" size={12} />{shortDate(list.startDate)}{list.endDate && list.endDate !== list.startDate ? ` – ${shortDate(list.endDate)}` : ""}{when && <b>{when}</b>}</span>}
           {costs.count > 0 && <span title="The amounts written on this space’s cards"><MuseIcon name="money" size={12} />{money(String(costs.total))} noted</span>}
@@ -127,9 +126,8 @@ export function ListView({ listId, today, onBack, onOpen }: { listId: string; to
       </div>
       <button ref={settingsAnchor} type="button" className="muse-button muse-lists-icon" aria-label="Space settings" aria-expanded={settings} onClick={() => setSettings(true)}><MuseIcon name="settings" size={16} /></button>
     </header>
-    {prog.total > 0 && <div className="muse-list-progress" role="progressbar" aria-valuenow={prog.pct} aria-valuemin={0} aria-valuemax={100} aria-label="List progress"><span style={{ width: `${prog.pct}%` }} /></div>}
-    {!list.cover && <div className="muse-list-artwrap"><ListHeroArt seed={list.id} stars={b.sections.length ? b.sections.map((sec) => { const its = b.items.filter((i) => i.sectionId === sec.id), p = progress(its, its.flatMap((i) => eventsOf.get(i.id) ?? []), today); return { label: sec.title, done: p.done, total: p.total }; })
-      : (b.items.length ? b.items.slice(0, 10) : Array.from({ length: 5 }, () => null)).map((it, i) => it ? { label: it.title, done: isDone(it, eventsOf.get(it.id) ?? [], today) ? 1 : 0, total: 1 } : { label: `Star ${i + 1}`, done: 0, total: 0 })} /></div>}
+    {/* Nov 30: the space's score (Rituals' week score style) replaces the corner star art and the loose bar. */}
+    {prog.total > 0 && <div className="muse-space-score"><strong className="type-numeric">{Math.round(prog.pct)}%</strong><small className="type-numeric">{prog.done} of {prog.total} done</small><div className="muse-list-progress" role="progressbar" aria-valuenow={prog.pct} aria-valuemin={0} aria-valuemax={100} aria-label="List progress"><span style={{ width: `${prog.pct}%` }} /></div></div>}
     </div>
     {pageView && <JourneyRibbon list={list} blocks={b.blocks} />}
     <div className="muse-list-viewbar">

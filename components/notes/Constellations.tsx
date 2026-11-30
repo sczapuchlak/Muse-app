@@ -1,5 +1,5 @@
 'use client';
-import {MindspaceArt} from './MindspaceArt';
+import {MindspaceGlance} from './MindspaceGlance';
 import {useEffect,useRef,useState,useSyncExternalStore,type CSSProperties} from 'react';
 import {MusePaintPicker} from '../MusePaintPicker';
 import {createMuseBrowserClient} from '@/lib/supabase/client';
@@ -45,10 +45,10 @@ function BoardHero({cards,tags,today,onCatch}:{cards:BoardCard[];tags:number;tod
    <p className="muse-kicker">Sticky Board</p>
    <h2 id="board-hero-title" className="muse-journal-title">Everything on your mind</h2>
    <p>Ideas, reminders, little lists and lines you want to keep. Catch it fast, tag it once, and let it find its friends.</p>
-   {cards.length>0&&<dl className="muse-journal-stats"><div><dt>Thoughts</dt><dd className="type-numeric">{cards.length}</dd></div>{items.length>0&&<div><dt>Checked off</dt><dd className="type-numeric">{done}<small> of {items.length}</small></dd></div>}<div><dt>Reminders ahead</dt><dd className="type-numeric">{soon}</dd></div><div><dt>Tags</dt><dd className="type-numeric">{tags}</dd></div></dl>}
    <div className="muse-journal-actions"><button type="button" className="muse-button button-primary" onClick={onCatch}>{cards.length?'+ Catch a thought':'Catch your first thought'}</button></div>
   </div>
-  <div className="muse-journal-art muse-board-hero-art" aria-hidden="true"><MindspaceArt kind="thoughts"/></div>
+  {/* Nov 30: the numbers at a glance replace the corner art. */}
+  {cards.length>0&&<div className="muse-ms-glance-slot"><MindspaceGlance label="Your board at a glance" items={[{value:cards.length,label:cards.length===1?'Thought':'Thoughts'},...(items.length?[{value:<>{done}<small>/{items.length}</small></>,label:'Checked off'}]:[]),{value:soon,label:soon===1?'Reminder ahead':'Reminders ahead'},{value:tags,label:tags===1?'Tag':'Tags'}]}/></div>}
  </section>;
 }
 

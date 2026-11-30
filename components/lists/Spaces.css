@@ -410,27 +410,6 @@ input.muse-space-block-title{all:revert;font:inherit;font-size:.8rem;min-height:
    Layered gradients in the theme's chart inks: a base sweep, three soft colour pools placed per space, a glossy
    light from the top, and a sprinkle of star dust. Each kind has its own palette. */
 .muse-lists .muse-lists-cover:not([data-photo]){height:104px;background:none}
-.muse-space-sky{position:absolute;inset:0;overflow:hidden;border-radius:20px 20px 0 0;
- --sky-a:var(--chart-1);--sky-b:var(--chart-2);--sky-c:var(--chart-3);--sky-d:var(--chart-6);
- background:
-  radial-gradient(120% 90% at 0% 0%,rgb(255 255 255 / .42),transparent 46%),
-  radial-gradient(60% 120% at var(--sky-x1) var(--sky-y1),color-mix(in srgb,var(--sky-c) 85%,transparent),transparent 62%),
-  radial-gradient(55% 110% at var(--sky-x2) var(--sky-y2),color-mix(in srgb,var(--sky-d) 80%,transparent),transparent 60%),
-  radial-gradient(70% 90% at var(--sky-x3) var(--sky-y3),color-mix(in srgb,var(--sky-b) 75%,transparent),transparent 65%),
-  linear-gradient(var(--sky-angle),var(--sky-a),var(--sky-b))}
-.muse-space-sky[data-kind=trip]{--sky-a:var(--chart-2);--sky-b:var(--chart-5);--sky-c:var(--chart-3);--sky-d:var(--chart-1)}
-.muse-space-sky[data-kind=routine]{--sky-a:var(--chart-5);--sky-b:var(--chart-4);--sky-c:var(--chart-2);--sky-d:var(--chart-6)}
-.muse-space-sky[data-kind=checklist]{--sky-a:var(--chart-1);--sky-b:var(--chart-3);--sky-c:var(--chart-6);--sky-d:var(--chart-4)}
-.muse-space-sky[data-kind=space]{--sky-a:var(--chart-6);--sky-b:var(--chart-1);--sky-c:var(--chart-2);--sky-d:var(--chart-3)}
-.muse-space-sky[data-kind=template]{--sky-a:var(--chart-3);--sky-b:var(--chart-4);--sky-c:var(--chart-1);--sky-d:var(--chart-5)}
-/* Star dust and a gentle sheen that drifts on hover. */
-.muse-space-sky>i{position:absolute;inset:-20%;background:
-  radial-gradient(1.3px 1.3px at 12% 28%,#fff,transparent),radial-gradient(1px 1px at 27% 70%,rgb(255 255 255 / .85),transparent),
-  radial-gradient(1.6px 1.6px at 44% 18%,#fff,transparent),radial-gradient(1px 1px at 58% 52%,rgb(255 255 255 / .8),transparent),
-  radial-gradient(1.2px 1.2px at 71% 30%,#fff,transparent),radial-gradient(1px 1px at 83% 64%,rgb(255 255 255 / .75),transparent),
-  radial-gradient(1.5px 1.5px at 92% 22%,#fff,transparent),radial-gradient(1px 1px at 36% 44%,rgb(255 255 255 / .7),transparent),
-  linear-gradient(115deg,transparent 35%,rgb(255 255 255 / .22) 50%,transparent 65%);opacity:.9;transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
-/* Star dust stays put (no drift on hover). */
 /* The icon tile floats on the sky with a soft glow in the card's palette. */
 .muse-lists .muse-lists-cover:not([data-photo]) .muse-lists-card-icon{box-shadow:0 0 0 1px rgb(255 255 255 / .55),0 12px 26px -12px color-mix(in srgb,var(--foreground) 45%,transparent)}
 .muse-lists .muse-lists-cover .muse-lists-pinned,.muse-lists .muse-lists-cover .muse-space-countdown{z-index:2}
@@ -444,8 +423,6 @@ input.muse-space-block-title{all:revert;font:inherit;font-size:.8rem;min-height:
 .muse-space-tiles-choice{display:flex}
 .muse-space-tiles-choice button{flex:1}
 /* Softer edge into the card body and a touch less heat, so the sky glows rather than shouts. */
-.muse-space-sky{filter:saturate(.9)}
-.muse-space-sky::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 52%,color-mix(in srgb,var(--glass-background) 55%,transparent))}
 
 /* ── Section tiles bar, fixed (Nov 26): the tiles get the whole width; hiding sits at the far right edge behind a divider. */
 .muse-space-nav:not(#\#){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0}
@@ -547,38 +524,6 @@ input.muse-space-block-title{all:revert;font:inherit;font-size:.8rem;min-height:
 .muse-space-tpl-list small{color:var(--text-muted);font-size:.74rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .muse-space-tpl-edit{display:grid;gap:12px;min-height:0;overflow:auto}
 .muse-space-tpl-edit .muse-space-field input,.muse-space-tpl-edit .muse-space-field select{min-height:40px;font:inherit}
-
-/* Sky scenes (Nov 26): one per kind of space, on the right of the cover, glassy white with the sky's own accents. */
-.muse-sky-art{position:absolute;inset:0 6px 0 auto;width:min(68%,240px);height:100%;overflow:visible;filter:drop-shadow(0 6px 10px rgb(0 0 0 / .12))}
-.muse-sky-art .w{fill:rgb(255 255 255 / .92)}
-.muse-sky-art .a{fill:color-mix(in srgb,var(--sky-c) 70%,#fff)}
-.muse-sky-art .b{fill:color-mix(in srgb,var(--sky-d) 70%,#fff)}
-.muse-sky-art .c{fill:color-mix(in srgb,var(--sky-a) 65%,#fff)}
-.muse-sky-art .s{fill:rgb(255 255 255 / .6)}
-.muse-sky-art .trail{fill:none;stroke:rgb(255 255 255 / .85);stroke-width:2.2;stroke-linecap:round;stroke-dasharray:1 7}
-.muse-sky-art .cloud{fill:rgb(255 255 255 / .55)}
-.muse-sky-art .cloud.small{fill:rgb(255 255 255 / .4)}
-.muse-sky-art .glow{fill:color-mix(in srgb,var(--sky-c) 45%,#fff4cf)}
-.muse-sky-art .frame{fill:none;stroke:rgb(255 255 255 / .95);stroke-width:3}
-.muse-sky-art .leaf{fill:color-mix(in srgb,var(--sky-d) 55%,#bff2cf)}
-.muse-sky-art .ribbon{stroke:color-mix(in srgb,var(--sky-c) 70%,#fff);stroke-width:7}
-.muse-sky-art .bow{fill:color-mix(in srgb,var(--sky-d) 75%,#fff)}
-.muse-sky-art .confetti>*{fill:rgb(255 255 255 / .85)}
-.muse-sky-art .confetti>*:nth-child(odd){fill:color-mix(in srgb,var(--sky-c) 60%,#fff)}
-.muse-sky-art .bubble{fill:rgb(255 255 255 / .2);stroke:rgb(255 255 255 / .9);stroke-width:1.6}
-.muse-sky-art .shine{fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round}
-.muse-sky-art .box{fill:none;stroke:color-mix(in srgb,var(--sky-c) 65%,#fff);stroke-width:1.6}
-.muse-sky-art .tick{fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.muse-sky-art .line{fill:color-mix(in srgb,var(--sky-a) 25%,#e8e4f2)}
-.muse-sky-art .star{fill:color-mix(in srgb,var(--sky-c) 75%,#fff)}
-.muse-sky-art .spark{fill:#fff;opacity:.9}
-.muse-sky-art .spark.small{opacity:.7}
-/* Calm on purpose (Nov 26: "the in and out of the stars is a lot"): stars stay still; the drawings drift very slowly
-   and only a couple of pixels; hovering doesn't speed anything up. */
-@media (prefers-reduced-motion:no-preference){:root:not([data-magic="quiet"]){
- & .muse-sky-art .float{animation:muse-sky-float 14s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
- & .muse-sky-art .float.slow{animation-duration:18s;animation-delay:-6s}
-}}
 @keyframes muse-sky-float{0%,100%{translate:0 0}50%{translate:0 -2px}}
 
 /* Add content picker (Nov 26 IA): basics grid, three card actions, then templates / presets in the same panel. */
@@ -702,3 +647,58 @@ input.muse-space-block-title{all:revert;font:inherit;font-size:.8rem;min-height:
 .muse-lists-waiting>i::after{content:"";flex:1;max-width:var(--w,70%);height:7px;border-radius:999px;background:color-mix(in srgb,var(--foreground) 9%,transparent)}
 .muse-lists-waiting>i:nth-child(2)::after{max-width:52%}.muse-lists-waiting>i:nth-child(3)::after{max-width:62%}
 .muse-lists-waiting>small{margin-top:4px;color:var(--text-muted);font-size:.78rem;font-style:italic}
+
+/* ── Library cards, redesigned (Nov 30, the Rituals language) ──
+   The space's colour runs down its left edge; the drawn scene stays on top; a bigger editorial title; what's next as
+   hairline rows; progress as a ring with the count beside it; chips trail on the right. */
+.muse-lists:not(#\#) .muse-lists-card{position:relative;border-color:color-mix(in srgb,var(--list-accent,var(--accent-primary)) 28%,var(--glass-border))}
+.muse-space-card-edge{position:absolute;z-index:3;inset:0 auto 0 0;width:6px;border-radius:20px 0 0 20px;pointer-events:none;
+ background:linear-gradient(180deg,var(--list-accent,var(--accent-primary)),var(--list-accent-2,color-mix(in srgb,var(--list-accent,var(--accent-primary)) 45%,var(--accent-secondary))));
+ box-shadow:0 0 16px color-mix(in srgb,var(--list-accent,var(--accent-primary)) 55%,transparent)}
+.muse-lists:not(#\#) .muse-lists-card:hover{border-color:color-mix(in srgb,var(--list-accent,var(--accent-primary)) 60%,var(--glass-border))}
+.muse-lists:not(#\#) .muse-lists-card-text{padding:26px 18px 0 22px;gap:4px}
+.muse-lists:not(#\#) .muse-lists-card-text strong{font-size:1.38rem;letter-spacing:-.01em}
+.muse-lists:not(#\#) .muse-lists-desc{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:var(--text-muted);font-size:.84rem;line-height:1.4}
+/* What's next: hairline rows with a small round check in the space's colour */
+.muse-lists:not(#\#) .muse-lists-next:not([data-empty]){gap:0;padding:2px 18px 0 22px}
+.muse-lists:not(#\#) .muse-lists-next:not([data-empty])>span{display:flex;align-items:center;gap:10px;min-height:32px;border-top:1px solid color-mix(in srgb,var(--foreground) 7%,transparent);font-size:.88rem}
+.muse-lists:not(#\#) .muse-lists-next:not([data-empty])>span:first-child{border-top:0}
+.muse-lists:not(#\#) .muse-lists-next:not([data-empty])>span>i{flex:none;width:15px;height:15px;border:1.5px solid color-mix(in srgb,var(--list-accent,var(--accent-primary)) 70%,var(--text-muted));border-radius:50%;background:none}
+.muse-lists:not(#\#) .muse-lists-next[data-lines]>span>i{width:6px;height:6px;border:0;background:var(--list-accent,var(--accent-primary))}
+.muse-lists:not(#\#) .muse-lists-next>small{padding-top:4px;color:var(--text-muted);font-size:.76rem}
+.muse-lists:not(#\#) .muse-lists-next[data-empty]{padding:0 18px 0 22px}
+.muse-lists:not(#\#) .muse-lists-sections,.muse-lists:not(#\#) .muse-lists-waiting{padding:0 18px 0 22px}
+/* Progress: ring + count, chips on the right */
+.muse-lists:not(#\#) .muse-lists-meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 12px;padding:12px 18px 14px 22px}
+.muse-lists:not(#\#) .muse-lists-progress-row{display:flex;align-items:center;gap:10px}
+.muse-lists:not(#\#) .muse-lists-progress-row .muse-progress-ring span{font-size:.62rem;font-weight:700;font-variant-numeric:tabular-nums}
+.muse-lists-progress-copy{display:grid;line-height:1.1}
+.muse-lists-progress-copy b{font-family:var(--font-editorial);font-size:1.25rem;font-weight:600}
+.muse-lists-progress-copy b small{font-size:.7em;color:var(--text-muted);font-weight:500}
+.muse-lists-progress-copy>small{color:var(--text-muted);font-size:.66rem;font-weight:650;letter-spacing:.1em;text-transform:uppercase}
+.muse-lists:not(#\#) .muse-lists-chips{margin-left:auto}
+.muse-lists:not(#\#) .muse-lists-card-foot{padding-left:22px}
+/* The space's score (Nov 30): big %, how many done, a bar in the space's colours; it sits right of the title */
+.muse-space .muse-list-hero:not(#\#){grid-template-columns:minmax(0,1fr) auto}
+.muse-space-score{grid-column:2;grid-row:1;display:grid;align-content:center;gap:4px;min-width:210px;margin-right:46px;padding-left:26px;border-left:1px solid var(--divider)}
+.muse-space-score>strong{font-family:var(--font-editorial);font-size:2.4rem;font-weight:500;line-height:1}
+.muse-space-score>small{color:var(--text-muted);font-size:.8rem}
+.muse-space-score>.muse-list-progress{display:block;height:7px;margin-top:6px;border-radius:999px;background:color-mix(in srgb,var(--foreground) 12%,transparent);overflow:hidden}
+.muse-space-score>.muse-list-progress>span{display:block;height:100%;border-radius:inherit}
+@container muse-content (max-width:640px){.muse-space .muse-list-hero:not(#\#){grid-template-columns:minmax(0,1fr)}.muse-space-score{grid-column:1;grid-row:auto;min-width:0;margin:6px 0 0;padding:12px 0 0;border-left:0;border-top:1px solid var(--divider);grid-template-columns:auto 1fr;align-items:baseline;column-gap:12px}.muse-space-score>strong{font-size:1.8rem}.muse-space-score>.muse-list-progress{grid-column:1/-1}}
+/* Edges follow the container's rounded corners (Nov 30: "a straight line that doesn't fit the box"): the strip is
+   clipped by a full-size, radius-inheriting frame, so its outer side curves with the corner. */
+.muse-list-section-edge:not(#\#){inset:0;width:auto;border-radius:inherit;overflow:hidden;background:none;box-shadow:none}
+.muse-list-section-edge::before{content:"";position:absolute;inset:0 auto 0 0;width:6px;background:linear-gradient(180deg,var(--edge-a),var(--list-accent-2,color-mix(in srgb,var(--edge-a) 45%,var(--accent-secondary))))}
+.muse-space-card-edge:not(#\#){inset:0;width:auto;border-radius:inherit;overflow:hidden;background:none;box-shadow:none}
+.muse-space-card-edge::before{content:"";position:absolute;inset:0 auto 0 0;width:6px;background:linear-gradient(180deg,var(--list-accent,var(--accent-primary)),var(--list-accent-2,color-mix(in srgb,var(--list-accent,var(--accent-primary)) 45%,var(--accent-secondary))))}
+
+/* The soft colour band (Nov 30, her pick over the drawn "window" scenes): the space's own colours as one smooth,
+   modern gradient. No drawings, no stars; the icon tile overlaps its lower edge. */
+.muse-lists:not(#\#) .muse-lists-card-open>.muse-lists-cover:not([data-photo]){flex:none;height:78px;background:none}
+.muse-space-band{position:absolute;inset:0;border-radius:20px 20px 0 0;
+ --a:var(--list-accent,var(--accent-primary));--b:var(--list-accent-2,color-mix(in srgb,var(--a) 40%,var(--accent-secondary)));
+ background:radial-gradient(90% 160% at 8% 0%,color-mix(in srgb,var(--a) 95%,#fff 5%),transparent 62%),radial-gradient(80% 140% at 100% 100%,var(--b),transparent 64%),linear-gradient(115deg,color-mix(in srgb,var(--a) 70%,var(--b)),color-mix(in srgb,var(--b) 75%,var(--background)));
+ opacity:.92}
+.muse-space-band::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,transparent 55%,color-mix(in srgb,var(--glass-background) 55%,transparent))}
+.muse-lists .muse-lists-card:hover .muse-space-band{opacity:1}
