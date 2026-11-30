@@ -1,0 +1,151 @@
+/* Rituals V2 (Nov 30, her reference): the week at a glance, then each group as a clean table — Ritual, Rhythm, seven
+   days — with the group's own gradient as its side border. Loaded after Rituals.css; selectors carry .muse-rg/.muse-rglance
+   so they win over the older week grid without !important (except where a component sets an inline custom property). */
+
+/* ── Toolbar: ‹ This week ▾ ›, Grid | Focus, then the actions ── */
+.muse-rituals-period{display:flex;align-items:center;gap:8px;min-width:0}
+.muse-rituals-period .muse-ww-round[aria-label^="Previous"] svg{transform:rotate(90deg)}.muse-rituals-period .muse-ww-round[data-next] svg{transform:rotate(-90deg)}
+.muse-rituals-layout .muse-icon,.muse-rituals-layout svg{margin-right:6px;vertical-align:-2px}
+.muse-rituals-toolbar>.muse-tracker-controls{display:flex;align-items:center;gap:10px;margin-right:auto;margin-left:6px}
+
+/* ── The week at a glance ── */
+.muse-rglance{--rglance-a:var(--chart-3);--rglance-b:var(--chart-1);--rglance-moon-a:var(--chart-2);--rglance-moon-b:var(--chart-1);display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:0;margin:0 0 var(--space-4);padding:16px 22px;border-radius:var(--card-radius)}
+.muse-rglance>*{min-width:0}
+.muse-rglance-intro{display:flex;align-items:center;gap:16px;padding-right:24px}
+.muse-rglance-moon{flex:none;width:78px;height:78px;filter:drop-shadow(0 0 14px color-mix(in srgb,var(--rglance-moon-a) 55%,transparent))}
+.muse-rglance-copy{display:grid;gap:4px;min-width:0}
+.muse-rglance-kicker,.muse-rglance-sub{margin:0;color:var(--text-muted);font-size:.66rem;font-weight:650;letter-spacing:.16em;text-transform:uppercase}
+.muse-rglance-copy h2{margin:0;font-family:var(--font-editorial);font-style:italic;font-weight:var(--type-editorial-weight,500);font-size:clamp(1.3rem,1.8vw,1.6rem);line-height:1.15}
+.muse-rglance-days{--col:calc(100cqi / 7);container-type:inline-size;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-self:stretch;align-items:center;margin:0;padding:0 18px;list-style:none;border-inline:1px solid var(--divider)}
+.muse-rglance-days>li{position:relative;display:grid;place-items:center}
+.muse-rglance-days button{position:relative;display:grid;justify-items:center;gap:3px;width:100%;max-width:76px;padding:8px 2px 10px;border:1px solid transparent;border-radius:16px;background:none;color:inherit;font:inherit;cursor:pointer}
+.muse-rglance-days button:focus-visible{outline:2px solid var(--focus-ring,var(--accent-primary));outline-offset:2px}
+.muse-rglance-dow{color:var(--text-muted);font-size:.66rem;font-weight:650;letter-spacing:.1em;text-transform:uppercase}
+.muse-rglance-days strong{font-size:.95rem;font-weight:600;line-height:1}
+.muse-rglance-days button[aria-pressed="true"]{border-color:color-mix(in srgb,var(--accent-primary) 55%,transparent);background:color-mix(in srgb,var(--accent-primary) 14%,transparent)}
+.muse-rglance-days button[data-today] strong,.muse-rglance-days button[data-today] .muse-rglance-dow{color:color-mix(in srgb,var(--accent-primary) 70%,var(--foreground))}
+/* A day's node: hollow when nothing is done, a ring filling with the share done, a lit check when every one is */
+.muse-rglance-node{position:relative;display:grid;place-items:center;width:26px;height:26px;margin-top:5px;border-radius:50%;background:var(--background);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--foreground) 40%,transparent);color:var(--on-accent,#fff)}
+.muse-rglance-days button[data-state="future"] .muse-rglance-node{width:14px;height:14px;margin-block:11px 6px;background:color-mix(in srgb,var(--foreground) 6%,var(--background));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--foreground) 30%,transparent)}
+.muse-rglance-days button[data-state="future"][data-today] .muse-rglance-node{width:26px;height:26px;margin-block:5px 0}
+.muse-rglance-days button[data-state="rest"] .muse-rglance-node{width:10px;height:10px;margin-block:13px 8px;box-shadow:none;background:color-mix(in srgb,var(--foreground) 22%,transparent)}
+.muse-rglance-days button[data-state="some"] .muse-rglance-node{box-shadow:none;background:radial-gradient(circle,var(--background) 0 9px,transparent 9.5px),conic-gradient(var(--rglance-a) calc(var(--f) * 360deg),color-mix(in srgb,var(--foreground) 18%,transparent) 0)}
+.muse-rglance-days button[data-state="perfect"] .muse-rglance-node{box-shadow:0 0 14px -2px color-mix(in srgb,var(--rglance-a) 80%,transparent);background:linear-gradient(140deg,var(--rglance-a),var(--rglance-b))}
+.muse-rglance-days button[data-today]:not([data-state="perfect"]) .muse-rglance-node{color:var(--accent-primary)}
+/* The thread between days: lit where both days have something done, dotted otherwise */
+.muse-rglance-days>li[data-line] .muse-rglance-node::before{content:"";position:absolute;z-index:-1;top:50%;right:50%;width:var(--col);height:0;border-top:1.5px dashed color-mix(in srgb,var(--foreground) 28%,transparent)}
+.muse-rglance-days>li[data-line="done"] .muse-rglance-node::before{height:2px;border:0;margin-top:-1px;background:linear-gradient(90deg,var(--rglance-b),var(--rglance-a))}
+.muse-rglance-score{display:flex;align-items:center;gap:14px;padding-left:24px}
+.muse-rglance-stars{position:relative;display:inline-grid;width:34px;height:34px}.muse-rglance-stars>:last-child{position:absolute;right:-2px;top:-4px}
+.muse-rglance-score>div{display:grid;gap:3px;min-width:120px}
+.muse-rglance-score strong{font-family:var(--font-editorial);font-size:2rem;font-weight:500;line-height:1}
+.muse-rglance-score small{color:var(--text-muted);font-size:.78rem}
+.muse-rglance-score i{display:block;height:6px;margin-top:4px;border-radius:999px;background:linear-gradient(90deg,var(--rglance-b),var(--rglance-a)) 0 0/calc(var(--f) * 100%) 100% no-repeat,color-mix(in srgb,var(--foreground) 12%,transparent)}
+
+/* ── A group: its gradient runs down the left edge; the theme ring takes the group's colours ── */
+.muse-ritual-group.muse-rg{--card-border-gradient:linear-gradient(100deg,color-mix(in srgb,var(--ritual-gradient-start) 85%,transparent),color-mix(in srgb,var(--ritual-gradient-end) 45%,transparent) 45%,color-mix(in srgb,var(--ritual-gradient-start) 28%,transparent));--ritual-group-padding:0;padding:12px 18px 10px 26px;overflow:hidden}
+.muse-ritual-group.muse-rg::before{inset:0 auto 0 0;width:7px;height:auto;border-radius:var(--card-radius) 0 0 var(--card-radius);background:var(--ritual-side-gradient,linear-gradient(180deg,var(--ritual-gradient-start),var(--ritual-gradient-end)));box-shadow:0 0 16px color-mix(in srgb,var(--ritual-gradient-start) 60%,transparent)}
+.muse-rg-head{display:flex;align-items:center;gap:14px;min-height:48px}
+.muse-rg .muse-rg-mark.muse-mark{--mark-a:var(--ritual-gradient-start)!important;--mark-b:var(--ritual-gradient-end)!important}
+.muse-rg-head h2{margin:0;font-family:var(--font-editorial);font-size:1.4rem;font-weight:var(--type-title-weight,600);line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.muse-rg-count{flex:none;margin:0;padding-left:14px;border-left:1px solid var(--divider);color:var(--text-muted);font-size:.82rem;white-space:nowrap}
+.muse-rg-meter{display:grid;grid-template-columns:auto auto minmax(60px,120px) 2.6rem;align-items:center;gap:12px;margin-left:auto}
+.muse-rg-meter-count{color:var(--text-muted);font-family:var(--font-editorial);font-size:1rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.muse-rg-meter-count b{color:var(--foreground);font-size:1.45rem;font-weight:600;letter-spacing:-.02em}
+.muse-rg-meter small{color:var(--text-muted);font-size:.64rem;font-weight:650;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.muse-rg-meter i{display:block;height:6px;border-radius:999px;background:linear-gradient(90deg,var(--ritual-gradient-start),var(--ritual-gradient-end)) 0 0/calc(var(--f) * 100%) 100% no-repeat,color-mix(in srgb,var(--foreground) 12%,transparent)}
+.muse-rg-meter em{color:var(--text-muted);font-style:normal;font-size:.82rem;font-variant-numeric:tabular-nums;text-align:right}
+.muse-rg-tools{display:flex;gap:8px;margin-left:8px}
+.muse-rg-head .muse-rg-count+.muse-rg-tools{margin-left:auto}
+.muse-rg-tools .muse-button{display:grid;place-items:center;width:34px;min-width:34px;height:34px;min-height:34px;padding:0}
+.muse-rg[data-collapsed]{padding-bottom:12px}
+
+/* ── The table ── */
+.muse-rg{--rg-cols:minmax(170px,1.3fr) minmax(130px,1fr) repeat(7,minmax(40px,.42fr))}
+.muse-rg-body{margin-top:8px}
+.muse-rg .muse-rg-row{position:relative;display:grid;grid-template-columns:var(--rg-cols);align-items:center;column-gap:8px;min-height:36px;border-top:1px solid color-mix(in srgb,var(--foreground) 7%,transparent)}
+.muse-rg .muse-rg-headrow{min-height:0;border-top:0;color:var(--text-muted);font-size:.62rem;font-weight:650;letter-spacing:.1em;text-transform:uppercase}
+.muse-rg .muse-rg-headrow>span{padding:6px 0 7px}
+.muse-rg .muse-rg-headrow>.muse-rg-day{display:grid;justify-items:center;gap:1px;border-radius:12px 12px 0 0}
+.muse-rg .muse-rg-headrow strong{color:var(--foreground);font-size:.78rem;font-weight:600;letter-spacing:0}
+.muse-rg .muse-rg-headrow>.muse-rg-day[data-today] strong{color:color-mix(in srgb,var(--accent-primary) 70%,var(--foreground))}
+/* The selected day (normally today) is one soft column through the table */
+.muse-rg{--rg-day-fill:color-mix(in srgb,var(--ritual-gradient-start) 13%,transparent);--rg-day-edge:color-mix(in srgb,var(--ritual-gradient-start) 45%,transparent)}
+.muse-rg .muse-rg-headrow>.muse-rg-day[data-selected]{background:var(--rg-day-fill);box-shadow:inset 1px 0 0 var(--rg-day-edge),inset -1px 0 0 var(--rg-day-edge),inset 0 1px 0 var(--rg-day-edge)}
+.muse-rg .muse-rg-row>.muse-ritual-week-cell{align-self:stretch;min-width:0;min-height:36px}
+.muse-rg .muse-rg-row>.muse-ritual-week-cell[data-selected="true"]{background:var(--rg-day-fill);box-shadow:inset 1px 0 0 var(--rg-day-edge),inset -1px 0 0 var(--rg-day-edge)}
+.muse-rg .muse-rg-row:last-of-type>.muse-ritual-week-cell[data-selected="true"]{border-radius:0 0 12px 12px;box-shadow:inset 1px 0 0 var(--rg-day-edge),inset -1px 0 0 var(--rg-day-edge),inset 0 -1px 0 var(--rg-day-edge)}
+.muse-rg .muse-rg-row[data-drop]{box-shadow:inset 0 2px 0 var(--ritual-gradient-start)}
+.muse-rg .muse-rg-body[data-drop]{box-shadow:inset 0 -2px 0 var(--ritual-gradient-start)}
+@media (hover:hover) and (pointer:fine){.muse-rg .muse-rg-row[draggable=true]{cursor:grab}.muse-rg .muse-rg-row[draggable=true] :is(button,a){cursor:pointer}}
+
+/* Ritual and rhythm */
+.muse-rg-name{display:flex;align-items:center;gap:6px;min-width:0}
+.muse-rg .muse-rg-name .muse-ritual-name{display:inline-flex;align-items:center;min-width:0;min-height:30px;margin-left:-6px;padding:2px 6px;font-size:.92rem;font-weight:550}
+.muse-rg-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.muse-rg .muse-ritual-emoji{flex:none;margin-right:8px;font-size:1.05rem}
+.muse-rg-tag{flex:none;padding:1px 7px;border-radius:999px;background:var(--surface-subtle);color:var(--text-muted);font-size:.64rem}
+/* The streak flame (moved from RitualsSky.css, which only loads with the retired sky). */
+.muse-ritual-flame{width:11px;height:14px;background:linear-gradient(180deg,var(--accent-pop,var(--accent-primary)),#ff9a3d 70%,#ffcf5a);clip-path:polygon(50% 0,72% 30%,92% 55%,85% 85%,50% 100%,15% 85%,8% 55%,30% 32%)}
+.muse-rg-streak{display:inline-flex;flex:none;align-items:center;gap:3px;color:var(--text-muted);font-size:.7rem;font-weight:650;font-variant-numeric:tabular-nums}
+.muse-rg-streak[data-hot] .muse-ritual-flame{filter:drop-shadow(0 0 3px rgba(255,140,60,.8))}
+.muse-rg-streak .muse-ritual-flame{width:9px;height:12px}
+.muse-rg-name .muse-overflow-trigger{flex:none;width:26px;height:26px;min-width:26px;min-height:26px;padding:0;opacity:.45}
+.muse-rg-row:hover .muse-rg-name .muse-overflow-trigger,.muse-rg-name .muse-overflow-trigger:is(:focus-visible,[aria-expanded="true"]){opacity:1}
+.muse-rg-rhythm{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;min-width:0;color:var(--text-muted);font-size:.8rem;line-height:1.3}
+.muse-rg-rhythm .muse-ritual-connected-note{font-size:.7rem}
+.muse-rg-weekly{display:inline-flex;align-items:center;gap:6px;font-size:.72rem;font-variant-numeric:tabular-nums}
+.muse-rg-weekly>span:first-child{display:inline-flex;align-items:center;gap:3px}
+.muse-rg-weekly[data-met]>span:first-child{color:var(--success-primary,var(--foreground))}
+.muse-rg-weekly [role=progressbar]{display:block;width:44px;height:4px;border-radius:999px;background:color-mix(in srgb,var(--foreground) 12%,transparent);overflow:hidden}
+.muse-rg-weekly [role=progressbar]>i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--ritual-gradient-start),var(--ritual-gradient-end))}
+
+/* Day cells: small orbs; touch keeps generous targets */
+.muse-rg .muse-rg-row .muse-ritual-cell-control{width:26px;min-width:26px;height:26px;min-height:26px;border-width:1.5px}
+.muse-rg .muse-rg-row .muse-ritual-cell-control>svg,.muse-rg .muse-rg-row .muse-ritual-completion-badge>svg{width:14px;height:14px}
+.muse-rg .muse-rg-row [data-status="complete"] .muse-ritual-completed-value{display:none}
+.muse-rg .muse-rg-row .muse-ritual-cell-control>.muse-ritual-completion-badge{position:static;width:auto;height:auto;border:0;background:none;box-shadow:none;color:inherit}
+.muse-rg .muse-rg-row .muse-progress-ring{--ring-size:26px!important;width:26px;height:26px}
+.muse-rg .muse-rg-row .muse-progress-ring :is(span,small){display:none}
+.muse-rg .muse-rg-row [data-status="upcoming"] .muse-ritual-cell-control{border:1.5px solid color-mix(in srgb,var(--foreground) 22%,transparent);opacity:1}
+.muse-rg .muse-rg-row [data-status="upcoming"] .muse-ritual-cell-control>*{display:none}
+.muse-rg .muse-rg-row .muse-ritual-category-dot{width:18px;height:18px;font-size:.6rem}
+@media (pointer:coarse){
+ .muse-rg .muse-rg-row{min-height:44px}
+ .muse-rg .muse-rg-row .muse-ritual-cell-control{width:34px;min-width:34px;height:34px;min-height:34px}
+ .muse-rg-name .muse-overflow-trigger{width:34px;height:34px;min-width:34px;min-height:34px;opacity:1}
+}
+
+/* ── Tablet: the band folds into two rows ── */
+@container muse-content (max-width:1180px){
+ .muse-rglance{grid-template-columns:minmax(0,1fr) auto;row-gap:12px}
+ .muse-rglance-days{grid-column:1/-1;grid-row:2;padding:12px 0 0;border-inline:0;border-top:1px solid var(--divider)}
+ .muse-rg-count{display:none}
+}
+@container muse-content (max-width:900px){
+ .muse-rg{--rg-cols:minmax(140px,1.4fr) minmax(96px,1fr) repeat(7,minmax(34px,.4fr))}
+ .muse-rg-meter{grid-template-columns:auto minmax(40px,80px) 2.4rem}.muse-rg-meter small{display:none}
+}
+
+/* ── Phone: the band's days pick the day; each row shows that day only ── */
+@container muse-content (max-width:640px){
+ .muse-rituals-toolbar:not(#\#)>.muse-rituals-period{grid-column:1/-1;display:grid;grid-template-columns:44px minmax(0,1fr) 44px}
+ .muse-rituals-period .muse-ww-round{width:44px;height:44px}
+ .muse-rituals-toolbar:not(#\#)>.muse-tracker-controls{margin:0}
+ .muse-rglance{grid-template-columns:minmax(0,1fr);padding:14px}
+ .muse-rglance-intro{padding:0;gap:12px}.muse-rglance-moon{width:56px;height:56px}
+ .muse-rglance-days{grid-row:2;padding:10px 0 0}
+ .muse-rglance-days button{padding:6px 0 8px}
+ .muse-rglance-score{grid-row:3;padding:10px 0 0;border-top:1px solid var(--divider)}
+ .muse-rglance-score>div{flex:1;grid-template-columns:auto 1fr;column-gap:10px;align-items:baseline}.muse-rglance-score i{grid-column:1/-1}
+ .muse-rglance-score strong{font-size:1.5rem}.muse-rglance-stars{display:none}
+ .muse-ritual-group.muse-rg{padding:12px 14px 8px 20px}
+ .muse-rg-head{flex-wrap:wrap;gap:8px 12px}
+ .muse-rg-head h2{flex:1;font-size:1.25rem}
+ .muse-rg-meter{order:3;flex-basis:100%;grid-template-columns:auto minmax(0,1fr) 2.4rem;margin:0}
+ .muse-rg .muse-rg-headrow{display:none}
+ .muse-rg .muse-rg-row{grid-template-columns:minmax(0,1fr) 48px;row-gap:0;padding-block:6px}
+ .muse-rg .muse-rg-name{grid-column:1;grid-row:1}.muse-rg .muse-rg-rhythm{grid-column:1;grid-row:2}
+ .muse-rg .muse-rg-row>.muse-ritual-week-cell[data-selected="false"]{display:none}
+ .muse-rg .muse-rg-body>.muse-rg-row>.muse-ritual-week-cell[data-selected="true"]:not(#\#){grid-column:2;grid-row:1/3;background:none;box-shadow:none;border-radius:0}
+}

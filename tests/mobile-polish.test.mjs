@@ -20,9 +20,10 @@ test('Programmatically focused headings never draw a focus box around dialog tit
 });
 
 test('Week jumps are one centered control without range text',()=>{
- for(const file of ['components/rituals/Rituals.tsx','components/nourish/Nourish.tsx']){
-  const text=source(file);assert.match(text,/className="[^"]*muse-week-jump/);assert.match(text,/This week|This \{noun\}/,'Rituals says This week/month/year with its period');
- }
+ // Nov 30: Meals shares Wellness → Goals' week title and arrows; Rituals keeps ‹ period › with This week/month/year.
+ assert.match(source('components/nourish/MealWeek.tsx'),/<WellnessWeekNav /);
+ assert.match(source('components/wellness/WellnessWeek.tsx'),/<WellnessWeekNav date=\{date\}/);
+ const rituals=source('components/rituals/Rituals.tsx');assert.match(rituals,/className="muse-rituals-period"/);assert.match(rituals,/This week[\s\S]*This month[\s\S]*This year/,'Rituals says This week/month/year');
  assert.match(source('app/globals.css'),/\.muse-week-jump/);
 });
 

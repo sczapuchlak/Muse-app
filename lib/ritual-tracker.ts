@@ -36,6 +36,15 @@ export function periodTitle(period:TrackerPeriod,date:string){
  return `${f(w[0],{month:'short',day:'numeric'})} – ${f(w[6],{month:'short',day:'numeric',year:'numeric'})}`;
 }
 
+/** The period picker's words: "This week", "Last week", "Next week", "This month", "This year", else the period's title. */
+export function relativePeriod(period:TrackerPeriod,date:string,today:string){
+ if(!today)return period==='week'?'This week':period==='month'?'This month':'This year';
+ if(period==='year')return date.slice(0,4)===today.slice(0,4)?'This year':periodTitle(period,date);
+ if(period==='month')return date.slice(0,7)===today.slice(0,7)?'This month':periodTitle(period,date);
+ const start=weekDates(date)[0],now=weekDates(today)[0];
+ return start===now?'This week':start===shiftDate(now,-7)?'Last week':start===shiftDate(now,7)?'Next week':periodTitle(period,date);
+}
+
 /** One habit's slice of the state: the same records, indexed so a year of squares stays fast. */
 export function habitState(state:RitualState,ritual:RitualDefinition):RitualState{return {...state,entries:state.entries.filter(e=>e.ritualId===ritual.id)};}
 

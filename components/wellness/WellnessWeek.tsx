@@ -20,6 +20,16 @@ const fmt = (date: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFo
 export const weekRange = (dates: readonly string[]) => `${fmt(dates[0], { month: "short", day: "numeric" })} – ${fmt(dates[6], dates[0].slice(0, 7) === dates[6].slice(0, 7) ? { day: "numeric" } : { month: "short", day: "numeric" })}`;
 const PREVIEW = 3;
 
+/** The week's title and arrows, shared by Wellness → Goals and Wellness → Meals: one control for moving through weeks. */
+export function WellnessWeekNav({ date, today, onDate }: { date: string; today: string; onDate: (date: string) => void }) {
+  // Before today is known (server render), the title waits as "This week" rather than comparing with an empty date.
+  const dates = weekDates(date), isNow = dates.includes(today);
+  return <div className="muse-ww-nav"><button type="button" className="muse-ww-round" aria-label="Previous week" onClick={() => onDate(shiftDate(date, -7))}><MuseIcon name="chevron" size={16} /></button>
+    <div className="muse-ww-title"><h3>{isNow || !today ? "This week" : dates[0] > today ? (dates[0] === shiftDate(weekDates(today)[0], 7) ? "Next week" : "Planning ahead") : dates[6] === shiftDate(weekDates(today)[0], -1) ? "Last week" : "Looking back"}</h3><small className="type-numeric">{weekRange(dates)}</small></div>
+    <button type="button" className="muse-ww-round" data-next aria-label="Next week" onClick={() => onDate(shiftDate(date, 7))}><MuseIcon name="chevron" size={16} /></button>
+    {!isNow && !!today && <button type="button" className="muse-ww-link" onClick={() => onDate(today)}>Back to this week</button>}</div>;
+}
+
 /** The check. Only the day itself or the past can be checked off: a plan for Friday isn't done on Wednesday. */
 function Check({ workout, date, today, week }: { workout: WeekWorkout; date: string; today: string; week: MovementWeek }) {
   const done = workout.status === "completed", future = date > today;
@@ -37,7 +47,7 @@ export function WellnessWeek({ date, today, onDate, steps, nutrition }: { date: 
   const [pop, setPop] = useState<Pop | null>(null), anchor = useRef<HTMLElement | null>(null), [open, setOpen] = useState(false), [copied, setCopied] = useState<{ week: string; list: { date: string; typeIds: string[]; rest: string[] }[] } | null>(null), [drop, setDrop] = useState<string | null>(null);
   const show = (next: Pop, el: HTMLElement) => { const same = pop && JSON.stringify(pop) === JSON.stringify(next); anchor.current = el; setPop(same ? null : next); };
   const close = () => { setPop(null); anchor.current?.focus?.(); };
-  const isNow = dates.includes(today), sum = weekSummary(state, dates, week.types), copy = plansToCopy(state, dates, week.types).filter((d) => d.date >= today), copyCount = copy.reduce((n, d) => n + d.typeIds.length, 0);
+  const sum = weekSummary(state, dates, week.types), copy = plansToCopy(state, dates, week.types).filter((d) => d.date >= today), copyCount = copy.reduce((n, d) => n + d.typeIds.length, 0);
   const todayCol = dates.indexOf(today), selCol = dates.indexOf(date), showFood = nutrition.phase === "ready" && nutrition.settings.shown, rows = 4 + (showFood ? 2 : 0);
   const stepDays = dates.map((d) => steps.days[d]).filter(Boolean), stepSum = summarizeSteps(stepDays), stepMax = Math.max(steps.goal || DEFAULT_STEP_GOAL, ...stepDays.map((d) => d.steps), 1);
   const waterDays = dates.map((d) => state.water.find((w) => w.date === d)).filter((w): w is NonNullable<typeof w> => !!w);
@@ -68,10 +78,7 @@ export function WellnessWeek({ date, today, onDate, steps, nutrition }: { date: 
   const popWorkout = pop?.kind === "workout" ? workoutsOn(state, pop.date, week.types).find((w) => w.typeId === pop.typeId) : undefined;
   return <section className="muse-ww-card muse-ww-planner" aria-label={`Your week, ${weekRange(dates)}`}>
     <header className="muse-ww-head">
-      <div className="muse-ww-nav"><button type="button" className="muse-ww-round" aria-label="Previous week" onClick={() => onDate(shiftDate(date, -7))}><MuseIcon name="chevron" size={16} /></button>
-        <div className="muse-ww-title"><h3>{isNow ? "This week" : dates[0] > today ? (dates[0] === shiftDate(weekDates(today)[0], 7) ? "Next week" : "Planning ahead") : dates[6] === shiftDate(weekDates(today)[0], -1) ? "Last week" : "Looking back"}</h3><small className="type-numeric">{weekRange(dates)}</small></div>
-        <button type="button" className="muse-ww-round" data-next aria-label="Next week" onClick={() => onDate(shiftDate(date, 7))}><MuseIcon name="chevron" size={16} /></button>
-        {!isNow && <button type="button" className="muse-ww-link" onClick={() => onDate(today)}>Back to this week</button>}</div>
+      <WellnessWeekNav date={date} today={today} onDate={onDate} />
       <div className="muse-ww-tools">
         {copied?.week === dates[0] ? <span className="muse-ww-copied" role="status">Added {copied.list.reduce((n, d) => n + d.typeIds.length, 0)} from last week <button type="button" className="text-button" onClick={() => { week.removeMany(copied.list); setCopied(null); }}>Undo</button></span>
           : copyCount > 0 && <button type="button" className="muse-ww-pill" onClick={() => { week.addMany(copy); setCopied({ week: dates[0], list: copy }); }}><MuseGlyph name="repeat" size={15} />Repeat last week</button>}

@@ -1,12 +1,15 @@
 "use client";
 import {useDailyData} from "../daily/DailyData";
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { dailyEditSample } from "@/lib/daily-edit-data";
 import { weekDates } from "@/lib/dates";
 import { entryFor, type RitualDefinition } from "@/lib/rituals";
 import { MusePageHeader } from "../MusePageHeader";
-import { RitualWeekNavigator } from "./RitualWeekNavigator";
+import { RitualWeekGlance } from "./RitualWeekGlance";
+import { DateNavigator } from "../DateNavigator";
+import { MuseSegmented } from "../design/MuseSegmented";
+import "../wellness/WellnessWeek.css";
 import { MuseOverflowMenu } from "../MuseOverflowMenu";
 import { MuseIcon } from "../MuseIcon";
 import { useMuseDate } from "../MuseSession";
@@ -19,9 +22,9 @@ import { RitualGroupManager } from "./RitualGroupManager";
 import { RitualEntryEditor } from "./RitualEntryEditor";
 import { RitualTracker } from "./RitualTracker";
 import { MuseChoiceMenu } from "../MuseChoiceMenu";
-import { periodTitle, shiftPeriod, trackerLayouts, trackerPeriods, type TrackerLayout, type TrackerPeriod } from "@/lib/ritual-tracker";
+import { relativePeriod, shiftPeriod, type TrackerLayout, type TrackerPeriod } from "@/lib/ritual-tracker";
 import "./Rituals.css";
-import { RitualsSky } from "./RitualsSky";
+import "./RitualsWeek.css";
 
 type Editor = { kind: "ritual"; ritual?: RitualDefinition; groupId?: string; anchor: HTMLElement } | { kind: "groups"; anchor: HTMLElement } | { kind: "entry"; ritual: RitualDefinition; date: string; anchor: HTMLElement; apply: (value: number | null) => void };
 function RitualsView() {
@@ -45,21 +48,21 @@ function RitualsView() {
   const focusId = layout === "focus" ? (trackable.some((r) => r.id === tracker.habitId) ? tracker.habitId : trackable[0]?.id ?? "all") : "all";
   const noun = period === "week" ? "week" : period === "month" ? "month" : "year";
   return <main className="muse-page muse-rituals-page">
-    {/* One way to move through time (Nov 18): the week strip picks the day and ‹ This week › moves the period, so the
-        header no longer repeats a day picker. */}
-    <MusePageHeader title="Rituals" />
+    {/* Rituals V2 (Nov 30, her reference): the day sits top right as on Wellness; ‹ This week › moves the period; in the
+        week grid the days of the week at a glance pick the day (it replaces the separate week strip and Today's sky). */}
+    <MusePageHeader title="Rituals"><DateNavigator date={date} onChange={setDate} /></MusePageHeader>
     <RitualCapture>
-    <div className="muse-rituals-toolbar"><nav className="muse-ritual-week-navigation muse-week-jump" aria-label={`Ritual ${noun} navigation`}><button className="muse-button" type="button" aria-label={`Previous ${noun}`} onClick={() => setDate(shiftPeriod(period, date, -1))}>‹</button><button className="muse-button" type="button" disabled={!today} onClick={() => setDate(today)}>This {noun}</button><button className="muse-button" type="button" aria-label={`Next ${noun}`} onClick={() => setDate(shiftPeriod(period, date, 1))}>›</button></nav>{!classic && <span className="muse-tracker-title">{periodTitle(period, date)}</span>}
+    <div className="muse-rituals-toolbar"><nav className="muse-rituals-period" aria-label={`Ritual ${noun} navigation`}><button className="muse-ww-round" type="button" aria-label={`Previous ${noun}`} onClick={() => setDate(shiftPeriod(period, date, -1))}><MuseIcon name="chevron" size={16} /></button>
+      <MuseChoiceMenu label="Period" icon="calendar" valueLabel={relativePeriod(period, date, today)} options={[{ id: "week", label: "This week" }, { id: "month", label: "This month" }, { id: "year", label: "This year" }]} selectedIds={[]} onSelect={(id) => { changeTracker({ period: id as TrackerPeriod }); if (today) setDate(today); }} />
+      <button className="muse-ww-round" data-next type="button" aria-label={`Next ${noun}`} onClick={() => setDate(shiftPeriod(period, date, 1))}><MuseIcon name="chevron" size={16} /></button></nav>
     <div className="muse-tracker-controls">
-      <MuseChoiceMenu label="Period" valueLabel={trackerPeriods.find((p) => p.id === period)!.label} options={trackerPeriods} selectedIds={[period]} onSelect={(id) => changeTracker({ period: id as TrackerPeriod })} />
-      <MuseChoiceMenu label="Layout" valueLabel={trackerLayouts.find((l) => l.id === layout)!.label} options={trackerLayouts.filter((l) => period !== "year" || l.id === "focus")} selectedIds={[layout]} onSelect={(id) => changeTracker({ layout: id as TrackerLayout })} />
+      {period !== "year" && <MuseSegmented label="Layout" className="muse-rituals-layout" value={layout} onChange={(id) => changeTracker({ layout: id })} options={[{ id: "grid", label: <><MuseIcon name="columns" size={15} />Grid</> }, { id: "focus", label: <><MuseIcon name="focus" size={15} />Focus</> }]} />}
       {layout !== "grid" && trackable.length > 0 && <MuseChoiceMenu label="Ritual" searchable valueLabel={trackable.find((r) => r.id === focusId)?.name ?? "All rituals"} options={[...trackable.map((r) => ({ id: r.id, label: r.name, accent: state.groups.find((g) => g.id === r.groupId)?.accent }))]} selectedIds={[focusId]} onSelect={(id) => changeTracker({ habitId: id })} />}
     </div><div className="muse-rituals-actions muse-wide-only"><button className="muse-button button-ghost" type="button" aria-pressed={archived} onClick={()=>setArchived(value=>!value)}>{archived?"Back to tracking":"View archived"}</button><button className="muse-button" type="button" onClick={(event) => setEditor({ kind: "groups", anchor: event.currentTarget })}>Manage groups</button><button className="muse-button button-primary" type="button" onClick={(event) => setEditor({ kind: state.groups.length?"ritual":"groups", anchor: event.currentTarget })}>+ Add ritual</button></div>
     {/* #101 Phones: the less frequent management actions live in one ⋯ menu beside a compact + Add. */}
     <div className="muse-rituals-phone-actions muse-phone-only"><MuseOverflowMenu label="Rituals" actions={[{ id: "archived", label: archived ? "Back to tracking" : "View archived", onSelect: () => setArchived((value) => !value) }, { id: "groups", label: "Manage groups", onSelect: () => setEditor({ kind: "groups", anchor: document.activeElement as HTMLElement }) }]} /><button className="muse-button button-primary muse-search-add" type="button" aria-label="Add ritual" onClick={(event) => setEditor({ kind: state.groups.length ? "ritual" : "groups", anchor: event.currentTarget })}><MuseIcon name="plus" size={16} /></button></div></div>
     {!classic && <RitualTracker period={period} layout={layout} habitId={focusId} date={date} today={today} rituals={trackable} onDate={(d, p, l) => { setDate(d); changeTracker({ ...(p ? { period: p } : {}), ...(l ? { layout: l } : {}) }); }} onEditEntry={(ritual, entryDate, anchor, apply) => setEditor({ kind: "entry", ritual, date: entryDate, anchor, apply })} />}
-    {classic && <><div className="muse-rituals-week-context"><RitualWeekNavigator selectedDate={date} today={today} onChange={setDate}/></div>
-    {today ? <RitualsSky state={state} date={date} today={today}/> : <p className="muse-rituals-summary-line">…</p>}
+    {classic && <><RitualWeekGlance week={week} date={date} today={today} archived={archived} onDate={setDate} />
     <div className="muse-ritual-groups">{state.groups.map((group) => <RitualGroup key={group.id} group={group} archived={archived} week={week} selectedDate={date} today={today} onEdit={(ritual, anchor) => setEditor({ kind: "ritual", ritual, anchor })} onAdd={(groupId, anchor) => setEditor({ kind: "ritual", groupId, anchor })} onEditEntry={(ritual, entryDate, anchor, apply) => setEditor({ kind: "entry", ritual, date: entryDate, anchor, apply })} />)}</div>
     <div className="muse-ritual-legend" aria-label="Week status legend"><span><i data-status="complete" />Complete</span><span><i data-status="partial" />Partial progress</span><span>× Explicitly missed</span><span>○ Not logged / unknown</span><span><i data-status="upcoming" />Upcoming</span><span>— Not scheduled</span></div>
     <p className="small-label muse-ritual-semantics" data-classic>Partial progress is its own state. Past blanks stay unknown until you log them. Weekly targets accumulate across available days; unscheduled days never count against a streak.</p></>}

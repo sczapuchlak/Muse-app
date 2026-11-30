@@ -1,0 +1,93 @@
+/* Wellness → Meals V2 (Nov 30): seven day planners side by side. The day is the unit; meals stack inside it at their
+   natural height. Columns share one boundary (equal height, equal gutters) but never a fixed slot height, so a busy
+   Wednesday makes Wednesday longer, not every cell in the week. Palette: --b/--l/--d/--s from Nourish.css (same tones
+   as the meal marks). Column surface, ring and starfield are the Planner week's (`.muse-planner-surface`; ring in
+   app/surfaces.css), with the same Safari rules as Agenda: no live blur, still stars, no masks, instant hovers. */
+.muse-mw{--ww-accent-ink:color-mix(in srgb,var(--accent-primary) 62%,var(--foreground));container:meal-week/inline-size;min-width:0}
+.muse-mw-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px;margin-bottom:14px}
+.muse-mw-count{position:relative;margin:0;color:var(--text-muted);font-size:.82rem}
+.muse-mw-count>.muse-feedback-anchor{position:absolute;right:0;top:0;pointer-events:none}
+
+/* The week */
+.muse-mw-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;align-items:stretch}
+.muse-mw-day{position:relative;display:flex;flex-direction:column;gap:12px;min-width:0;padding:12px 10px 12px;border-radius:20px}
+.muse-mw-days>.muse-mw-day:not(#\#){-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(var(--glass-background),var(--glass-background)),linear-gradient(var(--background),var(--background))}
+.muse-mw-days>.muse-mw-day::before,.muse-mw-days>.muse-mw-day::after{animation:none!important}
+.muse-mw-days>.muse-mw-day::before{-webkit-mask-image:none!important;mask-image:none!important}
+
+/* A day's heading: weekday, then its date, as in a paper planner */
+.muse-mw-dayhead{display:flex;align-items:center;gap:6px;min-height:28px;padding:0 2px}
+.muse-mw-dayhead>button{all:unset;flex:1;display:flex;align-items:baseline;justify-content:space-between;gap:6px;min-width:0;cursor:pointer;border-radius:8px}
+.muse-mw-dayhead>button:focus-visible{outline:2px solid var(--focus-ring,var(--accent-primary));outline-offset:3px}
+.muse-mw-dayhead strong{font-family:var(--font-editorial);font-size:1.18rem;font-weight:var(--type-title-weight,600);line-height:1.1}
+.muse-mw-dayhead button>span{color:var(--text-muted);font-size:.72rem;white-space:nowrap}
+.muse-mw-today{display:inline-flex;flex:none;line-height:0}
+
+/* Today: a stronger ring, a soft wash from the top, accent date and a star. Never a filled column. */
+.muse-mw-days>.muse-mw-day[data-today]:not(#\#){box-shadow:0 0 0 1.5px color-mix(in srgb,var(--accent-primary) 70%,transparent),0 10px 34px -16px color-mix(in srgb,var(--accent-primary) 70%,transparent),inset 0 90px 70px -60px color-mix(in srgb,var(--accent-primary) 22%,transparent)}
+.muse-mw-day[data-today] .muse-mw-dayhead strong,.muse-mw-day[data-today] .muse-mw-dayhead button>span{color:var(--ww-accent-ink)}
+/* The selected day (Wellness's date) is quiet: a line under its name. */
+.muse-mw-day[data-selected]:not([data-today]) .muse-mw-dayhead strong{text-decoration:underline 2px color-mix(in srgb,var(--accent-primary) 60%,transparent);text-underline-offset:5px}
+
+/* A meal (Breakfast, Lunch, Dinner, Snacks) */
+.muse-mw-slot{--meal-ink:var(--b);position:relative;display:grid;gap:6px;min-width:0;border-radius:12px}
+.muse-mw-slot[data-slot=lunch]{--meal-ink:var(--l)}.muse-mw-slot[data-slot=dinner]{--meal-ink:var(--d)}.muse-mw-slot[data-slot=snacks]{--meal-ink:var(--s)}
+.muse-mw-slot-title{display:flex;align-items:center;gap:6px;min-height:22px;margin:0;color:color-mix(in srgb,var(--meal-ink) 62%,var(--foreground));font-family:var(--font-ui,inherit);font-size:.64rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
+.muse-mw-slot-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.muse-mw-slot-mark.muse-mark{width:18px;height:18px;border-radius:6px}
+.muse-mw-slot-mark.muse-mark svg{width:11px;height:11px}
+.muse-mw-slot[data-drop-active="true"]{outline:2px dashed color-mix(in srgb,var(--meal-ink) 80%,transparent);outline-offset:3px}
+.muse-mw-feedback{position:absolute;right:4px;bottom:4px;pointer-events:none}
+
+/* Add: a quiet dashed place when the meal is empty, a small + beside the name once something is planned */
+.muse-mw-add{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;min-height:32px;margin:0;padding:0 8px;border:1px dashed color-mix(in srgb,var(--meal-ink) 38%,var(--glass-border));border-radius:10px;background:transparent;color:var(--text-muted);font:inherit;font-size:.74rem;cursor:pointer}
+.muse-mw-add:hover{border-style:solid;border-color:color-mix(in srgb,var(--meal-ink) 70%,transparent);background:color-mix(in srgb,var(--meal-ink) 12%,transparent);color:var(--foreground)}
+.muse-mw-add:focus-visible{outline:2px solid var(--focus-ring,var(--accent-primary));outline-offset:2px}
+.muse-mw-slot-title>.muse-mw-add{flex:none;width:22px;min-height:22px;padding:0;border-style:solid;border-color:transparent;border-radius:50%;letter-spacing:0;opacity:.6}
+.muse-mw-day:hover .muse-mw-slot-title>.muse-mw-add,.muse-mw-slot-title>.muse-mw-add:focus-visible{opacity:1}
+
+/* Planned meals: one calm tinted card each, title first, known macros under it, ⋯ for the rest */
+.muse-mw-meals{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.muse-mw .muse-mw-meal,:root[data-material] .muse-mw .muse-mw-meal{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:0 2px;min-width:0;padding:6px 4px 6px 10px;border:1px solid color-mix(in srgb,var(--meal-ink) 34%,transparent);border-radius:12px;background:linear-gradient(140deg,color-mix(in srgb,var(--meal-ink) 20%,transparent),color-mix(in srgb,var(--meal-ink) 7%,transparent)),var(--glass-background);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;cursor:grab}
+.muse-mw-meal[data-dragging="true"]{opacity:.45}
+.muse-mw-meal-title{all:unset;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;min-width:0;padding:2px 0;color:var(--foreground);font-size:.84rem;font-weight:600;line-height:1.28;overflow-wrap:anywhere;cursor:pointer}
+.muse-mw-meal-title:focus-visible{outline:2px solid var(--focus-ring,var(--accent-primary));outline-offset:2px;border-radius:4px}
+.muse-mw-meal .muse-overflow-trigger{width:24px;height:24px;min-width:24px;min-height:24px;padding:0;opacity:.55}
+.muse-mw-meal .muse-overflow-trigger svg{width:15px;height:15px}
+.muse-mw-meal:hover .muse-overflow-trigger,.muse-mw-meal .muse-overflow-trigger:is(:focus-visible,[aria-expanded="true"]){opacity:1}
+.muse-mw-meal>.muse-meal-macros{grid-column:1/-1;margin:2px 0 0;padding:0;font-size:.64rem}
+
+/* The day's known nutrition closes the column, four fields as a small two-by-two */
+.muse-mw-day>.muse-nutrition-total{margin-top:auto;padding-top:10px}
+.muse-mw-day .muse-nutrition-caption{display:grid;gap:1px;font-size:.66rem}
+.muse-mw-day .muse-nutrition-caption small{font-size:.6rem}
+.muse-mw-day .muse-nutrition-total dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 8px;margin-top:6px}
+.muse-mw-day .muse-nutrition-total dd{margin-top:0;font-size:.82rem}
+
+/* Phone strip dots take the meal palette */
+.muse-mw-strip i[data-slot]{--cat:var(--b)}.muse-mw-strip i[data-slot=lunch]{--cat:var(--l)}.muse-mw-strip i[data-slot=dinner]{--cat:var(--d)}.muse-mw-strip i[data-slot=snacks]{--cat:var(--s)}
+
+/* Touch: every control is reachable without hover */
+@media (hover:none),(pointer:coarse){
+ .muse-mw-slot-title>.muse-mw-add{width:32px;min-height:32px;opacity:1}
+ .muse-mw-add{min-height:40px}
+ .muse-mw-meal .muse-overflow-trigger{width:32px;height:32px;min-width:32px;min-height:32px;opacity:1}
+}
+
+/* Narrower than seven readable columns (small laptop, iPad portrait): the week scrolls sideways, a day at a time. */
+@container meal-week (max-width:1040px){
+ .muse-mw-days{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:172px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding:2px 2px 10px;scrollbar-width:thin}
+ .muse-mw-day{scroll-snap-align:start}
+}
+/* Phone: the strip picks the day; that one day's meals stack full width. */
+@container meal-week (max-width:600px){
+ .muse-mw-head{gap:10px}.muse-mw-head .muse-ww-nav{width:100%;justify-content:space-between;flex-wrap:wrap}.muse-mw-head .muse-ww-link{order:4;width:100%}.muse-mw-head .muse-ww-round{width:44px;height:44px}
+ .muse-mw-count{display:none}
+ .muse-mw-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-bottom:12px}
+ .muse-mw-days{display:block;overflow:visible;padding:0}
+ .muse-mw-day:not([data-selected]){display:none}
+ .muse-mw-day{gap:14px;padding:16px 14px}
+ .muse-mw-dayhead strong{font-size:1.35rem}
+ .muse-mw-meal-title{font-size:.95rem}
+}
+@media (prefers-reduced-motion:reduce){.muse-mw-days{scroll-behavior:auto}}

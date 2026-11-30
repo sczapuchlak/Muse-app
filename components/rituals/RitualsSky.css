@@ -55,7 +55,6 @@
 .muse-ritual-group-meter i{height:7px;border-radius:999px;background:linear-gradient(90deg,var(--ritual-gradient-start,var(--accent-secondary)),var(--ritual-gradient-end,var(--accent-primary))) 0 0/calc(var(--f)*100%) 100% no-repeat,color-mix(in srgb,var(--foreground) 10%,transparent)}
 .muse-ritual-group-meter small{color:var(--text-muted);font-size:.68rem;font-weight:650;letter-spacing:.08em;text-transform:uppercase}
 .muse-ritual-description .muse-ritual-streak{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:3px 10px 3px 6px;border-radius:999px;font-size:.7rem;font-weight:650;color:var(--foreground);background:color-mix(in srgb,#ff9a3d 12%,transparent);border:1px solid color-mix(in srgb,#ff9a3d 30%,transparent)}
-.muse-ritual-flame{width:11px;height:14px;background:linear-gradient(180deg,var(--accent-pop,var(--accent-primary)),#ff9a3d 70%,#ffcf5a);clip-path:polygon(50% 0,72% 30%,92% 55%,85% 85%,50% 100%,15% 85%,8% 55%,30% 32%)}
 .muse-ritual-streak[data-hot] .muse-ritual-flame{filter:drop-shadow(0 0 3px rgba(255,140,60,.8))}
 .muse-ritual-row>.muse-ritual-week-cell[data-selected=true]{position:relative}
 .muse-ritual-row>.muse-ritual-week-cell[data-selected=true]::before{content:"";position:absolute;z-index:-1;inset:calc(-1*var(--space-3,12px)) 6px;border-radius:12px;background:color-mix(in srgb,var(--ritual-gradient-start,var(--accent-primary)) 9%,transparent)}
