@@ -2700,6 +2700,34 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"no_spend_days": {
+                  Row: {
+                    "captured_time_zone": string,"created_at": string,"local_date": string,"note": string | null,"outcome": string | null,"revision": number,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "captured_time_zone"?: string,"created_at"?: string,"local_date": string,"note"?: string | null,"outcome"?: string | null,"revision"?: number,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "captured_time_zone"?: string,"created_at"?: string,"local_date"?: string,"note"?: string | null,"outcome"?: string | null,"revision"?: number,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"no_spend_settings": {
+                  Row: {
+                    "enabled": boolean,"exclude_bills": boolean,"excluded_category_ids": string[],"excluded_subcategory_ids": string[],"intention": string | null,"started_on": string | null,"suggestions": boolean,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "enabled"?: boolean,"exclude_bills"?: boolean,"excluded_category_ids"?: string[],"excluded_subcategory_ids"?: string[],"intention"?: string | null,"started_on"?: string | null,"suggestions"?: boolean,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "enabled"?: boolean,"exclude_bills"?: boolean,"excluded_category_ids"?: string[],"excluded_subcategory_ids"?: string[],"intention"?: string | null,"started_on"?: string | null,"suggestions"?: boolean,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"nutrition_days": {
                   Row: {
                     "calories": number | null,"captured_time_zone": string,"carbs": number | null,"created_at": string,"fat": number | null,"local_date": string,"protein": number | null,"revision": number,"updated_at": string,"user_id": string

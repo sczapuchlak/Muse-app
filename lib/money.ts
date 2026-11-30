@@ -1,6 +1,6 @@
 import {validAccent,type AccentColor} from "./appearance-values";
 import { nextRecurringDate,recurrenceLabel,recurringError,type RecurringPayment,type ManualPaymentMethod } from "./recurring";
-import { billOccurrences,occurrenceStatus,planActual } from "./money-reconcile";
+import { billOccurrences,occurrenceStatus,planActual,reconcile } from "./money-reconcile";
 import { validDate } from "./dates";
 import type { MuseIconName } from "@/components/MuseIcon";
 export const moneyAccents=["primary","secondary","pop","warm","info"] as const;
@@ -46,14 +46,32 @@ export function paycheckPeriod(paycheck:Paycheck):MoneyPeriod{return {start:payc
 export function currentPaycheck(state:MoneyState,date:string){return [...state.paychecks].sort((a,b)=>b.receivedDate.localeCompare(a.receivedDate)).find((item)=>date>=item.periodStart&&date<=item.periodEnd)??[...state.paychecks].filter((item)=>item.receivedDate<=date).sort((a,b)=>b.receivedDate.localeCompare(a.receivedDate))[0]??state.paychecks[0];}
 export function paycheckSummary(state:MoneyState,paycheck:Paycheck){const rows=state.allocations.filter((row)=>row.paycheckId===paycheck.id),planned=rows.reduce((sum,row)=>sum+row.plannedCents,0),basis=paycheck.actualCents??paycheck.expectedCents;return {rows,planned,basis,basisKind:paycheck.actualCents!==undefined?"received":"expected",remaining:basis===undefined?null:basis-planned,fullyAllocated:basis!==undefined&&basis>0&&rows.length>0&&planned===basis};}
 export const periodTransactions=(state:MoneyState,period:MoneyPeriod)=>state.transactions.filter((item)=>inPeriod(item.date,period));
-/** What counts as spending: every recorded transaction except moves between your own accounts (transfers). Card payments
- *  are their own records, so paying a card never counts its purchases twice. */
-export const spendingTransactions=(state:MoneyState,period:MoneyPeriod)=>periodTransactions(state,period).filter((item)=>!item.transfer);
+/** Why a transaction in the ledger isn't spending, if it isn't. Moves between your own accounts (transfers) never are;
+ *  neither is paying a card from a bank account, whose purchases already counted (see cardPayments in money-reconcile). */
+export function movementKind(state:MoneyState,item:MoneyTransaction):"transfer"|"card-payment"|"part-card-payment"|null {
+ if(item.transfer)return "transfer";
+ if(!reconcile(state).cardPayments.has(item.id))return null;
+ return spendingPart(state,item)?"part-card-payment":"card-payment";
+}
+/** The part of a transaction that is spending: all of it, what is left after its card-payment splits, or nothing. */
+function spendingPart(state:MoneyState,item:MoneyTransaction):MoneyTransaction|null {
+ if(item.transfer)return null;
+ const out=reconcile(state).cardPayments.get(item.id);
+ if(!out)return item;
+ if(out.has("whole"))return null;
+ const splits=item.splits.filter((split)=>!out.has(split.id)),rest=out.has("rest")?0:splitRemainder(item),amountCents=splits.reduce((sum,split)=>sum+split.amountCents,0)+rest;
+ return amountCents<=0?null:{...item,amountCents,splits,...(splits.length?{}:{categoryId:undefined,subcategoryId:undefined})};
+}
+/** The one definition of spending. Every total, chart, count and fact reads this; the ledger itself reads
+ *  periodTransactions and always shows everything. Recorded card payments are their own records and never appear here. */
+export const spendingTransactions=(state:MoneyState,period:MoneyPeriod)=>periodTransactions(state,period).flatMap((item)=>spendingPart(state,item)??[]);
 export const spendingTotal=(state:MoneyState,period:MoneyPeriod)=>spendingTransactions(state,period).reduce((sum,item)=>sum+item.amountCents,0);
 export const utilization=(card:CreditCard)=>card.limitCents&&card.limitCents>0?Math.max(0,card.balanceCents)/card.limitCents:null;
 /** A planned amount's Actual: manual, or from recorded transactions (see lib/money-reconcile.ts for the rules). */
 export function allocationActual(state:MoneyState,allocation:Allocation):number|null {return planActual(state,allocation).actual;}
-export function categorySpending(state:MoneyState,period:MoneyPeriod){const amounts=new Map<string,number>();for(const transaction of spendingTransactions(state,period)){const parts=transaction.splits.length?transaction.splits:[{categoryId:transaction.categoryId,amountCents:transaction.amountCents}];for(const part of parts)amounts.set(part.categoryId??"",(amounts.get(part.categoryId??"")??0)+part.amountCents);if(transaction.splits.length&&splitRemainder(transaction)>0)amounts.set("",(amounts.get("")??0)+splitRemainder(transaction));}return [...amounts].map(([id,amount])=>({id,name:state.categories.find((item)=>item.id===id)?.name??"Unassigned",accent:state.categories.find((item)=>item.id===id)?.accent??"info" as MoneyAccent,amount})).sort((a,b)=>b.amount-a.amount);}
+export const categorySpending=(state:MoneyState,period:MoneyPeriod)=>categoryTotals(state,spendingTransactions(state,period));
+/** Category shares of transactions already known to be spending. */
+export function categoryTotals(state:Pick<MoneyState,"categories">,items:MoneyTransaction[]){const amounts=new Map<string,number>();for(const transaction of items){const parts=transaction.splits.length?transaction.splits:[{categoryId:transaction.categoryId,amountCents:transaction.amountCents}];for(const part of parts)amounts.set(part.categoryId??"",(amounts.get(part.categoryId??"")??0)+part.amountCents);if(transaction.splits.length&&splitRemainder(transaction)>0)amounts.set("",(amounts.get("")??0)+splitRemainder(transaction));}return [...amounts].map(([id,amount])=>({id,name:state.categories.find((item)=>item.id===id)?.name??"Unassigned",accent:state.categories.find((item)=>item.id===id)?.accent??"info" as MoneyAccent,amount})).sort((a,b)=>b.amount-a.amount);}
 function classificationValid(state:MoneyState,categoryId?:string,subcategoryId?:string){return (!categoryId&&!subcategoryId)||!!state.categories.find((item)=>item.id===categoryId&&(!subcategoryId||item.subcategories.some((sub)=>sub.id===subcategoryId)));}
 export function moneyError(state:MoneyState,action:MoneyAction):string|null {
   if(action.type==="apply-template")return state.templates.some((item)=>item.id===action.templateId)?moneyError(state,{type:"save",collection:"paychecks",record:action.paycheck}):"Choose an existing template.";

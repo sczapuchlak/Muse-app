@@ -35,19 +35,24 @@ export function paycheckFor(state: MoneyState, date: string): Paycheck | undefin
 function parts(tx: MoneyTransaction) {
   if (!tx.splits.length) return [{ categoryId: tx.categoryId, subcategoryId: tx.subcategoryId, amountCents: tx.amountCents }];
   const rest = tx.amountCents - sum(tx.splits);
-  return [...tx.splits, ...(rest > 0 ? [{ categoryId: tx.categoryId, subcategoryId: tx.subcategoryId, amountCents: rest }] : [])];
+  return [...tx.splits.map((s) => ({ ...s, key: s.id })), ...(rest > 0 ? [{ key: "rest", categoryId: tx.categoryId, subcategoryId: tx.subcategoryId, amountCents: rest }] : [])];
 }
 
 /** Every planned amount's Actual and its source, plus the transactions that matched more than one plan equally. */
-const memo = new WeakMap<MoneyState, { plans: Map<string, PlanActual>; review: Review[] }>();
-export function reconcile(state: MoneyState): { plans: Map<string, PlanActual>; review: Review[] } {
+export type Reconciled = { plans: Map<string, PlanActual>; review: Review[];
+  /** Transactions (or the parts of one: a split id, "rest" or "whole") that only pay a card from a bank account. They settle
+   *  purchases that already counted, so they are never spending. Only what Muse matches to card plans alone is listed. */
+  cardPayments: Map<string, Set<string>> };
+const memo = new WeakMap<MoneyState, Reconciled>();
+export function reconcile(state: MoneyState): Reconciled {
   const cached = memo.get(state); if (cached) return cached;
-  const found = new Map<string, Contribution[]>(), review: Review[] = [];
+  const found = new Map<string, Contribution[]>(), review: Review[] = [], cardPayments: Reconciled["cardPayments"] = new Map();
+  const paysCard = (id: string, part: string) => cardPayments.set(id, new Set([...(cardPayments.get(id) ?? []), part]));
   const add = (allocationId: string, c: Contribution) => found.set(allocationId, [...(found.get(allocationId) ?? []), c]);
   const byId = new Map(state.allocations.map((a) => [a.id, a]));
   for (const tx of state.transactions) {
     const base = { id: tx.id, kind: "transaction" as const, name: tx.merchant, date: tx.date };
-    if (tx.allocationId && byId.has(tx.allocationId)) { add(tx.allocationId, { ...base, amountCents: tx.amountCents, how: "linked" }); continue; }
+    if (tx.allocationId && byId.has(tx.allocationId)) { add(tx.allocationId, { ...base, amountCents: tx.amountCents, how: "linked" }); if (byId.get(tx.allocationId)!.cardId && !tx.cardId) paysCard(tx.id, "whole"); continue; }
     if (tx.billId) {
       const funders = state.allocations.filter((a) => a.billId === tx.billId && !a.cardId);
       const p = paycheckFor(state, tx.date), pick = funders.length === 1 ? funders[0] : funders.find((a) => a.paycheckId === p?.id);
@@ -64,6 +69,8 @@ export function reconcile(state: MoneyState): { plans: Map<string, PlanActual>; 
       const exact = part.subcategoryId ? plans.filter((a) => a.categoryId === part.categoryId && a.subcategoryId === part.subcategoryId) : [];
       const broad = plans.filter((a) => a.categoryId === part.categoryId && !a.subcategoryId);
       const tier = exact.length ? exact : broad;
+      // Two card plans can tie, and which card it paid waits in review; either way it is a card payment.
+      if (tier.length && tier.every((a) => a.cardId)) paysCard(tx.id, "key" in part ? part.key : "whole");
       if (tier.length === 1) add(tier[0].id, { ...base, amountCents: part.amountCents, how: "category" });
       else if (tier.length > 1) review.push({ transactionId: tx.id, name: tx.merchant, date: tx.date, amountCents: part.amountCents, reason: `matches ${tier.length} plans in ${paycheck.name} equally (${tier.map((a) => a.name).join(", ")})` });
     }
@@ -75,7 +82,7 @@ export function reconcile(state: MoneyState): { plans: Map<string, PlanActual>; 
     plans.set(a.id, a.actualCents !== undefined ? { actual: a.actualCents, source: "manual", counted: [], notCounted: got }
       : got.length ? { actual: sum(got), source: "recorded", counted: got, notCounted: [] } : { actual: null, source: "none", counted: [], notCounted: [] });
   }
-  const result = { plans, review };
+  const result = { plans, review, cardPayments };
   memo.set(state, result);
   return result;
 }

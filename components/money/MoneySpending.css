@@ -1,0 +1,59 @@
+/*
+ * Spending V2: three compact columns (where it went · day by day · No-Spend Challenge). One row, one height, equal
+ * gutters; the panels are the shared Money panel, so every theme's gradient ring, sky and fill come with them.
+ */
+.muse-money-spending-insights{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,1fr) minmax(0,1.06fr);align-items:stretch;gap:var(--space-5,24px);margin-block:var(--space-5,24px)}
+.muse-money-spending-insights>.muse-money-panel{display:flex;flex-direction:column;gap:9px;margin:0;min-width:0;padding:18px}
+.muse-money-spending-insights .muse-heading{flex-wrap:nowrap}
+.muse-money-spending-insights .muse-heading-title{font-size:1.18rem}
+.muse-money-spending-insights .muse-heading .muse-kicker{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.muse-money-spending-insights .muse-money-insight-total{font-size:clamp(1.8rem,2.6vw,2.2rem)}
+
+/* The row is locked and short: lists page inside it, nothing stretches it, so the calendar keeps its shape. */
+@container muse-content (min-width:941px){.muse-money-spending-insights>.muse-money-panel{height:380px}}
+
+/* Where it went: name and amount share a line, the share bar runs under them; five to a page. */
+.muse-spend-total{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.muse-spend-total small{overflow:hidden;color:var(--text-muted);font-size:.76rem;text-overflow:ellipsis;white-space:nowrap}
+.muse-spend-mix .muse-money-mix{display:flex;flex-direction:column;gap:6px}
+.muse-spend-mix .muse-money-mix-ribbon{flex:none;height:10px}
+.muse-spend-mix .muse-money-paged{gap:2px}
+.muse-spend-mix .muse-entry-carousel-arrows button{width:26px;height:26px}
+.muse-spend-mix .muse-money-paged-list{grid-template-rows:repeat(var(--rows),38px);gap:4px}
+.muse-spend-mix .muse-money-rank{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-content:center;gap:4px 12px}
+.muse-spend-mix .muse-money-rank-name{font-size:.84rem}
+.muse-spend-mix .muse-money-rank-figures{display:flex;align-items:baseline;gap:8px;min-width:0}
+.muse-spend-mix .muse-money-rank-figures b{font-size:.95rem}
+.muse-spend-mix .muse-money-rank-track{grid-column:1/-1;grid-row:2;height:7px}
+
+/* Day by day: the bars take the room that is left; the three reads sit under them in one line. */
+.muse-spend-days .muse-money-track{flex:1 0 150px;max-height:230px;grid-template-columns:repeat(var(--days),minmax(0,1fr)) auto;gap:2px;align-items:stretch;border-top:0;padding-top:0;overflow:visible}
+.muse-spend-days .muse-money-track>li{grid-template-rows:9px minmax(0,1fr) auto;padding:2px 0 4px;border-radius:7px}
+.muse-spend-days .muse-money-track-day{font-size:.64rem;min-height:1.95em;align-content:end}
+.muse-spend-days .muse-money-track-day small{font-size:.5rem;letter-spacing:.04em}
+.muse-spend-days .muse-money-track-payday{writing-mode:vertical-rl;padding:4px 2px!important;font-size:.62rem}
+.muse-spend-days[data-dense] .muse-money-track{gap:1px}
+.muse-spend-days[data-dense] .muse-money-track>li:not([data-tick]) .muse-money-track-day{visibility:hidden}
+.muse-spend-days[data-dense] .muse-money-track-day{white-space:nowrap}
+.muse-spend-days .muse-money-facts{margin:0;border-bottom:0}
+.muse-spend-days .muse-money-facts>div{padding:8px 8px 0}
+.muse-spend-days .muse-money-facts>div:first-child{padding-left:0}
+.muse-spend-days .muse-money-facts dt{overflow:hidden;font-size:.6rem;letter-spacing:.08em;text-overflow:ellipsis;white-space:nowrap}
+.muse-spend-days .muse-money-facts dt span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.muse-spend-days .muse-money-facts dd{font-size:1.05rem}
+.muse-spend-days>.card-description{margin:0}
+.muse-spend-mix .muse-daily-empty{margin:auto}
+
+/* Tablet: the two charts share a row and the challenge spans under them, calendar beside its numbers. */
+@container muse-content (max-width:940px){
+ .muse-money-spending-insights{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .muse-money-spending-insights>.muse-ns-card{grid-column:1/-1}
+}
+@container muse-content (max-width:640px){
+ .muse-money-spending-insights{grid-template-columns:minmax(0,1fr);gap:var(--space-4,16px);margin-block:var(--space-4,16px)}
+ .muse-money-spending-insights>.muse-money-panel{padding:16px}
+}
+
+/* The ledger pages too. */
+.muse-spend-ledger{display:grid;gap:6px}
+.muse-spend-ledger>.muse-entry-carousel-bar{color:var(--text-muted)}

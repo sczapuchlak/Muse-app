@@ -36,6 +36,16 @@ Write down the answers before you build. Put them in the PR description or the f
 6. **Place in the cycle.** Plan a paycheck → record purchases and payments in Spending → plans and bills reconcile → review ties.
 7. **Now or later.** Now: all of the above. Later (not built): suggesting a link for a payment that matches a bill's amount and date.
 
+### Money → Spending: No-Spend Challenge (implemented; Staging acceptance pending)
+
+1. **Authoritative source.** Money owns `no_spend_days` (one confirmed answer and optional note per date) and `no_spend_settings` (on/off, start date, suggestions, excluded category ids, intention). Streaks, rates and suggestions are computed (`lib/no-spend.ts`) and never stored.
+2. **Related owners.** Transactions, categories and bill links (Money ledger). Rituals owns habits; Planning owns what is meant to be paid.
+3. **Duplicates.** None. No purchase is copied, created or changed, and no ritual is made. Categories are referenced by id; an id whose category was deleted is ignored.
+4. **Optional relationships.** Transactions suggest an answer; the person's answer stands even when they disagree (the disagreement is shown).
+5. **Patterns.** `MuseHeading`, `MuseStatTile`, `GlassPopover`, `MuseDrawer`, `Paged` and the carousel bar, `muse-today-ring`, `MuseStar`, the calendar key map, the MuseMark contrast recipe.
+6. **Place in the cycle.** Plan a paycheck → spend → notice → mark the day → reflect on the month.
+7. **Now or later.** Now: all of the above and export. Later (not built): linked views in Daily Edit or Insights that read these rows.
+
 ### Wellness → Meals: Meal ideas
 
 1. **Authoritative source.** Wellness → Meals owns `meal_ideas`: one row per idea, per week (Monday) and meal slot.
