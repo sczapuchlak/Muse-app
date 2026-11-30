@@ -55,8 +55,9 @@
 .muse-ritual-group.muse-rg::before{inset:0 auto 0 0;width:7px;height:auto;border-radius:var(--card-radius) 0 0 var(--card-radius);background:var(--ritual-side-gradient,linear-gradient(180deg,var(--ritual-gradient-start),var(--ritual-gradient-end)));box-shadow:0 0 16px color-mix(in srgb,var(--ritual-gradient-start) 60%,transparent)}
 .muse-rg-head{display:flex;align-items:center;gap:14px;min-height:48px}
 .muse-rg .muse-rg-mark.muse-mark{--mark-a:var(--ritual-gradient-start)!important;--mark-b:var(--ritual-gradient-end)!important}
-.muse-rg-head h2{margin:0;font-family:var(--font-editorial);font-size:1.4rem;font-weight:var(--type-title-weight,600);line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.muse-rg-count{flex:none;margin:0;padding-left:14px;border-left:1px solid var(--divider);color:var(--text-muted);font-size:.82rem;white-space:nowrap}
+/* The name is never clipped (the italic serif "g" in "glow" lost its tail to overflow:hidden); the count gives way first. */
+.muse-rg-head h2{flex:none;margin:0;padding-block:.08em;font-family:var(--font-editorial);font-size:1.4rem;font-weight:var(--type-title-weight,600);line-height:1.2;white-space:nowrap}
+.muse-rg-count{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;margin:0;padding-left:14px;border-left:1px solid var(--divider);color:var(--text-muted);font-size:.82rem;white-space:nowrap}
 .muse-rg-meter{display:grid;grid-template-columns:auto auto minmax(60px,120px) 2.6rem;align-items:center;gap:12px;margin-left:auto}
 .muse-rg-meter-count{color:var(--text-muted);font-family:var(--font-editorial);font-size:1rem;font-variant-numeric:tabular-nums;white-space:nowrap}
 .muse-rg-meter-count b{color:var(--foreground);font-size:1.45rem;font-weight:600;letter-spacing:-.02em}
@@ -92,6 +93,8 @@
 .muse-rg .muse-rg-name .muse-ritual-name{display:inline-flex;align-items:center;min-width:0;min-height:30px;margin-left:-6px;padding:2px 6px;font-size:.92rem;font-weight:550}
 .muse-rg-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .muse-rg .muse-ritual-emoji{flex:none;margin-right:8px;font-size:1.05rem}
+/* A connected ritual: a small link mark by its name instead of a "From …" pill (Nov 30). */
+.muse-rg-source{display:inline-grid;flex:none;place-items:center;width:20px;height:20px;border-radius:50%;background:color-mix(in srgb,var(--ritual-gradient-start) 18%,transparent);color:color-mix(in srgb,var(--ritual-gradient-start) 70%,var(--foreground));cursor:help}
 .muse-rg-tag{flex:none;padding:1px 7px;border-radius:999px;background:var(--surface-subtle);color:var(--text-muted);font-size:.64rem}
 /* The streak flame (moved from RitualsSky.css, which only loads with the retired sky). */
 .muse-ritual-flame{width:11px;height:14px;background:linear-gradient(180deg,var(--accent-pop,var(--accent-primary)),#ff9a3d 70%,#ffcf5a);clip-path:polygon(50% 0,72% 30%,92% 55%,85% 85%,50% 100%,15% 85%,8% 55%,30% 32%)}
@@ -101,7 +104,6 @@
 .muse-rg-name .muse-overflow-trigger{flex:none;width:26px;height:26px;min-width:26px;min-height:26px;padding:0;opacity:.45}
 .muse-rg-row:hover .muse-rg-name .muse-overflow-trigger,.muse-rg-name .muse-overflow-trigger:is(:focus-visible,[aria-expanded="true"]){opacity:1}
 .muse-rg-rhythm{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;min-width:0;color:var(--text-muted);font-size:.8rem;line-height:1.3}
-.muse-rg-rhythm .muse-ritual-connected-note{font-size:.7rem}
 .muse-rg-weekly{display:inline-flex;align-items:center;gap:6px;font-size:.72rem;font-variant-numeric:tabular-nums}
 .muse-rg-weekly>span:first-child{display:inline-flex;align-items:center;gap:3px}
 .muse-rg-weekly[data-met]>span:first-child{color:var(--success-primary,var(--foreground))}
@@ -149,7 +151,7 @@
  .muse-rglance-score strong{font-size:1.5rem}.muse-rglance-stars{display:none}
  .muse-ritual-group.muse-rg{padding:12px 14px 8px 20px}
  .muse-rg-head{flex-wrap:wrap;gap:8px 12px}
- .muse-rg-head h2{flex:1;font-size:1.25rem}
+ .muse-rg-head h2{flex:1 1 auto;font-size:1.25rem;white-space:normal}
  .muse-rg-meter{order:3;flex-basis:100%;grid-template-columns:auto minmax(0,1fr) 2.4rem;margin:0}
  .muse-rg .muse-rg-headrow{display:none}
  .muse-rg .muse-rg-row{grid-template-columns:minmax(0,1fr) 48px;row-gap:0;padding-block:6px}

@@ -682,3 +682,23 @@ input.muse-space-block-title{all:revert;font:inherit;font-size:.8rem;min-height:
 .muse-space .muse-list-progress span,.muse-lists-card .muse-list-progress span{background:var(--list-gradient,linear-gradient(90deg,var(--list-accent,var(--accent-primary)),var(--accent-secondary)))}
 .muse-space[data-paint] .muse-list-hero:not(#\#){background-image:radial-gradient(70% 120% at 100% 0%,color-mix(in srgb,var(--list-accent-2,var(--list-accent,transparent)) 14%,transparent),transparent 60%)}
 .muse-list-settings .muse-paint-picker{margin:0}
+
+/* Nov 30 polish (the Rituals language): each section wears its colour as a side edge, top to bottom — the section's
+   own accent, else the space's colour or gradient. Replaces the 3px inset line. */
+.muse-space .muse-list-section:not(#\#){box-shadow:none;padding-left:20px}
+.muse-list-section-edge{position:absolute;z-index:1;inset:0 auto 0 0;width:6px;border-radius:18px 0 0 18px;pointer-events:none;
+ --edge-a:var(--section-accent,var(--list-accent,var(--accent-primary)));
+ background:linear-gradient(180deg,var(--edge-a),var(--list-accent-2,color-mix(in srgb,var(--edge-a) 45%,var(--accent-secondary))));
+ box-shadow:0 0 14px color-mix(in srgb,var(--edge-a) 55%,transparent)}
+.muse-list-section[data-root] .muse-list-section-edge{display:none}
+.muse-space .muse-list-section[data-root]:not(#\#){padding-left:12px}
+/* Library card, empty (Nov 30): its sections as soft chips, or three faint lines of a checklist waiting to be written */
+.muse-lists-sections{display:flex;flex-wrap:wrap;align-content:flex-start;gap:6px;margin-top:2px;padding:0 16px}
+.muse-lists-sections>span{padding:4px 10px;border-radius:999px;border:1px solid color-mix(in srgb,var(--list-accent,var(--accent-primary)) 35%,transparent);background:color-mix(in srgb,var(--list-accent,var(--accent-primary)) 12%,transparent);font-size:.76rem;line-height:1.2}
+.muse-lists-sections>small{align-self:center;color:var(--text-muted);font-size:.74rem}
+.muse-lists-waiting{display:grid;gap:9px;margin-top:4px;padding:0 16px}
+.muse-lists-waiting>i{display:flex;align-items:center;gap:10px;height:14px}
+.muse-lists-waiting>i::before{content:"";flex:none;width:13px;height:13px;border:1.5px solid color-mix(in srgb,var(--list-accent,var(--accent-primary)) 50%,transparent);border-radius:4px}
+.muse-lists-waiting>i::after{content:"";flex:1;max-width:var(--w,70%);height:7px;border-radius:999px;background:color-mix(in srgb,var(--foreground) 9%,transparent)}
+.muse-lists-waiting>i:nth-child(2)::after{max-width:52%}.muse-lists-waiting>i:nth-child(3)::after{max-width:62%}
+.muse-lists-waiting>small{margin-top:4px;color:var(--text-muted);font-size:.78rem;font-style:italic}

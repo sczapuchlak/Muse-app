@@ -88,7 +88,7 @@ function ListsLibrary({ today, onOpen }: { today: string; onOpen: (id: string, f
     // Its look in the library follows what it holds: a home makeover (measurements, shopping) or gifts.
     const has = (...ps: string[]) => blocks.some((b) => b.kind === "card" && ps.includes((b.data as CardData).preset));
     const home = has("measurement", "shopping"), gifts = has("gift");
-    return [l.id, { ...progress(items, events, today), due, sections: s.sections.filter((x) => x.listId === l.id).length, next, more: dated.length >= 2 ? -1 : open.length ? 0 : Math.max(0, lines.length - 3), repeats: items.some((i) => !!i.schedule), words, trip, home, gifts, asLines: dated.length >= 2 || !open.length,
+    return [l.id, { ...progress(items, events, today), due, sections: s.sections.filter((x) => x.listId === l.id).length, sectionNames: s.sections.filter((x) => x.listId === l.id).sort((a, b) => a.position - b.position).map((x) => x.title), next, more: dated.length >= 2 ? -1 : open.length ? 0 : Math.max(0, lines.length - 3), repeats: items.some((i) => !!i.schedule), words, trip, home, gifts, asLines: dated.length >= 2 || !open.length,
       blocks: { cards: blocks.filter((b) => b.kind === "card").length, notes: blocks.filter((b) => b.kind === "note").length, photos: blocks.reduce((n, b) => n + (b.kind === "images" ? (b.data as ImagesData).images.length : 0), 0) } }];
   })), [s, planner, today]);
   const shown = s.lists
@@ -173,7 +173,7 @@ function SkyArt({ kind }: { kind: string }) {
   </svg>;
 }
 
-type CardStat = { done: number; total: number; pct: number; due: number; sections: number; next: string[]; more: number; repeats: boolean; trip: boolean; home: boolean; gifts: boolean; asLines: boolean; blocks: { cards: number; notes: number; photos: number } };
+type CardStat = { done: number; total: number; pct: number; due: number; sections: number; sectionNames: string[]; next: string[]; more: number; repeats: boolean; trip: boolean; home: boolean; gifts: boolean; asLines: boolean; blocks: { cards: number; notes: number; photos: number } };
 function ListCard({ list, stat, today, onOpen }: { list: MuseList; stat: CardStat; today: string; onOpen: () => void }) {
   const when = countdown(list, today);
   const [menu, setMenu] = useState(false), [confirm, setConfirm] = useState<HTMLElement | null>(null), anchor = useRef<HTMLButtonElement>(null);
@@ -185,7 +185,10 @@ function ListCard({ list, stat, today, onOpen }: { list: MuseList; stat: CardSta
       <span className="muse-lists-card-text"><span className="muse-lists-kind">{list.isTemplate ? "Template" : stat.trip ? "Trip" : list.preset === "scheduled" ? "Routine" : list.preset === "project" ? "Space" : "Checklist"}</span><strong>{list.title}</strong>
         {list.description && <span className="muse-lists-desc">{list.description}</span>}</span>
       {stat.next.length > 0 ? <span className="muse-lists-next" data-lines={stat.asLines || undefined}>{stat.next.map((title, i) => <span key={i}><i />{title}</span>)}{stat.more > 0 ? <small>+{stat.more} more</small> : stat.more === 0 && stat.total - stat.done > stat.next.length && <small>+{stat.total - stat.done - stat.next.length} more</small>}</span>
-        : <span className="muse-lists-next" data-empty>{stat.total ? "Everything here is done." : "Nothing here yet."}</span>}
+        : stat.total ? <span className="muse-lists-next" data-empty>Everything here is done.</span>
+        // Nov 30: an empty space shows what it holds (its sections), or a faint empty checklist waiting, never a blank.
+        : stat.sectionNames.length ? <span className="muse-lists-sections">{stat.sectionNames.slice(0, 6).map((name, i) => <span key={i}>{name}</span>)}{stat.sectionNames.length > 6 && <small>+{stat.sectionNames.length - 6}</small>}</span>
+        : <span className="muse-lists-waiting"><i /><i /><i /><small>Nothing here yet. Open it and type the first thing.</small></span>}
       <span className="muse-lists-meta">
         {!list.isTemplate && stat.total > 0 && <span className="muse-lists-progress-row" role="img" aria-label={`${stat.done} of ${stat.total} done`}><span className="muse-list-progress"><span style={{ width: `${stat.pct}%` }} /></span><b>{stat.done}/{stat.total}</b></span>}
         <span className="muse-lists-chips">{stat.due > 0 && <span data-tone="due">{stat.due} due</span>}{stat.sections > 0 && <span>{stat.sections} section{stat.sections === 1 ? "" : "s"}</span>}{stat.repeats && <span>↻ repeats</span>}{stat.blocks.cards > 0 && <span>{stat.blocks.cards} card{stat.blocks.cards === 1 ? "" : "s"}</span>}{stat.blocks.notes > 0 && <span>{stat.blocks.notes} note{stat.blocks.notes === 1 ? "" : "s"}</span>}{stat.blocks.photos > 0 && <span>{stat.blocks.photos} photo{stat.blocks.photos === 1 ? "" : "s"}</span>}{list.isTemplate && <span>{stat.total} item{stat.total === 1 ? "" : "s"}</span>}</span>

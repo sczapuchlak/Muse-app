@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { dateLabel, shiftDate } from "@/lib/dates";
 import { dailyEditSample } from "@/lib/daily-edit-data";
-import { parsePlannerTab, plannerTabs } from "@/lib/agenda";
+import { parsePlannerTab, visiblePlannerTabs } from "@/lib/agenda";
 import { Reflections } from "./reflections/Reflections";
 import { Intentions } from "./intentions/Intentions";
 import { Agenda } from "./Agenda";
@@ -85,7 +85,7 @@ export function Planner() {
 
   return <main className="muse-page muse-planner-page" data-task-density={density}>
     <MusePageHeader title="Planner"/>
-    <MuseSectionNav label="Planner views" current={tab} items={plannerTabs.map((t) => ({ id: t.id, label: t.label, href: `/planner?${t.id === "tasks" ? "" : `view=${t.id}&`}date=${date}` }))}/>
+    <MuseSectionNav label="Planner views" current={tab} items={visiblePlannerTabs.map((t) => ({ id: t.id, label: t.label, href: `/planner?${t.id === "tasks" ? "" : `view=${t.id}&`}date=${date}` }))}/>
     <PlannerCapture>{tab === "agenda" && <Agenda date={date} today={today} onDate={changeDate} onOpen={openTask} workspaceId={workspaceFilter || undefined}/>}
     {tab === "intentions" && <Intentions date={date} today={today} onDate={changeDate} requestedPeriod={query.get("period")} />}
     {tab === "reflections" && <Reflections date={date} today={today} onDate={changeDate} userId={profile.id} requestedPeriod={query.get("period")} />}

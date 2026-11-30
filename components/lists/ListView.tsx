@@ -199,6 +199,7 @@ function SectionBlock({ ctx, section, items, first, last, title, drag }: { ctx: 
   const rootAlone = !section && !title && !ctx.sections.length, pageMode = !title && ctx.list.itemGroup === "section";
   return <section ref={drag?.register} id={title ? undefined : sectionAnchor(section?.id ?? null)} className="muse-list-section" data-root={rootAlone || undefined} data-over={over || drag?.over || undefined} data-dragging={drag?.active || undefined} data-done={done || undefined} style={style}
     onDragOver={(e) => { if (ctx.manual && !title && e.dataTransfer.types.includes("text/muse-list-item")) { e.preventDefault(); setOver(true); } }} onDragLeave={() => setOver(false)} onDrop={onDrop}>
+    <i className="muse-list-section-edge" aria-hidden="true" />
     <header className="muse-list-section-head">
       {section ? <>
         {drag && <button type="button" className="muse-list-section-grip" aria-label={`Drag to reorder ${section.title}. Or use Move up and Move down in its menu.`} title="Drag to reorder"
