@@ -79,7 +79,8 @@ try{
  const openRituals=()=>go('/rituals','!!document.querySelector(".muse-rglance")&&document.querySelectorAll(".muse-rg").length===4','rituals');
  await openRituals();
  check(await evaluate(()=>document.querySelectorAll('.muse-rglance-days button').length===7&&!document.querySelector('.muse-rituals-week-context')),'week at a glance replaces the week strip');
- check(await evaluate(()=>!!document.querySelector('.muse-page-header .date-navigation, header .date-navigation')),'the day sits top right');
+ check(await evaluate(()=>!document.querySelector('.date-navigation')&&!document.querySelector('.muse-rituals-layout')),'no header date picker, no Grid | Focus');
+ check(await evaluate(()=>document.querySelectorAll('.muse-rglance-sky .muse-star').length===7),'the week\'s seven stars');
  check(await evaluate(()=>[...document.querySelectorAll('.muse-rg')].every(g=>/gradient/.test(getComputedStyle(g,'::before').backgroundImage)&&parseFloat(getComputedStyle(g,'::before').width)>=6)),'every group has its gradient side border');
  check(await evaluate(()=>{const g=[...document.querySelectorAll('.muse-rg')];return getComputedStyle(g[0],'::before').backgroundImage!==getComputedStyle(g[1],'::before').backgroundImage;}),'each group wears its own gradient');
  await click('.muse-rituals-period button','Previous week');await until(()=>/Last week/.test(document.querySelector('.muse-rituals-period').textContent),'last week');
@@ -87,14 +88,13 @@ try{
  const sumGroups=await evaluate(()=>[...document.querySelectorAll('.muse-rg-meter-count')].reduce((s,e)=>{const [d,t]=e.textContent.split('/').map(Number);return [s[0]+d,s[1]+t];},[0,0]));
  check(await evaluate(([d,t])=>document.querySelector('.muse-rglance-sub').textContent.startsWith(`${d} of ${t}`),sumGroups),'band = sum of group meters');
  await evaluate(()=>document.querySelectorAll('.muse-rglance-days button')[2].click());await until(()=>document.querySelectorAll('.muse-rglance-days button')[2].getAttribute('aria-pressed')==='true','day picked');
- check(await evaluate(()=>/Wednesday/.test(document.querySelector('.date-navigation time').textContent)&&document.querySelectorAll('.muse-rg-headrow .muse-rg-day[data-selected]').length===4),'the picked day is the header date and the highlighted column');
+ check(await evaluate(()=>[...document.querySelectorAll('.muse-rg-headrow')].every(h=>h.querySelectorAll('.muse-rg-day')[2].hasAttribute('data-selected'))),'the picked day is the highlighted column in every group');
+ check(await evaluate(()=>{const lit=document.querySelectorAll('.muse-rglance-sky>span[data-lit]').length,[d,t]=document.querySelector('.muse-rglance-sub').textContent.match(/(\d+) of (\d+)/).slice(1).map(Number);return lit===Math.round(d/t*7);}),'stars light with the week');
  // Tick vitamins on the picked day
  const vit=(await readRituals(a.client)).state.rituals.find(r=>r.name==='vitamins');
  await evaluate(()=>[...document.querySelectorAll('.muse-rg-row')].find(r=>/vitamins/.test(r.textContent)).querySelector('.muse-ritual-week-cell[data-selected=true] button').click());
  for(let i=0;i<60;i++){const s=(await readRituals(a.client)).state;if(s.entries.some(e=>e.ritualId===vit.id&&e.date===weekDates(shiftDate(today,-7))[2])){n++;break;}if(i===59)assert.fail('ritual tick saves');await wait(150);}
- // Focus layout and Month period keep working
- await click('.muse-rituals-layout button','Focus');await until(()=>!!document.querySelector('.muse-tracker'),'focus view');n++;
- await click('.muse-rituals-layout button','Grid');await until(()=>!!document.querySelector('.muse-rglance'),'grid view');n++;
+ // Month period keeps working
  await click('.muse-rituals-period .muse-choice-trigger');await until(()=>[...document.querySelectorAll('.muse-choice-options .popover-choice')].some(o=>/This month/.test(o.textContent)),'period menu');
  await evaluate(()=>[...document.querySelectorAll('.muse-choice-options .popover-choice')].find(o=>/This month/.test(o.textContent)).click());await until(()=>/This month/.test(document.querySelector('.muse-rituals-period').textContent),'this month');n++;
  await evaluate(()=>localStorage.setItem('muse.rituals.tracker',JSON.stringify({period:'week',layout:'grid',habitId:'all'})));

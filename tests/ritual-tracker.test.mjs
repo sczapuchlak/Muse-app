@@ -100,9 +100,9 @@ test('migration adds categories through the wrapper and keeps rituals owner-read
 
 test('Habits keeps Week + Grid as the original screen and adds period/layout/ritual controls', () => {
   const ui = read('components/rituals/Rituals.tsx');
-  assert.match(ui, /layout: TrackerLayout = period === "year" \? "focus" : tracker.layout, classic = period === "week" && layout === "grid"/, 'Year is always the year sheet; Week + Grid is the original screen');
-  // Rituals V2 (Nov 30): Grid | Focus is a segmented control, hidden for Year (always the year sheet).
-  assert.match(ui, /period !== "year" && <MuseSegmented label="Layout"/);
+  assert.match(ui, /layout: TrackerLayout = period === "year" \? "focus" : "grid", classic = period === "week" && layout === "grid"/, 'Year is always the year sheet; Week and Month are grids (Nov 30: no Focus choice)');
+  assert.doesNotMatch(ui, /label="Layout"/, 'Nov 30: no Grid | Focus choice');
+  assert.doesNotMatch(ui, /DateNavigator/, 'Nov 30: no header date picker; the week at a glance picks the day');
   assert.match(ui, /<MuseChoiceMenu label="Period"/);
   assert.match(ui, /<MuseChoiceMenu label="Ritual"/);
   const tracker = read('components/rituals/RitualTracker.tsx');

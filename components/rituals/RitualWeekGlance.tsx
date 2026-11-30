@@ -1,5 +1,5 @@
 "use client";
-import { useId, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
 import { dateLabel } from "@/lib/dates";
 import { weekDailyGoals } from "@/lib/rituals";
 import { MuseIcon } from "../MuseIcon";
@@ -15,18 +15,17 @@ function headline(done: number, total: number, current: boolean) {
   return f >= .85 ? "A radiant week" : f >= .6 ? "A strong, balanced week" : f >= .35 ? "A steady, growing week" : f > 0 ? "A gentle start" : current ? "A fresh week, ready for you" : "A quiet week";
 }
 
-/** The week's moon waxes with its completed daily goals: new at none, full when every one is done. */
-function WeekMoon({ fraction }: { fraction: number }) {
-  const id = useId().replace(/:/g, ""), r = 40, lit = Math.max(0, Math.min(1, fraction));
-  return <svg className="muse-rglance-moon" viewBox="0 0 100 100" aria-hidden="true">
-    <defs>
-      <radialGradient id={`${id}-dark`} cx="40%" cy="35%" r="75%"><stop offset="0" stopColor="var(--rglance-moon-b)" stopOpacity=".55" /><stop offset="1" stopColor="var(--background)" stopOpacity=".9" /></radialGradient>
-      <radialGradient id={`${id}-lit`} cx="35%" cy="30%" r="80%"><stop offset="0" stopColor="#fff" stopOpacity=".95" /><stop offset=".35" stopColor="var(--rglance-moon-a)" /><stop offset="1" stopColor="var(--rglance-moon-b)" /></radialGradient>
-      <mask id={`${id}-phase`}><rect width="100" height="100" fill="#fff" /><circle cx={50 - lit * 2 * r} cy="50" r={r} fill="#000" /></mask>
-    </defs>
-    <circle cx="50" cy="50" r={r} fill={`url(#${id}-dark)`} stroke="var(--rglance-moon-a)" strokeOpacity=".35" />
-    <circle cx="50" cy="50" r={r} fill={`url(#${id}-lit)`} mask={`url(#${id}-phase)`} />
-  </svg>;
+/** A little constellation of seven Muse stars that light up, one by one, as the week's daily goals are done. */
+const SKY = [[8, 70, 18], [24, 42, 24], [42, 62, 16], [56, 22, 32], [72, 48, 18], [88, 16, 23], [92, 76, 16]] as const;
+function WeekStars({ fraction }: { fraction: number }) {
+  const lit = Math.round(Math.max(0, Math.min(1, fraction)) * SKY.length), on = SKY.slice(0, lit);
+  return <span className="muse-rglance-sky" aria-hidden="true">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+      <polyline points={SKY.map(([x, y]) => `${x},${y}`).join(" ")} />
+      {on.length > 1 && <polyline data-lit points={on.map(([x, y]) => `${x},${y}`).join(" ")} />}
+    </svg>
+    {SKY.map(([x, y, size], i) => <span key={i} data-lit={i < lit || undefined} style={{ left: `${x}%`, top: `${y}%`, "--i": i } as CSSProperties}><MuseStar size={size} /></span>)}
+  </span>;
 }
 
 /**
@@ -40,7 +39,7 @@ export function RitualWeekGlance({ week, date, today, archived, onDate }: { week
   const pct = goals.total ? Math.round(goals.done / goals.total * 100) : 0;
   return <section className="muse-rglance muse-planner-surface" aria-label="The week at a glance">
     <div className="muse-rglance-intro">
-      <WeekMoon fraction={goals.total ? goals.done / goals.total : 0} />
+      <WeekStars fraction={goals.total ? goals.done / goals.total : 0} />
       <div className="muse-rglance-copy"><p className="muse-rglance-kicker">The week at a glance</p><h2>{headline(goals.done, goals.total, current)}</h2><p className="muse-rglance-sub type-numeric">{goals.done} of {goals.total} daily rituals completed</p></div>
     </div>
     <ol className="muse-rglance-days" aria-label="Days of this week">

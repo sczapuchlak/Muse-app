@@ -172,7 +172,7 @@ ISSYA BDAY! (Frosting) and ISSYA BDAY XXX! (After Hours) form one family, implem
 
 ## Assigned meal scan hierarchy
 
-Weekly meal tiles prioritize title, compact known Cal/P/C/F values, and secondary Move/Copy. Omit unknown fields; recorded zero remains visible. Notes/source/saved provenance remain in details/data, not the default tile. Saved and one-off assignments use identical display rules; saved macros remain snapshots when scheduled. Daily totals remain a separate known/incomplete summary.
+Weekly meal tiles prioritize title and compact known Cal/P/C/F values; Move/Copy (with Edit and Remove) live in the tile's ⋯ menu (APPROVED Nov 30, Meals V2). Omit unknown fields; recorded zero remains visible. Notes/source/saved provenance remain in details/data, not the default tile. Saved and one-off assignments use identical display rules; saved macros remain snapshots when scheduled. Daily totals remain a separate known/incomplete summary.
 
 ## Recurring expectations
 
