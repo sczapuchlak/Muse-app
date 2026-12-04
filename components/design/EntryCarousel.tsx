@@ -20,7 +20,11 @@ export function EntryCarousel<T>({ items, label, render, itemKey, describe, minW
   useEffect(() => { const el = box.current; if (!el) return; const ro = new ResizeObserver(([e]) => {
     const w = e.contentRect.width; if (Math.abs(w - lastWidth.current) > 1) { lastWidth.current = w; setMinH(0); }
     setPerPage(Math.max(1, Math.floor((w + 12) / (minWidth + 12)))); }); ro.observe(el); return () => ro.disconnect(); }, [minWidth]);
-  useEffect(() => { const el = box.current; if (!el) return; const measure = () => { let tallest = 0; for (const c of Array.from(el.children)) tallest = Math.max(tallest, (c as HTMLElement).getBoundingClientRect().height); if (tallest) setMinH((h) => Math.max(h, Math.ceil(tallest))); };
+  useEffect(() => { const el = box.current; if (!el) return; const measure = () => {
+    // Dec 4: skip measuring until the page size matches this width. The first render guesses three per page, and on a
+    // phone three squeezed entries are very tall; keeping that height left a big empty gap under one entry.
+    if (Math.max(1, Math.floor((el.clientWidth + 12) / (minWidth + 12))) !== perPage) return;
+    let tallest = 0; for (const c of Array.from(el.children)) tallest = Math.max(tallest, (c as HTMLElement).getBoundingClientRect().height); if (tallest) setMinH((h) => Math.max(h, Math.ceil(tallest))); };
     const ro = new ResizeObserver(measure); for (const c of Array.from(el.children)) ro.observe(c); measure(); return () => ro.disconnect(); });
   const pages = Math.max(1, Math.ceil(items.length / perPage)), current = Math.min(page ?? (startAtEnd ? pages - 1 : 0), pages - 1);
   const go = (p: number) => setPage(Math.max(0, Math.min(pages - 1, p)));

@@ -14,10 +14,10 @@ test('Money Overview aligns the spending/comparison row and keeps recurring full
  const spent=html.indexOf('muse-money-recorded'),comparison=html.indexOf('muse-money-comparison'),recurring=html.indexOf('Recurring</h2>'),recent=html.indexOf('Recent spending</h2>');assert.ok(spent<comparison&&comparison<recurring&&recurring<recent);assert.ok(!html.includes('muse-money-dashboard-column"'));const css=readFileSync(resolve(root,'components/money/Money.css'),'utf8');assert.ok(css.includes('grid-template-columns:repeat(2,minmax(0,1fr))'));assert.ok(!css.includes('grid-auto-rows'));
 });
 
-test('paycheck quick shelf stays three records while historical selection shares canonical IDs',()=>{
+test('Paychecks show one paycheck at a time: arrows step through every paycheck and the menu reaches any of them',()=>{
  const nav=money.paycheckNavigation(moneySample,'2026-10-30');assert.deepEqual(nav.quick.map((entry)=>entry.paycheck?.id),['pay-oct09','pay-oct23','pay-nov06']);assert.equal(nav.history.length,2);assert.equal(new Set([...nav.history,...nav.quick.map((entry)=>entry.paycheck)].map((entry)=>entry.id)).size,moneySample.paychecks.length);
  const {MoneyPaychecks}=load('components/money/MoneyPaychecks'),old=nav.history[0],html=renderToStaticMarkup(React.createElement(MoneyProvider,null,React.createElement(MoneyPaychecks,{paycheck:old,today:'2026-10-30',onOpen(){},onSelect(){}})));
- assert.ok(html.includes(old.name+'</h2>'));assert.ok(html.includes('Past paychecks: '+old.name));assert.equal((html.match(/class="choice-button"/g)??[]).length,3);
+ assert.ok(html.includes(old.name+'</h2>'));assert.ok(!html.includes('muse-paycheck-navigation'),'no paystub blocks');assert.ok(html.includes('Earlier paycheck'));assert.ok(html.includes('Back to current'));assert.equal((html.match(/muse-paycheck-step-arrow/g)??[]).length,2);assert.ok(html.includes('All paychecks'));
  assert.equal(money.paycheckNavigation({...moneySample,paychecks:[]},'2026-10-30').history.length,0);
 });
 
