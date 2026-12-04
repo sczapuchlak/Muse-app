@@ -183,7 +183,17 @@
 .muse-rt-add{display:inline-grid;place-items:center;width:44px;min-width:44px;height:44px;min-height:44px;padding:0}
 @container muse-content (max-width:640px){
  .muse-rt-first-choices{grid-template-columns:minmax(0,1fr)}
- .muse-rt-library-head:not(#\#){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px}
+ .muse-rt-library-head:not(#\#){display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px}
  .muse-rt-library-head:not(#\#)>.muse-heading{grid-column:1;grid-row:1}
- .muse-rt-library-head:not(#\#)>.muse-rt-add{grid-column:2;grid-row:1}
+ .muse-rt-library-head:not(#\#)>.muse-rt-quickstart{grid-column:2;grid-row:1}
+ .muse-rt-library-head:not(#\#)>.muse-rt-add{grid-column:3;grid-row:1}
 }
+/* Quick start: a button beside My routines; the timer drops open under the heading and stays open until closed. */
+.muse-rt-quickstart{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;white-space:nowrap}
+.muse-rt-quickstart>svg:last-child{transition:transform .2s}
+.muse-rt-quickstart[aria-expanded=true]>svg:last-child{transform:rotate(180deg)}
+.muse-rt-quick-panel{margin-top:12px;padding:16px}
+.muse-rt-quick[data-bare]:not(#\#){padding:0;border:0;background:none;box-shadow:none}
+@media(prefers-reduced-motion:no-preference){.muse-rt-quick-panel{animation:muse-rt-drop .22s ease-out both}}
+@keyframes muse-rt-drop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.muse-rt-quickstart>svg:last-child{transition:none}}
