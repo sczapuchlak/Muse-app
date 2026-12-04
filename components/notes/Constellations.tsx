@@ -1,5 +1,4 @@
 'use client';
-import {MindspaceGlance} from './MindspaceGlance';
 import {useEffect,useRef,useState,useSyncExternalStore,type CSSProperties} from 'react';
 import {MusePaintPicker} from '../MusePaintPicker';
 import {createMuseBrowserClient} from '@/lib/supabase/client';
@@ -38,17 +37,14 @@ function ReminderFields({reminder,timeZone,onChange}:{reminder?:BoardReminder;ti
  *  pinned to the art (or faint suggestions before there are any). */
 /** "Wed, Dec 2 · 9:30 AM": a reminder in words, never an ISO date. */
 function reminderLabel(r:BoardReminder){const day=new Intl.DateTimeFormat('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'}).format(new Date(`${r.date}T12:00:00Z`));if(!r.time)return day;const [h,m]=r.time.split(':').map(Number);return `${day} · ${h%12||12}:${String(m).padStart(2,'0')} ${h<12?'AM':'PM'}`;}
-function BoardHero({cards,tags,today,onCatch}:{cards:BoardCard[];tags:number;today:string;onCatch:()=>void}){
- const items=cards.flatMap(c=>c.items),done=items.filter(i=>i.complete).length,soon=cards.filter(c=>c.reminder&&c.reminder.date>=today).length;
+/** Dec 4: just the title. The + beside search catches a thought, and the count row is gone; the board comes first. */
+function BoardHero(){
  return <section className="muse-journal-hero muse-board-hero" aria-labelledby="board-hero-title" data-compact="">
   <div className="muse-journal-hero-copy">
    <p className="muse-kicker">Sticky Board</p>
    <h2 id="board-hero-title" className="muse-journal-title">Everything on your mind</h2>
    <p>Ideas, reminders, little lists and lines you want to keep. Catch it fast, tag it once, and let it find its friends.</p>
-   <div className="muse-journal-actions"><button type="button" className="muse-button button-primary" onClick={onCatch}>{cards.length?'+ Catch a thought':'Catch your first thought'}</button></div>
   </div>
-  {/* Nov 30: the numbers at a glance replace the corner art. */}
-  {cards.length>0&&<div className="muse-ms-glance-slot"><MindspaceGlance label="Your board at a glance" items={[{value:cards.length,label:cards.length===1?'Thought':'Thoughts'},...(items.length?[{value:<>{done}<small>/{items.length}</small></>,label:'Checked off'}]:[]),{value:soon,label:soon===1?'Reminder ahead':'Reminders ahead'},{value:tags,label:tags===1?'Tag':'Tags'}]}/></div>}
  </section>;
 }
 
@@ -104,7 +100,7 @@ export function Constellations(){
  const groups=filter.layout==='tag'?[...state.tags.map(t=>({name:`#${t.name}`,cards:cards.filter(c=>c.tagIds.includes(t.id))})),{name:'Untagged',cards:cards.filter(c=>!c.tagIds.length)}]:filter.layout==='date'?Object.entries(Object.groupBy(cards,c=>todayInTimeZone(profile.timeZone,new Date(c.createdAt)))).map(([name,cards])=>({name,cards:cards??[]})):[{name:'',cards}];
  return <section className="muse-constellations" aria-label="Sticky Board" aria-busy={!status.loaded} onPaste={e=>{if(e.clipboardData.files.length){e.preventDefault();void upload(e.clipboardData.files,editDraft??undefined);}}} onDragOver={e=>{if(e.dataTransfer.types.includes('Files'))e.preventDefault();}} onDrop={e=>{if(e.dataTransfer.files.length){e.preventDefault();void upload(e.dataTransfer.files,editDraft??undefined);}}}>
   <div className="muse-journal-archive muse-board-archive">
-  <BoardHero cards={state.cards} tags={state.tags.length} today={todayInTimeZone(profile.timeZone)} onCatch={()=>{setCaptureFeedback('');setComposerOpen(true);setExpanded(true);requestAnimationFrame(()=>document.getElementById('constellation-capture')?.focus());}}/>
+  <BoardHero/>
   <div className="muse-board-search"><label className="muse-search"><MuseIcon name="search" size={16}/><input type="search" aria-label="Search Sticky Board" placeholder="Search your thoughts..." value={filter.query} onChange={e=>setFilter(f=>({...f,query:e.target.value}))} onKeyDown={e=>{if(e.key!=='Enter'||e.nativeEvent.isComposing||!filter.query.trim()||cards.length)return;e.preventDefault();createFromSearch();}}/></label><button ref={searchPlus} className="muse-button button-primary" type="button" aria-label={composerOpen?'Close quick capture':'Open quick capture'} aria-expanded={composerOpen} aria-controls="constellation-quick-capture" onClick={()=>{if(composerOpen)closeComposer();else{setCaptureFeedback('');setComposerOpen(true);setExpanded(true);}}}><MuseIcon name={composerOpen?'close':'plus'} size={18}/></button></div>
   {composerOpen&&<form id="constellation-quick-capture" className="muse-thought-capture" onKeyDown={e=>{if(e.key==='Escape'){e.stopPropagation();closeComposer();}}} data-expanded={expanded||mode!=='text'||!!composer.images.length||!!composer.reminder} onSubmit={e=>{e.preventDefault();save();}}><textarea ref={capture} id="constellation-capture" aria-label="Capture a thought" placeholder="What's floating around your mind? ✦" rows={expanded?3:1} value={composer.text} maxLength={100000} onFocus={()=>setExpanded(true)} onChange={e=>setComposer(c=>({...c,text:e.target.value}))} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();save();}}}/>
    {(expanded||mode!=='text'||!!composer.images.length||!!composer.reminder)&&<><input type="text" aria-label="Thought title (optional)" placeholder="Title (optional)" maxLength={250} value={composer.title} onChange={e=>setComposer(c=>({...c,title:e.target.value}))}/>{mode==='checklist'&&<>{checklist(composer,patch=>setComposer(c=>({...c,...patch})))}<button className="text-button" type="button" onClick={()=>setComposer(c=>({...c,items:[...c.items,{id:crypto.randomUUID(),text:'',complete:false}]}))}>+ Checklist item</button></>}{composer.images.map(image=><div key={image.id}><CardImage image={image}/><button className="text-button" type="button" onClick={()=>{void removeBoardImages([image]).then(()=>setComposer(c=>({...c,images:c.images.filter(i=>i.id!==image.id)}))).catch(()=>setError('Image removal was not confirmed.'));}}>Remove image</button></div>)}{showTags&&<><div className="muse-board-composer-tags">{tagControls(composer,patch=>setComposer(c=>({...c,...patch})))}</div><div className="muse-board-tag-entry"><input aria-label="New composer hashtag" type="text" placeholder="#add-a-tag" maxLength={40} value={tagText} onChange={e=>setTagText(e.target.value)}/><button type="button" className="text-button" disabled={!ready||!tagText.trim()} onClick={addComposerTag}>Add / create tag</button></div></>}{showReminder&&<ReminderFields reminder={composer.reminder} timeZone={profile.timeZone} onChange={reminder=>setComposer(c=>({...c,reminder}))}/>}</>}

@@ -381,7 +381,11 @@ input.muse-space-block-title{all:revert;font:inherit;font-size:.8rem;min-height:
 /* ── Library, Nov 26: New space sits across from the scope tags; New space is a centred dialog ── */
 .muse-lists-scope-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
 .muse-lists-scope-row>.muse-lists-scopes{flex:1 1 auto;min-width:0}
-.muse-lists-scope-row>.muse-lists-new{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 18px;white-space:nowrap}
+.muse-lists-toolbar{flex-wrap:nowrap}
+.muse-lists-toolbar>.muse-lists-new{flex:none;display:inline-grid;place-items:center;width:44px;min-width:44px;height:44px;min-height:44px;padding:0}
+.muse-lists-scope-row{flex-wrap:nowrap}
+.muse-lists-scope-row>.muse-choice-menu{flex:none}
+.muse-lists-scope-row>.muse-choice-menu .muse-choice-trigger{width:40px;min-width:40px;height:40px;min-height:40px;padding:0;justify-content:center}
 .muse-modal#lists-new{width:min(780px,calc(100vw - 32px))}
 .muse-modal#lists-new .muse-lists-new-form{gap:10px}
 .muse-modal#lists-new .muse-space-starts{max-height:min(470px,calc(85dvh - 260px));grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
@@ -389,7 +393,7 @@ input.muse-space-block-title{all:revert;font:inherit;font-size:.8rem;min-height:
 .muse-lists-new-form>input#list-new-title:not(#\#){display:block;width:100%;min-height:46px;padding:0 14px;border:1.5px solid var(--glass-border);border-radius:14px;background:var(--surface-control);color:var(--foreground);font:inherit;font-size:1rem;box-shadow:inset 0 1px 2px color-mix(in srgb,var(--foreground) 6%,transparent)}
 .muse-lists-new-form>input#list-new-title:not(#\#):focus{border-color:var(--selected-border);outline:2px solid color-mix(in srgb,var(--focus-ring) 45%,transparent);outline-offset:1px}
 .muse-lists-new-form>input#list-new-title::placeholder{color:var(--text-muted)}
-@container muse-content (max-width:520px){.muse-lists-scope-row>.muse-lists-new{width:100%;justify-content:center}}
+
 /* Template tiles (Nov 26): every tile reads the same way, top-aligned: the icon beside the title on one line, two
    lines of description, one line of sections. Equal heights in each row; nothing floats to the middle. */
 .muse-lists-starts.muse-space-starts{align-items:stretch;gap:10px;padding:2px 4px 4px 2px}
@@ -728,3 +732,28 @@ input.muse-space-block-title{all:revert;font:inherit;font-size:.8rem;min-height:
 .muse-scene-house path{fill:color-mix(in srgb,var(--a) 40%,#fff 45%)}
 .muse-scene-window{fill:#fff3c4}
 .muse-lists .muse-lists-card:hover .muse-scene-sun{filter:drop-shadow(0 0 8px #fff)}
+/* Dec 4: the scope chips share their row with the sort button; on a phone they scroll sideways instead of wrapping. */
+.muse-lists-scope-row>.muse-lists-scopes{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x}
+.muse-lists-scope-row>.muse-lists-scopes::-webkit-scrollbar{display:none}
+.muse-lists-scope-row>.muse-lists-scopes>button{flex:none}
+
+/* Dec 4, phones: the space's header is compact so the sections come first; columns (Auto/1/2/3) only exist on wider
+   screens, since a phone always shows one; Group and Sort share one small row; the section strip only scrolls sideways. */
+@container muse-content (max-width:640px){
+ .muse-space .muse-list-hero:not(#\#){gap:8px;padding:12px 14px}
+ .muse-space .muse-list-hero .muse-list-head{gap:10px;align-items:center}
+ .muse-space .muse-list-hero .muse-list-title{font-size:1.45rem!important;line-height:1.1}
+ .muse-space .muse-list-hero .muse-list-desc{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;font-size:.8rem}
+ .muse-space .muse-list-hero .muse-list-meta{display:none}
+ .muse-space .muse-list-hero .muse-space-chips{margin-top:2px}
+ .muse-space .muse-list-hero .muse-list-icon .muse-emoji-trigger{width:44px;height:44px;min-width:44px;min-height:44px;border-radius:13px;font-size:1.4rem}
+ .muse-space .muse-list-hero .muse-list-icon .muse-emoji-trigger :is(.muse-emoji-glyph,img){font-size:1.4rem;max-width:30px;max-height:30px}
+ .muse-space .muse-space-score:not(#\#){margin-top:2px;padding-top:8px;row-gap:4px}
+ .muse-space .muse-space-score>strong{font-size:1.35rem}
+ .muse-space .muse-space-score>.muse-list-progress{height:5px;margin-top:0}
+ .muse-space .muse-list-columns{display:none}
+ .muse-space .muse-list-arrange{flex-wrap:nowrap;width:100%}
+ .muse-space .muse-list-arrange>.muse-choice-menu{flex:1 1 0;min-width:0}
+ .muse-space .muse-list-arrange .muse-choice-trigger{width:100%;min-height:34px;height:34px;padding:0 10px;font-size:.76rem}
+}
+.muse-space-nav ol{overflow-y:hidden;overscroll-behavior-x:contain}

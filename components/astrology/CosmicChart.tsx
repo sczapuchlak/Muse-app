@@ -5,16 +5,38 @@ import {libraryEntry,signInfo} from '@/lib/astrology/library';
 import type {NatalAspect,NatalChart,PlanetId,Placement} from '@/lib/astrology/models';
 import {AstrologyEntryDetail} from './AstrologyEntryDetail';
 import {NatalWheel,planetGlyphs} from './NatalWheel';
+/**
+ * A placement, read like a horoscope (Dec 4): what this sign means for this planet comes first (strength and growing
+ * edge, love, work, symbolism), then the house and aspects; the planet's background and the astronomy follow, and the
+ * technical position sits last under "Chart details". Nothing is removed, only reordered.
+ */
 export function PlacementDetail({placement,chart,onLibrary}:{placement:Placement;chart:NatalChart;onLibrary:(id:string)=>void}){
- const body=libraryEntry(`planet-${placement.body.toLowerCase()}`)!,sign=libraryEntry(`sign-${placement.sign}`)!;
- const possible=placement.possibleSigns.map(zodiacLabel).join(' / ');
+ const body=libraryEntry(`planet-${placement.body.toLowerCase()}`)!,sign=libraryEntry(`sign-${placement.sign}`)!,s=signInfo[placement.sign];
+ const possible=placement.possibleSigns.map(zodiacLabel).join(' / '),single=placement.possibleSigns.length===1,name=zodiacLabel(placement.sign);
  const relevant=chart.aspects.filter(aspect=>aspect.a===placement.body||aspect.b===placement.body);
+ const themes=body.summary.replace(/^Traditional or modern astrological themes:\s*/,'').replace(/\.$/,'');
+ const house=placement.house?libraryEntry(`house-${placement.house}`):undefined,section=(title:string)=>body.sections.find(x=>x.title===title);
+ const symbolism=sign.sections.find(x=>x.title==='Symbolism');
  return <article className="muse-cosmic-entry muse-cosmic-placement-detail" data-category="Placements">
-  <header className="muse-cosmic-entry-hero"><span className="muse-cosmic-entry-symbol" aria-hidden="true">{planetGlyphs[placement.body]}</span><div><p className="small-label">YOUR CALCULATED PLACEMENT · {chart.zodiac.toUpperCase()} ZODIAC</p><h3>{placement.body} in {possible}</h3><p className="muse-cosmic-lead">{body.summary}</p></div></header>
-  <section className="muse-cosmic-placement-facts"><h4>Position in your chart</h4><div className="muse-cosmic-entry-badges"><span>{placement.degree.toFixed(2)}° {zodiacLabel(placement.sign)}</span>{placement.house&&<span>House {placement.house}</span>}{placement.retrograde&&<span>Apparent retrograde</span>}<span>{placement.uncertain?'Provisional':'Calculated'}</span></div><p>Planetary position: {placement.longitude.toFixed(2)}° tropical longitude. {placement.house?`Whole Sign House ${placement.house}.`:'House unavailable without a resolved birth time and place.'}</p></section>
-  {placement.uncertain&&<p className="muse-cosmic-notice">{chart.accuracy==='exact'?'This sign boundary is within the engine’s stated ±1 arcminute precision.':'This degree is a representative position, not a precise birth-time result.'} Possible signs: {placement.possibleSigns.map(zodiacLabel).join(' or ')}. {chart.accuracy==='unknown'?'The birth instant is unresolved; Rising, houses and exact aspects are unavailable.':chart.accuracy==='approximate'?'Time-sensitive chart details remain provisional.':'The recorded time remains exact.'}</p>}
-  <div className="muse-cosmic-entry-sections">{body.sections.map(section=><section key={section.title}><h4>{section.title}</h4><p>{section.text}</p></section>)}<section><h4>{signInfo[placement.sign].glyph} {zodiacLabel(placement.sign)} symbolism</h4><p>{placement.possibleSigns.length>1?'The following is the midpoint sign interpretation only; explore the other possible signs below.':sign.summary}</p></section>{sign.sections.map(section=><section key={section.title}><h4>{section.title}</h4><p>{section.text}</p></section>)}{placement.house&&<section><h4>{libraryEntry(`house-${placement.house}`)!.title}</h4><p>{libraryEntry(`house-${placement.house}`)!.summary}</p><p>{libraryEntry(`house-${placement.house}`)!.sections[0].text}</p></section>}{relevant.length>0&&<section><h4>Calculated aspects involving {placement.body}</h4><p>These links connect this placement to the other bodies in your chart. The geometry is calculated; traditional meanings are interpretive.</p><div className="muse-cosmic-actions">{relevant.map(aspect=><button type="button" className="muse-button button-ghost" key={`${aspect.a}/${aspect.b}`} onClick={()=>onLibrary(`aspect-${aspect.kind}`)}>{aspect.a} {aspect.kind} {aspect.b} · {aspect.orb.toFixed(2)}° orb{aspect.uncertain?' · provisional':''}</button>)}</div></section>}</div>
+  <header className="muse-cosmic-entry-hero muse-placement-hero"><span className="muse-cosmic-entry-symbol" aria-hidden="true">{planetGlyphs[placement.body]}</span><div>
+   <p className="muse-kicker">Your {placement.body} · {chart.zodiac} zodiac</p>
+   <h3>{placement.body} in {possible}{single&&<span className="muse-placement-glyph" aria-hidden="true"> {s.glyph}</span>}</h3>
+   <p className="muse-cosmic-lead">{single?<>{themes[0].toUpperCase()+themes.slice(1)}, expressed through {name}’s {s.themes}.</>:<>{body.summary} More than one sign is possible for this placement; each is below.</>}</p>
+   <p className="muse-placement-chips">{single&&<><span>{s.element}</span><span>{s.modality}</span><span>Ruled by {s.traditional}</span></>}{placement.house&&<span>House {placement.house}</span>}{placement.retrograde&&<span>Retrograde</span>}{placement.uncertain&&<span data-tone="provisional">Provisional</span>}</p>
+  </div></header>
+  {single&&<div className="muse-placement-duo"><section data-tone="strength"><h4>Strength</h4><p>{s.strength}</p></section><section data-tone="edge"><h4>Growing edge</h4><p>{s.challenge}</p></section></div>}
+  <div className="muse-cosmic-entry-sections">
+   {single&&<><section><h4>Love &amp; relationships</h4><p>{s.love}</p></section><section><h4>Career &amp; creativity</h4><p>{s.work}</p></section>{symbolism&&<section><h4>{s.glyph} Symbolism</h4><p>{symbolism.text}</p></section>}</>}
+   {house&&<section><h4>{house.title}</h4><p>{house.summary}</p><p>{house.sections[0].text}</p></section>}
+   {relevant.length>0&&<section><h4>Calculated aspects involving {placement.body}</h4><p>These links connect this placement to the other bodies in your chart. The geometry is calculated; traditional meanings are interpretive.</p><div className="muse-cosmic-actions">{relevant.map(aspect=><button type="button" className="muse-button button-ghost" key={`${aspect.a}/${aspect.b}`} onClick={()=>onLibrary(`aspect-${aspect.kind}`)}>{aspect.a} {aspect.kind} {aspect.b} · {aspect.orb.toFixed(2)}° orb{aspect.uncertain?' · provisional':''}</button>)}</div></section>}
+   {single&&<section data-tone="reflect"><h4>Reflect</h4><p>{s.prompt}</p></section>}
+  </div>
   {placement.possibleSigns.filter(value=>value!==placement.sign).map(value=><AstrologyEntryDetail key={value} entry={libraryEntry(`sign-${value}`)!} onOpen={onLibrary}/>)}
+  <details className="muse-placement-more"><summary>About the {placement.body} &amp; chart details</summary><div className="muse-cosmic-entry-sections">
+   {(['Interpretive tradition','Reflect','Astronomical fact'] as const).map(title=>{const x=section(title);return x&&<section key={title}><h4>{title==='Reflect'?`Reflect on your ${placement.body}`:title}</h4><p>{x.text}</p></section>;})}
+   <section className="muse-cosmic-placement-facts"><h4>Position in your chart</h4><div className="muse-cosmic-entry-badges"><span>{placement.degree.toFixed(2)}° {name}</span>{placement.house&&<span>House {placement.house}</span>}{placement.retrograde&&<span>Apparent retrograde</span>}<span>{placement.uncertain?'Provisional':'Calculated'}</span></div><p>Planetary position: {placement.longitude.toFixed(2)}° tropical longitude. {placement.house?`Whole Sign House ${placement.house}.`:'House unavailable without a resolved birth time and place.'}</p>
+    {placement.uncertain&&<p>{chart.accuracy==='exact'?'This sign boundary is within the engine’s stated ±1 arcminute precision.':'This degree is a representative position, not a precise birth-time result.'} Possible signs: {placement.possibleSigns.map(zodiacLabel).join(' or ')}. {chart.accuracy==='unknown'?'The birth instant is unresolved; Rising, houses and exact aspects are unavailable.':chart.accuracy==='approximate'?'Time-sensitive chart details remain provisional.':'The recorded time remains exact.'}</p>}</section>
+  </div></details>
   <div className="muse-cosmic-actions">{[`planet-${placement.body.toLowerCase()}`,...placement.possibleSigns.map(value=>`sign-${value}`),...(placement.house?[`house-${placement.house}`]:[])].map(id=><button className="muse-button button-ghost" type="button" key={id} onClick={()=>onLibrary(id)}>{libraryEntry(id)!.title}</button>)}</div>
  </article>;
 }
