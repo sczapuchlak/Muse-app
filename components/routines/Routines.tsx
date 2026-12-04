@@ -2,9 +2,8 @@
 import { useRef, useState, type CSSProperties } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { duplicateRoutine, routinePlan, span, type Routine } from "@/lib/routines/model";
-import { holds, practiceTitle, practised, rested, total, weekSummary, type Session } from "@/lib/routines/stats";
+import { holds, practised, rested, total, weekSummary, type Session } from "@/lib/routines/stats";
 import { archiveRoutine, beginRoutine, deleteRoutine, loadRoutines, openRun, orderRoutines, saveRoutine, useRoutineLibrary } from "@/lib/routines/store";
-import { AtlasBand } from "../whimsy/atlas/AtlasBand";
 import { PagedList } from "../whimsy/atlas/PagedList";
 import { DailyArt } from "../daily/DailyArt";
 import { useDailyData } from "../daily/DailyData";
@@ -47,23 +46,24 @@ export function Routines() {
 
 function Library({ today, timeZone, onOpen, onCreate, onStart, onSession }: { today: string; timeZone: string; onOpen: (id: string, edit?: boolean) => void; onCreate: (k: Routine["kind"]) => void; onStart: (r: Routine) => void; onSession: (s: Session, el: HTMLElement) => void }) {
   const s = useRoutineLibrary(), [filter, setFilter] = useState<Filter>("all"), [making, setMaking] = useState(false), make = useRef<HTMLButtonElement>(null);
-  const week = weekSummary(s.sessions, today || "2026-01-01"), live = s.routines.filter((r) => !r.archivedAt), shown = s.routines.filter((r) => filter === "archived" ? !!r.archivedAt : !r.archivedAt && (filter === "all" || r.kind === filter)), counts = { all: live.length, sequence: live.filter((r) => r.kind === "sequence").length, activity: live.filter((r) => r.kind === "activity").length, archived: s.routines.length - live.length };
+  const live = s.routines.filter((r) => !r.archivedAt), shown = s.routines.filter((r) => filter === "archived" ? !!r.archivedAt : !r.archivedAt && (filter === "all" || r.kind === filter)), counts = { all: live.length, sequence: live.filter((r) => r.kind === "sequence").length, activity: live.filter((r) => r.kind === "activity").length, archived: s.routines.length - live.length };
   const options = ([["all", "All"], ["sequence", "Routines"], ["activity", "Activities"], ...(counts.archived ? [["archived", "Archived"]] : [])] as [Filter, string][]).map(([id, label]) => ({ id, label: <>{label}<small className="muse-rt-count">{counts[id]}</small></> }));
   const move = (r: Routine, by: number) => { const ids = live.map((x) => x.id), i = ids.indexOf(r.id), to = i + by; if (to < 0 || to >= ids.length) return; [ids[i], ids[to]] = [ids[to], ids[i]]; void orderRoutines(ids); };
-  const most = [...new Map(s.sessions.map((x) => [x.routineId ?? x.name, x])).values()].length;
   return <>
-    <AtlasBand art="practice" kicker="Your practice · this week" title={s.sessions.length ? practiceTitle(week) : "Make time for what you love"} line={s.sessions.length ? week.seconds ? `${span(week.seconds)} so far${week.before ? `, beside ${span(week.before)} in all of last week` : ""}.` : week.before ? `Last week held ${span(week.before)}. This one is wide open.` : "Every minute you give something counts here." : "A morning routine, a stretch, half an hour of knitting. Press Start and Muse keeps the time."}
-      stats={s.sessions.length ? [{ icon: "timer", value: span(week.seconds), label: "This week" }, { icon: "play", value: String(week.sessions), label: week.sessions === 1 ? "Session" : "Sessions" }, { icon: "calendar", value: `${week.activeDays} of 7`, label: "Days" }, { icon: "favorite", value: String(most), label: most === 1 ? "Thing you do" : "Things you do" }] : []} />
     <QuickTimer timeZone={timeZone} />
     <section className="muse-rt-library" aria-labelledby="rt-mine">
       <div className="muse-rt-library-head"><MuseHeading icon="layers" tone={2} id="rt-mine" title="My routines" aside={live.length + counts.archived > 0 ? <MuseSegmented label="Show" value={filter} onChange={setFilter} options={options} /> : undefined} />
-        <button ref={make} type="button" className="muse-button button-primary" aria-haspopup="dialog" aria-expanded={making} onClick={() => setMaking((v) => !v)}><MuseIcon name="plus" size={15} /> Create</button></div>
+        {s.routines.length > 0 && <button ref={make} type="button" className="muse-button button-primary muse-rt-add" aria-label="New routine or activity" title="New routine or activity" aria-haspopup="dialog" aria-expanded={making} onClick={() => setMaking((v) => !v)}><MuseIcon name="plus" size={16} /></button>}</div>
       <GlassPopover id="muse-rt-create" label="Create" open={making} anchorRef={make} onClose={() => { setMaking(false); make.current?.focus(); }} width={340} align="end"><div className="muse-rt-kinds">
         <button type="button" data-popover-autofocus onClick={() => { setMaking(false); onCreate("sequence"); }}><RoutineTile kind="sequence" size={40} /><span><strong>A sequence</strong><small>Several steps in order: a morning reset, hip mobility, a wind-down.</small></span></button>
         <button type="button" onClick={() => { setMaking(false); onCreate("activity"); }}><RoutineTile kind="activity" size={40} /><span><strong>A single activity</strong><small>One thing you return to: knitting, studying, meditation.</small></span></button></div></GlassPopover>
       {shown.length ? <ul className="muse-rt-grid">{shown.map((r) => <Card key={r.id} r={r} today={today} sessions={s.sessions.filter((x) => x.routineId === r.id)} running={s.run?.routineId === r.id} first={live[0]?.id === r.id} last={live.at(-1)?.id === r.id} onOpen={() => onOpen(r.id)} onEdit={() => onOpen(r.id, true)} onStart={() => onStart(r)} onMove={(by) => move(r, by)} onDuplicate={async () => { const c = duplicateRoutine(r, new Date().toISOString(), s.routines.length); if (await saveRoutine(c)) onOpen(c.id, true); }} />)}
         {filter !== "archived" && <li className="muse-rt-ghost" style={{ "--g3": 3 - shown.length % 3, "--g2": 2 - shown.length % 2 } as CSSProperties} data-full3={shown.length % 3 === 0 || undefined} data-full2={shown.length % 2 === 0 || undefined}><button type="button" onClick={() => setMaking(true)}><MuseStar size={22} prismatic /><span><strong>Something else you love?</strong><small>Make a routine or keep an activity.</small></span></button></li>}</ul>
-        : <div className="muse-rt-first muse-planner-surface"><DailyArt kind="rituals" /><div><h3>{filter === "archived" ? "Nothing archived" : live.length ? `No ${filter === "sequence" ? "routines" : "activities"} yet` : "Your first routine"}</h3><p>{live.length ? "Create one whenever you like." : "Type the steps the way you’d say them. “Pigeon 60s each side” becomes a timer for both sides; “Brush teeth” becomes a checkbox."}</p><span><button type="button" className="muse-button button-primary" onClick={() => onCreate("sequence")}><MuseIcon name="plus" size={14} /> Build a routine</button><button type="button" className="muse-button" onClick={() => onCreate("activity")}>Keep an activity</button></span></div></div>}
+        : <div className="muse-rt-first muse-planner-surface"><div><h3>{filter === "archived" ? "Nothing archived" : live.length ? `No ${filter === "sequence" ? "routines" : "activities"} yet` : "Save something you come back to"}</h3><p>{live.length ? "Add one with + whenever you like." : "Pick one to start. You can add the other later."}</p>
+          {!live.length && filter !== "archived" && <span className="muse-rt-kinds muse-rt-first-choices">
+            <button type="button" onClick={() => onCreate("sequence")}><RoutineTile kind="sequence" size={36} /><span><strong>A routine</strong><small>Steps in order, like a morning reset or a stretch.</small></span></button>
+            <button type="button" onClick={() => onCreate("activity")}><RoutineTile kind="activity" size={36} /><span><strong>An activity</strong><small>One thing you time, like knitting or studying.</small></span></button>
+          </span>}</div></div>}
     </section>
     {s.sessions.length > 0 && today && <Practice sessions={s.sessions} today={today} onSession={onSession} />}
   </>;

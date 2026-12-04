@@ -172,3 +172,18 @@
 }
 @media (max-width:767px){.muse-rt-dock:not([data-small]){width:min(360px,calc(100vw - 32px));box-sizing:border-box}.muse-rt-dock-text{flex:1}.muse-rt-dock{right:50%;bottom:calc(var(--space-3) + 88px + env(safe-area-inset-bottom));translate:50% 0}.muse-rt-dock[data-small]{right:calc(16px + env(safe-area-inset-right));translate:none}}
 @media (prefers-reduced-motion:reduce){.muse-rt-card,.muse-rt-steps>ol[data-dragging]>li,.muse-rt-more svg{transition:none}}
+
+/* Dec 4: one clear way in. No routines yet: a small card with two named choices (no separate Create button, no
+   practice band). Once there are routines, a + beside "My routines" adds another. */
+.muse-rt-first:not(#\#){grid-template-columns:minmax(0,1fr);justify-items:stretch;gap:10px;padding:18px 20px;text-align:left}
+.muse-rt-first h3{font-size:1.25rem}
+.muse-rt-first p{margin:0}
+.muse-rt-first-choices{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.muse-rt-first-choices>button{border:1px solid var(--glass-border)!important;border-radius:16px!important}
+.muse-rt-add{display:inline-grid;place-items:center;width:44px;min-width:44px;height:44px;min-height:44px;padding:0}
+@container muse-content (max-width:640px){
+ .muse-rt-first-choices{grid-template-columns:minmax(0,1fr)}
+ .muse-rt-library-head:not(#\#){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px}
+ .muse-rt-library-head:not(#\#)>.muse-heading{grid-column:1;grid-row:1}
+ .muse-rt-library-head:not(#\#)>.muse-rt-add{grid-column:2;grid-row:1}
+}
