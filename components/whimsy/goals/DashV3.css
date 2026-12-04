@@ -151,13 +151,7 @@ a.muse-dv3-title:hover h3{text-decoration:underline;text-underline-offset:4px;te
 @container muse-content (max-width:640px){.muse-dash-reading .muse-desk-split{grid-template-columns:minmax(0,1fr)!important}}
 /* phones and narrow windows: every dashboard row stacks (this must come after the desktop column rules) */
 @container muse-content (max-width:900px){.muse-bookshelf[data-surface="dashboard"]>.muse-dv3-row[data-row]{grid-template-columns:minmax(0,1fr)!important}}
-/* Phones: the four Books tabs fit the width without scrolling (Nov 26). */
-@media (max-width:560px){
- .muse-books-nav{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;overflow:visible!important}
- .muse-books-nav>a{justify-content:center;gap:4px;padding:6px 2px!important;min-width:0;font-size:.74rem;text-align:center;flex-direction:column}
- .muse-books-nav>a>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
- .muse-books-nav .muse-nav-mark{transform:scale(.85)}
-}
+/* Books tabs use the shared page-tab treatment on phones (icon beside label, one line), like every other page. */
 
 /* ===================== Dashboard, round 5: strict 2×2, no gaps ===================== */
 .muse-bookshelf[data-surface="dashboard"]>.muse-dv4{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-auto-rows:auto;gap:clamp(12px,1.6vw,18px);align-items:stretch;min-width:0}
