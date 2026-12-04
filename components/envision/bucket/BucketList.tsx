@@ -100,9 +100,10 @@ export function BucketList({today}:{today:string}){
      <button type="button" className="muse-button button-primary muse-search-add" onClick={()=>setModal({kind:'edit',entry:blankEntry(nextNumber(entries),nextPosition(entries))})}><MuseIcon name="plus" size={14}/><span className="muse-search-add-label">Add dream</span></button>
     </div>
     <div className="muse-bucket-filters muse-control-row">
-     <button ref={filtersRef} type="button" className="muse-button" aria-expanded={filtersOpen} onClick={()=>setFiltersOpen(o=>!o)}><MuseIcon name="filter" size={14}/> Filters{filters?` · ${filters}`:''}</button>
      <MuseChoiceMenu label="Sort" valueLabel={bucketSorts.find(s=>s.id===prefs.sort)!.label} options={bucketSorts.map(s=>({id:s.id,label:s.label}))} selectedIds={[prefs.sort]} onSelect={id=>changePrefs({sort:id as BucketSort})}/>
      <MuseChoiceMenu label="View" valueLabel={views.find(v=>v.id===prefs.view)!.label} options={views} selectedIds={[prefs.view]} onSelect={id=>changePrefs({view:id as View})}/>
+     {/* Filters open in a popover, so the trigger is a small icon button; a badge shows how many are on. */}
+     <button ref={filtersRef} type="button" className="muse-button muse-bucket-filterbtn" aria-expanded={filtersOpen} aria-label={filters?`Filters, ${filters} on`:'Filters'} title="Filters" data-active={filters>0||filter.archived||undefined} onClick={()=>setFiltersOpen(o=>!o)}><MuseIcon name="filter" size={16}/>{filters>0&&<span className="muse-bucket-filtercount" aria-hidden="true">{filters}</span>}</button>
     </div>
    </div>
   </header>
