@@ -191,6 +191,10 @@
  .muse-rec-status{grid-area:status;justify-content:flex-end;padding-left:0}
  .muse-rec-settled,.muse-rec-name .muse-rec-chip,.muse-rec-due small,.muse-rec-group-total>small{display:none}
  .muse-rec-name>button{font-size:.95rem}
+ /* Dec 4: on phones the date is a quiet second line, like "Coming up soon"; only the name and amount are bold. */
+ .muse-rec-due time{font:500 .76rem/1.4 var(--font-ui);color:var(--text-muted)}
+ .muse-rec-row[data-state=overdue] .muse-rec-due time{color:var(--urgency-ink);font-weight:600}
+ .muse-rec-amount{font-size:1rem}
  .muse-rec-status{gap:5px}
  .muse-rec-state{min-height:24px;padding:0 8px;font-size:.7rem}
  .muse-rec-state svg{display:none}

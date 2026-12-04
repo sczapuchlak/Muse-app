@@ -38,6 +38,7 @@ function WalletCard({ card, today, rank, wasCents, onDetails, onOpen }: { card: 
   const bar = paid !== null ? { value: paid, text: `${Math.round(paid * 100)}% paid off` } : ratio !== null ? { value: ratio, text: `${Math.round(ratio * 100)}% of limit` } : null;
   const edit = (e: React.MouseEvent<HTMLButtonElement>) => onOpen({ kind: "card", initial: card, anchor: e.currentTarget });
   return <li className="muse-money-panel muse-wallet-card" data-clear={clear || undefined} data-money-accent="primary" style={accentStyle(cardAccent(state, card.id))}>
+    <span className="muse-wallet-swatch" aria-hidden="true" />
     <span className="muse-wallet-top"><button type="button" className="muse-wallet-name" title={card.name} aria-haspopup="dialog" onClick={(e) => onDetails(e.currentTarget)}><MuseGlyph name="creditcard" size={15} /><span>{card.name}</span></button>{clear ? <span className="muse-wallet-badge" data-clear>{card.balanceCents < 0 ? "Credit" : <><MuseIcon name="check" size={11} />Clear</>}</span> : rank > 0 && <span className="muse-wallet-badge" title={`Number ${rank} in the payoff order`}>#{rank}</span>}</span>
     <MoneyNumeral cents={card.balanceCents} className="muse-wallet-balance" />
     <span className="muse-wallet-apr">{card.apr === undefined ? clear ? "APR not entered" : <button type="button" className="text-button" onClick={edit}>Add APR</button> : `${card.apr}% APR`}</span>
