@@ -1,5 +1,6 @@
 'use client';
 import {useEffect,useRef,useState,type ReactNode} from 'react';
+import {shareableReads} from '@/lib/books/finish-card';
 import Link from 'next/link';
 import {useRouter} from 'next/navigation';
 import {MuseChoiceMenu} from '@/components/MuseChoiceMenu';
@@ -44,7 +45,7 @@ export type BookPageProps={
  book:Book;books:Book[];sessions:ReadingSession[];goals:ReadingGoal[];today:string;userId:string;tick:number;busy:boolean;
  timer:ReadingTimer|null;timerLoaded:boolean;timerBook:Book|null;checkIn:ReactNode;cover:ReactNode;
  onStart:(targetMinutes?:number)=>void;onTimer:(action:'pause'|'resume'|'finish'|'cancel')=>void;
- onEdit:()=>void;onLog:()=>void;onFinishBook:()=>void;onAddPastRead:()=>void;onArchive:()=>void;onSaveFavorite:(readId:string,favorite:boolean)=>Promise<boolean>;onRestore:()=>void;onMove:(status:Book['status'])=>void;
+ onEdit:()=>void;onLog:()=>void;onShare:()=>void;onFinishBook:()=>void;onAddPastRead:()=>void;onArchive:()=>void;onSaveFavorite:(readId:string,favorite:boolean)=>Promise<boolean>;onRestore:()=>void;onMove:(status:Book['status'])=>void;
  onEditSession:(session:ReadingSession)=>void;onDeleteSession:(session:ReadingSession)=>void;
  onSaveEmojis:(readId:string,emojis:string[])=>Promise<boolean>;onMessage:(text:string)=>void;
  onEnrich:(changes:Partial<Book>)=>Promise<Book|null>;
@@ -100,7 +101,7 @@ export function BookPage(props:BookPageProps){
   {elsewhere&&<section className="muse-book-session-elsewhere" aria-label="Session in progress"><span className="small-label">A sitting is open</span><p>You’re reading <strong>{props.timerBook?.title??'another book'}</strong> right now. Finish or pause it there to start this one.</p>{props.timerBook&&<button type="button" className="muse-button button-ghost" onClick={()=>open(bookHref(props.timerBook!.id),book.title)}>Go to that book</button>}</section>}
   {!timer&&props.timerLoaded&&<BookSittingChoice books={books} sessions={sessions} goals={props.goals} today={today} tick={tick} busy={busy} onStart={props.onStart} variant="panel" heading={finished?'Read it again?':undefined}/>}
   {!props.timerLoaded&&<p className="muse-book-panel-loading" role="status">Checking for an open sitting…</p>}
-  <div className="muse-book-panel-actions"><button type="button" className="muse-button button-ghost" onClick={props.onLog}><MuseIcon name="plus" size={15}/>Log reading</button><button type="button" className="muse-button button-ghost" onClick={()=>{setTab('journal');requestAnimationFrame(()=>tabsRef.current?.scrollIntoView({behavior:'smooth',block:'start'}));}}><MuseIcon name="edit" size={15}/>Write a thought</button></div>
+  <div className="muse-book-panel-actions"><button type="button" className="muse-button button-ghost" onClick={props.onLog}><MuseIcon name="plus" size={15}/>Log reading</button>{shareableReads(book).length>0&&<button type="button" className="muse-button button-ghost muse-book-share" onClick={props.onShare}><MuseIcon name="share" size={15}/>{book.status==='finished'?'Share':'Share progress'}</button>}<button type="button" className="muse-button button-ghost" onClick={()=>{setTab('journal');requestAnimationFrame(()=>tabsRef.current?.scrollIntoView({behavior:'smooth',block:'start'}));}}><MuseIcon name="edit" size={15}/>Write a thought</button></div>
  </aside>;
 
  const seriesSection=primary&&shelf?<section className="muse-book-series-section" aria-labelledby="book-series-heading">

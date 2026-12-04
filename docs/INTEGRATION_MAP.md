@@ -203,6 +203,10 @@ The existing private birth profile remains the authoritative record for the user
 
 Cohesion check: Books stays the one owner. A finished read is a completion inside the book record (`whimsy_books`); historical sessions are ordinary `whimsy_reading_sessions` rows linked by read id; a reread is another completion of the same book, never a second book. No new table or column; one additive transaction function reuses the existing validators. Ratings stay on the read (book-level values mirror the latest), so Collections, Series, Plans, Profile showcases and the Atlas read the same values. Collections media ratings are untouched.
 
+### Share a book to a Story (Dec 4)
+
+Cohesion check: Books stays the only owner. The card is a derived, unsaved view of one read (`readStats` + `readOpinion` for finished reads, `bookPosition` for the read in progress); no record, column or table is added and nothing is copied. The keepsake export (#50) remains the year/all-time image; this is per read. The cover route is read-only and stores nothing. Optional, now: sharing from the book page and after finishing. Prepared, later: Wrapped (month/year) cards on the same drawing helpers.
+
 ### Books Import 2.0 (#143) — feature branch
 
 Cohesion check: Books owns DNF and its reading cycle, while import provenance holds the original source snapshot. Review editions/ISBN corrections affect proposed metadata, never source evidence or existing Muse values. Existing Series installments are optional references; their order/role/decoration remain in Series. Catalog search/editions reuse the existing authenticated providers. No second Library, Atlas record or completion tracker is introduced. Migration/acceptance gates and local verification: [BOOK_IMPORT_143](BOOK_IMPORT_143.md).
