@@ -1,0 +1,22 @@
+/* Share a book (Dec 4): the Story preview beside its choices; on a phone the preview sits on top. */
+.muse-share-card{display:grid;grid-template-columns:minmax(220px,340px) minmax(0,1fr);gap:22px;align-items:start}
+.muse-share-card-preview{position:relative;display:grid;place-items:center}
+.muse-share-card-preview canvas{display:block;width:100%;height:auto;aspect-ratio:9/16;border-radius:18px;box-shadow:0 24px 48px -24px rgba(0,0,0,.6);background:var(--surface-subtle)}
+.muse-share-card-wait{position:absolute;inset:auto 0 50%;text-align:center;color:var(--text-muted);font-size:.85rem}
+.muse-share-card-side{display:grid;gap:14px;min-width:0}
+.muse-share-card-read{display:grid;gap:6px}
+.muse-share-card-templates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.muse-share-card-templates>button{display:grid;gap:2px;min-height:64px;padding:10px 12px;border:1px solid var(--glass-border);border-radius:14px;background:var(--surface-subtle);color:var(--foreground);font:inherit;text-align:left;cursor:pointer}
+.muse-share-card-templates>button strong{font-family:var(--font-editorial);font-style:italic;font-weight:600;font-size:1.05rem}
+.muse-share-card-templates>button small{color:var(--text-muted);font-size:.74rem;line-height:1.3}
+.muse-share-card-templates>button:hover{border-color:var(--interactive-border)}
+.muse-share-card-templates>button[aria-checked=true]{border-color:var(--selected-border);background:color-mix(in srgb,var(--accent-primary) 14%,var(--surface-subtle));box-shadow:inset 0 -2px var(--accent-secondary)}
+.muse-share-card-templates>button:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+.muse-share-card .muse-books-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.muse-share-card .muse-books-actions .muse-button{display:inline-flex;align-items:center;gap:7px}
+.muse-share-card-hint{margin:0}
+.muse-book-share,.muse-books-message .text-button{display:inline-flex;align-items:center;gap:6px}
+@media (max-width:700px){
+ .muse-share-card{grid-template-columns:minmax(0,1fr);gap:14px}
+ .muse-share-card-preview canvas{width:auto;max-width:100%;height:min(52vh,520px)}
+}

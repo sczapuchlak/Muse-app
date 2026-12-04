@@ -74,6 +74,7 @@ const paths = {
   photo: <><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="m3.5 18 5.5-5.5 4 4 2.5-2.5 5 5"/></>,
   mic: <><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></>,
   arrow: <path d="M5 12h14m-5-5 5 5-5 5" />,
+  share: <><path d="M12 15V4m-4 4 4-4 4 4"/><path d="M8 11H6.5A1.5 1.5 0 0 0 5 12.5v6A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-6a1.5 1.5 0 0 0-1.5-1.5H16"/></>,
 };
 
 export type MuseIconName = keyof typeof paths | ExtraIconName;
