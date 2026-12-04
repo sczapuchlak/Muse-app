@@ -290,16 +290,6 @@
 .muse-constellation-results .muse-thought-card .muse-board-reminder-chip{padding:4px 10px;border-radius:999px;border:0;background:color-mix(in srgb,var(--note) 16%,transparent);color:var(--foreground);font-size:.74rem}
 @media (prefers-reduced-motion:reduce){.muse-constellation-results:not(#\#) .muse-thought-card{transition:none}.muse-constellation-results:not(#\#) .muse-thought-card:is(:hover,:focus-within){transform:none}}
 
-/* Header numbers at a glance (shared with nothing else yet; Rituals' score style) */
-.muse-ms-glance{display:flex;align-items:stretch;margin:0}
-.muse-ms-glance>div{display:flex;flex-direction:column-reverse;justify-content:center;gap:2px;padding:0 18px;border-left:1px solid var(--divider)}
-.muse-ms-glance>div:first-child{border-left:0;padding-left:0}
-.muse-ms-glance dd{margin:0;font-family:var(--font-editorial);font-size:1.85rem;font-weight:500;line-height:1}
-.muse-ms-glance dd small{font-size:.55em;color:var(--text-muted)}
-.muse-ms-glance dt{color:var(--text-muted);font-size:.62rem;font-weight:650;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
-.muse-board-hero[data-compact] .muse-ms-glance-slot{display:flex;align-items:center;justify-content:flex-end;min-width:0}
-@container muse-content (max-width:900px){.muse-ms-glance>div{padding:0 12px}.muse-ms-glance dd{font-size:1.5rem}}
-@container muse-content (max-width:640px){.muse-board-hero[data-compact] .muse-ms-glance-slot{grid-column:1/-1;grid-row:auto;justify-content:space-between;margin-top:4px}.muse-ms-glance{width:100%;justify-content:space-between}.muse-ms-glance>div{padding:0 8px}.muse-ms-glance dt{font-size:.56rem;letter-spacing:.08em}}
 /* A note's look (Nov 30, round 3: "a top thicker border of whatever gradient colour that tag is"): a 6px band in the
    tag's paint (its gradient when it has one) across the top, painted as a background layer so it follows the rounded
    corners, over a richer wash of the same colour. */

@@ -182,7 +182,11 @@
 @container muse-content (max-width:640px){
  .muse-mood-week-ribbon{gap:4px}.muse-mood-week-ribbon button{min-height:92px;padding:8px 2px;border-radius:12px}
  .muse-mood-week-ribbon strong{font-size:1.15rem}.muse-mood-week-emoji{font-size:1.1rem}
- .muse-mood-week-detail .muse-mood-checkin-row{grid-template-columns:minmax(0,1fr) auto}.muse-mood-period{grid-column:1/-1}
+ /* Dec 4: the time of day and its buttons share the top line; what was written gets the full width under them. */
+ .muse-mood-week-detail .muse-mood-checkin-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"period actions" "body body";align-items:center;row-gap:8px}
+ .muse-mood-week-detail .muse-mood-checkin-row>.muse-mood-period{grid-area:period;min-width:0}
+ .muse-mood-week-detail .muse-mood-checkin-row>.muse-mood-checkin-body{grid-area:body}
+ .muse-mood-week-detail .muse-mood-checkin-row>.muse-mood-checkin-actions{grid-area:actions}
 }
 @media (prefers-reduced-motion:reduce){.muse-mood-week-ribbon button{transition:none}.muse-mood-week-ribbon button:hover{transform:none}}
 

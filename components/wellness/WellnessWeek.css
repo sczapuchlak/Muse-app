@@ -223,7 +223,14 @@ button.muse-ww-check:disabled{cursor:default}button.muse-ww-check:disabled circl
 @container wellness-goals (max-width:900px){.muse-ww-band{grid-template-columns:minmax(0,1fr);gap:14px;padding:16px 18px}.muse-ww-bandtitle{padding:0}.muse-ww-measure:first-child{border-left:0;padding-left:2px}.muse-ww-cal .muse-ww-arc{display:none}}
 /* Phone: a strip of days, and the one you are on */
 @container wellness-goals (max-width:680px){
- .muse-ww-band{border-radius:22px}.muse-ww-measures{grid-auto-columns:minmax(176px,46%);margin:0 -18px;padding:0 18px;border-radius:0}
+ .muse-ww-band{border-radius:22px;gap:12px;padding:14px 16px}
+ /* Dec 4: on a phone every measure is in view, two to a row; nothing to swipe. */
+ .muse-ww-measures{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-columns:auto;overflow:visible;row-gap:10px;border-radius:0}
+ .muse-ww-measure{gap:10px;padding:4px 8px 4px 12px}
+ .muse-ww-measure:nth-child(odd){border-left:0;padding-left:0}
+ .muse-ww-measures .muse-ww-ring{width:46px;height:46px}
+ .muse-ww-measures .muse-ww-cellcopy>strong{font-size:1.25rem}
+ .muse-ww-bandtitle{gap:12px}.muse-ww-bandtitle h3{font-size:1.25rem}
  .muse-ww-planner{padding:16px;border-radius:22px}
  .muse-ww-head{gap:10px}.muse-ww-nav{width:100%;justify-content:space-between;flex-wrap:wrap}.muse-ww-link{order:4;width:100%}.muse-ww-round{width:44px;height:44px}.muse-ww-year .muse-ww-round{width:40px;height:40px}.muse-ww-pill{min-height:40px}
  .muse-ww-grid{display:none}

@@ -36,7 +36,6 @@ export function GoalsBand({ date, today, timeZone, steps, onGoals, onAdd }: { da
   };
   const water = dates.map((d) => state.water.find((w) => w.date === d)).filter((w): w is NonNullable<typeof w> => !!w), waterMet = water.filter((w) => w.goal !== undefined && w.total >= w.goal).length, showWater = water.length > 0 || !!state.waterSettings;
   const stepDays = dates.map((d) => steps.days[d]).filter(Boolean), stepMet = stepDays.filter((d) => d.steps >= d.goal).length, stepTotal = stepDays.reduce((a, d) => a + d.steps, 0);
-  const noGoals = !goals.length;
   return <section className="muse-ww-card muse-ww-band" aria-label={`Goals, ${weekRange(dates)}`}>
     <header className="muse-ww-bandtitle"><MuseMark icon="target" tone={1} size="lg" /><div><h3>Your goals</h3><small className="type-numeric">{weekRange(dates)}</small><div className="muse-ww-bandlinks">{state.goals && <button type="button" className="text-button" onClick={(e) => onAdd(undefined, e.currentTarget)}><MuseIcon name="plus" size={12} />Add goal</button>}{(goals.length > 0 || (state.goals?.length ?? 0) > 0 || showWater) && <button type="button" className="text-button" onClick={() => onGoals()}>Details</button>}</div></div></header>
     <div className="muse-ww-measures" tabIndex={0} role="group" aria-label="This week’s progress">
@@ -44,7 +43,7 @@ export function GoalsBand({ date, today, timeZone, steps, onGoals, onAdd }: { da
       {weekly && goalCell(weekly)}{goals.filter((g) => g !== weekly).map(goalCell)}
       {showWater && <Cell icon="water" tone={6} label="Water" value={waterMet} of=" / 7 days" pct={100 * waterMet / 7} met={waterMet === 7} note={water.length ? `at goal, ${water.length} logged` : "Not logged yet"} onClick={() => onGoals("water")} />}
       {stepDays.length > 0 && <Cell icon="shoe" tone={3} label="Steps" value={stepTotal.toLocaleString("en-US")} pct={100 * stepMet / 7} met={stepMet === 7} note={`${stepMet} of ${stepDays.length} days at goal`} />}
-      {noGoals && state.goals && <div className="muse-ww-nogoals"><p><strong>No goals yet.</strong> Start with a goal.</p><div>{(["workouts", "strength-workouts", "workout-minutes"] as GoalMetric[]).map((m) => <button key={m} type="button" className="muse-ww-pill muse-goals-seed" onClick={(e) => onAdd(m, e.currentTarget)}><MuseIcon name="plus" size={12} />{goalMetricInfo[m].label}</button>)}</div></div>}
+      {/* Dec 4: no separate "start with a goal" buttons here; Add goal above does the same thing. */}
     </div>
   </section>;
 }

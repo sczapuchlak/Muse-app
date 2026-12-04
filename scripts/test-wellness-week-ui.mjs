@@ -70,7 +70,7 @@ try{
  check(!!(await other.client.from('nutrition_days').insert({user_id:a.userId,local_date:'2026-01-01',calories:1})).error,'another account cannot write');
  check(!!(await a.client.from('nutrition_days').insert({local_date:'2026-01-02'})).error,'an empty row is refused');
  // Goals
- await evaluate(()=>document.querySelector('.muse-goals-seed').click());await until(()=>!!document.querySelector('#wellness-goal-editor[open]'),'goal editor');await ui.type('#wellness-goal-editor input[type=number]','4');await ui.click('#wellness-goal-editor button[type=submit]');
+ await evaluate(()=>[...document.querySelectorAll('.muse-ww-bandlinks button')].find(b=>/Add goal/.test(b.textContent)).click());await until(()=>!!document.querySelector('#wellness-goal-editor[open]'),'goal editor');await ui.type('#wellness-goal-editor input[type=number]','4');await ui.click('#wellness-goal-editor button[type=submit]');
  await saved(s=>s.goals.length===1&&s.goals[0].metric==='workouts','goal saves');await until(()=>/1\s*\/ 4/.test(document.querySelector('.muse-ww-measure').textContent),'progress follows the checks');n++;
  await ui.click('.muse-ww-bandlinks button','Details');await until(()=>!!document.querySelector('#wellness-goal-details .muse-goal-card footer'),'details');
  check(await evaluate(()=>['Edit target','Pause','Retire'].every(t=>[...document.querySelectorAll('#wellness-goal-details button')].some(b=>b.textContent===t))),'edit, pause and retire are kept');

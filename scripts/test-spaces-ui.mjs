@@ -39,7 +39,7 @@ try{
  await viewport(1440,1000);
  await go('/notes?view=lists','!!document.querySelector(".muse-lists-grid, .muse-lists-empty")','library');await wait(800);
  check(await evaluate(()=>[...document.querySelectorAll('.muse-section-nav a, nav a')].some(a=>a.textContent.trim()==='Spaces')),'Mindspace tabs read Sticky Board | Spaces');
- check(await evaluate(()=>/New space/.test(document.body.textContent)&&!!document.querySelector('[aria-label="Search spaces"]')),'the library says New space and Search spaces');
+ check(await evaluate(()=>!!document.querySelector('[aria-label="New space"]')&&!!document.querySelector('[aria-label="Search spaces"]')),'the library has New space and Search spaces');
  await shoot('spaces-library');
  await go(`/notes?view=lists&list=${legacyId}`,'document.querySelectorAll(".muse-list-item").length===2','legacy list');await wait(600);
  check(await evaluate(()=>document.querySelectorAll('.muse-list-item[data-done]').length===1),'an older list shows its items and ticks exactly as before');
@@ -76,7 +76,7 @@ try{
  check(await evaluate(()=>document.querySelectorAll('.muse-space-start').length>=9),'the gallery offers all nine starting points');
  check(await evaluate(()=>document.querySelector('.muse-space-start[data-selected]')?.textContent.includes('Checklist')),'Checklist is picked by default');
  check(await evaluate(()=>!document.querySelector('.muse-lists .muse-journal-stats')),'the library header has no Spaces / Checked off / Due now bubbles');
- check(await evaluate(()=>!!document.querySelector('.muse-lists-scope-row .muse-lists-new')&&!document.querySelector('.muse-lists-hero .muse-lists-new')),'New space sits across from the scope tags, not in the header');
+ check(await evaluate(()=>!!document.querySelector('.muse-lists-toolbar .muse-lists-new')&&!!document.querySelector('.muse-lists-scope-row .muse-choice-menu')&&!document.querySelector('.muse-lists-hero .muse-lists-new')),'New space is the + beside search; sort is a small button in the scope row');
  check(await evaluate(()=>{const b=document.querySelector('.muse-lists-new');return b.scrollHeight<=b.clientHeight+1&&b.getBoundingClientRect().height<=48&&getComputedStyle(b).whiteSpace==='nowrap';}),'New space is one comfortable line, never squeezed');
  check(await evaluate(()=>{const r=document.querySelector('dialog#lists-new').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth;}),'the New space dialog sits fully on screen');
  check(await evaluate(()=>{const rows=new Map();for(const t of document.querySelectorAll('.muse-space-start')){const r=t.getBoundingClientRect(),h=t.querySelector('strong').getBoundingClientRect();const k=Math.round(r.top);rows.set(k,[...(rows.get(k)??[]),Math.round(h.top-r.top)]);}return [...rows.values()].every(v=>Math.max(...v)-Math.min(...v)<=1);}),'every template title sits on the same line as its neighbours');
