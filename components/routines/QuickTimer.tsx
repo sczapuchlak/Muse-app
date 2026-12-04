@@ -13,15 +13,15 @@ export function PomodoroFields({ value, onChange }: { value: Pomodoro; onChange:
   return <div className="muse-rt-pomo">{field("focus", "Focus, min", 240)}{field("short", "Short break", 120)}{field("long", "Long break", 240)}{field("rounds", "Rounds before it", 12)}</div>;
 }
 /** Start something within seconds: nothing has to be saved, named or connected first. */
-export function QuickTimer({ timeZone }: { timeZone: string }) {
+export function QuickTimer({ timeZone, bare }: { timeZone: string; bare?: boolean }) {
   const s = useRoutines(), [mode, setMode] = useState<TimerMode>("countdown"), [name, setName] = useState(""), [seconds, setSeconds] = useState<number | null>(null), [custom, setCustom] = useState(""), [links, setLinks] = useState<RoutineLink[]>([]), [open, setOpen] = useState(false), gear = useRef<HTMLButtonElement>(null);
   const presets = s.settings.presets, pomo = s.settings.pomodoro, typed = custom.trim() ? parseSpan(custom, "m") : null, target = custom.trim() ? typed : seconds ?? (presets.includes(25) ? 25 : presets[0]) * 60;
   const activities = s.routines.filter((r) => r.kind === "activity" && !r.archivedAt && !r.timer.books), match = activities.find((r) => r.name.trim().toLocaleLowerCase("en-US") === name.trim().toLocaleLowerCase("en-US")) ?? null;
   const blocked = mode === "countdown" && !target, ready = s.available && s.ready;
   function start() { if (blocked || !ready) return; if (s.run || s.finishing) { openRun(); return; }
     beginTimer({ name: (match?.name ?? name.trim()) || (mode === "pomodoro" ? "Focus" : mode === "stopwatch" ? "Stopwatch" : "Quick timer"), mode, ...(mode === "countdown" ? { seconds: target! } : {}), ...(mode === "pomodoro" ? { pomodoro: pomo } : {}), routine: match, ...(links.length ? { links } : {}) }, timeZone); setName(""); setCustom(""); setLinks([]); }
-  return <form className="muse-rt-quick muse-planner-surface" aria-label="Quick timer" onSubmit={(e) => { e.preventDefault(); start(); }}>
-    <div className="muse-rt-quick-head"><MuseMark icon="hourglass" tone={1} /><span><strong>Quick timer</strong><small>Start now. Decide later if you keep it.</small></span></div>
+  return <form className={`muse-rt-quick${bare ? "" : " muse-planner-surface"}`} data-bare={bare || undefined} aria-label="Quick timer" onSubmit={(e) => { e.preventDefault(); start(); }}>
+    {!bare && <div className="muse-rt-quick-head"><MuseMark icon="hourglass" tone={1} /><span><strong>Quick timer</strong><small>Start now. Decide later if you keep it.</small></span></div>}
     <MuseSegmented label="Timer mode" value={mode} onChange={setMode} options={[{ id: "countdown", label: "Countdown" }, { id: "stopwatch", label: "Stopwatch" }, { id: "pomodoro", label: "Pomodoro" }]} />
     <label className="muse-rt-quick-name"><span className="sr-only">Activity name, optional</span><input type="text" list="muse-rt-activities" maxLength={LIMITS.name} value={name} placeholder="What are you doing? (optional)" autoComplete="off" onChange={(e) => setName(e.target.value)} /><datalist id="muse-rt-activities">{activities.map((a) => <option key={a.id} value={a.name} />)}</datalist></label>
     <div className="muse-rt-quick-len">{mode === "countdown" ? <><div className="muse-rt-presets" role="group" aria-label="Length">{presets.map((m) => <button key={m} type="button" aria-pressed={!custom.trim() && target === m * 60} onClick={() => { setSeconds(m * 60); setCustom(""); }}>{m >= 60 && m % 60 === 0 ? `${m / 60}h` : m}<small>{m >= 60 && m % 60 === 0 ? "" : " min"}</small></button>)}</div><input className="muse-rt-custom" aria-label="Custom length" aria-invalid={!!custom.trim() && !typed} placeholder="1:30, 45m…" value={custom} onChange={(e) => setCustom(e.target.value)} /></>
