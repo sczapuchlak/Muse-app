@@ -10,6 +10,8 @@ import { readMoney, writeMoney } from '@/lib/data/money';
 import { NotesStore } from '@/lib/data/notes-store';
 import { readNotes, writeNotes } from '@/lib/data/notes';
 import { DailyStore, type DailyProfile } from '@/lib/data/daily-store';
+import { ConstellationsStore } from '@/lib/data/constellations-store';
+import { readConstellations, writeConstellations } from '@/lib/data/constellations';
 import { supabase } from '@native/lib/supabase';
 
 /**
@@ -19,7 +21,7 @@ import { supabase } from '@native/lib/supabase';
  */
 type Registry = {
   userId: string;
-  planner?: PlannerStore; rituals?: RitualsStore; wellness?: WellnessStore; money?: MoneyStore; notes?: NotesStore; daily?: DailyStore;
+  planner?: PlannerStore; board?: ConstellationsStore; rituals?: RitualsStore; wellness?: WellnessStore; money?: MoneyStore; notes?: NotesStore; daily?: DailyStore;
 };
 let registry: Registry | null = null;
 let profile: DailyProfile | null = null;
@@ -42,6 +44,7 @@ export const stores = {
   wellness: () => { const r = reg(); const c = supabase(); return (r.wellness ??= new WellnessStore({ read: () => readWellness(c), write: (v, id, s) => writeWellness(c, v, id, s) })); },
   money: () => { const r = reg(); const c = supabase(); return (r.money ??= new MoneyStore({ read: () => readMoney(c), write: (v, id, s) => writeMoney(c, v, id, s) })); },
   notes: () => { const r = reg(); const c = supabase(); return (r.notes ??= new NotesStore({ read: () => readNotes(c), write: (v, id, s) => writeNotes(c, v, id, s) })); },
+  board: () => { const r = reg(); const c = supabase(); return (r.board ??= new ConstellationsStore({ read: () => readConstellations(c), write: (v, id, s) => writeConstellations(c, v, id, s) })); },
   daily: () => { const r = reg(); if (!r.daily) { r.daily = new DailyStore(supabase(), r.profile); link(r); } return r.daily; },
 };
 
