@@ -108,6 +108,7 @@ const MAP = {
   cardChart1: ['--tone-card-chart-1', '--chart-1'], cardChart2: ['--tone-card-chart-2', '--chart-2'], cardChart3: ['--tone-card-chart-3', '--chart-3'],
   planningContainer: ['--frosted-planning-container-background', '--planning-container-background'], planningTask: ['--frosted-planning-task-background', '--planning-task-background'], planningTaskBorder: ['--planning-task-border', '--divider'],
   edge1: ['--hover-start', '--accent-aqua'], edge2: ['--hover-middle', '--accent-purple'], edge3: ['--hover-end', '--accent-pink'],
+  completionInk: ['--completion-ink'], completionBadge: ['--completion-badge'], completionCheck: ['--completion-check'], completionHighlight: ['--completion-highlight'], completionShadow: ['--completion-shadow'],
   moodRed: ['--mood-red'], moodBlue: ['--mood-blue'], moodGreen: ['--mood-green'], moodYellow: ['--mood-yellow'],
 };
 

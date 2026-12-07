@@ -200,7 +200,7 @@ export function RitualLine({ ritual, date, today, view, store }: { ritual: Ritua
 }
 
 type WellnessStoreT = ReturnType<typeof stores.wellness>;
-function WaterCard({ date, view, store }: { date: string; view: ReturnType<WellnessStoreT['getSnapshot']>; store: WellnessStoreT }) {
+export function WaterCard({ date, view, store }: { date: string; view: ReturnType<WellnessStoreT['getSnapshot']>; store: WellnessStoreT }) {
   const settings = view.state.waterSettings ?? defaultWaterSettings;
   const day = view.state.water.find((d) => d.date === date);
   const total = day?.total ?? 0;

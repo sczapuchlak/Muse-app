@@ -1,0 +1,151 @@
+import React, { useState } from 'react';
+import { Pressable, TextInput, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import Svg, { Circle, Defs, LinearGradient as SvgGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
+import { dateLabel } from '@/lib/dates';
+import { entryFor, ritualCell, type RitualDefinition } from '@/lib/rituals';
+import { Text } from '@native/components/Text';
+import { Icon } from '@native/components/Icon';
+import { success, tap } from '@native/components/Controls';
+import { Sheet } from '@native/components/Screen';
+import { MuseButton, MuseStar, TOUCH, mixColor, rem, webRadius } from '@native/components/MusePrimitives';
+import { stores, useModule } from '@native/data/stores';
+import { useTheme } from '@native/theme/ThemeProvider';
+import { fonts } from '@native/theme/tokens';
+
+type RitualsView = ReturnType<ReturnType<typeof stores.rituals>['getSnapshot']>;
+
+/** components/MuseProgressRing.tsx: r=19 track in the divider, progress stroked start→end, value centred (.72rem). */
+export function ProgressRing({ value, goal, size = 44, children }: { value: number; goal: number; size?: number; children: React.ReactNode }) {
+  const { theme } = useTheme();
+  const id = React.useId().replace(/:/g, '');
+  const p = Number.isFinite(value) && goal > 0 ? Math.min(1, Math.max(0, value / goal)) : 0;
+  return (
+    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+      <Svg width={size} height={size} viewBox="0 0 44 44" style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}>
+        <Defs><SvgGradient id={id} x1="0" y1="1" x2="1" y2="0"><Stop offset="0" stopColor={theme.c.progress1} /><Stop offset="1" stopColor={theme.c.progress3} /></SvgGradient></Defs>
+        <Circle cx={22} cy={22} r={19} fill="none" stroke={theme.c.divider} strokeWidth={2.2} />
+        <Circle cx={22} cy={22} r={19} fill="none" stroke={`url(#${id})`} strokeWidth={2.2} strokeDasharray="119.38" strokeDashoffset={119.38 * (1 - p)} strokeLinecap="round" />
+      </Svg>
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 1, maxWidth: size - 10 }}>{children}</View>
+    </View>
+  );
+}
+
+const orbValue = (v: number) => new Intl.NumberFormat('en-US', { notation: v >= 1000 ? 'compact' : 'standard', maximumFractionDigits: v >= 1000 ? 1 : 2 }).format(v);
+
+/**
+ * components/rituals/RitualWeekCell.tsx: one ritual on one day as a round control. Complete = the completion orb
+ * (group accent gradient with highlight and shadow, value + check badge for amounts), partial = progress ring,
+ * missed = ×, upcoming = star (dashed), unknown = dashed, unlogged = a small ring. Checkboxes cycle on tap; other
+ * types open the entry editor. Same reducer actions as the web.
+ */
+export function RitualWeekCell({ ritual, date, today, accent, size = 44, view, onEdit }: { ritual: RitualDefinition; date: string; today: string; accent?: string; size?: number; view: RitualsView; onEdit: (ritual: RitualDefinition, date: string) => void }) {
+  const { theme } = useTheme();
+  const c = theme.c;
+  const store = stores.rituals();
+  const id = React.useId().replace(/:/g, '');
+  const cell = ritualCell(view.state, ritual, date, today);
+  const connected = !!ritual.connection && date >= ritual.connection.since;
+  const category = ritual.type === 'category' ? ritual.categories?.find((x) => x.id === view.state.entries.find((e) => e.ritualId === ritual.id && e.date === date)?.category) : undefined;
+  const statusLabel = ritual.type === 'category' && cell.status === 'complete' ? (category?.label ?? 'logged') : cell.status === 'unscheduled' ? 'not scheduled' : cell.status === 'upcoming' ? 'upcoming' : cell.status === 'missed' ? 'explicitly missed' : cell.status === 'unknown' ? 'not logged; unknown' : cell.status === 'available' ? 'available to log; weekly goal' : cell.status === 'complete' ? `complete${ritual.type === 'checkbox' ? '' : `: ${cell.value} of ${ritual.goal} ${ritual.unit}`}` : cell.status === 'partial' ? `partial: ${cell.value} of ${ritual.goal} ${ritual.unit}` : cell.status === 'logged' ? `${cell.value} ${ritual.unit} logged toward the weekly goal` : 'not logged yet';
+  if (cell.status === 'unscheduled') return <View accessibilityLabel={`${ritual.name}, ${dateLabel(date)}: not scheduled`} style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: c.muted }}>—</Text></View>;
+  const disabled = !view.loaded || !!view.error || connected || cell.status === 'upcoming';
+  const edge = accent ?? c.primary;
+  const complete = cell.status === 'complete';
+  const inner = complete ? (
+    ritual.type === 'category' ? <View style={{ width: size * 0.6, height: size * 0.6, borderRadius: 99, backgroundColor: category?.color ?? edge, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: '#fff', fontFamily: fonts.uiBold, fontSize: rem(0.72) }}>{category?.label.slice(0, 1)}</Text></View>
+      : ritual.type === 'checkbox' ? <Icon name="check" size={Math.round(size * 0.43)} color={c.completionInk} strokeWidth={2.2} />
+        : <Text style={{ fontFamily: fonts.uiBold, fontSize: rem(0.85) * (size / 44), color: c.completionInk, textShadowColor: c.completionShadow, textShadowRadius: 2, textShadowOffset: { width: 0, height: 1 } }}>{orbValue(cell.value!)}</Text>
+  ) : cell.status === 'partial' ? (
+    <ProgressRing value={cell.value!} goal={ritual.goal} size={size}><Text style={{ fontFamily: fonts.uiSemibold, fontSize: rem(0.72) * Math.min(1, size / 44), color: c.text }}>{orbValue(cell.value!)}</Text><Text style={{ fontFamily: fonts.ui, fontSize: rem(0.55), color: c.text }}>{ritual.type === 'duration' ? 'm' : ritual.unit.length <= 3 ? ritual.unit : ''}</Text></ProgressRing>
+  ) : cell.status === 'upcoming' ? <MuseStar size={15} />
+    : cell.status === 'missed' ? <Icon name="close" size={16} color={c.muted} />
+      : cell.value !== null ? <Text style={{ fontFamily: fonts.uiSemibold, fontSize: rem(0.72), color: cell.status === 'logged' ? c.selectedText : c.text }}>{cell.value}</Text>
+        : <View style={{ width: 10, height: 10, borderRadius: 5, borderWidth: 1, borderColor: c.muted }} />;
+  const record = (value: number | null, cycle = false) => {
+    if (cycle) store.dispatch({ type: 'entry/cycle', ritualId: ritual.id, date, value, today, now: new Date().toISOString() } as never);
+    else store.dispatch({ type: 'entry/set', ritualId: ritual.id, date, value, today, now: new Date().toISOString() });
+  };
+  const dashed = cell.status === 'upcoming' || cell.status === 'unknown';
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={`${ritual.name}, ${dateLabel(date)}: ${statusLabel}${connected ? '. Connected — edit the source record to change it.' : ''}`} disabled={disabled}
+      onPress={() => { if (ritual.type === 'checkbox') { if (cell.status !== 'complete') success(); else tap(); record(null, true); } else { tap(); onEdit(ritual, date); } }}
+      style={{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', opacity: cell.status === 'upcoming' ? 0.65 : 1,
+        borderWidth: cell.status === 'partial' ? 0 : 1, borderStyle: dashed ? 'dashed' : 'solid',
+        borderColor: complete ? edge : cell.status === 'logged' ? c.selectedBorder : c.planningTaskBorder,
+        backgroundColor: complete || cell.status === 'partial' || dashed ? 'transparent' : cell.status === 'missed' ? c.surfaceSubtle : c.surfaceControl,
+        ...(complete ? { shadowColor: c.secondary, shadowOpacity: 0.35, shadowRadius: 5, shadowOffset: { width: 0, height: 0 } } : null) }}>
+      {complete ? (
+        <View style={{ position: 'absolute', inset: 0, borderRadius: size / 2, overflow: 'hidden' }}>
+          <LinearGradient colors={[mixColor(edge, 0.65, c.secondary), edge]} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }} style={{ position: 'absolute', inset: 0 }} />
+          <Svg width={size} height={size} style={{ position: 'absolute' }}>
+            <Defs>
+              <RadialGradient id={`s${id}`} cx="50%" cy="55%" rx="50%" ry="50%"><Stop offset="0" stopColor={c.completionShadow} stopOpacity={0.5} /><Stop offset="0.88" stopColor={c.completionShadow} stopOpacity={0} /></RadialGradient>
+              <RadialGradient id={`h${id}`} cx="27%" cy="16%" rx="47%" ry="47%"><Stop offset="0" stopColor={c.completionHighlight} /><Stop offset="1" stopColor={c.completionHighlight} stopOpacity={0} /></RadialGradient>
+            </Defs>
+            <Rect width={size} height={size} fill={`url(#s${id})`} /><Rect width={size} height={size} fill={`url(#h${id})`} />
+          </Svg>
+        </View>
+      ) : null}
+      {inner}
+      {complete && ritual.type !== 'checkbox' && ritual.type !== 'category' ? (
+        <View style={{ position: 'absolute', top: -2, right: -2, width: 17, height: 17, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: c.completionBadge, borderWidth: 1, borderColor: edge }}><Icon name="check" size={11} color={c.completionCheck} strokeWidth={2.4} /></View>
+      ) : null}
+    </Pressable>
+  );
+}
+
+/** components/rituals/RitualEntryEditor.tsx as a native sheet: amount / sessions, category choices, Missed, Clear log. */
+export function RitualEntryEditor({ ritual, date, today, onClose }: { ritual: RitualDefinition | null; date: string; today: string; onClose: () => void }) {
+  const { theme } = useTheme();
+  const c = theme.c;
+  const [view, store] = useModule(stores.rituals);
+  const current = ritual ? entryFor(view.state, ritual.id, date)?.value ?? null : null;
+  const [amount, setAmount] = useState('');
+  React.useEffect(() => { setAmount(current === null ? '' : String(current)); }, [ritual?.id, date]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!ritual) return null;
+  const ok = view.loaded && !view.error;
+  const apply = (value: number | null) => { if (!ok) return; store.dispatch({ type: 'entry/set', ritualId: ritual.id, date, value, today, now: new Date().toISOString() }); onClose(); };
+  const actions = (primary: React.ReactNode) => (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+      {primary}
+      <MuseButton label={ritual.type === 'weekly-target' ? 'No session on this day' : 'Mark missed'} onPress={() => apply(0)} />
+      {current !== null ? <Pressable accessibilityRole="button" onPress={() => ritual.type === 'category' ? (store.dispatch({ type: 'entry/category', ritualId: ritual.id, date, category: null, today, now: new Date().toISOString() }), onClose()) : apply(null)} style={{ minHeight: TOUCH, justifyContent: 'center', paddingHorizontal: 8 }}><Text style={{ color: c.link, fontFamily: fonts.uiMedium, fontSize: rem(0.8) }}>Clear log</Text></Pressable> : null}
+    </View>
+  );
+  const small = (t: string) => <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.72), color: c.muted }}>{t}</Text>;
+  if (ritual.type === 'category') {
+    const chosen = entryFor(view.state, ritual.id, date)?.category ?? null;
+    return (
+      <Sheet visible title={ritual.name} onClose={onClose}>
+        {small(`${dateLabel(date)} · what was it?`)}
+        <View accessibilityLabel="Category" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          {(ritual.categories ?? []).map((cat) => (
+            <MuseButton key={cat.id} selected={chosen === cat.id} onPress={() => { if (!ok) return; store.dispatch({ type: 'entry/category', ritualId: ritual.id, date, category: cat.id, today, now: new Date().toISOString() }); onClose(); }}>
+              <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: cat.color }} /><Text style={{ fontFamily: fonts.uiMedium, fontSize: rem(0.8), color: c.text }}>{cat.label}</Text>
+            </MuseButton>
+          ))}
+        </View>
+        {actions(null)}
+      </Sheet>
+    );
+  }
+  const checkbox = ritual.type === 'checkbox';
+  const valid = amount !== '' && Number.isFinite(Number(amount)) && Number(amount) >= 0 && (ritual.type !== 'weekly-target' || Number.isInteger(Number(amount)));
+  return (
+    <Sheet visible title={ritual.name} onClose={onClose}>
+      {small(dateLabel(date))}
+      {!checkbox ? (
+        <View style={{ gap: 8 }}>
+          <Text style={{ fontFamily: fonts.uiMedium, fontSize: rem(0.8), color: c.text }}>{ritual.type === 'duration' ? 'Minutes' : ritual.type === 'weekly-target' ? 'Sessions on this day' : `Quantity (${ritual.unit})`}</Text>
+          <TextInput autoFocus keyboardType="decimal-pad" value={amount} onChangeText={setAmount} placeholder={String(ritual.goal)} placeholderTextColor={c.muted}
+            style={{ minHeight: TOUCH, paddingHorizontal: 12, borderRadius: webRadius.control, borderWidth: 1, borderColor: c.divider, backgroundColor: c.surfaceSubtle, color: c.text, fontFamily: fonts.ui, fontSize: rem(1) }} />
+        </View>
+      ) : null}
+      {small(checkbox ? 'Choose what happened. Leaving this unlogged keeps it unknown.' : `${ritual.goal} ${ritual.unit} ${ritual.type === 'weekly-target' ? 'for the week' : 'goal'}. Values below the goal stay partial. Saving zero explicitly records not done.`)}
+      {actions(checkbox ? <MuseButton label="Complete" selected onPress={() => apply(1)} /> : <MuseButton label="Save progress" selected disabled={!ok || !valid} onPress={() => apply(Number(amount))} />)}
+      {ritual.type === 'weekly-target' ? small('The success condition belongs to the week. A day without a session does not fail the weekly goal.') : null}
+    </Sheet>
+  );
+}

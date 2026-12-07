@@ -6,6 +6,8 @@
 import { PlannerStore } from '@/lib/data/planner-store';
 import { plannerReducer, type PlannerState } from '@/lib/planner';
 import type { DailySnapshot } from '@/lib/data/daily-store';
+import { RitualsStore } from '@/lib/data/rituals-store';
+import type { RitualState } from '@/lib/rituals';
 
 export const PREVIEW = typeof __DEV__ !== 'undefined' && __DEV__ && process.env.EXPO_PUBLIC_MUSE_PREVIEW === '1';
 
@@ -36,8 +38,32 @@ export function previewPlanner(timeZone: string) {
   }, timeZone);
 }
 
-/** The Daily store surface the Planner reads (priorities by day), empty in preview. */
+/** Rituals with the web's reducer applied in memory. */
+export function previewRituals() {
+  const today = iso(new Date());
+  const r = (id: string, name: string, groupId: string, extra: Record<string, unknown> = {}) => ({ id, name, groupId, type: 'checkbox', goal: 1, unit: '', recurrence: { kind: 'daily' }, startDate: '2026-01-01', createdAt: '2026-01-01T00:00:00Z', ...extra });
+  const state = {
+    groups: [{ id: 'g1', name: 'Morning', accent: 'primary', icon: 'sparkle', collapsed: false }, { id: 'g2', name: 'Body', accent: 'pop', icon: 'movement', collapsed: false }],
+    rituals: [r('r1', 'Make the bed', 'g1', { emoji: '🛏️' }), r('r2', 'Vitamins', 'g1', { emoji: '💊' }), r('r3', 'Walk', 'g2', { type: 'duration', goal: 30, unit: 'min', emoji: '🚶‍♀️' }), r('r4', 'Stretch', 'g2')],
+    entries: [{ ritualId: 'r1', date: today, value: 1 }, { ritualId: 'r3', date: today, value: 12 }], celebratedMilestones: [],
+  } as unknown as RitualState;
+  let snapshot = { revision: 1, state };
+  return new RitualsStore({ read: async () => snapshot, write: async (_rev, _id, next) => { snapshot = { revision: snapshot.revision + 1, state: next }; return snapshot.revision; } });
+}
+
+/** The Daily store surface the screens read (record, priorities by day), in memory. */
 export function previewDaily() {
-  const snap: DailySnapshot = { days: {}, statuses: {}, influences: [], rangeErrors: {}, ranges: {} };
-  return { subscribe: (_fn: () => void) => () => undefined, getSnapshot: () => snap, load: async () => undefined, hasPending: () => false, loadRange: async (_s: string, _e: string) => undefined, refresh: () => undefined, subscribeChanges: () => () => undefined, setProfile: () => undefined };
+  const today = iso(new Date());
+  const priority = (id: string, text: string, position: number, done: boolean) => ({ id, text, position, task_id: null, standalone_complete: done, revision: 1 });
+  let snap = { days: { [today]: { record: { intention_emoji: '🌷', intention_text: 'Slow and steady.' }, priorities: [priority('p1', 'Send the proposal', 0, true), priority('p2', 'Book the dentist', 1, false)], checkins: [] } }, statuses: { [today]: { loaded: true } }, influences: [], rangeErrors: {}, ranges: {} } as unknown as DailySnapshot;
+  const listeners = new Set<() => void>();
+  return {
+    subscribe: (fn: () => void) => { listeners.add(fn); return () => { listeners.delete(fn); }; }, getSnapshot: () => snap,
+    load: async () => undefined, hasPending: () => false, loadRange: async (_s: string, _e: string) => undefined, refresh: () => undefined, subscribeChanges: () => () => undefined, setProfile: () => undefined,
+    edit: (date: string, job: { kind: string; patch?: Record<string, unknown>; items?: { id: string; text: string; complete: boolean | null; taskId?: string | null }[] }) => {
+      const day = (snap.days[date] ?? { record: null, priorities: [], checkins: [] }) as unknown as { record: Record<string, unknown> | null; priorities: unknown[]; checkins: unknown[] };
+      const next = job.kind === 'daily' ? { ...day, record: { ...(day.record ?? {}), ...job.patch } } : job.kind === 'priorities' ? { ...day, priorities: (job.items ?? []).map((i, position) => ({ id: i.id, text: i.text, position, task_id: i.taskId ?? null, standalone_complete: i.complete, revision: 1 })) } : day;
+      snap = { ...snap, days: { ...snap.days, [date]: next as never } }; listeners.forEach((l) => l());
+    },
+  };
 }

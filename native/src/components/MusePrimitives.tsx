@@ -85,7 +85,7 @@ export function ChoiceMenu<T extends string>({ label, value, options, onSelect, 
   const ref = React.useRef<React.ComponentRef<typeof View>>(null);
   const current = options.find((o) => o.id === value)?.label ?? '';
   return (
-    <View ref={ref} style={style} collapsable={false}>
+    <View ref={ref} style={style}>
       <MuseButton accessibilityLabel={`${label}: ${current}`} selected={open} align="space-between" onPress={() => ref.current?.measureInWindow((x, y, w, h) => { setAnchor({ x, y, w, h }); setOpen(true); })}>
         <Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: fonts.uiMedium, fontSize: rem(0.8), color: open ? c.selectedText : c.text }}>{current}</Text>
         <View style={{ transform: [{ rotate: open ? '180deg' : '0deg' }] }}><Icon name="chevron" size={14} color={c.muted} /></View>
@@ -128,4 +128,24 @@ export function EdgeTop({ width, radius = webRadius.card }: { width: number; rad
       </Svg>
     </View>
   );
+}
+
+/** Parse #rgb/#rrggbb(aa)/rgb()/rgba()/transparent → [r,g,b,a]. */
+export function parseColor(c: string): [number, number, number, number] | null {
+  c = c.trim();
+  if (c === 'transparent') return [0, 0, 0, 0];
+  let m = c.match(/^#([0-9a-f]{3,8})$/i);
+  if (m) { let h = m[1]!; if (h.length <= 4) h = h.split('').map((x) => x + x).join(''); const n = parseInt(h.slice(0, 6), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255, h.length === 8 ? parseInt(h.slice(6), 16) / 255 : 1]; }
+  m = c.match(/^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:[\s,/]+([\d.]+%?))?\s*\)$/i);
+  if (m) return [+m[1]!, +m[2]!, +m[3]!, m[4] === undefined ? 1 : m[4].endsWith('%') ? parseFloat(m[4]) / 100 : +m[4]];
+  return null;
+}
+/** color-mix(in srgb, a p, b) with premultiplied alpha, as browsers mix. `b` defaults to transparent. */
+export function mixColor(a: string, p: number, b = 'transparent'): string {
+  const A = parseColor(a), B = parseColor(b);
+  if (!A || !B) return a;
+  const alpha = A[3] * p + B[3] * (1 - p);
+  if (alpha <= 0) return 'rgba(0,0,0,0)';
+  const ch = (i: number) => Math.round((A[i]! * A[3] * p + B[i]! * B[3] * (1 - p)) / alpha);
+  return `rgba(${ch(0)},${ch(1)},${ch(2)},${+alpha.toFixed(3)})`;
 }
