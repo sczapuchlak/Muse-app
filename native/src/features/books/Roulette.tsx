@@ -12,7 +12,7 @@ import { useTheme } from '@native/theme/ThemeProvider';
 import { withAlpha } from '@native/theme/ink';
 import { fonts } from '@native/theme/tokens';
 import { TarotCardBack } from '@native/features/whimsy/TarotCardBack';
-import { Cover } from './BooksScreen';
+import { Cover } from './shared';
 
 import Svg, { Path } from 'react-native-svg';
 const STAR = 'M12 0C13.7 15.8 15.5 17.8 24 20C15.5 22.2 13.7 24.2 12 40C10.3 24.2 8.5 22.2 0 20C8.5 17.8 10.3 15.8 12 0Z';

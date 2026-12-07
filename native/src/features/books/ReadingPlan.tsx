@@ -14,7 +14,7 @@ import { IconTile } from '@native/components/Icon';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { withAlpha } from '@native/theme/ink';
 import { supabase } from '@native/lib/supabase';
-import { Cover } from './BooksScreen';
+import { Cover } from './shared';
 import { usePlanEntries, GoalBar } from './BooksDashboard';
 import { SeasonMotif, monthInk } from './PlanArt';
 import { Roulette } from './Roulette';

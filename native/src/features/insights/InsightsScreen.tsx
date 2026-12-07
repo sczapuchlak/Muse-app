@@ -14,7 +14,7 @@ import { Progress, Segmented } from '@native/components/Controls';
 import { Loading } from '@native/components/Feedback';
 import { stores, useModule } from '@native/data/stores';
 import { useToday, monthDay } from '@native/data/hooks';
-import { useBooks } from '@native/features/books/BooksScreen';
+import { useBooks } from '@native/features/books/shared';
 import { useTheme } from '@native/theme/ThemeProvider';
 
 /**

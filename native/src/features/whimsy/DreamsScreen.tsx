@@ -13,7 +13,7 @@ import { useToday, longDate } from '@native/data/hooks';
 import { useProfile } from '@native/data/session';
 import { supabase } from '@native/lib/supabase';
 import { layout } from '@native/theme/tokens';
-import { useBooks, loadBooks } from '@native/features/books/BooksScreen';
+import { useBooks, loadBooks } from '@native/features/books/shared';
 
 type Draft = { id: string; date: string; title: string; text: string; interpretation: string; people: string; places: string; themes: string; lucid: boolean };
 const csv = (v: string) => v.split(',').map((x) => x.trim()).filter(Boolean);

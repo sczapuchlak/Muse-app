@@ -29,34 +29,10 @@ import { currentProfile } from '@native/data/stores';
 import { supabase } from '@native/lib/supabase';
 import { layout, radius } from '@native/theme/tokens';
 import { useInk } from '@native/theme/ink';
+import { loadBooks, useBooks, Cover, LogSheet, progressOf } from './shared';
+export { loadBooks, useBooks, Cover, LogSheet } from './shared';
 
 /** Books, sessions and goals: the same Whimsy records the web's Books reads (lib/whimsy/persistence.ts). */
-type View_ = { records: WhimsyRecords | null; loading: boolean; error: string };
-let cache: View_ = { records: null, loading: false, error: '' };
-let owner = '';
-const listeners = new Set<() => void>();
-const publish = (n: Partial<View_>) => { cache = { ...cache, ...n }; for (const l of listeners) l(); };
-export async function loadBooks(force = false) {
-  const { id } = currentProfile();
-  if (owner !== id) { owner = id; cache = { records: null, loading: false, error: '' }; }
-  if (cache.loading || (cache.records && !force)) return;
-  publish({ loading: true, error: '' });
-  try { publish({ records: await readWhimsy(supabase()), loading: false }); }
-  catch { publish({ loading: false, error: 'Your books could not load. Check your connection and try again.' }); }
-}
-export function useBooks() {
-  const v = useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l); }, () => cache);
-  useEffect(() => { void loadBooks(); const s = AppState.addEventListener('change', (x) => { if (x === 'active') void loadBooks(true); }); return () => s.remove(); }, []);
-  return v;
-}
-const progressOf = (b: Book) => (b.totalPages && b.currentPage ? Math.min(1, b.currentPage / b.totalPages) : 0);
-
-export function Cover({ book, size = 48 }: { book: Book; size?: number }) {
-  const ink = useInk();
-  return book.coverUrl ? <Image source={{ uri: book.coverUrl }} style={{ width: size, height: size * 1.5, borderRadius: 4 }} accessibilityIgnoresInvertColors />
-    : <View style={{ width: size, height: size * 1.5, borderRadius: 4, backgroundColor: ink.fill, borderWidth: 1, borderColor: ink.line, alignItems: 'center', justifyContent: 'center', padding: 3 }}><Text variant="meta" numberOfLines={3} center style={{ fontSize: 9 }}>{book.title}</Text></View>;
-}
-
 type Tab = 'home' | 'library' | 'plan' | 'atlas';
 export function BooksScreen() {
   const insets = useSafeAreaInsets();
@@ -153,39 +129,3 @@ export function BookDetail() {
   );
 }
 
-export function LogSheet({ visible, book, sessions, onClose }: { visible: boolean; book: Book; sessions: readonly ReadingSession[]; onClose: () => void }) {
-  const profile = useProfile();
-  const today = useToday();
-  const [date, setDate] = useState(today);
-  const [endPage, setEndPage] = useState('');
-  const [minutes, setMinutes] = useState('');
-  const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
-  const start = book.currentPage ?? book.startingPage ?? 0;
-  async function save() {
-    const own = sessions.filter((s) => s.bookId === book.id && !s.reread);
-    const { parsed, issues } = validateRows([{ key: 'row', date, startPage: '', endPage, minutes, notes: '' }], { totalPages: book.totalPages, today, firstStart: start, existing: own });
-    const blocking = issues.find((i) => i.level === 'error');
-    if (blocking || !parsed.length) { setError(blocking?.message ?? 'Enter the page you reached or the minutes you read.'); return; }
-    setBusy(true); setError('');
-    try {
-      await saveReadingPlan(supabase(), { book, plan: { target: 'log', rows: parsed }, sessions, timeZone: profile.timeZone, today });
-      await loadBooks(true);
-      setEndPage(''); setMinutes(''); onClose();
-    } catch (e) { setError(e instanceof Error ? e.message : 'Not saved. Nothing was changed.'); }
-    finally { setBusy(false); }
-  }
-  return (
-    <Sheet visible={visible} title="Log reading" onClose={onClose} onDone={save} doneDisabled={busy || (!endPage.trim() && !minutes.trim())}>
-      <Text variant="meta" tone="muted">Starting from page {start}{book.totalPages ? ` of ${book.totalPages}` : ''}.</Text>
-      <DateField label="Day" value={date} onChange={(d) => d && setDate(d)} />
-      <View style={{ flexDirection: 'row', gap: 8 }}>
-        <View style={{ flex: 1 }}><Field label="Reached page" keyboardType="number-pad" value={endPage} onChangeText={(t) => setEndPage(t.replace(/\D/g, ''))} /></View>
-        <View style={{ flex: 1 }}><Field label="Minutes" keyboardType="number-pad" value={minutes} onChangeText={(t) => setMinutes(t.replace(/\D/g, ''))} /></View>
-      </View>
-      {error ? <Text variant="meta" tone="urgency">{error}</Text> : null}
-      <Button label="Save session" onPress={save} busy={busy} />
-      <View style={{ height: radius.sm }} />
-    </Sheet>
-  );
-}

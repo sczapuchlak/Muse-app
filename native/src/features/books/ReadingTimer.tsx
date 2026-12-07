@@ -15,7 +15,7 @@ import { Button, Chip, Field, Segmented } from '@native/components/Controls';
 import { Sheet } from '@native/components/Screen';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { supabase } from '@native/lib/supabase';
-import { Cover } from './BooksScreen';
+import { Cover } from './shared';
 
 /**
  * The Books reading timer, ported from components/whimsy/Bookshelf.tsx (timerAction, saveFinished, discardTimer) with

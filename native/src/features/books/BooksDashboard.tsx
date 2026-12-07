@@ -24,7 +24,7 @@ import { withAlpha, useInk } from '@native/theme/ink';
 import { fonts, radius } from '@native/theme/tokens';
 import { supabase } from '@native/lib/supabase';
 import { monthDay } from '@native/data/hooks';
-import { Cover, LogSheet } from './BooksScreen';
+import { Cover, LogSheet } from './shared';
 import { LinearGradient as ExpoGradient } from 'expo-linear-gradient';
 import { BookEditor } from './BookEditor';
 import { monthInk } from './PlanArt';

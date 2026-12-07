@@ -17,7 +17,7 @@ import { useTheme } from '@native/theme/ThemeProvider';
 import { withAlpha } from '@native/theme/ink';
 import { fonts } from '@native/theme/tokens';
 import { longDate, monthDay } from '@native/data/hooks';
-import { Cover, LogSheet } from './BooksScreen';
+import { Cover, LogSheet } from './shared';
 import { GoalBar } from './BooksDashboard';
 import { periodSummary, periodRange, type ReadingPeriod } from '@/lib/whimsy/reading-stats';
 import { readsIn, emojiRanking } from '@/lib/whimsy/reading-dna';
