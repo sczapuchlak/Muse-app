@@ -89,7 +89,7 @@ Nothing has been exercised by a person on a device yet (Expo Go preview is ready
 
 **Stephanie's direction (2026-12-07, durable):** Muse Web is the definitive design *and* functionality spec. Each native screen must carry over every tab, section, metric, carousel, chart, interaction and bit of whimsy of its web counterpart, adapted to iPhone by *tightening space* (padding, gaps, header size, horizontal use) — never by removing content, merging sections into generic cards, or inventing new layouts. Session 1–2 module screens are **scaffolding**: data wiring and writes are reusable, their layouts are not faithful. Method per module: read the web component tree + CSS → list every section → build the native equivalent → compare → update this table.
 
-**Design foundation (2026-12-07, session 3):** card edges now use each theme's exact `--tone-card-border` CSS (angle + stop positions) via `linearSpec`; `src/components/CssGradient.tsx` renders the web's CSS gradients (linear, radial dots, conic); Appearance rebuilt as the web theme grid (`components/AppearanceChoices.tsx`); More is a capped, scrolling bottom sheet. Compiled and bundled only — **not yet seen on a device**; check the 14 previews (especially ISSYA BDAY radial dots and Disco Damage conic) against the web. Still to audit for the foundation: per-component web edge rules in `app/surfaces.css` (which elements get `muse-edge`), `--selected-background` gradients, prismatic icon tones (`components/PrismaticSvg.tsx`) vs native `IconTile`, sky/star details (`app/sky.css`).
+**Design foundation (2026-12-07, session 3):** card edges now use each theme's exact `--tone-card-border` CSS (angle + stop positions) via `linearSpec`; `src/components/CssGradient.tsx` renders the web's CSS gradients (linear, radial dots, conic); Appearance rebuilt as the web theme grid (`components/AppearanceChoices.tsx`); More is a capped, scrolling bottom sheet. Compiled and bundled only — **not yet seen on a device**; check the 14 previews (especially ISSYA BDAY radial dots and Disco Damage conic) against the web. Session 3b: selected-state gradients (each theme's `--selected-background` on selected chips) and the web's prismatic icon treatment (`<Icon prismatic>`) added. Card edges sit on cards as in `app/surfaces.css`; atmosphere keeps blooms + stars. Still to audit for the foundation: per-component web edge rules in `app/surfaces.css` (which elements get `muse-edge`), `--selected-background` gradients, prismatic icon tones (`components/PrismaticSvg.tsx`) vs native `IconTile`, sky/star details (`app/sky.css`).
 
 Legend: ✅ complete & verified on device · 🟡 implemented, untested · 🟠 partial (data/CRUD exists, screen not faithful) · ❌ missing. Nothing is ✅ yet.
 
@@ -108,6 +108,22 @@ Legend: ✅ complete & verified on device · 🟡 implemented, untested · 🟠 
 | Insights | Overview, Across Muse, per-module insight panels, revelations, period comparison, customize | 🟠 glance-only screen |
 | Whimsy | Astrology (Observatory), Tarot, Dreams (Dreamscapes + encyclopedia), Fortune & Fun (hidden) | 🟠 Dreams log only; ❌ Astrology, Tarot |
 | More | Web sidebar groups | 🟡 bottom sheet, icon grid, groups, visibility |
+
+## Books rebuild — spec extracted from the web (start here)
+
+Web entry: `components/whimsy/Bookshelf.tsx` (modes desk/plans/atlas/book; `dash` = Dashboard). Tabs: Dashboard · Library · Reading Plan (`/collections/plans`) · Reading Atlas (`/collections/reading-atlas`).
+
+**Dashboard (`BooksHomeTop`, components/whimsy/goals/BooksHome.tsx + HomeV3.tsx, Goals.css, BooksDashboard.css)**, in order:
+1. Reading streak (`ReadingStreak` + `AlmanacWhisper`) — `lib/whimsy/reading-streak.ts`, `daily-goal.ts` (GoalStreakDetail).
+2. Up next (`UpNextCompact`/`UpNextCard`): `upNextQueue(entries, books, today, 8)` from `lib/books/up-next.ts`, entries from reading plans (`lib/books/reading-plans.ts`; web hook `use-reading-plans.ts` — port its read), shelf of covers with "Next" badge, month chip, "Spin a book" → Plans, empty state "Plan <Month>".
+3. Goals (`GoalsCompact`): year challenge `challengeFor`/`challengeProgress` (`lib/whimsy/reading-challenge.ts`), month `monthProgress` (`reading-goals.ts`), daily goal; `GoalBar` pill ("n of N books · %"), `GoalCovers` row with checks; new/edit goal sheet (`NewGoalSheet`).
+4. Currently reading = **Reading Desk** (`ReadingDesk.tsx`, ReadingDesk.css): per book cover, progress, Start timer, Log, Move (status), open book; timer card (`ReadingSessionCard`) when a sitting runs; empty state "Your next chapter is waiting." with **Choose your next read** (modal: To Be Read books → move to Reading).
+5. Last 30 days (`Last30`), beside the desk on wide screens; stacked on phone.
+6. Recently finished and Recent reading sessions (`RecentActivity`).
+
+Reading Plan: `ReadingPlans` (variant full) — month/year plans, reorder (`reorder_reading_plan`, `move_reading_plan_book`, `add_reading_plan_books` RPCs), spin. Reading Atlas: `ReadingAtlas` (`components/whimsy/atlas/*`) — range, cover calendar by month, selected day, goals, challenge, session editing.
+
+Native today: Books tabs/screens are the old simplified ones (`features/books/BooksScreen.tsx`); data (`readWhimsy`), log reading (`saveReadingPlan`) and `BookEditor` are reusable. Not started: everything in this section.
 
 ## Shared modules
 
