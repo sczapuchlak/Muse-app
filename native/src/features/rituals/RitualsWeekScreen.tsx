@@ -35,9 +35,9 @@ function headline(done: number, total: number, current: boolean) {
   return f >= 0.85 ? 'A radiant week' : f >= 0.6 ? 'A strong, balanced week' : f >= 0.35 ? 'A steady, growing week' : f > 0 ? 'A gentle start' : current ? 'A fresh week, ready for you' : 'A quiet week';
 }
 
-/** Rituals | Routines section nav, as MuseSectionNav "Rituals views". */
+/** Two equal sections, matching Muse's Rituals/Routines reference bar. */
 export function RitualsNav({ current }: { current: 'rituals' | 'routines' }) {
-  return <ModuleNav ns="rituals" value={current} onChange={(id) => openModule(id === 'routines' ? '/routines' : '/rituals')} tabs={[{ id: 'rituals', label: 'Rituals', icon: 'rituals' }, { id: 'routines', label: 'Routines', icon: 'timer' }]} />;
+  return <ModuleNav ns="rituals" value={current} onChange={id => openModule(id === 'routines' ? '/routines' : '/rituals')} tabs={[{ id: 'rituals', label: 'Rituals', icon: 'rituals' }, { id: 'routines', label: 'Routines', icon: 'timer' }]} />;
 }
 
 /**
@@ -52,6 +52,7 @@ export function RitualsWeekScreen() {
   const {view,store,sources,issues,waiting} = useRitualView();
   const state = view.state;
   const [archived, setArchived] = useState(false);
+  const [reordering, setReordering] = useState(false);
   const [editing, setEditing] = useState<RitualDefinition | 'new' | null>(null);
   const [entry, setEntry] = useState<RitualDefinition | null>(null);
   const [menu, setMenu] = useState(false);
@@ -73,12 +74,12 @@ export function RitualsWeekScreen() {
       {/* .muse-rituals-toolbar (phone): ‹ period › then ⋯ and + */}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         {round(-1)}
-        <MuseButton accessibilityLabel="Period" style={{ flex: 1 }} onPress={() => setPeriodOpen(true)}>
-          <Icon name="calendar" size={15} color={c.text} /><Text style={{ fontFamily: fonts.uiMedium, fontSize: rem(0.8), color: c.text }}>{relativePeriod(period, date, today)}</Text>
+        <MuseButton accessibilityLabel="Period" align="space-between" style={{ flex: 1 }} onPress={() => setPeriodOpen(true)}>
+          <Text style={{ fontFamily: fonts.uiMedium, fontSize: rem(0.8), color: c.text }}>{relativePeriod(period, date, today)}</Text><Icon name="chevron" size={14} color={c.text} />
         </MuseButton>
         {round(1)}
         <MuseButton accessibilityLabel="More Rituals actions" style={{ width: TOUCH }} onPress={() => setMenu(true)}><Icon name="more" size={16} color={c.text} /></MuseButton>
-        <MuseButton accessibilityLabel="Add ritual" selected style={{ width: TOUCH }} onPress={() => {setNewGroup(undefined);setEditing('new');}}><Icon name="plus" size={16} color={c.selectedText} /></MuseButton>
+        <MuseButton accessibilityLabel="Add ritual" primary style={{ width: TOUCH }} onPress={() => {setNewGroup(undefined);setEditing('new');}}><Icon name="plus" size={16} color={c.onAccent} /></MuseButton>
       </View>
       {issues.length ? <Text variant="meta" tone="muted">{[...new Set(issues)].join(' · ')}</Text> : null}
       {waiting ? <Text variant="meta" tone="muted">Some connected trackers are unavailable. Their days stay unknown.</Text> : null}
@@ -88,7 +89,7 @@ export function RitualsWeekScreen() {
         <>
           {period === 'week' ? <>
           <WeekGlance view={view} week={week} date={date} today={today} archived={archived} onDate={sel.set} />
-          {state.groups.map((g) => <GroupCard key={g.id} group={g} view={view} week={week} date={date} today={today} archived={archived} onActions={setActions} onEdit={setEditing} onEntry={setEntry} onAdd={() => {setNewGroup(g.id);setEditing('new');}} onToggle={() => store.dispatch({ type: 'group/toggle', id: g.id })} />)}
+          {state.groups.map((g) => <GroupCard key={g.id} group={g} reordering={reordering} view={view} week={week} date={date} today={today} archived={archived} onActions={setActions} onEdit={setEditing} onEntry={setEntry} onAdd={() => {setNewGroup(g.id);setEditing('new');}} onToggle={() => store.dispatch({ type: 'group/toggle', id: g.id })} />)}
           </> : <RitualTracker state={state} period={period} date={date} today={today} rituals={state.rituals.filter(r => archived ? r.status === 'archived' : r.status !== 'archived')} habitId={habitId} onHabit={setHabitId} onDate={sel.set} onMonth={d=>{sel.set(d);setPeriod('month');}} onEntry={(r,d)=>{sel.set(d);setEntry(r);}} onEdit={setEditing} />}
           <View accessibilityLabel="Week status legend" style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 12, rowGap: 4 }}>
             {([['Complete', 'complete'], ['Partial progress', 'partial'], ['× Explicitly missed'], ['○ Not logged / unknown'], ['Upcoming', 'upcoming'], ['— Not scheduled']] as [string, string?][]).map(([t, k]) => (
@@ -97,8 +98,6 @@ export function RitualsWeekScreen() {
                 <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.68), color: c.muted }}>{t}</Text>
               </View>))}
           </View>
-          <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.72), lineHeight: rem(0.72) * 1.5, color: c.muted }}>Partial progress is its own state. Past blanks stay unknown until you log them. Weekly targets accumulate across available days; unscheduled days never count against a streak.</Text>
-          <Text style={{ textAlign: 'center', fontFamily: fonts.ui, fontSize: rem(0.72), color: c.muted }}>Rituals and your recorded progress save to your account.</Text>
         </>
       ) : null}
       <Sheet visible={periodOpen} title="Rituals period" onClose={()=>setPeriodOpen(false)}>
@@ -107,6 +106,7 @@ export function RitualsWeekScreen() {
       </Sheet>
       <Sheet visible={menu} title="Rituals" onClose={() => setMenu(false)}>
         <MuseButton label={archived ? 'Back to tracking' : 'View archived'} onPress={() => { setArchived((a) => !a); setMenu(false); }} />
+        <MuseButton label={reordering ? 'Finish reordering' : 'Reorder rituals'} onPress={() => { setReordering(!reordering); setMenu(false); }} />
         <MuseButton label="Manage groups" onPress={() => { setMenu(false); setGroupManager(true); }} />
       </Sheet>
       <RitualGroupManager visible={groupManager} view={view} store={store} onClose={()=>setGroupManager(false)}/>
@@ -127,7 +127,8 @@ function WeekGlance({ view, week, date, today, archived, onDate }: { view: RView
   const f = goals.total ? goals.done / goals.total : 0, pct = Math.round(f * 100), lit = Math.round(f * SKY.length);
   const W = 72, H = 58;
   return (
-    <View accessibilityLabel="The week at a glance" style={{ padding: 14, borderRadius: webRadius.card, borderWidth: 1, borderColor: c.border, borderTopColor: c.edge, backgroundColor: c.planningContainer, gap: 10 }}>
+    <LinearGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{ borderRadius: webRadius.card, padding: 1 }}>
+    <View accessibilityLabel="The week at a glance" style={{ padding: 14, borderRadius: webRadius.card - 1, backgroundColor: c.planningContainer, gap: 10 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <View style={{ width: W, height: H }} importantForAccessibility="no-hide-descendants">
           <Svg width={W} height={H} viewBox="0 0 100 100" preserveAspectRatio="none" style={{ position: 'absolute' }}>
@@ -155,12 +156,15 @@ function WeekGlance({ view, week, date, today, archived, onDate }: { view: RView
           const label = `${dateLabel(d.date)}: ${d.future ? 'upcoming' : !d.total ? 'no scheduled daily rituals' : `${d.done} of ${d.total} daily rituals complete${kind === 'perfect' ? ', every one' : ''}`}`;
           return (
             <View key={d.date} style={{ flex: 1, alignItems: 'center' }}>
-              {i > 0 ? <View style={{ position: 'absolute', top: 47, right: '50%', width: '100%', height: lineDone ? 2 : 0, borderTopWidth: lineDone ? 0 : 1.5, borderStyle: 'dashed', borderColor: mixColor(c.text, 0.28), backgroundColor: lineDone ? b : 'transparent' }} /> : null}
+
               <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected }} onPress={() => { tap(); onDate(d.date); }}
                 style={{ alignItems: 'center', gap: 3, width: '100%', paddingTop: 6, paddingBottom: 8, borderRadius: 16, borderWidth: 1, borderColor: selected ? mixColor(c.primary, 0.55) : 'transparent', backgroundColor: selected ? mixColor(c.primary, 0.14) : 'transparent' }}>
                 <Text style={{ fontFamily: fonts.uiSemibold, fontSize: rem(0.66), letterSpacing: rem(0.66) * 0.1, textTransform: 'uppercase', color: isToday ? mixColor(c.primary, 0.7, c.text) : c.muted }}>{fmt(d.date, { weekday: 'short' })}</Text>
                 <Text style={{ fontFamily: fonts.uiSemibold, fontSize: rem(0.95), color: isToday ? mixColor(c.primary, 0.7, c.text) : c.text }}>{Number(d.date.slice(8))}</Text>
-                <View style={{ height: 26, marginTop: 5, alignItems: 'center', justifyContent: 'center' }}>
+                <View style={{ width: '100%', height: 26, marginTop: 5, alignItems: 'center', justifyContent: 'center' }}>
+                  {i > 0 ? <View pointerEvents="none" accessibilityLabel={`Progress thread to ${d.date}`} style={{ position: 'absolute', top: 12, right: '50%', width: '100%', height: 2 }}>
+                    <Svg width="100%" height={2} viewBox="0 0 100 2" preserveAspectRatio="none"><Path d="M0 1H100" fill="none" stroke={lineDone ? b : mixColor(c.text, 0.28)} strokeWidth={lineDone ? 2 : 1.5} strokeDasharray={lineDone ? undefined : '3 4'} /></Svg>
+                  </View> : null}
                   {kind === 'perfect' ? (
                     <LinearGradient colors={[a, b]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', shadowColor: a, shadowOpacity: 0.8, shadowRadius: 7 }}><Icon name="check" size={13} color={c.onAccent} strokeWidth={2.4} /></LinearGradient>
                   ) : kind === 'some' ? (
@@ -184,6 +188,7 @@ function WeekGlance({ view, week, date, today, archived, onDate }: { view: RView
         </View>
       </View>
     </View>
+    </LinearGradient>
   );
 }
 /** A filled pie slice from 12 o'clock, for the conic progress node. */
@@ -202,40 +207,15 @@ function groupColors(theme: ReturnType<typeof useTheme>['theme'], g: RitualGroup
 }
 
 /** RitualGroup (.muse-rg) at phone width: rows show name and rhythm with only the selected day's cell. */
-function GroupCard({ group, view, week, date, today, archived, onActions, onEdit, onEntry, onAdd, onToggle }: { group: RitualGroupDefinition; view: RView; week: string[]; date: string; today: string; archived: boolean; onActions: (r: RitualDefinition)=>void; onEdit: (r: RitualDefinition) => void; onEntry: (r: RitualDefinition) => void; onAdd: () => void; onToggle: () => void }) {
+function GroupCard({ group, reordering, view, week, date, today, archived, onActions, onEdit, onEntry, onAdd, onToggle }: { group: RitualGroupDefinition; reordering: boolean; view: RView; week: string[]; date: string; today: string; archived: boolean; onActions: (r: RitualDefinition)=>void; onEdit: (r: RitualDefinition) => void; onEntry: (r: RitualDefinition) => void; onAdd: () => void; onToggle: () => void }) {
   const { theme } = useTheme();
   const c = theme.c;
   const state = view.state;
   const [start, end] = groupColors(theme, group);
   const rituals = state.rituals.filter((r) => r.groupId === group.id && (archived ? r.status === 'archived' : r.status !== 'archived'));
-  const logged = state.entries.filter((e) => week.includes(e.date) && rituals.some((r) => r.id === e.ritualId)).length;
   const goals = weekDailyGoals(state, rituals, week, today), pct = goals.total ? Math.round((goals.done / goals.total) * 100) : 0;
   const tone = (({ primary: 1, secondary: 5, pop: 2, warm: 4, info: 6 } as Record<string, MuseTone>)[group.accent] ?? 1);
-  return (
-    <LinearGradient colors={[mixColor(start, 0.85), mixColor(end, 0.45), mixColor(start, 0.28)]} locations={[0, 0.45, 1]} start={{ x: 0, y: 0.3 }} end={{ x: 1, y: 0.7 }} style={{ borderRadius: webRadius.card, padding: 1 }}>
-      <View accessibilityLabel={group.name} style={{ borderRadius: webRadius.card - 1, overflow: 'hidden', backgroundColor: c.surface, paddingTop: 12, paddingRight: 14, paddingBottom: 10, paddingLeft: 20 }}>
-        <LinearGradient colors={[start, end]} style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 7 }} />
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 12, rowGap: 8, minHeight: 44 }}>
-          <IconTile name={group.icon} size={34} tone={tone} />
-          <Text accessibilityRole="header" style={{ flex: 1, fontFamily: fonts.editorial, fontSize: rem(1.25), lineHeight: rem(1.25) * 1.2, color: c.text }}>{group.name}</Text>
-          <View style={{ flexDirection: 'row', gap: 8 }}>
-            {!archived ? <MuseButton accessibilityLabel={`Add a ritual to ${group.name}`} style={{ width: 34, height: 34, minHeight: 34 }} onPress={onAdd}><Icon name="plus" size={15} color={c.text} /></MuseButton> : null}
-            <MuseButton accessibilityLabel={`${group.collapsed ? 'Expand' : 'Collapse'} ${group.name}`} style={{ width: 34, height: 34, minHeight: 34 }} onPress={onToggle}><View style={{ transform: [{ rotate: group.collapsed ? '-90deg' : '0deg' }] }}><Icon name="chevron" size={16} color={c.text} /></View></MuseButton>
-          </View>
-          <View style={{ width: '100%', flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: fonts.ui, fontSize: rem(0.8), color: c.muted }}>{rituals.length} {rituals.length === 1 ? 'ritual' : 'rituals'} · {logged} logged this week</Text>
-            {goals.total > 0 ? (
-              <View accessibilityLabel={`${goals.done} of ${goals.total} scheduled daily goals complete this week, ${pct}%`} style={{ marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <Text style={{ fontFamily: fonts.editorial, fontSize: rem(0.9), color: c.muted }}><Text style={{ fontFamily: fonts.uiSemibold, fontSize: rem(1.2), color: c.text }}>{goals.done}</Text>/{goals.total}</Text>
-                <View style={{ width: 56, height: 6, borderRadius: 999, overflow: 'hidden', backgroundColor: mixColor(c.text, 0.12) }}><LinearGradient colors={[start, end]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ width: `${pct}%`, height: '100%' }} /></View>
-                <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.8), color: c.muted, fontVariant: ['tabular-nums'] }}>{pct}%</Text>
-              </View>
-            ) : null}
-          </View>
-        </View>
-        {!group.collapsed ? (
-          <View style={{ marginTop: 6 }}>
-            <DraggableList items={rituals} keyOf={r=>r.id} onMove={(from,to)=>{const next=moved(rituals,from,to),moving=rituals[from];if(moving)stores.rituals().dispatch({type:'ritual/move',id:moving.id,groupId:group.id,before:next[to+1]?.id??null});}} render={(r) => {
+  const renderRitual = (r: RitualDefinition) => {
               const streak = ritualStreak(state, r, today), flex = flexible(r), weekly = r.type === 'weekly-target' || flex;
               const value = flex ? weeklyDays(state, r, date) : weekly ? weeklyValue(state, r, date) : 0, target = flex ? r.timesPerWeek! : r.goal;
               const due = week.some((d) => ritualOpportunity(state, r, d));
@@ -255,6 +235,7 @@ function GroupCard({ group, view, week, date, today, archived, onActions, onEdit
                           <Text style={{ fontFamily: fonts.uiSemibold, fontSize: rem(0.7), color: c.muted, fontVariant: ['tabular-nums'] }}>{streak.count}</Text>
                         </View>
                       ) : null}
+                      <Pressable accessibilityRole="button" accessibilityLabel={`Actions for ${r.name}`} onPress={() => onActions(r)} style={{ minWidth: TOUCH, minHeight: TOUCH, justifyContent: 'center', alignItems: 'center' }}><Icon name="more" size={16} color={c.muted} /></Pressable>
                     </View>
                     <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 10, rowGap: 2 }}>
                       <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.8), lineHeight: rem(0.8) * 1.3, color: c.muted }}>{r.connection?.followGoal ? `Your water goal · ${rhythmLabel(r)}` : r.type === 'checkbox' ? rhythmLabel(r) : `${r.goal} ${r.unit}${r.type === 'weekly-target' ? ' / week' : ' · ' + rhythmLabel(r)}`}</Text>
@@ -266,11 +247,39 @@ function GroupCard({ group, view, week, date, today, archived, onActions, onEdit
                       ) : null}
                     </View>
                   </View>
-                  <MuseButton accessibilityLabel={`Actions for ${r.name}`} style={{width:32,height:40,minHeight:40}} onPress={()=>onActions(r)}><Icon name="more" size={15}/></MuseButton>
                   <View style={{ width: 48, alignItems: 'center' }}><RitualWeekCell ritual={r} date={date} today={today} accent={start} size={34} view={view} onEdit={onEntry} /></View>
                 </View>
               );
-            }}/>
+  };
+  return (
+    <LinearGradient colors={[mixColor(start, 0.85), mixColor(end, 0.45), mixColor(start, 0.28)]} locations={[0, 0.45, 1]} start={{ x: 0, y: 0.3 }} end={{ x: 1, y: 0.7 }} style={{ borderRadius: webRadius.card, padding: 1 }}>
+      <View accessibilityLabel={group.name} style={{ borderRadius: webRadius.card - 1, overflow: 'hidden', backgroundColor: c.surface, paddingTop: 12, paddingRight: 14, paddingBottom: 10, paddingLeft: 20 }}>
+        <LinearGradient colors={[start, end]} style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 7 }} />
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 12, rowGap: 8, minHeight: 44 }}>
+          <IconTile name={group.icon} size={34} tone={tone} />
+          <Text accessibilityRole="header" style={{ flex: 1, fontFamily: fonts.editorial, fontSize: rem(1.25), lineHeight: rem(1.25) * 1.2, color: c.text }}>{group.name}</Text>
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            {!archived ? <MuseButton accessibilityLabel={`Add a ritual to ${group.name}`} style={{ width: 34, height: 34, minHeight: 34 }} onPress={onAdd}><Icon name="plus" size={15} color={c.text} /></MuseButton> : null}
+            <Pressable accessibilityRole="button" accessibilityLabel={`${group.collapsed ? 'Expand' : 'Collapse'} ${group.name}`} accessibilityState={{ expanded: !group.collapsed }} onPress={() => { tap(); onToggle(); }} style={({ pressed }) => ({ width: TOUCH, height: TOUCH, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}>
+              <View style={{ width: 34, height: 34, borderRadius: webRadius.control, borderWidth: 1, borderColor: c.selectedBorder, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
+                {theme.selected ? <LinearGradient colors={theme.selected.colors} locations={theme.selected.locations} start={theme.selected.start} end={theme.selected.end} style={{ position: 'absolute', inset: 0 }} /> : null}
+                <View style={{ transform: [{ rotate: group.collapsed ? '-90deg' : '0deg' }] }}><Icon name="chevron" size={16} color={c.selectedText} /></View>
+              </View>
+            </Pressable>
+          </View>
+          <View style={{ width: '100%', flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            {goals.total > 0 ? (
+              <View accessibilityLabel={`${goals.done} of ${goals.total} scheduled daily goals complete this week, ${pct}%`} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <Text style={{ fontFamily: fonts.editorial, fontSize: rem(0.9), color: c.muted }}><Text style={{ fontFamily: fonts.uiSemibold, fontSize: rem(1.2), color: c.text }}>{goals.done}</Text>/{goals.total}</Text>
+                <View style={{ flex: 1, height: 6, borderRadius: 999, overflow: 'hidden', backgroundColor: mixColor(c.text, 0.12) }}><LinearGradient colors={[start, end]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ width: `${pct}%`, height: '100%' }} /></View>
+                <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.8), color: c.muted, fontVariant: ['tabular-nums'] }}>{pct}%</Text>
+              </View>
+            ) : null}
+          </View>
+        </View>
+        {!group.collapsed ? (
+          <View style={{ marginTop: 6 }}>
+            {reordering ? <DraggableList items={rituals} keyOf={r => r.id} onMove={(from,to)=>{const next=moved(rituals,from,to),moving=rituals[from];if(moving)stores.rituals().dispatch({type:'ritual/move',id:moving.id,groupId:group.id,before:next[to+1]?.id??null});}} render={renderRitual} /> : rituals.map(renderRitual)}
             {!rituals.length ? <Text style={{ paddingVertical: 10, fontFamily: fonts.displayRegular, fontSize: rem(0.92), color: c.muted }}>{archived ? 'No archived rituals in this group.' : 'A little room for a new rhythm. Use Add ritual to start.'}</Text> : null}
           </View>
         ) : null}

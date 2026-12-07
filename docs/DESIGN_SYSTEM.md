@@ -10,6 +10,10 @@ The iPhone shell reuses the existing responsive Muse UI and its Compact density 
 
 Native device-feedback corrections: compact Profile uses a 54px-wide control with the original zodiac mark and a readable label, rather than wrapping full birth details inside a tiny pill. The Observatory’s stars follow its last title word inline. Planner empty-state clearance must include the entire 50px crescent plus its offset before the sentence begins. Life Atlas’s empty state needs a theme-glass surface and its matching card ink; bare muted text over bright atmosphere is not readable. These corrections reuse theme tokens rather than adding a new palette.
 
+## Native short tab bars — approved December 7
+
+Two sections divide the available row equally; three use equal thirds when the existing labels and icon sizes fit comfortably. Center each icon/label composition in its share. Keep larger/longer sets scrollable and preserve labels, type sizes, theme selection gradients, prismatic icons and active underlines. Native shared tab components measure available width instead of compressing typography. Rituals/Routines uses the same full-width two-section bar in either view. Rituals' week thread connects progress-circle centers, never the date numbers; group expand/collapse uses the existing translucent selection gradient. Account-persistence explanations do not belong beneath the Rituals UI.
+
 ## Character
 
 Sophisticated, feminine, editorial, celestial, ethereal, vibrant, luminous, structured, polished: “grown-ass-woman cute.” Avoid pastel SaaS, muted-purple-everything, childish cartoons, generic confetti, unrelated sparkles, photography backgrounds, arbitrary cards, beige productivity UI, and one purple/pink palette applied to every theme.
