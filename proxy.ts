@@ -2,7 +2,7 @@ import {createServerClient} from "@supabase/ssr";
 import {NextResponse,type NextRequest} from "next/server";
 import type {Database} from "@/lib/database.types";
 import {authConfig} from "@/lib/auth/config";
-import {privateResponse} from "@/lib/auth/http";
+import {bearerToken,privateResponse} from "@/lib/auth/http";
 import {isPublicAuthPath,safeReturnPath} from "@/lib/auth/paths";
 
 export async function proxy(request:NextRequest) {
@@ -18,6 +18,9 @@ export async function proxy(request:NextRequest) {
       return privateResponse(NextResponse.redirect(canonical));
     }
     if(isPublicAuthPath(path)&&path!=="/login")return privateResponse(response);
+    // Muse for iPhone: the Journal AI route verifies a bearer token itself (lib/auth/http.ts apiAuth); only that route,
+    // only with a well-formed token. Everything else, and every cookie request, is checked here as before.
+    if(path==="/api/journal/ai"&&bearerToken(request))return privateResponse(response);
     const client=createServerClient<Database>(url,key,{cookies:{
       getAll:()=>request.cookies.getAll(),
       setAll(values,headers){
