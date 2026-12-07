@@ -67,7 +67,7 @@ export function Screen({ title, eyebrow, back, actions, toolbar, children, refre
           {header}
           <ScrollView
             style={{ flex: 1 }}
-            contentContainerStyle={{ paddingHorizontal: layout.gutter, paddingTop: 2, paddingBottom: insets.bottom + 72, gap: contentGap }}
+            contentContainerStyle={{ paddingHorizontal: layout.gutter, paddingTop: 2, paddingBottom: back ? insets.bottom + 16 : 12, gap: contentGap }}
             keyboardShouldPersistTaps={keyboardShouldPersistTaps}
             keyboardDismissMode="interactive"
             refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.c.navIcon} /> : undefined}

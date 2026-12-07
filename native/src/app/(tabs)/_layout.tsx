@@ -35,7 +35,7 @@ function TabBar({ state, navigateToTab }: BarProps) {
     <RoutineDock />
     {/* Codex's approved native bar (native/src/web/viewport.ts, 250ea9f): .muse-bottom-navigation anchored edge to edge,
         square corners, no side/bottom border, 6px 12px padding plus the home-indicator inset, four equal 56px links. */}
-    <View accessibilityRole="tablist" style={{ flexDirection: 'row', gap: 4, paddingTop: 6, paddingHorizontal: Math.max(12, insets.left, insets.right), paddingBottom: 6 + insets.bottom, borderTopWidth: 1, borderTopColor: theme.c.edge, backgroundColor: theme.c.surfaceRaised, shadowColor: '#000', shadowOpacity: theme.dark ? 0.35 : 0.08, shadowRadius: 12, shadowOffset: { width: 0, height: -2 } }}>
+    <View accessibilityRole="tablist" style={{ flexDirection: 'row', gap: 4, paddingTop: 4, paddingHorizontal: Math.max(12, insets.left, insets.right), paddingBottom: Math.max(insets.bottom - 14, 6), borderTopWidth: 1, borderTopColor: theme.c.edge, backgroundColor: theme.c.surfaceRaised, shadowColor: '#000', shadowOpacity: theme.dark ? 0.35 : 0.08, shadowRadius: 12, shadowOffset: { width: 0, height: -2 } }}>
       {state.routes.map((route, i) => {
         const tab = primaryTabs.find((t) => t.route === route.name);
         if (!tab) return null;
@@ -51,7 +51,7 @@ function TabBar({ state, navigateToTab }: BarProps) {
               if (route.name === 'more') { setMore(true); return; }
               if (state.index !== i) navigateToTab(route.key);
             }}
-            style={{ flex: 1, minHeight: 56, alignItems: 'center', justifyContent: 'center', gap: 4, padding: 4, borderRadius: 16, borderWidth: 1, borderColor: focused ? theme.c.selectedBorder : 'transparent', overflow: 'hidden' }}>
+            style={{ flex: 1, minHeight: 50, alignItems: 'center', justifyContent: 'center', gap: 3, padding: 3, borderRadius: 16, borderWidth: 1, borderColor: focused ? theme.c.selectedBorder : 'transparent', overflow: 'hidden' }}>
             {focused && theme.navigation ? <LinearGradient colors={theme.navigation.colors} locations={theme.navigation.locations} start={theme.navigation.start} end={theme.navigation.end} style={StyleSheet.absoluteFill} /> : null}
             <Icon name={tab.icon} size={22} prismatic strokeWidth={1.7} />
             <Text variant="meta" color={focused ? theme.c.navText : theme.c.muted} style={{ fontSize: 10.4 }}>{tab.label}</Text>

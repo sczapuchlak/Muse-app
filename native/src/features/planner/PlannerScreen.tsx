@@ -121,7 +121,7 @@ function TasksTab({ nav }: { nav: React.ReactNode }) {
                 </Text>
               ) : null}
               <PlannerDay day={day} today={today} selected tasks={dayTasks} canonical={dayCanonical} events={dayEvents} state={state} dispatch={dispatch} onOpen={open}
-                priorityIds={priorityIds} workspaceId={workspaceFilter || undefined} groupId={groupFilter || undefined} tagIds={activeTags} bottomInset={barHeight + 8} />
+                priorityIds={priorityIds} workspaceId={workspaceFilter || undefined} groupId={groupFilter || undefined} tagIds={activeTags} bottomInset={barHeight + 12} />
             </>
           ) : (
             <RunningWeek week={week} today={today} tasks={filtered} state={state} dispatch={dispatch} onOpen={open} priorityIds={priorityIds} />
