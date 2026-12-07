@@ -41,10 +41,19 @@ export function DailyEditHeader({ date, today, firstName, timeZone, onChange }: 
   return (
     <View style={{ gap: 14, marginBottom: 6 }}>
       {/* .muse-greeting: text-wrap:balance (two even lines on a phone), the star cluster inline after the last word */}
-      <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: 33, lineHeight: 39, letterSpacing: -1.2, color: c.text }}>
-        {balanced(personalizedGreeting(dailyEditSample.greeting, firstName))}
-        <View style={{ paddingLeft: 4, transform: [{ translateY: 6 }] }}><StarCluster /></View>
-      </Text>
+      {(() => {
+        const [first, second] = balanced(personalizedGreeting(dailyEditSample.greeting, firstName)).split('\n');
+        const style = { fontFamily: fonts.display, fontSize: 33, lineHeight: 39, letterSpacing: -1.3, color: c.text } as const;
+        return (
+          <View accessible accessibilityRole="header" accessibilityLabel={`${first ?? ''} ${second ?? ''}`.trim()}>
+            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={style}>{first}</Text>
+            {second ? <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[style, { flexShrink: 1 }]}>{second}</Text>
+              <View style={{ marginTop: 6 }}><StarCluster /></View>
+            </View> : null}
+          </View>
+        );
+      })()}
       <Text style={{ fontFamily: fonts.ui, fontSize: 14, lineHeight: 21, color: c.muted }}>{mantra}</Text>
       <View style={{ flexDirection: 'row', alignItems: 'center', borderRadius: 999, borderWidth: 1, borderColor: withAlpha(c.secondary, 0.25), backgroundColor: withAlpha(theme.dark ? c.surfaceRaised : '#ffffff', theme.dark ? 0.85 : 0.82) }}>
         {step(-1)}
