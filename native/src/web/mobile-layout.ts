@@ -33,7 +33,10 @@ export const mobileLayoutStyles = `
   ${page}.mj-page .mj-header-slot, ${page}.mj-page .mj-header-toolbar, ${page}.mj-page .mj-toolbar { width: 100%; min-width: 0; }
   ${page}.mj-page .mj-toolbar { flex-wrap: nowrap; gap: 6px; }
   ${page}.mj-page .mj-toolbar .mj-tb-button[aria-label^="Companion"] { flex: 1 1 0; max-width: none; min-width: 0; }
-  ${page}.mj-page .mj-toolbar .mj-tb-button[aria-label^="Journal"] { flex: 0 0 54px; justify-content: center; }
+  ${page}.mj-page .mj-toolbar .mj-tb-button[aria-label^="Journal"] { flex: 1 1 0; min-width: 112px; max-width: none; justify-content: flex-start; }
+  ${page}.mj-page .mj-toolbar .mj-tb-button[aria-label^="Journal"]::after { content: "Journals"; order: 1; font-size: .86rem; white-space: nowrap; }
+  ${page}.mj-page .mj-toolbar .mj-tb-button[aria-label^="Journal"] > .muse-mark { order: 0; }
+  ${page}.mj-page .mj-toolbar .mj-tb-button[aria-label^="Journal"] > svg { order: 2; margin-left: auto; }
   ${page}.mj-page .mj-toolbar .mj-tb-text { min-width: 0; }
   ${page}.mj-page .mj-toolbar .mj-tb-value { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   ${page}.mj-page .mj-toolbar > button { min-height: 44px; }
