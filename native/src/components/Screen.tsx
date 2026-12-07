@@ -23,15 +23,17 @@ type ScreenProps = {
   /** Render your own list (FlatList) instead of the default ScrollView. */
   scroll?: boolean;
   contentGap?: number;
+  /** No title row (the web's module pages lead with their section nav, not a page title). */
+  bare?: boolean;
 } & Pick<ScrollViewProps, 'keyboardShouldPersistTaps'>;
 
 /** Every Muse screen: atmosphere, a compact editorial header, one scroll. No duplicate native header. */
-export function Screen({ title, eyebrow, back, actions, toolbar, children, refreshing = false, onRefresh, scroll = true, contentGap = layout.sectionGap, keyboardShouldPersistTaps = 'handled' }: ScreenProps) {
+export function Screen({ title, eyebrow, back, actions, toolbar, children, refreshing = false, onRefresh, scroll = true, contentGap = layout.sectionGap, keyboardShouldPersistTaps = 'handled', bare }: ScreenProps) {
   const insets = useSafeAreaInsets();
   const { theme } = useTheme();
   const header = (
     <View style={{ paddingTop: insets.top + 2, paddingHorizontal: layout.gutter, paddingBottom: toolbar ? space.xs + 2 : 2, gap: space.xs + 2 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: 36 }}>
+      {bare ? null : <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: 36 }}>
         {back ? (
           <Pressable accessibilityRole="button" accessibilityLabel="Back" hitSlop={12} onPress={() => { tap(); if (router.canGoBack()) router.back(); else router.replace('/'); }} style={{ marginLeft: -6, transform: [{ rotate: '90deg' }] }}>
             <Icon name="chevron" size={24} color={theme.c.navText} />
@@ -42,7 +44,7 @@ export function Screen({ title, eyebrow, back, actions, toolbar, children, refre
           <Text variant="display" accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{title}</Text>
         </View>
         {actions ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>{actions}</View> : null}
-      </View>
+      </View>}
       {toolbar}
     </View>
   );

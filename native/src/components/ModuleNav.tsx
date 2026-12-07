@@ -1,0 +1,44 @@
+import React from 'react';
+import { Pressable, ScrollView, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Text } from './Text';
+import { IconTile } from './Icon';
+import { AuraLine } from './Surfaces';
+import { tap } from './Controls';
+import { useTheme } from '@native/theme/ThemeProvider';
+import { withAlpha } from '@native/theme/ink';
+import { fonts } from '@native/theme/tokens';
+
+/**
+ * A module's section nav as Muse Web draws it on a phone (MuseSectionNav / muse-books-tabs): one glass pill bar,
+ * each section a gradient icon tile + label, the current one outlined in the selected border over the theme's
+ * selection gradient with a short gradient underline. Scrolls sideways when it doesn't fit, as the web does <600px.
+ */
+export function ModuleNav<T extends string>({ value, tabs, onChange }: { value: T; tabs: readonly { id: T; label: string; icon: string }[]; onChange: (id: T) => void }) {
+  const { theme } = useTheme();
+  const c = theme.c;
+  return (
+    <View style={{ borderRadius: 22, borderWidth: 1, borderColor: c.border, backgroundColor: withAlpha(c.surface, theme.dark ? 0.72 : 0.82), padding: 4 }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 4 }} accessibilityRole="tablist">
+        {tabs.map((t, i) => {
+          const on = t.id === value;
+          const inner = (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 6, paddingRight: 12, paddingVertical: 6 }}>
+              <IconTile name={t.icon} size={28} tone={(i % 3) as 0 | 1 | 2} />
+              <View style={{ alignItems: 'center', gap: 3 }}>
+                <Text style={{ fontFamily: on ? fonts.uiSemibold : fonts.uiMedium, fontSize: 14.5, color: on ? c.text : withAlpha(c.text, 0.82) }}>{t.label}</Text>
+                <View style={{ height: 2 }}>{on ? <AuraLine width={26} height={2.5} /> : null}</View>
+              </View>
+            </View>
+          );
+          return (
+            <Pressable key={t.id} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => { if (!on) { tap(); onChange(t.id); } }}
+              style={({ pressed }) => ({ borderRadius: 18, borderWidth: 1.5, borderColor: on ? c.selectedBorder : 'transparent', overflow: 'hidden', opacity: pressed ? 0.7 : 1 })}>
+              {on && theme.selected ? <LinearGradient colors={theme.selected.colors} locations={theme.selected.locations} start={theme.selected.start} end={theme.selected.end}>{inner}</LinearGradient> : inner}
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+    </View>
+  );
+}

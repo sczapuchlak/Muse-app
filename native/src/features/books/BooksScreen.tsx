@@ -12,7 +12,7 @@ import { BookEditor } from './BookEditor';
 import { BooksDashboard } from './BooksDashboard';
 import { ReadingPlan } from './ReadingPlan';
 import { ReadingAtlas } from './ReadingAtlas';
-import { SubTabs } from '@native/components/SubTabs';
+import { ModuleNav } from '@native/components/ModuleNav';
 import { moduleTabs } from '@native/navigation/moduleTabs';
 import { Linking } from 'react-native';
 import { webOrigin } from '@native/lib/supabase';
@@ -83,6 +83,7 @@ export function BooksScreen() {
       {records && tab === 'atlas' ? <ReadingAtlas records={records} today={today} reload={() => void loadBooks(true)} /> : null}
       {records && tab === 'library' ? (
         <>
+          <Button compact kind="secondary" icon="plus" label="Add a book" onPress={() => setAdding(true)} style={{ alignSelf: 'flex-start' }} />
           <Field placeholder="Search titles and authors" value={query} onChangeText={setQuery} clearButtonMode="while-editing" />
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
             <Chip label={`All ${books.length}`} selected={!status} onPress={() => setStatus('')} />
@@ -94,7 +95,7 @@ export function BooksScreen() {
     </View>
   );
   return (
-    <Screen title="Books" back scroll={false} actions={<IconButton icon="plus" filled label="Add a book" onPress={() => setAdding(true)} />} toolbar={<SubTabs value={tab} tabs={moduleTabs.books} onChange={(t) => setTab(t as Tab)} />}>
+    <Screen title="Books" back scroll={false} actions={<IconButton icon="plus" filled label="Add a book" onPress={() => setAdding(true)} />} bare toolbar={<ModuleNav value={tab} tabs={[{ id: 'home', label: 'Dashboard', icon: 'chart' }, { id: 'library', label: 'Library', icon: 'journal' }, { id: 'plan', label: 'Reading Plan', icon: 'calendar' }, { id: 'atlas', label: 'Reading Atlas', icon: 'map-pin' }]} onChange={(t) => setTab(t as Tab)} />}>
       <FlatList
         data={tab === 'library' ? library : []}
         keyExtractor={(b) => b.id}
