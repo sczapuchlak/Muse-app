@@ -86,6 +86,35 @@ Nothing has been exercised by a person on a device yet (Expo Go preview is ready
 | Apple Health | Core tested with mock adapter; schema prepared, not applied |
 | Not ported (open Muse Web from More) | Astrology, Tarot, Dreams encyclopedia/symbols, Stream, Profile/Showcases, Vision Boards canvas, Life Atlas planner, Future Log, Journal settings/companion studio/import/memories/reviews, Books catalog search/series/timer/share, Money splits/Debt Lab/No-Spend, Spaces layout editing |
 
+## WORK PLAN — three phases (Stephanie, 2026-12-07; supersedes earlier ordering notes)
+
+**Phase 1 — functional parity across ALL modules (current).** Every page, subpage, destination, section/content, CRUD, editor, modal, setting, timer/session, drag-and-drop, search/filter/sort/view, calculation, history, recurrence, cross-module link, and the full Journal (AI unchanged), so nothing falls back to Muse Web. Order: finish Books → Today → Rituals → Wellness → Money → Envision → Journal → Mindspace → Planner → Insights → Whimsy (Astrology, Tarot, Dreams) → Stream, Profile, Future Log, settings. Use the current native design system with sensible theme-aware styling; don't spend sessions on decoration while functionality is missing.
+**Phase 2 — visual fidelity, screen by screen against Muse Web** (component compositions, theme gradients, prismatic icons, glows, celestial details, typography, artwork, animations, microinteractions, empty states), compact for iPhone.
+**Phase 3 — real-device QA and release** (all modules on iPhone, Staging persistence + web sync, Journal AI, HealthKit, Production isolation, signed builds).
+
+Rules: web code + CSS are the spec (no screenshots required); never mark functionally complete with core screens/actions missing; never mark visually complete without comparing to the web; keep Muse Web/Production unchanged.
+
+### Functional checklist (Phase 1)
+| Module | Status | Missing (functional) |
+|---|---|---|
+| Books | 🟠 | Atlas sections Streaks / Reading DNA / Patterns / Books & Milestones / Year in Review; Library views, filters, sort, pagination, series, curated collections; catalog search + Add Book from catalog (needs `/api/books/*` to accept bearer auth — web change, ask first); book page parity (reads list, read favorites, share card); timer on book page, target minutes, Finish Book from timer |
+| Today | 🔴 | Almost everything: audit `components/daily/*` and build every widget + arrangement |
+| Rituals | 🟠 | Week grid views, month/year, month review, group manager, connected rituals, categories legend, share |
+| Routines | 🟡 | Practice stats view, step templates, images |
+| Wellness | 🟠 | Goals editor + glance, weekly meal plan, saved meal library, ideas, nutrition, grocery sections/editing |
+| Money | 🟠 | Period selector, spending filters/sort/day-by-day, splits, tags, plan matching, bill links, Debt Lab, No-Spend |
+| Envision | 🟠 | Web tabs (Life Atlas · Visions · Bucket List · Inner Compass), Life Atlas planner, Visions boards editor, bucket completion/numbering/add, manifesto, collections |
+| Journal | 🟡 | Guides, photos, memories, reviews, companion studio, import, tag manager, redate, continue-from |
+| Mindspace | 🟠 | Board layouts + images, Spaces structure editing (sections, blocks, cards, templates, schedules) |
+| Planner | 🟠 | Future Log, groups/filters/rail, Muse Marks, recurrence editor + scope, running list |
+| Insights | 🟠 | Web panels (Across Muse, per-module insights, revelations, comparison, customize) |
+| Whimsy | 🔴 | Astrology (Observatory), Tarot; Dreams encyclopedia/symbols |
+| Stream, Profile, Future Log | 🔴 | Not started |
+
+### Visual checklist (Phase 2) — differences recorded so nothing is lost
+- Books: Dashboard matched to screenshots except Recently finished/sessions styling and the rest of Last 30 days; Library/Plan/Atlas not compared; PlansHeroArt scene missing; CoverCalendar styling; StatusChip.
+- Everywhere else: screens use the shared design system, not their web compositions yet.
+
 ## CONTINUE HERE — Complete Fidelity & Parity Sprint (brief from Stephanie, 2026-12-07)
 
 Standard: every web module, screen, section, widget, editor, filter, setting, state, animation and relationship belongs in native, visually and functionally faithful, compact by spacing only. Record per feature: Implemented · Automated tests passed · Staging verified · Visually verified · Real iPhone verified · Blocked. Commit each milestone; never push/deploy/touch Production.
