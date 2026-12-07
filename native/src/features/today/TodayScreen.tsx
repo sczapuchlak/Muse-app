@@ -41,6 +41,7 @@ export function TodayScreen() {
       <AgendaCard date={sel.date} view={plannerView} planner={planner} />
       <RitualsCard date={sel.date} today={sel.today} view={ritualsView} store={rituals} />
       <WaterCard date={sel.date} view={wellnessView} store={wellness} />
+      <Card onPress={() => router.push('/mood')} accessibilityLabel="Mood check-in"><Row title="How are you feeling?" detail={daily.day.checkins.length ? `${daily.day.checkins.length} check-in${daily.day.checkins.length === 1 ? '' : 's'} today` : 'Check in with your mood'} leading={<IconTile name="mood" size={30} tone={2} />} /></Card>
     </Screen>
   );
 }

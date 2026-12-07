@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { router } from 'expo-router';
 import { Alert, View } from 'react-native';
 import { defaultWaterSettings, formatWaterAmount, parseWaterAmount } from '@/lib/water';
 import { mealSlots, mealLabels, type MealSlot, type DailyMealAssignment } from '@/lib/models';
@@ -23,7 +24,7 @@ export function WellnessScreen() {
   const [tab, setTab] = useState<Tab>('day');
   const [view, store] = useModule(stores.wellness);
   return (
-    <Screen title="Wellness" back actions={<SaveStatus view={view} />}
+    <Screen title="Wellness" back actions={<><SaveStatus view={view} /><IconButton icon="mood" label="Mood" onPress={() => router.push('/mood')} /></>}
       toolbar={<View style={{ gap: 8 }}>
         <Segmented<Tab> value={tab} onChange={setTab} options={[{ value: 'day', label: 'Day' }, { value: 'grocery', label: 'Grocery list' }]} />
         {tab === 'day' ? <DateStepper label={relativeDay(sel.date, sel.today)} isToday={sel.isToday} onPrev={sel.prev} onNext={sel.next} onToday={sel.goToday} /> : null}
