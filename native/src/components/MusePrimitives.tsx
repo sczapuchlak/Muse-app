@@ -1,0 +1,131 @@
+import React, { useState } from 'react';
+import { Modal, Pressable, View, type StyleProp, type ViewStyle, type TextStyle } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import Svg, { Defs, LinearGradient as SvgGradient, Path, Rect, Stop, Text as SvgText } from 'react-native-svg';
+import { Text } from './Text';
+import { Icon } from './Icon';
+import { tap } from './Controls';
+import { useTheme } from '@native/theme/ThemeProvider';
+import { fonts } from '@native/theme/tokens';
+import { withAlpha } from '@native/theme/ink';
+
+/** Shared web scale (app/globals.css): rem = 16px, phone card radius 20px, control radius 10px. */
+export const rem = (n: number) => n * 16;
+export const webRadius = { card: 20, control: 10, pill: 999 } as const;
+export const TOUCH = 44;
+
+/** components/MuseStar.tsx: the four-point signature star, 0.6 × size wide. */
+export const MUSE_STAR_PATH = 'M12 0C13.7 15.8 15.5 17.8 24 20C15.5 22.2 13.7 24.2 12 40C10.3 24.2 8.5 22.2 0 20C8.5 17.8 10.3 15.8 12 0Z';
+export function MuseStar({ size = 24, color = 'purple', opacity = 1 }: { size?: number; color?: 'purple' | 'pink' | 'aqua'; opacity?: number }) {
+  const { theme } = useTheme();
+  // .star-purple / .star-pink / .star-aqua paint with the theme's star roles.
+  const fill = color === 'aqua' ? theme.c.star3 : color === 'pink' ? theme.c.star2 : theme.c.star1;
+  return <Svg width={size * 0.6} height={size} viewBox="0 0 24 40" style={{ opacity }} pointerEvents="none"><Path d={MUSE_STAR_PATH} fill={fill} /></Svg>;
+}
+
+/** The clip-path four-point star used by day stars and empty-state sparkles (polygon 50% 0,61% 39%,100% 50%…). */
+export function ClipStar({ size, fill, gradient }: { size: number; fill?: string; gradient?: [string, string] }) {
+  const id = React.useId().replace(/:/g, '');
+  return (
+    <Svg width={size} height={size} viewBox="0 0 100 100">
+      {gradient ? <Defs><SvgGradient id={id} x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor={gradient[0]} /><Stop offset="1" stopColor={gradient[1]} /></SvgGradient></Defs> : null}
+      <Path d="M50 0L61 39L100 50L61 61L50 100L39 61L0 50L39 39Z" fill={gradient ? `url(#${id})` : fill} />
+    </Svg>
+  );
+}
+
+/** background-clip:text gradients (e.g. Planner's editorial day numbers), drawn as SVG text in the same face. */
+export function GradientText({ children, colors, angle = 120, fontFamily, fontSize, letterSpacing = 0, height }: { children: string; colors: [string, string]; angle?: number; fontFamily: string; fontSize: number; letterSpacing?: number; height?: number }) {
+  const id = React.useId().replace(/:/g, '');
+  const [width, setWidth] = useState(fontSize * children.length * 0.62);
+  const h = height ?? fontSize;
+  const rad = ((angle - 90) * Math.PI) / 180;
+  const dx = Math.cos(rad) / 2, dy = Math.sin(rad) / 2;
+  return (
+    <View>
+      {/* Invisible text measures the real advance width so the SVG box hugs the glyphs. */}
+      <Text style={{ position: 'absolute', opacity: 0, fontFamily, fontSize, letterSpacing }} onTextLayout={(e) => { const w = e.nativeEvent.lines[0]?.width; if (w) setWidth(Math.ceil(w) + 2); }}>{children}</Text>
+      <Svg width={width} height={h} accessibilityLabel={children}>
+        <Defs><SvgGradient id={id} x1={0.5 - dx} y1={0.5 - dy} x2={0.5 + dx} y2={0.5 + dy}><Stop offset="0" stopColor={colors[0]} /><Stop offset="1" stopColor={colors[1]} /></SvgGradient></Defs>
+        <SvgText x={0} y={h * 0.8} fill={`url(#${id})`} fontFamily={fontFamily} fontSize={fontSize} letterSpacing={letterSpacing}>{children}</SvgText>
+      </Svg>
+    </View>
+  );
+}
+
+/**
+ * .muse-button (app/globals.css): glass-border hairline, control radius, surface-subtle fill, .8rem medium ink.
+ * `selected` is the shared selection role (aria-expanded/aria-pressed): selected background, border and text,
+ * with the .muse-edge glow from app/surfaces.css.
+ */
+export function MuseButton({ label, children, onPress, selected, disabled, style, textStyle, accessibilityLabel, height = TOUCH, align = 'center' }: { label?: string; children?: React.ReactNode; onPress?: () => void; selected?: boolean; disabled?: boolean; style?: StyleProp<ViewStyle>; textStyle?: StyleProp<TextStyle>; accessibilityLabel?: string; height?: number; align?: 'center' | 'space-between' }) {
+  const { theme } = useTheme();
+  const c = theme.c;
+  const content = children ?? <Text numberOfLines={1} style={[{ fontFamily: fonts.uiMedium, fontSize: rem(0.8), lineHeight: rem(0.8) * 1.2, color: selected ? c.selectedText : c.text }, textStyle]}>{label}</Text>;
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label} accessibilityState={{ disabled, expanded: selected }} disabled={disabled}
+      onPress={() => { tap(); onPress?.(); }}
+      style={({ pressed }) => [{ minHeight: height, height, borderRadius: webRadius.control, borderWidth: 1, borderColor: selected ? c.selectedBorder : c.border, backgroundColor: pressed ? c.washSecondary : c.surfaceSubtle, overflow: 'hidden', opacity: disabled ? 0.5 : 1 },
+        selected ? { shadowColor: c.edge2, shadowOpacity: 0.34, shadowRadius: 6, shadowOffset: { width: 0, height: 0 } } : null, style]}>
+      {selected && theme.selected ? <LinearGradient colors={theme.selected.colors} locations={theme.selected.locations} start={theme.selected.start} end={theme.selected.end} style={{ position: 'absolute', inset: 0 }} /> : null}
+      <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: align, gap: 8, paddingHorizontal: 12 }}>{content}</View>
+    </Pressable>
+  );
+}
+
+/**
+ * MuseChoiceMenu: the trigger reads "value ⌄" across the full cell (planning-control background); choosing opens the
+ * same glass list of options, the selected one checked.
+ */
+export function ChoiceMenu<T extends string>({ label, value, options, onSelect, style }: { label: string; value: T; options: readonly { id: T; label: string }[]; onSelect: (id: T) => void; style?: StyleProp<ViewStyle> }) {
+  const { theme } = useTheme();
+  const c = theme.c;
+  const [open, setOpen] = useState(false);
+  const [anchor, setAnchor] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
+  const ref = React.useRef<React.ComponentRef<typeof View>>(null);
+  const current = options.find((o) => o.id === value)?.label ?? '';
+  return (
+    <View ref={ref} style={style} collapsable={false}>
+      <MuseButton accessibilityLabel={`${label}: ${current}`} selected={open} align="space-between" onPress={() => ref.current?.measureInWindow((x, y, w, h) => { setAnchor({ x, y, w, h }); setOpen(true); })}>
+        <Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: fonts.uiMedium, fontSize: rem(0.8), color: open ? c.selectedText : c.text }}>{current}</Text>
+        <View style={{ transform: [{ rotate: open ? '180deg' : '0deg' }] }}><Icon name="chevron" size={14} color={c.muted} /></View>
+      </MuseButton>
+      <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
+        <Pressable style={{ flex: 1 }} onPress={() => setOpen(false)} accessibilityLabel="Close menu">
+          {anchor ? (
+            <View accessibilityRole="menu" style={{ position: 'absolute', left: anchor.x, top: anchor.y + anchor.h + 6, minWidth: Math.max(anchor.w, 200), padding: 6, gap: 2, borderRadius: 16, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceRaised, shadowColor: '#000', shadowOpacity: theme.dark ? 0.45 : 0.16, shadowRadius: 18, shadowOffset: { width: 0, height: 8 } }}>
+              {options.map((o) => {
+                const on = o.id === value;
+                return (
+                  <Pressable key={o.id} accessibilityRole="menuitem" accessibilityState={{ selected: on }} onPress={() => { tap(); setOpen(false); if (!on) onSelect(o.id); }}
+                    style={({ pressed }) => ({ minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, borderRadius: webRadius.control, borderWidth: 1, borderColor: on ? c.selectedBorder : 'transparent', backgroundColor: pressed ? c.washSecondary : on ? withAlpha(c.selectedBorder, 0.1) : 'transparent' })}>
+                    <Text style={{ flex: 1, fontFamily: on ? fonts.uiSemibold : fonts.uiMedium, fontSize: rem(0.84), color: on ? c.selectedText : c.text }}>{o.label}</Text>
+                    {on ? <Icon name="check" size={14} color={c.selectedText} /> : null}
+                  </Pressable>
+                );
+              })}
+            </View>
+          ) : null}
+        </Pressable>
+      </Modal>
+    </View>
+  );
+}
+
+/**
+ * .muse-day-drop::after: the selected/today card's top edge, a 24px band of the --muse-edge-gradient border
+ * (115deg hover-start → hover-middle 52% → hover-end) drawn over the card's own 1px border.
+ */
+export function EdgeTop({ width, radius = webRadius.card }: { width: number; radius?: number }) {
+  const { theme } = useTheme();
+  const id = React.useId().replace(/:/g, '');
+  if (!width) return null;
+  return (
+    <View pointerEvents="none" style={{ position: 'absolute', top: -1, left: -1, width: width + 2, height: 24, overflow: 'hidden' }}>
+      <Svg width={width + 2} height={radius * 2 + 4}>
+        <Defs><SvgGradient id={id} x1="0" y1="0.3" x2="1" y2="0.7"><Stop offset="0" stopColor={theme.c.edge1} /><Stop offset="0.52" stopColor={theme.c.edge2} /><Stop offset="1" stopColor={theme.c.edge3} /></SvgGradient></Defs>
+        <Rect x={1} y={1} width={width} height={radius * 2 + 2} rx={radius} ry={radius} fill="none" stroke={`url(#${id})`} strokeWidth={2} />
+      </Svg>
+    </View>
+  );
+}

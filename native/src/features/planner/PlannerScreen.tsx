@@ -1,174 +1,139 @@
-import { openModule } from '@native/navigation/openModule';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { router } from 'expo-router';
 import { View } from 'react-native';
-import { weekDates } from '@/lib/dates';
-import { monthGrid } from '@/lib/agenda';
-import { Pressable } from 'react-native';
-import { useTheme } from '@native/theme/ThemeProvider';
-import { withAlpha } from '@native/theme/ink';
-import { fonts } from '@native/theme/tokens';
-import { createTask } from '@/lib/planner';
-import { Screen, DateStepper, Section, Sheet } from '@native/components/Screen';
-import { Card, Divider } from '@native/components/Surfaces';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useBarHeight } from '@native/navigation/barHeight';
+import { shiftDate, weekDates } from '@/lib/dates';
+import { visiblePlannerTabs, type PlannerTab } from '@/lib/agenda';
+import { PLANNING_WINDOW_DAYS, emptyPlannerFilters, filterPlannerTasks, type PlannerFilters } from '@/lib/planner';
+import { projectTasks } from '@/lib/planner-occurrences';
+import { parseTasksView, tasksViews, type TasksView } from '@/lib/running-list';
+import type { PlannedTask } from '@/lib/models';
+import { Screen } from '@native/components/Screen';
+import { ModuleNav } from '@native/components/ModuleNav';
+import { ErrorState, Loading } from '@native/components/Feedback';
 import { Text } from '@native/components/Text';
-import { Chip, Field, IconButton, Segmented, Button } from '@native/components/Controls';
-import { DateField, TimeField } from '@native/components/DateField';
-import { Empty, ErrorState, Loading, SaveStatus } from '@native/components/Feedback';
+import { Icon } from '@native/components/Icon';
+import { WeekStrip } from '@native/components/WeekStrip';
+import { ChoiceMenu, MuseButton, TOUCH, rem } from '@native/components/MusePrimitives';
 import { stores, useModule, refresh } from '@native/data/stores';
-import { useSelectedDate, relativeDay, shortDate, longDate } from '@native/data/hooks';
-import { dayAgenda, TaskRow, EventRow } from './items';
-import { clockLabel } from '@/lib/data/planner';
+import { useSelectedDate } from '@native/data/hooks';
+import { useTheme } from '@native/theme/ThemeProvider';
+import { fonts } from '@native/theme/tokens';
+import { PlannerDay } from './PlannerDay';
+import { TaskListSheet } from './TaskListSheet';
+import { RunningWeek } from './RunningWeek';
+import { PagesScreen } from './PagesScreen';
 
-type Mode = 'day' | 'week' | 'month' | 'list';
-type PlannerStoreT = ReturnType<typeof stores.planner>;
+const TASKS_VIEW_KEY = 'muse.planner.tasksView';
 
-/** Planner on iPhone: Day, Week and the Task List (unplanned tasks), one add sheet for tasks and events. */
+/** Planner's section nav (MuseSectionNav "Planner views"): Tasks · Intentions · Reflections, with the web's glyphs. */
+function PlannerNav({ tab, onTab }: { tab: PlannerTab; onTab: (t: PlannerTab) => void }) {
+  return <ModuleNav ns="planner" value={tab} onChange={onTab} tabs={visiblePlannerTabs.map((t) => ({ id: t.id, label: t.label, icon: t.id === 'tasks' ? 'check' : t.id === 'intentions' ? 'envision' : 'journal' }))} />;
+}
+
+/** Daily priorities (★) for the visible range, read from the same Daily store as Today. */
+function usePriorityIds(start: string, end: string) {
+  const daily = stores.daily();
+  const snap = useSyncExternalStore(daily.subscribe, daily.getSnapshot);
+  useEffect(() => { void daily.loadRange(start, end); }, [daily, start, end]);
+  return useMemo(() => new Set(Object.entries(snap.days).filter(([d]) => d >= start && d <= end).flatMap(([, day]) => day.priorities.map((p) => p.task_id)).filter((x): x is string => !!x)), [snap, start, end]);
+}
+
+/**
+ * components/planner/Planner.tsx on iPhone. Same structure as Muse Web: header, section nav, the board toolbar
+ * (Scheduled Board ⌄ · Task List · N · ⚙), the week strip with ‹ › beside it, and the focused day card.
+ */
 export function PlannerScreen() {
+  const [tab, setTab] = useState<PlannerTab>('tasks');
+  const nav = <PlannerNav tab={tab} onTab={setTab} />;
+  if (tab === 'intentions' || tab === 'reflections') return <PagesScreen key={tab} kind={tab} nav={nav} />;
+  return <TasksTab nav={nav} />;
+}
+
+function TasksTab({ nav }: { nav: React.ReactNode }) {
+  const { theme } = useTheme();
+  const barHeight = useBarHeight();
   const sel = useSelectedDate();
-  const [mode, setMode] = useState<Mode>('day');
+  const date = sel.date, today = sel.today;
   const [view, store] = useModule(stores.planner);
-  const [adding, setAdding] = useState<null | 'task' | 'event'>(null);
-  const toggle = (id: string) => store.dispatch({ type: 'task/toggle', id, now: new Date().toISOString() });
+  const { state } = view;
+  const dispatch = store.dispatch;
+  const [tasksView, setTasksView] = useState<TasksView>('board');
+  useEffect(() => { void AsyncStorage.getItem(TASKS_VIEW_KEY).then((v) => setTasksView(parseTasksView(v))).catch(() => undefined); }, []);
+  const chooseView = (v: TasksView) => { setTasksView(v); void AsyncStorage.setItem(TASKS_VIEW_KEY, v).catch(() => undefined); };
+  const [listOpen, setListOpen] = useState(false);
+  const [workspaceId, setWorkspace] = useState('');
+  const [filters, setFilters] = useState<PlannerFilters>(emptyPlannerFilters);
+  const [search, setSearch] = useState('');
+
+  const workspaceFilter = state.workspaces.some((w) => w.id === workspaceId) ? workspaceId : '';
+  const groupFilter = state.groups.some((g) => g.id === filters.groupId && (!workspaceFilter || g.workspaceId === workspaceFilter)) ? filters.groupId : '';
+  const activeTags = filters.tagIds.filter((id) => state.tags.some((t) => t.id === id));
+  const activeFilters = { ...filters, groupId: groupFilter, tagIds: activeTags };
+  const days = Array.from({ length: PLANNING_WINDOW_DAYS }, (_, i) => shiftDate(date, i));
+  const week = weekDates(date);
+  const priorityStart = [today, date, week[0]!].sort()[0]!, priorityEnd = [days[days.length - 1]!, week[6]!].sort()[1]!;
+  const priorityIds = usePriorityIds(priorityStart, priorityEnd);
+  const filtered = filterPlannerTasks(state.tasks, workspaceFilter, activeFilters, search).filter((t) => !filters.priorityOnly || priorityIds.has(t.id));
+  const inbox = filtered.filter((t) => !t.plannedDate);
+  const open = (task: PlannedTask) => router.push({ pathname: '/task/[id]', params: { id: task.seriesId ?? task.id } });
+  const activeTimerTask = state.activeTimer ? state.tasks.find((t) => t.id === state.activeTimer?.taskId) : undefined;
+
+  // The phone shows the focused day of the rolling window (data-mobile-visible = index 0).
+  const day = days[0]!;
+  const dayTasks = projectTasks(filtered, state.occurrences, day, day).filter((t) => t.plannedDate === day);
+  const dayCanonical = projectTasks(state.tasks, state.occurrences, day, day).filter((t) => t.plannedDate === day);
+  const dayEvents = state.events.filter((e) => e.date === day).sort((a, b) => a.dateTime.localeCompare(b.dateTime));
+
+  // Board toolbar on a phone (Agenda.css [data-rows]): 44px | 4 equal columns | 44px, 8px gaps. Row 2 holds the view
+  // menu (columns 1–3), Task List (4–5) and settings (6); with the week strip active the date row is removed.
+  const [rowWidth, setRowWidth] = useState(0);
+  const col = Math.max(0, (rowWidth - TOUCH * 2 - 8 * 5) / 4);
 
   return (
-    <Screen
-      eyebrow={mode === 'list' ? 'Tasks without a day' : longDate(sel.date)}
-      title="Planner"
-      actions={<><SaveStatus view={view} /><IconButton icon="plus" label="Add" filled onPress={() => setAdding('task')} /></>}
-      toolbar={
-        <View style={{ gap: 8 }}>
-          <Segmented<Mode> value={mode} onChange={setMode} options={[{ value: 'day', label: 'Day' }, { value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }, { value: 'list', label: 'Tasks' }]} />
-          <View style={{ flexDirection: 'row', gap: 6 }}>
-            <Chip icon="envision" label="Intentions" onPress={() => openModule('/intentions')} />
-            <Chip icon="journal" label="Reflections" onPress={() => openModule('/reflections')} />
-          </View>
-          {mode !== 'list' ? <DateStepper label={mode === 'week' ? `Week of ${shortDate(weekDates(sel.date)[0]!)}` : mode === 'month' ? new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${sel.date.slice(0, 7)}-15T12:00:00Z`)) : relativeDay(sel.date, sel.today)} isToday={sel.isToday}
-            onPrev={() => mode === 'week' ? sel.set(shift(weekDates(sel.date)[0]!, -7)) : mode === 'month' ? sel.set(shift(`${sel.date.slice(0, 7)}-01`, -1)) : sel.prev()}
-            onNext={() => mode === 'week' ? sel.set(shift(weekDates(sel.date)[0]!, 7)) : mode === 'month' ? sel.set(shift(`${sel.date.slice(0, 7)}-28`, 7).slice(0, 8) + '01') : sel.next()} onToday={sel.goToday} /> : null}
-        </View>
-      }
-      refreshing={!!view.refreshing}
-      onRefresh={() => refresh(store)}
-    >
+    <Screen title="Planner" toolbar={nav} refreshing={!!view.refreshing} onRefresh={() => refresh(store)} contentGap={8}>
       {!view.loaded && !view.error ? <Loading label="Opening your plans…" /> : null}
       {view.error ? <ErrorState message={view.error} onRetry={() => store.retry()} onDiscard={view.conflict ? () => void store.discard() : undefined} /> : null}
-      {view.loaded && mode === 'day' ? <DayCard date={sel.date} view={view} toggle={toggle} onAdd={setAdding} /> : null}
-      {view.loaded && mode === 'week' ? weekDates(sel.date).map((d) => <DayCard key={d} date={d} view={view} toggle={toggle} compact title={relativeDay(d, sel.today)} />) : null}
-      {view.loaded && mode === 'month' ? <><MonthGrid date={sel.date} today={sel.today} view={view} onPick={sel.set} /><DayCard date={sel.date} view={view} toggle={toggle} title={relativeDay(sel.date, sel.today)} onAdd={setAdding} /></> : null}
-      {view.loaded && mode === 'list' ? <TaskList view={view} toggle={toggle} /> : null}
-      <AddSheet kind={adding} date={mode === 'list' ? undefined : sel.date} store={store} view={view} onClose={() => setAdding(null)} onKind={setAdding} />
+      {view.loaded ? (
+        <>
+          {tasksView === 'running' ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <MuseButton accessibilityLabel="Previous week" style={{ width: TOUCH }} onPress={() => sel.set(shiftDate(date, -7))}><View style={{ transform: [{ rotate: '90deg' }] }}><Icon name="chevron" size={16} color={theme.c.text} /></View></MuseButton>
+              <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+                <Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: fonts.display, fontSize: rem(1.2), color: theme.c.text }}>{rangeTitle(week[0]!, week[6]!)}</Text>
+                {!week.includes(today) ? <MuseButton label="Today" height={30} style={{ borderRadius: 999 }} onPress={sel.goToday} /> : null}
+              </View>
+              <MuseButton accessibilityLabel="Next week" style={{ width: TOUCH }} onPress={() => sel.set(shiftDate(date, 7))}><View style={{ transform: [{ rotate: '-90deg' }] }}><Icon name="chevron" size={16} color={theme.c.text} /></View></MuseButton>
+            </View>
+          ) : null}
+          <View onLayout={(e) => setRowWidth(e.nativeEvent.layout.width)} style={{ flexDirection: 'row', gap: 8, opacity: rowWidth ? 1 : 0 }}>
+            <ChoiceMenu label="Tasks view" value={tasksView} options={tasksViews} onSelect={chooseView} style={{ width: tasksView === 'board' ? TOUCH + col * 2 + 16 : TOUCH + col * 4 + 32 }} />
+            {tasksView === 'board' ? <MuseButton label={`Task List · ${inbox.length}`} style={{ width: col * 2 + 8 }} onPress={() => setListOpen(true)} accessibilityLabel={`Task List, ${inbox.length} tasks`} /> : null}
+            <MuseButton accessibilityLabel="Board Settings" style={{ width: TOUCH, padding: 0 }} onPress={() => router.push('/settings')}><Icon name="settings" size={16} color={theme.c.text} /></MuseButton>
+          </View>
+          {tasksView === 'board' ? (
+            <>
+              <WeekStrip selectedDate={date} today={today} onChange={sel.set} onPrevious={() => sel.set(shiftDate(date, -1))} onNext={() => sel.set(shiftDate(date, 1))} previousLabel="Previous planning day" nextLabel="Next planning day" />
+              {activeTimerTask ? (
+                <Text accessibilityRole="alert" style={{ fontFamily: fonts.ui, fontSize: rem(0.75), color: theme.c.muted }}>
+                  Timer running: {activeTimerTask.title}. <Text onPress={() => open(activeTimerTask)} style={{ color: theme.c.link }}>Open timer</Text>
+                </Text>
+              ) : null}
+              <PlannerDay day={day} today={today} selected tasks={dayTasks} canonical={dayCanonical} events={dayEvents} state={state} dispatch={dispatch} onOpen={open}
+                priorityIds={priorityIds} workspaceId={workspaceFilter || undefined} groupId={groupFilter || undefined} tagIds={activeTags} bottomInset={barHeight + 8} />
+            </>
+          ) : (
+            <RunningWeek week={week} today={today} tasks={filtered} state={state} dispatch={dispatch} onOpen={open} priorityIds={priorityIds} />
+          )}
+        </>
+      ) : null}
+      <TaskListSheet visible={listOpen} onClose={() => setListOpen(false)} tasks={filtered} state={state} dispatch={dispatch} onOpen={(t) => { setListOpen(false); open(t); }}
+        today={today} boardDays={days} priorityIds={priorityIds} workspaceId={workspaceFilter} onWorkspace={(id) => { setWorkspace(id); setFilters((f) => ({ ...f, groupId: '' })); }}
+        search={search} onSearch={setSearch} groupId={groupFilter || undefined} tagIds={activeTags} />
     </Screen>
   );
 }
-/** Month at a glance (lib/agenda.ts monthGrid, Monday first): dots for events and open tasks, tap a day for its plan. */
-function MonthGrid({ date, today, view, onPick }: { date: string; today: string; view: ReturnType<PlannerStoreT['getSnapshot']>; onPick: (d: string) => void }) {
-  const { theme } = useTheme();
-  const weeks = monthGrid(date);
-  return (
-    <Card pad={8}>
-      <View style={{ flexDirection: 'row' }}>{['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => <Text key={i} variant="meta" tone="muted" center style={{ flex: 1 }}>{d}</Text>)}</View>
-      {weeks.map((w, wi) => (
-        <View key={wi} style={{ flexDirection: 'row' }}>
-          {w.map((d, i) => {
-            if (!d) return <View key={i} style={{ flex: 1, height: 44 }} />;
-            const { tasks, events } = dayAgenda(view.state, d);
-            const open = tasks.filter((t) => !t.complete).length, on = d === date;
-            return (
-              <Pressable key={d} accessibilityLabel={`${d}: ${events.length} events, ${open} open tasks`} onPress={() => onPick(d)}
-                style={{ flex: 1, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 10, backgroundColor: on ? withAlpha(theme.c.selectedBorder, 0.18) : 'transparent' }}>
-                <Text variant="label" color={d === today ? theme.c.cardAccent : undefined} style={{ fontFamily: d === today ? fonts.uiBold : fonts.uiMedium }}>{Number(d.slice(8))}</Text>
-                <View style={{ flexDirection: 'row', gap: 2, height: 5 }}>
-                  {events.length ? <View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: theme.c.cardIcon1 }} /> : null}
-                  {open ? <View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: theme.c.cardIcon2 }} /> : null}
-                </View>
-              </Pressable>
-            );
-          })}
-        </View>
-      ))}
-    </Card>
-  );
-}
-const shift = (d: string, n: number) => { const x = new Date(`${d}T12:00:00Z`); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
 
-function DayCard({ date, view, toggle, compact, title, onAdd }: { date: string; view: ReturnType<PlannerStoreT['getSnapshot']>; toggle: (id: string) => void; compact?: boolean; title?: string; onAdd?: (k: 'task' | 'event') => void }) {
-  const { tasks, events } = dayAgenda(view.state, date);
-  const open = tasks.filter((t) => !t.complete), done = tasks.filter((t) => t.complete);
-  if (compact && !tasks.length && !events.length) return <Text variant="meta" tone="muted" style={{ paddingHorizontal: 4 }}>{title} · nothing planned</Text>;
-  return (
-    <Card>
-      <Section title={title ?? 'Tasks & events'} detail={tasks.length ? `${done.length} of ${tasks.length} done` : undefined}>
-        {events.map((e) => <EventRow key={e.id} event={e} />)}
-        {events.length && tasks.length ? <Divider /> : null}
-        {open.map((t) => <TaskRow key={t.id} task={t} state={view.state} onToggle={() => toggle(t.id)} />)}
-        {done.length ? <Text variant="eyebrow" tone="muted" style={{ marginTop: 4 }}>Done</Text> : null}
-        {done.map((t) => <TaskRow key={t.id} task={t} state={view.state} onToggle={() => toggle(t.id)} />)}
-        {!tasks.length && !events.length ? <Empty icon="calendar" title="Nothing planned" action={onAdd ? { label: 'Add a task', onPress: () => onAdd('task') } : undefined} /> : null}
-      </Section>
-    </Card>
-  );
-}
-
-function TaskList({ view, toggle }: { view: ReturnType<PlannerStoreT['getSnapshot']>; toggle: (id: string) => void }) {
-  const [workspace, setWorkspace] = useState<string>('');
-  const unplanned = view.state.tasks.filter((t) => !t.plannedDate && !t.complete && (!workspace || t.workspaceId === workspace));
-  return (
-    <>
-      {view.state.workspaces.length > 1 ? (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-          <Chip label="All" selected={!workspace} onPress={() => setWorkspace('')} />
-          {view.state.workspaces.map((w) => <Chip key={w.id} label={w.name} selected={workspace === w.id} onPress={() => setWorkspace(w.id)} />)}
-        </View>
-      ) : null}
-      <Card>
-        <Section title="Task List" detail={`${unplanned.length} open`}>
-          {unplanned.map((t, i) => <View key={t.id}>{i ? <Divider inset={34} /> : null}<TaskRow task={t} state={view.state} onToggle={() => toggle(t.id)} /></View>)}
-          {!unplanned.length ? <Empty icon="check" title="All clear" detail="Tasks without a day land here." /> : null}
-        </Section>
-      </Card>
-    </>
-  );
-}
-
-function AddSheet({ kind, date, store, view, onClose, onKind }: { kind: null | 'task' | 'event'; date?: string; store: PlannerStoreT; view: ReturnType<PlannerStoreT['getSnapshot']>; onClose: () => void; onKind: (k: 'task' | 'event') => void }) {
-  const [title, setTitle] = useState('');
-  const [day, setDay] = useState<string | undefined>(date);
-  const [time, setTime] = useState<string | undefined>();
-  const [endTime, setEndTime] = useState<string | undefined>();
-  const [location, setLocation] = useState('');
-  const firstWorkspace = view.state.workspaces[0]?.id ?? '';
-  const [workspaceId, setWorkspaceId] = useState('');
-  const ws = workspaceId || firstWorkspace;
-  useEffect(() => { if (kind) { setDay(date); setTitle(''); setTime(undefined); setEndTime(undefined); setLocation(''); } }, [kind, date]);
-  const valid = !!title.trim() && title.length <= 160 && (kind === 'event' ? !!day : !!ws);
-  function save() {
-    if (!valid) return;
-    const id = crypto.randomUUID();
-    if (kind === 'task') {
-      const task = createTask(title, ws, id, new Date().toISOString(), day);
-      store.dispatch({ type: 'task/add', task: time ? { ...task, timeSlot: time } : task });
-    } else if (day) {
-      store.dispatch({ type: 'event/add', event: { id, kind: 'event', title: title.trim(), date: day, dateTime: `${day}T${time ?? '00:00'}`, time: time ? clockLabel(time) : 'All day', ...(time ? {} : { allDay: true }), ...(time && endTime && endTime > time ? { endTime } : {}), ...(location.trim() ? { location: location.trim() } : {}), status: 'confirmed' } });
-    }
-    onClose();
-  }
-  return (
-    <Sheet visible={!!kind} title={kind === 'event' ? 'New event' : 'New task'} onClose={onClose} onDone={save} doneLabel="Add" doneDisabled={!valid}>
-      <Segmented value={kind ?? 'task'} onChange={(k) => onKind(k)} options={[{ value: 'task', label: 'Task' }, { value: 'event', label: 'Event' }]} />
-      <Field label="Title" value={title} onChangeText={setTitle} maxLength={160} autoFocus returnKeyType="done" onSubmitEditing={save} placeholder={kind === 'event' ? 'Dinner with…' : 'What needs doing?'} />
-      <DateField label={kind === 'event' ? 'Date' : 'Planned for'} value={day} onChange={setDay} optional={kind === 'task'} emptyLabel="Task List (no day)" />
-      <TimeField label={kind === 'event' ? 'Starts (leave empty for all day)' : 'Time'} value={time} onChange={setTime} />
-      {kind === 'event' && time ? <TimeField label="Ends" value={endTime} onChange={setEndTime} /> : null}
-      {kind === 'event' ? <Field label="Location" value={location} onChangeText={setLocation} maxLength={200} /> : null}
-      {kind === 'task' && view.state.workspaces.length > 1 ? (
-        <View style={{ gap: 6 }}>
-          <Text variant="meta" tone="muted">Workspace</Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{view.state.workspaces.map((w) => <Chip key={w.id} label={w.name} selected={ws === w.id} onPress={() => setWorkspaceId(w.id)} />)}</View>
-        </View>
-      ) : null}
-      {kind === 'task' && !ws ? <Text variant="meta" tone="urgency">Create a workspace on the web first.</Text> : null}
-      <Button kind="secondary" label={kind === 'event' ? 'Add event' : 'Add task'} onPress={save} disabled={!valid} />
-    </Sheet>
-  );
-}
+const fmtDay = (d: string, year = false) => new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', ...(year ? { year: 'numeric' } : {}), timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`));
+const rangeTitle = (a: string, b: string) => `${fmtDay(a)} – ${fmtDay(b)}`;

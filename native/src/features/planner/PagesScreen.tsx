@@ -21,7 +21,8 @@ const textItems = (arr: unknown) => (Array.isArray(arr) ? arr : []) as Record<st
  * the web (lib/intentions/persistence.ts, lib/reflections/persistence.ts). Writing, lists and items edit here;
  * linked references (aspirations, rituals, boards…), photos and Level 10 ratings are shown and kept as they are.
  */
-export function PagesScreen({ kind }: { kind: Kind }) {
+/** `nav` embeds the page as a Planner tab: Planner's title and section nav lead, as on the web (/planner?view=…). */
+export function PagesScreen({ kind, nav }: { kind: Kind; nav?: React.ReactNode }) {
   const today = useToday();
   const [period, setPeriod] = useState<IntentionPeriod>(kind === 'intentions' ? 'month' : 'week');
   const [anchor, setAnchor] = useState(today);
@@ -52,9 +53,10 @@ export function PagesScreen({ kind }: { kind: Kind }) {
   }
   const periodOptions = (kind === 'intentions' ? intentionPeriods : reviewPeriods).map((p) => ({ value: p.id as IntentionPeriod, label: p.label }));
   return (
-    <Screen title={kind === 'intentions' ? 'Intentions' : 'Reflections'} eyebrow={intentionTitle(range)} back
+    <Screen title={nav ? 'Planner' : kind === 'intentions' ? 'Intentions' : 'Reflections'} eyebrow={nav ? undefined : intentionTitle(range)} back={!nav}
       actions={page ? <Button compact label={dirty ? 'Save' : 'Saved'} disabled={!dirty} busy={busy} onPress={save} /> : undefined}
       toolbar={<View style={{ gap: 8 }}>
+        {nav}
         <Segmented value={period} onChange={(p) => { if (dirty) { Alert.alert('Unsaved changes', 'Save before switching?', [{ text: 'Discard', style: 'destructive', onPress: () => setPeriod(p) }, { text: 'Keep editing', style: 'cancel' }]); return; } setPeriod(p); }} options={periodOptions} />
         <DateStepper label={intentionTitle(range)} isToday={range.start <= today && today <= range.end} onPrev={() => setAnchor(shiftIntention(period, anchor, -1))} onNext={() => setAnchor(shiftIntention(period, anchor, 1))} onToday={() => setAnchor(today)} />
       </View>}>

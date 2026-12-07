@@ -1,3 +1,4 @@
+import { PREVIEW } from './preview';
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { AppState, View } from 'react-native';
 import type { Session } from '@supabase/supabase-js';
@@ -20,6 +21,17 @@ const deviceZone = () => { try { return Intl.DateTimeFormat().resolvedOptions().
 
 /** Signed out → Sign in. Signed in → load the same private profile row the web layout loads. */
 export function SessionGate({ children }: { children: React.ReactNode }) {
+  if (PREVIEW) return <PreviewGate>{children}</PreviewGate>;
+  return <LiveSessionGate>{children}</LiveSessionGate>;
+}
+
+/** Development preview only: a local profile and in-memory stores (src/data/preview.ts). */
+function PreviewGate({ children }: { children: React.ReactNode }) {
+  const [profile] = useState<Profile>(() => { const p = { id: 'preview', firstName: 'Stephanie', timeZone: deviceZone(), email: '' }; startRegistry({ id: p.id, firstName: p.firstName, timeZone: p.timeZone }); return p; });
+  return <ProfileContext.Provider value={profile}>{children}</ProfileContext.Provider>;
+}
+
+function LiveSessionGate({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null | undefined>(undefined);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [error, setError] = useState('');

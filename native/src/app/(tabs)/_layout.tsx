@@ -6,6 +6,7 @@ import { useTheme } from '@native/theme/ThemeProvider';
 import { Icon } from '@native/components/Icon';
 import { Text } from '@native/components/Text';
 import Svg, { Path } from 'react-native-svg';
+import { LinearGradient } from 'expo-linear-gradient';
 import { withAlpha } from '@native/theme/ink';
 import { tap } from '@native/components/Controls';
 import { primaryTabs } from '@native/navigation/destinations';
@@ -13,6 +14,7 @@ import { RoutineDock } from '@native/features/routines/Runner';
 import { MoreSheet } from '@native/navigation/MoreSheet';
 import { registerTabNavigator } from '@native/navigation/openModule';
 import { useState } from 'react';
+import { setBarHeight } from '@native/navigation/barHeight';
 
 /** Every module screen inside (tabs) other than the four bar tabs (folders have their own Stack layout). */
 const MODULE_ROUTES = ['books', 'mindspace', 'rituals', 'routines', 'appearance', 'dreams', 'envision', 'insights', 'intentions', 'reflections', 'money', 'mood', 'settings', 'wellness'] as const;
@@ -29,9 +31,11 @@ function TabBar({ state, navigateToTab }: BarProps) {
   const [more, setMore] = useState(false);
   const insets = useSafeAreaInsets();
   return (
-    <View>
+    <View onLayout={(e) => setBarHeight(e.nativeEvent.layout.height)}>
     <RoutineDock />
-    <View accessibilityRole="tablist" style={{ flexDirection: 'row', marginHorizontal: 10, marginBottom: Math.max(insets.bottom - 8, 6), marginTop: 2, padding: 5, borderRadius: 26, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceRaised, shadowColor: '#000', shadowOpacity: theme.dark ? 0.4 : 0.12, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } }}>
+    {/* Codex's approved native bar (native/src/web/viewport.ts, 250ea9f): .muse-bottom-navigation anchored edge to edge,
+        square corners, no side/bottom border, 6px 12px padding plus the home-indicator inset, four equal 56px links. */}
+    <View accessibilityRole="tablist" style={{ flexDirection: 'row', gap: 4, paddingTop: 6, paddingHorizontal: Math.max(12, insets.left, insets.right), paddingBottom: 6 + insets.bottom, borderTopWidth: 1, borderTopColor: theme.c.edge, backgroundColor: theme.c.surfaceRaised, shadowColor: '#000', shadowOpacity: theme.dark ? 0.35 : 0.08, shadowRadius: 12, shadowOffset: { width: 0, height: -2 } }}>
       {state.routes.map((route, i) => {
         const tab = primaryTabs.find((t) => t.route === route.name);
         if (!tab) return null;
@@ -47,9 +51,10 @@ function TabBar({ state, navigateToTab }: BarProps) {
               if (route.name === 'more') { setMore(true); return; }
               if (state.index !== i) navigateToTab(route.key);
             }}
-            style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2, minHeight: 50, borderRadius: 20, borderWidth: 1.5, borderColor: focused ? theme.c.selectedBorder : 'transparent', backgroundColor: focused ? withAlpha(theme.c.selectedBorder, 0.1) : 'transparent' }}>
+            style={{ flex: 1, minHeight: 56, alignItems: 'center', justifyContent: 'center', gap: 4, padding: 4, borderRadius: 16, borderWidth: 1, borderColor: focused ? theme.c.selectedBorder : 'transparent', overflow: 'hidden' }}>
+            {focused && theme.navigation ? <LinearGradient colors={theme.navigation.colors} locations={theme.navigation.locations} start={theme.navigation.start} end={theme.navigation.end} style={StyleSheet.absoluteFill} /> : null}
             <Icon name={tab.icon} size={22} prismatic strokeWidth={1.7} />
-            <Text variant="meta" color={focused ? theme.c.text : theme.c.muted} style={{ fontSize: 11 }}>{tab.label}</Text>
+            <Text variant="meta" color={focused ? theme.c.navText : theme.c.muted} style={{ fontSize: 10.4 }}>{tab.label}</Text>
             {focused ? <View style={{ position: 'absolute', top: 3, right: 10 }}><Svg width={7} height={12} viewBox="0 0 24 40"><Path d="M12 0C13.7 15.8 15.5 17.8 24 20C15.5 22.2 13.7 24.2 12 40C10.3 24.2 8.5 22.2 0 20C8.5 17.8 10.3 15.8 12 0Z" fill={theme.c.star3 ?? theme.c.primary} /></Svg></View> : null}
           </Pressable>
         );

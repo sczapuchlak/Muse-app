@@ -4,7 +4,9 @@ import { randomUUID, getRandomValues, digest, CryptoDigestAlgorithm } from 'expo
 
 type CryptoLike = { randomUUID?: () => string; getRandomValues?: <T extends ArrayBufferView>(a: T) => T; subtle?: { digest?: (alg: string, data: BufferSource) => Promise<ArrayBuffer> } };
 const g = globalThis as unknown as { crypto?: CryptoLike };
-g.crypto = g.crypto ?? {};
+// Browsers expose crypto as a getter-only global; define it only where it is truly missing (Hermes).
+if (!g.crypto) { try { Object.defineProperty(globalThis, 'crypto', { value: {}, configurable: true, writable: true }); } catch { /* keep the host's */ } }
+if (!g.crypto) throw new Error('crypto is unavailable');
 // Command ids (idempotency keys) for every shared store come from crypto.randomUUID().
 if (!g.crypto.randomUUID) g.crypto.randomUUID = randomUUID as () => string;
 // lib/books/finish.ts derives stable command ids with SHA-256 (crypto.subtle.digest).
