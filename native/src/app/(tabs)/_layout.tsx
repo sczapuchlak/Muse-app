@@ -8,6 +8,7 @@ import { Text } from '@native/components/Text';
 import { AuraLine } from '@native/components/Surfaces';
 import { tap } from '@native/components/Controls';
 import { primaryTabs } from '@native/navigation/destinations';
+import { RoutineDock } from '@native/features/routines/Runner';
 
 type BarProps = Parameters<NonNullable<React.ComponentProps<typeof Tabs>['tabBar']>>[0];
 
@@ -19,6 +20,8 @@ function TabBar({ state, navigateToTab }: BarProps) {
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
   return (
+    <View>
+    <RoutineDock />
     <View accessibilityRole="tablist" style={{ flexDirection: 'row', backgroundColor: theme.c.surfaceRaised, borderTopWidth: StyleSheet.hairlineWidth, borderColor: theme.c.border, paddingBottom: insets.bottom, paddingTop: 6 }}>
       {state.routes.map((route, i) => {
         const tab = primaryTabs.find((t) => t.route === route.name);
@@ -38,6 +41,7 @@ function TabBar({ state, navigateToTab }: BarProps) {
           </Pressable>
         );
       })}
+    </View>
     </View>
   );
 }

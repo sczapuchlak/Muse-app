@@ -34,7 +34,7 @@ export function RitualsScreen() {
   return (
     <Screen
       title="Rituals" back
-      actions={<><SaveStatus view={view} /><IconButton icon="plus" filled label="New ritual" onPress={() => setEditing('new')} /></>}
+      actions={<><SaveStatus view={view} /><IconButton icon="timer" label="Routines and timers" onPress={() => router.push('/routines')} /><IconButton icon="plus" filled label="New ritual" onPress={() => setEditing('new')} /></>}
       toolbar={<DateStepper label={relativeDay(sel.date, sel.today)} isToday={sel.isToday} onPrev={sel.prev} onNext={sel.next} onToday={sel.goToday} />}
       refreshing={false} onRefresh={() => refresh(store)}
     >

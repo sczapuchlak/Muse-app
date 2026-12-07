@@ -8,9 +8,18 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useFonts, Fraunces_400Regular_Italic, Fraunces_500Medium, Fraunces_500Medium_Italic } from '@expo-google-fonts/fraunces';
 import { PlusJakartaSans_400Regular, PlusJakartaSans_500Medium, PlusJakartaSans_600SemiBold, PlusJakartaSans_700Bold } from '@expo-google-fonts/plus-jakarta-sans';
 import { ThemeProvider, useTheme } from '@native/theme/ThemeProvider';
-import { SessionGate } from '@native/data/session';
+import { SessionGate, useProfile } from '@native/data/session';
+import { connectRoutines } from '@native/features/routines/store';
+import { RunnerModal } from '@native/features/routines/Runner';
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
+
+/** App-wide, once signed in: restores a running routine session (it follows you everywhere, like the web's dock). */
+function Signed() {
+  const { id, timeZone } = useProfile();
+  useEffect(() => connectRoutines(id, timeZone), [id, timeZone]);
+  return <RunnerModal />;
+}
 
 function Shell() {
   const { theme, ready } = useTheme();
@@ -23,6 +32,7 @@ function Shell() {
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.c.background }, animation: 'default', gestureEnabled: true }}>
           <Stack.Screen name="(tabs)" />
         </Stack>
+        <Signed />
       </SessionGate>
     </>
   );
