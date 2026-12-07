@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { router } from 'expo-router';
 import { View } from 'react-native';
 import { weekDates } from '@/lib/dates';
 import { createTask } from '@/lib/planner';
@@ -32,6 +33,10 @@ export function PlannerScreen() {
       toolbar={
         <View style={{ gap: 8 }}>
           <Segmented<Mode> value={mode} onChange={setMode} options={[{ value: 'day', label: 'Day' }, { value: 'week', label: 'Week' }, { value: 'list', label: 'Task List' }]} />
+          <View style={{ flexDirection: 'row', gap: 6 }}>
+            <Chip icon="envision" label="Intentions" onPress={() => router.push('/intentions')} />
+            <Chip icon="journal" label="Reflections" onPress={() => router.push('/reflections')} />
+          </View>
           {mode !== 'list' ? <DateStepper label={mode === 'week' ? `Week of ${shortDate(weekDates(sel.date)[0]!)}` : relativeDay(sel.date, sel.today)} isToday={sel.isToday}
             onPrev={() => mode === 'week' ? sel.set(shift(weekDates(sel.date)[0]!, -7)) : sel.prev()}
             onNext={() => mode === 'week' ? sel.set(shift(weekDates(sel.date)[0]!, 7)) : sel.next()} onToday={sel.goToday} /> : null}
