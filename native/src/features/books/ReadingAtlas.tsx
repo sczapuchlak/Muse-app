@@ -19,6 +19,7 @@ import { fonts } from '@native/theme/tokens';
 import { longDate, monthDay } from '@native/data/hooks';
 import { Cover, LogSheet } from './shared';
 import { GoalBar } from './BooksDashboard';
+import { AtlasStreaks } from './AtlasStreaks';
 import { periodSummary, periodRange, type ReadingPeriod } from '@/lib/whimsy/reading-stats';
 import { readsIn, emojiRanking } from '@/lib/whimsy/reading-dna';
 import { readOpinion, isFavoriteRead } from '@/lib/whimsy/reading-cycles';
@@ -55,7 +56,7 @@ export function ReadingAtlas({ records, today, reload }: { records: WhimsyRecord
       {section === 'overview' ? <>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>{(['week', 'month', 'year', 'all'] as ReadingPeriod[]).map((p) => <Chip key={p} label={PERIODS[p]} selected={period === p} onPress={() => setPeriod(p)} />)}</ScrollView>
         <AtlasOverview records={records} today={today} reload={reload} period={period} />
-      </> : (
+      </> : section === 'streak' ? <AtlasStreaks sessions={records.sessions} today={today} /> : (
         <Card><View style={{ gap: 6 }}><Text variant="section">{SECTIONS.find((x) => x.id === section)!.label}</Text><Text variant="meta" tone="muted">Not yet rebuilt for iPhone — open this section on Muse Web for now.</Text><Chip icon="arrow" label="Open on Muse Web" onPress={() => void Linking.openURL(`${webOrigin}/collections/reading-atlas?section=${section}`)} /></View></Card>
       )}
     </View>
