@@ -42,7 +42,11 @@ export function DailyEditHeader({ date, today, firstName, timeZone, onChange }: 
     <View style={{ gap: 14, marginBottom: 6 }}>
       {/* .muse-greeting: text-wrap:balance (two even lines on a phone), the star cluster inline after the last word */}
       {(() => {
-        const [first, second] = balanced(personalizedGreeting(dailyEditSample.greeting, firstName)).split('\n');
+        // Line 1 is everything up to the greeting's last word ("Make room for a little"); line 2 is that word plus the
+        // name ("magic, stephanie.") — with or without a name.
+        const words = personalizedGreeting(dailyEditSample.greeting, firstName).split(' ');
+        const cut = dailyEditSample.greeting.split(' ').length - 1;
+        const first = words.slice(0, cut).join(' '), second = words.slice(cut).join(' ');
         const style = { fontFamily: fonts.displayRegular, fontSize: 33, lineHeight: 39, letterSpacing: -1.3, color: c.text } as const;
         return (
           <View accessible accessibilityRole="header" accessibilityLabel={`${first ?? ''} ${second ?? ''}`.trim()}>
