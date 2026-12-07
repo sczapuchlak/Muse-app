@@ -19,6 +19,8 @@ import { fonts } from '@native/theme/tokens';
 import { longDate, monthDay } from '@native/data/hooks';
 import { Cover, LogSheet } from './BooksScreen';
 import { GoalBar } from './BooksDashboard';
+import { GoalSheet, SessionSheet } from './BooksEditors';
+import type { ReadingSession } from '@/lib/whimsy/models';
 
 type Range = 'month' | 'year' | '30';
 const monthTitle = (m: string) => new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${m}-15T12:00:00Z`));
@@ -35,6 +37,8 @@ export function ReadingAtlas({ records, today, reload }: { records: WhimsyRecord
   const [month, setMonth] = useState(today.slice(0, 7));
   const [day, setDay] = useState(today);
   const [logBook, setLogBook] = useState<Book | null>(null);
+  const [editing, setEditing] = useState<ReadingSession | null>(null);
+  const [goalSheet, setGoalSheet] = useState(false);
   const byDay = useMemo(() => { try { return readingByDay(sessions); } catch { return []; } }, [sessions]);
   const [start, end] = range === 'month' ? [`${month}-01`, shiftDate(`${shiftDate(`${month}-28`, 7).slice(0, 7)}-01`, -1)] : range === 'year' ? [`${month.slice(0, 4)}-01-01`, `${month.slice(0, 4)}-12-31`] : [shiftDate(today, -29), today];
   const inRange = byDay.filter((d) => d.date >= start && d.date <= end);
@@ -91,11 +95,11 @@ export function ReadingAtlas({ records, today, reload }: { records: WhimsyRecord
       <Card>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 }}><IconTile name="calendar" size={22} tone={0} /><Text variant="section" style={{ flex: 1 }}>{longDate(day)}</Text></View>
         {daySessions.map((s) => { const b = books.find((x) => x.id === s.bookId); return (
-          <Pressable key={s.id} onPress={() => b && setLogBook(b)} onLongPress={() => b && router.push({ pathname: '/books/[id]', params: { id: b.id } })} style={{ flexDirection: 'row', gap: 10, alignItems: 'center', paddingVertical: 4 }}>
+          <Pressable key={s.id} onPress={() => setEditing(s)} onLongPress={() => b && router.push({ pathname: '/books/[id]', params: { id: b.id } })} style={{ flexDirection: 'row', gap: 10, alignItems: 'center', paddingVertical: 4 }}>
             {b ? <Cover book={b} size={30} /> : null}
             <View style={{ flex: 1 }}><Text variant="label" numberOfLines={1}>{b?.title ?? 'A book'}</Text><Text variant="meta" tone="muted">{Math.round(sessionSeconds(s) / 60)} min{s.pages ? ` · ${s.pages} pages` : ''}{s.startingPage !== undefined && s.endingPage !== undefined ? ` · p. ${s.startingPage}–${s.endingPage}` : ''}{s.reread ? ' · reread' : ''}</Text></View>
           </Pressable>); })}
-        {!daySessions.length ? <Text variant="meta" tone="muted">No reading recorded this day.</Text> : <Text variant="meta" tone="muted">Tap a session to log more for that book; press and hold to open it.</Text>}
+        {!daySessions.length ? <Text variant="meta" tone="muted">No reading recorded this day.</Text> : <Text variant="meta" tone="muted">Tap a session to edit or delete it; press and hold to open the book.</Text>}
       </Card>
       {done.length ? (
         <Card>
@@ -104,9 +108,11 @@ export function ReadingAtlas({ records, today, reload }: { records: WhimsyRecord
         </Card>
       ) : null}
       <Card>
-        <Text variant="section">{year} reading challenge</Text>
+        <Pressable onPress={() => setGoalSheet(true)}><Text variant="section">{year} reading challenge  <Text variant="meta" tone="link">Edit</Text></Text></Pressable>
         {chP ? <><GoalBar done={chP.done} target={chP.target} /><Text variant="meta" tone="muted">{chP.reached ? 'Reached — beautifully done.' : `${chP.remaining} to go`}</Text></> : <Text variant="meta" tone="muted">No challenge set for {year}.</Text>}
       </Card>
+      <SessionSheet session={editing} onClose={() => setEditing(null)} onSaved={reload} />
+      <GoalSheet visible={goalSheet} goals={goals} today={today} onClose={() => setGoalSheet(false)} onSaved={reload} />
       {logBook ? <LogSheet visible book={logBook} sessions={sessions} onClose={() => { setLogBook(null); reload(); }} /> : null}
     </View>
   );

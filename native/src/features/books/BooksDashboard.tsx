@@ -23,6 +23,8 @@ import { supabase } from '@native/lib/supabase';
 import { monthDay } from '@native/data/hooks';
 import { Cover, LogSheet } from './BooksScreen';
 import { BookEditor } from './BookEditor';
+import { GoalSheet } from './BooksEditors';
+import { activeDailyGoal, targetOn } from '@/lib/whimsy/daily-goal';
 
 const monthLong = (m: string) => new Intl.DateTimeFormat('en-US', { month: 'long', timeZone: 'UTC' }).format(new Date(`${m}-01T12:00:00Z`));
 const monthShort = (m: string) => new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'UTC' }).format(new Date(`${m}-01T12:00:00Z`));
@@ -78,6 +80,7 @@ export function BooksDashboard({ records, today, reload, onTab }: { records: Whi
   const [moveBook, setMoveBook] = useState<Book | null>(null);
   const [nextRead, setNextRead] = useState(false);
   const [spun, setSpun] = useState<string | null>(null);
+  const [goalSheet, setGoalSheet] = useState<null | 'year' | 'month' | 'daily'>(null);
   const live = books.filter((b) => !b.archivedAt);
   const streak = useMemo(() => streakDetail(sessions, today), [sessions, today]);
   const upNext = upNextQueue(plans.entries, live, today, 8);
@@ -86,7 +89,8 @@ export function BooksDashboard({ records, today, reload, onTab }: { records: Whi
   const yearP = challenge ? challengeProgress(challenge, books, year, today) : null;
   const planned = planEntries(plans.entries, 'month', month).map((e) => live.find((b) => b.id === e.bookId)).filter((b): b is Book => !!b);
   const monthP = monthProgress(goals, books, planned, month);
-  const daily = goals.find((g) => g.period === 'day' && g.start <= today && today <= g.end);
+  // The web's daily goal: the active minutes-per-day goal and its target for today (target history kept).
+  const dailyGoal = activeDailyGoal(goals), dailyTarget = dailyGoal ? targetOn(dailyGoal, today) : null;
   const byDay = useMemo(() => { try { return readingByDay(sessions); } catch { return []; } }, [sessions]);
   const todayMinutes = Math.round((byDay.find((d) => d.date === today)?.seconds ?? 0) / 60);
   const last30 = Array.from({ length: 30 }, (_, i) => shiftDate(today, i - 29)).map((d) => byDay.find((x) => x.date === d) ?? { date: d, seconds: 0, pages: 0 });
@@ -139,12 +143,12 @@ export function BooksDashboard({ records, today, reload, onTab }: { records: Whi
 
       {/* 3 · Goals */}
       <Card>
-        <Head icon="favorite" title="Goals" tone={2} onPress={() => onTab('atlas')} />
+        <Head icon="favorite" title="Goals" tone={2} right={<Chip icon="edit" label="Edit" onPress={() => setGoalSheet('year')} />} />
         <View style={{ gap: 8 }}>
           {yearP ? <View style={{ gap: 4 }}><Text variant="label">{year} reading challenge</Text><GoalBar done={yearP.done} target={yearP.target} /><CoverRow books={yearP.reads.map((r) => books.find((b) => b.id === r.bookId)).filter((b): b is Book => !!b)} checks /></View>
-            : <Text variant="meta" tone="muted">No {year} reading challenge yet.</Text>}
+            : <Pressable onPress={() => setGoalSheet('year')}><Text variant="meta" tone="link">Set a {year} reading challenge</Text></Pressable>}
           {monthP.target ? <View style={{ gap: 4 }}><Text variant="label">{monthLong(month)}{monthP.source === 'plan' ? ' · from your plan' : ''}</Text><GoalBar done={monthP.done} target={monthP.target} /><CoverRow books={planned} checks /></View> : null}
-          {daily ? <View style={{ gap: 4 }}><Text variant="label">Daily goal</Text><GoalBar done={daily.unit === 'minutes' ? todayMinutes : 0} target={daily.target} unit={daily.unit} /></View> : null}
+          {dailyGoal && dailyTarget ? <View style={{ gap: 4 }}><Text variant="label">Daily goal</Text><GoalBar done={todayMinutes} target={dailyTarget} unit="minutes" /></View> : <Pressable onPress={() => setGoalSheet('daily')}><Text variant="meta" tone="link">Set a daily reading goal</Text></Pressable>}
         </View>
       </Card>
 
@@ -201,6 +205,7 @@ export function BooksDashboard({ records, today, reload, onTab }: { records: Whi
       </Card>
 
       {logBook ? <LogSheet visible book={logBook} sessions={sessions} onClose={() => { setLogBook(null); reload(); }} /> : null}
+      <GoalSheet visible={!!goalSheet} goals={goals} today={today} initial={goalSheet ?? 'year'} onClose={() => setGoalSheet(null)} onSaved={reload} />
       <BookEditor book={moveBook} visible={!!moveBook} onClose={() => setMoveBook(null)} onSaved={reload} />
       <Sheet visible={nextRead} title="Choose your next read" onClose={() => setNextRead(false)}>
         <Text variant="meta" tone="muted">Move a book from To Be Read to Currently Reading. Its notes, progress and sessions stay with the same book.</Text>
