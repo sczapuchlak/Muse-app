@@ -22,6 +22,7 @@ export const nativeRoutes: Record<string, string | undefined> = {
   money: '/money',
   notes: '/mindspace',
   collections: '/books',
+  dreams: '/dreams',
   appearance: '/appearance',
   settings: '/settings',
 };

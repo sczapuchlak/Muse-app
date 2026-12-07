@@ -29,7 +29,7 @@ let cache: View_ = { records: null, loading: false, error: '' };
 let owner = '';
 const listeners = new Set<() => void>();
 const publish = (n: Partial<View_>) => { cache = { ...cache, ...n }; for (const l of listeners) l(); };
-async function loadBooks(force = false) {
+export async function loadBooks(force = false) {
   const { id } = currentProfile();
   if (owner !== id) { owner = id; cache = { records: null, loading: false, error: '' }; }
   if (cache.loading || (cache.records && !force)) return;
