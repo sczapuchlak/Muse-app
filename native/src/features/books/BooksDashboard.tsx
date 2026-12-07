@@ -7,7 +7,8 @@ import { readPlanEntries, planEntries, periodOf, type PlanEntry } from '@/lib/bo
 import { upNextQueue } from '@/lib/books/up-next';
 import { challengeFor, challengeProgress } from '@/lib/whimsy/reading-challenge';
 import { monthProgress } from '@/lib/whimsy/reading-goals';
-import { streakDetail } from '@/lib/whimsy/reading-streak';
+import { streakDetail, streakCelebration } from '@/lib/whimsy/reading-streak';
+import Svg, { Path } from 'react-native-svg';
 import { readingByDay } from '@/lib/whimsy/integrations';
 import { completionEvents, sessionSeconds } from '@/lib/whimsy/reading-stats';
 import { shiftDate, weekDates } from '@/lib/dates';
@@ -87,6 +88,7 @@ export function BooksDashboard({ records, today, reload, onTab }: { records: Whi
   const { timeZone } = useProfile();
   const live = books.filter((b) => !b.archivedAt);
   const streak = useMemo(() => streakDetail(sessions, today), [sessions, today]);
+  const celebrate = streakCelebration(streak, today);
   const upNext = upNextQueue(plans.entries, live, today, 8);
   const year = today.slice(0, 4), month = periodOf('month', today);
   const challenge = challengeFor(goals, year);
@@ -105,17 +107,25 @@ export function BooksDashboard({ records, today, reload, onTab }: { records: Whi
   const week = weekDates(today);
   return (
     <View style={{ gap: 10 }}>
-      {/* 1 · Reading streak */}
-      <Card>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <IconTile name="sparkle" size={34} tone={2} />
-          <View style={{ flex: 1 }}>
-            <Text variant="title">{streak.current} day{streak.current === 1 ? '' : 's'} <Text variant="label" tone="muted">reading streak</Text></Text>
-            <Text variant="meta" tone="muted">{streak.readToday ? 'You read today.' : 'Read today to keep it going.'} Longest {streak.longest} · {streak.totalDays} reading days{streak.nextMilestone ? ` · next milestone ${streak.nextMilestone}` : ''}</Text>
+      {/* 1 · Reading streak (components/whimsy/ReadingStreak.tsx): count, week of hearts, milestone / keep-it / best */}
+      <Card onPress={() => onTab('atlas')} accessibilityLabel={`Reading streak: ${streak.current} days${streak.readToday ? '' : ', read today to keep it going'}. Personal best ${streak.longest} days.`}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <View style={{ alignItems: 'center', minWidth: 54 }}>
+            <Text variant="display" style={{ fontSize: 32, lineHeight: 36, fontVariant: ['tabular-nums'] }}>{streak.current}</Text>
+            <Text variant="meta" tone="muted">{streak.current === 1 ? 'day' : 'day streak'}</Text>
+          </View>
+          <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'space-between' }}>
+            {streak.week.map((d) => (
+              <View key={d.date} style={{ alignItems: 'center', gap: 2 }}>
+                <Svg width={20} height={18} viewBox="0 0 24 22"><Path d="M12 21s-8.5-5.3-10.4-10.2C.3 7.4 2.4 3 6.6 3c2.4 0 4 1.4 5.4 3.3C13.4 4.4 15 3 17.4 3c4.2 0 6.3 4.4 5 7.8C20.5 15.7 12 21 12 21Z" fill={d.read ? theme.c.cardIcon1 : 'none'} stroke={d.today ? theme.c.cardAccent : withAlpha(theme.c.cardMuted, 0.5)} strokeWidth={d.today ? 2 : 1.4} /></Svg>
+                <Text variant="meta" style={{ fontSize: 10, fontFamily: d.today ? fonts.uiBold : fonts.uiMedium }} tone={d.today ? 'accent' : 'muted'}>{new Intl.DateTimeFormat('en-US', { weekday: 'narrow', timeZone: 'UTC' }).format(new Date(`${d.date}T12:00:00Z`))}</Text>
+              </View>
+            ))}
           </View>
         </View>
-        <View style={{ flexDirection: 'row', gap: 4, marginTop: 8 }}>
-          {week.map((d) => { const on = streak.days.has(d); return <View key={d} style={{ flex: 1, alignItems: 'center', gap: 2 }}><View style={{ width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? theme.c.cardIcon2 : withAlpha(theme.c.cardMuted, 0.12), borderWidth: d === today ? 1.5 : 0, borderColor: theme.c.cardAccent }}>{on ? <Icon name="check" size={12} color="#fff" strokeWidth={2.6} /> : null}</View><Text variant="meta" tone="muted" style={{ fontSize: 10 }}>{new Intl.DateTimeFormat('en-US', { weekday: 'narrow', timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`))}</Text></View>; })}
+        <View style={{ flexDirection: 'row', justifyContent: 'flex-end', marginTop: 4 }}>
+          {celebrate ? <Text variant="label" tone="accent" style={{ fontStyle: 'italic' }}>✦ {celebrate}-day streak!</Text> : streak.current > 0 && !streak.readToday ? <Text variant="label" tone="accent" style={{ fontStyle: 'italic' }}>Read today to keep it</Text> : <Text variant="label" tone="muted">Best <Text variant="label" style={{ fontFamily: fonts.uiBold }}>{streak.longest}</Text></Text>}
+          <Text variant="label" tone="muted"> ›</Text>
         </View>
       </Card>
 
