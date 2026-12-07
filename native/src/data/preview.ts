@@ -3,6 +3,8 @@
  * reducers but an in-memory repository, so layouts can be compared against Muse Web without signing in or touching any
  * Supabase project. Never set in an EAS profile; nothing here reaches a backend.
  */
+import { MoneyStore } from '@/lib/data/money-store';
+import { emptyMoney } from '@/lib/data/money';
 import { PlannerStore } from '@/lib/data/planner-store';
 import { plannerReducer, type PlannerState } from '@/lib/planner';
 import type { DailySnapshot } from '@/lib/data/daily-store';
@@ -87,4 +89,11 @@ export function previewDaily() {
       snap = { ...snap, days: { ...snap.days, [date]: next as never } }; listeners.forEach((l) => l());
     },
   };
+}
+
+export function previewMoney() {
+ let snapshot={revision:1,state:emptyMoney()};
+ snapshot.state.categories=[{id:'food',name:'Food',accent:'primary',archived:false,subcategories:[{id:'groceries',name:'Groceries'}]},{id:'travel',name:'Travel',accent:'secondary',archived:false,subcategories:[]}];
+ snapshot.state.tags=[{id:'essential',name:'Essential',archived:false}];
+ return new MoneyStore({read:async()=>snapshot,write:async(_rev,_id,state)=>{snapshot={revision:snapshot.revision+1,state};return snapshot.revision;}});
 }

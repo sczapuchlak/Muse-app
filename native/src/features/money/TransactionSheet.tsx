@@ -1,0 +1,49 @@
+import React, { useState } from 'react';
+import { Alert, View } from 'react-native';
+import { parseMoney, moneyText, formatMoney, moneyError, type MoneyTransaction, type MoneySplit } from '@/lib/money';
+import { expectedOccurrences, occurrenceRecord, paycheckFor } from '@/lib/money-reconcile';
+import { shiftDate } from '@/lib/dates';
+import { Sheet } from '@native/components/Screen';
+import { Button, Chip, Field, IconButton } from '@native/components/Controls';
+import { ChoiceMenu } from '@native/components/MusePrimitives';
+import { DateField } from '@native/components/DateField';
+import { Text } from '@native/components/Text';
+import type { stores } from '@native/data/stores';
+type Store=ReturnType<typeof stores.money>;
+type Props={value:MoneyTransaction|'new'|null;view:ReturnType<Store['getSnapshot']>;store:Store;today:string;onClose:()=>void};
+export function TransactionSheet(props:Props){return props.value?<Editor key={props.value==='new'?'new':props.value.id} {...props}/>:null;}
+/** Web's complete transaction command, including occurrence materialization and automatic plan matching. */
+function Editor({value,view,store,today,onClose}:Props) {
+ const initial=value&&value!=='new'?value:null,s=view.state;
+ const [id]=useState(initial?.id??crypto.randomUUID()),[merchant,setMerchant]=useState(initial?.merchant??''),[amount,setAmount]=useState(moneyText(initial?.amountCents)),[date,setDate]=useState(initial?.date??today),[category,setCategory]=useState(initial?.categoryId??''),[subcategory,setSubcategory]=useState(initial?.subcategoryId??''),[tags,setTags]=useState(initial?.tagIds??[]),[note,setNote]=useState(initial?.note??''),[payment,setPayment]=useState(initial?.cardId??(initial?.paymentMethodId?`method:${initial.paymentMethodId}`:initial?.paymentMethod)??'debit'),[allocation,setAllocation]=useState(initial?.allocationId??(initial?.unplanned?'none':'')),[bill,setBill]=useState(initial?.billId??''),[wideBills,setWideBills]=useState(false),[transfer,setTransfer]=useState(initial?.transfer??false),[splits,setSplits]=useState<(MoneySplit&{amount:string})[]>((initial?.splits??[]).map(x=>({...x,amount:moneyText(x.amountCents)}))),[showSplits,setShowSplits]=useState(!!initial?.splits.length),[error,setError]=useState('');
+ const near=(d:string)=>Math.abs(Date.parse(`${d}T12:00:00Z`)-Date.parse(`${date}T12:00:00Z`))<=62*86400000;
+ const plans=s.allocations.filter(a=>!a.cardId&&s.paychecks.some(p=>p.id===a.paycheckId&&(near(p.periodStart)||near(p.periodEnd)||(date>=p.periodStart&&date<=p.periodEnd)))||a.id===allocation);
+ const window=wideBills?45:15,occurrences=expectedOccurrences(s,shiftDate(date,-window),shiftDate(date,window),bill?[bill]:[]).filter(o=>bill===o.billId||bill===o.key||!(o.confirmed||(o.amountCents>0&&o.paidCents>=o.amountCents)));
+ const total=parseMoney(amount),sum=splits.reduce((n,x)=>n+(parseMoney(x.amount)??0),0),remaining=total===undefined?null:total-sum;
+ const catOptions=[{id:'',label:'Unassigned'},...s.categories.filter(c=>!c.archived||c.id===category).map(c=>({id:c.id,label:c.name}))];
+ const keyFor=(id:string)=>occurrences.find(o=>o.billId===id)?.key??id;
+ function save(){
+  if(!view.loaded||view.error||store.getSnapshot().error)return;
+  if(total===undefined||splits.some(x=>parseMoney(x.amount)===undefined)){setError('Enter valid amounts with at most two decimal places.');return;}
+  const chosen=occurrences.find(o=>o.key===bill||!!bill&&o.billId===bill),billRecord=chosen?occurrenceRecord(chosen,s):undefined,stored=!billRecord||s.bills.some(b=>b.id===billRecord.id),isCard=s.cards.some(c=>c.id===payment);
+  const record:MoneyTransaction={id,merchant:merchant.trim(),amountCents:total,date,categoryId:category||undefined,subcategoryId:subcategory||undefined,tagIds:tags,paymentMethodId:payment.startsWith('method:')?payment.slice(7):undefined,paymentMethod:isCard?'card':payment,cardId:isCard?payment:undefined,note:note.trim()||undefined,allocationId:allocation&&allocation!=='none'?allocation:undefined,...(allocation==='none'?{unplanned:true}:{}),...(transfer?{transfer:true}:{}),...(billRecord?{billId:billRecord.id}:{}),splits:splits.map(x=>({id:x.id,amountCents:parseMoney(x.amount)!,categoryId:x.categoryId||undefined,subcategoryId:x.subcategoryId||undefined}))};
+  const action={type:'save' as const,collection:'transactions' as const,record},problem=moneyError(stored?s:{...s,bills:[...s.bills,billRecord!]},action);
+  if(problem){setError(problem);return;}if(billRecord&&!stored)store.dispatch({type:'save',collection:'bills',record:billRecord});store.dispatch(action);onClose();
+ }
+ const splitPatch=(id:string,patch:Partial<MoneySplit&{amount:string}>)=>setSplits(splits.map(x=>x.id===id?{...x,...patch}:x));
+ return <Sheet visible title={initial?'Edit transaction':'Add transaction'} onClose={onClose} onDone={save} doneLabel="Save transaction" doneDisabled={!merchant.trim()||total===undefined||!!view.error||remaining!==null&&remaining<0}>
+  <Field accessibilityLabel="Transaction merchant" label="Merchant / description" value={merchant} onChangeText={setMerchant} maxLength={160}/>
+  <View style={{flexDirection:'row',gap:8,alignItems:'center'}}><View style={{flex:1}}><Field accessibilityLabel="Transaction amount" label="Amount · USD" value={amount} onChangeText={setAmount} keyboardType="decimal-pad" placeholder="0.00"/></View><DateField label="Date" value={date} onChange={d=>d&&setDate(d)}/></View>
+  <ChoiceMenu label="Category" value={category} options={catOptions} onSelect={id=>{setCategory(id);setSubcategory('');}}/><ChoiceMenu label="Subcategory" value={subcategory} options={[{id:'',label:'None'},...(s.categories.find(c=>c.id===category)?.subcategories??[]).map(x=>({id:x.id,label:x.name}))]} onSelect={setSubcategory}/>
+  <Text variant="label">Tags · optional</Text><View style={{flexDirection:'row',flexWrap:'wrap',gap:6}}>{s.tags.filter(t=>!t.archived||tags.includes(t.id)).map(t=><Chip key={t.id} label={`#${t.name}`} selected={tags.includes(t.id)} onPress={()=>setTags(tags.includes(t.id)?tags.filter(id=>id!==t.id):[...tags,t.id])}/>)}</View>
+  <ChoiceMenu label="Payment method" value={payment} onSelect={setPayment} options={[{id:'debit',label:'Debit'},{id:'cash',label:'Cash'},{id:'other',label:'Other'},...s.cards.map(c=>({id:c.id,label:c.name})),...s.paymentMethods.map(m=>({id:`method:${m.id}`,label:m.name}))]}/>
+  <Button compact kind="ghost" label="Split across categories · optional" onPress={()=>setShowSplits(!showSplits)}/>
+  {showSplits?<><View style={{gap:10}}>{splits.map((x,i)=><View key={x.id} style={{gap:6}}><View style={{flexDirection:'row',gap:8,alignItems:'center'}}><View style={{flex:1}}><Field label={`Split ${i+1} amount`} accessibilityLabel={`Split ${i+1} amount`} value={x.amount} onChangeText={amount=>splitPatch(x.id,{amount})} keyboardType="decimal-pad"/></View><IconButton icon="trash" label={`Remove split ${i+1}`} onPress={()=>setSplits(splits.filter(y=>y.id!==x.id))}/></View><ChoiceMenu label={`Split ${i+1} category`} value={x.categoryId??''} options={[{id:'',label:'Unassigned'},...s.categories.map(c=>({id:c.id,label:c.name}))]} onSelect={categoryId=>splitPatch(x.id,{categoryId,subcategoryId:undefined})}/><ChoiceMenu label={`Split ${i+1} subcategory`} value={x.subcategoryId??''} options={[{id:'',label:'None'},...(s.categories.find(c=>c.id===x.categoryId)?.subcategories??[]).map(c=>({id:c.id,label:c.name}))]} onSelect={subcategoryId=>splitPatch(x.id,{subcategoryId:subcategoryId||undefined})}/></View>)}</View><Button compact kind="secondary" label="Add split" onPress={()=>setSplits([...splits,{id:crypto.randomUUID(),amountCents:0,amount:''}])}/>{splits.length?<Text variant="meta" tone={remaining!==null&&remaining<0?'urgency':'muted'}>{remaining===null?'Enter the transaction amount':remaining<0?`${formatMoney(-remaining)} over the total`:remaining?`${formatMoney(remaining)} remains unassigned`:'Splits match the transaction total'}</Text>:null}</>:null}
+  <ChoiceMenu label="Counts toward" value={allocation} options={[{id:'',label:`Automatic: by category${paycheckFor(s,date)?` in ${paycheckFor(s,date)!.name}`:''}`},...plans.map(a=>({id:a.id,label:`${a.name} · ${s.paychecks.find(p=>p.id===a.paycheckId)?.name}`})),{id:'none',label:'Not from a paycheck'}]} onSelect={setAllocation}/><Text variant="meta" tone="muted">Automatic counts toward the matching category in the paycheck for this date. Choose a plan to say which paycheck paid for it.</Text>
+  <ChoiceMenu label="Pays a bill" value={keyFor(bill)} options={[{id:'',label:'No bill'},...occurrences.map(o=>({id:o.key,label:`${o.name} · due ${o.dueDate}${o.paidCents?` · ${formatMoney(o.paidCents)} paid so far`:''}`})),...(!wideBills?[{id:'__more',label:'Show more bills (earlier and later)…'}]:[])]} onSelect={id=>id==='__more'?setWideBills(true):setBill(id)}/>
+  <Chip label="Transfer between my own accounts" selected={transfer} onPress={()=>setTransfer(!transfer)}/><Text variant="meta" tone="muted">Transfers aren’t spending and only count toward a plan you choose. Loan and card payments are separate.</Text><Field label="Note" value={note} onChangeText={setNote} maxLength={500} multiline/>
+  {error?<Text variant="meta" tone="urgency">{error}</Text>:null}
+  {initial?<Button kind="danger" label="Delete transaction" onPress={()=>Alert.alert('Delete this transaction?','The recorded card balance and plan totals will reconcile.',[{text:'Keep',style:'cancel'},{text:'Delete',style:'destructive',onPress:()=>{const action={type:'remove' as const,collection:'transactions' as const,id:initial.id},problem=moneyError(store.getSnapshot().state,action);if(problem){setError(problem);return;}store.dispatch(action);onClose();}}])}/>:null}
+  <Text variant="meta" tone="muted">Card purchases update the recorded balance. Card payments are separate, never another expense.</Text>
+ </Sheet>;
+}
