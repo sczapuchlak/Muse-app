@@ -109,6 +109,7 @@ const MAP = {
   planningContainer: ['--frosted-planning-container-background', '--planning-container-background'], planningTask: ['--frosted-planning-task-background', '--planning-task-background'], planningTaskBorder: ['--planning-task-border', '--divider'],
   edge1: ['--hover-start', '--accent-aqua'], edge2: ['--hover-middle', '--accent-purple'], edge3: ['--hover-end', '--accent-pink'],
   completionInk: ['--completion-ink'], completionBadge: ['--completion-badge'], completionCheck: ['--completion-check'], completionHighlight: ['--completion-highlight'], completionShadow: ['--completion-shadow'],
+  waterGlow: ['--water-glow'], waterHighlight: ['--water-gradient-highlight', '--water-gradient-middle'], waterControlBorder: ['--water-control-border', '--glass-border'], aquaEdge: ['--glass-aqua-edge', '--glass-border'],
   moodRed: ['--mood-red'], moodBlue: ['--mood-blue'], moodGreen: ['--mood-green'], moodYellow: ['--mood-yellow'],
 };
 

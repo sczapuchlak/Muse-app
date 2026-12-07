@@ -12,11 +12,16 @@ import { useProfile } from '@native/data/session';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
 import { DailyEditHeader } from './DailyEditHeader';
-import { WaterCard } from './TodayScreen';
 import { dailyCards, defaultPhoneOrder, phoneHidden, phoneList, useDailyLayout, type DailyCardKey, type DailyLayout } from './layout';
 import { PrioritiesCard } from './cards/PrioritiesCard';
 import { ScheduleCard } from './cards/ScheduleCard';
 import { LittleRitualsCard } from './cards/LittleRitualsCard';
+import { WaterCard } from './cards/WaterCard';
+import { MovementCard } from './cards/MovementCard';
+import { GoalsGlanceCard } from './cards/GoalsGlanceCard';
+import { MoodCard } from './cards/MoodCard';
+import { DayPulseCard } from './cards/DayPulseCard';
+import { DayInThreeCard } from './cards/DayInThreeCard';
 
 /**
  * components/DailyEdit.tsx on a phone: the header, "The Daily Edit" with Arrange, then every card in the account's saved
@@ -30,7 +35,7 @@ export function DailyEditScreen() {
   const date = sel.date;
   const [plannerView, planner] = useModule(stores.planner);
   const [, rituals] = useModule(stores.rituals);
-  const [wellnessView, wellness] = useModule(stores.wellness);
+  const [, wellness] = useModule(stores.wellness);
   const daily = useDay(date);
   const { layout, save, error } = useDailyLayout();
   const [arranging, setArranging] = useState(false);
@@ -39,7 +44,12 @@ export function DailyEditScreen() {
     priorities: <PrioritiesCard date={date} />,
     schedule: <ScheduleCard date={date} priorityTaskIds={priorityTaskIds} />,
     rituals: <LittleRitualsCard date={date} today={sel.today} />,
-    water: <WaterCard date={date} view={wellnessView} store={wellness} />,
+    water: <WaterCard date={date} />,
+    movement: <MovementCard date={date} />,
+    goals: <GoalsGlanceCard date={date} today={sel.today} />,
+    mood: <MoodCard date={date} />,
+    pulse: <DayPulseCard date={date} />,
+    dayInThree: <DayInThreeCard date={date} />,
   };
   const hidden = phoneHidden(layout);
   return (

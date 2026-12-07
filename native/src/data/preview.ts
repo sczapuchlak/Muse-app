@@ -7,6 +7,9 @@ import { PlannerStore } from '@/lib/data/planner-store';
 import { plannerReducer, type PlannerState } from '@/lib/planner';
 import type { DailySnapshot } from '@/lib/data/daily-store';
 import { RitualsStore } from '@/lib/data/rituals-store';
+import { WellnessStore } from '@/lib/data/wellness-store';
+import { emptyWellness, type WellnessState } from '@/lib/wellness';
+import { sampleMovementTypes } from '@/lib/sample-taxonomies';
 import type { RitualState } from '@/lib/rituals';
 
 export const PREVIEW = typeof __DEV__ !== 'undefined' && __DEV__ && process.env.EXPO_PUBLIC_MUSE_PREVIEW === '1';
@@ -49,6 +52,15 @@ export function previewRituals() {
   } as unknown as RitualState;
   let snapshot = { revision: 1, state };
   return new RitualsStore({ read: async () => snapshot, write: async (_rev, _id, next) => { snapshot = { revision: snapshot.revision + 1, state: next }; return snapshot.revision; } });
+}
+
+/** Wellness (water, movement, meals) with the web's own store applying actions in memory. */
+export function previewWellness() {
+  const today = iso(new Date());
+  const types = sampleMovementTypes.filter((t) => t.source === 'starter');
+  const state: WellnessState = { ...emptyWellness(), types, quickIds: types.slice(0, 6).map((t) => t.id), water: [{ date: today, total: 48, goal: 80, unit: 'oz' } as never], movement: [{ date: today, typeIds: types.slice(0, 2).map((t) => t.id) }] };
+  let snapshot = { revision: 1, state };
+  return new WellnessStore({ read: async () => snapshot, write: async (_rev: number, _id: string, next: WellnessState) => { snapshot = { revision: snapshot.revision + 1, state: next }; return snapshot.revision; } } as never);
 }
 
 /** The Daily store surface the screens read (record, priorities by day), in memory. */
