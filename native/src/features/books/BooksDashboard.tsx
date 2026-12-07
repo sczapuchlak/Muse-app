@@ -24,6 +24,8 @@ import { monthDay } from '@native/data/hooks';
 import { Cover, LogSheet } from './BooksScreen';
 import { BookEditor } from './BookEditor';
 import { GoalSheet } from './BooksEditors';
+import { ReadingTimerCard, startTimer, useReadingTimer } from './ReadingTimer';
+import { useProfile } from '@native/data/session';
 import { activeDailyGoal, targetOn } from '@/lib/whimsy/daily-goal';
 
 const monthLong = (m: string) => new Intl.DateTimeFormat('en-US', { month: 'long', timeZone: 'UTC' }).format(new Date(`${m}-01T12:00:00Z`));
@@ -81,6 +83,8 @@ export function BooksDashboard({ records, today, reload, onTab }: { records: Whi
   const [nextRead, setNextRead] = useState(false);
   const [spun, setSpun] = useState<string | null>(null);
   const [goalSheet, setGoalSheet] = useState<null | 'year' | 'month' | 'daily'>(null);
+  const timer = useReadingTimer();
+  const { timeZone } = useProfile();
   const live = books.filter((b) => !b.archivedAt);
   const streak = useMemo(() => streakDetail(sessions, today), [sessions, today]);
   const upNext = upNextQueue(plans.entries, live, today, 8);
@@ -155,6 +159,7 @@ export function BooksDashboard({ records, today, reload, onTab }: { records: Whi
       {/* 4 · Reading Desk (currently reading) */}
       <Card>
         <Head icon="bookshelf" title="Reading Desk" sub={reading.length ? `${reading.length} on the go` : undefined} tone={0} />
+        <ReadingTimerCard books={books} sessions={sessions} onBooks={reload} />
         {reading.map((b) => {
           const total = b.totalPages ?? 0, at = b.currentPage ?? 0, pct = total ? Math.round((at / total) * 100) : null;
           const mins = Math.round(sessions.filter((s) => s.bookId === b.id).reduce((n, s) => n + sessionSeconds(s), 0) / 60);
@@ -168,7 +173,7 @@ export function BooksDashboard({ records, today, reload, onTab }: { records: Whi
                 <View style={{ flexDirection: 'row', gap: 6 }}>
                   <Chip icon="bookmark" label="Log" onPress={() => setLogBook(b)} />
                   <Chip icon="arrow" label="Move" onPress={() => setMoveBook(b)} />
-                  <Chip icon="timer" label="Start" onPress={() => open(b.id)} />
+                  <Chip icon="timer" label={timer.timer?.bookId === b.id ? 'Reading…' : 'Start'} selected={timer.timer?.bookId === b.id} onPress={() => { if (!timer.timer && timer.loaded) void startTimer(b, sessions, today, timeZone, reload); }} />
                 </View>
               </View>
             </View>
