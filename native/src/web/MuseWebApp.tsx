@@ -13,6 +13,7 @@ import { parseShareRequest } from './share-policy';
 import { presentShare } from './native-share';
 import { nativeGreetingScript } from './greeting';
 import { nativeCalendarScript } from './calendar';
+import { nativeMobileLayoutScript } from './mobile-layout';
 
 /** One document owns all ordinary routes, immersive editors, web stores, and the actual Muse navigation. */
 export function MuseWebApp() {
@@ -39,7 +40,9 @@ export function MuseWebApp() {
   const shareScript = useMemo(() => origin ? shareBootstrap(origin, shareToken, fileSharing) : '', [origin, shareToken, fileSharing]);
   const greetingScript = useMemo(() => origin ? nativeGreetingScript(origin) : '', [origin]);
   const calendarScript = useMemo(() => origin ? nativeCalendarScript(origin) : '', [origin]);
-  const bootstrap = useMemo(() => origin ? `${webBootstrap(origin)}\n${viewport}\n${shareScript}\n${greetingScript}\n${calendarScript}` : '', [origin, viewport, shareScript, greetingScript, calendarScript]);
+  const mobileLayoutScript = useMemo(() => origin ? nativeMobileLayoutScript(origin) : '', [origin]);
+  const bootstrap = useMemo(() => origin ? `${webBootstrap(origin)}\n${viewport}\n${shareScript}\n${greetingScript}\n${calendarScript}\n${mobileLayoutScript}` : '', [origin, viewport, shareScript, greetingScript, calendarScript, mobileLayoutScript]);
+  useEffect(() => { if (mobileLayoutScript) web.current?.injectJavaScript(mobileLayoutScript); }, [mobileLayoutScript]);
   useEffect(() => { if (greetingScript) web.current?.injectJavaScript(greetingScript); }, [greetingScript]);
   useEffect(() => { if (calendarScript) web.current?.injectJavaScript(calendarScript); }, [calendarScript]);
   useEffect(() => { if (viewport) web.current?.injectJavaScript(viewport); }, [viewport]);

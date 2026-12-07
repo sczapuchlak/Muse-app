@@ -1,3 +1,5 @@
+import { mobileLayoutStyles } from './mobile-layout.ts';
+
 export type NativeInsets = { top: number; bottom: number; left: number; right: number };
 
 /** Native-only geometry. The web's actual atmosphere paints behind the status bar and home indicator. */
@@ -90,6 +92,7 @@ export function nativeViewportScript(insets: NativeInsets, origin: string): stri
         --header-copy-gap: 6px;
       }
     }
+    ${mobileLayoutStyles}
   `;
   return `(() => {
     if (location.origin !== ${JSON.stringify(origin)} || window.top !== window.self) return;
