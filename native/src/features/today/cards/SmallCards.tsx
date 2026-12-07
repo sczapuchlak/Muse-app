@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { router } from 'expo-router';
-import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Circle, G, Line, Path, Text as SvgText } from 'react-native-svg';
 import { dateLabel } from '@/lib/dates';
 import { featuredMantras, parseContent } from '@/lib/inner-compass/modules';
@@ -145,7 +144,6 @@ export function JournalCard({ date }: { date: string }) {
   const go = (id?: string) => (id ? router.push({ pathname: '/journal/[id]', params: { id } }) : openModule('/journal'));
   return (
     <DailyCard tone={5}>
-      <LinearGradient pointerEvents="none" colors={[mixColor(c.secondary, 0.14), 'transparent']} start={{ x: 1, y: 0 }} end={{ x: 0.3, y: 0.6 }} style={{ position: 'absolute', top: -14, right: -14, width: 260, height: 180 }} />
       <CardHeading title="Journal" icon="journal" />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, paddingVertical: 5, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: done ? mixColor(success, 0.5) : c.border, backgroundColor: done ? mixColor(success, 0.14) : mixColor(c.text, 0.04) }}>
@@ -159,12 +157,12 @@ export function JournalCard({ date }: { date: string }) {
           </View>
         ) : null}
       </View>
-      <View style={{ alignItems: 'center', marginTop: 12 }}><WeekConstellation days={days} written={view.written} today={date} /></View>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 16 }}>
+      <View style={{ alignItems: 'center', marginTop: 8 }}><WeekConstellation days={days} written={view.written} today={date} width={250} /></View>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
         {done && latest ? <>
-          <MuseButton selected onPress={() => go(latest.id)} style={{ height: 42, minHeight: 42 }}><Icon name={open ? 'edit' : 'journal'} size={15} color={c.selectedText} /><Text style={{ fontFamily: fonts.uiMedium, fontSize: rem(0.8), color: c.selectedText }}>{open ? 'Keep writing' : 'Open entry'}</Text></MuseButton>
+          <MuseButton primary onPress={() => go(latest.id)} style={{ height: 42, minHeight: 42 }}><Icon name={open ? 'edit' : 'journal'} size={15} color={c.onAccent} /><Text style={{ fontFamily: fonts.uiMedium, fontSize: rem(0.8), color: c.onAccent }}>{open ? 'Keep writing' : 'Open entry'}</Text></MuseButton>
           <MuseButton onPress={() => go()} style={{ height: 42, minHeight: 42 }}><Icon name="plus" size={14} color={c.text} /><Text style={{ fontFamily: fonts.uiMedium, fontSize: rem(0.8), color: c.text }}>New entry</Text></MuseButton>
-        </> : <MuseButton selected onPress={() => go()} style={{ height: 42, minHeight: 42 }}><Icon name="edit" size={15} color={c.selectedText} /><Text style={{ fontFamily: fonts.uiMedium, fontSize: rem(0.8), color: c.selectedText }}>Start writing</Text></MuseButton>}
+        </> : <MuseButton primary onPress={() => go()} style={{ height: 42, minHeight: 42 }}><Icon name="edit" size={15} color={c.onAccent} /><Text style={{ fontFamily: fonts.uiMedium, fontSize: rem(0.8), color: c.onAccent }}>Start writing</Text></MuseButton>}
       </View>
     </DailyCard>
   );

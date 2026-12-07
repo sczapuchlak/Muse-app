@@ -62,7 +62,7 @@ export function DailyEditScreen() {
   };
   const hidden = phoneHidden(layout);
   return (
-    <Screen bare title="Today" refreshing={!!plannerView.refreshing} contentGap={12}
+    <Screen bare title="Today" refreshing={!!plannerView.refreshing} contentGap={10}
       onRefresh={() => { refresh(planner); refresh(rituals); refresh(wellness); void daily.store.load(date, true); }}>
       <DailyEditHeader date={date} today={sel.today} firstName={profile.firstName} timeZone={profile.timeZone} onChange={sel.set} />
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>

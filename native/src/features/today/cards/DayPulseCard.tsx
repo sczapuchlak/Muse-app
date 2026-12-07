@@ -48,11 +48,11 @@ function PulseControl({ signal, value, onChange }: { signal: typeof pulseSignals
   const sample = (t: number) => { const seg = t * (stops.length - 1), i = Math.min(stops.length - 2, Math.floor(seg)); const f = seg - i; return mixColor(stops[i + 1]!, f, stops[i]!); };
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel={signal.label}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, minHeight: 32 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, minHeight: 26 }}>
         <Text style={{ fontFamily: fonts.uiSemibold, fontSize: rem(0.75), color: c.text }}>{signal.label}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <Text accessibilityLiveRegion="polite" style={{ fontFamily: fonts.ui, fontSize: rem(0.7), color: c.muted, fontVariant: ['tabular-nums'] }}>{value === null ? 'Optional' : `${value} / 10`}</Text>
-          {value !== null ? <Pressable accessibilityRole="button" accessibilityLabel={`Clear ${signal.label}`} onPress={() => { tap(); onChange(null); }} style={{ minHeight: 32, justifyContent: 'center' }}><Text style={{ fontFamily: fonts.uiMedium, fontSize: rem(0.65), color: c.muted }}>Clear</Text></Pressable> : null}
+          {value !== null ? <Pressable accessibilityRole="button" accessibilityLabel={`Clear ${signal.label}`} hitSlop={8} onPress={() => { tap(); onChange(null); }} style={{ minHeight: 26, justifyContent: 'center' }}><Text style={{ fontFamily: fonts.uiMedium, fontSize: rem(0.65), color: c.muted }}>Clear</Text></Pressable> : null}
         </View>
       </View>
       <View style={{ flexDirection: 'row', gap: 3 }}>
@@ -60,7 +60,7 @@ function PulseControl({ signal, value, onChange }: { signal: typeof pulseSignals
           const filled = value !== null && n <= value;
           return (
             <Pressable key={n} accessibilityRole="radio" accessibilityState={{ checked: value === n }} accessibilityLabel={`${signal.label}: ${n} out of 10`} onPress={() => { tap(); onChange(n); }}
-              style={{ flex: 1, minWidth: 0, minHeight: 44, justifyContent: 'center' }}>
+              hitSlop={{ top: 6, bottom: 6 }} style={{ flex: 1, minWidth: 0, minHeight: 30, justifyContent: 'center' }}>
               <View style={{ height: 11, borderRadius: 999, borderWidth: 1, borderColor: filled ? 'transparent' : c.divider, backgroundColor: filled ? sample((n - 1) / 9) : c.surfaceSubtle, shadowColor: c.secondary, shadowOpacity: filled ? 0.25 : 0, shadowRadius: 3, shadowOffset: { width: 0, height: 1 } }} />
               {value === n ? <View pointerEvents="none" style={{ position: 'absolute', alignSelf: 'center' }}><View style={{ opacity: 1 }}><StarIn color={highlight} /></View></View> : null}
             </Pressable>

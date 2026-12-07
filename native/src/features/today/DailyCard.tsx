@@ -17,8 +17,8 @@ const byTitle: [RegExp, string, MuseTone][] = [[/forecast|horoscope/i, 'crescent
 export function cardMark(title: string, icon?: string): { icon: string; tone: MuseTone } { const f = byTitle.find(([t]) => t.test(title)); return f ? { icon: f[1], tone: f[2] } : { icon: icon ?? 'sparkle', tone: 1 }; }
 export const chartOf = (theme: MuseTheme, tone: number) => (theme.c as unknown as Record<string, string>)[`chart${tone}`] ?? theme.c.chart1;
 
-/** Web card padding is 18px on a phone; native uses 14px (spacing only). */
-export const CARD_PAD = 14;
+/** Web card padding is 18px on a phone; native uses 12px (spacing only — Stephanie asked for compact, Dec 7). */
+export const CARD_PAD = 12;
 
 /**
  * .muse-card on the Daily Edit: one glass surface inside the theme's luminous gradient ring (surfaces.css), the
@@ -99,7 +99,7 @@ export function CardHeading({ title, icon, actions, tone: forcedTone }: { title:
   const tone = forcedTone ?? mark.tone;
   const aura = chartOf(theme, tone);
   return (
-    <View style={{ marginBottom: 12 }}>
+    <View style={{ marginBottom: 10 }}>
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8, minHeight: 30 }}>
         <View accessibilityRole="header" style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flexShrink: 1 }}>
           <View style={{ width: 30, height: 30 }}><IconTile name={mark.icon} size={30} glyph={16} tone={tone} /></View>

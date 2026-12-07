@@ -24,6 +24,26 @@ const morePrompts: Record<MoodPeriod, string[]> = {
 };
 const quadrantName: Record<EmotionQuadrant, string> = { yellow: 'Bright', red: 'Charged', blue: 'Low', green: 'Calm' };
 
+/**
+ * Mood check-in as one guided moment (Mood.css, Nov 22): numbered steps 1 · 2 · 3 — a 28px gradient disc with a soft
+ * halo, joined by a thin gradient thread — with each step's content indented 42px.
+ */
+function Step({ n, last = false, children }: { n: number; last?: boolean; children: React.ReactNode }) {
+  const { theme } = useTheme();
+  const c = theme.c;
+  return (
+    <View style={{ paddingLeft: 42, paddingBottom: last ? 0 : 18 }}>
+      {!last ? <LinearGradient colors={[c.icon1, mixColor(c.icon3, 0.35)]} style={{ position: 'absolute', left: 13, top: 32, bottom: 6, width: 2, borderRadius: 2 }} /> : null}
+      <View style={{ position: 'absolute', left: -4, top: -6, width: 36, height: 36, borderRadius: 18, backgroundColor: mixColor(c.primary, 0.12), alignItems: 'center', justifyContent: 'center' }}>
+        <LinearGradient colors={[c.icon1, c.icon3]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' }}>
+          <Text style={{ fontFamily: fonts.uiBold, fontSize: rem(0.78), color: '#fff' }}>{n}</Text>
+        </LinearGradient>
+      </View>
+      {children}
+    </View>
+  );
+}
+
 /** components/mood/useMood.ts: the selected day's Morning or Evening check-in, through the Daily store lanes. */
 function useMood(date: string) {
   const profile = useProfile();
@@ -59,7 +79,7 @@ export function MoodCard({ date }: { date: string }) {
     const e = emotionCatalog.find((x) => x.id === id); if (!e) return;
     success(); update(selectFeeling(record, e, e.quadrant, emotionCatalog));
   };
-  const label = (t: string) => <Text style={{ fontFamily: fonts.uiMedium, fontSize: rem(0.8), color: c.text }}>{t}</Text>;
+  const label = (t: string) => <Text style={{ minHeight: 24, fontFamily: fonts.uiSemibold, fontSize: rem(0.98), color: c.text }}>{t}</Text>;
   const chip = (key: string, text: React.ReactNode, onPress: () => void, a11y: string, tint?: string) => (
     <Pressable key={key} accessibilityRole="button" accessibilityLabel={a11y} onPress={() => { tap(); onPress(); }}
       style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, overflow: 'hidden', borderColor: tint ? mixColor(tint, 0.62, c.border) : c.selectedBorder }}>
@@ -84,22 +104,22 @@ export function MoodCard({ date }: { date: string }) {
             </Pressable>
           ))}
         </View>} />
-      <View style={{ marginTop: 4 }}>
+      <View style={{ marginTop: 4 }}><Step n={1}>
         {label('How are you feeling?')}
-        {!selected.length ? <Text style={{ marginTop: 8, marginBottom: 12, fontFamily: fonts.ui, fontSize: rem(0.75), color: c.muted }}>Mixed feelings welcome. Start wherever you are.</Text> : null}
+        {!selected.length ? <Text style={{ marginTop: 2, marginBottom: 10, fontFamily: fonts.ui, fontSize: rem(0.85), color: c.muted }}>Mixed feelings welcome. Start wherever you are.</Text> : null}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: selected.length ? 8 : 0 }}>
           {selected.map((e) => chip(e.id, <Text style={{ fontFamily: fonts.uiMedium, fontSize: rem(0.8), color: c.text }}>{e.emoji} {e.name}</Text>, () => toggle(e.id), `Remove feeling: ${e.name}`, qColor[e.quadrant]))}
           {add('Add feeling', () => setPicking(true))}
         </View>
-      </View>
-      <View style={{ borderTopWidth: 1, borderTopColor: c.divider, paddingTop: 16, marginTop: 16 }}>
+      </Step>
+      <Step n={2}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>{label('What might be shaping it?')}<Text style={{ fontFamily: fonts.ui, fontSize: rem(0.72), color: c.muted }}>{record.causeTagIds.length}/3</Text></View>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
           {record.causeTagIds.map((id) => { const name = snapshot.influences.find((t) => t.id === id)?.name ?? ''; return chip(id, <Text style={{ fontFamily: fonts.uiMedium, fontSize: rem(0.75), color: c.selectedText }}>{name}</Text>, () => update({ causeTagIds: record.causeTagIds.filter((x) => x !== id) }), `Remove influence ${name}`); })}
           {add('Influence', () => setInfluencing(true))}
         </View>
-      </View>
-      <MoodWhy date={date} mood={mood} feelings={selected.map((e) => e.name)} />
+      </Step>
+      <Step n={3} last><MoodWhy date={date} mood={mood} feelings={selected.map((e) => e.name)} /></Step></View>
       <FeelingPicker visible={picking} onClose={() => setPicking(false)} selectedIds={record.emotionIds} recentIds={recentIds} onToggle={toggle} qColor={qColor} />
       <InfluenceSheet visible={influencing} onClose={() => setInfluencing(false)} influences={influences} chosen={record.causeTagIds}
         onToggle={(id) => update({ causeTagIds: record.causeTagIds.includes(id) ? record.causeTagIds.filter((x) => x !== id) : [...record.causeTagIds, id].slice(0, 3) })}
@@ -122,15 +142,15 @@ function MoodWhy({ date, mood, feelings }: { date: string; mood: ReturnType<type
   const value = draft ?? record.reflection ?? '';
   const dirty = draft !== null && draft !== (record.reflection ?? '');
   return (
-    <View style={{ borderTopWidth: 1, borderTopColor: c.divider, paddingTop: 16, marginTop: 16, gap: 8 }}>
+    <View style={{ gap: 8 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-        <Text style={{ fontFamily: fonts.uiMedium, fontSize: rem(0.8), color: c.text }}>Why?</Text>
-        <Pressable accessibilityRole="button" onPress={() => { tap(); setTurn((t) => t + 1); }} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: TOUCH, paddingHorizontal: 8 }}><Icon name="sparkle" size={13} color={c.text} /><Text style={{ fontFamily: fonts.uiMedium, fontSize: rem(0.78), color: c.text }}>Another prompt</Text></Pressable>
+        <Text style={{ minHeight: 24, fontFamily: fonts.uiSemibold, fontSize: rem(0.98), color: c.text }}>Why?</Text>
+        <Pressable accessibilityRole="button" onPress={() => { tap(); setTurn((t) => t + 1); }} hitSlop={6} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 32, paddingHorizontal: 12 }}><Icon name="sparkle" size={13} color={c.text} /><Text style={{ fontFamily: fonts.uiMedium, fontSize: rem(0.78), color: c.text }}>Another prompt</Text></Pressable>
       </View>
       {shaping.length ? <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.72), color: c.muted }}>Shaped by {list(shaping)}</Text> : null}
-      <Text style={{ fontFamily: fonts.uiMedium, fontSize: rem(0.95), color: c.text }}>{prompt}</Text>
-      <TextInput multiline value={value} onChangeText={setDraft} accessibilityLabel={prompt} placeholder="A few words, or a lot." placeholderTextColor={c.muted} maxLength={4000}
-        style={{ minHeight: 88, padding: 12, borderRadius: webRadius.control, borderWidth: 1, borderColor: c.divider, backgroundColor: c.surfaceSubtle, color: c.text, fontFamily: fonts.ui, fontSize: rem(0.92), textAlignVertical: 'top' }} />
+      <Text style={{ marginTop: 2, fontFamily: fonts.displayRegular, fontSize: rem(1.1), lineHeight: rem(1.1) * 1.35, color: c.text }}>{prompt}</Text>
+      <TextInput multiline value={value} onChangeText={setDraft} accessibilityLabel={prompt} placeholder="A line or two is plenty…" placeholderTextColor={c.muted} maxLength={4000}
+        style={{ minHeight: 84, padding: 12, borderRadius: webRadius.control, borderWidth: 1, borderColor: c.divider, backgroundColor: c.surfaceSubtle, color: c.text, fontFamily: fonts.ui, fontSize: rem(0.92), textAlignVertical: 'top' }} />
       {dirty ? <View style={{ flexDirection: 'row', gap: 8 }}><MuseButton label="Save reflection" selected onPress={() => { update({ reflection: draft ?? '' }); setDraft(null); success(); }} /><MuseButton label="Discard" onPress={() => setDraft(null)} /></View> : null}
     </View>
   );
