@@ -179,32 +179,6 @@ export function BooksDashboard({ records, today, reload, onTab }: { records: Whi
       {/* 1 · Reading streak — the web's ReadingStreak panel */}
       <StreakPanel detail={streak} celebrate={celebrate} onPress={() => onTab('atlas')} />
 
-      {/* 2 · Up next, from the reading plan */}
-      <Card>
-        <Head icon="dice" title={`Up next${upNext.length ? ` · ${upNext.length}` : ''}`} sub="From your reading plan" tone={1} onPress={() => onTab('plan')}
-          right={<Chip icon="sparkle" label="Spin a book" onPress={() => setRoulette(true)} />} />
-        {upNext.length ? (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
-            {upNext.map((i, n) => (
-              <Pressable key={i.book.id} onPress={() => open(i.book.id)} accessibilityLabel={`${n + 1}. ${i.book.title}`} style={{ width: 78, gap: 2 }}>
-                <View style={{ borderRadius: 6, borderWidth: spun === i.book.id ? 2 : 0, borderColor: theme.c.cardAccent }}>
-                  <Cover book={i.book} size={78} />
-                  {n === 0 ? <View style={{ position: 'absolute', top: 4, left: 4, paddingHorizontal: 5, borderRadius: 6, backgroundColor: theme.c.action }}><Text variant="meta" color={theme.c.onAccent} style={{ fontSize: 10 }}>Next</Text></View> : null}
-                  {spun === i.book.id ? <View style={{ position: 'absolute', bottom: 4, right: 4 }}><IconTile name="sparkle" size={18} /></View> : null}
-                </View>
-                <Text variant="meta" numberOfLines={2} style={{ fontFamily: fonts.uiSemibold }}>{i.book.title}</Text>
-                <Text variant="meta" tone="muted" numberOfLines={1} style={{ fontSize: 10 }}>{i.book.author || 'Author not recorded'}</Text>
-                <Text variant="meta" color={i.kind === 'month' ? monthInk(theme.c, i.period).m : undefined} tone="accent" style={{ fontSize: 10, fontFamily: fonts.uiSemibold }}>{i.kind === 'month' ? monthShort(i.period) : 'Anytime'}</Text>
-              </Pressable>
-            ))}
-          </ScrollView>
-        ) : plans.loaded ? (
-          <Pressable onPress={() => onTab('plan')} style={{ flexDirection: 'row', gap: 10, alignItems: 'center', padding: 8, borderRadius: radius.md, borderWidth: 1, borderStyle: 'dashed', borderColor: withAlpha(theme.c.cardMuted, 0.4) }}>
-            <Icon name="plus" size={18} /><View><Text variant="label">Plan {monthLong(month)}</Text><Text variant="meta" tone="muted">Your next reads line up here, in order.</Text></View>
-          </Pressable>
-        ) : null}
-      </Card>
-
       {/* 3 · Goals — the web's Goals card: one row per goal, the year's cover shelf, the month's gradient bar, Today nested */}
       <Card>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 }}>
@@ -245,16 +219,17 @@ export function BooksDashboard({ records, today, reload, onTab }: { records: Whi
         </View>
         <ReadingTimerCard books={books} sessions={sessions} onBooks={reload} />
         {reading[0] ? <FeaturedRead book={reading[0]} sessions={sessions} running={timer.timer?.bookId === reading[0].id} onStart={() => { if (!timer.timer && timer.loaded) void startTimer(reading[0]!, sessions, today, timeZone, reload); }} onLog={() => setLogBook(reading[0]!)} onMore={() => setMoveBook(reading[0]!)} /> : null}
+        {reading.length > 1 ? <Text style={{ fontFamily: fonts.editorial, fontSize: 18, color: theme.c.cardInk, marginTop: 14, marginBottom: 8, paddingTop: 12, borderTopWidth: 1, borderColor: withAlpha(theme.c.cardMuted, 0.15) }}>Also reading</Text> : null}
         {reading.slice(1).map((b) => {
           const total = b.totalPages ?? 0, at = b.currentPage ?? 0;
           return (
-            <Pressable key={b.id} onPress={() => open(b.id)} style={{ flexDirection: 'row', gap: 10, alignItems: 'center', paddingTop: 10, marginTop: 10, borderTopWidth: 1, borderColor: withAlpha(theme.c.cardMuted, 0.15) }}>
-              <Cover book={b} size={38} />
-              <View style={{ flex: 1, gap: 4 }}>
-                <Text style={{ fontFamily: fonts.editorial, fontSize: 16, color: theme.c.cardInk }} numberOfLines={1}>{b.title}</Text>
-                {total ? <GlowBar value={at / total} /> : <Text variant="meta" tone="muted">Page {at}</Text>}
+            <Pressable key={b.id} onPress={() => open(b.id)} style={{ flexDirection: 'row', gap: 10, alignItems: 'center', padding: 8, marginBottom: 6, borderRadius: 16, borderWidth: 1, borderColor: withAlpha(theme.c.cardMuted, 0.25) }}>
+              <Cover book={b} size={44} />
+              <View style={{ flex: 1, gap: 3 }}>
+                <Text style={{ fontFamily: fonts.editorial, fontSize: 16.5, color: theme.c.cardInk }} numberOfLines={1}>{b.title}</Text>
+                {b.author ? <Text variant="meta" tone="muted" numberOfLines={1}>{b.author}</Text> : null}
+                {total ? <><GlowBar value={at / total} /><Text variant="meta" tone="muted">{Math.round((at / total) * 100)}% read</Text></> : null}
               </View>
-              <Pressable onPress={() => { if (!timer.timer && timer.loaded) void startTimer(b, sessions, today, timeZone, reload); }} hitSlop={8} style={{ width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: withAlpha(theme.c.cardInk, 0.08) }}><Icon name="play" size={15} /></Pressable>
             </Pressable>
           );
         })}
@@ -267,9 +242,50 @@ export function BooksDashboard({ records, today, reload, onTab }: { records: Whi
         ) : null}
       </Card>
 
-      {/* 5 · Last 30 days */}
+      {/* Up next — the web's shelf: four slots, NEXT badge, dashed "Plan a book" slots, glowing Spin a book pill */}
       <Card>
-        <Head icon="chart" title="Last 30 days" sub={`${Math.round(last30.reduce((n, d) => n + d.seconds, 0) / 60)} min · ${last30.reduce((n, d) => n + d.pages, 0)} pages · ${last30.filter((d) => d.seconds > 0 || d.pages > 0).length} days`} tone={1} onPress={() => onTab('atlas')} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 }}>
+          <IconTile name="sparkle" size={30} tone={2} />
+          <Pressable onPress={() => onTab('plan')}><Text style={{ fontFamily: fonts.editorial, fontSize: 22, color: theme.c.cardInk }}>Up next</Text></Pressable>
+          <Pressable onPress={() => setRoulette(true)} style={{ borderRadius: 18, overflow: 'hidden', shadowColor: theme.c.primary, shadowOpacity: 0.55, shadowRadius: 8 }}>
+            <ExpoGradient colors={[theme.c.primary, theme.c.secondary]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, height: 34 }}>
+              <Icon name="sparkle" size={13} color={inkOn(theme.c.primary)} /><Text style={{ fontFamily: fonts.uiSemibold, fontSize: 15, color: inkOn(theme.c.primary) }}>Spin a book</Text>
+            </ExpoGradient>
+          </Pressable>
+        </View>
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          {Array.from({ length: 4 }, (_, n) => upNext[n]).map((item, n) => item ? (
+            <Pressable key={item.book.id} onPress={() => open(item.book.id)} style={{ flex: 1, gap: 4 }}>
+              <View style={{ aspectRatio: 0.66, borderRadius: 6, overflow: 'hidden', backgroundColor: withAlpha(theme.c.cardMuted, 0.12) }}>
+                <Cover book={item.book} size={120} />
+                {n === 0 ? <View style={{ position: 'absolute', top: 6, left: 6, paddingHorizontal: 7, paddingVertical: 1, borderRadius: 8, backgroundColor: theme.c.pop }}><Text style={{ fontFamily: fonts.uiBold, fontSize: 10, letterSpacing: 0.8, color: '#fff' }}>NEXT</Text></View> : null}
+              </View>
+              <Text style={{ fontFamily: fonts.editorial, fontSize: 13.5, color: theme.c.cardInk }} numberOfLines={1}>{item.book.title}</Text>
+            </Pressable>
+          ) : (
+            <Pressable key={`open${n}`} onPress={() => onTab('plan')} style={{ flex: 1, gap: 4 }} accessibilityLabel="Plan a book">
+              <View style={{ aspectRatio: 0.66, borderRadius: 6, borderWidth: 1.5, borderStyle: 'dashed', borderColor: withAlpha(theme.c.cardMuted, 0.45), alignItems: 'center', justifyContent: 'center' }}><Icon name="plus" size={18} color={theme.c.cardMuted} /></View>
+              <Text style={{ fontFamily: fonts.editorial, fontSize: 13.5, color: theme.c.cardMuted }} numberOfLines={1}>{n === upNext.length ? 'Plan a book' : ' '}</Text>
+            </Pressable>
+          ))}
+        </View>
+      </Card>
+
+      {/* Your last 30 days — header with the range pill, stat tiles, then the daily bars */}
+      <Card>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 }}>
+          <IconTile name="chart" size={30} tone={0} />
+          <Text style={{ flex: 1, fontFamily: fonts.editorial, fontSize: 21, color: theme.c.cardInk }} numberOfLines={1}>Your last 30 days</Text>
+          <View style={{ paddingHorizontal: 10, height: 28, borderRadius: 14, justifyContent: 'center', backgroundColor: withAlpha(theme.c.cardInk, 0.08) }}><Text variant="label">{monthDay(last30[0]!.date)} – {monthDay(today)}</Text></View>
+        </View>
+        <View style={{ flexDirection: 'row', gap: 6, marginBottom: 10 }}>
+          {[['PAGES READ', String(last30.reduce((n, d) => n + d.pages, 0))], ['BOOKS FINISHED', String(completionEvents(books).filter((e) => e.completion.finishedOn >= last30[0]!.date).length)], ['TIME READING', (() => { const m = Math.round(last30.reduce((n, d) => n + d.seconds, 0) / 60); return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`; })()]].map(([l, v]) => (
+            <View key={l} style={{ flex: 1, padding: 8, borderRadius: 14, borderWidth: 1, borderColor: withAlpha(theme.c.cardMuted, 0.25) }}>
+              <Text style={{ fontFamily: fonts.uiSemibold, fontSize: 9.5, letterSpacing: 1, color: theme.c.cardMuted }} numberOfLines={1}>{l}</Text>
+              <Text style={{ fontFamily: fonts.uiBold, fontSize: 20, color: theme.c.cardInk }}>{v}</Text>
+            </View>
+          ))}
+        </View>
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 2, height: 46 }} accessibilityLabel="Minutes read per day, last 30 days">
           {last30.map((d) => <View key={d.date} style={{ flex: 1, height: Math.max(2, (d.seconds / max30) * 44), borderRadius: 2, backgroundColor: d.seconds ? theme.c.cardIcon1 : withAlpha(theme.c.cardMuted, 0.15) }} />)}
         </View>
