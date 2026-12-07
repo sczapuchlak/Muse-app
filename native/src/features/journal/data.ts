@@ -41,3 +41,38 @@ export function useJournal() {
   }, []);
   return v;
 }
+
+// ── Same selectors as components/journal/useJournal.tsx (that file is browser-only; keep these in step) ──
+import { cleanTagName, findTag, normalizeTag, type Companion, type Journal, type Tag, type TagKind } from '@/lib/journal/model';
+import * as P from '@/lib/journal/persistence';
+export const activeJournals = (s: JournalState) => s.journals.filter((j) => !j.archivedAt);
+export const activeCompanions = (s: JournalState) => s.companions.filter((c) => !c.archivedAt);
+export const primaryJournal = (s: JournalState) => activeJournals(s).find((j) => j.id === s.prefs.defaultJournalId) ?? activeJournals(s)[0] ?? null;
+/** Which companion a journal uses by default: its own, else the primary journal's, else the first. */
+export const defaultCompanionFor = (s: JournalState, journal: { defaultCompanionId: string | null } | null) => {
+  const list = activeCompanions(s), primary = primaryJournal(s);
+  return list.find((c) => c.id === journal?.defaultCompanionId) ?? list.find((c) => c.id === primary?.defaultCompanionId) ?? list[0] ?? null;
+};
+export const tagsFor = (s: JournalState, conversationId: string) => s.entryTags.filter((t) => t.conversationId === conversationId).flatMap((l) => { const t = s.tags.find((x) => x.id === l.tagId); return t ? [{ ...t, source: l.source }] : []; });
+const patchState = (fn: (s: JournalState) => JournalState) => { if (view.state) publish({ state: fn(view.state) }); };
+
+/** Same steps as useJournal's tagEntry: find or create the tag, restore it if it was removed, then link it. */
+export async function tagEntry(conversationId: string, kind: TagKind, name: string) {
+  const s = view.state; if (!s) return;
+  const userId = currentProfile().id, client = supabase();
+  const clean = cleanTagName(kind === 'custom' ? name.replace(/^#+/, '') : name); if (!clean) return;
+  let tag: Tag | null = findTag(s.tags, kind, clean);
+  if (!tag) { tag = await P.createTag(client, userId, kind, clean); const made = tag; patchState((x) => ({ ...x, tags: [...x.tags.filter((t) => t.id !== made.id), made].sort((a, b) => a.name.localeCompare(b.name)) })); }
+  if (tag.suppressed) { tag = await P.restoreTag(client, userId, tag.id); const back = tag; patchState((x) => ({ ...x, tags: x.tags.map((t) => (t.id === back.id ? back : t)) })); }
+  await P.tagEntry(client, userId, conversationId, tag.id); const id = tag.id;
+  patchState((x) => ({ ...x, entryTags: [...x.entryTags.filter((t) => !(t.conversationId === conversationId && t.tagId === id)), { conversationId, tagId: id, source: 'user' }] }));
+}
+/** Same as useJournal's untagEntry: a rejected AI suggestion is remembered so re-analysis doesn't add it back. */
+export async function untagEntry(conversationId: string, tag: Tag) {
+  const userId = currentProfile().id, client = supabase();
+  await P.untagEntry(client, userId, conversationId, tag.id);
+  const a = await P.loadAnalysis(client, userId, conversationId); if (a) await P.dismissInAnalysis(client, userId, a, `tag:${tag.kind}:${normalizeTag(tag.name)}`);
+  patchState((x) => ({ ...x, entryTags: x.entryTags.filter((t) => !(t.conversationId === conversationId && t.tagId === tag.id)) }));
+}
+export async function switchCompanion(c: Conversation, companion: Companion) { const saved = await P.switchCompanion(supabase(), currentProfile().id, c, companion); putConversation(saved); return saved; }
+export type { Companion, Journal };

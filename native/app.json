@@ -38,7 +38,7 @@
       "typedRoutes": false
     },
     "runtimeVersion": {
-      "policy": "appVersion"
+      "policy": "sdkVersion"
     },
     "owner": "sczapuchlak",
     "extra": {
