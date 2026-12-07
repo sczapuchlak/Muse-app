@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Alert, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { parseStepLine, activityToSequence, duplicateRoutine, defaultPomodoro, newStep, stepTypes, span, LIMITS, type Routine, type Step, type StepType } from '@/lib/routines/model';
+import { parseStepLine, activityToSequence, duplicateRoutine, defaultPomodoro, parseSpan, clockText, newStep, stepTypes, span, LIMITS, type Routine, type Step, type StepType } from '@/lib/routines/model';
 import { weekSummary, practiceTitle } from '@/lib/routines/stats';
 import { linkable } from '@/lib/routines/stats';
 import { Screen, Section, Sheet } from '@native/components/Screen';
@@ -15,60 +15,52 @@ import { DraggableList, moved } from '@native/components/DraggableList';
 import { RitualsNav } from '@native/features/rituals/RitualsWeekScreen';
 import { useToday, monthDay } from '@native/data/hooks';
 import { stores, useModule } from '@native/data/stores';
-import { archiveRoutine, beginRoutine, beginTimer, deleteRoutine, loadRoutines, orderRoutines, saveRoutine, saveSettings, saveTemplate, deleteTemplate, useRoutineLibrary } from './store';
+import { archiveRoutine, beginRoutine, beginTimer, deleteRoutine, loadRoutines, orderRoutines, saveRoutine, saveSettings, saveTemplate, deleteTemplate, openRun, useRoutineLibrary } from './store';
 
 import { Practice, SessionHistory } from './Practice';
+import { IconTile, Icon } from '@native/components/Icon';
+import { MuseButton } from '@native/components/MusePrimitives';
 
 /** Routines & timers: start one, start a quick timer, reorder your library, see this week's practice. */
 export function RoutinesScreen() {
   const s = useRoutineLibrary();
   const today = useToday();
-  const [quick, setQuick] = useState(false);
+  const {theme}=useTheme();
+  const [quick, setQuick] = useState(false), [making,setMaking]=useState(false);
   const [filter,setFilter] = useState<'all'|'sequence'|'activity'|'archived'>('all'), [search,setSearch] = useState('');
   const active = s.routines.filter(r => (filter==='archived'?!!r.archivedAt:!r.archivedAt) && (filter==='all'||filter==='archived'||r.kind===filter) && `${r.name} ${r.description??''}`.toLowerCase().includes(search.trim().toLowerCase()));
-  const week = weekSummary(s.sessions, today);
+  const create=(kind:Routine['kind'])=>{setMaking(false);router.push({pathname:'/routines/edit',params:{kind}});};
   return (
-    <Screen title="Rituals" back toolbar={<RitualsNav current="routines" />} actions={<><IconButton icon="timer" label="Quick timer" onPress={() => setQuick(true)} /><IconButton icon="plus" filled label="New routine" onPress={() => router.push('/routines/edit')} /></>}
+    <Screen title="Rituals" back toolbar={<RitualsNav current="routines" />}
       onRefresh={() => void loadRoutines(true)}>
       {s.error ? <ErrorState message={s.error} onRetry={() => void loadRoutines(true)} /> : null}
       {!s.loaded && !s.error ? <Loading label="Opening your routines…" /> : null}
       {s.loaded ? (
         <>
-          <Card>
-            <Section title={practiceTitle(week)} detail={`${span(week.seconds)} this week · ${week.sessions} session${week.sessions === 1 ? '' : 's'}`}>
-              <WeekBars days={week.days} />
-            </Section>
-          </Card>
-          <Section title="Your routines" detail={active.length ? 'Hold the grip to reorder' : undefined}>
-            <Field accessibilityLabel="Search routines" placeholder="Search routines…" value={search} onChangeText={setSearch}/>
-            <Segmented value={filter} onChange={setFilter} options={[{value:'all',label:'All'},{value:'sequence',label:'Sequences'},{value:'activity',label:'Activities'},{value:'archived',label:'Archived'}]}/>
+          <View style={{gap:8}}><View style={{flexDirection:'row',alignItems:'center',gap:10}}><IconTile name="layers" size={34} tone={2}/><Text variant="section">My routines</Text></View>
+            <View style={{flexDirection:'row',gap:8}}>
+              <MuseButton accessibilityLabel="Quick start" selected={quick} style={{flex:1}} onPress={()=>{if(s.run||s.finishing)openRun();else setQuick(!quick);}}><Icon name="timer" size={18} color={quick?theme.c.selectedText:theme.c.text}/><Text variant="label" color={quick?theme.c.selectedText:theme.c.text}>{s.run||s.finishing?'Return to session':'Quick start'}</Text><View style={{transform:[{rotate:quick?'180deg':'0deg'}]}}><Icon name="chevron" size={14}/></View></MuseButton>
+              <MuseButton accessibilityLabel="New routine" style={{flex:1}} onPress={()=>setMaking(true)}><Icon name="plus" size={18}/><Text variant="label">New routine</Text></MuseButton>
+            </View>
+            {quick&&!s.run&&!s.finishing?<QuickTimer inline visible onClose={()=>setQuick(false)} presets={s.settings.presets} pomodoro={s.settings.pomodoro}/>:null}
+            {s.routines.length?<><Field accessibilityLabel="Search routines" placeholder="Search routines…" value={search} onChangeText={setSearch}/>
+            <Segmented value={filter} onChange={setFilter} options={[{value:'all',label:'All'},{value:'sequence',label:'Routines'},{value:'activity',label:'Activities'},{value:'archived',label:'Archived'}]}/></>:null}
             {active.length ? (
               <Card pad={8}>
                 <DraggableList items={active} keyOf={(r) => r.id} onMove={(a, b) => void orderRoutines(moved(active, a, b).map((r) => r.id))}
                   render={(r) => <RoutineRow r={r} />} />
               </Card>
-            ) : <Card><Empty icon="timer" title={search||filter!=='all'?'No matching routines':'No routines yet'} detail="A morning sequence, a stretch, a focus block." action={{ label: 'Build one', onPress: () => router.push('/routines/edit') }} /></Card>}
-          </Section>
-          <Practice sessions={s.sessions} today={today}/>
+            ) : s.routines.length||filter==='archived'?<Card><Empty icon="timer" title={filter==='archived'?'Nothing archived':'No matching routines'}/></Card>:<Card pad={12}><View style={{gap:10}}><Text variant="section">Save something you come back to</Text><Text variant="body" tone="muted">Pick one to start. You can add the other later.</Text><CreateChoices onCreate={create}/></View></Card>}
+          </View>
+          {s.sessions.length>0?<Practice sessions={s.sessions} today={today}/>:null}
         </>
       ) : null}
-      <QuickTimer visible={quick} onClose={() => setQuick(false)} presets={s.settings.presets} pomodoro={s.settings.pomodoro} />
+      <Sheet visible={making} title="Create" onClose={()=>setMaking(false)}><CreateChoices onCreate={create}/></Sheet>
     </Screen>
   );
 }
-function WeekBars({ days }: { days: { date: string; seconds: number }[] }) {
-  const { theme } = useTheme();
-  const max = Math.max(1, ...days.map((d) => d.seconds));
-  return (
-    <View style={{ flexDirection: 'row', gap: 6, alignItems: 'flex-end', height: 46 }} accessibilityLabel={days.map((d) => `${monthDay(d.date)}: ${span(d.seconds)}`).join(', ')}>
-      {days.map((d) => (
-        <View key={d.date} style={{ flex: 1, alignItems: 'center', gap: 3 }}>
-          <View style={{ width: '70%', height: Math.max(3, (d.seconds / max) * 30), borderRadius: 3, backgroundColor: d.seconds ? theme.c.cardIcon2 : withAlpha(theme.c.cardMuted, 0.2) }} />
-          <Text variant="meta" tone="muted" style={{ fontSize: 10 }}>{monthDay(d.date).split(' ')[1]}</Text>
-        </View>
-      ))}
-    </View>
-  );
+function CreateChoices({onCreate}:{onCreate:(kind:Routine['kind'])=>void}) {
+ return <View style={{gap:8}}>{([{kind:'sequence',title:'A routine',detail:'Steps in order, like a morning reset or a stretch.',icon:'hourglass'},{kind:'activity',title:'An activity',detail:'One thing you time, like knitting or studying.',icon:'clock'}] as const).map(x=><MuseButton key={x.kind} accessibilityLabel={x.title} height={78} onPress={()=>onCreate(x.kind)}><IconTile name={x.icon} size={36} tone={2}/><View style={{flex:1,gap:4}}><Text variant="heading">{x.title}</Text><Text variant="meta" tone="muted">{x.detail}</Text></View></MuseButton>)}</View>;
 }
 
 function RoutineRow({ r }: { r: Routine }) {
@@ -80,33 +72,36 @@ function RoutineRow({ r }: { r: Routine }) {
   );
 }
 
-function QuickTimer({ visible, onClose, presets, pomodoro }: { visible: boolean; onClose: () => void; presets: number[]; pomodoro: { focus: number; short: number; long: number; rounds: number } }) {
+function QuickTimer({ inline=false, visible, onClose, presets, pomodoro }: { inline?:boolean; visible: boolean; onClose: () => void; presets: number[]; pomodoro: { focus: number; short: number; long: number; rounds: number } }) {
   const [mode, setMode] = useState<'countdown' | 'stopwatch' | 'pomodoro'>('countdown');
-  const [minutes, setMinutes] = useState(presets[0] ?? 15);
+  const [minutes, setMinutes] = useState(presets.includes(25)?25:presets[0]??15),[custom,setCustom]=useState(''),[options,setOptions]=useState(false);
+  const seconds=custom.trim()?parseSpan(custom,'m'):minutes*60;
+  const blocked=mode==='countdown'&&!seconds;
   const [name, setName] = useState('');
   const [pomo,setPomo] = useState(pomodoro), [presetText,setPresetText] = useState(presets.join(', '));
   useEffect(()=>{if(visible){setPomo(pomodoro);setPresetText(presets.join(', '));}},[visible,pomodoro,presets]);
   const start = () => {
-    const ok = beginTimer({ name: name.trim() || (mode === 'pomodoro' ? 'Focus' : 'Timer'), mode, ...(mode === 'countdown' ? { seconds: minutes * 60 } : {}), ...(mode === 'pomodoro' ? { pomodoro:pomo } : {}) });
+    if(blocked)return;
+    const ok = beginTimer({ name: name.trim() || (mode === 'pomodoro' ? 'Focus' : 'Timer'), mode, ...(mode === 'countdown' ? { seconds: seconds! } : {}), ...(mode === 'pomodoro' ? { pomodoro:pomo } : {}) });
     if (!ok) Alert.alert('A session is already running', 'Finish or discard it first.');
     onClose();
   };
-  return (
-    <Sheet visible={visible} title="Quick timer" onClose={onClose} onDone={start} doneLabel="Start">
+  const content = <View style={{gap:10}}>
       <Segmented value={mode} onChange={setMode} options={[{ value: 'countdown', label: 'Countdown' }, { value: 'stopwatch', label: 'Stopwatch' }, { value: 'pomodoro', label: 'Pomodoro' }]} />
-      <Field label="Name (optional)" value={name} onChangeText={setName} maxLength={120} placeholder="Reading, stretching…" />
+      <Field accessibilityLabel="Activity name" placeholder="What are you doing? (optional)" value={name} onChangeText={setName} maxLength={120} />
       {mode === 'countdown' ? (
         <View style={{ gap: 8 }}>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{presets.map((p) => <Chip key={p} label={`${p} min`} selected={minutes === p} onPress={() => setMinutes(p)} />)}</View>
-          <Stepper label="minutes" unit="min" value={minutes} min={1} max={600} onChange={setMinutes} />
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{presets.map((p) => <Chip key={p} label={`${p} min`} selected={!custom.trim()&&minutes === p} onPress={() => {setMinutes(p);setCustom('');}} />)}</View>
+          <Field accessibilityLabel="Custom length" placeholder="1:30, 45m…" value={custom} onChangeText={setCustom}/>
         </View>
       ) : null}
       {mode === 'pomodoro' ? <PomodoroFields value={pomo} onChange={setPomo}/> : null}
-      <Field label="Presets in minutes, separated by commas" accessibilityLabel="Timer presets" value={presetText} onChangeText={setPresetText}/>
-      <Button compact kind="secondary" label="Save timer defaults" disabled={!presetText.trim()||presetText.split(',').some(v=>!Number.isFinite(Number(v))||Number(v)<1||Number(v)>1440)||presetText.split(',').length>LIMITS.presets} onPress={()=>void saveSettings({presets:presetText.split(',').map(Number),pomodoro:pomo})}/>
-      <Button label="Start" icon="play" onPress={start} />
-    </Sheet>
-  );
+      <Button compact kind="ghost" label="Timer options" icon="settings" onPress={()=>setOptions(!options)}/>
+      {options?<><Field label="Presets in minutes, separated by commas" accessibilityLabel="Timer presets" value={presetText} onChangeText={setPresetText}/>
+      <Button compact kind="secondary" label="Save timer defaults" disabled={!presetText.trim()||presetText.split(',').some(v=>!Number.isFinite(Number(v))||Number(v)<1||Number(v)>1440)||presetText.split(',').length>LIMITS.presets} onPress={()=>void saveSettings({presets:presetText.split(',').map(Number),pomodoro:pomo})}/></>:null}
+      <Button label={mode==='countdown'?`Start ${seconds?clockText(seconds):''}`:'Start'} accessibilityLabel="Start quick timer" disabled={blocked} icon="play" onPress={start}/>
+    </View>;
+  return inline?<Card pad={12}>{content}</Card>:<Sheet visible={visible} title="Quick start" onClose={onClose}>{content}</Sheet>;
 }
 
 /** Build or edit a routine: typed lines become steps ("Pigeon 60s each side"), drag to reorder, tap to edit. */

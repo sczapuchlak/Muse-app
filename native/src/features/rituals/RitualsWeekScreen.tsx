@@ -258,7 +258,7 @@ function GroupCard({ group, reordering, view, week, date, today, archived, onAct
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 12, rowGap: 8, minHeight: 44 }}>
           <IconTile name={group.icon} size={34} tone={tone} />
           <Text accessibilityRole="header" style={{ flex: 1, fontFamily: fonts.editorial, fontSize: rem(1.25), lineHeight: rem(1.25) * 1.2, color: c.text }}>{group.name}</Text>
-          <View style={{ flexDirection: 'row', gap: 8 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             {!archived ? <MuseButton accessibilityLabel={`Add a ritual to ${group.name}`} style={{ width: 34, height: 34, minHeight: 34 }} onPress={onAdd}><Icon name="plus" size={15} color={c.text} /></MuseButton> : null}
             <Pressable accessibilityRole="button" accessibilityLabel={`${group.collapsed ? 'Expand' : 'Collapse'} ${group.name}`} accessibilityState={{ expanded: !group.collapsed }} onPress={() => { tap(); onToggle(); }} style={({ pressed }) => ({ width: TOUCH, height: TOUCH, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}>
               <View style={{ width: 34, height: 34, borderRadius: webRadius.control, borderWidth: 1, borderColor: c.selectedBorder, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
