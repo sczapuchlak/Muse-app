@@ -58,7 +58,7 @@ export function previewRituals() {
 export function previewWellness() {
   const today = iso(new Date());
   const types = sampleMovementTypes.filter((t) => t.source === 'starter');
-  const state: WellnessState = { ...emptyWellness(), types, quickIds: types.slice(0, 6).map((t) => t.id), water: [{ date: today, total: 48, goal: 80, unit: 'oz' } as never], movement: [{ date: today, typeIds: types.slice(0, 2).map((t) => t.id) }] };
+  const state: WellnessState = { ...emptyWellness(), goals: [], movementOutcomes: true, types, quickIds: types.slice(0, 6).map((t) => t.id), water: [{ date: today, total: 48, goal: 80, unit: 'oz' } as never], movement: [{ date: today, typeIds: types.slice(0, 2).map((t) => t.id) }] };
   let snapshot = { revision: 1, state };
   return new WellnessStore({ read: async () => snapshot, write: async (_rev: number, _id: string, next: WellnessState) => { snapshot = { revision: snapshot.revision + 1, state: next }; return snapshot.revision; } } as never);
 }

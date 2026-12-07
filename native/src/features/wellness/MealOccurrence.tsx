@@ -1,0 +1,17 @@
+import React, { useState } from 'react';
+import { View } from 'react-native';
+import { weekDates } from '@/lib/dates';
+import { mealSlots, mealLabels, type DailyMealAssignment, type MealSlot } from '@/lib/models';
+import { validNutrition } from '@/lib/nourish';
+import { Sheet } from '@native/components/Screen';
+import { Button, Chip, Field } from '@native/components/Controls';
+import { DateField } from '@native/components/DateField';
+import { Text } from '@native/components/Text';
+import type { WellnessStore } from './Goals';
+import { NutritionFields, nutritionDraft, nutritionValue } from './MealLibrary';
+/** One occurrence's own nutrition/name. Copy makes explicit dated occurrences, not a second saved definition. */
+export function MealOccurrence({meal,store,onClose}:{meal:DailyMealAssignment;store:WellnessStore;onClose:()=>void}) {
+ const [name,setName]=useState(meal.title),[note,setNote]=useState(meal.note??''),[date,setDate]=useState(meal.date),[slot,setSlot]=useState<MealSlot>(meal.slot),[nutrition,setNutrition]=useState(()=>nutritionDraft(meal.nutrition)),[targets,setTargets]=useState<string[]>([]),[error,setError]=useState('');
+ const save=()=>{if(!name.trim()||store.getSnapshot().error)return;const macros=nutritionValue(nutrition);if(!validNutrition(macros)){setError('Nutrition values must be finite numbers, zero or greater.');return;}store.dispatch({kind:'meal',action:{type:'assignment/save',assignment:{...meal,title:name.trim(),note:note.trim()||undefined,nutrition:macros}}});if(date!==meal.date||slot!==meal.slot)store.dispatch({kind:'meal',action:{type:'assignment/move',id:meal.id,date,slot}});if(targets.length)store.dispatch({kind:'meal',action:{type:'assignment/copy',id:meal.id,targets:targets.map(date=>({id:crypto.randomUUID(),date,slot})),now:new Date().toISOString()}});onClose();};
+ return <Sheet visible title="Edit meal" onClose={onClose} onDone={save} doneDisabled={!name.trim()}><Field label="Meal" accessibilityLabel="Meal title" value={name} onChangeText={setName} maxLength={160}/><DateField label="Move to day" value={date} onChange={d=>d&&setDate(d)}/><View style={{flexDirection:'row',flexWrap:'wrap',gap:6}}>{mealSlots.map(m=><Chip key={m} label={mealLabels[m]} selected={slot===m} onPress={()=>setSlot(m)}/>)}</View><Field label="Note" value={note} onChangeText={setNote} multiline maxLength={500}/><NutritionFields value={nutrition} onChange={setNutrition}/><Text variant="meta" tone="muted">Only this occurrence changes. Your saved meal and other dates keep their values.</Text><Text variant="label">Also copy to</Text><View style={{flexDirection:'row',flexWrap:'wrap',gap:6}}>{weekDates(date).filter(d=>d!==date).map(d=><Chip key={d} label={d.slice(5)} selected={targets.includes(d)} onPress={()=>setTargets(targets.includes(d)?targets.filter(x=>x!==d):[...targets,d])}/>)}</View>{!meal.savedMealId?<Button compact kind="secondary" label="Save to meal library" onPress={()=>{const macros=nutritionValue(nutrition);if(!name.trim()||!validNutrition(macros)||store.getSnapshot().error)return;const existing=store.getSnapshot().state.savedMeals.find(m=>m.name.toLowerCase()===name.trim().toLowerCase());if(existing){setError('A saved meal already uses that name.');return;}store.dispatch({kind:'meal',action:{type:'saved/save',meal:{id:crypto.randomUUID(),name:name.trim(),note:note.trim()||undefined,nutrition:macros,mealTypes:[slot],createdAt:new Date().toISOString()}}});}}/>:null}{error?<Text variant="meta" tone="urgency">{error}</Text>:null}</Sheet>;
+}
