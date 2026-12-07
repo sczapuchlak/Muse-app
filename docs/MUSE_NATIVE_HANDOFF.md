@@ -89,6 +89,8 @@ Nothing has been exercised by a person on a device yet (Expo Go preview is ready
 
 **Stephanie's direction (2026-12-07, durable):** Muse Web is the definitive design *and* functionality spec. Each native screen must carry over every tab, section, metric, carousel, chart, interaction and bit of whimsy of its web counterpart, adapted to iPhone by *tightening space* (padding, gaps, header size, horizontal use) — never by removing content, merging sections into generic cards, or inventing new layouts. Session 1–2 module screens are **scaffolding**: data wiring and writes are reusable, their layouts are not faithful. Method per module: read the web component tree + CSS → list every section → build the native equivalent → compare → update this table.
 
+**Design foundation (2026-12-07, session 3):** card edges now use each theme's exact `--tone-card-border` CSS (angle + stop positions) via `linearSpec`; `src/components/CssGradient.tsx` renders the web's CSS gradients (linear, radial dots, conic); Appearance rebuilt as the web theme grid (`components/AppearanceChoices.tsx`); More is a capped, scrolling bottom sheet. Compiled and bundled only — **not yet seen on a device**; check the 14 previews (especially ISSYA BDAY radial dots and Disco Damage conic) against the web. Still to audit for the foundation: per-component web edge rules in `app/surfaces.css` (which elements get `muse-edge`), `--selected-background` gradients, prismatic icon tones (`components/PrismaticSvg.tsx`) vs native `IconTile`, sky/star details (`app/sky.css`).
+
 Legend: ✅ complete & verified on device · 🟡 implemented, untested · 🟠 partial (data/CRUD exists, screen not faithful) · ❌ missing. Nothing is ✅ yet.
 
 | Module | Web structure (source of truth) | Native today |
