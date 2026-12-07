@@ -12,7 +12,7 @@ import { monthProgress } from '@/lib/whimsy/reading-goals';
 import { streakDetail, streakCelebration } from '@/lib/whimsy/reading-streak';
 import Svg, { Path } from 'react-native-svg';
 import { readingByDay } from '@/lib/whimsy/integrations';
-import { completionEvents, sessionSeconds } from '@/lib/whimsy/reading-stats';
+import { completionEvents, cycleSessions, sessionSeconds } from '@/lib/whimsy/reading-stats';
 import { shiftDate, weekDates } from '@/lib/dates';
 import { Card } from '@native/components/Surfaces';
 import { Text } from '@native/components/Text';
@@ -106,6 +106,104 @@ export function GlowBar({ value }: { value: number }) {
     </View>
   );
 }
+/**
+ * Also reading: one book shows as a full-width card; more show as three equal columns of covers that scroll
+ * sideways as a carousel (the card never grows), up to 10 books, then a See all tile that opens the Library.
+ */
+const ALSO_MAX = 10;
+function AlsoReading({ books, onSeeAll }: { books: Book[]; onSeeAll: () => void }) {
+  const { theme } = useTheme();
+  const [width, setWidth] = useState(0);
+  const pctOf = (b: Book) => (b.totalPages ? Math.round(((b.currentPage ?? 0) / b.totalPages) * 100) : null);
+  if (books.length === 1) {
+    const b = books[0]!, pct = pctOf(b);
+    return (
+      <Pressable onPress={() => open(b.id)} style={{ flexDirection: 'row', gap: 10, alignItems: 'center', padding: 8, borderRadius: 16, borderWidth: 1, borderColor: withAlpha(theme.c.cardMuted, 0.25) }}>
+        <Cover book={b} size={52} />
+        <View style={{ flex: 1, gap: 3 }}>
+          <Text style={{ fontFamily: fonts.editorial, fontSize: 16.5, color: theme.c.cardInk }} numberOfLines={2}>{b.title}</Text>
+          {b.author ? <Text variant="meta" tone="muted" numberOfLines={1}>{b.author}</Text> : null}
+          {pct !== null ? <><GlowBar value={pct / 100} /><Text variant="meta" tone="muted">{pct}% read</Text></> : <Text variant="meta" tone="muted">Progress not recorded</Text>}
+        </View>
+      </Pressable>
+    );
+  }
+  const gap = 10, col = width ? (width - gap * 2) / 3 : 0, coverH = col * 1.5;
+  const shown = books.slice(0, ALSO_MAX), more = books.length > ALSO_MAX;
+  return (
+    <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+      {width ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} scrollEnabled={books.length > 3} snapToInterval={col + gap} decelerationRate="fast" contentContainerStyle={{ gap }}>
+          {shown.map((b) => { const pct = pctOf(b); return (
+            <Pressable key={b.id} accessibilityLabel={`${b.title}${pct !== null ? `, ${pct}% read` : ''}`} onPress={() => open(b.id)} style={{ width: col, gap: 5 }}>
+              <View style={{ width: col, height: coverH, borderRadius: 8, overflow: 'hidden' }}><Cover book={b} size={col} /></View>
+              <Text style={{ fontFamily: fonts.editorial, fontSize: 13.5, lineHeight: 17, height: 34, color: theme.c.cardInk }} numberOfLines={2}>{b.title}</Text>
+              {pct !== null ? <><GlowBar value={pct / 100} /><Text variant="meta" tone="muted" style={{ fontSize: 11 }}>{pct}% read</Text></> : <Text variant="meta" tone="muted" style={{ fontSize: 11 }}>No progress yet</Text>}
+            </Pressable>); })}
+          {more ? (
+            <Pressable accessibilityRole="button" onPress={onSeeAll} style={{ width: col, height: coverH, borderRadius: 8, borderWidth: 1, borderStyle: 'dashed', borderColor: withAlpha(theme.c.cardMuted, 0.5), alignItems: 'center', justifyContent: 'center', gap: 4 }}>
+              <Text style={{ fontFamily: fonts.editorial, fontSize: 15, color: theme.c.cardInk }}>See all</Text>
+              <Text variant="meta" tone="muted">{books.length} books</Text>
+            </Pressable>
+          ) : null}
+        </ScrollView>
+      ) : null}
+      {books.length > 3 ? <Text variant="meta" tone="muted" style={{ fontSize: 11, marginTop: 6, textAlign: 'right' }}>Swipe for {Math.min(books.length, ALSO_MAX) - 3} more{more ? ' · See all at the end' : ''}</Text> : null}
+    </View>
+  );
+}
+
+const spanOf = (seconds: number) => { if (seconds < 60) return seconds ? 'under a minute' : ''; const m = Math.round(seconds / 60), h = Math.floor(m / 60); return h ? `${h}h ${String(m % 60).padStart(2, '0')}m` : `${m} min`; };
+type Activity = { key: string; date: string; book?: Book; kind: 'session' | 'finished'; line: string; note?: string };
+/** Recent activity (components/whimsy/goals/HomeV3.tsx): sittings and finished books, newest first, six rows a page
+ * with the round pager; a session's note opens only when asked. Same rows and wording as the web. */
+function RecentActivity({ books, sessions }: { books: Book[]; sessions: ReadingSession[] }) {
+  const { theme } = useTheme();
+  const c = theme.c;
+  const [at, setAt] = useState(0);
+  const [openNote, setOpenNote] = useState<string | null>(null);
+  const all = useMemo(() => {
+    const byId = new Map(books.map((b) => [b.id, b]));
+    const finished: Activity[] = completionEvents(books).filter((e) => e.completion.finishedOn).map((e) => { const own = cycleSessions(e.book, sessions, e.completion), secs = own.reduce((n, x) => n + sessionSeconds(x), 0); return { key: `f:${e.book.id}:${e.completion.id}`, date: e.completion.finishedOn, book: e.book, kind: 'finished', line: `Finished${own.length ? ` · ${own.length} ${own.length === 1 ? 'session' : 'sessions'}${secs ? ` · ${spanOf(secs)}` : ''}` : ''}` }; });
+    const sat: Activity[] = sessions.map((x) => ({ key: `s:${x.id}`, date: x.date, book: byId.get(x.bookId), kind: 'session', line: [spanOf(sessionSeconds(x)), `${x.pages} ${x.pages === 1 ? 'page' : 'pages'}`].filter(Boolean).join(' · '), note: x.notes?.trim() || undefined }));
+    return [...finished, ...sat].sort((p, q) => q.date.localeCompare(p.date) || (p.kind === 'finished' ? -1 : 1)).slice(0, 24);
+  }, [books, sessions]);
+  const PER = 6, pages = Math.max(1, Math.ceil(all.length / PER)), page = Math.min(at, pages - 1);
+  const pagerBtn = (dir: -1 | 1) => { const off = dir < 0 ? page === 0 : page >= pages - 1; return (
+    <Pressable accessibilityLabel={dir < 0 ? 'Previous activity' : 'Next activity'} disabled={off} onPress={() => setAt(page + dir)}
+      style={{ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: withAlpha(c.cardMuted, 0.3), opacity: off ? 0.4 : 1 }}>
+      <View style={{ transform: [{ rotate: dir < 0 ? '90deg' : '-90deg' }] }}><Icon name="chevron" size={15} /></View>
+    </Pressable>); };
+  return (
+    <Card>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 }}>
+        <IconTile name="clock" size={30} tone={2} />
+        <Text style={{ flex: 1, fontFamily: fonts.editorial, fontSize: 22, color: c.cardInk }}>Recent activity</Text>
+        {pages > 1 ? <View style={{ flexDirection: 'row', gap: 6 }}>{pagerBtn(-1)}{pagerBtn(1)}</View> : null}
+      </View>
+      {all.length ? all.slice(page * PER, page * PER + PER).map((a) => (
+        <View key={a.key} style={{ marginBottom: 7, paddingVertical: 6, paddingLeft: 6, paddingRight: 10, borderRadius: 14, borderWidth: 1, borderColor: withAlpha(c.cardMuted, 0.22), backgroundColor: withAlpha(c.cardInk, 0.04) }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <Pressable onPress={() => a.book && open(a.book.id)} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              {a.book ? <View style={{ borderRadius: 3, overflow: 'hidden', shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 3, shadowOffset: { width: 1, height: 2 } }}><Cover book={a.book} size={30} /></View> : <View style={{ width: 30, height: 45 }} />}
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={{ fontFamily: fonts.editorial, fontSize: 15.5, color: c.cardInk }} numberOfLines={1}>{a.book?.title ?? 'A book'}</Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+                  {a.kind === 'finished' ? <View style={{ width: 15, height: 15, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: '#ffa23d' }}><Icon name="check" size={10} strokeWidth={3} color="#3f1d00" /></View> : null}
+                  <Text variant="meta" tone="muted" numberOfLines={1} style={{ flexShrink: 1 }}>{a.line}</Text>
+                </View>
+              </View>
+              <Text variant="label" tone="muted" style={{ fontVariant: ['tabular-nums'] }}>{monthDay(a.date)}</Text>
+            </Pressable>
+            {a.note ? <Pressable accessibilityState={{ expanded: openNote === a.key }} onPress={() => setOpenNote(openNote === a.key ? null : a.key)} style={{ paddingHorizontal: 9, paddingVertical: 3, borderRadius: 999, borderWidth: 1, borderColor: withAlpha(c.cardMuted, 0.3), backgroundColor: withAlpha(c.cardInk, 0.06) }}><Text variant="meta">Note</Text></Pressable> : null}
+          </View>
+          {a.note && openNote === a.key ? <Text style={{ fontFamily: fonts.editorialItalic, fontSize: 14, lineHeight: 20, color: c.cardInk, marginTop: 6, marginLeft: 40 }}>{a.note}</Text> : null}
+        </View>
+      )) : <Text variant="meta" tone="muted">Your sittings and finished books show up here.</Text>}
+    </Card>
+  );
+}
+
 /** The current read, featured as the web's Reading Desk does. */
 function FeaturedRead({ book, sessions, running, onStart, onLog, onMore }: { book: Book; sessions: ReadingSession[]; running: boolean; onStart: () => void; onLog: () => void; onMore: () => void }) {
   const { theme } = useTheme();
@@ -125,7 +223,7 @@ function FeaturedRead({ book, sessions, running, onStart, onLog, onMore }: { boo
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><Icon name="timer" size={14} /><Text variant="meta" tone="muted">{mins >= 60 ? `${Math.floor(mins / 60)}h ${mins % 60}m` : `${mins}m`} read</Text></View>
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
-            <Text style={{ fontFamily: fonts.uiBold, fontSize: 26, color: theme.c.cardInk }}>{pct !== null ? `${pct}%` : `p. ${at}`}</Text>
+            <Text style={{ fontFamily: fonts.uiBold, fontSize: 26, lineHeight: 34, color: theme.c.cardInk }}>{pct !== null ? `${pct}%` : `p. ${at}`}</Text>
             {total ? <Text variant="meta" tone="muted">{at} of {total} pages</Text> : null}
           </View>
           {total ? <GlowBar value={at / total} /> : null}
@@ -171,8 +269,6 @@ export function BooksDashboard({ records, today, reload, onTab }: { records: Whi
   const last30 = Array.from({ length: 30 }, (_, i) => shiftDate(today, i - 29)).map((d) => byDay.find((x) => x.date === d) ?? { date: d, seconds: 0, pages: 0 });
   const max30 = Math.max(60, ...last30.map((d) => d.seconds));
   const reading = live.filter((b) => b.status === 'reading');
-  const finished = completionEvents(books).sort((a, b) => b.completion.finishedOn.localeCompare(a.completion.finishedOn)).slice(0, 8);
-  const recent = [...sessions].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
   const week = weekDates(today);
   return (
     <View style={{ gap: 10 }}>
@@ -203,8 +299,8 @@ export function BooksDashboard({ records, today, reload, onTab }: { records: Whi
         <Pressable onPress={() => setGoalSheet('daily')} style={{ marginTop: 10, padding: 10, borderRadius: 16, borderWidth: 1, borderColor: withAlpha(theme.c.selectedBorder, 0.6), backgroundColor: withAlpha(theme.c.selectedBorder, 0.07) }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <IconSquare icon="timer" />
-            <Text style={{ flex: 1, fontFamily: fonts.uiSemibold, fontSize: 16, color: theme.c.cardInk, textDecorationLine: 'underline' }}>Today</Text>
-            {dailyGoal && dailyTarget ? <Text><Text style={{ fontFamily: fonts.display, fontSize: 26, color: theme.c.cardIcon3 }}>{todayMinutes}</Text><Text variant="label" tone="muted"> / {dailyTarget} min</Text></Text> : <Text variant="meta" tone="link">Set a daily goal</Text>}
+            <Text style={{ flex: 1, fontFamily: fonts.uiSemibold, fontSize: 16, color: theme.c.cardInk }}>Today</Text>
+            {dailyGoal && dailyTarget ? <Text><Text style={{ fontFamily: fonts.editorialNumeric, fontSize: 30, lineHeight: 38, color: theme.c.cardIcon3 }}>{todayMinutes}</Text><Text variant="label" tone="muted"> / {dailyTarget} min</Text></Text> : <Text variant="meta" tone="link">Set a daily goal</Text>}
           </View>
           {dailyGoal && dailyTarget ? <View style={{ marginTop: 8 }}><GlowBar value={todayMinutes / dailyTarget} /></View> : null}
         </Pressable>
@@ -220,19 +316,7 @@ export function BooksDashboard({ records, today, reload, onTab }: { records: Whi
         <ReadingTimerCard books={books} sessions={sessions} onBooks={reload} />
         {reading[0] ? <FeaturedRead book={reading[0]} sessions={sessions} running={timer.timer?.bookId === reading[0].id} onStart={() => { if (!timer.timer && timer.loaded) void startTimer(reading[0]!, sessions, today, timeZone, reload); }} onLog={() => setLogBook(reading[0]!)} onMore={() => setMoveBook(reading[0]!)} /> : null}
         {reading.length > 1 ? <Text style={{ fontFamily: fonts.editorial, fontSize: 18, color: theme.c.cardInk, marginTop: 14, marginBottom: 8, paddingTop: 12, borderTopWidth: 1, borderColor: withAlpha(theme.c.cardMuted, 0.15) }}>Also reading</Text> : null}
-        {reading.slice(1).map((b) => {
-          const total = b.totalPages ?? 0, at = b.currentPage ?? 0;
-          return (
-            <Pressable key={b.id} onPress={() => open(b.id)} style={{ flexDirection: 'row', gap: 10, alignItems: 'center', padding: 8, marginBottom: 6, borderRadius: 16, borderWidth: 1, borderColor: withAlpha(theme.c.cardMuted, 0.25) }}>
-              <Cover book={b} size={44} />
-              <View style={{ flex: 1, gap: 3 }}>
-                <Text style={{ fontFamily: fonts.editorial, fontSize: 16.5, color: theme.c.cardInk }} numberOfLines={1}>{b.title}</Text>
-                {b.author ? <Text variant="meta" tone="muted" numberOfLines={1}>{b.author}</Text> : null}
-                {total ? <><GlowBar value={at / total} /><Text variant="meta" tone="muted">{Math.round((at / total) * 100)}% read</Text></> : null}
-              </View>
-            </Pressable>
-          );
-        })}
+        {reading.length > 1 ? <AlsoReading books={reading.slice(1)} onSeeAll={() => onTab('library')} /> : null}
         {!reading.length ? (
           <View style={{ gap: 6, alignItems: 'flex-start' }}>
             <Text variant="title">Your next chapter is waiting.</Text>
@@ -291,18 +375,8 @@ export function BooksDashboard({ records, today, reload, onTab }: { records: Whi
         </View>
       </Card>
 
-      {/* 6 · Recently finished and recent reading sessions */}
-      <Card>
-        <Head icon="check" title="Recently finished" tone={2} onPress={() => onTab('library')} />
-        {finished.length ? (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
-            {finished.map((e) => <Pressable key={`${e.book.id}-${e.completion.id}`} onPress={() => open(e.book.id)} style={{ width: 62, gap: 2 }}><Cover book={e.book} size={62} /><Text variant="meta" tone="muted" style={{ fontSize: 10 }}>{monthDay(e.completion.finishedOn)}{e.completion.rating ? ` · ${e.completion.rating}★` : ''}</Text></Pressable>)}
-          </ScrollView>
-        ) : <Text variant="meta" tone="muted">Finished books land here.</Text>}
-        <Text variant="label" style={{ marginTop: 10, marginBottom: 2 }}>Recent reading sessions</Text>
-        {recent.map((s: ReadingSession) => { const b = books.find((x) => x.id === s.bookId); return <Pressable key={s.id} onPress={() => b && open(b.id)} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 4 }}><Text variant="meta" numberOfLines={1} style={{ flex: 1 }}>{b?.title ?? 'A book'}</Text><Text variant="meta" tone="muted">{monthDay(s.date)} · {Math.round(sessionSeconds(s) / 60)} min{s.pages ? ` · ${s.pages} p` : ''}</Text></Pressable>; })}
-        {!recent.length ? <Text variant="meta" tone="muted">No sessions yet.</Text> : null}
-      </Card>
+      {/* 6 · Recent activity (HomeV3 RecentActivity): sittings and finished books together, newest first */}
+      <RecentActivity books={books} sessions={sessions} />
 
       {logBook ? <LogSheet visible book={logBook} sessions={sessions} onClose={() => { setLogBook(null); reload(); }} /> : null}
       <Roulette visible={roulette} books={books} plans={plans.entries} today={today} taken={new Set(planned.map((b) => b.id))} hint={`Spin to add a book to ${monthLong(month)}. Nothing is saved until you keep it.`} keepLabel={`Add to ${monthLong(month)}`}

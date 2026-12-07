@@ -112,7 +112,9 @@ Rules: web code + CSS are the spec (no screenshots required); never mark functio
 | Stream, Profile, Future Log | 🔴 | Not started |
 
 ### Visual checklist (Phase 2) — differences recorded so nothing is lost
-- Books: Dashboard matched to screenshots except Recently finished/sessions styling and the rest of Last 30 days; Library/Plan/Atlas not compared; PlansHeroArt scene missing; CoverCalendar styling; StatusChip.
+- RULE (Stephanie, 2026-12-07): containers keep one size; anything that can grow becomes a carousel or pages, never a longer card. Also reading = one book full-width card, otherwise 3 equal cover columns that swipe, max 10, then a See all tile (Library).
+- Module headers now match MusePageHeader (italic title + prismatic StarCluster + uppercase mantra/description). Number fonts: streak count and Today goal minutes are Fraunces 600 upright (web: font-editorial at type-numeric weight 620), never the italic display face.
+- Books: Dashboard matched to screenshots (Recent activity ported from HomeV3: sessions + finished, 6 per page, pager, Note toggle) except the rest of Last 30 days; Library/Plan/Atlas not compared; PlansHeroArt scene missing; CoverCalendar styling; StatusChip.
 - Everywhere else: screens use the shared design system, not their web compositions yet.
 
 ## CONTINUE HERE — Complete Fidelity & Parity Sprint (brief from Stephanie, 2026-12-07)
