@@ -10,6 +10,7 @@ import { validateRows } from '@/lib/books/completion';
 import { saveReadingPlan } from '@/lib/books/finish';
 import { BookEditor } from './BookEditor';
 import { BooksDashboard } from './BooksDashboard';
+import { ReadingPlan } from './ReadingPlan';
 import { SubTabs } from '@native/components/SubTabs';
 import { moduleTabs } from '@native/navigation/moduleTabs';
 import { Linking } from 'react-native';
@@ -77,8 +78,9 @@ export function BooksScreen() {
       {error ? <ErrorState message={error} onRetry={() => void loadBooks(true)} /> : null}
       {!records && loading ? <Loading label="Opening your shelves…" /> : null}
       {records && tab === 'home' ? <BooksDashboard records={records} today={today} reload={() => void loadBooks(true)} onTab={(t) => setTab(t === 'library' ? 'library' : t)} /> : null}
-      {records && (tab === 'plan' || tab === 'atlas') ? (
-        <Card><Empty icon="bookshelf" title={tab === 'plan' ? 'Reading Plan' : 'Reading Atlas'} detail="Not yet rebuilt for iPhone — this opens the web version for now." action={{ label: 'Open on Muse Web', onPress: () => void Linking.openURL(`${webOrigin}/collections/${tab === 'plan' ? 'plans' : 'reading-atlas'}`) }} /></Card>
+      {records && tab === 'plan' ? <ReadingPlan records={records} today={today} /> : null}
+      {records && tab === 'atlas' ? (
+        <Card><Empty icon="bookshelf" title="Reading Atlas" detail="Not yet rebuilt for iPhone — this opens the web version for now." action={{ label: 'Open on Muse Web', onPress: () => void Linking.openURL(`${webOrigin}/collections/reading-atlas`) }} /></Card>
       ) : null}
       {records && tab === 'library' ? (
         <>
