@@ -9,6 +9,8 @@ import { Screen, Section, Sheet, DateStepper } from '@native/components/Screen';
 import { MoneyManage, MoneyRecordEditor, type MoneyEditing } from './MoneyManage';
 import { TransactionSheet } from './TransactionSheet';
 import { ModuleNav } from '@native/components/ModuleNav';
+import { MoneyPaychecks } from './MoneyPaychecks';
+import { MoneyRecurring } from './MoneyRecurring';
 import { MoneyCards } from './MoneyCards';
 import { MoneyCategories } from './MoneyCategories';
 import { MoneySpending } from './MoneySpending';
@@ -53,7 +55,8 @@ export function MoneyScreen() {
       {view.loaded && tab === 'spending' ? <MoneySpending state={view.state} paycheck={periodMode==='paycheck'?paycheck:undefined} period={period} today={today} onEdit={setEditing}/> : null}
       {view.loaded && tab === 'cards' ? <MoneyCards state={view.state} today={today} onOpen={setRequest}/> : null}
       {view.loaded && tab === 'categories' ? <MoneyCategories state={view.state} onOpen={setRequest} dispatch={store.dispatch}/> : null}
-      {view.loaded && (tab === 'paychecks' || tab === 'recurring') ? <MoneyManage only={tab} view={view} store={store} today={today} /> : null}
+      {view.loaded && tab === 'recurring' ? <MoneyRecurring state={view.state} today={today} ready={view.loaded&&!view.error} getState={()=>store.getSnapshot().state} dispatch={store.dispatch} onOpen={setRequest}/> : null}
+      {view.loaded && tab === 'paychecks' ? <MoneyPaychecks state={view.state} today={today} ready={view.loaded&&!view.error} getState={()=>store.getSnapshot().state} dispatch={store.dispatch} onOpen={setRequest} onTransaction={setEditing} onRecurring={()=>setTab('recurring')}/> : null}
       {request?<MoneyRecordEditor key={request.kind+request.r.id} request={request} view={view} store={store} today={today} onClose={()=>setRequest(null)}/>:null}
       <TransactionSheet value={editing} view={view} store={store} today={today} onClose={() => setEditing(null)} />
     </Screen>

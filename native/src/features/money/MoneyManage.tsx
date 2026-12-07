@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Alert, View } from 'react-native';
 import { currentPaycheck, categoryUses, templateFromPaycheck, formatMoney, moneyError, moneyText, parseMoney, paycheckSummary, type MoneyTag, type CardPayment, type Allocation, type CreditCard, type MoneyAction, type MoneyBill, type MoneyCategory, type Paycheck } from '@/lib/money';
 import { recurrenceLabel, nextRecurringDate, type RecurringPayment } from '@/lib/recurring';
+import { ChoiceMenu } from '@native/components/MusePrimitives';
+import { recurringEdits } from '@/lib/money-reconcile';
 import { shiftDate } from '@/lib/dates';
 import { Section, Sheet } from '@native/components/Screen';
 import { Card, Divider } from '@native/components/Surfaces';
@@ -30,13 +32,13 @@ export function MoneyManage({ view, store, today, only }: { view: MView; store: 
   const [paycheckId, setPaycheckId] = useState(paycheck?.id ?? '');
   const shown = s.paychecks.find((p) => p.id === paycheckId) ?? paycheck;
   const summary = shown ? paycheckSummary(s, shown) : null;
-  const dispatch = (action: MoneyAction) => { const problem = moneyError(s, action); if (view.error || !view.loaded) return false; if (problem) { setError(problem); return false; } setError(''); store.dispatch(action); return true; };
+  const dispatch = (action: MoneyAction) => { const problem = moneyError(s, action); if (view.error || !view.loaded) return false; if (problem) { setError(problem); return false; } setError(''); if(action.type==='save'&&action.collection==='recurring'){for(const edit of recurringEdits(store.getSnapshot().state,action.record,today))store.dispatch(edit);}else store.dispatch(action); return true; };
   const id = () => crypto.randomUUID();
   const recent = [...s.paychecks].sort((a, b) => b.receivedDate.localeCompare(a.receivedDate));
   const [recurringStatus,setRecurringStatus]=useState('all'),[query,setQuery]=useState('');
   return (
     <>
-      {only === 'paychecks' ? <Section title="Paychecks" action={<IconButton icon="plus" filled label="New paycheck" onPress={() => setEditing({ kind: 'paycheck', r: { id: id(), name: 'Paycheck', receivedDate: today, periodStart: today, periodEnd: shiftDate(today, 13) } })} />}>
+      {only === 'paychecks' ? <Section title="Paychecks" action={<IconButton icon="plus" filled label="New paycheck" onPress={() => setEditing({ kind: 'paycheck', r: { id: id(), name: 'Paycheck', receivedDate: today, periodStart: today, periodEnd: shiftDate(today, 13), autoBills:true } })} />}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{recent.map((p) => <Chip key={p.id} label={`${p.name} · ${monthDay(p.receivedDate)}`} selected={shown?.id === p.id} onPress={() => setPaycheckId(p.id)} />)}</View>
         {shown && summary ? (
           <Card pad={10}>
@@ -97,15 +99,21 @@ function Editor({ mutate, today, editing, view, onClose, save, error }: { mutate
   const CategoryChips = ({ value }: { value?: string }) => <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}><Chip label="None" selected={!value} onPress={() => set({ categoryId: undefined })} />{cats.map((c) => <Chip key={c.id} label={c.name} selected={value === c.id} onPress={() => set({ categoryId: c.id })} />)}</View>;
   let body: React.ReactNode = null, title = '', action: MoneyAction | null = null, remove: (() => void) | null = null;
   switch (draft.kind) {
-    case 'paycheck': { const r = draft.r; title = 'Paycheck'; action = { type: 'save', collection: 'paychecks', record: r };
+    case 'paycheck': { const r = draft.r; title = 'Paycheck'; action = { type: 'save', collection: 'paychecks', record: {...r,...(!isNew('paychecks')?{}:{autoBills:true})} };
       body = <><Field accessibilityLabel="Record name" label="Name" value={r.name} onChangeText={(name) => set({ name })} maxLength={80} />
         <DateField label="Received" value={r.receivedDate} onChange={(d) => d && set({ receivedDate: d })} />
         <DateField label="Covers from" value={r.periodStart} onChange={(d) => d && set({ periodStart: d })} />
         <DateField label="Until" value={r.periodEnd} onChange={(d) => d && set({ periodEnd: d })} />
         <MoneyField label="Expected" value={r.expectedCents} onChange={(v) => set({ expectedCents: v })} />
-        <MoneyField label="Received amount" value={r.actualCents} onChange={(v) => set({ actualCents: v })} /></>; break; }
+        <MoneyField label="Received amount" value={r.actualCents} onChange={(v) => set({ actualCents: v })}/><Field label="Note" value={r.note??''} onChangeText={note=>set({note:note||undefined})}/></>; break; }
     case 'row': { const r = draft.r; title = 'Plan row'; action = { type: 'save', collection: 'allocations', record: r };
-      body = <><Field accessibilityLabel="Record name" label="Name" value={r.name} onChangeText={(name) => set({ name })} maxLength={80} placeholder="Groceries" /><MoneyField label="Planned" value={r.plannedCents} onChange={(v) => set({ plannedCents: v ?? 0 })} /><CategoryChips value={r.categoryId} /><DateField label="Due" value={r.dueDate} optional onChange={(d) => set({ dueDate: d })} /></>;
+      body = <><Field accessibilityLabel="Record name" label="Name" value={r.name} onChangeText={(name) => set({ name })} maxLength={80} placeholder="Groceries" /><MoneyField label="Planned" value={r.plannedCents} onChange={(v) => set({ plannedCents: v ?? 0 })} />
+        <ChoiceMenu label="Plan category" value={r.categoryId??''} options={[{id:'',label:'Choose a category'},...s.categories.filter(c=>!c.archived||c.id===r.categoryId).map(c=>({id:c.id,label:c.name}))]} onSelect={categoryId=>set({categoryId:categoryId||undefined,subcategoryId:undefined})}/>
+        <ChoiceMenu label="Plan subcategory" value={r.subcategoryId??''} options={[{id:'',label:'None'},...(s.categories.find(c=>c.id===r.categoryId)?.subcategories??[]).map(c=>({id:c.id,label:c.name}))]} onSelect={subcategoryId=>set({subcategoryId:subcategoryId||undefined})}/>
+        <ChoiceMenu label="Card this plan pays" value={r.cardId??''} options={[{id:'',label:'No card'},...s.cards.map(c=>({id:c.id,label:c.name}))]} onSelect={cardId=>set({cardId:cardId||undefined})}/>
+        <ChoiceMenu label="Funds a bill" value={r.billId??''} options={[{id:'',label:'No bill'},...s.bills.map(b=>({id:b.id,label:`${b.name} · ${b.dueDate}`}))]} onSelect={billId=>set({billId:billId||undefined})}/>
+        <MoneyField label="Manual actual · optional" value={r.actualCents} onChange={actualCents=>set({actualCents})}/><Text variant="meta" tone="muted">Leave blank to use recorded purchases and linked payments. A manual amount replaces those records in Actual.</Text>
+        <DateField label="Due" value={r.dueDate} optional onChange={(d) => set({ dueDate: d })}/><Field label="Note" value={r.note??''} onChangeText={note=>set({note:note||undefined})}/></>;
       if (!isNew('allocations')) remove = () => save({ type: 'remove', collection: 'allocations', id: r.id }); break; }
     case 'bill': { const r = draft.r; title = 'Bill'; action = { type: 'save', collection: 'bills', record: r };
       body = <><Field accessibilityLabel="Record name" label="Name" value={r.name} onChangeText={(name) => set({ name })} maxLength={80} /><MoneyField label="Amount" value={r.amountCents} onChange={(v) => set({ amountCents: v ?? 0 })} />
@@ -137,8 +145,9 @@ function Editor({ mutate, today, editing, view, onClose, save, error }: { mutate
         <DateField label="Next charge" value={r.nextChargeDate} onChange={(d) => d && set({ nextChargeDate: d })} />
         <Segmented value={r.status} onChange={(status) => set({ status, ...(status === 'cancelled' ? { cancelledDate: r.cancelledDate ?? today } : {}) })} options={[{ value: 'active', label: 'Active' }, { value: 'paused', label: 'Paused' }, { value: 'cancelled', label: 'Cancelled' }]} /></>; break; }
   }
+
   return (
-    <Sheet visible title={title} onClose={onClose} onDone={() => action && save(action)}>
+    <Sheet visible title={title} doneDisabled={draft.kind==='row'&&!draft.r.categoryId&&!draft.r.billId} onClose={onClose} onDone={() => action && save(action)}>
       <View key={`${draft.kind}:${draft.r.id}`} style={{ gap: 12 }}>{body}</View>
       {error ? <Text variant="meta" tone="urgency">{error}</Text> : null}
       {remove ? <Button kind="danger" label="Remove" onPress={() => Alert.alert('Remove this?', undefined, [{ text: 'Cancel', style: 'cancel' }, { text: 'Remove', style: 'destructive', onPress: remove! }])} /> : null}
@@ -149,6 +158,6 @@ function Editor({ mutate, today, editing, view, onClose, save, error }: { mutate
 /** Shared native form entry for the same records opened from the faithful Money panels. */
 export function MoneyRecordEditor({request,view,store,today,onClose}:{request:MoneyEditing;view:MView;store:MStore;today:string;onClose:()=>void}) {
  const [error,setError]=useState('');
- const mutate=(a:MoneyAction)=>{if(!view.loaded||view.error)return false;const problem=moneyError(store.getSnapshot().state,a);if(problem){setError(problem);return false;}setError('');store.dispatch(a);return true;};
+ const mutate=(a:MoneyAction)=>{if(!view.loaded||view.error)return false;const problem=moneyError(store.getSnapshot().state,a);if(problem){setError(problem);return false;}setError('');if(a.type==='save'&&a.collection==='recurring'){for(const edit of recurringEdits(store.getSnapshot().state,a.record,today))store.dispatch(edit);}else store.dispatch(a);return true;};
  return <Editor today={today} editing={request} view={view} onClose={onClose} error={error} mutate={mutate} save={a=>{if(mutate(a))onClose();}}/>;
 }
