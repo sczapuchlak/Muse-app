@@ -137,7 +137,7 @@ function AtlasOverview({ records, today, reload, period }: { records: WhimsyReco
         </Card>
       )}
       <Card>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 }}><IconTile name="calendar" size={22} tone={0} /><Text variant="section" style={{ flex: 1 }}>{longDate(day)}</Text></View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 }}><IconTile name="calendar" size={22} tone={5} /><Text variant="section" style={{ flex: 1 }}>{longDate(day)}</Text></View>
         {daySessions.map((s) => { const b = books.find((x) => x.id === s.bookId); return (
           <Pressable key={s.id} onPress={() => setEditing(s)} onLongPress={() => b && router.push({ pathname: '/books/[id]', params: { id: b.id } })} style={{ flexDirection: 'row', gap: 10, alignItems: 'center', paddingVertical: 4 }}>
             {b ? <Cover book={b} size={30} /> : null}

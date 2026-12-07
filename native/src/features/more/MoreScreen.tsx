@@ -7,6 +7,7 @@ import { Card, Divider } from '@native/components/Surfaces';
 import { Text } from '@native/components/Text';
 import { Row } from '@native/components/Controls';
 import { Icon, IconTile } from '@native/components/Icon';
+import type { MuseTone } from '@native/theme/mark';
 import { moreDestinations } from '@native/navigation/destinations';
 import { webOrigin as WEB } from '@native/lib/supabase';
 
@@ -27,7 +28,7 @@ export function MoreScreen() {
                   <Row
                     title={d.label}
                     detail={d.route ? undefined : 'Opens Muse Web'}
-                    leading={<IconTile name={d.icon} size={32} tone={(i % 3) as 0 | 1 | 2} />}
+                    leading={<IconTile name={d.icon} size={32} tone={((i % 8) + 1) as MuseTone} />}
                     trailing={<View style={{ transform: [{ rotate: '-90deg' }] }}><Icon name="chevron" size={16} /></View>}
                     onPress={() => (d.route ? openModule(d.route) : void Linking.openURL(`${WEB}${d.href}`))}
                   />

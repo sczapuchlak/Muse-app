@@ -11,6 +11,7 @@ import { Text } from '@native/components/Text';
 import { Check, Field, IconButton, Progress, Row } from '@native/components/Controls';
 import { Empty, ErrorState, Loading } from '@native/components/Feedback';
 import { IconTile } from '@native/components/Icon';
+import type { MuseTone } from '@native/theme/mark';
 import { useToday } from '@native/data/hooks';
 import { currentProfile } from '@native/data/stores';
 import { ModuleTabs, moduleTabs } from '@native/navigation/moduleTabs';
@@ -91,7 +92,7 @@ export function SpacesScreen() {
         return (
           <Card key={l.id} onPress={() => router.push({ pathname: '/mindspace/space/[id]', params: { id: l.id } })} accessibilityLabel={l.title}>
             <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
-              <IconTile name="notes" size={30} tone={(i % 3) as 0 | 1 | 2} />
+              <IconTile name="notes" size={30} tone={((i % 8) + 1) as MuseTone} />
               <View style={{ flex: 1, gap: 4 }}>
                 <Text variant="heading">{l.pinned ? '📌 ' : ''}{l.icon ? `${l.icon} ` : ''}{l.title}</Text>
                 {items.length ? <><Progress value={p.total ? p.done / p.total : 0} height={4} /><Text variant="meta" tone="muted">{p.done} of {p.total}</Text></> : <Text variant="meta" tone="muted">{l.description ?? 'Empty space'}</Text>}

@@ -3,6 +3,8 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Text } from './Text';
 import { IconTile } from './Icon';
+import { navArt } from '@/lib/design/nav-glyphs';
+import type { MuseTone } from '@native/theme/mark';
 import { AuraLine } from './Surfaces';
 import { tap } from './Controls';
 import { useTheme } from '@native/theme/ThemeProvider';
@@ -14,7 +16,7 @@ import { fonts } from '@native/theme/tokens';
  * each section a gradient icon tile + label, the current one outlined in the selected border over the theme's
  * selection gradient with a short gradient underline. Scrolls sideways when it doesn't fit, as the web does <600px.
  */
-export function ModuleNav<T extends string>({ value, tabs, onChange }: { value: T; tabs: readonly { id: T; label: string; icon: string }[]; onChange: (id: T) => void }) {
+export function ModuleNav<T extends string>({ value, tabs, onChange, ns, ids }: { value: T; tabs: readonly { id: T; label: string; icon: string }[]; onChange: (id: T) => void; /** lib/design/nav-glyphs namespace, e.g. 'books' */ ns?: string; /** native tab id → web nav id where they differ */ ids?: Partial<Record<T, string>> }) {
   const { theme } = useTheme();
   const c = theme.c;
   return (
@@ -24,7 +26,7 @@ export function ModuleNav<T extends string>({ value, tabs, onChange }: { value: 
           const on = t.id === value;
           const inner = (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 6, paddingRight: 12, paddingVertical: 6 }}>
-              <IconTile name={t.icon} size={28} tone={(i % 3) as 0 | 1 | 2} />
+              {(() => { const art = ns ? navArt(ns, ids?.[t.id] ?? t.id) : null; return <IconTile name={art?.icon ?? t.icon} size={28} tone={(art?.tone ?? (i % 8) + 1) as MuseTone} />; })()}
               <View style={{ alignItems: 'center', gap: 3 }}>
                 <Text style={{ fontFamily: on ? fonts.uiSemibold : fonts.uiMedium, fontSize: 14.5, color: on ? c.text : withAlpha(c.text, 0.82) }}>{t.label}</Text>
                 <View style={{ height: 2 }}>{on ? <AuraLine width={26} height={2.5} /> : null}</View>

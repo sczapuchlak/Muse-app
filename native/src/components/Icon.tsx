@@ -1,8 +1,9 @@
 import React from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Circle, Defs, Ellipse, Line, LinearGradient as SvgGradient, Path, Polyline, Rect, Stop } from 'react-native-svg';
-import { iconShapes } from './icons.generated';
+import { glyphShapes, iconShapes } from './icons.generated';
+import { markColors, MARK_END, MARK_LOCATIONS, MARK_START, type MuseTone } from '@native/theme/mark';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { useInk } from '@native/theme/ink';
 
@@ -12,11 +13,12 @@ const camel = (k: string) => k.replace(/-([a-z])/g, (_, ch: string) => ch.toUppe
 
 /** The same glyphs as Muse Web's MuseIcon (generated from it). Plain stroke, currentColor-style. */
 /** `prismatic` = the web's PrismaticSvg: the glyph stroked with the theme's three-color icon gradient. */
-export function Icon({ name, size = 20, color, strokeWidth = 1.6, fill, prismatic }: { name: IconName; size?: number; color?: string; strokeWidth?: number; fill?: string; prismatic?: boolean }) {
+export function Icon({ name, size = 20, color, strokeWidth = 1.6, fill, prismatic, glyph }: { name: IconName; size?: number; color?: string; strokeWidth?: number; fill?: string; prismatic?: boolean; /** prefer the MuseGlyph section glyph, as MuseMark does */ glyph?: boolean }) {
   const ink = useInk();
   const { theme } = useTheme();
   const gid = React.useId().replace(/[^a-z0-9]/gi, '');
-  const shapes = iconShapes[name] ?? iconShapes.sparkle ?? [];
+  const fromGlyph = !!glyph && !!glyphShapes[name];
+  const shapes = (fromGlyph ? glyphShapes[name] : iconShapes[name] ?? glyphShapes[name]) ?? iconShapes.sparkle ?? [];
   const stroke = prismatic ? `url(#p${gid})` : color ?? ink.icon;
   const [a, b, c] = ink.inCard ? [theme.c.cardIcon1, theme.c.cardIcon2, theme.c.cardIcon3] : [theme.c.icon1, theme.c.icon2, theme.c.icon3];
   return (
@@ -26,7 +28,7 @@ export function Icon({ name, size = 20, color, strokeWidth = 1.6, fill, prismati
         const Shape = tags[tag] as React.ComponentType<Record<string, unknown>>;
         const props: Record<string, unknown> = {};
         for (const [k, v] of Object.entries(attrs)) props[camel(k)] = v;
-        if (name === 'sparkle' || name === 'favorite') props.fill = fill ?? stroke;
+        if (!fromGlyph && iconShapes[name] && (name === 'sparkle' || name === 'favorite')) props.fill = fill ?? stroke;
         return <Shape key={i} {...props} />;
       })}
     </Svg>
@@ -34,14 +36,14 @@ export function Icon({ name, size = 20, color, strokeWidth = 1.6, fill, prismati
 }
 
 /** Muse's one icon style: gradient tile + white glyph (see memory "one icon style"). */
-export function IconTile({ name, size = 30, glyph, tone = 0 }: { name: IconName; size?: number; glyph?: number; tone?: 0 | 1 | 2 }) {
+export function IconTile({ name, size = 30, glyph, tone = 1 }: { name: IconName; size?: number; glyph?: number; tone?: MuseTone }) {
   const { theme } = useTheme();
-  const { icon1, icon2, icon3 } = theme.c;
-  const order: [string, string, string][] = [[icon1, icon2, icon3], [icon2, icon3, icon1], [icon3, icon1, icon2]];
+  const chart = theme.c as unknown as Record<string, string>;
+  const colors = markColors(chart[`chart${tone}`] ?? theme.c.icon1, chart[`chart${(tone % 8) + 1}`] ?? theme.c.icon2);
   return (
-    <View style={{ width: size, height: size, borderRadius: size * 0.3, overflow: 'hidden' }}>
-      <LinearGradient colors={order[tone]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name={name} size={glyph ?? Math.round(size * 0.58)} color="#ffffff" strokeWidth={1.9} />
+    <View style={{ width: size, height: size, borderRadius: size * 0.32, shadowColor: colors[1], shadowOpacity: 0.75, shadowRadius: 6, shadowOffset: { width: 0, height: 4 } }}>
+      <LinearGradient colors={colors} locations={MARK_LOCATIONS} start={MARK_START} end={MARK_END} style={{ flex: 1, borderRadius: size * 0.32, alignItems: 'center', justifyContent: 'center', borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(255,255,255,0.4)' }}>
+        <Icon name={name} glyph size={glyph ?? Math.round(size * 0.55)} color="#ffffff" strokeWidth={2} />
       </LinearGradient>
     </View>
   );

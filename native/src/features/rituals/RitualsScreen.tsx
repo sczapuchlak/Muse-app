@@ -88,7 +88,7 @@ function GroupCard({ name, icon, list, view, store, date, today, week }: { name:
     <Card>
       <View style={{ gap: 6 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <IconTile name={icon} size={26} />
+          <IconTile name={icon} size={26} tone={2} />
           <Text variant="section" style={{ flex: 1 }}>{name}</Text>
         </View>
         {list.map((r, i) => (

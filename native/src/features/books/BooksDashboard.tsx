@@ -22,6 +22,7 @@ import { Sheet } from '@native/components/Screen';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { withAlpha, useInk } from '@native/theme/ink';
 import { fonts, radius } from '@native/theme/tokens';
+import type { MuseTone } from '@native/theme/mark';
 import { supabase } from '@native/lib/supabase';
 import { monthDay } from '@native/data/hooks';
 import { Cover, LogSheet } from './shared';
@@ -67,7 +68,7 @@ function CoverRow({ books, checks }: { books: Book[]; checks?: boolean }) {
     </View>
   );
 }
-function Head({ icon, title, sub, onPress, tone = 0, right }: { icon: string; title: string; sub?: string; onPress?: () => void; tone?: 0 | 1 | 2; right?: React.ReactNode }) {
+function Head({ icon, title, sub, onPress, tone = 1, right }: { icon: string; title: string; sub?: string; onPress?: () => void; tone?: MuseTone; right?: React.ReactNode }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 }}>
       <IconTile name={icon} size={24} tone={tone} />
@@ -177,7 +178,7 @@ function RecentActivity({ books, sessions }: { books: Book[]; sessions: ReadingS
   return (
     <Card>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-        <IconTile name="clock" size={30} tone={2} />
+        <IconTile name="clock" size={30} tone={3} />
         <Text style={{ flex: 1, fontFamily: fonts.editorial, fontSize: 22, color: c.cardInk }}>Recent activity</Text>
         {pages > 1 ? <View style={{ flexDirection: 'row', gap: 6 }}>{pagerBtn(-1)}{pagerBtn(1)}</View> : null}
       </View>
@@ -278,7 +279,7 @@ export function BooksDashboard({ records, today, reload, onTab }: { records: Whi
       {/* 3 · Goals — the web's Goals card: one row per goal, the year's cover shelf, the month's gradient bar, Today nested */}
       <Card>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-          <IconTile name="focus" size={30} tone={1} />
+          <IconTile name="target" size={30} tone={1} />
           <Text style={{ flex: 1, fontFamily: fonts.editorial, fontSize: 22, color: theme.c.cardInk }}>Goals</Text>
           <Pressable onPress={() => setGoalSheet('year')} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, height: 32, borderRadius: 16, backgroundColor: withAlpha(theme.c.cardInk, 0.08) }}><Icon name="plus" size={14} /><Text variant="label">Add goal</Text></Pressable>
         </View>
@@ -309,7 +310,7 @@ export function BooksDashboard({ records, today, reload, onTab }: { records: Whi
       {/* 4 · Currently reading — the web's Reading Desk: the current read featured, the rest below */}
       <Card>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, marginBottom: 6 }}>
-          <View style={{ alignSelf: 'center' }}><IconTile name="journal" size={30} tone={2} /></View>
+          <View style={{ alignSelf: 'center' }}><IconTile name="openbook" size={30} tone={5} /></View>
           <Text style={{ fontFamily: fonts.editorial, fontSize: 22, color: theme.c.cardInk }}>Currently reading</Text>
           {reading.length ? <Text style={{ fontFamily: fonts.editorialItalic, fontSize: 15, color: theme.c.cardMuted }}>{reading.length} {reading.length === 1 ? 'book' : 'books'}</Text> : null}
         </View>
@@ -358,7 +359,7 @@ export function BooksDashboard({ records, today, reload, onTab }: { records: Whi
       {/* Your last 30 days — header with the range pill, stat tiles, then the daily bars */}
       <Card>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 }}>
-          <IconTile name="chart" size={30} tone={0} />
+          <IconTile name="trend" size={30} tone={6} />
           <Text style={{ flex: 1, fontFamily: fonts.editorial, fontSize: 21, color: theme.c.cardInk }} numberOfLines={1}>Your last 30 days</Text>
           <View style={{ paddingHorizontal: 10, height: 28, borderRadius: 14, justifyContent: 'center', backgroundColor: withAlpha(theme.c.cardInk, 0.08) }}><Text variant="label">{monthDay(last30[0]!.date)} – {monthDay(today)}</Text></View>
         </View>

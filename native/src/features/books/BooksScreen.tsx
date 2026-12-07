@@ -71,7 +71,7 @@ export function BooksScreen() {
     </View>
   );
   return (
-    <Screen title="Books" subtitle={tab === 'library' ? 'Everything you own, read and want.' : 'Your reading life, at a glance.'} scroll={false} actions={<IconButton icon="plus" filled label="Add a book" onPress={() => setAdding(true)} />} toolbar={<ModuleNav value={tab} tabs={[{ id: 'home', label: 'Dashboard', icon: 'chart' }, { id: 'library', label: 'Library', icon: 'journal' }, { id: 'plan', label: 'Reading Plan', icon: 'calendar' }, { id: 'atlas', label: 'Reading Atlas', icon: 'map-pin' }]} onChange={(t) => setTab(t as Tab)} />}>
+    <Screen title="Books" subtitle={tab === 'library' ? 'Everything you own, read and want.' : 'Your reading life, at a glance.'} scroll={false} actions={<IconButton icon="plus" filled label="Add a book" onPress={() => setAdding(true)} />} toolbar={<ModuleNav ns="books" ids={{ home: 'dashboard', plan: 'plans' }} value={tab} tabs={[{ id: 'home', label: 'Dashboard', icon: 'chart' }, { id: 'library', label: 'Library', icon: 'journal' }, { id: 'plan', label: 'Reading Plan', icon: 'calendar' }, { id: 'atlas', label: 'Reading Atlas', icon: 'map-pin' }]} onChange={(t) => setTab(t as Tab)} />}>
       <FlatList
         data={tab === 'library' ? library : []}
         keyExtractor={(b) => b.id}
