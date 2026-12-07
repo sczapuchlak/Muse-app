@@ -1,9 +1,12 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { FlatList, Pressable, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { createConversation } from '@/lib/journal/persistence';
-import type { Conversation } from '@/lib/journal/model';
+import { searchJournal } from '@/lib/journal/persistence';
+import { tagLabel, type Conversation } from '@/lib/journal/model';
+import { shiftDate } from '@/lib/dates';
+import { DateField } from '@native/components/DateField';
+import { Sheet, Section } from '@native/components/Screen';
 import { Screen } from '@native/components/Screen';
 import { Card } from '@native/components/Surfaces';
 import { Text } from '@native/components/Text';
@@ -11,65 +14,92 @@ import { Button, Chip, Field } from '@native/components/Controls';
 import { Empty, ErrorState, Loading } from '@native/components/Feedback';
 import { Icon } from '@native/components/Icon';
 import { useToday, monthDay } from '@native/data/hooks';
-import { useProfile } from '@native/data/session';
 import { supabase } from '@native/lib/supabase';
 import { layout, space } from '@native/theme/tokens';
-import { useJournal, loadJournalCache, putConversation } from './data';
+import { useJournal, loadJournalCache } from './data';
 
 /** The Journal archive: newest first, searchable on the device, one tap to start writing. */
 export function JournalScreen() {
   const insets = useSafeAreaInsets();
-  const profile = useProfile();
   const today = useToday();
   const { state, loading, error } = useJournal();
   const [query, setQuery] = useState('');
   const [journalId, setJournalId] = useState('');
   const [favorites, setFavorites] = useState(false);
-  const [starting, setStarting] = useState(false);
-  const [startError, setStartError] = useState('');
+  const [range, setRange] = useState<'all' | 'week' | 'month' | 'year' | 'custom'>('all');
+  const [from, setFrom] = useState<string | undefined>();
+  const [to, setTo] = useState<string | undefined>();
+  const [tagId, setTagId] = useState('');
+  const [filters, setFilters] = useState(false);
+  const [hits, setHits] = useState<Map<string, string> | null>(null);
+  // Full-text search across your words (the web's search_journal), debounced; titles/summaries match on the device too.
+  useEffect(() => {
+    const q = query.trim(); if (q.length < 3) { setHits(null); return; }
+    const t = setTimeout(() => { void searchJournal(supabase(), q).then((r) => setHits(new Map(r.map((x) => [x.conversationId, x.snippet])))).catch(() => setHits(null)); }, 350);
+    return () => clearTimeout(t);
+  }, [query]);
+  const window_ = range === 'week' ? shiftDate(today, -6) : range === 'month' ? `${today.slice(0, 7)}-01` : range === 'year' ? `${today.slice(0, 4)}-01-01` : range === 'custom' ? from : undefined;
+  const until = range === 'custom' ? to : undefined;
   const list = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return (state?.conversations ?? []).filter((c) => c.origin !== 'playground' && (!journalId || c.journalId === journalId) && (!favorites || c.favorite) && (!q || `${c.title} ${c.summary}`.toLowerCase().includes(q)));
-  }, [state, query, journalId, favorites]);
+    const tagged = tagId && state ? new Set(state.entryTags.filter((t) => t.tagId === tagId).map((t) => t.conversationId)) : null;
+    return (state?.conversations ?? []).filter((c) => c.origin !== 'playground' && (!journalId || c.journalId === journalId) && (!favorites || c.favorite)
+      && (!window_ || c.localDate >= window_) && (!until || c.localDate <= until) && (!tagged || tagged.has(c.id))
+      && (!q || `${c.title} ${c.summary}`.toLowerCase().includes(q) || !!hits?.has(c.id)));
+  }, [state, query, journalId, favorites, window_, until, tagId, hits]);
   const open = state?.conversations.find((c) => c.status !== 'completed' && c.localDate === today && c.origin === 'journal');
-
-  async function start() {
-    if (!state || starting) return;
-    const journal = state.journals.find((j) => j.id === state.prefs.defaultJournalId) ?? state.journals[0];
-    if (!journal) { setStartError('Set up a journal on Muse Web first.'); return; }
-    setStarting(true); setStartError('');
-    try {
-      const h = Number(new Intl.DateTimeFormat('en-US', { hour: 'numeric', hourCycle: 'h23', timeZone: profile.timeZone }).format(new Date()));
-      const c = await createConversation(supabase(), profile.id, { id: crypto.randomUUID(), journalId: journal.id, companion: state.companions.find((x) => x.id === journal.defaultCompanionId) ?? null, mode: h < 12 ? 'morning' : h >= 18 ? 'evening' : 'open', localDate: today, timeZone: profile.timeZone, status: 'active' });
-      putConversation(c);
-      router.push({ pathname: '/journal/[id]', params: { id: c.id } });
-    } catch (e) { setStartError(e instanceof Error ? e.message : 'The entry could not start.'); }
-    finally { setStarting(false); }
-  }
+  const active = [journalId, favorites, range !== 'all', tagId].filter(Boolean).length;
+  const usedTags = state ? state.tags.filter((t) => !t.suppressed && state.entryTags.some((e) => e.tagId === t.id)) : [];
 
   const header = (
     <View style={{ gap: space.sm, paddingBottom: space.sm }}>
-      {open ? <Card onPress={() => router.push({ pathname: '/journal/[id]', params: { id: open.id } })}><Text variant="heading">Continue today’s entry</Text><Text variant="meta" tone="muted" numberOfLines={1}>{open.draft || open.title || 'Pick up where you left off.'}</Text></Card>
-        : <Button icon="edit" label="Write today’s entry" onPress={start} busy={starting} />}
-      {startError ? <Text variant="meta" tone="urgency">{startError}</Text> : null}
-      <Field placeholder="Search titles and summaries" value={query} onChangeText={setQuery} clearButtonMode="while-editing" autoCorrect={false} />
-      {state && state.journals.length > 1 ? (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-          <Chip label="All" selected={!journalId} onPress={() => setJournalId('')} />
-          {state.journals.map((j) => <Chip key={j.id} label={j.name} selected={journalId === j.id} onPress={() => setJournalId(j.id)} />)}
-          <Chip label="★ Favorites" selected={favorites} onPress={() => setFavorites(!favorites)} />
-        </View>
-      ) : null}
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        {open ? <Button style={{ flex: 1 }} icon="edit" label="Continue today’s entry" onPress={() => router.push({ pathname: '/journal/[id]', params: { id: open.id } })} />
+          : <Button style={{ flex: 1 }} icon="edit" label="New entry" onPress={() => router.push({ pathname: '/journal/[id]', params: { id: 'new', ...(journalId ? { journal: journalId } : {}) } })} />}
+        {open ? <Button kind="secondary" label="New" onPress={() => router.push({ pathname: '/journal/[id]', params: { id: 'new', ...(journalId ? { journal: journalId } : {}) } })} /> : null}
+      </View>
+      <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+        <View style={{ flex: 1 }}><Field placeholder="Search your journal" value={query} onChangeText={setQuery} clearButtonMode="while-editing" autoCorrect={false} /></View>
+        <Chip icon="filter" label={active ? `Filters · ${active}` : 'Filters'} selected={!!active} onPress={() => setFilters(true)} />
+      </View>
       {error ? <ErrorState message={error} onRetry={() => void loadJournalCache(true)} /> : null}
       {!state && loading ? <Loading label="Opening your journal…" /> : null}
     </View>
+  );
+  const sheet = (
+    <Sheet visible={filters} title="Filters" onClose={() => setFilters(false)} onDone={() => setFilters(false)} doneLabel="Done">
+      <Section title="When">
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+          {([['all', 'Any time'], ['week', 'Last 7 days'], ['month', 'This month'], ['year', 'This year'], ['custom', 'Dates…']] as const).map(([v, l]) => <Chip key={v} label={l} selected={range === v} onPress={() => setRange(v)} />)}
+        </View>
+        {range === 'custom' ? <><DateField label="From" value={from} optional onChange={setFrom} /><DateField label="To" value={to} optional onChange={setTo} /></> : null}
+      </Section>
+      {state && state.journals.length > 1 ? (
+        <Section title="Journal">
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+            <Chip label="All" selected={!journalId} onPress={() => setJournalId('')} />
+            {state.journals.filter((j) => !j.archivedAt).map((j) => <Chip key={j.id} label={j.name} selected={journalId === j.id} onPress={() => setJournalId(j.id)} />)}
+          </View>
+        </Section>
+      ) : null}
+      <Chip label="★ Favorites only" selected={favorites} onPress={() => setFavorites(!favorites)} />
+      {usedTags.length ? (
+        <Section title="Tag">
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+            <Chip label="Any" selected={!tagId} onPress={() => setTagId('')} />
+            {usedTags.slice(0, 80).map((t) => <Chip key={t.id} label={tagLabel(t)} selected={tagId === t.id} onPress={() => setTagId(t.id)} />)}
+          </View>
+        </Section>
+      ) : null}
+      {active ? <Button kind="ghost" label="Clear filters" onPress={() => { setJournalId(''); setFavorites(false); setRange('all'); setTagId(''); }} /> : null}
+    </Sheet>
   );
   return (
     <Screen title="Journal" scroll={false}>
       <FlatList
         data={list}
         keyExtractor={(c) => c.id}
-        renderItem={({ item }) => <EntryRow c={item} />}
+        renderItem={({ item }) => <EntryRow c={item} snippet={hits?.get(item.id)} />}
         ListHeaderComponent={header}
         ListEmptyComponent={state ? <Empty icon="journal" title={query ? 'No entries match' : 'Your journal is waiting'} /> : undefined}
         ItemSeparatorComponent={() => <View style={{ height: 8 }} />}
@@ -78,11 +108,12 @@ export function JournalScreen() {
         initialNumToRender={12} windowSize={9} removeClippedSubviews
         refreshing={loading && !!state} onRefresh={() => void loadJournalCache(true)}
       />
+      {sheet}
     </Screen>
   );
 }
 
-const EntryRow = React.memo(function EntryRow({ c }: { c: Conversation }) {
+const EntryRow = React.memo(function EntryRow({ c, snippet }: { c: Conversation; snippet?: string }) {
   return (
     <Card pad={12} edge="hairline" onPress={() => router.push({ pathname: '/journal/[id]', params: { id: c.id } })} accessibilityLabel={`${c.title || 'Untitled entry'}, ${monthDay(c.localDate)}`}>
       <View style={{ flexDirection: 'row', gap: 10 }}>
@@ -95,7 +126,7 @@ const EntryRow = React.memo(function EntryRow({ c }: { c: Conversation }) {
             <Text variant="heading" numberOfLines={1} style={{ flex: 1 }}>{c.title || (c.status === 'completed' ? 'Untitled entry' : 'In progress')}</Text>
             {c.favorite ? <Icon name="favorite" size={13} /> : null}
           </View>
-          {c.summary ? <Text variant="meta" tone="muted" numberOfLines={2}>{c.summary}</Text> : <Text variant="meta" tone="muted">{c.userWords} words{c.status !== 'completed' ? ' · not finished' : ''}</Text>}
+          {snippet ? <Text variant="meta" tone="muted" numberOfLines={2}>…{snippet.replace(/<\/?b>/g, '')}…</Text> : c.summary ? <Text variant="meta" tone="muted" numberOfLines={2}>{c.summary}</Text> : <Text variant="meta" tone="muted">{c.userWords} words{c.status !== 'completed' ? ' · not finished' : ''}</Text>}
         </View>
       </View>
     </Card>
