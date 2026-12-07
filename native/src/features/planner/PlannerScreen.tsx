@@ -39,8 +39,8 @@ export function PlannerScreen() {
         <View style={{ gap: 8 }}>
           <Segmented<Mode> value={mode} onChange={setMode} options={[{ value: 'day', label: 'Day' }, { value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }, { value: 'list', label: 'Tasks' }]} />
           <View style={{ flexDirection: 'row', gap: 6 }}>
-            <Chip icon="envision" label="Intentions" onPress={() => router.push('/intentions')} />
-            <Chip icon="journal" label="Reflections" onPress={() => router.push('/reflections')} />
+            <Chip icon="envision" label="Intentions" onPress={() => router.navigate('/intentions')} />
+            <Chip icon="journal" label="Reflections" onPress={() => router.navigate('/reflections')} />
           </View>
           {mode !== 'list' ? <DateStepper label={mode === 'week' ? `Week of ${shortDate(weekDates(sel.date)[0]!)}` : mode === 'month' ? new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${sel.date.slice(0, 7)}-15T12:00:00Z`)) : relativeDay(sel.date, sel.today)} isToday={sel.isToday}
             onPrev={() => mode === 'week' ? sel.set(shift(weekDates(sel.date)[0]!, -7)) : mode === 'month' ? sel.set(shift(`${sel.date.slice(0, 7)}-01`, -1)) : sel.prev()}

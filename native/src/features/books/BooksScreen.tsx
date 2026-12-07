@@ -35,6 +35,7 @@ export { loadBooks, useBooks, Cover, LogSheet } from './shared';
 /** Books, sessions and goals: the same Whimsy records the web's Books reads (lib/whimsy/persistence.ts). */
 type Tab = 'home' | 'library' | 'plan' | 'atlas';
 export function BooksScreen() {
+  React.useEffect(() => { console.log('[muse-nav] BooksScreen mounted'); }, []);
   const insets = useSafeAreaInsets();
   const today = useToday();
   const { records, loading, error } = useBooks();

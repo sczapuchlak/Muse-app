@@ -32,7 +32,7 @@ export function TodayScreen() {
     <Screen
       eyebrow={longDate(sel.date)}
       title={sel.isToday ? `${greeting(profile.timeZone)}${name}` : relativeDay(sel.date, sel.today)}
-      actions={<IconButton icon="settings" label="Settings" onPress={() => router.push('/settings')} />}
+      actions={<IconButton icon="settings" label="Settings" onPress={() => router.navigate('/settings')} />}
       toolbar={<DateStepper label={relativeDay(sel.date, sel.today)} isToday={sel.isToday} onPrev={sel.prev} onNext={sel.next} onToday={sel.goToday} />}
       refreshing={refreshing}
       onRefresh={() => { refresh(planner); refresh(rituals); refresh(wellness); void daily.store.load(sel.date, true); }}
@@ -41,7 +41,7 @@ export function TodayScreen() {
       <AgendaCard date={sel.date} view={plannerView} planner={planner} />
       <RitualsCard date={sel.date} today={sel.today} view={ritualsView} store={rituals} />
       <WaterCard date={sel.date} view={wellnessView} store={wellness} />
-      <Card onPress={() => router.push('/mood')} accessibilityLabel="Mood check-in"><Row title="How are you feeling?" detail={daily.day.checkins.length ? `${daily.day.checkins.length} check-in${daily.day.checkins.length === 1 ? '' : 's'} today` : 'Check in with your mood'} leading={<IconTile name="mood" size={30} tone={2} />} /></Card>
+      <Card onPress={() => router.navigate('/mood')} accessibilityLabel="Mood check-in"><Row title="How are you feeling?" detail={daily.day.checkins.length ? `${daily.day.checkins.length} check-in${daily.day.checkins.length === 1 ? '' : 's'} today` : 'Check in with your mood'} leading={<IconTile name="mood" size={30} tone={2} />} /></Card>
     </Screen>
   );
 }
@@ -135,13 +135,13 @@ function AgendaCard({ date, view, planner }: { date: string; view: PlannerViewT;
   const done = tasks.filter((t) => t.complete).length;
   return (
     <Card>
-      <Section title="The plan" detail={tasks.length ? `${done} of ${tasks.length} tasks done` : undefined} action={<Chip label="Planner" icon="calendar" onPress={() => router.push('/planner')} />}>
+      <Section title="The plan" detail={tasks.length ? `${done} of ${tasks.length} tasks done` : undefined} action={<Chip label="Planner" icon="calendar" onPress={() => router.navigate('/planner')} />}>
         {!view.loaded && !view.error ? <Loading /> : null}
         {view.error ? <ErrorState message={view.error} onRetry={() => planner.retry()} onDiscard={view.conflict ? () => void planner.discard() : undefined} /> : null}
         {events.map((e) => <EventRow key={e.id} event={e} />)}
         {events.length && tasks.length ? <Divider /> : null}
         {tasks.map((t) => <TaskRow key={t.id} task={t} state={view.state} onToggle={() => planner.dispatch({ type: 'task/toggle', id: t.id, now: new Date().toISOString() })} />)}
-        {view.loaded && !tasks.length && !events.length ? <Empty icon="calendar" title="A clear day" detail="Nothing planned yet." action={{ label: 'Plan something', onPress: () => router.push('/planner') }} /> : null}
+        {view.loaded && !tasks.length && !events.length ? <Empty icon="calendar" title="A clear day" detail="Nothing planned yet." action={{ label: 'Plan something', onPress: () => router.navigate('/planner') }} /> : null}
       </Section>
     </Card>
   );
@@ -153,7 +153,7 @@ function RitualsCard({ date, today, view, store }: { date: string; today: string
   const progress = ritualDayProgress(view.state, date, today);
   return (
     <Card>
-      <Section title="Rituals" detail={list.length ? `${progress.completed} of ${progress.total} complete` : undefined} action={<Chip label="All" icon="flame" onPress={() => router.push('/rituals')} />}>
+      <Section title="Rituals" detail={list.length ? `${progress.completed} of ${progress.total} complete` : undefined} action={<Chip label="All" icon="flame" onPress={() => router.navigate('/rituals')} />}>
         {!view.loaded && !view.error ? <Loading /> : null}
         {view.error ? <ErrorState message={view.error} onRetry={() => store.retry()} /> : null}
         {list.length ? <Progress value={progress.total ? progress.completed / progress.total : 0} /> : null}
@@ -214,7 +214,7 @@ function WaterCard({ date, view, store }: { date: string; view: ReturnType<Welln
             <Text variant="heading">Water</Text>
             <Text variant="meta" tone="muted">{formatWaterAmount(total)} of {formatWaterAmount(goal)} {unit}</Text>
           </View>
-          <Pressable accessibilityRole="button" onPress={() => router.push('/wellness')}><Text variant="label" tone="link">Wellness</Text></Pressable>
+          <Pressable accessibilityRole="button" onPress={() => router.navigate('/wellness')}><Text variant="label" tone="link">Wellness</Text></Pressable>
         </View>
         <Progress value={goal ? total / goal : 0} height={8} />
         {view.loaded ? (

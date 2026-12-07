@@ -28,7 +28,7 @@ export function MoreScreen() {
                     detail={d.route ? undefined : 'Opens Muse Web'}
                     leading={<IconTile name={d.icon} size={32} tone={(i % 3) as 0 | 1 | 2} />}
                     trailing={<View style={{ transform: [{ rotate: '-90deg' }] }}><Icon name="chevron" size={16} /></View>}
-                    onPress={() => (d.route ? router.push(d.route as never) : void Linking.openURL(`${WEB}${d.href}`))}
+                    onPress={() => (d.route ? router.navigate(d.route as never) : void Linking.openURL(`${WEB}${d.href}`))}
                   />
                 </View>
               ))}

@@ -23,7 +23,7 @@ export function SettingsScreen() {
       </Card>
       <Card>
         <Section title="Make it yours">
-          <Row title="Appearance" detail="Themes" onPress={() => router.push('/appearance')} />
+          <Row title="Appearance" detail="Themes" onPress={() => router.navigate('/appearance')} />
           <Divider />
           <Row title="Apple Health" detail={healthStatusLabel()} />
         </Section>
