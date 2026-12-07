@@ -17,6 +17,9 @@ import { stores, useModule } from '@native/data/stores';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
 import { openModule } from '@native/navigation/openModule';
+import { useGoogleEvents } from '@native/data/google';
+import { SpacesDueLine } from './SpacesDueLine';
+import { Linking } from 'react-native';
 import { CardDescription, CardHeading, DailyCard, GhostButton, chartOf } from '../DailyCard';
 import { DailyArt } from '../DailyArt';
 
@@ -44,7 +47,10 @@ export function ScheduleCard({ date, priorityTaskIds }: { date: string; priority
   const wsValid = state.workspaces.some((w) => w.id === workspace) ? workspace : '';
   const priorities = new Set(priorityTaskIds);
   const dayTasks = projectTasks(state.tasks, state.occurrences, date, date).filter((t) => !wsValid || t.workspaceId === wsValid || priorities.has(t.id));
-  const items = [...dayTasks, ...projectEvents(state.events, state.eventExceptions, date, date)];
+  // Google Calendar (#35): the day's read-only events from visible calendars, from the same synced cache as Agenda.
+  const google = useGoogleEvents(date, date);
+  const [googleEvent, setGoogleEvent] = useState<DayEvent | null>(null);
+  const items = [...dayTasks, ...projectEvents(state.events, state.eventExceptions, date, date), ...google];
   const preview = planPreview(items, date, undefined, priorities);
   const [adding, setAdding] = useState<'task' | 'event' | null>(null);
   const more = (kind: 'task' | 'event', total: number) => (
@@ -60,9 +66,10 @@ export function ScheduleCard({ date, priorityTaskIds }: { date: string; priority
       ) : null}
       <View style={{ marginTop: 12 }}>
         <PlanHead title="Schedule"><GhostButton label="+ Add event" onPress={() => setAdding('event')} /></PlanHead>
-        {preview.visibleEvents.map((e, i) => <EventLine key={e.id} event={e} first={i === 0} />)}
+        {preview.visibleEvents.map((e, i) => <EventLine key={e.id} event={e} first={i === 0} onGoogle={setGoogleEvent} />)}
         {!preview.events.length ? <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.72), color: c.muted }}>No events.</Text> : null}
         {preview.hiddenEvents > 0 ? more('event', preview.events.length) : null}
+        <SpacesDueLine date={date} />
       </View>
       <View style={{ marginTop: 12, paddingTop: 8, borderTopWidth: 1, borderTopColor: c.divider }}>
         <PlanHead title="Tasks">
@@ -73,23 +80,33 @@ export function ScheduleCard({ date, priorityTaskIds }: { date: string; priority
         {!preview.tasks.length ? <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.72), color: c.muted }}>No tasks planned.</Text> : null}
         {preview.hiddenTasks > 0 ? more('task', preview.tasks.length) : null}
       </View>
+      <Sheet visible={!!googleEvent} title="Google Calendar event" onClose={() => setGoogleEvent(null)} onDone={() => setGoogleEvent(null)} doneLabel="Done">
+        {googleEvent ? <>
+          <Text style={{ fontFamily: fonts.editorial, fontSize: rem(1.2), color: c.text }}>{googleEvent.title}</Text>
+          <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.88), color: c.muted }}>{googleEvent.allDay ? 'All day' : `${googleEvent.time}${googleEvent.endTime ? ` – ${clockLabel(googleEvent.endTime)}` : ''}`}{googleEvent.calendarName ? ` · ${googleEvent.calendarName}` : ''}{googleEvent.status === 'tentative' ? ' · Tentative' : ''}</Text>
+          {googleEvent.location ? <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.88), color: c.text }}>{googleEvent.location}</Text> : null}
+          {googleEvent.detail ? <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.85), lineHeight: rem(0.85) * 1.5, color: c.muted }}>{googleEvent.detail}</Text> : null}
+          <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.75), color: c.muted }}>From Google Calendar. Change it in Google Calendar.</Text>
+          {googleEvent.link ? <GhostButton label="Open in Google Calendar ↗" onPress={() => void Linking.openURL(googleEvent.link!)} /> : null}
+        </> : null}
+      </Sheet>
       <PlanEntrySheet kind={adding} date={date} onClose={() => setAdding(null)} workspaceId={wsValid || state.workspaces[0]?.id || ''}
         onAdd={(item) => { if (item.kind === 'task') store.dispatch({ type: 'task/add', task: item }); else store.dispatch({ type: 'event/add', event: item }); setAdding(null); }} />
     </DailyCard>
   );
 }
 
-function EventLine({ event, first }: { event: DayEvent; first: boolean }) {
+function EventLine({ event, first, onGoogle }: { event: DayEvent; first: boolean; onGoogle: (e: DayEvent) => void }) {
   const { theme } = useTheme();
   const c = theme.c;
   const canceled = event.status === 'canceled', tentative = event.status === 'tentative';
   return (
-    <Pressable accessibilityRole="button" onPress={() => { if (!event.id.startsWith('google:')) router.push({ pathname: '/event/[id]', params: { id: event.seriesId ?? event.id } }); }}
+    <Pressable accessibilityRole="button" onPress={() => { if (event.source === 'google') onGoogle(event); else router.push({ pathname: '/event/[id]', params: { id: event.seriesId ?? event.id } }); }}
       style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, borderTopWidth: first ? 0 : 1, borderTopColor: c.divider }}>
       <Text style={{ width: 70, fontFamily: fonts.uiSemibold, fontSize: rem(0.75), color: c.text, fontVariant: ['tabular-nums'] }}>{event.time}</Text>
-      <View style={{ flex: 1, minWidth: 0, paddingLeft: 12, borderLeftWidth: 2, borderLeftColor: c.primary }}>
-        <Text numberOfLines={2} style={{ fontFamily: fonts.uiMedium, fontSize: rem(0.87), color: c.text, opacity: canceled ? 0.7 : 1, textDecorationLine: canceled ? 'line-through' : 'none', fontStyle: tentative ? 'italic' : 'normal' }}>{event.title}{event.seriesId ? <Text style={{ color: c.muted }}> ↻</Text> : null}</Text>
-        {canceled ? <Sub>Canceled</Sub> : tentative ? <Sub>Tentative</Sub> : event.detail ? <Sub>{event.detail}</Sub> : null}
+      <View style={{ flex: 1, minWidth: 0, paddingLeft: 12, borderLeftWidth: 2, borderLeftColor: event.source === 'google' && event.color ? event.color : c.primary }}>
+        <Text numberOfLines={2} style={{ fontFamily: fonts.uiMedium, fontSize: rem(0.87), color: c.text, opacity: canceled ? 0.7 : 1, textDecorationLine: canceled ? 'line-through' : 'none', fontStyle: tentative ? 'italic' : 'normal' }}>{event.source === 'google' ? <Text style={{ color: event.color ?? c.secondary }}>● </Text> : null}{event.title}{event.seriesId ? <Text style={{ color: c.muted }}> ↻</Text> : null}</Text>
+        {canceled ? <Sub>Canceled</Sub> : tentative ? <Sub>Tentative</Sub> : event.source === 'google' ? (event.location ? <Sub>{event.location}</Sub> : event.calendarName ? <Sub>{event.calendarName}</Sub> : null) : event.detail ? <Sub>{event.detail}</Sub> : null}
       </View>
     </Pressable>
   );

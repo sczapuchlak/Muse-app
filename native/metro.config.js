@@ -8,8 +8,8 @@ const nativeRoot = __dirname;
 const repoRoot = path.resolve(nativeRoot, '..');
 const config = getDefaultConfig(nativeRoot);
 
-// content/whimsy holds the shared fortune library that lib/whimsy/fortunes.ts imports.
-config.watchFolders = [path.join(repoRoot, 'lib'), path.join(repoRoot, 'content', 'whimsy')];
+// content/whimsy: the fortune library lib/whimsy/fortunes.ts imports. components/lists: pure taskLink.ts (Spaces due line).
+config.watchFolders = [path.join(repoRoot, 'lib'), path.join(repoRoot, 'content', 'whimsy'), path.join(repoRoot, 'components', 'lists')];
 config.resolver.nodeModulesPaths = [path.join(nativeRoot, 'node_modules')];
 config.resolver.blockList = [/\/\.next\/.*/, new RegExp(`^${repoRoot.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/node_modules/.*`)];
 
