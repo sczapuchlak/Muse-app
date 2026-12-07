@@ -1,0 +1,30 @@
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { Platform } from 'react-native';
+import type { Database } from '@/lib/database.types';
+import { secureStorage } from './secureStorage';
+
+/**
+ * The one Supabase client. Public URL + publishable key only; row-level security enforces ownership,
+ * exactly as for Muse Web. Staging/production are chosen at build time (EXPO_PUBLIC_MUSE_ENV + .env).
+ */
+const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
+const key = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+export const museEnv = process.env.EXPO_PUBLIC_MUSE_ENV ?? 'staging';
+export const backendConfigured = () => !!url && !!key;
+
+let client: SupabaseClient<Database> | null = null;
+export function supabase(): SupabaseClient<Database> {
+  if (!url || !key) throw new Error('Muse isn’t configured: set EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY in native/.env.local.');
+  if (!client) {
+    client = createClient<Database>(url, key, {
+      auth: {
+        flowType: 'pkce',
+        storage: Platform.OS === 'web' ? undefined : secureStorage,
+        autoRefreshToken: true,
+        persistSession: true,
+        detectSessionInUrl: Platform.OS === 'web',
+      },
+    });
+  }
+  return client;
+}

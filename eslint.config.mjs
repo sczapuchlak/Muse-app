@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Muse native (Expo) has its own toolchain.
+    "native/**",
   ]),
 ]);
 

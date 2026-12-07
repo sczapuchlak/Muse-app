@@ -1,0 +1,65 @@
+import { useEffect, useSyncExternalStore } from 'react';
+import { AppState } from 'react-native';
+import { PlannerStore } from '@/lib/data/planner-store';
+import { RitualsStore } from '@/lib/data/rituals-store';
+import { readRituals, writeRituals } from '@/lib/data/rituals';
+import { WellnessStore } from '@/lib/data/wellness-store';
+import { readWellness, writeWellness } from '@/lib/data/wellness';
+import { MoneyStore } from '@/lib/data/money-store';
+import { readMoney, writeMoney } from '@/lib/data/money';
+import { NotesStore } from '@/lib/data/notes-store';
+import { readNotes, writeNotes } from '@/lib/data/notes';
+import { DailyStore, type DailyProfile } from '@/lib/data/daily-store';
+import { supabase } from '@native/lib/supabase';
+
+/**
+ * The web app's own stores, unchanged: same RPCs, same revisions, same command ids (so a retried write
+ * never duplicates), same conflict handling. Each module's store is created the first time a screen
+ * asks for it, so Today never waits on Money. One registry per signed-in user.
+ */
+type Registry = {
+  userId: string;
+  planner?: PlannerStore; rituals?: RitualsStore; wellness?: WellnessStore; money?: MoneyStore; notes?: NotesStore; daily?: DailyStore;
+};
+let registry: Registry | null = null;
+let profile: DailyProfile | null = null;
+
+export function startRegistry(p: DailyProfile) {
+  if (registry?.userId !== p.id) registry = { userId: p.id };
+  profile = p;
+  registry.planner?.setTimeZone(p.timeZone);
+  registry.daily?.setProfile(p);
+}
+export function clearRegistry() { registry = null; profile = null; }
+function reg(): Registry & { profile: DailyProfile } {
+  if (!registry || !profile) throw new Error('Muse data was requested before sign-in finished.');
+  return Object.assign(registry, { profile });
+}
+
+export const stores = {
+  planner: () => { const r = reg(); return (r.planner ??= PlannerStore.forClient(supabase(), r.profile.timeZone)); },
+  rituals: () => { const r = reg(); const c = supabase(); return (r.rituals ??= new RitualsStore({ read: () => readRituals(c), write: (v, id, s, a) => writeRituals(c, v, id, s, a) })); },
+  wellness: () => { const r = reg(); const c = supabase(); return (r.wellness ??= new WellnessStore({ read: () => readWellness(c), write: (v, id, s) => writeWellness(c, v, id, s) })); },
+  money: () => { const r = reg(); const c = supabase(); return (r.money ??= new MoneyStore({ read: () => readMoney(c), write: (v, id, s) => writeMoney(c, v, id, s) })); },
+  notes: () => { const r = reg(); const c = supabase(); return (r.notes ??= new NotesStore({ read: () => readNotes(c), write: (v, id, s) => writeNotes(c, v, id, s) })); },
+  daily: () => { const r = reg(); return (r.daily ??= new DailyStore(supabase(), r.profile)); },
+};
+export const currentProfile = () => reg().profile;
+
+type Loadable<V> = { subscribe: (fn: () => void) => () => void; getSnapshot: () => V; load: (force?: boolean) => Promise<void> | undefined; hasPending: () => boolean };
+
+/**
+ * Subscribe a screen to one shared store. Loads on first use; when the app returns to the foreground
+ * it re-reads (unless edits are pending), so a change made on the web shows up on the phone.
+ */
+export function useModule<V>(get: () => Loadable<V>): [V, ReturnType<typeof get>] {
+  const store = get();
+  const view = useSyncExternalStore(store.subscribe, store.getSnapshot);
+  useEffect(() => {
+    void store.load();
+    const sub = AppState.addEventListener('change', (s) => { if (s === 'active' && !store.hasPending()) void store.load(true); });
+    return () => sub.remove();
+  }, [store]);
+  return [view, store];
+}
+export const refresh = (store: { load: (force?: boolean) => Promise<void> | undefined; hasPending: () => boolean }) => { if (!store.hasPending()) void store.load(true); };

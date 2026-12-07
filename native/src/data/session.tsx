@@ -1,0 +1,68 @@
+import React, { createContext, useContext, useEffect, useState } from 'react';
+import { AppState, View } from 'react-native';
+import type { Session } from '@supabase/supabase-js';
+import { backendConfigured, supabase } from '@native/lib/supabase';
+import { startRegistry, clearRegistry } from './stores';
+import { Loading, ErrorState } from '@native/components/Feedback';
+import { Text } from '@native/components/Text';
+import { Atmosphere } from '@native/components/Surfaces';
+import { SignIn } from '@native/features/auth/SignIn';
+
+export type Profile = { id: string; firstName: string; timeZone: string; email: string };
+const ProfileContext = createContext<Profile | null>(null);
+export function useProfile(): Profile {
+  const p = useContext(ProfileContext);
+  if (!p) throw new Error('useProfile outside the signed-in app');
+  return p;
+}
+
+const deviceZone = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch { return 'UTC'; } };
+
+/** Signed out → Sign in. Signed in → load the same private profile row the web layout loads. */
+export function SessionGate({ children }: { children: React.ReactNode }) {
+  const [session, setSession] = useState<Session | null | undefined>(undefined);
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [error, setError] = useState('');
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    if (!backendConfigured()) return;
+    const sb = supabase();
+    void sb.auth.getSession().then(({ data }) => setSession(data.session));
+    const { data } = sb.auth.onAuthStateChange((_event, next) => setSession(next));
+    // Token refresh only while the app is in front (Supabase's React Native guidance).
+    sb.auth.startAutoRefresh();
+    const sub = AppState.addEventListener('change', (s) => { if (s === 'active') sb.auth.startAutoRefresh(); else sb.auth.stopAutoRefresh(); });
+    return () => { data.subscription.unsubscribe(); sub.remove(); sb.auth.stopAutoRefresh(); };
+  }, []);
+
+  const userId = session?.user.id;
+  useEffect(() => {
+    if (!userId || !session) { setProfile(null); clearRegistry(); return; }
+    let alive = true;
+    setError('');
+    // Never await other Supabase calls inside the auth callback; this effect runs after it.
+    void supabase().from('profiles').select('*').eq('id', userId).single().then(({ data, error: e }) => {
+      if (!alive) return;
+      if (e || !data) { setError('Your private profile could not be loaded. Check your connection and try again.'); return; }
+      const row = data as { first_name?: string | null; time_zone?: string | null };
+      const p: Profile = { id: userId, firstName: row.first_name ?? '', timeZone: row.time_zone || deviceZone(), email: session.user.email ?? '' };
+      startRegistry({ id: p.id, firstName: p.firstName, timeZone: p.timeZone });
+      setProfile(p);
+    });
+    return () => { alive = false; };
+  }, [userId, attempt]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (!backendConfigured()) return <Centered><Text variant="title" center>Muse isn’t configured</Text><Text variant="body" tone="muted" center>Add EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY to native/.env.local (see .env.example), then restart Expo.</Text></Centered>;
+  if (session === undefined) return <Centered><Loading label="Opening Muse…" /></Centered>;
+  if (!session) return <SignIn />;
+  if (error) return <Centered><ErrorState message={error} onRetry={() => setAttempt((n) => n + 1)} /></Centered>;
+  if (!profile) return <Centered><Loading label="Opening your space…" /></Centered>;
+  return <ProfileContext.Provider value={profile}>{children}</ProfileContext.Provider>;
+}
+
+function Centered({ children }: { children: React.ReactNode }) {
+  return <View style={{ flex: 1, justifyContent: 'center', padding: 24, gap: 12 }}><Atmosphere />{children}</View>;
+}
+
+export async function signOut() { await supabase().auth.signOut(); }
