@@ -4,7 +4,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Defs, LinearGradient as SvgGradient, Path, Polyline, Stop } from 'react-native-svg';
 import { dateLabel, weekDates } from '@/lib/dates';
 import { flexible, rhythmLabel, ritualCell, ritualOpportunity, ritualStreak, weekDailyGoals, weeklyDays, weeklyValue, type RitualDefinition, type RitualGroupDefinition } from '@/lib/rituals';
-import { relativePeriod, shiftPeriod } from '@/lib/ritual-tracker';
+import { relativePeriod, shiftPeriod, type TrackerPeriod } from '@/lib/ritual-tracker';
 import { connectionLabel } from '@/lib/ritual-connections';
 import { Screen, Sheet } from '@native/components/Screen';
 import { ModuleNav } from '@native/components/ModuleNav';
@@ -22,6 +22,10 @@ import { openModule } from '@native/navigation/openModule';
 import { chartOf } from '@native/features/today/DailyCard';
 import { RitualEntryEditor, RitualWeekCell } from './RitualCell';
 import { RitualEditor } from './RitualsScreen';
+import { RitualTracker } from './RitualTracker';
+import { DraggableList, moved } from '@native/components/DraggableList';
+import { RitualActions, RitualGroupManager } from './RitualManagement';
+import { useRitualView } from './useRitualView';
 
 type RView = ReturnType<ReturnType<typeof stores.rituals>['getSnapshot']>;
 const fmt = (d: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-US', { ...o, timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`));
@@ -45,15 +49,21 @@ export function RitualsWeekScreen() {
   const { theme } = useTheme();
   const c = theme.c;
   const sel = useSelectedDate();
-  const [view, store] = useModule(stores.rituals);
+  const {view,store,sources,issues,waiting} = useRitualView();
   const state = view.state;
   const [archived, setArchived] = useState(false);
   const [editing, setEditing] = useState<RitualDefinition | 'new' | null>(null);
   const [entry, setEntry] = useState<RitualDefinition | null>(null);
   const [menu, setMenu] = useState(false);
+  const [period,setPeriod] = useState<TrackerPeriod>('week');
+  const [periodOpen,setPeriodOpen] = useState(false);
+  const [habitId,setHabitId] = useState('');
+  const [groupManager,setGroupManager] = useState(false);
+  const [newGroup,setNewGroup] = useState<string|undefined>();
+  const [actions,setActions] = useState<RitualDefinition|null>(null);
   const date = sel.date, today = sel.today, week = weekDates(date);
   const round = (dir: -1 | 1) => (
-    <Pressable accessibilityRole="button" accessibilityLabel={dir < 0 ? 'Previous week' : 'Next week'} onPress={() => { tap(); sel.set(shiftPeriod('week', date, dir)); }}
+    <Pressable accessibilityRole="button" accessibilityLabel={`${dir < 0 ? 'Previous' : 'Next'} ${period}`} onPress={() => { tap(); sel.set(shiftPeriod(period, date, dir)); }}
       style={({ pressed }) => ({ width: 40, height: TOUCH, borderRadius: 22, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: c.border, backgroundColor: pressed ? c.washSecondary : c.surfaceSubtle })}>
       <View style={{ transform: [{ rotate: dir < 0 ? '90deg' : '-90deg' }] }}><Icon name="chevron" size={16} color={c.text} /></View>
     </Pressable>
@@ -63,19 +73,23 @@ export function RitualsWeekScreen() {
       {/* .muse-rituals-toolbar (phone): ‹ period › then ⋯ and + */}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         {round(-1)}
-        <MuseButton accessibilityLabel="Period" style={{ flex: 1 }} onPress={() => sel.goToday()}>
-          <Icon name="calendar" size={15} color={c.text} /><Text style={{ fontFamily: fonts.uiMedium, fontSize: rem(0.8), color: c.text }}>{relativePeriod('week', date, today)}</Text>
+        <MuseButton accessibilityLabel="Period" style={{ flex: 1 }} onPress={() => setPeriodOpen(true)}>
+          <Icon name="calendar" size={15} color={c.text} /><Text style={{ fontFamily: fonts.uiMedium, fontSize: rem(0.8), color: c.text }}>{relativePeriod(period, date, today)}</Text>
         </MuseButton>
         {round(1)}
         <MuseButton accessibilityLabel="More Rituals actions" style={{ width: TOUCH }} onPress={() => setMenu(true)}><Icon name="more" size={16} color={c.text} /></MuseButton>
-        <MuseButton accessibilityLabel="Add ritual" selected style={{ width: TOUCH }} onPress={() => setEditing('new')}><Icon name="plus" size={16} color={c.selectedText} /></MuseButton>
+        <MuseButton accessibilityLabel="Add ritual" selected style={{ width: TOUCH }} onPress={() => {setNewGroup(undefined);setEditing('new');}}><Icon name="plus" size={16} color={c.selectedText} /></MuseButton>
       </View>
+      {issues.length ? <Text variant="meta" tone="muted">{[...new Set(issues)].join(' · ')}</Text> : null}
+      {waiting ? <Text variant="meta" tone="muted">Some connected trackers are unavailable. Their days stay unknown.</Text> : null}
       {!view.loaded && !view.error ? <Loading label="Opening your rituals…" /> : null}
       {view.error ? <ErrorState message={view.error} onRetry={() => store.retry()} /> : null}
       {view.loaded ? (
         <>
+          {period === 'week' ? <>
           <WeekGlance view={view} week={week} date={date} today={today} archived={archived} onDate={sel.set} />
-          {state.groups.map((g) => <GroupCard key={g.id} group={g} view={view} week={week} date={date} today={today} archived={archived} onEdit={setEditing} onEntry={setEntry} onAdd={() => setEditing('new')} onToggle={() => store.dispatch({ type: 'group/toggle', id: g.id })} />)}
+          {state.groups.map((g) => <GroupCard key={g.id} group={g} view={view} week={week} date={date} today={today} archived={archived} onActions={setActions} onEdit={setEditing} onEntry={setEntry} onAdd={() => {setNewGroup(g.id);setEditing('new');}} onToggle={() => store.dispatch({ type: 'group/toggle', id: g.id })} />)}
+          </> : <RitualTracker state={state} period={period} date={date} today={today} rituals={state.rituals.filter(r => archived ? r.status === 'archived' : r.status !== 'archived')} habitId={habitId} onHabit={setHabitId} onDate={sel.set} onMonth={d=>{sel.set(d);setPeriod('month');}} onEntry={(r,d)=>{sel.set(d);setEntry(r);}} onEdit={setEditing} />}
           <View accessibilityLabel="Week status legend" style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 12, rowGap: 4 }}>
             {([['Complete', 'complete'], ['Partial progress', 'partial'], ['× Explicitly missed'], ['○ Not logged / unknown'], ['Upcoming', 'upcoming'], ['— Not scheduled']] as [string, string?][]).map(([t, k]) => (
               <View key={t} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
@@ -87,11 +101,17 @@ export function RitualsWeekScreen() {
           <Text style={{ textAlign: 'center', fontFamily: fonts.ui, fontSize: rem(0.72), color: c.muted }}>Rituals and your recorded progress save to your account.</Text>
         </>
       ) : null}
+      <Sheet visible={periodOpen} title="Rituals period" onClose={()=>setPeriodOpen(false)}>
+        {(['week','month','year'] as const).map(p=><MuseButton key={p} label={p[0]!.toUpperCase()+p.slice(1)} selected={period===p} onPress={()=>{setPeriod(p);setPeriodOpen(false);}}/>)}
+        <MuseButton label="Back to now" onPress={()=>{sel.goToday();setPeriodOpen(false);}}/>
+      </Sheet>
       <Sheet visible={menu} title="Rituals" onClose={() => setMenu(false)}>
         <MuseButton label={archived ? 'Back to tracking' : 'View archived'} onPress={() => { setArchived((a) => !a); setMenu(false); }} />
-        <MuseButton label="Manage groups" onPress={() => { setMenu(false); openModule('/rituals'); }} />
+        <MuseButton label="Manage groups" onPress={() => { setMenu(false); setGroupManager(true); }} />
       </Sheet>
-      <RitualEditor value={editing} view={view} store={store} today={today} onClose={() => setEditing(null)} />
+      <RitualGroupManager visible={groupManager} view={view} store={store} onClose={()=>setGroupManager(false)}/>
+      <RitualActions key={actions?.id??'none'} ritual={actions} view={view} store={store} today={today} onClose={()=>setActions(null)} onEdit={setEditing}/>
+      <RitualEditor sources={sources} defaultGroup={newGroup} value={editing} view={view} store={store} today={today} onClose={() => setEditing(null)} />
       <RitualEntryEditor ritual={entry} date={date} today={today} onClose={() => setEntry(null)} />
     </Screen>
   );
@@ -182,7 +202,7 @@ function groupColors(theme: ReturnType<typeof useTheme>['theme'], g: RitualGroup
 }
 
 /** RitualGroup (.muse-rg) at phone width: rows show name and rhythm with only the selected day's cell. */
-function GroupCard({ group, view, week, date, today, archived, onEdit, onEntry, onAdd, onToggle }: { group: RitualGroupDefinition; view: RView; week: string[]; date: string; today: string; archived: boolean; onEdit: (r: RitualDefinition) => void; onEntry: (r: RitualDefinition) => void; onAdd: () => void; onToggle: () => void }) {
+function GroupCard({ group, view, week, date, today, archived, onActions, onEdit, onEntry, onAdd, onToggle }: { group: RitualGroupDefinition; view: RView; week: string[]; date: string; today: string; archived: boolean; onActions: (r: RitualDefinition)=>void; onEdit: (r: RitualDefinition) => void; onEntry: (r: RitualDefinition) => void; onAdd: () => void; onToggle: () => void }) {
   const { theme } = useTheme();
   const c = theme.c;
   const state = view.state;
@@ -215,7 +235,7 @@ function GroupCard({ group, view, week, date, today, archived, onEdit, onEntry, 
         </View>
         {!group.collapsed ? (
           <View style={{ marginTop: 6 }}>
-            {rituals.map((r) => {
+            <DraggableList items={rituals} keyOf={r=>r.id} onMove={(from,to)=>{const next=moved(rituals,from,to),moving=rituals[from];if(moving)stores.rituals().dispatch({type:'ritual/move',id:moving.id,groupId:group.id,before:next[to+1]?.id??null});}} render={(r) => {
               const streak = ritualStreak(state, r, today), flex = flexible(r), weekly = r.type === 'weekly-target' || flex;
               const value = flex ? weeklyDays(state, r, date) : weekly ? weeklyValue(state, r, date) : 0, target = flex ? r.timesPerWeek! : r.goal;
               const due = week.some((d) => ritualOpportunity(state, r, d));
@@ -246,10 +266,11 @@ function GroupCard({ group, view, week, date, today, archived, onEdit, onEntry, 
                       ) : null}
                     </View>
                   </View>
+                  <MuseButton accessibilityLabel={`Actions for ${r.name}`} style={{width:32,height:40,minHeight:40}} onPress={()=>onActions(r)}><Icon name="more" size={15}/></MuseButton>
                   <View style={{ width: 48, alignItems: 'center' }}><RitualWeekCell ritual={r} date={date} today={today} accent={start} size={34} view={view} onEdit={onEntry} /></View>
                 </View>
               );
-            })}
+            }}/>
             {!rituals.length ? <Text style={{ paddingVertical: 10, fontFamily: fonts.displayRegular, fontSize: rem(0.92), color: c.muted }}>{archived ? 'No archived rituals in this group.' : 'A little room for a new rhythm. Use Add ritual to start.'}</Text> : null}
           </View>
         ) : null}

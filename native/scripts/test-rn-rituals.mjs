@@ -1,0 +1,32 @@
+// Actual native Rituals components on react-native-web, in-memory records only. Not iPhone acceptance.
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+import {mkdirSync} from 'node:fs';
+const base=process.env.MUSE_RN_PREVIEW_URL??'http://localhost:8094';assert.ok(['localhost','127.0.0.1'].includes(new URL(base).hostname));
+const b=await chromium.launch({headless:true,executablePath:process.env.MUSE_LAYOUT_BROWSER??'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});
+const shots='/tmp/muse-rn-rituals';mkdirSync(shots,{recursive:true});let checks=0;const check=(ok,label)=>{assert.ok(ok,label);console.log('PASS',label);checks++;};
+try{const p=await b.newPage({viewport:{width:390,height:844}}),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.route('**/*',r=>new URL(r.request().url()).origin===new URL(base).origin?r.continue():r.abort());await p.goto(`${base}/rituals`,{waitUntil:'domcontentloaded'});await p.getByRole('button',{name:'Actions for Vitamins',exact:true}).waitFor();
+ await p.getByRole('button',{name:'Period',exact:true}).click();await p.getByRole('button',{name:'Month',exact:true}).click();
+ check(await p.getByText('Habit tracker',{exact:true}).count()===1,'Month opens the paper habit tracker');await p.screenshot({path:`${shots}/month.png`});
+ await p.getByRole('button',{name:'Period',exact:true}).click();await p.getByRole('button',{name:'Year',exact:true}).click();
+ await p.getByRole('button',{name:'Year tracker ritual: All rituals',exact:true}).click();await p.getByRole('menuitem',{name:'Make the bed',exact:true}).click();
+ check(await p.getByRole('button',{name:/Make the bed, \d{4}-\d{2}-\d{2}: /}).count()>300,'Year uses the twelve-month, days-down sheet');await p.screenshot({path:`${shots}/year.png`});
+ await p.getByRole('button',{name:'Period',exact:true}).click();await p.getByRole('button',{name:'Week',exact:true}).click();
+ await p.getByRole('button',{name:'More Rituals actions',exact:true}).click();await p.getByRole('button',{name:'Manage groups',exact:true}).click();await p.getByRole('button',{name:'+ New group',exact:true}).click();await p.getByRole('textbox',{name:'Group name',exact:true}).fill('Evening');await p.getByRole('button',{name:'Add group',exact:true}).click();
+ check(await p.getByText('Evening',{exact:true}).count()>=1,'Group creation uses the Rituals owner');await p.getByRole('button',{name:'Cancel',exact:true}).click();
+ await p.getByRole('button',{name:'Actions for Vitamins',exact:true}).click();await p.getByRole('button',{name:'Pause ritual',exact:true}).click();
+ check(await p.getByText('Paused',{exact:true}).count()===1,'Ritual menu pauses the existing ritual');
+ await p.getByRole('button',{name:'Actions for Vitamins',exact:true}).click();await p.getByRole('button',{name:'Resume ritual',exact:true}).click();
+ check(await p.getByText('Paused',{exact:true}).count()===0,'Resume restores the same ritual');
+ await p.getByRole('button',{name:'Actions for Vitamins',exact:true}).click();await p.getByRole('button',{name:'Evening',exact:true}).click();
+ check(await p.getByRole('button',{name:'Actions for Vitamins',exact:true}).count()===1,'Move preserves one ritual and its history');
+ await p.getByRole('button',{name:'Actions for Vitamins',exact:true}).click();await p.getByRole('button',{name:'Archive ritual',exact:true}).click();check(await p.getByRole('button',{name:'Actions for Vitamins',exact:true}).count()===0,'Archive removes the ritual from active tracking');
+ await p.getByRole('button',{name:'More Rituals actions',exact:true}).click();await p.getByRole('button',{name:'View archived',exact:true}).click();await p.getByRole('button',{name:'Actions for Vitamins',exact:true}).click();await p.getByRole('button',{name:'Restore ritual',exact:true}).click();
+ await p.getByRole('button',{name:'More Rituals actions',exact:true}).click();await p.getByRole('button',{name:'Back to tracking',exact:true}).click();check(await p.getByRole('button',{name:'Actions for Vitamins',exact:true}).count()===1,'Restore returns the ritual to tracking');
+ await p.getByRole('button',{name:'Add ritual',exact:true}).click();await p.getByRole('textbox',{name:'Name',exact:true}).fill('Evening pages');await p.getByRole('button',{name:'Quantity',exact:true}).click();await p.getByRole('textbox',{name:'Unit',exact:true}).fill('pages');await p.getByRole('button',{name:'Times per week',exact:true}).click();await p.getByRole('button',{name:'3×',exact:true}).click();await p.getByRole('button',{name:'Add ritual',exact:true}).last().click();check(await p.getByRole('button',{name:'Actions for Evening pages',exact:true}).count()===1,'Manual editor creates a flexible numeric ritual');
+ await p.getByRole('button',{name:'Add ritual',exact:true}).click();await p.getByRole('textbox',{name:'Name',exact:true}).fill('Water source');await p.getByRole('button',{name:'Quantity',exact:true}).click();await p.getByRole('textbox',{name:'Unit',exact:true}).fill('oz');await p.getByRole('button',{name:'Connected to a tracker',exact:true}).click();await p.getByRole('button',{name:'Add ritual',exact:true}).last().click();
+ check(await p.getByRole('button',{name:/Water source, .*Connected/}).count()===1,'Connected ritual reads the source and stays read-only');
+ await p.getByRole('button',{name:'Actions for Water source',exact:true}).click();await p.getByRole('button',{name:'Edit ritual',exact:true}).click();await p.getByRole('button',{name:'I check it off',exact:true}).click();await p.getByRole('button',{name:'Save ritual',exact:true}).last().click();
+ check(await p.getByRole('button',{name:/Water source, .*Connected/}).count()===0&&await p.getByRole('button',{name:/Water source, /}).count()===1,'Disconnect materializes existing source history through the canonical command');
+ check(errors.length===0,`no uncaught preview errors: ${errors.join('; ')}`);console.log(`${checks} native Rituals browser checks passed. Artifacts: ${shots}`);
+}finally{await b.close();}

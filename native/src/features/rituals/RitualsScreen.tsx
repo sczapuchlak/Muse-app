@@ -1,3 +1,5 @@
+import { RitualEditor } from './RitualEditor';
+import { useRitualView } from './useRitualView';
 import { openModule } from '@native/navigation/openModule';
 import React, { useEffect, useState } from 'react';
 import { Alert, Pressable, View } from 'react-native';
@@ -119,7 +121,7 @@ function Dots({ ritual, view, week, today }: { ritual: RitualDefinition; view: R
 export function RitualDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const sel = useSelectedDate();
-  const [view, store] = useModule(stores.rituals);
+  const {view,store,sources} = useRitualView();
   const [editing, setEditing] = useState(false);
   const ritual = view.state.rituals.find((r) => r.id === id);
   const { theme } = useTheme();
@@ -179,73 +181,10 @@ export function RitualDetail() {
         {ritual.status === 'archived' ? <Button kind="secondary" label="Restore" onPress={() => lifecycle('restore')} /> : <Button kind="secondary" label="Archive" onPress={() => lifecycle('archive')} />}
         <Button kind="danger" icon="trash" label="Delete ritual and its history" onPress={() => Alert.alert('Delete this ritual?', 'Its whole history is deleted too. Archive keeps it.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: () => { lifecycle('delete'); router.back(); } }])} />
       </View>
-      <RitualEditor value={editing ? ritual : null} view={view} store={store} today={sel.today} onClose={() => setEditing(false)} />
+      <RitualEditor sources={sources} value={editing ? ritual : null} view={view} store={store} today={sel.today} onClose={() => setEditing(false)} />
     </Screen>
   );
 }
 const statusLabel = (s: string) => ({ complete: 'Done', partial: 'In progress', missed: 'Missed', unknown: 'Not recorded', upcoming: 'Upcoming', open: 'Not yet', available: 'Available', logged: 'Logged', unscheduled: 'Not scheduled' } as Record<string, string>)[s] ?? s;
 
-type Kind = 'daily' | 'weekdays' | 'times';
-/** Create or edit a manual ritual with the web editor's exact defaults (components/rituals/RitualEditor.tsx). */
-export function RitualEditor({ value, view, store, today, onClose }: { value: RitualDefinition | 'new' | null; view: RView; store: RStore; today: string; onClose: () => void }) {
-  const initial = value && value !== 'new' ? value : null;
-  const [name, setName] = useState('');
-  const [emoji, setEmoji] = useState('');
-  const [type, setType] = useState<RitualType>('checkbox');
-  const [goal, setGoal] = useState('1');
-  const [unit, setUnit] = useState('');
-  const [kind, setKind] = useState<Kind>('daily');
-  const [days, setDays] = useState<number[]>([1, 2, 3, 4, 5]);
-  const [times, setTimes] = useState(3);
-  const [groupId, setGroupId] = useState('');
-  useEffect(() => {
-    if (!value) return;
-    setName(initial?.name ?? ''); setEmoji(initial?.emoji ?? ''); setType(initial?.type ?? 'checkbox'); setGoal(String(initial?.goal ?? 1)); setUnit(initial?.unit ?? '');
-    const r = initial?.recurrence;
-    setKind(initial?.timesPerWeek ? 'times' : r?.kind === 'weekdays' ? 'weekdays' : r?.kind === 'weekly' ? 'weekdays' : 'daily');
-    setDays(r?.kind === 'weekdays' ? r.weekdays : r?.kind === 'weekly' ? [r.weekday] : [1, 2, 3, 4, 5]);
-    setTimes(initial?.timesPerWeek ?? 3); setGroupId(initial?.groupId ?? view.state.groups[0]?.id ?? '');
-  }, [value]); // eslint-disable-line react-hooks/exhaustive-deps
-  const editableType = !initial; // a ritual's type is fixed once it has history (web rule)
-  const valid = !!name.trim() && !!groupId && Number(goal) > 0 && Number(goal) <= 1_000_000 && (kind !== 'weekdays' || days.length > 0) && (type !== 'numeric' || !!unit.trim());
-  function save() {
-    if (!valid) return;
-    const recurrence: RitualRecurrence = kind === 'weekdays' ? (days.length === 1 ? { kind: 'weekly', weekday: days[0]! } : { kind: 'weekdays', weekdays: days }) : { kind: 'daily' };
-    const flexibleWeek = kind === 'times' && type !== 'weekly-target';
-    store.dispatch({ type: 'ritual/save', ritual: {
-      ...(initial ?? {}), id: initial?.id ?? crypto.randomUUID(), name: name.trim(), groupId, type,
-      goal: Number(goal), unit: type === 'duration' ? 'min' : type === 'weekly-target' ? 'times' : type === 'checkbox' ? 'check-in' : unit.trim(),
-      startDate: initial?.startDate ?? today, createdAt: initial?.createdAt ?? new Date().toISOString(), recurrence,
-      timesPerWeek: flexibleWeek ? times : null, emoji: emoji.trim() || null, connection: initial ? initial.connection : null,
-    } });
-    onClose();
-  }
-  return (
-    <Sheet visible={!!value} title={initial ? 'Edit ritual' : 'New ritual'} onClose={onClose} onDone={save} doneDisabled={!valid}>
-      <View style={{ flexDirection: 'row', gap: 8 }}>
-        <View style={{ width: 64 }}><Field label="Emoji" value={emoji} onChangeText={(t) => setEmoji(Array.from(t).slice(-2).join(''))} style={{ textAlign: 'center', fontSize: 20 }} /></View>
-        <View style={{ flex: 1 }}><Field label="Name" value={name} onChangeText={setName} maxLength={80} autoFocus={!initial} placeholder="Morning pages" /></View>
-      </View>
-      {editableType ? <Segmented<RitualType> value={type} onChange={(t) => { setType(t); if (t === 'checkbox') setGoal('1'); }} options={[{ value: 'checkbox', label: 'Check' }, { value: 'numeric', label: 'Quantity' }, { value: 'duration', label: 'Minutes' }, { value: 'weekly-target', label: 'Weekly' }]} /> : <Text variant="meta" tone="muted">{ritualTypeLabels[type]} (the type stays fixed once a ritual has history)</Text>}
-      {type !== 'checkbox' ? (
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          <View style={{ flex: 1 }}><Field label={type === 'weekly-target' ? 'Times per week' : 'Goal'} keyboardType="number-pad" value={goal} onChangeText={(t) => setGoal(t.replace(/[^\d.]/g, ''))} /></View>
-          {type === 'numeric' ? <View style={{ flex: 1 }}><Field label="Unit" value={unit} onChangeText={setUnit} maxLength={24} placeholder="pages" /></View> : null}
-        </View>
-      ) : null}
-      {type !== 'weekly-target' ? (
-        <View style={{ gap: 8 }}>
-          <Segmented<Kind> value={kind} onChange={setKind} options={[{ value: 'daily', label: 'Every day' }, { value: 'weekdays', label: 'Some days' }, { value: 'times', label: 'X a week' }]} />
-          {kind === 'weekdays' ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{weekdayOptions.map((d) => <Chip key={d.day} label={d.label} selected={days.includes(d.day)} onPress={() => setDays(days.includes(d.day) ? days.filter((x) => x !== d.day) : [...days, d.day])} />)}</View> : null}
-          {kind === 'times' ? <Stepper label="times a week" value={times} min={1} max={7} onChange={setTimes} unit="× a week" /> : null}
-        </View>
-      ) : null}
-      {view.state.groups.length ? (
-        <View style={{ gap: 6 }}>
-          <Text variant="meta" tone="muted">Group</Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{view.state.groups.map((g) => <Chip key={g.id} label={g.name} selected={groupId === g.id} onPress={() => setGroupId(g.id)} />)}</View>
-        </View>
-      ) : <Text variant="meta" tone="urgency">Create a ritual group on Muse Web first.</Text>}
-    </Sheet>
-  );
-}
+export { RitualEditor } from './RitualEditor';

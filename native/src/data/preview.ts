@@ -48,7 +48,7 @@ export function previewRituals() {
   const state = {
     groups: [{ id: 'g1', name: 'Morning', accent: 'primary', icon: 'sparkle', collapsed: false }, { id: 'g2', name: 'Body', accent: 'pop', icon: 'movement', collapsed: false }],
     rituals: [r('r1', 'Make the bed', 'g1', { emoji: '🛏️' }), r('r2', 'Vitamins', 'g1', { emoji: '💊' }), r('r3', 'Walk', 'g2', { type: 'duration', goal: 30, unit: 'min', emoji: '🚶‍♀️' }), r('r4', 'Stretch', 'g2')],
-    entries: [{ ritualId: 'r1', date: today, value: 1 }, { ritualId: 'r3', date: today, value: 12 }], celebratedMilestones: [],
+    entries: [{ ritualId: 'r1', date: today, value: 1 }, { ritualId: 'r3', date: today, value: 12 }], celebratedMilestones: [], categoriesEnabled: true, connectionsEnabled: true,
   } as unknown as RitualState;
   let snapshot = { revision: 1, state };
   return new RitualsStore({ read: async () => snapshot, write: async (_rev, _id, next) => { snapshot = { revision: snapshot.revision + 1, state: next }; return snapshot.revision; } });
