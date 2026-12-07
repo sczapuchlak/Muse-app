@@ -17,7 +17,7 @@ import { DailyStore, type DailyProfile } from '@/lib/data/daily-store';
 import { ConstellationsStore } from '@/lib/data/constellations-store';
 import { readConstellations, writeConstellations } from '@/lib/data/constellations';
 import { supabase } from '@native/lib/supabase';
-import { PREVIEW, previewDaily, previewPlanner, previewRituals, previewWellness, previewMoney } from './preview';
+import { PREVIEW, previewDaily, previewPlanner, previewRituals, previewWellness, previewMoney, previewNotes, previewBoard } from './preview';
 
 /**
  * The web app's own stores, unchanged: same RPCs, same revisions, same command ids (so a retried write
@@ -67,8 +67,8 @@ export const stores = {
   rituals: () => { const r = reg(); if (PREVIEW) return (r.rituals ??= previewRituals()); const c = supabase(); return (r.rituals ??= new RitualsStore({ read: () => readRituals(c), write: (v, id, s, a) => writeRituals(c, v, id, s, a) })); },
   wellness: () => { const r = reg(); if (PREVIEW) return (r.wellness ??= previewWellness()); const c = supabase(); return (r.wellness ??= new WellnessStore({ read: () => readWellness(c), write: (v, id, s) => writeWellness(c, v, id, s) })); },
   money: () => { const r = reg(); if(PREVIEW)return (r.money??=previewMoney()); const c = supabase(); return (r.money ??= new MoneyStore({ read: () => readMoney(c), write: (v, id, s) => writeMoney(c, v, id, s) })); },
-  notes: () => { const r = reg(); const c = supabase(); return (r.notes ??= new NotesStore({ read: () => readNotes(c), write: (v, id, s) => writeNotes(c, v, id, s) })); },
-  board: () => { const r = reg(); const c = supabase(); return (r.board ??= new ConstellationsStore({ read: () => readConstellations(c), write: (v, id, s) => writeConstellations(c, v, id, s) })); },
+  notes: () => { const r = reg(); if(PREVIEW)return (r.notes??=previewNotes()); const c = supabase(); return (r.notes ??= new NotesStore({ read: () => readNotes(c), write: (v, id, s) => writeNotes(c, v, id, s) })); },
+  board: () => { const r = reg(); if(PREVIEW)return (r.board??=previewBoard()); const c = supabase(); return (r.board ??= new ConstellationsStore({ read: () => readConstellations(c), write: (v, id, s) => writeConstellations(c, v, id, s) })); },
   daily: () => { const r = reg(); if (PREVIEW) return (r.daily ??= previewDaily() as unknown as DailyStore); if (!r.daily) { r.daily = new DailyStore(supabase(), r.profile); link(r); } return r.daily; },
 };
 

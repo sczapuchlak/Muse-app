@@ -101,6 +101,7 @@ export const Field = forwardRef<FieldRef, FieldProps>(function Field({ label, er
         selectionColor={theme.c.focus}
         multiline={multiline}
         {...rest}
+        accessibilityLabel={rest.accessibilityLabel??label}
         style={[{ fontFamily: fonts.ui, fontSize: 15, color: ink.text, minHeight: multiline ? 76 : 38, paddingHorizontal: 10, paddingVertical: multiline ? 8 : 0,
           borderRadius: radius.md, borderWidth: 1, borderColor: error ? theme.c.moodRed : ink.line, backgroundColor: ink.fill, textAlignVertical: multiline ? 'top' : 'center' }, style]}
       />

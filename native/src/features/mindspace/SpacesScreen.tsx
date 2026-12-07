@@ -1,150 +1,60 @@
-import React, { useEffect, useState, useSyncExternalStore } from 'react';
-import { Alert, AppState, View } from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
-import { itemFromRow, listFromRow, sectionFromRow, isDone, progress, type ListItem, type ListSection, type MuseList } from '@/lib/lists/model';
-import { blockFromRow, type ListBlock } from '@/lib/lists/blocks';
-import { periodFor, type ListEvent } from '@/lib/lists/schedule';
-import { shiftDate } from '@/lib/dates';
-import { Screen, Section } from '@native/components/Screen';
-import { Card, Divider } from '@native/components/Surfaces';
-import { Text } from '@native/components/Text';
-import { Check, Field, IconButton, Progress, Row } from '@native/components/Controls';
-import { Empty, ErrorState, Loading } from '@native/components/Feedback';
-import { IconTile } from '@native/components/Icon';
-import type { MuseTone } from '@native/theme/mark';
-import { useToday } from '@native/data/hooks';
-import { currentProfile } from '@native/data/stores';
-import { ModuleTabs, moduleTabs } from '@native/navigation/moduleTabs';
-import { supabase } from '@native/lib/supabase';
+import React,{useState} from 'react';
+import {Alert,Linking,ScrollView,View} from 'react-native';
+import {router,useLocalSearchParams} from 'expo-router';
+import {areaView} from '@/lib/lists/areas';
+import {isDone,progress,type ListSection,type ListItem} from '@/lib/lists/model';
+import {newCard,cardPresets,docText,safeHref,type CardData,type ListBlock,type BlockKind} from '@/lib/lists/blocks';
+import {frequencyLabel,itemSorts,sortItems} from '@/lib/lists/order';
+import {scheduleState} from '@/lib/lists/schedule';
+import {effectiveEvents,linkedTask,toggleViaPlanner} from '@/components/lists/taskLink';
+import {Screen,Section,Sheet} from '@native/components/Screen';
+import {Card,Divider} from '@native/components/Surfaces';
+import {Text} from '@native/components/Text';
+import {Check,Field,IconButton,Progress} from '@native/components/Controls';
+import {ChoiceMenu,MuseButton} from '@native/components/MusePrimitives';
+import {Empty,ErrorState,Loading} from '@native/components/Feedback';
+import {IconTile} from '@native/components/Icon';
+import {useToday} from '@native/data/hooks';
+import {stores,useModule} from '@native/data/stores';
+import {ModuleTabs,moduleTabs} from '@native/navigation/moduleTabs';
+import {fonts} from '@native/theme/tokens';
+import {useTheme} from '@native/theme/ThemeProvider';
+import {accentColor} from '@native/theme/accent';
+import {PrivatePhoto} from './media';
+import {BlockEditor,SectionEditor,SpaceEditor,SpaceItemEditor} from './SpacesForms';
+import {addItem,copyList,deleteBlock,deleteList,deleteSection,loadSpaces,saveBlock,saveList,saveSection,toggleItem,updateItem,useSpaces} from './spacesStore';
+export {loadSpaces} from './spacesStore';
 
-/**
- * Spaces (Mindspace lists). A port of the reads and item writes in components/lists/ListsStore.ts (browser-bound):
- * the same tables, row shapes and completion rules — one-off items store completion on the item; scheduled items
- * record a completion event for the current period only. Keep in step with that file.
- */
-type Snap = { loaded: boolean; error: string; lists: MuseList[]; sections: ListSection[]; items: ListItem[]; events: ListEvent[]; blocks: ListBlock[] };
-let snap: Snap = { loaded: false, error: '', lists: [], sections: [], items: [], events: [], blocks: [] };
-let owner = '';
-const listeners = new Set<() => void>();
-const emit = (p: Partial<Snap>) => { snap = { ...snap, ...p }; listeners.forEach((l) => l()); };
-const db = () => supabase();
-const missingTable = (e: { code?: string } | null) => !!e && ['PGRST205', '42P01'].includes(String(e.code));
-const eventFromRow = (r: Record<string, unknown>): ListEvent => ({ id: String(r.id), itemId: String(r.item_id), listId: String(r.list_id), kind: r.kind as ListEvent['kind'],
-  periodStart: String(r.period_start), periodEnd: String(r.period_end), movedTo: (r.moved_to as string) ?? undefined, occurredOn: (r.occurred_on as string) ?? undefined,
-  recordedAt: String(r.recorded_at), source: (r.source as ListEvent['source']) ?? 'list' });
-const itemRow = (i: ListItem) => ({ id: i.id, list_id: i.listId, section_id: i.sectionId, title: i.title.trim(), notes: i.notes, position: i.position, priority: i.priority, due_date: i.dueDate,
-  completed_at: i.completedAt, completed_on: i.completedOn, schedule: i.schedule, field_values: i.fieldValues, link_kind: i.linkKind, link_id: i.linkId, ...(i.blockId !== undefined ? { block_id: i.blockId } : {}) });
-
-export async function loadSpaces() {
-  const id = currentProfile().id; if (owner !== id) { owner = id; snap = { loaded: false, error: '', lists: [], sections: [], items: [], events: [], blocks: [] }; }
-  const since = shiftDate(new Date().toISOString().slice(0, 10), -800);
-  const [l, s, i, e, b] = await Promise.all([
-    db().from('lists').select('*').order('position'), db().from('list_sections').select('*').order('position'),
-    db().from('list_items').select('*').order('position'), db().from('list_item_events').select('*').gte('period_end', since).order('period_start', { ascending: false }).limit(5000),
-    db().from('list_blocks').select('*').order('position')]);
-  const err = l.error ?? s.error ?? i.error ?? e.error ?? (missingTable(b.error) ? null : b.error);
-  if (err) { emit({ loaded: true, error: 'Your spaces couldn’t load. Check your connection and try again.' }); return; }
-  emit({ loaded: true, error: '', lists: (l.data ?? []).map(listFromRow), sections: (s.data ?? []).map(sectionFromRow), items: (i.data ?? []).map(itemFromRow), events: (e.data ?? []).map(eventFromRow), blocks: (b.data ?? []).map(blockFromRow) });
+export function SpacesScreen(){
+ const s=useSpaces(),today=useToday(),[query,setQuery]=useState(''),[scope,setScope]=useState('active'),[sort,setSort]=useState('manual'),[editing,setEditing]=useState<ReturnType<typeof useSpaces>['lists'][number]|'new'|null>(null);
+ const lists=s.lists.filter(l=>(scope==='templates'?l.isTemplate:!l.isTemplate&&(scope==='archive'?!!l.archivedAt:!l.archivedAt))&&[l.title,l.description].join(' ').toLowerCase().includes(query.trim().toLowerCase())).sort((a,b)=>Number(b.pinned)-Number(a.pinned)||(sort==='title'?a.title.localeCompare(b.title):sort==='updated'?b.updatedAt.localeCompare(a.updatedAt):a.position-b.position));
+ return <Screen title="Mindspace" back toolbar={<ModuleTabs tabs={moduleTabs.mindspace} current="spaces"/>} actions={<IconButton icon="plus" filled label="New space" onPress={()=>setEditing('new')}/>} onRefresh={()=>void loadSpaces()}>
+  {s.error?<ErrorState message={s.error} onRetry={()=>void loadSpaces()}/>:null}{!s.loaded&&!s.error?<Loading/>:null}<Field accessibilityLabel="Search spaces" placeholder="Search spaces" value={query} onChangeText={setQuery}/><View style={{flexDirection:'row',gap:8}}><ChoiceMenu label="Spaces view" value={scope} options={[{id:'active',label:'My spaces'},{id:'archive',label:'Archived'},{id:'templates',label:'Templates'}]} onSelect={setScope} style={{flex:1}}/><ChoiceMenu label="Spaces sort" value={sort} options={[{id:'manual',label:'My order'},{id:'title',label:'Name A–Z'},{id:'updated',label:'Last edited'}]} onSelect={setSort} style={{flex:1}}/></View>
+  {lists.map((l,i)=>{const p=progress(s.items.filter(it=>it.listId===l.id&&it.linkKind!=='task'),s.events,today);return <Card key={l.id} onPress={()=>router.push({pathname:'/mindspace/space/[id]',params:{id:l.id}})} accessibilityLabel={`Open space ${l.title}`}><View style={{gap:9}}>{l.cover?<PrivatePhoto path={l.cover.image.thumbnailPath} height={110}/>:null}<View style={{flexDirection:'row',gap:10,alignItems:'center'}}><IconTile name="notes" size={32} tone={(i%8+1) as 1}/><View style={{flex:1,gap:4}}><Text style={{fontFamily:fonts.uiSemibold,fontSize:17}}>{l.icon?`${l.icon} `:''}{l.title}</Text>{l.description?<Text variant="meta" tone="muted">{l.description}</Text>:null}</View><IconButton icon="settings" label={`Settings for space ${l.title}`} onPress={()=>setEditing(l)}/></View>{p.total?<><Progress value={p.done/p.total} height={4}/><Text variant="meta" tone="muted">{p.done} of {p.total}</Text></>:null}{scope==='templates'?<MuseButton label="Use template" onPress={async()=>{const id=await copyList(l.id,{title:l.title,isTemplate:false,today});if(id)router.push({pathname:'/mindspace/space/[id]',params:{id}});}}/>:null}</View></Card>;})}
+  {s.loaded&&!lists.length?<Empty icon="notes" title={query?'No spaces match':'A space for what matters'} action={{label:'New space',onPress:()=>setEditing('new')}}/>:null}
+  {editing?<SpaceEditor key={editing==='new'?'new':editing.id} initial={editing} today={today} onClose={()=>setEditing(null)} onCreated={id=>router.push({pathname:'/mindspace/space/[id]',params:{id}})}/>:null}
+ </Screen>;
 }
-async function write(run: () => PromiseLike<{ error: unknown }>) { const { error } = await run(); if (error) { emit({ error: 'That change didn’t save. Your spaces were refreshed from what’s saved.' }); await loadSpaces(); } }
-const now = () => new Date().toISOString();
-async function addItem(listId: string, sectionId: string | null, title: string) {
-  const sibs = snap.items.filter((i) => i.listId === listId && i.sectionId === sectionId), stamp = now();
-  const it: ListItem = { id: crypto.randomUUID(), listId, sectionId, title: title.trim().slice(0, 300), notes: null, position: sibs.length, priority: null, dueDate: null, completedAt: null, completedOn: null, schedule: null, fieldValues: {}, linkKind: null, linkId: null, createdAt: stamp, updatedAt: stamp };
-  emit({ items: [...snap.items, it] }); await write(() => db().from('list_items').insert(itemRow(it)));
-}
-async function updateItem(id: string, patch: Partial<ListItem>) { emit({ items: snap.items.map((i) => (i.id === id ? { ...i, ...patch, updatedAt: now() } : i)) }); await write(() => db().from('list_items').update(itemRow(snap.items.find((i) => i.id === id)!)).eq('id', id)); }
-async function deleteItem(id: string) { emit({ items: snap.items.filter((i) => i.id !== id), events: snap.events.filter((e) => e.itemId !== id) }); await write(() => db().from('list_items').delete().eq('id', id)); }
-async function putEvent(e: Omit<ListEvent, 'id' | 'recordedAt'>) {
-  const full: ListEvent = { ...e, id: crypto.randomUUID(), recordedAt: now() };
-  emit({ events: [full, ...snap.events.filter((x) => !(x.itemId === e.itemId && x.periodStart === e.periodStart && x.kind === e.kind))] });
-  await write(() => db().from('list_item_events').upsert({ id: full.id, list_id: full.listId, item_id: full.itemId, kind: full.kind, period_start: full.periodStart, period_end: full.periodEnd, moved_to: full.movedTo ?? null, occurred_on: full.occurredOn ?? null, source: full.source }, { onConflict: 'item_id,period_start,kind' }));
-}
-async function dropEvent(itemId: string, periodStart: string, kind: ListEvent['kind']) {
-  emit({ events: snap.events.filter((x) => !(x.itemId === itemId && x.periodStart === periodStart && x.kind === kind)) });
-  await write(() => db().from('list_item_events').delete().eq('item_id', itemId).eq('period_start', periodStart).eq('kind', kind));
-}
-async function toggleItem(item: ListItem, today: string) {
-  if (!item.schedule) { const done = !item.completedAt; return updateItem(item.id, { completedAt: done ? now() : null, completedOn: done ? today : null }); }
-  const p = periodFor(item.schedule, today); if (!p) return;
-  const own = snap.events.filter((e) => e.itemId === item.id && e.periodStart === p.start);
-  if (own.some((e) => e.kind === 'completed')) return dropEvent(item.id, p.start, 'completed');
-  if (own.some((e) => e.kind === 'skipped')) await dropEvent(item.id, p.start, 'skipped');
-  return putEvent({ itemId: item.id, listId: item.listId, kind: 'completed', periodStart: p.start, periodEnd: p.end, occurredOn: today, source: 'list' });
-}
-function useSpaces() {
-  const s = useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l); }, () => snap);
-  useEffect(() => { void loadSpaces(); const sub = AppState.addEventListener('change', (x) => { if (x === 'active') void loadSpaces(); }); return () => sub.remove(); }, []);
-  return s;
-}
-
-export function SpacesScreen() {
-  const s = useSpaces();
-  const today = useToday();
-  const lists = s.lists.filter((l) => !l.archivedAt && !l.isTemplate).sort((a, b) => Number(b.pinned) - Number(a.pinned) || a.position - b.position);
-  return (
-    <Screen title="Mindspace" back toolbar={<ModuleTabs tabs={moduleTabs.mindspace} current="spaces" />} onRefresh={() => void loadSpaces()}>
-      {s.error ? <ErrorState message={s.error} onRetry={() => void loadSpaces()} /> : null}
-      {!s.loaded ? <Loading /> : null}
-      {lists.map((l, i) => {
-        const items = s.items.filter((x) => x.listId === l.id);
-        const p = progress(items, s.events, today);
-        return (
-          <Card key={l.id} onPress={() => router.push({ pathname: '/mindspace/space/[id]', params: { id: l.id } })} accessibilityLabel={l.title}>
-            <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
-              <IconTile name="notes" size={30} tone={((i % 8) + 1) as MuseTone} />
-              <View style={{ flex: 1, gap: 4 }}>
-                <Text variant="heading">{l.pinned ? '📌 ' : ''}{l.icon ? `${l.icon} ` : ''}{l.title}</Text>
-                {items.length ? <><Progress value={p.total ? p.done / p.total : 0} height={4} /><Text variant="meta" tone="muted">{p.done} of {p.total}</Text></> : <Text variant="meta" tone="muted">{l.description ?? 'Empty space'}</Text>}
-              </View>
-            </View>
-          </Card>
-        );
-      })}
-      {s.loaded && !lists.length ? <Card><Empty icon="notes" title="No spaces yet" detail="Create spaces on Muse Web; check them off here." /></Card> : null}
-    </Screen>
-  );
-}
-
-export function SpaceScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
-  const s = useSpaces();
-  const today = useToday();
-  const [adding, setAdding] = useState<Record<string, string>>({});
-  const list = s.lists.find((l) => l.id === id);
-  if (!s.loaded) return <Screen title="Space" back><Loading /></Screen>;
-  if (!list) return <Screen title="Space" back><Empty icon="notes" title="This space is gone" /></Screen>;
-  const sections: (ListSection | null)[] = [null, ...s.sections.filter((x) => x.listId === list.id).sort((a, b) => a.position - b.position)];
-  const notes = s.blocks.filter((b) => b.listId === list.id && b.kind === 'note');
-  return (
-    <Screen title={`${list.icon ? `${list.icon} ` : ''}${list.title}`} eyebrow={list.description ?? undefined} back onRefresh={() => void loadSpaces()}>
-      {s.error ? <ErrorState message={s.error} /> : null}
-      {sections.map((sec) => {
-        const key = sec?.id ?? 'top';
-        const items = s.items.filter((x) => x.listId === list.id && x.sectionId === (sec?.id ?? null)).sort((a, b) => a.position - b.position);
-        const sectionNotes = notes.filter((b) => b.sectionId === (sec?.id ?? null));
-        if (!sec && !items.length && !sectionNotes.length) return null;
-        return (
-          <Card key={key}>
-            <Section title={sec ? `${sec.icon ? `${sec.icon} ` : ''}${sec.title}` : 'Items'} detail={sec?.description ?? undefined}>
-              {sectionNotes.map((b) => { const t = String((b.data as { text?: string }).text ?? ''); return t ? <Text key={b.id} variant="reading">{t}</Text> : null; })}
-              {items.map((it, i) => (
-                <View key={it.id}>{i ? <Divider inset={34} /> : null}
-                  <Row title={it.title} detail={[it.schedule ? 'Repeats' : null, it.dueDate ? `Due ${it.dueDate.slice(5)}` : null, it.notes].filter(Boolean).join(' · ') || undefined} strike={isDone(it, s.events, today)}
-                    leading={<Check checked={isDone(it, s.events, today)} label={it.title} onPress={() => void toggleItem(it, today)} />}
-                    onLongPress={() => Alert.alert(it.title, undefined, [{ text: 'Delete', style: 'destructive', onPress: () => void deleteItem(it.id) }, { text: 'Cancel', style: 'cancel' }])} />
-                </View>
-              ))}
-              <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-                <View style={{ flex: 1 }}><Field placeholder="Add an item…" value={adding[key] ?? ''} onChangeText={(t) => setAdding({ ...adding, [key]: t })} returnKeyType="done" blurOnSubmit={false} maxLength={300}
-                  onSubmitEditing={() => { const t = adding[key]?.trim(); if (t) { void addItem(list.id, sec?.id ?? null, t); setAdding({ ...adding, [key]: '' }); } }} /></View>
-                <IconButton icon="plus" filled label="Add item" onPress={() => { const t = adding[key]?.trim(); if (t) { void addItem(list.id, sec?.id ?? null, t); setAdding({ ...adding, [key]: '' }); } }} />
-              </View>
-            </Section>
-          </Card>
-        );
-      })}
-      <Text variant="meta" tone="muted" center>Press and hold an item to delete it. Layout, cards, photos and schedules: Muse Web.</Text>
-    </Screen>
-  );
+export function SpaceScreen(){
+ const {id}=useLocalSearchParams<{id:string}>(),s=useSpaces(),today=useToday(),[planner,plannerStore]=useModule(stores.planner),{theme}=useTheme();
+ const [adding,setAdding]=useState<Record<string,string>>({}),[query,setQuery]=useState(''),[view,setView]=useState('sections'),[sort,setSort]=useState<'manual'|'frequency'|'due'|'name'>('manual'),[settings,setSettings]=useState(false),[section,setSection]=useState<ListSection|null>(null),[item,setItem]=useState<ListItem|null>(null),[block,setBlock]=useState<ListBlock|null>(null),[addBlock,setAddBlock]=useState<string|null|undefined>(undefined),[blockKind,setBlockKind]=useState<BlockKind>('checklist'),[cardPreset,setCardPreset]=useState('info');
+ const list=s.lists.find(l=>l.id===id);if(!s.loaded&&!s.error)return <Screen title="Space" back><Loading/></Screen>;if(!list)return <Screen title="Space" back>{s.error?<ErrorState message={s.error} onRetry={()=>void loadSpaces()}/>:<Empty icon="notes" title="This space is gone"/>}</Screen>;
+ const sections=s.sections.filter(sec=>sec.listId===id).sort((a,b)=>a.position-b.position),allItems=s.items.filter(i=>i.listId===id),eventsOf=(i:ListItem)=>effectiveEvents(i,s.events,planner.state),shown=(items:ListItem[])=>sortItems(items.filter(i=>[i.title,i.notes].join(' ').toLowerCase().includes(query.toLowerCase())),sort,i=>eventsOf(allItems.find(it=>it.id===i)!),today),ready=s.loaded&&!s.error&&!s.busy;
+ const itemRow=(it:ListItem)=>{const task=linkedTask(it,planner.state),effective={...it,...(task?{title:task.title,...(!it.schedule?{completedAt:task.complete?task.completedAt??'complete':null}:{})}:{})},events=eventsOf(it),done=isDone(effective,events,today),st=it.schedule?scheduleState(it.schedule,events,today):null;return <View key={it.id} style={{gap:5,paddingVertical:7}}><View style={{flexDirection:'row',gap:9,alignItems:'center'}}><Check checked={done} label={effective.title} onPress={()=>{if(!ready)return;if(it.linkKind==='task'){if(planner.loaded&&!planner.error&&task)toggleViaPlanner(it,plannerStore.dispatch,today);}else void toggleItem(it,today);}}/><View style={{flex:1,gap:4}}><Text variant="body" style={done?{textDecorationLine:'line-through'}:undefined}>{effective.title}</Text><Text variant="meta" tone="muted">{[st?.label??(it.dueDate?`Due ${it.dueDate}`:''),frequencyLabel(it.schedule),it.linkKind==='task'?'Planner':'',it.priority].filter(Boolean).join(' · ')}</Text>{it.notes?<Text variant="meta" tone="muted" numberOfLines={2}>{it.notes}</Text>:null}</View><IconButton icon="more" label={`Details for item ${effective.title}`} onPress={()=>setItem(it)}/></View><Divider/></View>;};
+ const renderBlock=(b:ListBlock,items:ListItem[])=>{const d=b.data as any;return <View key={b.id} style={{gap:8,paddingVertical:7}}><View style={{flexDirection:'row',gap:8,alignItems:'center'}}>{b.kind==='card'?<IconTile name={d.icon??cardPresets.find(p=>p.id===d.preset)?.icon??'info'} size={28} tone={2}/>:null}<Text style={{fontFamily:fonts.uiSemibold,fontSize:16,flex:1}}>{d.title??(b.kind==='checklist'?'':b.kind==='card'?cardPresets.find(p=>p.id===d.preset)?.label??'Information':b.kind==='heading'?d.text:'')}</Text>{!b.virtual?<IconButton icon="more" label={`Edit ${b.kind} block ${d.title??''}`} onPress={()=>setBlock(b)}/>:null}</View>
+  {b.kind==='checklist'?<>{shown(items).map(itemRow)}<View style={{flexDirection:'row',gap:8,alignItems:'center'}}><View style={{flex:1}}><Field accessibilityLabel={`Add item to ${b.id}`} placeholder="Add an item…" value={adding[b.id]??''} onChangeText={text=>setAdding({...adding,[b.id]:text})} onSubmitEditing={async()=>{const text=adding[b.id]?.trim();if(text&&await addItem(list.id,b.sectionId,text,b.virtual?undefined:b.id))setAdding({...adding,[b.id]:''});}}/></View><IconButton icon="plus" label="Add item" onPress={async()=>{const text=adding[b.id]?.trim();if(text&&await addItem(list.id,b.sectionId,text,b.virtual?undefined:b.id))setAdding({...adding,[b.id]:''});}}/></View></>:null}
+  {b.kind==='note'?<Text variant="body" selectable>{d.doc?docText(d.doc):d.text??''}</Text>:null}
+  {b.kind==='heading'&&d.style==='divider'?<Divider/>:null}
+  {b.kind==='link'?<><MuseButton label={d.title||d.url||'Add a link'} onPress={()=>{const url=safeHref(d.url);if(url)void Linking.openURL(url);else setBlock(b);}}/>{d.note?<Text variant="body" tone="muted">{d.note}</Text>:null}</>:null}
+  {b.kind==='card'?<>{d.image?<PrivatePhoto path={d.image.path} alt={d.image.caption??''}/>:null}{(d.fields??[]).filter((f:any)=>f.value?.trim()).map((f:any)=><View key={f.id} style={{flexDirection:'row',gap:9,alignItems:'flex-start'}}><Text variant="meta" tone="muted" style={{flex:1}}>{f.label}</Text>{f.type==='url'&&safeHref(f.value)?<MuseButton label="Open ↗" onPress={()=>void Linking.openURL(safeHref(f.value)!)}/>:<Text variant="body" style={{flex:2}}>{f.value}</Text>}</View>)}</>:null}
+  {b.kind==='images'?<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:10}}>{(d.images??[]).map((image:any)=><View key={image.id} style={{width:220,gap:6}}><PrivatePhoto path={image.path} alt={image.caption??''}/>{image.caption?<Text variant="meta" tone="muted">{image.caption}</Text>:null}</View>)}</ScrollView>:null}
+ </View>;};
+ const area=(sec:ListSection|null)=>{const items=allItems.filter(i=>i.sectionId===(sec?.id??null)),area=areaView(list.id,sec?.id??null,s.blocks,items,true);return <Card key={sec?.id??'root'}><View style={{gap:8}}>{sec?<View style={{flexDirection:'row',gap:8,alignItems:'center'}}><IconTile name="notes" size={28} tone={2}/><Text style={{fontFamily:fonts.uiSemibold,fontSize:17,flex:1}}>{sec.icon?`${sec.icon} `:''}{sec.title}</Text><IconButton icon="plus" label={`Add block to ${sec.title}`} onPress={()=>setAddBlock(sec.id)}/><IconButton icon="settings" label={`Edit section ${sec.title}`} onPress={()=>setSection(sec)}/><MuseButton label={sec.collapsed?'⌄':'⌃'} accessibilityLabel={`${sec.collapsed?'Expand':'Collapse'} section ${sec.title}`} selected onPress={()=>void saveSection({...sec,collapsed:!sec.collapsed})}/></View>:null}{sec?.description?<Text variant="meta" tone="muted">{sec.description}</Text>:null}{!sec?.collapsed?area.blocks.map(b=>renderBlock(b,area.itemsOf.get(b.id)??[])):null}</View></Card>;};
+ return <Screen title={list.title} subtitle={list.description??undefined} back actions={<IconButton icon="settings" label="Space settings" onPress={()=>setSettings(true)}/>} onRefresh={()=>void loadSpaces()}>
+  {s.error?<ErrorState message={s.error} onRetry={()=>void loadSpaces()}/>:null}{s.busy?<Text variant="meta" tone="muted">Saving…</Text>:null}{list.cover?<PrivatePhoto path={list.cover.image.path} height={140}/>:null}<Field accessibilityLabel="Search space items" placeholder="Search items" value={query} onChangeText={setQuery}/><View style={{flexDirection:'row',gap:8}}><ChoiceMenu label="Space view" value={view} options={[{id:'sections',label:'Sections'},{id:'all',label:'All items'},{id:'due',label:'Due'},{id:'history',label:'History'}]} onSelect={setView} style={{flex:1}}/><ChoiceMenu label="Item sort" value={sort} options={itemSorts} onSelect={setSort} style={{flex:1}}/></View>
+  {view==='sections'?<>{area(null)}{sections.map(sec=>area(sec))}<View style={{flexDirection:'row',gap:8}}><MuseButton label="+ Section" style={{flex:1}} disabled={!ready} onPress={()=>{const stamp=new Date().toISOString();setSection({id:crypto.randomUUID(),listId:list.id,title:'',description:null,icon:null,accent:null,position:sections.length,collapsed:false});}}/><MuseButton label="+ Block" style={{flex:1}} disabled={!ready||!s.blocksReady} onPress={()=>setAddBlock(null)}/></View></>:view==='all'?<Card>{shown(allItems).map(itemRow)}</Card>:view==='due'?<Card>{shown(allItems.filter(i=>i.schedule?scheduleState(i.schedule,eventsOf(i),today).due:!i.completedAt&&!!i.dueDate&&i.dueDate<=today)).map(itemRow)}</Card>:<Card><Text style={{fontFamily:fonts.uiSemibold,fontSize:16}}>Recorded history</Text>{s.events.filter(e=>e.listId===list.id).slice().sort((a,b)=>b.recordedAt.localeCompare(a.recordedAt)).slice(0,60).map(e=><Text key={e.id} variant="body">{allItems.find(i=>i.id===e.itemId)?.title??'Item'} · {e.kind} · {e.occurredOn??e.periodStart}</Text>)}</Card>}
+  <View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}><MuseButton label="Duplicate space" disabled={!ready} onPress={async()=>{const next=await copyList(list.id,{title:`${list.title} copy`,isTemplate:false,today});if(next)router.push({pathname:'/mindspace/space/[id]',params:{id:next}});}}/><MuseButton label="Save as template" disabled={!ready} onPress={()=>void copyList(list.id,{title:list.title,isTemplate:true,today})}/><MuseButton label={list.archivedAt?'Restore space':'Archive space'} disabled={!ready} onPress={()=>void saveList({...list,archivedAt:list.archivedAt?null:new Date().toISOString()})}/><MuseButton label="Delete space" disabled={!ready} onPress={()=>Alert.alert('Delete this space?', 'Its sections, items and written content will be removed.',[{text:'Keep',style:'cancel'},{text:'Delete',style:'destructive',onPress:async()=>{if(await deleteList(list.id))router.back();}}])}/></View>
+  {settings?<SpaceEditor initial={list} today={today} onClose={()=>setSettings(false)} onCreated={()=>{}}/>:null}{section?<><SectionEditor key={section.id} section={section} onClose={()=>setSection(null)}/></>:null}{item?<SpaceItemEditor key={item.id} item={item} list={list} today={today} onClose={()=>setItem(null)}/>:null}{block?<BlockEditor key={block.id} block={block} onClose={()=>setBlock(null)}/>:null}
+  <Sheet visible={addBlock!==undefined} title="Add to this space" onClose={()=>setAddBlock(undefined)}><ChoiceMenu label="Block type" value={blockKind} options={['checklist','note','images','link','heading','card'].map(id=>({id:id as BlockKind,label:id==='card'?'Information card':id}))} onSelect={setBlockKind}/>{blockKind==='card'?<ChoiceMenu label="Card type" value={cardPreset} options={cardPresets.map(p=>({id:p.id,label:p.label}))} onSelect={setCardPreset}/>:null}<MuseButton label="Add block" primary disabled={!ready||!s.blocksReady} onPress={()=>{const stamp=new Date().toISOString(),b:ListBlock={id:crypto.randomUUID(),listId:list.id,sectionId:addBlock??null,kind:blockKind,width:'full',position:s.blocks.filter(b=>b.listId===list.id&&b.sectionId===addBlock).length,data:blockKind==='card'?newCard(cardPreset as CardData['preset']):blockKind==='images'?{images:[]}:blockKind==='heading'?{text:'',style:'title'}:blockKind==='link'?{url:''}:{},createdAt:stamp,updatedAt:stamp};setAddBlock(undefined);setBlock(b);}}/></Sheet>
+ </Screen>;
 }

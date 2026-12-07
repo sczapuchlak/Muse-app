@@ -1,3 +1,6 @@
+import { NoteTags } from './NoteTags';
+import { NoteDocument as DocumentEditor } from './NoteDocument';
+import { ChoiceMenu, MuseButton } from '@native/components/MusePrimitives';
 import React, { useMemo, useState } from 'react';
 import { Alert, FlatList, Pressable, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -22,19 +25,23 @@ type NStore = ReturnType<typeof stores.notes>;
 export function MindspaceScreen() {
   const insets = useSafeAreaInsets();
   const [view, store] = useModule(stores.notes);
+  const [tagsOpen,setTagsOpen]=useState(false);
   const [filter, setFilter] = useState<NotesFilter>(initialNotesFilter);
   const notes = useMemo(() => visibleNotes(view.state, filter).map((n) => resolvedNote(view.state, n)), [view.state, filter]);
-  const pinnedTags = view.state.tags.filter((t) => t.pinned);
+  const pinnedTags = view.state.tags.filter((t) => t.pinned||t.id===filter.tagId);
   function create() {
     const note = newNote(crypto.randomUUID(), new Date().toISOString());
-    store.dispatch({ type: 'note/create', note, ...(filter.view === 'tag' && filter.tagId ? { tagId: filter.tagId } : {}) });
+    if(!view.loaded||view.error)return;
+    store.dispatch({ type: 'note/create', note:{...note,pinned:filter.view==='pinned'}, ...(filter.view === 'tag' && filter.tagId ? { tagId: filter.tagId } : {}) });
     router.push({ pathname: '/mindspace/[id]', params: { id: note.id, fresh: '1' } });
   }
   const header = (
     <View style={{ gap: 10, paddingBottom: 10 }}>
       {view.error ? <ErrorState message={view.error} onRetry={() => store.retry()} onDiscard={view.conflict ? () => void store.discard() : undefined} /> : null}
       {!view.loaded && !view.error ? <Loading label="Opening Mindspace…" /> : null}
-      <Field placeholder="Search notes" value={filter.query} onChangeText={(query) => setFilter({ ...filter, query })} clearButtonMode="while-editing" />
+      <View style={{flexDirection:'row',gap:8}}><ChoiceMenu label="Sort notes" value={filter.sort} options={[{id:'edited',label:'Last edited'},{id:'created',label:'Created'},{id:'title',label:'Title'},{id:'pinned',label:'Pinned first'}]} onSelect={sort=>setFilter({...filter,sort})} style={{flex:1}}/><MuseButton label="Tags" onPress={()=>setTagsOpen(true)}/></View>
+      <Field accessibilityLabel="Search notes" placeholder="Search notes" value={filter.query} onChangeText={(query) => setFilter({ ...filter, query })} clearButtonMode="while-editing" />
+      <View style={{flexDirection:'row',gap:6}}><Chip label="Search all notes" selected={filter.searchAll} onPress={()=>setFilter({...filter,searchAll:!filter.searchAll})}/><Chip label="Include archived" selected={filter.includeArchived} onPress={()=>setFilter({...filter,includeArchived:!filter.includeArchived})}/></View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
         {([['all', 'All'], ['pinned', 'Pinned'], ['archive', 'Archive'], ['trash', 'Trash']] as const).map(([v, label]) => <Chip key={v} label={label} selected={filter.view === v} onPress={() => setFilter({ ...filter, view: v, tagId: undefined })} />)}
         {pinnedTags.map((t) => <Chip key={t.id} label={`#${t.path}`} selected={filter.view === 'tag' && filter.tagId === t.id} onPress={() => setFilter({ ...filter, view: 'tag', tagId: t.id })} />)}
@@ -43,6 +50,7 @@ export function MindspaceScreen() {
   );
   return (
     <Screen title="Mindspace" back scroll={false} toolbar={<ModuleTabs tabs={moduleTabs.mindspace} current="notes" />} actions={<><SaveStatus view={view} /><IconButton icon="plus" filled label="New note" onPress={create} /></>}>
+      {tagsOpen?<NoteTags onClose={()=>setTagsOpen(false)}/>:null}
       <FlatList
         data={view.loaded ? notes : []}
         keyExtractor={(n) => n.id}
@@ -85,6 +93,7 @@ function isPlain(doc: NoteDocument): boolean {
 }
 
 export function NoteScreen() {
+  const [tagsOpen,setTagsOpen]=useState(false);
   const { id, fresh } = useLocalSearchParams<{ id: string; fresh?: string }>();
   const [view, store] = useModule(stores.notes);
   const { theme } = useTheme();
@@ -107,24 +116,10 @@ export function NoteScreen() {
       <Card>
         <View style={{ gap: 10 }}>
           <Field placeholder="Title" value={title ?? note.title} onChangeText={(t) => { setTitle(t); store.dispatch({ type: 'note/draft', id: note.id, patch: { title: t }, now: now() }); }} onBlur={() => { setTitle(null); commit(); }} style={{ fontSize: 18 }} maxLength={200} />
-          {plain ? (
-            <Field multiline placeholder="Write it down…" autoFocus={fresh === '1'} value={body ?? note.plainText} style={{ minHeight: 220, fontSize: 16, lineHeight: 23 }}
-              onChangeText={(t) => { setBody(t); const c = captureNoteContent(t); store.dispatch({ type: 'note/draft', id: note.id, patch: { document: c.document, plainText: c.plainText }, now: now() }); }}
-              onBlur={() => { setBody(null); commit(); }} />
-          ) : (
-            <View style={{ gap: 8 }}>
-              {checks.length ? checks.map((c) => (
-                <View key={c.path.join('.')} style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
-                  <Check size={20} checked={c.checked} label={c.text} onPress={() => { store.dispatch({ type: 'note/draft', id: note.id, patch: { document: toggleChecklist(note.document, c.path, !c.checked) }, now: now() }); commit(); }} />
-                  <Text variant="body" style={{ flex: 1, textDecorationLine: c.checked ? 'line-through' : 'none' }}>{c.text}</Text>
-                </View>
-              )) : null}
-              <Text variant="reading" selectable>{note.plainText}</Text>
-              <Text variant="meta" tone="muted">This note has formatting; edit its text on Muse Web so nothing is lost.</Text>
-            </View>
-          )}
+          <DocumentEditor document={note.document} editable={view.loaded&&!view.error&&note.status!=='trashed'} onChange={(document,plainText)=>store.dispatch({type:'note/draft',id:note.id,patch:{document,plainText},now:now()})}/>
         </View>
       </Card>
+      <View style={{flexDirection:'row',gap:8}}><MuseButton label="Note tags" onPress={()=>setTagsOpen(true)}/><MuseButton label="Duplicate note" disabled={!!view.error} onPress={()=>{const newId=crypto.randomUUID();store.dispatch({type:'note/duplicate',id:note.id,newId,now:now()});router.replace({pathname:'/mindspace/[id]',params:{id:newId}});}}/></View>{tagsOpen?<NoteTags noteId={note.id} onClose={()=>setTagsOpen(false)}/>:null}
       <Section title="Color">
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <Pressable accessibilityLabel="No color" onPress={() => store.dispatch({ type: 'note/accent', id: note.id, accent: undefined })} style={{ width: 30, height: 30, borderRadius: 15, borderWidth: 1.5, borderColor: !note.accent ? theme.c.focus : withAlpha(theme.c.muted, 0.4) }} />

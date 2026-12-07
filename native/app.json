@@ -36,6 +36,14 @@
             "backgroundColor": "#0b0d14"
           }
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Choose photos to add to your journal, boards, and other Muse records.",
+          "cameraPermission": "Take a photo when you choose to add one to Muse.",
+          "microphonePermission": "Use your microphone when you choose to record in Muse."
+        }
       ]
     ],
     "experiments": {

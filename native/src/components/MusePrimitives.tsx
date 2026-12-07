@@ -1,5 +1,6 @@
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import React, { useState } from 'react';
-import { Modal, Pressable, View, type StyleProp, type ViewStyle, type TextStyle } from 'react-native';
+import { Modal, Pressable, ScrollView, useWindowDimensions, View, type StyleProp, type ViewStyle, type TextStyle } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Defs, LinearGradient as SvgGradient, Path, Rect, Stop, Text as SvgText } from 'react-native-svg';
 import { Text } from './Text';
@@ -80,10 +81,12 @@ export function MuseButton({ label, children, onPress, selected, primary, disabl
 export function ChoiceMenu<T extends string>({ label, value, options, onSelect, style }: { label: string; value: T; options: readonly { id: T; label: string }[]; onSelect: (id: T) => void; style?: StyleProp<ViewStyle> }) {
   const { theme } = useTheme();
   const c = theme.c;
+  const window=useWindowDimensions(),insets=useSafeAreaInsets();
   const [open, setOpen] = useState(false);
   const [anchor, setAnchor] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
   const ref = React.useRef<React.ComponentRef<typeof View>>(null);
   const current = options.find((o) => o.id === value)?.label ?? '';
+  const menuWidth=Math.min(Math.max(anchor?.w??200,200),window.width-24),below=anchor?window.height-insets.bottom-10-anchor.y-anchor.h-6:0,above=anchor?anchor.y-insets.top-10:0,menuHeight=Math.min(360,Math.max(44,Math.max(below,above)),options.length*(TOUCH+2)+12),menuTop=anchor?(below>=menuHeight?anchor.y+anchor.h+6:Math.max(insets.top+8,anchor.y-menuHeight-6)):0;
   return (
     <View ref={ref} style={style}>
       <MuseButton accessibilityLabel={`${label}: ${current}`} selected={open} align="space-between" onPress={() => ref.current?.measureInWindow((x, y, w, h) => { setAnchor({ x, y, w, h }); setOpen(true); })}>
@@ -92,9 +95,9 @@ export function ChoiceMenu<T extends string>({ label, value, options, onSelect, 
       </MuseButton>
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
         <Pressable style={{ flex: 1 }} onPress={() => setOpen(false)} accessibilityLabel="Close menu">
-          {anchor ? (
-            <View accessibilityRole="menu" style={{ position: 'absolute', left: anchor.x, top: anchor.y + anchor.h + 6, minWidth: Math.max(anchor.w, 200), padding: 6, gap: 2, borderRadius: 16, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceRaised, shadowColor: '#000', shadowOpacity: theme.dark ? 0.45 : 0.16, shadowRadius: 18, shadowOffset: { width: 0, height: 8 } }}>
-              {options.map((o) => {
+          {open && anchor ? (
+            <View accessibilityRole="menu" style={{ position: 'absolute', left: Math.max(12,Math.min(anchor.x,window.width-menuWidth-12)), top: menuTop, width: menuWidth, maxHeight: menuHeight, padding: 6, gap: 2, borderRadius: 16, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceRaised, shadowColor: '#000', shadowOpacity: theme.dark ? 0.45 : 0.16, shadowRadius: 18, shadowOffset: { width: 0, height: 8 } }}>
+              <ScrollView keyboardShouldPersistTaps="handled" style={{maxHeight:menuHeight-12}} contentContainerStyle={{gap:2}}>{options.map((o) => {
                 const on = o.id === value;
                 return (
                   <Pressable key={o.id} accessibilityRole="menuitem" accessibilityState={{ selected: on }} onPress={() => { tap(); setOpen(false); if (!on) onSelect(o.id); }}
@@ -103,7 +106,7 @@ export function ChoiceMenu<T extends string>({ label, value, options, onSelect, 
                     {on ? <Icon name="check" size={14} color={c.selectedText} /> : null}
                   </Pressable>
                 );
-              })}
+              })}</ScrollView>
             </View>
           ) : null}
         </Pressable>

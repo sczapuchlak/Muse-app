@@ -1,3 +1,7 @@
+import { NotesStore } from '@/lib/data/notes-store';
+import { emptyNotesState } from '@/lib/data/notes';
+import { ConstellationsStore } from '@/lib/data/constellations-store';
+import { emptyBoard } from '@/lib/constellation-board';
 /**
  * Development-only preview data (EXPO_PUBLIC_MUSE_PREVIEW=1). Lets a native screen render with the web's own stores and
  * reducers but an in-memory repository, so layouts can be compared against Muse Web without signing in or touching any
@@ -69,14 +73,14 @@ export function previewWellness() {
 export function previewDaily() {
   const today = iso(new Date());
   const priority = (id: string, text: string, position: number, done: boolean) => ({ id, text, position, task_id: null, standalone_complete: done, revision: 1 });
-  let snap = { days: { [today]: { record: { intention_emoji: '🌷', intention_text: 'Slow and steady.' }, priorities: [priority('p1', 'Send the proposal', 0, true), priority('p2', 'Book the dentist', 1, false)], checkins: [] } }, statuses: { [today]: { loaded: true } }, influences: [], rangeErrors: {}, ranges: {} } as unknown as DailySnapshot;
+  let snap = { days: { [today]: { record: { intention_emoji: '🌷', intention_text: 'Slow and steady.',day_in_three:[],energy:null,stress:null,overall_day:null }, priorities: [priority('p1', 'Send the proposal', 0, true), priority('p2', 'Book the dentist', 1, false)], checkins: [] } }, statuses: { [today]: { loaded: true } }, influences: [], rangeErrors: {}, ranges: {} } as unknown as DailySnapshot;
   const listeners = new Set<() => void>();
   return {
     subscribe: (fn: () => void) => { listeners.add(fn); return () => { listeners.delete(fn); }; }, getSnapshot: () => snap,
     load: async () => undefined, hasPending: () => false, loadRange: async (_s: string, _e: string) => undefined, refresh: () => undefined, subscribeChanges: () => () => undefined, setProfile: () => undefined,
     edit: (date: string, job: { kind: string; patch?: Record<string, unknown>; items?: { id: string; text: string; complete: boolean | null; taskId?: string | null }[] }) => {
       const day = (snap.days[date] ?? { record: null, priorities: [], checkins: [] }) as unknown as { record: Record<string, unknown> | null; priorities: unknown[]; checkins: unknown[] };
-      let next = job.kind === 'daily' ? { ...day, record: { ...(day.record ?? {}), ...job.patch } } : job.kind === 'priorities' ? { ...day, priorities: (job.items ?? []).map((i, position) => ({ id: i.id, text: i.text, position, task_id: i.taskId ?? null, standalone_complete: i.complete, revision: 1 })) } : day;
+      let next = job.kind === 'daily' ? { ...day, record: { day_in_three:[],energy:null,stress:null,overall_day:null,...(day.record ?? {}), ...job.patch } } : job.kind === 'priorities' ? { ...day, priorities: (job.items ?? []).map((i, position) => ({ id: i.id, text: i.text, position, task_id: i.taskId ?? null, standalone_complete: i.complete, revision: 1 })) } : day;
       if (job.kind === 'morning' || job.kind === 'evening') {
         const previous = day.checkins.find(r => (r as {period:string}).period === job.kind) as Record<string,unknown> | undefined;
         const patch = job.patch ?? {}, now = new Date().toISOString();
@@ -97,3 +101,6 @@ export function previewMoney() {
  snapshot.state.tags=[{id:'essential',name:'Essential',archived:false}];
  return new MoneyStore({read:async()=>snapshot,write:async(_rev,_id,state)=>{snapshot={revision:snapshot.revision+1,state};return snapshot.revision;}});
 }
+
+export function previewNotes(){let snapshot={revision:1,state:emptyNotesState()};return new NotesStore({read:async()=>snapshot,write:async(_rev,_id,state)=>{snapshot={revision:snapshot.revision+1,state};return snapshot.revision;}});}
+export function previewBoard(){let snapshot={revision:1,state:emptyBoard()};return new ConstellationsStore({read:async()=>snapshot,write:async(_rev,_id,state)=>{snapshot={revision:snapshot.revision+1,state};return snapshot.revision;}});}
