@@ -28,3 +28,11 @@ export function supabase(): SupabaseClient<Database> {
   }
   return client;
 }
+
+/** Muse Web's origin, for features that run on its server (Journal AI). */
+export const webOrigin = process.env.EXPO_PUBLIC_MUSE_WEB_URL ?? (museEnv === 'production' ? 'https://hellomuse.life' : 'https://muse-staging-khaki.vercel.app');
+/** The signed-in person's current access token (refreshed by supabase-js), for Muse Web API calls. */
+export async function accessToken(): Promise<string | null> {
+  const { data } = await supabase().auth.getSession();
+  return data.session?.access_token ?? null;
+}

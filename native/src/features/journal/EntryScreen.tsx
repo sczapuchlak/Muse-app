@@ -11,7 +11,9 @@ import { Empty, ErrorState, Loading } from '@native/components/Feedback';
 import { useProfile } from '@native/data/session';
 import { useToday, longDate } from '@native/data/hooks';
 import { supabase } from '@native/lib/supabase';
-import { useJournal, putConversation, dropConversation } from './data';
+import { useJournal, putConversation, dropConversation, loadJournalCache } from './data';
+import { aiStatus, aiStream, aiAction, AiError } from './ai';
+import type { AiStatus } from '@/lib/journal/ai-client';
 
 /**
  * One journal entry. Finished entries read as artifacts ("read first, edit intentionally"). Open entries
@@ -29,6 +31,9 @@ export function EntryScreen() {
   const [text, setText] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const draftTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const [ai, setAi] = useState<AiStatus | null>(null);
+  const [streaming, setStreaming] = useState<string | null>(null);
+  useEffect(() => { void aiStatus().then(setAi); }, []);
 
   useEffect(() => {
     let alive = true;
@@ -58,13 +63,29 @@ export function EntryScreen() {
       setText('');
       const fresh = await refreshConversation(supabase(), profile.id, c!.id);
       if (fresh) putConversation(fresh);
+      setBusy(false);
+      if (ai?.enabled && c!.companionId) await reply(m.id);
     } catch { setError('Not saved. Your words are still here; try again.'); }
     finally { setBusy(false); }
   }
+  /** The companion's reply, streamed from Muse Web; the server saves it before the stream closes. */
+  async function reply(messageId: string) {
+    setStreaming('');
+    try {
+      const done = await aiStream<{ message: Record<string, string> }>({ action: 'reply', conversationId: c!.id, messageId, localDate: today }, (d) => setStreaming((t) => (t ?? '') + d));
+      const m = done.message;
+      setMessages((list) => [...(list ?? []), { id: m.id!, conversationId: c!.id, role: 'assistant', body: m.body ?? '', localDate: c!.localDate, replyTo: m.reply_to ?? null, companionVersionId: m.companion_version_id ?? null, model: null, correctedAt: null, createdAt: m.created_at ?? new Date().toISOString() }]);
+    } catch (e) { setError(e instanceof AiError ? e.message : 'The reply couldn’t be finished. Your message is saved.'); }
+    finally { setStreaming(null); void aiStatus().then(setAi); }
+  }
   async function finish() {
     if ((text ?? c!.draft).trim()) await send();
-    try { putConversation(await completeConversation(supabase(), profile.id, c!, false)); }
-    catch (e) { setError(e instanceof Error ? e.message : 'The entry could not finish.'); }
+    // Same rule as the web's finish: analyse when AI is on, auto-analysis is on and the entry isn't memory-off.
+    const analyse = !!ai?.enabled && !!state?.prefs.analysisAuto && !c!.memoryOff;
+    try {
+      putConversation(await completeConversation(supabase(), profile.id, c!, analyse));
+      if (analyse) void aiAction({ action: 'analysis', conversationId: c!.id }).catch(() => undefined).finally(() => void loadJournalCache(true));
+    } catch (e) { setError(e instanceof Error ? e.message : 'The entry could not finish.'); }
   }
   async function toggleFavorite() {
     try { putConversation(await updateMeta(supabase(), profile.id, { ...c!, favorite: !c!.favorite })); }
@@ -87,6 +108,12 @@ export function EntryScreen() {
               <Text variant={m.role === 'assistant' ? 'quote' : 'reading'} tone={m.role === 'assistant' ? 'muted' : 'text'} selectable>{m.body}</Text>
             </View>
           ))}
+          {streaming !== null ? (
+            <View style={{ gap: 4, paddingLeft: 12 }} accessibilityLiveRegion="polite">
+              <Text variant="eyebrow" tone="muted">{c.companionName || 'Companion'}</Text>
+              <Text variant="quote" tone="muted">{streaming || '…'}</Text>
+            </View>
+          ) : null}
           {!messages.length && !open ? <Text variant="meta" tone="muted">No words in this entry.</Text> : null}
         </View>
       )}
@@ -95,10 +122,10 @@ export function EntryScreen() {
           <Section title={messages?.length ? 'Keep going' : c.mode === 'morning' ? 'Good morning' : c.mode === 'evening' ? 'How was today?' : 'What’s on your mind?'}>
             <Field multiline value={body} onChangeText={typing} placeholder="Write freely…" style={{ minHeight: 140, fontSize: 16, lineHeight: 23 }} autoFocus={!messages?.length} />
             <View style={{ flexDirection: 'row', gap: 8 }}>
-              <Button compact kind="secondary" label="Save words" onPress={send} busy={busy} disabled={!body.trim()} style={{ flex: 1 }} />
+              <Button compact kind="secondary" label="Save words" onPress={send} busy={busy || streaming !== null} disabled={!body.trim()} style={{ flex: 1 }} />
               <Button compact label="Finish entry" onPress={finish} style={{ flex: 1 }} />
             </View>
-            <Text variant="meta" tone="muted">Companion replies, titles and summaries come from Muse Web for now.{c.localDate !== today ? ` This entry belongs to ${longDate(c.localDate)}.` : ''}</Text>
+            <Text variant="meta" tone="muted">{ai?.enabled ? (c.companionId ? `${c.companionName || 'Your companion'} replies after each message you save.` : 'This entry has no companion; it’s just for you.') : 'Companion replies are off for this account.'}{ai?.allowance?.exhausted ? ' This month’s AI budget is used up.' : ''}{c.localDate !== today ? ` This entry belongs to ${longDate(c.localDate)}.` : ''}</Text>
           </Section>
         </Card>
       ) : <View style={{ alignItems: 'center', paddingTop: 8 }}><AuraLine width={40} /></View>}

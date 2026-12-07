@@ -40,7 +40,7 @@ export function JournalScreen() {
     setStarting(true); setStartError('');
     try {
       const h = Number(new Intl.DateTimeFormat('en-US', { hour: 'numeric', hourCycle: 'h23', timeZone: profile.timeZone }).format(new Date()));
-      const c = await createConversation(supabase(), profile.id, { id: crypto.randomUUID(), journalId: journal.id, companion: null, mode: h < 12 ? 'morning' : h >= 18 ? 'evening' : 'open', localDate: today, timeZone: profile.timeZone, status: 'active' });
+      const c = await createConversation(supabase(), profile.id, { id: crypto.randomUUID(), journalId: journal.id, companion: state.companions.find((x) => x.id === journal.defaultCompanionId) ?? null, mode: h < 12 ? 'morning' : h >= 18 ? 'evening' : 'open', localDate: today, timeZone: profile.timeZone, status: 'active' });
       putConversation(c);
       router.push({ pathname: '/journal/[id]', params: { id: c.id } });
     } catch (e) { setStartError(e instanceof Error ? e.message : 'The entry could not start.'); }

@@ -2,7 +2,7 @@ import { allPages } from "@/lib/supabase/pages";
 import { NextResponse, type NextRequest } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/database.types";
-import { privateResponse, routeAuthClient, trustedOrigin } from "@/lib/auth/http";
+import { apiAuth, privateResponse } from "@/lib/auth/http";
 import { createMuseAdminClient } from "@/lib/supabase/admin";
 import { approxTokens, buildOpening, buildReply, defaultBudget, partOfDay, periodInput, transcript, weekInput, type InputMessage, type PeriodEntry, type WeekEntry } from "@/lib/journal/context";
 import { APPLICATION_RULES, CONVERSATION_DEFAULTS } from "@/lib/journal/instructions";
@@ -55,7 +55,8 @@ function carry(from: NextResponse, to: NextResponse) { for (const c of from.cook
 
 export async function GET(request: NextRequest) {
   const base = privateResponse(NextResponse.json({}));
-  const client = routeAuthClient(request, base), { data } = await client.auth.getUser();
+  const { user } = await apiAuth(request, base, { requireOrigin: false });
+  const data = { user };
   if (!data.user) return carry(base, NextResponse.json({ error: "Sign in first." }, { status: 401 }));
   const config = providerConfig();
   try {
@@ -69,9 +70,10 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const base = privateResponse(NextResponse.json({}));
   const reply = (body: unknown, status = 200) => carry(base, NextResponse.json(body, { status }));
-  if (!trustedOrigin(request)) return reply({ error: "Use Muse from its configured origin." }, 403);
-  const client = routeAuthClient(request, base) as Client, auth = await client.auth.getUser();
-  const user = auth.data.user;
+  // Cookie sessions must come from Muse's own origin; Muse for iPhone sends a verified bearer token instead.
+  const auth = await apiAuth(request, base, { requireOrigin: true });
+  if (!auth.originOk) return reply({ error: "Use Muse from its configured origin." }, 403);
+  const client = auth.client as Client, user = auth.user;
   if (!user) return reply({ error: "Sign in to use the journal.", code: "signed-out" }, 401);
   let body: Record<string, unknown>;
   try { const raw = await request.text(); if (raw.length > 400_000) return reply({ error: "That’s too much at once.", code: "invalid" }, 413); body = JSON.parse(raw); } catch { return reply({ error: "Unreadable request.", code: "invalid" }, 400); }

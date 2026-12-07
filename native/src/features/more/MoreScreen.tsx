@@ -7,9 +7,7 @@ import { Text } from '@native/components/Text';
 import { Row } from '@native/components/Controls';
 import { Icon, IconTile } from '@native/components/Icon';
 import { moreDestinations } from '@native/navigation/destinations';
-import { museEnv } from '@native/lib/supabase';
-
-const WEB = museEnv === 'production' ? 'https://hellomuse.life' : 'https://muse-staging-khaki.vercel.app';
+import { webOrigin as WEB } from '@native/lib/supabase';
 
 /** Everything beyond the three tabs, grouped like the web sidebar (Everyday · Life · Whimsy · Tools). */
 export function MoreScreen() {
