@@ -169,7 +169,12 @@ export function RitualLine({ ritual, date, today, view, store }: { ritual: Ritua
   const future = date > today;
   const connected = !!ritual.connection;
   const label = `${ritual.emoji ? `${ritual.emoji} ` : ''}${ritual.name}`;
-  if (ritual.type === 'checkbox' || ritual.type === 'category') {
+  const open = () => router.push({ pathname: '/rituals/[id]', params: { id: ritual.id } });
+  if (ritual.type === 'category') {
+    const chosen = ritual.categories?.find((c) => c.id === view.state.entries.find((e) => e.ritualId === ritual.id && e.date === date)?.category);
+    return <Row title={label} detail={chosen ? chosen.label : 'Choose one'} leading={<View style={{ width: 24, alignItems: 'center' }}><Icon name="tag" size={18} /></View>} onPress={open} />;
+  }
+  if (ritual.type === 'checkbox') {
     return (
       <Row
         title={label}
@@ -214,7 +219,7 @@ function WaterCard({ date, view, store }: { date: string; view: ReturnType<Welln
         {view.loaded ? (
           <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
             {settings.quickAdds.map((a) => <Chip key={a} label={`+${formatWaterAmount(a)}`} onPress={() => store.dispatch({ kind: 'water', date, mode: 'add', amount: a, settings })} />)}
-            {total > 0 ? <Chip label="Undo" onPress={() => store.dispatch({ kind: 'water', date, mode: 'set', amount: Math.max(0, total - (settings.quickAdds[0] ?? 0)), settings })} /> : null}
+            {total > 0 && settings.quickAdds[0] ? <Chip label={`−${formatWaterAmount(settings.quickAdds[0])}`} onPress={() => store.dispatch({ kind: 'water', date, mode: 'set', amount: Math.max(0, total - settings.quickAdds[0]!), settings })} /> : null}
           </View>
         ) : view.error ? <Button compact kind="secondary" label="Retry" onPress={() => store.retry()} /> : <Loading />}
       </View>

@@ -50,40 +50,52 @@ Branch: `feat/native-ios` (from `main` 464d6e77). Not pushed, no PR yet.
 
 | Area | Native | Notes |
 |---|---|---|
-| Foundation | ✅ | Router, tabs, safe areas, keyboard avoidance, gesture root, fonts (Fraunces + Plus Jakarta Sans), splash, Keychain sessions, error/loading/empty states |
-| Design system | ✅ | `Screen`, `Section`, `Sheet` (iOS page sheet), `DateStepper`, `Card` (solid surface + gradient edge), `Atmosphere` (theme blooms + stars), `Text`, `Icon`/`IconTile`, `Button`, `IconButton`, `Chip`, `Segmented`, `Field`, `Check`, `Progress`, `Stepper`, `Row`, `DateField`, `TimeField`, `SaveStatus` |
-| Sign in | ✅ | Email code |
-| Today | ✅ | Priorities (add/complete/remove; linked tasks; historical day rules), intention, day plan, rituals for the day, water quick-adds |
-| Planner | ✅ | Day / Week / Task List; add task or event; task details (title, planned/due date, time, estimate, workspace, tags, subtasks, notes, timer, delete/skip occurrence); event details (one-off events editable) |
-| More / Settings / Appearance | ✅ | All 14 themes; sign out |
+| Foundation | ✅ | Router, tabs, safe areas, keyboard avoidance, gesture root, fonts (Fraunces + Plus Jakarta Sans), splash, Keychain sessions, error/loading/empty states, not-found |
+| Design system | ✅ | `Screen`, `Section`, `Sheet` (iOS page sheet), `DateStepper`, `Card` (solid surface + gradient edge, card inks), `Atmosphere` (theme blooms + stars), `Text`, `Icon`/`IconTile`, `Button`, `IconButton`, `Chip`, `Segmented`, `Field`, `Check`, `Progress`, `Stepper`, `Row`, `DateField`, `TimeField`, `SaveStatus` |
+| Sign in | ✅ | Email code (`features/auth/SignIn.tsx`) |
+| Today | ✅ | `features/today/TodayScreen.tsx`: priorities (add / complete / remove; linked tasks; past-day rules from `components/PrioritiesCard.tsx`), intention, the day's tasks + events, rituals for the day, water quick-adds |
+| Planner | ✅ | `features/planner/`: Day / Week / Task List; add task or event; task details (title, planned/due date, time, estimate, workspace, tags, subtasks, notes, timer, delete / skip occurrence); event details (one-off events editable) |
+| Rituals | ✅ | `features/rituals/RitualsScreen.tsx`: week strip, groups with week dots, one-tap logging, ritual details (log any day, 5-week history, streak, pause / resume / archive / restore / delete), create/edit manual rituals with the web editor's defaults |
+| Wellness | ✅ | `features/wellness/WellnessScreen.tsx`: water (quick adds, set total, goal), movement (plan, complete, outcomes via long-press), meals by slot (+ saved meals), grocery list |
+| Journal | ✅ | `features/journal/`: virtualized archive with search / journal / favorite filters; read entries; write new entries (messages with device ids, draft autosave, finish, favorite, delete) |
+| Money | ✅ | `features/money/MoneyScreen.tsx`: current paycheck plan, month spending by category, coming up (mark bill paid), spending by month + search, cards, add / edit / delete transactions |
+| Books | ✅ | `features/books/BooksScreen.tsx`: year goal, currently reading, recently finished, library (status filters, search), book details + sessions, log reading through `saveReadingPlan` |
+| Mindspace | ✅ notes | `features/mindspace/MindspaceScreen.tsx`: tiles, search, views, pinned tags; plain-note editing, checklist toggles, color, pin, archive, trash |
+| More / Settings / Appearance | ✅ | All 14 themes; sign out; unported destinations open Muse Web |
 | Health core | ✅ | Pure TS + tests; no native adapter yet |
 
 ## Functional status
 
-Legend: Not started · UI only · Data connected · CRUD verified · Native tested · Complete. "CRUD verified" needs a signed-in run against Staging; nothing has been run on a device yet, so nothing is past **Data connected**.
+Legend: Not started · UI only · Data connected · CRUD verified · Native tested · Complete. "CRUD verified" needs a signed-in run against Staging; **nothing has been run on a device or simulator yet**, so nothing is past **Data connected**.
 
 | Feature | Status |
 |---|---|
 | Auth (email code) | Data connected |
 | Today / Daily Edit (priorities, intention, plan, rituals, water) | Data connected |
 | Planner tasks/events (Day, Week, Task List, details) | Data connected |
-| Planner Intentions / Reflections | Not started |
-| Rituals | see below |
+| Planner Intentions / Reflections, Agenda month, Future Log | Not started (open web) |
+| Rituals (log, history, lifecycle, create/edit) | Data connected |
 | Routines & timers | Not started |
-| Wellness (water, movement, meals, grocery, mood, goals) | see below |
-| Journal | Not started |
-| Books | Not started |
-| Money | Not started |
-| Mindspace (Sticky Board, Spaces) | Not started |
-| Envision (Life Atlas, Inner Compass, Chapters, Experiences) | Not started |
-| Insights | Not started |
+| Wellness: water, movement, meals, grocery | Data connected |
+| Wellness: mood check-ins, goals, meal plan week, nutrition | Not started |
+| Journal (archive, read, write, finish) | Data connected |
+| Journal AI companion, analysis, tags, memories, reviews, import | Not started (server route needs native auth) |
+| Books (dashboard, library, details, log reading) | Data connected |
+| Books: add book, finish/reread, timer, reading plan, atlas, series, share | Not started |
+| Money (overview, spending, cards, transactions) | Data connected |
+| Money: paychecks/plans editing, recurring, categories, Debt Lab, No-Spend | Not started |
+| Mindspace notes | Data connected |
+| Mindspace Sticky Board (constellations), Spaces (lists) | Not started (open web) |
+| Envision (Life Atlas, Inner Compass, Chapters, Experiences, Visions) | Not started (open web) |
+| Insights | Not started (open web) |
+| Whimsy (Astrology, Tarot, Dreams), Stream, Profile | Not started (open web) |
 | Appearance (themes) | UI only (device-local, like web) |
 | Settings | Data connected (read-only profile) |
 | Apple Health | Core logic + mock adapter tested; native adapter not started |
 
 ## Shared modules
 
-Reused unchanged from the web: `lib/data/{planner,planner-store,rituals,rituals-store,wellness,wellness-store,money,money-store,notes,notes-store,daily,daily-store,daily-projections}.ts`, `lib/{planner,planner-occurrences,recurrence,agenda,dates,rituals,water,wellness,navigation,module-visibility,appearance-values}.ts`, `lib/database.types.ts`. Generated from web sources: themes, icons.
+Reused unchanged from the web: `lib/data/{planner,planner-store,rituals,rituals-store,wellness,wellness-store,money,money-store,notes,notes-store,daily,daily-store,daily-projections}.ts`, `lib/{planner,planner-occurrences,recurrence,agenda,dates,rituals,water,wellness,nourish,movement-status,money,money-reconcile,recurring,notes,mindspace,navigation,module-visibility,appearance-values}.ts`, `lib/journal/{persistence,model}.ts`, `lib/whimsy/{persistence,reading-stats,models}.ts`, `lib/books/{status,completion,finish}.ts`, `lib/database.types.ts`. Generated from web sources: themes, icons.
 
 ## Remaining gaps
 
@@ -92,6 +104,9 @@ Reused unchanged from the web: `lib/data/{planner,planner-store,rituals,rituals-
 - Rituals connected to other modules show saved entries only; the web derives connected values (water etc.) in `lib/ritual-connections.ts` — port that projection.
 - Passkey and Google sign-in (need Associated Domains / native Google SDK — Apple Developer account).
 - Module visibility is the web's static list; per-person visibility doesn't exist yet on either platform.
+- **Journal AI on iPhone needs an approved auth change.** `/api/journal/ai` authenticates with the browser's cookie session and checks a trusted origin. To call it from native, the route must also accept `Authorization: Bearer <access token>` (verified with `supabase.auth.getUser(token)`) for requests without an Origin. That changes an auth policy, so it needs Stephanie's approval first. Native finishes entries with analysis `skipped`; they can be analysed from the web.
+- Books' native list reads every Whimsy kind via `readWhimsy` (tarot, dreams… too). Fine for now; a books-only read (`read_whimsy_page` for books/sessions/goals) would be lighter.
+- Rituals/Wellness/Money editors cover the common fields only; the web keeps the full editors (connections, categories legend, splits, plan matching, bill links, recurring).
 - Onboarding: native doesn't run `/welcome`; a brand-new invited account should finish setup on the web first (`lib/onboarding.needsOnboarding`).
 
 ## HealthKit
@@ -118,8 +133,11 @@ Outstanding (needs Apple Developer enrollment):
 | 2026-12-06 | `npm test` (native) | 8/8 pass (health core) |
 | 2026-12-06 | `npx expo export --platform ios` | Pass: Hermes bundle builds (5.3 MB) |
 | 2026-12-06 | Staging auth settings endpoint with the public key | HTTP 200 |
+| 2026-12-06 | Root `npx tsc --noEmit` (web) after the native excludes | Pass |
+| 2026-12-06 | Root `npx eslint` (web) | 62 problems (1 error, 61 warnings) — identical on `main` without these changes (pre-existing error in a scripts file) |
+| 2026-12-06 (end of session) | native `tsc` · `npm test` · iOS export · web `tsc` | 0 errors · 8/8 pass · Hermes bundle 5.6 MB · 0 errors |
 
-Not run: any device/simulator session, signed-in CRUD against Staging, web build/lint after the root `tsconfig`/eslint excludes (see Next actions).
+Not run: any device/simulator session, signed-in CRUD against Staging, `next build` (only `tsc` + eslint were run for the web).
 
 ## Known issues
 
@@ -129,6 +147,11 @@ Not run: any device/simulator session, signed-in CRUD against Staging, web build
 
 ## Next actions
 
-1. On a Mac with Xcode or a real iPhone: `cd native && npm install && npx expo start`, sign in with an invited Staging account, and verify Today/Planner CRUD round-trips to Muse Web (Staging).
-2. Rituals screen (`native/src/features/rituals/`), Wellness screen (`native/src/features/wellness/`), then Journal, Books, Money, Mindspace, Envision, Insights.
-3. Confirm web unaffected: `npm run lint` and `npm run build` at the repo root.
+1. **First device run (highest priority).** On a Mac with Xcode or a real iPhone with Expo Go: `cd native && npm install && npx expo start`. Sign in with an invited Staging account. For each "Data connected" row above, create → edit → delete on iPhone and confirm it on Staging web (and the reverse). Then mark rows "CRUD verified". Fix layout issues found (`Atmosphere` performance, compact pickers, Dynamic Type at large sizes).
+2. **Routines & timers** (`lib/routines/*`; web `components/rituals/routines*`) → `native/src/features/rituals/routines/`. Preserve step types, saved sessions and history.
+3. **Today:** mood check-ins (`DailyStore` jobs `morning`/`evening`, `lib/mood.ts`), Day in Three, energy/stress (`daily.patch`).
+4. **Planner:** Intentions + Reflections tabs (`lib/intentions`, `lib/reflections`), repeat scope picker for repeating events/tasks (`lib/recurrence.ts` `EditScope`, web `components/planner/EventEditor.tsx`).
+5. **Insights, Envision, Mindspace Sticky Board/Spaces** — read-first native views over the same stores.
+6. **Journal AI** — after approval, add Bearer-token support to `/api/journal/ai` (web change, staging first), then a native client in `native/src/features/journal/ai.ts`.
+7. **HealthKit** — after Apple Developer enrollment: steps 1–5 under HealthKit above.
+8. Release: `eas build --profile development` for a dev client; TestFlight later. Never point a build at Production without approval.

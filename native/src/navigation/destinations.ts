@@ -17,8 +17,6 @@ export const primaryTabs = [
 export const nativeRoutes: Record<string, string | undefined> = {
   rituals: '/rituals',
   nourish: '/wellness',
-  insights: '/insights',
-  envision: '/envision',
   money: '/money',
   notes: '/mindspace',
   collections: '/books',
