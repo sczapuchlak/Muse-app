@@ -85,14 +85,15 @@ function ArrangeSheet({ visible, layout, onCancel, onDone }: { visible: boolean;
   const c = theme.c;
   const [order, setOrder] = useState<DailyCardKey[]>(phoneList(layout));
   const [hidden, setHidden] = useState<DailyCardKey[]>(phoneHidden(layout));
+  const [holding, setHolding] = useState(false);
   React.useEffect(() => { if (visible) { setOrder(phoneList(layout)); setHidden(phoneHidden(layout)); } }, [visible, layout]);
   const isDefault = useMemo(() => order.join() === defaultPhoneOrder.join() && !hidden.length, [order, hidden]);
   const move = (from: number, to: number) => { if (to < 0 || to >= order.length) return; setOrder(moved(order, from, to)); };
   return (
-    <Sheet visible={visible} title="Arrange the Daily Edit" onClose={onCancel} onDone={() => onDone({ ...layout, phone: order, phoneHidden: hidden })} doneLabel="Done">
+    <Sheet visible={visible} scrollEnabled={!holding} title="Arrange the Daily Edit" onClose={onCancel} onDone={() => onDone({ ...layout, phone: order, phoneHidden: hidden })} doneLabel="Done">
       <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.8), lineHeight: rem(0.8) * 1.5, color: c.muted }}>Arranging your phone view: one column, top to bottom. Drag a card by its handle or use the arrows; the eye hides a card on your phone only. Your computer keeps its own two-column layout.</Text>
       <Pressable accessibilityRole="button" disabled={isDefault} onPress={() => { setOrder(defaultPhoneOrder); setHidden([]); }} style={{ alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center', opacity: isDefault ? 0.4 : 1 }}><Text style={{ fontFamily: fonts.uiMedium, color: c.link }}>Reset</Text></Pressable>
-      <DraggableList items={order} keyOf={(k) => k} onMove={move} render={(k, i) => {
+      <DraggableList items={order} keyOf={(k) => k} onMove={move} onDragging={setHolding} render={(k, i) => {
         const card = dailyCards.find((x) => x.key === k)!;
         const off = hidden.includes(k);
         return (

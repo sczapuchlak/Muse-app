@@ -99,7 +99,7 @@ export function Section({ title, detail, action, children, gap = layout.rowGap }
 }
 
 /** Native iOS page sheet with a Cancel / title / Done bar. */
-export function Sheet({ visible, title, onClose, onDone, doneLabel = 'Save', doneDisabled, children }: { visible: boolean; title: string; onClose: () => void; onDone?: () => void; doneLabel?: string; doneDisabled?: boolean; children: React.ReactNode }) {
+export function Sheet({ visible, title, onClose, onDone, doneLabel = 'Save', doneDisabled, children, scrollEnabled = true }: { visible: boolean; title: string; onClose: () => void; onDone?: () => void; doneLabel?: string; doneDisabled?: boolean; children: React.ReactNode; scrollEnabled?: boolean }) {
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
   return (
@@ -117,7 +117,7 @@ export function Sheet({ visible, title, onClose, onDone, doneLabel = 'Save', don
           </View>
         </View>
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-          <ScrollView contentContainerStyle={{ padding: layout.gutter, gap: space.md, paddingBottom: insets.bottom + 40 }} keyboardShouldPersistTaps="handled">{children}</ScrollView>
+          <ScrollView scrollEnabled={scrollEnabled} contentContainerStyle={{ padding: layout.gutter, gap: space.md, paddingBottom: insets.bottom + 40 }} keyboardShouldPersistTaps="handled">{children}</ScrollView>
         </KeyboardAvoidingView>
       </View>
     </Modal>

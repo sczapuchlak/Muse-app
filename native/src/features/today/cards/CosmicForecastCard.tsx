@@ -8,7 +8,7 @@ import type { HoroscopeResult } from '@/lib/astrology/forecast';
 import { Text } from '@native/components/Text';
 import { IconTile } from '@native/components/Icon';
 import { tap } from '@native/components/Controls';
-import { MuseStar, mixColor, rem } from '@native/components/MusePrimitives';
+import { MuseButton, MuseStar, mixColor, rem } from '@native/components/MusePrimitives';
 import { useProfile } from '@native/data/session';
 import { PREVIEW } from '@native/data/preview';
 import { supabase, webOrigin } from '@native/lib/supabase';
@@ -130,13 +130,15 @@ export function CosmicForecastCard({ date, today }: { date: string; today: strin
         </View>
       ) : (
         <View style={{ gap: 10 }}>
-          {!result ? state('Looking to the sky for your current reading…') : ready ? <SourceWords text={ready.forecast.preview} style={{ fontFamily: fonts.displayRegular, fontSize: rem(1.02), lineHeight: rem(1.02) * 1.6, color: c.text }} /> : state((result as { message?: string }).message ?? 'The forecast could not load. Please try again.', (result as { status: string }).status === 'error')}
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 }}>
-            {ready ? <GhostButton label="Read full forecast" href="/dreams" /> : null}
-            {result && (result as { status: string }).status === 'error' ? <GhostButton label="Try again" onPress={() => setAttempt((a) => a + 1)} /> : null}
-            <GhostButton label="Cosmic Observatory" href="/dreams" />
+          {!result ? state('Looking to the sky for your current reading…') : ready ? <SourceWords text={ready.forecast.preview} style={{ fontFamily: fonts.ui, fontSize: rem(0.95), lineHeight: rem(0.95) * 1.5, color: c.text }} /> : state((result as { message?: string }).message ?? 'The forecast could not load. Please try again.', (result as { status: string }).status === 'error')}
+          {/* .muse-cosmic-forecast-actions on a phone: one row of real buttons, so they never read as part of the reading */}
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            {ready ? <MuseButton label="Read full forecast" primary style={{ flex: 1, minHeight: 40, height: 40 }} onPress={() => openModule('/dreams')} /> : null}
+            {result && (result as { status: string }).status === 'error' ? <MuseButton label="Try again" primary style={{ flex: 1, minHeight: 40, height: 40 }} onPress={() => setAttempt((a) => a + 1)} /> : null}
+            <MuseButton label="Cosmic Observatory" style={{ flex: 1, minHeight: 40, height: 40, backgroundColor: 'transparent' }} onPress={() => openModule('/dreams')} />
           </View>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: 8 }}>
+          {/* .muse-forecast-footer: a rule, then Preferences and the attribution */}
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: 8, paddingTop: 10, borderTopWidth: 1, borderTopColor: c.border }}>
             {pref}
             {ready ? <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.78), color: c.muted }}>Forecast by <Text onPress={() => void Linking.openURL(ready.forecast.sourceUrl)} style={{ color: c.text, textDecorationLine: 'underline' }}>CosmyDay ↗</Text></Text> : null}
           </View>

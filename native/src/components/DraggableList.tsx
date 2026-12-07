@@ -8,25 +8,43 @@ import { Icon } from './Icon';
  * heights; the list measures them. No extra native dependency, so it runs in Expo Go.
  * Accessibility: each row also gets "Move up" / "Move down" actions for VoiceOver.
  */
-export function DraggableList<T>({ items, keyOf, render, onMove }: { items: T[]; keyOf: (t: T) => string; render: (t: T, i: number) => React.ReactNode; onMove: (from: number, to: number) => void }) {
+export function DraggableList<T>({ items, keyOf, render, onMove, onDragging }: { items: T[]; keyOf: (t: T) => string; render: (t: T, i: number) => React.ReactNode; onMove: (from: number, to: number) => void; /** lets a scrolling parent pause while a row is held */ onDragging?: (active: boolean) => void }) {
   const heights = useRef<number[]>([]);
   const [drag, setDrag] = useState<{ from: number; to: number } | null>(null);
   const dy = useRef(new Animated.Value(0)).current;
+  // Latest props for the long-lived responders (a responder recreated mid-gesture drops the drag).
+  const live = useRef({ count: items.length, onMove, onDragging });
+  live.current = { count: items.length, onMove, onDragging };
   const target = (from: number, offset: number) => {
     let to = from, moved = offset;
-    if (offset > 0) { while (to < items.length - 1 && moved > (heights.current[to + 1] ?? 0) / 2) { moved -= heights.current[to + 1] ?? 0; to++; } }
+    if (offset > 0) { while (to < live.current.count - 1 && moved > (heights.current[to + 1] ?? 0) / 2) { moved -= heights.current[to + 1] ?? 0; to++; } }
     else { while (to > 0 && -moved > (heights.current[to - 1] ?? 0) / 2) { moved += heights.current[to - 1] ?? 0; to--; } }
     return to;
   };
-  const responder = (index: number) => PanResponder.create({
-    onStartShouldSetPanResponder: () => true,
-    onMoveShouldSetPanResponder: () => true,
-    onPanResponderTerminationRequest: () => false,
-    onPanResponderGrant: () => { dy.setValue(0); setDrag({ from: index, to: index }); void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => undefined); },
-    onPanResponderMove: (_, g) => { dy.setValue(g.dy); const to = target(index, g.dy); setDrag((d) => (d && d.to !== to ? (void Haptics.selectionAsync().catch(() => undefined), { from: index, to }) : d)); },
-    onPanResponderRelease: (_, g) => { const to = target(index, g.dy); setDrag(null); dy.setValue(0); if (to !== index) onMove(index, to); },
-    onPanResponderTerminate: () => { setDrag(null); dy.setValue(0); },
-  });
+  const responders = useRef(new Map<number, ReturnType<typeof PanResponder.create>>()).current;
+  const responder = (index: number) => {
+    const existing = responders.get(index);
+    if (existing) return existing;
+    const end = (g: { dy: number } | null) => {
+      const to = g ? target(index, g.dy) : index;
+      setDrag(null); dy.setValue(0); live.current.onDragging?.(false);
+      if (to !== index) live.current.onMove(index, to);
+    };
+    const r = PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onStartShouldSetPanResponderCapture: () => true,
+      onMoveShouldSetPanResponder: () => true,
+      onMoveShouldSetPanResponderCapture: () => true,
+      onPanResponderTerminationRequest: () => false,
+      onShouldBlockNativeResponder: () => true,
+      onPanResponderGrant: () => { dy.setValue(0); setDrag({ from: index, to: index }); live.current.onDragging?.(true); void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => undefined); },
+      onPanResponderMove: (_, g) => { dy.setValue(g.dy); const to = target(index, g.dy); setDrag((d) => (d && d.to !== to ? (void Haptics.selectionAsync().catch(() => undefined), { from: index, to }) : d)); },
+      onPanResponderRelease: (_, g) => end(g),
+      onPanResponderTerminate: () => end(null),
+    });
+    responders.set(index, r);
+    return r;
+  };
   const draggedHeight = drag ? heights.current[drag.from] ?? 0 : 0;
   return (
     <View>
