@@ -12,6 +12,7 @@ export function nativeViewportScript(insets: NativeInsets, origin: string): stri
       --muse-native-nav-height: calc(70px + var(--muse-native-bottom));
       --muse-native-dock-bottom: calc(var(--muse-native-nav-height) + 8px);
     }
+    .muse-native-week-step { display: none; }
     @media (max-width: 1023px) {
       .muse-app-shell .muse-global-bar { display: none !important; }
       .muse-app-shell .muse-app-main {
@@ -56,18 +57,25 @@ export function nativeViewportScript(insets: NativeInsets, origin: string): stri
       :root .muse-rt-runner {
         padding: calc(10px + var(--muse-native-top)) calc(16px + var(--muse-native-right)) calc(12px + var(--muse-native-bottom)) calc(16px + var(--muse-native-left));
       }
+      :root .date-navigation[data-native-week-controls] > .date-step,
+      :root .muse-agenda-nav[data-native-week-controls] > button[aria-label^="Previous"],
+      :root .muse-agenda-nav[data-native-week-controls] > button[aria-label^="Next"] { display: none; }
+      :root .muse-week-strip:has(.muse-native-week-step) {
+        grid-template-columns: 32px repeat(7, minmax(0, 1fr)) 32px;
+        gap: 0;
+        padding-inline: 0;
+        overflow: visible;
+      }
+      :root .muse-week-strip:has(.muse-native-week-step) > .muse-week-day { grid-row: 1; min-width: 0; padding-inline: 0; }
+      :root .muse-week-strip:has(.muse-native-week-step) .muse-week-number { width: 100%; }
+      :root .muse-native-week-step { display: grid; place-items: center; grid-row: 1; width: 32px; min-height: 62px; padding: 0; border: 0; border-radius: var(--control-radius); background: transparent; color: var(--foreground); }
+      :root .muse-native-week-step[data-native-week-step="previous"] { grid-column: 1; }
+      :root .muse-native-week-step[data-native-week-step="next"] { grid-column: 9; }
     }
     @media (max-width: 640px) {
       :root .muse-app-shell[data-module="daily"] .muse-greeting {
-        display: flex;
-        align-items: center;
-        gap: 8px;
         max-width: none;
-        font-size: clamp(1.2rem, 6.2vw, 1.65rem);
-        white-space: nowrap;
-        text-wrap: nowrap;
       }
-      :root .muse-app-shell[data-module="daily"] .muse-inline-signature { flex-shrink: 0; margin-left: 0; }
       :root[data-mobile-density=compact] .muse-app-shell .muse-page {
         --page-padding: 12px;
         --card-padding: 12px;
