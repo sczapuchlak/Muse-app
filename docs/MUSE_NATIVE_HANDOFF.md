@@ -57,7 +57,7 @@ Everything below talks to the same Supabase tables/RPCs as Muse Web. Ports of br
 | Foundation & design system | `src/app/_layout.tsx`, `src/components/*`, `src/theme/*` | Router, tabs, safe areas, keyboard, fonts, splash, Keychain sessions, 14 generated themes with card inks, generated icons, `Screen/Section/Sheet/Card/Field/Chip/Segmented/Check/Progress/Stepper/Row/DateField/TimeField/DraggableList` |
 | Sign in | `features/auth/SignIn.tsx` | Invite-only email code |
 | Today | `features/today/TodayScreen.tsx` | Priorities + intention, day plan, rituals, water, mood link |
-| Planner | `features/planner/*` | Day/Week/Task List, add task/event, task details (dates, time, estimate, workspace, tags, subtasks, notes, timer, delete/skip), event details |
+| Planner | `features/planner/*` | Day/Week/Month/Task List, add task/event, task details (dates, time, estimate, workspace, tags, subtasks, notes, timer, delete/skip), event details |
 | Intentions & Reflections | `features/planner/PagesScreen.tsx` | Pages per period from the web's templates/layouts; writing, theme, lists, priorities, highlights, memories, music, books, watching, favorites, guided entries; add/remove sections; complete; clear |
 | Rituals | `features/rituals/RitualsScreen.tsx` | Week strip, groups, logging, details/history/streak, lifecycle, create/edit |
 | Routines & timers | `features/routines/*` (store = port of `lib/routines/store.ts`) | Library with drag-to-reorder, quick timers (countdown/stopwatch/pomodoro), guided runner (ring, pause, skip, back, +1 min, auto-advance, haptics), summary (long-stretch check, Ritual marks, notes, save/discard/reopen), dock above tabs, drag-and-drop builder with typed steps (`parseStepLine`), step sheet, Ritual links, archive/delete, session history |
@@ -68,6 +68,7 @@ Everything below talks to the same Supabase tables/RPCs as Muse Web. Ports of br
 | Money | `features/money/*` | Overview, spending, cards, transactions CRUD; Manage tab: paychecks + plan rows, bills, recurring, cards, categories (all `moneyError`-validated) |
 | Mindspace | `features/mindspace/*` (Spaces store = port of `components/lists/ListsStore.ts` reads + item writes) | Notes; Sticky Board (cards, checklists, tags, colors, pin, reminder date); Spaces (progress, sections, notes, check off incl. per-period events, add/delete items) |
 | Envision | `features/envision/EnvisionScreen.tsx` | Aspirations (progress, status, updates, archive/delete), Bucket List (status), Inner Compass (add/edit/favorite/delete), Chapters & Experiences (CRUD) |
+| Dreams | `features/whimsy/DreamsScreen.tsx` | Dream log: record/edit/delete with the web's record shape (keeps symbols/feelings) |
 | Insights | `features/insights/InsightsScreen.tsx` | Day/week/month/year with `lib/insights/glance.ts`: ratings, feelings, Day in Three, priorities, rituals, water, movement, reading, spending, intentions |
 | More / Settings / Appearance | `features/more/*` | Grouped destinations, sign out, all 14 themes |
 | Apple Health | `src/health/*`, migration `20270123000100_health_daily_metrics.sql` (not applied) | Pure core + mock adapter (8 tests), backend writer; native adapter waits for Apple Developer |
@@ -78,11 +79,11 @@ Nothing has been exercised by a person on a device yet (Expo Go preview is ready
 
 | Feature | Status |
 |---|---|
-| Auth, Today, Planner, Intentions, Reflections, Rituals, Routines & timers, Wellness, Mood, Journal (non-AI), Books, Money, Mindspace (notes, board, spaces), Envision, Insights, Settings | Data connected |
+| Auth, Today, Planner, Intentions, Reflections, Rituals, Routines & timers, Wellness, Mood, Journal (non-AI), Books, Money, Mindspace (notes, board, spaces), Envision, Insights, Dreams, Settings | Data connected |
 | Journal AI (replies, greeting, analysis) | Data connected in code; **blocked on Staging deploy** of the bearer-auth route change (commit 0d34e10) |
 | Appearance | UI only (device-local, like web) |
 | Apple Health | Core tested with mock adapter; schema prepared, not applied |
-| Not ported (open Muse Web from More) | Astrology, Tarot, Dreams, Stream, Profile/Showcases, Vision Boards canvas, Life Atlas planner, Agenda month/Future Log, Journal settings/companion studio/import/memories/reviews, Books catalog search/series/timer/share, Money splits/Debt Lab/No-Spend, Spaces layout editing |
+| Not ported (open Muse Web from More) | Astrology, Tarot, Dreams encyclopedia/symbols, Stream, Profile/Showcases, Vision Boards canvas, Life Atlas planner, Future Log, Journal settings/companion studio/import/memories/reviews, Books catalog search/series/timer/share, Money splits/Debt Lab/No-Spend, Spaces layout editing |
 
 ## Shared modules
 
