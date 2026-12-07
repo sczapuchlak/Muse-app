@@ -35,7 +35,7 @@ async function loadBooks(force = false) {
   try { publish({ records: await readWhimsy(supabase()), loading: false }); }
   catch { publish({ loading: false, error: 'Your books could not load. Check your connection and try again.' }); }
 }
-function useBooks() {
+export function useBooks() {
   const v = useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l); }, () => cache);
   useEffect(() => { void loadBooks(); const s = AppState.addEventListener('change', (x) => { if (x === 'active') void loadBooks(true); }); return () => s.remove(); }, []);
   return v;
