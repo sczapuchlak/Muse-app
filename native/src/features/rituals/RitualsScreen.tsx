@@ -187,7 +187,7 @@ const statusLabel = (s: string) => ({ complete: 'Done', partial: 'In progress', 
 
 type Kind = 'daily' | 'weekdays' | 'times';
 /** Create or edit a manual ritual with the web editor's exact defaults (components/rituals/RitualEditor.tsx). */
-function RitualEditor({ value, view, store, today, onClose }: { value: RitualDefinition | 'new' | null; view: RView; store: RStore; today: string; onClose: () => void }) {
+export function RitualEditor({ value, view, store, today, onClose }: { value: RitualDefinition | 'new' | null; view: RView; store: RStore; today: string; onClose: () => void }) {
   const initial = value && value !== 'new' ? value : null;
   const [name, setName] = useState('');
   const [emoji, setEmoji] = useState('');

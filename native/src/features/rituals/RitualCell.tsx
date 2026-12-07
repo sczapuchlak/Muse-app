@@ -88,9 +88,9 @@ export function RitualWeekCell({ ritual, date, today, accent, size = 44, view, o
           </Svg>
         </View>
       ) : null}
-      {inner}
+      <View style={{ zIndex: 1, alignItems: 'center', justifyContent: 'center' }}>{inner}</View>
       {complete && ritual.type !== 'checkbox' && ritual.type !== 'category' ? (
-        <View style={{ position: 'absolute', top: -2, right: -2, width: 17, height: 17, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: c.completionBadge, borderWidth: 1, borderColor: edge }}><Icon name="check" size={11} color={c.completionCheck} strokeWidth={2.4} /></View>
+        <View style={{ position: 'absolute', zIndex: 2, top: -2, right: -2, width: 17, height: 17, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: c.completionBadge, borderWidth: 1, borderColor: edge }}><Icon name="check" size={11} color={c.completionCheck} strokeWidth={2.4} /></View>
       ) : null}
     </Pressable>
   );

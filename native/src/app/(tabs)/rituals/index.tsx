@@ -1,1 +1,1 @@
-export { RitualsScreen as default } from '@native/features/rituals/RitualsScreen';
+export { RitualsWeekScreen as default } from '@native/features/rituals/RitualsWeekScreen';
