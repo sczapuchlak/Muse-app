@@ -8,6 +8,7 @@ import { todayInTimeZone } from '@/lib/dates';
 import { ritualCell, ritualOpportunity, ritualDayProgress, type RitualDefinition } from '@/lib/rituals';
 import { defaultWaterSettings, formatWaterAmount } from '@/lib/water';
 import { Screen, DateStepper, Section } from '@native/components/Screen';
+import { DailyEditHeader } from './DailyEditHeader';
 import { Card, Divider } from '@native/components/Surfaces';
 import { Text } from '@native/components/Text';
 import { Check, Field, IconButton, Progress, Row, Chip, Button } from '@native/components/Controls';
@@ -31,13 +32,12 @@ export function TodayScreen() {
   const name = profile.firstName ? `, ${profile.firstName}` : '';
   return (
     <Screen
-      eyebrow={longDate(sel.date)}
-      title={sel.isToday ? `${greeting(profile.timeZone)}${name}` : relativeDay(sel.date, sel.today)}
-      actions={<IconButton icon="settings" label="Settings" onPress={() => openModule('/settings')} />}
-      toolbar={<DateStepper label={relativeDay(sel.date, sel.today)} isToday={sel.isToday} onPrev={sel.prev} onNext={sel.next} onToday={sel.goToday} />}
+      bare
+      title="Today"
       refreshing={refreshing}
       onRefresh={() => { refresh(planner); refresh(rituals); refresh(wellness); void daily.store.load(sel.date, true); }}
     >
+      <DailyEditHeader date={sel.date} today={sel.today} firstName={profile.firstName} timeZone={profile.timeZone} onChange={sel.set} />
       <PrioritiesCard date={sel.date} today={sel.today} daily={daily} plannerView={plannerView} planner={planner} />
       <AgendaCard date={sel.date} view={plannerView} planner={planner} />
       <RitualsCard date={sel.date} today={sel.today} view={ritualsView} store={rituals} />

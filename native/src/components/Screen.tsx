@@ -8,6 +8,8 @@ import { Icon } from './Icon';
 import { IconButton, tap } from './Controls';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { StarCluster } from './StarCluster';
+import Svg, { Path } from 'react-native-svg';
+const MUSE_STAR = 'M12 0C13.7 15.8 15.5 17.8 24 20C15.5 22.2 13.7 24.2 12 40C10.3 24.2 8.5 22.2 0 20C8.5 17.8 10.3 15.8 12 0Z';
 import { pageMantra } from '@/lib/page-header';
 import { fonts } from '@native/theme/tokens';
 import { layout, space } from '@native/theme/tokens';
@@ -38,6 +40,11 @@ export function Screen({ title, eyebrow, back, actions, toolbar, children, refre
   const { theme } = useTheme();
   const header = (
     <View style={{ paddingTop: insets.top + 2, paddingHorizontal: layout.gutter, paddingBottom: toolbar ? space.xs + 2 : 2, gap: space.xs + 2 }}>
+      {/* The web's phone brand (AppShell .muse-mobile-brand.muse-logo): "muse" + a star in --star-color-1 */}
+      {back ? null : <View accessibilityRole="header" accessibilityLabel="Muse" style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, marginBottom: 6 }}>
+        <Text style={{ fontFamily: fonts.uiBold, fontSize: 30, lineHeight: 34, letterSpacing: -1.95, color: theme.c.text }}>muse</Text>
+        <Svg width={14.4} height={24} viewBox="0 0 24 40"><Path d={MUSE_STAR} fill={theme.c.star1} /></Svg>
+      </View>}
       {bare ? null : <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: 36 }}>
         {back ? (
           <Pressable accessibilityRole="button" accessibilityLabel="Back" hitSlop={12} onPress={() => { tap(); if (router.canGoBack()) router.back(); else router.replace('/'); }} style={{ marginLeft: -6, transform: [{ rotate: '90deg' }] }}>

@@ -76,6 +76,12 @@ export const generatedThemes = {
    "moodGreen": "#2d8a6b",
    "moodYellow": "#a7801f"
   },
+  "atmosphere": {
+   "photo": null,
+   "bloom": "radial-gradient(ellipse 420px 310px at 84% 4svh,rgba(232, 45, 165, .15),transparent 78%), radial-gradient(ellipse 520px 460px at 3% 16svh,rgba(0, 194, 224, .72),transparent 78%), radial-gradient(ellipse 560px 440px at 97% 20svh,rgba(139, 57, 231, .63),transparent 78%), radial-gradient(ellipse 610px 440px at 72% 92svh,rgba(242, 40, 153, .58),transparent 80%), radial-gradient(ellipse 400px 340px at 48% 43svh,rgba(91, 103, 226, 0.34),transparent 82%)",
+   "pool": "radial-gradient(ellipse 65% 22% at -8% 33%,rgba(0, 194, 224, .72),transparent 83%), radial-gradient(ellipse 61% 25% at 108% 43%,rgba(242, 40, 153, .58),transparent 82%), radial-gradient(ellipse 65% 22% at 24% 62%,rgba(91, 103, 226, 0.34),transparent 84%), radial-gradient(ellipse 52% 23% at 99% 79%,rgba(0, 194, 224, .72),transparent 84%), radial-gradient(ellipse 69% 20% at 18% 99%,rgba(139, 57, 231, .63),transparent 83%), radial-gradient(ellipse 45% 25% at 90% 102%,rgba(242, 40, 153, .58),transparent 85%), radial-gradient(ellipse 45% 340px at 52% 0%,rgba(52, 210, 234, .26),transparent 85%), radial-gradient(ellipse 55% 32% at 71% 66%,rgba(218, 101, 192, .20),transparent 87%)",
+   "haze": "radial-gradient(ellipse 12% 3% at 7% 23%,rgba(52, 210, 234, .26),transparent 90%),radial-gradient(ellipse 16% 5% at 91% 49%,rgba(218, 101, 192, .20),transparent 90%),radial-gradient(ellipse 18% 3% at 20% 83%,rgba(52, 210, 234, .26),transparent 90%)"
+  },
   "cardBorder": [
    "#8050cf",
    "#008b9c",
@@ -161,6 +167,17 @@ export const generatedThemes = {
    "moodBlue": "#9fcaff",
    "moodGreen": "#99ecc6",
    "moodYellow": "#ffdc7e"
+  },
+  "atmosphere": {
+   "photo": {
+    "file": "midnight-ballerina",
+    "overlay": "linear-gradient(180deg,rgba(18,10,34,.4) 0,rgba(18,10,34,0) 26svh)",
+    "fit": "stretch",
+    "align": "center"
+   },
+   "bloom": "radial-gradient(ellipse 30% 26svh at 0% 0svh,rgba(60,90,230,.5) 0,transparent 76%), radial-gradient(ellipse 28% 26svh at 100% 0svh,rgba(110,80,230,.48) 0,transparent 76%), radial-gradient(ellipse 24% 44svh at 22% 20svh,rgba(63,214,240,.46) 0,rgba(90,240,190,.18) 46%,transparent 78%), radial-gradient(ellipse 10% 34svh at 34% 10svh,rgba(140,240,255,.24) 0,transparent 78%), radial-gradient(ellipse 28% 46svh at 76% 18svh,rgba(255,111,181,.48) 0,rgba(183,156,255,.34) 44%,transparent 78%), radial-gradient(ellipse 10% 30svh at 88% 26svh,rgba(183,156,255,.34) 0,transparent 78%), radial-gradient(ellipse 12% 34svh at 50% 6svh,rgba(5,10,30,.55) 0,transparent 80%), radial-gradient(ellipse 30% 20svh at 52% 44svh,rgba(255,150,120,.38) 0,rgba(255,111,181,.2) 50%,transparent 78%), radial-gradient(ellipse 30% 22svh at 8% 72svh,rgba(230,90,110,.44) 0,rgba(120,60,150,.22) 50%,transparent 78%), radial-gradient(ellipse 30% 22svh at 94% 74svh,rgba(200,90,140,.4) 0,transparent 78%), linear-gradient(180deg,#0e1d48 0,#0b1840 30%,#09133a 60%,#070f28 100%)",
+   "pool": "linear-gradient(180deg,transparent,transparent)",
+   "haze": "radial-gradient(ellipse 14% 3% at 9% 24%,rgba(122,230,255,.3) 0,transparent 90%), radial-gradient(ellipse 17% 4% at 88% 50%,rgba(255,111,181,.24) 0,transparent 90%), radial-gradient(ellipse 19% 3% at 24% 84%,rgba(183,156,255,.24) 0,transparent 90%)"
   },
   "cardBorder": [
    "#ff8fc0",
@@ -249,6 +266,17 @@ export const generatedThemes = {
    "moodBlue": "#4f6fb0",
    "moodGreen": "#2d8a6b",
    "moodYellow": "#9a861f"
+  },
+  "atmosphere": {
+   "photo": {
+    "file": "pretty-toxic",
+    "overlay": "",
+    "fit": "stretch",
+    "align": "center"
+   },
+   "bloom": "linear-gradient(180deg,#ece8da,#d7e2c8 50%,#ece8da)",
+   "pool": "linear-gradient(180deg,transparent,transparent)",
+   "haze": "linear-gradient(180deg,transparent,transparent)"
   },
   "cardBorder": [
    "#e0509f",
@@ -339,6 +367,12 @@ export const generatedThemes = {
    "moodGreen": "#2d8a6b",
    "moodYellow": "#a7801f"
   },
+  "atmosphere": {
+   "photo": null,
+   "bloom": "radial-gradient(ellipse 420px 300px at 71% 4svh,rgba(255, 108, 69, .20),transparent 78%), radial-gradient(ellipse 520px 460px at 94% 22svh,rgba(0, 190, 203, .52),transparent 78%), radial-gradient(ellipse 560px 440px at 6% 10svh,rgba(245, 151, 119, .46),transparent 78%), radial-gradient(ellipse 610px 440px at 58% 100svh,rgba(242, 32, 130, .53),transparent 80%), radial-gradient(ellipse 400px 340px at 2% 70svh,rgba(24, 155, 147, .20),transparent 82%)",
+   "pool": "radial-gradient(ellipse 65% 22% at -8% 33%,rgba(0, 190, 203, .52),transparent 83%), radial-gradient(ellipse 61% 25% at 108% 43%,rgba(242, 32, 130, .53),transparent 82%), radial-gradient(ellipse 65% 22% at 24% 62%,rgba(24, 155, 147, .20),transparent 84%), radial-gradient(ellipse 52% 23% at 99% 79%,rgba(0, 190, 203, .52),transparent 84%), radial-gradient(ellipse 69% 20% at 18% 99%,rgba(245, 151, 119, .46),transparent 83%), radial-gradient(ellipse 45% 25% at 90% 102%,rgba(242, 32, 130, .53),transparent 85%), radial-gradient(ellipse 45% 340px at 52% 0%,rgba(247, 173, 126, .25),transparent 85%), radial-gradient(ellipse 55% 32% at 71% 66%,rgba(42, 188, 193, .19),transparent 87%)",
+   "haze": "radial-gradient(ellipse 12% 3% at 7% 23%,rgba(247, 173, 126, .25),transparent 90%),radial-gradient(ellipse 16% 5% at 91% 49%,rgba(42, 188, 193, .19),transparent 90%),radial-gradient(ellipse 18% 3% at 20% 83%,rgba(247, 173, 126, .25),transparent 90%)"
+  },
   "cardBorder": [
    "#d4446c",
    "#d32b88",
@@ -424,6 +458,12 @@ export const generatedThemes = {
    "moodBlue": "#9fcaff",
    "moodGreen": "#99ecc6",
    "moodYellow": "#ffdc7e"
+  },
+  "atmosphere": {
+   "photo": null,
+   "bloom": "radial-gradient(ellipse 30% 26svh at 0% 0svh,rgba(40,30,170,.5) 0,transparent 76%), radial-gradient(ellipse 30% 28svh at 100% 0svh,rgba(71,18,196,.56) 0,transparent 76%), radial-gradient(ellipse 24% 42svh at 20% 22svh,rgba(45,212,191,.38) 0,rgba(198,255,52,.16) 46%,transparent 78%), radial-gradient(ellipse 28% 46svh at 74% 18svh,rgba(127,58,237,.62) 0,rgba(71,18,196,.3) 46%,transparent 78%), radial-gradient(ellipse 12% 34svh at 47% 8svh,rgba(7,4,15,.5) 0,transparent 80%), radial-gradient(ellipse 28% 22svh at 50% 44svh,rgba(255,143,208,.44) 0,rgba(157,92,255,.24) 50%,transparent 78%), radial-gradient(ellipse 26% 20svh at 10% 46svh,rgba(198,255,52,.3) 0,rgba(45,212,191,.16) 50%,transparent 78%), radial-gradient(ellipse 22% 26svh at 92% 44svh,rgba(45,212,191,.34) 0,transparent 78%), radial-gradient(ellipse 18% 16svh at 63% 30svh,rgba(255,222,253,.26) 0,transparent 76%), linear-gradient(180deg,#1d0e3a 0,#2a1452 30%,#1a0c33 60%,#07040f 100%)",
+   "pool": "radial-gradient(ellipse 40% 13% at -4% 18%,rgba(198,255,52,0.3) 0,transparent 82%), radial-gradient(ellipse 40% 13% at 104% 28%,rgba(157,92,255,0.3) 0,transparent 82%), radial-gradient(ellipse 44% 13% at 40% 38%,rgba(255,143,208,0.3) 0,transparent 82%), radial-gradient(ellipse 40% 13% at -4% 50%,rgba(45,212,191,0.3) 0,transparent 82%), radial-gradient(ellipse 40% 13% at 104% 60%,rgba(198,255,52,0.3) 0,transparent 82%), radial-gradient(ellipse 44% 13% at 60% 70%,rgba(127,58,237,0.3) 0,transparent 82%), radial-gradient(ellipse 40% 13% at -4% 82%,rgba(198,255,52,0.3) 0,transparent 82%), radial-gradient(ellipse 40% 13% at 104% 90%,rgba(157,92,255,0.3) 0,transparent 82%), radial-gradient(ellipse 44% 13% at 30% 99%,rgba(255,143,208,0.3) 0,transparent 82%), radial-gradient(ellipse 40% 14% at 80% 66%,rgba(127,58,237,.4) 0,transparent 82%), radial-gradient(ellipse 36% 14% at 20% 78%,rgba(45,212,191,.3) 0,rgba(198,255,52,.12) 50%,transparent 82%), radial-gradient(ellipse 40% 12% at 50% 98%,rgba(255,143,208,.3) 0,transparent 84%)",
+   "haze": "radial-gradient(ellipse 15% 3% at 9% 25%,rgba(255,222,253,.36) 0,transparent 90%), radial-gradient(ellipse 19% 4% at 88% 51%,rgba(198,255,52,.14) 0,transparent 90%), radial-gradient(ellipse 21% 3% at 24% 84%,rgba(45,212,191,.2) 0,transparent 90%)"
   },
   "cardBorder": [
    "#ffdefd",
@@ -513,6 +553,12 @@ export const generatedThemes = {
    "moodGreen": "#84d3b0",
    "moodYellow": "#e6ce74"
   },
+  "atmosphere": {
+   "photo": null,
+   "bloom": "radial-gradient(ellipse 280px 230px at 94% 5svh,rgba(255, 112, 88, .20),transparent 78%), radial-gradient(ellipse 350px 300px at 0% 3svh,rgba(11, 249, 193, .34),transparent 78%), radial-gradient(ellipse 350px 280px at 53% 9svh,rgba(139, 100, 255, .23),transparent 78%), radial-gradient(ellipse 360px 300px at 95% 3svh,rgba(255, 62, 143, .27),transparent 80%), radial-gradient(ellipse 300px 260px at 88% 89svh,rgba(117, 155, 255, .12),transparent 82%)",
+   "pool": "radial-gradient(ellipse 65% 22% at -8% 33%,rgba(11, 249, 193, .34),transparent 83%), radial-gradient(ellipse 61% 25% at 108% 43%,rgba(255, 62, 143, .27),transparent 82%), radial-gradient(ellipse 65% 22% at 24% 62%,rgba(117, 155, 255, .12),transparent 84%), radial-gradient(ellipse 52% 23% at 99% 79%,rgba(11, 249, 193, .34),transparent 84%), radial-gradient(ellipse 69% 20% at 18% 99%,rgba(139, 100, 255, .23),transparent 83%), radial-gradient(ellipse 45% 25% at 90% 102%,rgba(255, 62, 143, .27),transparent 85%), radial-gradient(ellipse 45% 340px at 52% 0%,rgba(60, 234, 216, .08),transparent 85%), radial-gradient(ellipse 55% 32% at 71% 66%,rgba(238, 99, 200, .09),transparent 87%)",
+   "haze": "radial-gradient(ellipse 12% 3% at 7% 23%,rgba(60, 234, 216, .08),transparent 90%),radial-gradient(ellipse 16% 5% at 91% 49%,rgba(238, 99, 200, .09),transparent 90%),radial-gradient(ellipse 18% 3% at 20% 83%,rgba(60, 234, 216, .08),transparent 90%)"
+  },
   "cardBorder": [
    "#ff9dab",
    "#81ffcf",
@@ -598,6 +644,12 @@ export const generatedThemes = {
    "moodBlue": "#476bb7",
    "moodGreen": "#2d8a6b",
    "moodYellow": "#a7801f"
+  },
+  "atmosphere": {
+   "photo": null,
+   "bloom": "radial-gradient(ellipse 420px 310px at 84% 4svh,rgba(255,21,153,.22),transparent 78%), radial-gradient(ellipse 290px 210px at 3% 16svh,rgba(0,207,232,.38),transparent 78%), radial-gradient(ellipse 240px 170px at 95% 11svh,rgba(255,21,153,.28),transparent 78%), radial-gradient(ellipse 260px 190px at 82% 86svh,rgba(255,118,33,.20),transparent 80%), radial-gradient(ellipse 210px 160px at 37% 69svh,rgba(162,230,0,.14),transparent 82%)",
+   "pool": "radial-gradient(ellipse 65% 22% at -8% 33%,rgba(0,207,232,.38),transparent 83%), radial-gradient(ellipse 61% 25% at 108% 43%,rgba(255,118,33,.20),transparent 82%), radial-gradient(ellipse 65% 22% at 24% 62%,rgba(162,230,0,.14),transparent 84%), radial-gradient(ellipse 52% 23% at 99% 79%,rgba(0,207,232,.38),transparent 84%), radial-gradient(ellipse 69% 20% at 18% 99%,rgba(255,21,153,.28),transparent 83%), radial-gradient(ellipse 45% 25% at 90% 102%,rgba(255,118,33,.20),transparent 85%), radial-gradient(ellipse 45% 340px at 52% 0%,rgba(0,207,232,.05),transparent 85%), radial-gradient(ellipse 55% 32% at 71% 66%,rgba(255,21,153,.05),transparent 87%)",
+   "haze": "radial-gradient(ellipse 12% 3% at 7% 23%,rgba(0,207,232,.05),transparent 90%),radial-gradient(ellipse 16% 5% at 91% 49%,rgba(255,21,153,.05),transparent 90%),radial-gradient(ellipse 18% 3% at 20% 83%,rgba(0,207,232,.05),transparent 90%)"
   },
   "cardBorder": [
    "#8000ff",
@@ -685,6 +737,12 @@ export const generatedThemes = {
    "moodGreen": "#84d3b0",
    "moodYellow": "#e6ce74"
   },
+  "atmosphere": {
+   "photo": null,
+   "bloom": "radial-gradient(ellipse 460px 340px at 91% 4svh,rgba(255,21,153,.26),transparent 78%), radial-gradient(ellipse 290px 210px at 3% 16svh,rgba(0,207,232,.32),transparent 78%), radial-gradient(ellipse 240px 170px at 95% 11svh,rgba(255,21,153,.34),transparent 78%), radial-gradient(ellipse 260px 190px at 82% 86svh,rgba(255,118,33,.20),transparent 80%), radial-gradient(ellipse 210px 160px at 37% 69svh,rgba(162,230,0,.16),transparent 82%)",
+   "pool": "radial-gradient(ellipse 65% 22% at -8% 33%,rgba(0,207,232,.32),transparent 83%), radial-gradient(ellipse 61% 25% at 108% 43%,rgba(255,118,33,.20),transparent 82%), radial-gradient(ellipse 65% 22% at 24% 62%,rgba(162,230,0,.16),transparent 84%), radial-gradient(ellipse 52% 23% at 99% 79%,rgba(0,207,232,.32),transparent 84%), radial-gradient(ellipse 69% 20% at 18% 99%,rgba(255,21,153,.34),transparent 83%), radial-gradient(ellipse 45% 25% at 90% 102%,rgba(255,118,33,.20),transparent 85%), radial-gradient(ellipse 45% 340px at 52% 0%,rgba(0,207,232,.04),transparent 85%), radial-gradient(ellipse 55% 32% at 71% 66%,rgba(255,21,153,.05),transparent 87%)",
+   "haze": "radial-gradient(ellipse 12% 3% at 7% 23%,rgba(0,207,232,.04),transparent 90%),radial-gradient(ellipse 16% 5% at 91% 49%,rgba(255,21,153,.05),transparent 90%),radial-gradient(ellipse 18% 3% at 20% 83%,rgba(0,207,232,.04),transparent 90%)"
+  },
   "cardBorder": [
    "#ff4eb3",
    "#52edff",
@@ -770,6 +828,12 @@ export const generatedThemes = {
    "moodBlue": "#9fcaff",
    "moodGreen": "#99ecc6",
    "moodYellow": "#ffdc7e"
+  },
+  "atmosphere": {
+   "photo": null,
+   "bloom": "radial-gradient(ellipse 180px 130px at 94% 14svh,rgba(255,113,28,.12),transparent 78%), radial-gradient(ellipse 260px 210px at 2% 27svh,rgba(0,238,255,.25),transparent 78%), radial-gradient(ellipse 230px 200px at 98% 74svh,rgba(157,89,255,.18),transparent 78%), radial-gradient(ellipse 260px 200px at 98% 16svh,rgba(255,21,155,.25),transparent 80%), radial-gradient(ellipse 200px 170px at 8% 96svh,rgba(198,255,0,.15),transparent 82%)",
+   "pool": "radial-gradient(ellipse 210px 150px at 98% 32%,rgba(255,21,155,0.16),transparent 80%), radial-gradient(ellipse 180px 160px at 1% 62%,rgba(0,238,255,0.18),transparent 80%), radial-gradient(ellipse 200px 130px at 92% 91%,rgba(198,255,0,0.12),transparent 82%)",
+   "haze": "radial-gradient(ellipse 12% 3% at 7% 23%,rgba(0,238,255,.045),transparent 90%),radial-gradient(ellipse 16% 5% at 91% 49%,rgba(255,21,155,.05),transparent 90%),radial-gradient(ellipse 18% 3% at 20% 83%,rgba(0,238,255,.045),transparent 90%)"
   },
   "cardBorder": [
    "#00eeff",
@@ -859,6 +923,17 @@ export const generatedThemes = {
    "moodGreen": "#2d8a6b",
    "moodYellow": "#a7801f"
   },
+  "atmosphere": {
+   "photo": {
+    "file": "malibu-mugshot",
+    "overlay": "",
+    "fit": "stretch",
+    "align": "center"
+   },
+   "bloom": "radial-gradient(ellipse 40% 6svh at 30% 12svh,rgba(255,255,255,.58) 0,transparent 78%), radial-gradient(ellipse 26% 15svh at 44% 5svh,rgba(198,255,52,.8) 0,rgba(41,254,140,.5) 35%,transparent 72%), radial-gradient(ellipse 20% 12svh at 14% 22svh,rgba(255,76,48,.72) 0,rgba(255,120,80,.34) 42%,transparent 72%), radial-gradient(ellipse 18% 16svh at 99% 12svh,rgba(0,229,255,.74) 0,rgba(140,244,243,.34) 42%,transparent 74%), radial-gradient(ellipse 22% 9svh at 70% 23svh,rgba(41,254,140,.72) 0,rgba(140,244,243,.36) 40%,transparent 74%), radial-gradient(ellipse 28% 24svh at 38% 30svh,rgba(254,0,111,.62) 0,transparent 74%), radial-gradient(ellipse 50% 4svh at 62% 22svh,rgba(140,244,243,.82) 0,rgba(255,255,255,.22) 45%,transparent 80%), radial-gradient(ellipse 16% 8svh at 50% 74svh,rgba(198,255,52,.5) 0,transparent 72%), radial-gradient(ellipse 14% 10svh at 70% 50svh,rgba(255,76,48,.5) 0,transparent 72%), radial-gradient(ellipse 14% 8svh at 78% 3svh,rgba(255,76,48,.6) 0,transparent 72%), linear-gradient(160deg,#ff9cce 0,#ff69b4 30%,#ff369b 60%,#ff69b4 100%)",
+   "pool": "linear-gradient(180deg,transparent,transparent)",
+   "haze": "linear-gradient(180deg,transparent,transparent)"
+  },
   "cardBorder": [
    "#fe006f",
    "#ff69b4",
@@ -946,6 +1021,17 @@ export const generatedThemes = {
    "moodBlue": "#3f5fc0",
    "moodGreen": "#2d8a6b",
    "moodYellow": "#b07a10"
+  },
+  "atmosphere": {
+   "photo": {
+    "file": "all-american-girl",
+    "overlay": "",
+    "fit": "cover",
+    "align": "right"
+   },
+   "bloom": "linear-gradient(180deg,#fbf0df,#f6ead8)",
+   "pool": "linear-gradient(180deg,transparent,transparent)",
+   "haze": "linear-gradient(180deg,transparent,transparent)"
   },
   "cardBorder": [
    "#c42426",
@@ -1036,6 +1122,17 @@ export const generatedThemes = {
    "moodGreen": "#99ecc6",
    "moodYellow": "#ffdc7e"
   },
+  "atmosphere": {
+   "photo": {
+    "file": "hot-summer-nights",
+    "overlay": "",
+    "fit": "stretch",
+    "align": "center"
+   },
+   "bloom": "radial-gradient(ellipse 70% 3svh at 70% 23svh,rgba(255,214,110,.85) 0,rgba(255,150,40,.5) 45%,transparent 80%), radial-gradient(ellipse 115% 5svh at 45% 20svh,rgba(255,110,40,.82) 0,rgba(255,80,40,.45) 45%,transparent 82%), radial-gradient(ellipse 120% 4svh at 55% 16svh,rgba(240,50,60,.72) 0,rgba(220,40,90,.36) 50%,transparent 82%), radial-gradient(ellipse 95% 3svh at 30% 13svh,rgba(160,40,170,.62) 0,transparent 80%), radial-gradient(ellipse 110% 4svh at 60% 10svh,rgba(230,40,120,.6) 0,rgba(180,40,160,.3) 50%,transparent 82%), radial-gradient(ellipse 100% 3svh at 40% 6svh,rgba(70,80,220,.6) 0,transparent 80%), radial-gradient(ellipse 80% 3svh at 70% 3svh,rgba(120,60,200,.5) 0,transparent 80%), radial-gradient(ellipse 120% 26svh at 50% 40svh,rgba(220,50,40,.62) 0,rgba(160,30,60,.4) 45%,transparent 82%), radial-gradient(ellipse 6% 22svh at 78% 36svh,rgba(255,160,70,.4) 0,transparent 78%), linear-gradient(180deg,#0a1260 0,#121a7a 8%,#2a1a6e 16%,#5a1458 24%,#3a0e30 40%,#1a0a2e 62%,#0a0c34 100%)",
+   "pool": "linear-gradient(180deg,transparent,transparent)",
+   "haze": "radial-gradient(ellipse 15% 3% at 9% 24%,rgba(255,181,46,.34) 0,transparent 90%), radial-gradient(ellipse 18% 4% at 88% 50%,rgba(255,46,138,.28) 0,transparent 90%), radial-gradient(ellipse 20% 3% at 24% 84%,rgba(47,216,230,.22) 0,transparent 90%)"
+  },
   "cardBorder": [
    "#ff7a2e",
    "#f2897e",
@@ -1125,6 +1222,12 @@ export const generatedThemes = {
    "moodGreen": "#99ecc6",
    "moodYellow": "#ffdc7e"
   },
+  "atmosphere": {
+   "photo": null,
+   "bloom": "radial-gradient(ellipse 26% 20svh at 10% 6svh,rgba(255,45,141,.74) 0,rgba(255,0,110,.4) 40%,transparent 74%), radial-gradient(ellipse 14% 11svh at 22% 14svh,rgba(255,80,170,.6) 0,transparent 72%), radial-gradient(ellipse 25% 21svh at 8% 34svh,rgba(255,110,20,.78) 0,rgba(255,60,30,.4) 42%,transparent 74%), radial-gradient(ellipse 13% 11svh at 22% 25svh,rgba(255,154,0,.62) 0,transparent 72%), radial-gradient(ellipse 10% 9svh at 15% 46svh,rgba(255,90,40,.56) 0,transparent 72%), radial-gradient(ellipse 8% 6svh at 32% 30svh,rgba(255,214,0,.5) 0,transparent 72%), radial-gradient(ellipse 26% 22svh at 74% 10svh,rgba(40,80,255,.66) 0,rgba(30,50,200,.32) 45%,transparent 76%), radial-gradient(ellipse 17% 15svh at 88% 27svh,rgba(60,130,255,.6) 0,transparent 74%), radial-gradient(ellipse 10% 8svh at 79% 18svh,rgba(0,229,255,.58) 0,transparent 72%), radial-gradient(ellipse 24% 19svh at 47% 52svh,rgba(40,230,120,.62) 0,rgba(0,229,255,.22) 50%,transparent 76%), radial-gradient(ellipse 11% 9svh at 59% 44svh,rgba(124,255,0,.52) 0,transparent 72%), radial-gradient(ellipse 14% 11svh at 92% 62svh,rgba(255,45,141,.5) 0,transparent 74%), linear-gradient(170deg,#08050c 0,#040406 55%,#030508 100%)",
+   "pool": "radial-gradient(ellipse 40% 13% at -4% 18%,rgba(255,45,141,0.4) 0,transparent 82%), radial-gradient(ellipse 40% 13% at 104% 28%,rgba(255,154,0,0.4) 0,transparent 82%), radial-gradient(ellipse 44% 13% at 40% 38%,rgba(40,80,255,0.4) 0,transparent 82%), radial-gradient(ellipse 40% 13% at -4% 50%,rgba(40,230,120,0.4) 0,transparent 82%), radial-gradient(ellipse 40% 13% at 104% 60%,rgba(0,229,255,0.4) 0,transparent 82%), radial-gradient(ellipse 44% 13% at 60% 70%,rgba(255,214,0,0.4) 0,transparent 82%), radial-gradient(ellipse 40% 13% at -4% 82%,rgba(255,45,141,0.4) 0,transparent 82%), radial-gradient(ellipse 40% 13% at 104% 90%,rgba(255,154,0,0.4) 0,transparent 82%), radial-gradient(ellipse 44% 13% at 30% 99%,rgba(40,80,255,0.4) 0,transparent 82%), radial-gradient(ellipse 30% 12% at 4% 60%,rgba(255,110,20,.46) 0,transparent 80%), radial-gradient(ellipse 26% 11% at 96% 70%,rgba(40,80,255,.48) 0,transparent 80%), radial-gradient(ellipse 28% 10% at 50% 84%,rgba(40,230,120,.4) 0,transparent 80%), radial-gradient(ellipse 24% 10% at 20% 98%,rgba(255,45,141,.44) 0,transparent 80%), radial-gradient(ellipse 18% 8% at 80% 96%,rgba(0,229,255,.36) 0,transparent 80%)",
+   "haze": "radial-gradient(ellipse 15% 3% at 9% 24%,rgba(255,214,0,.28) 0,transparent 90%), radial-gradient(ellipse 18% 4% at 88% 50%,rgba(0,229,255,.26) 0,transparent 90%), radial-gradient(ellipse 20% 3% at 24% 84%,rgba(255,45,141,.26) 0,transparent 90%)"
+  },
   "cardBorder": [
    "#ff2d8d",
    "#ff9a00",
@@ -1212,6 +1315,12 @@ export const generatedThemes = {
    "moodBlue": "#9fcaff",
    "moodGreen": "#99ecc6",
    "moodYellow": "#ffdc7e"
+  },
+  "atmosphere": {
+   "photo": null,
+   "bloom": "radial-gradient(ellipse 34% 30svh at 0% 0svh,rgba(40,60,235,.62) 0,transparent 76%), radial-gradient(ellipse 32% 28svh at 100% 0svh,rgba(70,50,230,.58) 0,transparent 76%), radial-gradient(ellipse 22% 44svh at 18% 22svh,rgba(60,235,170,.66) 0,rgba(40,180,200,.28) 46%,transparent 78%), radial-gradient(ellipse 9% 36svh at 30% 12svh,rgba(90,255,210,.38) 0,transparent 78%), radial-gradient(ellipse 8% 30svh at 8% 30svh,rgba(60,235,170,.3) 0,transparent 78%), radial-gradient(ellipse 26% 46svh at 76% 18svh,rgba(170,70,255,.7) 0,rgba(110,40,220,.3) 46%,transparent 78%), radial-gradient(ellipse 9% 34svh at 63% 14svh,rgba(200,120,255,.38) 0,transparent 78%), radial-gradient(ellipse 10% 26svh at 92% 30svh,rgba(80,255,200,.28) 0,transparent 78%), radial-gradient(ellipse 10% 34svh at 47% 8svh,rgba(3,6,20,.55) 0,transparent 80%), radial-gradient(ellipse 26% 24svh at 50% 46svh,rgba(255,100,210,.56) 0,rgba(200,80,255,.28) 46%,transparent 78%), radial-gradient(ellipse 70% 16svh at 42% 64svh,rgba(170,230,80,.36) 0,rgba(60,220,160,.18) 50%,transparent 82%), linear-gradient(180deg,#0b1450 0,#0a0f3a 30%,#120a3a 55%,#050a22 80%,#020406 100%)",
+   "pool": "radial-gradient(ellipse 40% 13% at -4% 18%,rgba(47,227,122,0.32) 0,transparent 82%), radial-gradient(ellipse 40% 13% at 104% 28%,rgba(138,92,255,0.32) 0,transparent 82%), radial-gradient(ellipse 44% 13% at 40% 38%,rgba(0,230,195,0.32) 0,transparent 82%), radial-gradient(ellipse 40% 13% at -4% 50%,rgba(255,79,208,0.32) 0,transparent 82%), radial-gradient(ellipse 40% 13% at 104% 60%,rgba(58,99,255,0.32) 0,transparent 82%), radial-gradient(ellipse 44% 13% at 60% 70%,rgba(47,227,122,0.32) 0,transparent 82%), radial-gradient(ellipse 40% 13% at -4% 82%,rgba(138,92,255,0.32) 0,transparent 82%), radial-gradient(ellipse 40% 13% at 104% 90%,rgba(0,230,195,0.32) 0,transparent 82%), radial-gradient(ellipse 44% 13% at 30% 99%,rgba(255,79,208,0.32) 0,transparent 82%), radial-gradient(ellipse 22% 18% at 14% 58%,rgba(60,235,170,.32) 0,rgba(40,180,200,.12) 50%,transparent 80%), radial-gradient(ellipse 24% 18% at 86% 70%,rgba(170,70,255,.34) 0,transparent 80%), radial-gradient(ellipse 30% 12% at 50% 84%,rgba(255,100,210,.24) 0,transparent 82%), radial-gradient(ellipse 120% 10% at 50% 102%,rgba(2,6,4,.92) 0,transparent 86%)",
+   "haze": "radial-gradient(ellipse 15% 3% at 9% 24%,rgba(47,227,122,.3) 0,transparent 90%), radial-gradient(ellipse 18% 4% at 88% 50%,rgba(138,92,255,.28) 0,transparent 90%), radial-gradient(ellipse 20% 3% at 24% 84%,rgba(255,79,208,.22) 0,transparent 90%)"
   },
   "cardBorder": [
    "#2fe37a",

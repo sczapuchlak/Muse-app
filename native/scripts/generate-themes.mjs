@@ -11,7 +11,7 @@ const css = readFileSync(join(repo, 'app/themes.css'), 'utf8').replace(/\/\*[\s\
 const registry = readFileSync(join(repo, 'lib/themes.ts'), 'utf8');
 
 /** Top-level rules whose selector is exactly the theme root (the first also covers :root). */
-function themeBlocks() {
+function themeBlocks(css) {
   const blocks = [];
   let i = 0;
   while (i < css.length) {
@@ -35,12 +35,52 @@ function declarations(body) {
 }
 
 const raw = {};
-for (const { ids, body } of themeBlocks()) for (const id of ids) raw[id] = { ...(raw[id] ?? {}), ...declarations(body) };
+for (const { ids, body } of themeBlocks(css)) for (const id of ids) raw[id] = { ...(raw[id] ?? {}), ...declarations(body) };
+// app/atmosphere.css loads after themes.css: its :root holds the default layer lists (themes override them with
+// :root[data-theme] blocks, which win on specificity) and per-theme photo / pool overrides.
+const atmoCss = readFileSync(join(repo, 'app/atmosphere.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+const atmo = {};
+for (const { ids, body } of themeBlocks(atmoCss)) for (const id of ids) atmo[id] = { ...(atmo[id] ?? {}), ...declarations(body) };
 const base = { ...(raw[':root'] ?? {}), ...(raw.iridescent ?? {}) };
 
 function resolve(vars, value, depth = 0) {
   if (depth > 12 || value == null) return value;
   return value.replace(/var\((--[\w-]+)(?:\s*,\s*([^)]+))?\)/g, (_, name, fallback) => resolve(vars, vars[name] ?? fallback ?? '', depth + 1));
+}
+/** color-mix(in srgb, A p%, B q%) → rgba, premultiplied as browsers mix. */
+function parseColor(c) {
+  c = c.trim();
+  if (c === 'transparent') return [0, 0, 0, 0];
+  if (c === 'white') return [255, 255, 255, 1];
+  if (c === 'black') return [0, 0, 0, 1];
+  let m = c.match(/^#([0-9a-f]{3,8})$/i);
+  if (m) { let h = m[1]; if (h.length <= 4) h = h.split('').map((x) => x + x).join(''); const n = parseInt(h.slice(0, 6), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255, h.length === 8 ? parseInt(h.slice(6), 16) / 255 : 1]; }
+  m = c.match(/^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:[\s,/]+([\d.]+%?))?\s*\)$/i);
+  if (m) return [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : m[4].endsWith('%') ? parseFloat(m[4]) / 100 : +m[4]];
+  return null;
+}
+const rgba = ([r, g, b, a]) => `rgba(${Math.round(r)},${Math.round(g)},${Math.round(b)},${+a.toFixed(3)})`;
+function colorMix(text) {
+  let prev;
+  do {
+    prev = text;
+    text = text.replace(/color-mix\(\s*in\s+srgb\s*,([^()]*(?:\([^()]*\)[^()]*)*)\)/g, (all, args) => {
+      const parts = []; let depth = 0, cur = '';
+      for (const ch of args) { if (ch === '(') depth++; if (ch === ')') depth--; if (ch === ',' && !depth) { parts.push(cur.trim()); cur = ''; } else cur += ch; }
+      parts.push(cur.trim());
+      if (parts.length !== 2) return all;
+      const split = (p) => { const m = p.match(/^(.*?)\s+([\d.]+)%$/); return m ? [m[1], +m[2] / 100] : [p, null]; };
+      let [ca, pa] = split(parts[0]), [cb, pb] = split(parts[1]);
+      const A = parseColor(ca), B = parseColor(cb); if (!A || !B) return all;
+      if (pa == null && pb == null) { pa = 0.5; pb = 0.5; } else if (pa == null) pa = 1 - pb; else if (pb == null) pb = 1 - pa;
+      const scale = pa + pb > 1 ? 1 / (pa + pb) : 1, mult = pa + pb < 1 ? pa + pb : 1; pa *= scale; pb *= scale;
+      const alpha = A[3] * pa + B[3] * pb;
+      if (!alpha) return 'rgba(0,0,0,0)';
+      const ch = (i) => (A[i] * A[3] * pa + B[i] * B[3] * pb) / alpha;
+      return rgba([ch(0), ch(1), ch(2), alpha * mult]);
+    });
+  } while (text !== prev);
+  return text;
 }
 const isColor = (v) => /^(#[0-9a-f]{3,8}|rgba?\([^()]*\)|hsla?\([^()]*\)|transparent|white|black)$/i.test(v);
 
@@ -90,7 +130,13 @@ for (const [, id, name, mode] of entries) {
   const cardBorderCss = /gradient\(/.test(border) ? border.trim() : `linear-gradient(135deg, ${cardBorder.join(', ')})`;
   const meta = registry.match(new RegExp(`id: "${id}"[^}]*?subtitle: "([^"]*)"[^}]*?preview: "([^"]*)"`));
   const selectedCss = (resolve(vars, vars['--selected-background'] ?? '') ?? '').trim();
-  themes[id] = { id, name, mode, colors, cardBorder, cardBorderCss, selectedCss, subtitle: meta?.[1] ?? '', preview: meta?.[2] ?? cardBorderCss };
+  // The page environment exactly as app/atmosphere.css paints it: a fixed photo for photo themes; otherwise
+  // ::before (bloom layers over the background colour) under ::after (pool layers), then the grain haze at .35.
+  const layerVar = (name) => colorMix(resolve(vars, (raw[id] ?? {})[name] ?? atmo[id]?.[name] ?? atmo[':root']?.[name] ?? 'none').replace(/\s+/g, ' ').trim());
+  const photoRaw = atmo[id]?.['--atmosphere-photo'];
+  const photo = photoRaw ? { file: photoRaw.match(/themes\/([\w-]+)\.webp/)?.[1] ?? null, overlay: colorMix(resolve(vars, photoRaw.split(/,\s*url\(/)[0].startsWith('linear-gradient') ? photoRaw.split(/,\s*url\(/)[0] : '')), fit: /cover/.test(photoRaw) ? 'cover' : 'stretch', align: /right center/.test(photoRaw) ? 'right' : 'center' } : null;
+  const atmosphere = { photo, bloom: layerVar('--atmosphere-bloom-layers'), pool: layerVar('--atmosphere-pool-layers'), haze: layerVar('--atmosphere-haze-layers') };
+  themes[id] = { id, name, mode, colors, atmosphere, cardBorder, cardBorderCss, selectedCss, subtitle: meta?.[1] ?? '', preview: meta?.[2] ?? cardBorderCss };
 }
 
 const out = `// GENERATED by scripts/generate-themes.mjs from app/themes.css + lib/themes.ts. Do not edit.\n` +

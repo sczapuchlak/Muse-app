@@ -22,9 +22,14 @@ function stopsOf(parts: string[]): StopT[] {
   if (raw[0]!.at === undefined) raw[0]!.at = 0;
   if (raw[raw.length - 1]!.at === undefined) raw[raw.length - 1]!.at = 1;
   for (let i = 0; i < raw.length; i++) if (raw[i]!.at === undefined) { let j = i; while (raw[j]!.at === undefined) j++; const a = raw[i - 1]!.at!, b = raw[j]!.at!; for (let k = i; k < j; k++) raw[k]!.at = a + ((b - a) * (k - i + 1)) / (j - i + 1); }
+  // CSS interpolates premultiplied, so `transparent` fades the neighbour's hue out rather than through black.
+  for (let i = 0; i < raw.length; i++) if (raw[i]!.color === 'rgba(0,0,0,0)') { const n = raw.slice(i + 1).find((r) => r.color !== 'rgba(0,0,0,0)') ?? [...raw.slice(0, i)].reverse().find((r) => r.color !== 'rgba(0,0,0,0)'); if (n) { const [r, g, b] = hex(n.color); raw[i]!.color = `rgba(${r},${g},${b},0)`; } }
   let last = 0; return raw.map((r) => { last = Math.max(last, r.at!); return { color: r.color, at: Math.min(1, last) }; });
 }
-const hex = (c: string): [number, number, number, number] => {
+/** SVG stops take colour and opacity separately. */
+const stopProps = (c: string) => { const [r, g, b, a] = hex(c); return { stopColor: `rgb(${r},${g},${b})`, stopOpacity: a }; };
+function hex(c: string): [number, number, number, number] { return hexImpl(c); }
+const hexImpl = (c: string): [number, number, number, number] => {
   const m = c.match(/^#([0-9a-f]{3,8})$/i);
   if (m) { let h = m[1]!; if (h.length <= 4) h = h.split('').map((x) => x + x).join(''); const n = parseInt(h.slice(0, 6), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255, h.length === 8 ? parseInt(h.slice(6), 16) / 255 : 1]; }
   const r = c.match(/rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:[\s,/]+([\d.]+))?/i); return r ? [Number(r[1]), Number(r[2]), Number(r[3]), r[4] === undefined ? 1 : Number(r[4])] : [0, 0, 0, 0];
@@ -35,7 +40,10 @@ function colorAt(stops: StopT[], t: number) {
   const x = hex(a.color), y = hex(b.color); return `rgba(${x.map((v, k) => (k < 3 ? Math.round(v + (y[k]! - v) * f) : +(v + (y[k]! - v) * f).toFixed(3))).join(',')})`;
 }
 
-function Layer({ css, w, h, id }: { css: string; w: number; h: number; id: string }) {
+/** A CSS length along one axis: % of the box, px, or svh of the screen. */
+const len = (t: string, box: number, vh: number) => { const n = parseFloat(t); return t.endsWith('%') ? (n / 100) * box : t.endsWith('svh') || t.endsWith('vh') ? (n / 100) * vh : n; };
+
+function Layer({ css, w, h, id, vh }: { css: string; w: number; h: number; id: string; vh: number }) {
   const m = css.match(/^(linear|radial|conic)-gradient\((.*)\)$/s);
   if (!m) return <Rect x={0} y={0} width={w} height={h} fill={css === 'transparent' ? 'none' : css} />;
   const parts = splitTop(m[2]!);
@@ -43,14 +51,20 @@ function Layer({ css, w, h, id }: { css: string; w: number; h: number; id: strin
     let deg = 180; if (/deg|^to /.test(parts[0]!)) { const a = parts.shift()!; deg = a.startsWith('to ') ? ({ 'to right': 90, 'to left': 270, 'to top': 0, 'to bottom': 180 } as Record<string, number>)[a] ?? 180 : parseFloat(a); }
     const r = (deg * Math.PI) / 180, dx = Math.sin(r), dy = -Math.cos(r), half = (Math.abs(w * dx) + Math.abs(h * dy)) / 2;
     const stops = stopsOf(parts);
-    return <><Defs><LinearGradient id={id} gradientUnits="userSpaceOnUse" x1={w / 2 - dx * half} y1={h / 2 - dy * half} x2={w / 2 + dx * half} y2={h / 2 + dy * half}>{stops.map((s, i) => <Stop key={i} offset={s.at} stopColor={s.color} />)}</LinearGradient></Defs><Rect x={0} y={0} width={w} height={h} fill={`url(#${id})`} /></>;
+    return <><Defs><LinearGradient id={id} gradientUnits="userSpaceOnUse" x1={w / 2 - dx * half} y1={h / 2 - dy * half} x2={w / 2 + dx * half} y2={h / 2 + dy * half}>{stops.map((st, i) => <Stop key={i} offset={st.at} {...stopProps(st.color)} />)}</LinearGradient></Defs><Rect x={0} y={0} width={w} height={h} fill={`url(#${id})`} /></>;
   }
   if (m[1] === 'radial') {
-    const at = parts[0]!.match(/at\s+([\d.]+)%\s+([\d.]+)%/); if (/circle|ellipse|at /.test(parts[0]!)) parts.shift();
-    const cx = (at ? Number(at[1]) / 100 : 0.5) * w, cy = (at ? Number(at[2]) / 100 : 0.5) * h;
+    // [circle|ellipse] [rx [ry]] [at x y]; lengths in %, px or svh; no size = farthest-corner.
+    const head = /^(circle|ellipse|at\s|-?[\d.]+(px|%|svh|vh))/.test(parts[0]!) ? parts.shift()! : '';
+    const [shape, pos] = head.split(/\s*\bat\s+/);
+    const sizes = (shape ?? '').replace(/circle|ellipse/, '').trim().split(/\s+/).filter(Boolean);
+    const [px, py] = (pos ?? '50% 50%').trim().split(/\s+/);
+    const cx = len(px ?? '50%', w, vh), cy = len(py ?? '50%', h, vh);
     const far = Math.max(Math.hypot(cx, cy), Math.hypot(w - cx, cy), Math.hypot(cx, h - cy), Math.hypot(w - cx, h - cy));
+    const rx = sizes[0] ? len(sizes[0], w, vh) : far, ry = sizes[1] ? len(sizes[1], h, vh) : /circle/.test(shape ?? '') || !sizes[0] ? rx : rx;
     const stops = stopsOf(parts);
-    return <><Defs><RadialGradient id={id} gradientUnits="userSpaceOnUse" cx={cx} cy={cy} r={far} fx={cx} fy={cy}>{stops.map((s, i) => <Stop key={i} offset={s.at} stopColor={s.color} />)}</RadialGradient></Defs><Rect x={0} y={0} width={w} height={h} fill={`url(#${id})`} /></>;
+    if (rx <= 0 || ry <= 0) return null;
+    return <><Defs><RadialGradient id={id} gradientUnits="userSpaceOnUse" cx={cx} cy={cy} r={rx} fx={cx} fy={cy} gradientTransform={ry !== rx ? `translate(${cx} ${cy}) scale(1 ${ry / rx}) translate(${-cx} ${-cy})` : undefined}>{stops.map((st, i) => <Stop key={i} offset={st.at} {...stopProps(st.color)} />)}</RadialGradient></Defs><Rect x={0} y={0} width={w} height={h} fill={`url(#${id})`} /></>;
   }
   // conic: thin wedges, colors interpolated between stops (hard stops stay hard).
   let from = 0; if (/^from /.test(parts[0]!)) from = parseFloat(parts.shift()!.slice(5));
@@ -61,13 +75,13 @@ function Layer({ css, w, h, id }: { css: string; w: number; h: number; id: strin
   })}</>;
 }
 
-export function CssGradient({ css, style, children, radius = 0 }: { css: string; style?: StyleProp<ViewStyle>; children?: React.ReactNode; radius?: number }) {
+export function CssGradient({ css, style, children, radius = 0, vh }: { css: string; style?: StyleProp<ViewStyle>; children?: React.ReactNode; radius?: number; /** screen height for svh units */ vh?: number }) {
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
   const layers = splitTop(css).reverse(); // CSS paints the first layer on top
   const uid = React.useId().replace(/[^a-z0-9]/gi, '');
   return (
     <View style={[{ overflow: 'hidden', borderRadius: radius }, style]} onLayout={(e: LayoutChangeEvent) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
-      {size ? <Svg width={size.w} height={size.h} style={{ position: 'absolute' }}>{layers.map((l, i) => <Layer key={i} css={l} w={size.w} h={size.h} id={`g${uid}${i}`} />)}</Svg> : null}
+      {size ? <Svg width={size.w} height={size.h} style={{ position: 'absolute' }}>{layers.map((l, i) => <Layer key={i} css={l} w={size.w} h={size.h} vh={vh ?? size.h} id={`g${uid}${i}`} />)}</Svg> : null}
       {children}
     </View>
   );

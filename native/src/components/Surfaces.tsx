@@ -1,35 +1,48 @@
 import React from 'react';
-import { StyleSheet, View, type StyleProp, type ViewStyle, Pressable } from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle, Pressable, useWindowDimensions } from 'react-native';
+import { Image } from 'expo-image';
+import { CssGradient } from './CssGradient';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Defs, RadialGradient, Rect, Stop, Path } from 'react-native-svg';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { layout, radius } from '@native/theme/tokens';
 import { InCard, useInk } from '@native/theme/ink';
 
+const PHOTOS: Record<string, number> = {
+  'midnight-ballerina': require('../../assets/themes/midnight-ballerina.webp'),
+  'pretty-toxic': require('../../assets/themes/pretty-toxic.webp'),
+  'malibu-mugshot': require('../../assets/themes/malibu-mugshot.webp'),
+  'all-american-girl': require('../../assets/themes/all-american-girl.webp'),
+  'hot-summer-nights': require('../../assets/themes/hot-summer-nights.webp'),
+};
+
 /**
- * The atmospheric page background: the theme's base color with four soft blooms in the same places
- * as Muse Web's atmosphere (3%/16%, 97%/20%, 72%/92%, 48%/43%), plus a few faint stars.
+ * The page environment, painted exactly as app/atmosphere.css does from each theme's own layer lists (generated):
+ * photo themes show their photograph fixed to the screen (100% 100%, or cover from the right for All-American
+ * Girl) with any overlay; every other theme paints its background colour, the bloom layers (::before), the pool
+ * layers (::after) and the grain haze at .35. On the web those layers span the whole page; here they are laid over
+ * a page three screens tall, anchored at the top, so the opening view has the web's composition.
  */
 export const Atmosphere = React.memo(function Atmosphere() {
   const { theme } = useTheme();
-  const { background, atmosphere1, atmosphere2, atmosphere3, atmosphere4, star1, star2, star3 } = theme.c;
-  const blooms: [string, number, number, number][] = [
-    [atmosphere1, 0.03, 0.16, 0.62], [atmosphere2, 0.97, 0.2, 0.66], [atmosphere3, 0.72, 0.92, 0.7], [atmosphere4, 0.48, 0.43, 0.5],
-  ];
-  const strength = theme.dark ? 0.55 : 0.42;
+  const { height } = useWindowDimensions();
+  const { background, star1, star2, star3 } = theme.c;
+  const a = theme.atmosphere as { photo: { file: string | null; overlay: string; fit: string; align: string } | null; bloom: string; pool: string; haze: string };
+  const photo = a.photo?.file ? PHOTOS[a.photo.file] : undefined;
+  const page = height * 3;
   return (
-    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: background }]}>
-      <Svg width="100%" height="100%" preserveAspectRatio="none">
-        <Defs>
-          {blooms.map(([color, cx, cy, r], i) => (
-            <RadialGradient key={i} id={`b${i}`} cx={`${cx * 100}%`} cy={`${cy * 100}%`} rx={`${r * 100}%`} ry={`${r * 55}%`} fx={`${cx * 100}%`} fy={`${cy * 100}%`}>
-              <Stop offset="0" stopColor={color} stopOpacity={strength} />
-              <Stop offset="1" stopColor={color} stopOpacity={0} />
-            </RadialGradient>
-          ))}
-        </Defs>
-        {blooms.map((_, i) => <Rect key={i} x="0" y="0" width="100%" height="100%" fill={`url(#b${i})`} />)}
-      </Svg>
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: background, overflow: 'hidden' }]}>
+      {photo ? (
+        <>
+          <Image source={photo} style={StyleSheet.absoluteFill} contentFit={a.photo!.fit === 'cover' ? 'cover' : 'fill'} contentPosition={a.photo!.align === 'right' ? 'right center' : 'center'} />
+          {a.photo!.overlay ? <CssGradient css={a.photo!.overlay} vh={height} style={StyleSheet.absoluteFill} /> : null}
+        </>
+      ) : (
+        <>
+          <CssGradient css={[a.pool, a.bloom].filter((l) => l && l !== 'none').join(', ') || 'transparent'} vh={height} style={{ position: 'absolute', top: 0, left: 0, right: 0, height: page }} />
+          {a.haze && a.haze !== 'none' ? <CssGradient css={a.haze} vh={height} style={{ position: 'absolute', top: 0, left: 0, right: 0, height: page, opacity: 0.35 }} /> : null}
+        </>
+      )}
       <Stars colors={[star1, star2, star3]} />
     </View>
   );
