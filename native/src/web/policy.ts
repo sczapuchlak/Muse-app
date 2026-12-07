@@ -25,7 +25,7 @@ export function navigationAction(value: string, origin: string): NavigationActio
 }
 
 export type PageAppearance = { background: string; dark: boolean };
-/** This bridge accepts display metadata only. It cannot read auth or invoke native data/HealthKit APIs. */
+/** Appearance messages contain display metadata only; no credentials or domain operations. */
 export function pageAppearance(data: string, source: string, origin: string): PageAppearance | null {
   if (navigationAction(source, origin) !== 'internal' || data.length > 256) return null;
   try {

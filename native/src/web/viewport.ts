@@ -9,12 +9,14 @@ export function nativeViewportScript(insets: NativeInsets, origin: string): stri
       --muse-native-bottom: max(env(safe-area-inset-bottom, 0px), ${px(insets.bottom)});
       --muse-native-left: max(env(safe-area-inset-left, 0px), ${px(insets.left)});
       --muse-native-right: max(env(safe-area-inset-right, 0px), ${px(insets.right)});
+      --muse-native-nav-height: calc(70px + var(--muse-native-bottom));
+      --muse-native-dock-bottom: calc(var(--muse-native-nav-height) + 8px);
     }
     @media (max-width: 1023px) {
       .muse-app-shell .muse-global-bar { display: none !important; }
       .muse-app-shell .muse-app-main {
         padding-top: var(--muse-native-top);
-        padding-bottom: calc(100px + var(--muse-native-bottom));
+        padding-bottom: calc(var(--muse-native-nav-height) + var(--space-4));
         padding-inline: var(--muse-native-left) var(--muse-native-right);
       }
       .muse-app-shell::before { content: none !important; }
@@ -33,12 +35,42 @@ export function nativeViewportScript(insets: NativeInsets, origin: string): stri
         padding: 6px max(var(--space-3), var(--muse-native-right)) calc(6px + var(--muse-native-bottom)) max(var(--space-3), var(--muse-native-left));
       }
       #muse-more-navigation.muse-popover-panel {
-        bottom: calc(80px + var(--muse-native-bottom)) !important;
+        bottom: var(--muse-native-dock-bottom) !important;
         max-height: calc(100dvh - 120px - var(--muse-native-top) - var(--muse-native-bottom)) !important;
       }
       :root .muse-drawer-header { padding-top: calc(var(--space-3) + var(--muse-native-top)) !important; }
       :root .muse-drawer-content { padding-bottom: calc(var(--space-8) + var(--muse-native-bottom)) !important; }
       :root .muse-modal { max-height: calc(100dvh - 24px - var(--muse-native-top) - var(--muse-native-bottom)) !important; }
+      :root .mj-live-compose, :root .muse-collections-select-bar, :root .muse-rt-dock {
+        bottom: var(--muse-native-dock-bottom) !important;
+      }
+      :root .mj-live-compose::after { height: var(--muse-native-dock-bottom); }
+      :root .mj-sheet-inner {
+        padding-top: max(10px, var(--muse-native-top));
+        padding-bottom: max(12px, var(--muse-native-bottom));
+      }
+      :root .mj-lightbox {
+        padding-top: max(16px, var(--muse-native-top));
+        padding-bottom: max(16px, var(--muse-native-bottom));
+      }
+      :root .muse-rt-runner {
+        padding: calc(10px + var(--muse-native-top)) calc(16px + var(--muse-native-right)) calc(12px + var(--muse-native-bottom)) calc(16px + var(--muse-native-left));
+      }
+    }
+    @media (max-width: 640px) {
+      :root[data-mobile-density=compact] .muse-app-shell .muse-page {
+        --page-padding: 12px;
+        --card-padding: 12px;
+        --dl-pad-panel: 14px;
+        --grid-gap: 10px;
+        --module-section-gap: 14px;
+        --module-card-gap: 10px;
+        --module-nav-gap: 8px;
+        --module-toolbar-gap: 8px;
+        --module-week-gap: 8px;
+        --header-content-gap: 12px;
+        --header-copy-gap: 6px;
+      }
     }
   `;
   return `(() => {

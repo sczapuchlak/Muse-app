@@ -6,6 +6,11 @@ import { WebView } from 'react-native-webview';
 import { navigationAction, pageAppearance, recoveryOrigin } from './policy';
 import { webBootstrap } from './bootstrap';
 import { nativeViewportScript } from './viewport';
+import { randomUUID } from 'expo-crypto';
+import * as Sharing from 'expo-sharing';
+import { shareBootstrap } from './share-bootstrap';
+import { parseShareRequest } from './share-policy';
+import { presentShare } from './native-share';
 
 /** One document owns all ordinary routes, immersive editors, web stores, and the actual Muse navigation. */
 export function MuseWebApp() {
@@ -19,6 +24,9 @@ export function MuseWebApp() {
   const web = useRef<WebView<{}>>(null);
   const canGoBack = useRef(false);
   const currentUrl = useRef('');
+  const sharing = useRef(false);
+  const [shareToken] = useState(randomUUID);
+  const [fileSharing, setFileSharing] = useState(false);
   const [appearance, setAppearance] = useState({ background: '#f8f5fd', dark: false });
   const [loading, setLoading] = useState(true);
   const [failure, setFailure] = useState<string | null>(null);
@@ -26,8 +34,15 @@ export function MuseWebApp() {
   // Stable source: theme/keyboard/message updates must never reload a document or reset unsaved work.
   const source = useMemo(() => origin ? { uri: `${origin}/` } : null, [origin]);
   const viewport = useMemo(() => origin ? nativeViewportScript(insets, origin) : '', [origin, insets.top, insets.bottom, insets.left, insets.right]);
-  const bootstrap = useMemo(() => origin ? `${webBootstrap(origin)}\n${viewport}` : '', [origin, viewport]);
+  const shareScript = useMemo(() => origin ? shareBootstrap(origin, shareToken, fileSharing) : '', [origin, shareToken, fileSharing]);
+  const bootstrap = useMemo(() => origin ? `${webBootstrap(origin)}\n${viewport}\n${shareScript}` : '', [origin, viewport, shareScript]);
   useEffect(() => { if (viewport) web.current?.injectJavaScript(viewport); }, [viewport]);
+  useEffect(() => { if (shareScript) web.current?.injectJavaScript(shareScript); }, [shareScript]);
+  useEffect(() => {
+    let mounted = true;
+    void Sharing.isAvailableAsync().then(available => { if (mounted) setFileSharing(available); }).catch(() => undefined);
+    return () => { mounted = false; };
+  }, []);
   useEffect(() => {
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
       if (!canGoBack.current) return false;
@@ -68,7 +83,13 @@ export function MuseWebApp() {
         injectedJavaScriptForMainFrameOnly
         onMessage={({ nativeEvent }) => {
           const next = pageAppearance(nativeEvent.data, nativeEvent.url, origin);
-          if (next) setAppearance(previous => previous.background === next.background && previous.dark === next.dark ? previous : next);
+          if (next) { setAppearance(previous => previous.background === next.background && previous.dark === next.dark ? previous : next); return; }
+          const request = parseShareRequest(nativeEvent.data, nativeEvent.url, origin, shareToken);
+          if (!request) return;
+          const respond = (outcome: string) => web.current?.injectJavaScript(`window.__museNativeShareResult?.(${JSON.stringify(shareToken)}, ${JSON.stringify(request.id)}, ${JSON.stringify(outcome)}); true;`);
+          if (sharing.current) { respond('error'); return; }
+          sharing.current = true;
+          void presentShare(request).then(respond).catch(() => respond('error')).finally(() => { sharing.current = false; });
         }}
         onNavigationStateChange={(state) => { canGoBack.current = state.canGoBack; currentUrl.current = state.url; }}
         onLoadStart={() => { setLoading(true); setFailure(null); }}
@@ -95,6 +116,7 @@ export function MuseWebApp() {
         javaScriptCanOpenWindowsAutomatically={false}
         allowsInlineMediaPlayback
         mediaPlaybackRequiresUserAction
+        mediaCapturePermissionGrantType="prompt"
         textZoom={100}
       /> : null}
       {loading && !failure && !configuration.error ? <View pointerEvents="none" style={styles.loading} accessibilityLabel="Opening Muse" accessibilityRole="progressbar"><ActivityIndicator color={ink} /></View> : null}

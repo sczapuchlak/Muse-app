@@ -11,7 +11,10 @@
       "supportsTablet": true,
       "bundleIdentifier": "life.hellomuse.app",
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSCameraUsageDescription": "Take a photo when you choose to add one to Muse.",
+        "NSPhotoLibraryUsageDescription": "Choose photos to add to your journal, boards, and other Muse records.",
+        "NSMicrophoneUsageDescription": "Use your microphone when you choose to record in Muse."
       }
     },
     "web": {
@@ -22,6 +25,7 @@
       "expo-status-bar",
       "expo-secure-store",
       "expo-font",
+      "expo-sharing",
       [
         "expo-splash-screen",
         {

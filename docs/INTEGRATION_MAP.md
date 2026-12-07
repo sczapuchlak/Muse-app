@@ -18,7 +18,7 @@ Write down the answers before you build. Put them in the PR description or the f
 
 ### Native recovery transport boundary (December 6, 2026)
 
-The Expo shell embeds the existing Staging web application in one persistent WebView. It owns no domain records, copies no module data and mounts no competing native module stores. Existing Supabase owners, optional relationships, IDs and history/name snapshots are unchanged. The current native message boundary accepts only validated theme display metadata from the allowed origin; it does not grant authentication, data-write or HealthKit access. Native integrations/offline storage remain future boundary work, not a new canonical source. The full Cohesion Check and quality gates are recorded in [MUSE_NATIVE_HANDOFF](MUSE_NATIVE_HANDOFF.md).
+The Expo shell embeds the existing Staging web application in one persistent WebView. It owns no domain records, copies no module data and mounts no competing native module stores. Existing Supabase owners, optional relationships, IDs and history/name snapshots are unchanged. The native message boundary accepts validated theme display metadata and session-scoped Share/Save requests from the allowed origin. Export files are temporary snapshots, never canonical records: native writes only a bounded cache file, offers the system sheet and deletes the temporary directory after dismissal/error. It grants no authentication, domain-data-write or HealthKit access. Additional native integrations and offline storage remain future boundary work, not a new canonical source. The full Cohesion Check and quality gates are recorded in [MUSE_NATIVE_HANDOFF](MUSE_NATIVE_HANDOFF.md).
 
 ### Muse Journal V1 (Everyday → Journal)
 
