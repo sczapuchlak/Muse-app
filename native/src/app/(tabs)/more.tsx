@@ -1,1 +1,1 @@
-import React from 'react';import { Screen } from '@native/components/Screen';export default function S(){return <Screen title="more" />;}
+export { MoreScreen as default } from '@native/features/more/MoreScreen';

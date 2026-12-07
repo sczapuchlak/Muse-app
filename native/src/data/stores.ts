@@ -37,13 +37,23 @@ function reg(): Registry & { profile: DailyProfile } {
 }
 
 export const stores = {
-  planner: () => { const r = reg(); return (r.planner ??= PlannerStore.forClient(supabase(), r.profile.timeZone)); },
+  planner: () => { const r = reg(); if (!r.planner) { r.planner = PlannerStore.forClient(supabase(), r.profile.timeZone); link(r); } return r.planner; },
   rituals: () => { const r = reg(); const c = supabase(); return (r.rituals ??= new RitualsStore({ read: () => readRituals(c), write: (v, id, s, a) => writeRituals(c, v, id, s, a) })); },
   wellness: () => { const r = reg(); const c = supabase(); return (r.wellness ??= new WellnessStore({ read: () => readWellness(c), write: (v, id, s) => writeWellness(c, v, id, s) })); },
   money: () => { const r = reg(); const c = supabase(); return (r.money ??= new MoneyStore({ read: () => readMoney(c), write: (v, id, s) => writeMoney(c, v, id, s) })); },
   notes: () => { const r = reg(); const c = supabase(); return (r.notes ??= new NotesStore({ read: () => readNotes(c), write: (v, id, s) => writeNotes(c, v, id, s) })); },
-  daily: () => { const r = reg(); return (r.daily ??= new DailyStore(supabase(), r.profile)); },
+  daily: () => { const r = reg(); if (!r.daily) { r.daily = new DailyStore(supabase(), r.profile); link(r); } return r.daily; },
 };
+
+/** Same coupling as components/PlannerStore.tsx: priorities live in both, so each refreshes the other. */
+let linked: Registry | null = null;
+function link(r: Registry) {
+  if (!r.planner || !r.daily || linked === r) return;
+  linked = r;
+  const planner = r.planner, daily = r.daily;
+  daily.subscribeChanges((kind) => { if (kind === 'priorities') void planner.load(true); });
+  planner.setOnChange(() => daily.refresh());
+}
 export const currentProfile = () => reg().profile;
 
 type Loadable<V> = { subscribe: (fn: () => void) => () => void; getSnapshot: () => V; load: (force?: boolean) => Promise<void> | undefined; hasPending: () => boolean };
@@ -52,9 +62,9 @@ type Loadable<V> = { subscribe: (fn: () => void) => () => void; getSnapshot: () 
  * Subscribe a screen to one shared store. Loads on first use; when the app returns to the foreground
  * it re-reads (unless edits are pending), so a change made on the web shows up on the phone.
  */
-export function useModule<V>(get: () => Loadable<V>): [V, ReturnType<typeof get>] {
+export function useModule<S extends Loadable<any>>(get: () => S): [ReturnType<S['getSnapshot']>, S] { // eslint-disable-line @typescript-eslint/no-explicit-any
   const store = get();
-  const view = useSyncExternalStore(store.subscribe, store.getSnapshot);
+  const view = useSyncExternalStore(store.subscribe, store.getSnapshot) as ReturnType<S['getSnapshot']>;
   useEffect(() => {
     void store.load();
     const sub = AppState.addEventListener('change', (s) => { if (s === 'active' && !store.hasPending()) void store.load(true); });
