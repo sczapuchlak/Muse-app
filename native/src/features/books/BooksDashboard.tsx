@@ -24,6 +24,7 @@ import { supabase } from '@native/lib/supabase';
 import { monthDay } from '@native/data/hooks';
 import { Cover, LogSheet } from './BooksScreen';
 import { BookEditor } from './BookEditor';
+import { monthInk } from './PlanArt';
 import { GoalSheet } from './BooksEditors';
 import { ReadingTimerCard, startTimer, useReadingTimer } from './ReadingTimer';
 import { useProfile } from '@native/data/session';
@@ -144,7 +145,7 @@ export function BooksDashboard({ records, today, reload, onTab }: { records: Whi
                 </View>
                 <Text variant="meta" numberOfLines={2} style={{ fontFamily: fonts.uiSemibold }}>{i.book.title}</Text>
                 <Text variant="meta" tone="muted" numberOfLines={1} style={{ fontSize: 10 }}>{i.book.author || 'Author not recorded'}</Text>
-                <Text variant="meta" tone="accent" style={{ fontSize: 10 }}>{i.kind === 'month' ? monthShort(i.period) : 'Anytime'}</Text>
+                <Text variant="meta" color={i.kind === 'month' ? monthInk(theme.c, i.period).m : undefined} tone="accent" style={{ fontSize: 10, fontFamily: fonts.uiSemibold }}>{i.kind === 'month' ? monthShort(i.period) : 'Anytime'}</Text>
               </Pressable>
             ))}
           </ScrollView>

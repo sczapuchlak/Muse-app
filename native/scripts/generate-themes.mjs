@@ -61,7 +61,7 @@ const MAP = {
   focus: ['--focus-ring'], link: ['--link-ink'], info: ['--information-accent'], urgency: ['--urgency-ink'], success: ['--success-primary'],
   washPrimary: ['--wash-aqua'], washSecondary: ['--wash-purple'], washPop: ['--wash-pink'],
   inkPrimary: ['--ink-aqua'], inkSecondary: ['--ink-purple'], inkPop: ['--ink-pink'],
-  chart1: ['--chart-1'], chart2: ['--chart-2'], chart3: ['--chart-3'], chart4: ['--chart-4'], chart5: ['--chart-5'],
+  chart1: ['--chart-1'], chart2: ['--chart-2'], chart3: ['--chart-3'], chart4: ['--chart-4'], chart5: ['--chart-5'], chart6: ['--chart-6'], chart7: ['--chart-7'], chart8: ['--chart-8'],
   star1: ['--star-1'], star2: ['--star-2'], star3: ['--star-3'],
   cardInk: ['--tone-card-ink', '--foreground'], cardMuted: ['--tone-card-muted', '--text-muted'], cardAccent: ['--tone-card-accent', '--ink-purple'],
   cardIcon1: ['--tone-card-icon-1', '--icon-gradient-start'], cardIcon2: ['--tone-card-icon-2', '--icon-gradient-middle'], cardIcon3: ['--tone-card-icon-3', '--icon-gradient-end'],

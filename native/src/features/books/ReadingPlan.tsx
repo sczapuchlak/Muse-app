@@ -16,6 +16,7 @@ import { withAlpha } from '@native/theme/ink';
 import { supabase } from '@native/lib/supabase';
 import { Cover } from './BooksScreen';
 import { usePlanEntries, GoalBar } from './BooksDashboard';
+import { SeasonMotif, monthInk } from './PlanArt';
 
 /**
  * Reading Plan (the web's ReadingPlans, full variant): a month or year shelf of planned books in your order, drag to
@@ -60,7 +61,7 @@ export function ReadingPlan({ records, today }: { records: WhimsyRecords; today:
       <DateStepper label={periodLabel(kind, period)} isToday={period === periodOf(kind, today)} onPrev={() => { setPeriod(shiftPeriod(kind, period, -1)); setSpin(null); }} onNext={() => { setPeriod(shiftPeriod(kind, period, 1)); setSpin(null); }} onToday={() => setPeriod(periodOf(kind, today))} />
       <Card>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-          <IconTile name="calendar" size={24} tone={1} />
+          {kind === 'month' ? <SeasonMotif month={period} size={34} /> : <IconTile name="calendar" size={24} tone={1} />}
           <View style={{ flex: 1 }}><Text variant="section">{periodLabel(kind, period)}</Text><Text variant="meta" tone="muted">{books.length} planned · {finished} finished</Text></View>
           <Chip icon="sparkle" label="Spin a book" onPress={doSpin} />
         </View>
@@ -82,7 +83,7 @@ export function ReadingPlan({ records, today }: { records: WhimsyRecords; today:
                 <Cover book={r.book} size={36} />
                 <View style={{ flex: 1 }}>
                   <Text variant="label" numberOfLines={2} style={r.book.status === 'finished' ? { textDecorationLine: 'line-through', opacity: 0.6 } : undefined}>{r.book.title}</Text>
-                  <Text variant="meta" tone="muted" numberOfLines={1}>{r.book.author || 'Author not recorded'} · {PLAN_STATUS_LABEL[r.book.status]}{kind === 'year' && r.kind === 'month' ? ` · ${periodLabel('month', r.period)}` : ''}</Text>
+                  <Text variant="meta" tone="muted" numberOfLines={1}>{r.book.author || 'Author not recorded'} · {PLAN_STATUS_LABEL[r.book.status]}{kind === 'year' && r.kind === 'month' ? <Text variant="meta" color={monthInk(theme.c, r.period).m}>{` · ${periodLabel('month', r.period)}`}</Text> : ''}</Text>
                 </View>
                 {r.kind === kind ? <IconButton icon="more" size={16} label={`Options for ${r.book.title}`} onPress={() => Alert.alert(r.book.title, undefined, [
                   { text: `Move to ${periodLabel(kind, shiftPeriod(kind, period, 1))}`, onPress: () => void run(movePlanBook(supabase(), kind, period, shiftPeriod(kind, period, 1), r.bookId)) },
