@@ -11,7 +11,7 @@ Muse iPhone preserves the actual existing web application's hierarchy, layouts, 
 - Keep Muse’s themes, glass, gradients, typefaces, artwork, section names and data behavior. Use the Riot Club screenshot as a density reference only, never as a replacement visual language. Tighten container padding, navigation tracks and unused header space; keep the dashboard greeting at its original size.
 - Planner day cards use the remaining viewport down to the persistent nav, with a small gap. More tasks may grow the document; do not crop them to force a fixed height.
 - Journal preferences belongs in the same full-width toolbar as journal, companion and New entry. An empty workspace fits the remaining phone viewport; longer writing/conversations grow naturally. Mic/photo/Send stay in normal card flow, not sticky over earlier words. Very short viewports may scroll rather than hide content or controls.
-- Other module settings belongs across from the title at top right. Cosmic Profile is a compact top-right control; its zodiac mark and details still open the original profile, and the header stars stay close to the Observatory title.
+- Other module settings belongs across from the title at top right. Cosmic Profile is a compact top-right zodiac control with a readable Profile label; full details remain in its accessible label/title and original profile modal, and the header stars stay close to the Observatory title.
 - Books keeps one featured Current read and two Also reading cards side by side in the existing paged carousel, with swipe and previous/next access. The card must not grow taller as the reading list grows. Life Atlas’s phone hero stacks its copy, constellation and three count cells so labels never overlap.
 
 “Be the muse of your own life.”

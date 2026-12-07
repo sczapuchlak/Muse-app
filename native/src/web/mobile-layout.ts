@@ -1,4 +1,4 @@
-/** Dimensions and placement only. Theme paints, typefaces, records and actions stay with Muse Web. */
+/** Native phone layout and contrast fixes, using Muse Web’s own theme roles, typefaces and actions. */
 const page = ':root .muse-app-shell .muse-page.muse-page';
 export const mobileLayoutStyles = `
 :root .muse-app-shell .muse-page .muse-native-journal-settings,
@@ -24,7 +24,8 @@ export const mobileLayoutStyles = `
   ${page} .muse-planner-layout .muse-day-content { flex: 1 0 auto; overflow: visible; }
   ${page} .muse-planner-day-heading { padding-bottom: 8px; margin-bottom: 8px; }
   ${page} .muse-planner-mobile-week { margin-bottom: 8px; }
-  ${page} .muse-planner-empty { padding-top: 28px !important; }
+  /* Keep the 50px crescent and its top offset clear of the sentence. */
+  ${page} .muse-planner-day .muse-planner-empty { padding-top: 76px !important; }
 
   /* Journal: a viewport-sized starting page, then normal document flow as words accumulate. */
   ${page}.mj-page[data-native-journal-toolbar] > .muse-header-layout > .muse-header-context { display: none; }
@@ -69,32 +70,30 @@ export const mobileLayoutStyles = `
   ${page} .muse-lifeatlas-counts { gap: 6px; }
   ${page} .muse-lifeatlas-counts > div { min-width: 0; padding: 8px; }
   ${page} .muse-lifeatlas-counts dt { white-space: normal; overflow-wrap: anywhere; letter-spacing: .04em; }
+  ${page} .muse-lifeatlas-empty { padding: 14px; background: linear-gradient(var(--glass-background),var(--glass-background)),var(--background); color: var(--tone-card-ink,var(--foreground)); }
+  ${page} .muse-lifeatlas-empty :is(p,.muse-lifeatlas-empty-title,.text-button) { color: inherit; }
+  ${page} .muse-lifeatlas-empty .text-button { text-decoration: underline; text-underline-offset: 3px; }
 
   /* Keep the cosmic profile beside the title, with its original zodiac mark and theme treatment. */
-  ${page}.muse-observatory > .muse-header-layout { padding-right: 100px; position: relative; margin-bottom: 0; }
-  ${page}.muse-observatory .muse-header-title-row { flex-wrap: nowrap; gap: 4px; }
-  ${page}.muse-observatory .muse-header-title-row h1 { flex: 1 1 0; min-width: 0; }
-  ${page}.muse-observatory .muse-header-signature { align-self: center; }
-  ${page}.muse-observatory .muse-native-cosmic-profile { display: inline-flex; position: absolute; top: 0; right: 0; width: 94px; min-height: 44px; padding: 4px; gap: 5px; }
-  ${page}.muse-observatory .muse-native-cosmic-profile .muse-zodiac-tile { width: 24px; height: 24px; flex: 0 0 24px; }
-  ${page}.muse-observatory .muse-native-cosmic-profile > span:last-child { font-size: .66rem; min-width: 0; }
-  ${page}.muse-observatory .muse-native-cosmic-profile small { font-size: .55rem; letter-spacing: .03em; }
+  ${page}.muse-observatory > .muse-header-layout { padding-right: 62px; position: relative; margin-bottom: 0; }
+  ${page}.muse-observatory .muse-header-title-row { display: block; }
+  ${page}.muse-observatory .muse-header-title-row h1 { display: inline; }
+  ${page}.muse-observatory .muse-header-title-row > .muse-header-signature { display: inline-flex; vertical-align: middle; margin-left: 6px; padding-top: 0; }
+  ${page}.muse-observatory .muse-native-cosmic-profile { display: flex; flex-direction: column; align-items: center; justify-content: center; position: absolute; top: 0; right: 0; box-sizing: border-box; width: 54px; min-height: 60px; padding: 5px 3px; gap: 3px; border-radius: 14px; }
+  ${page}.muse-observatory .muse-native-cosmic-profile .muse-zodiac-tile { width: 28px; height: 28px; flex: 0 0 28px; }
+  ${page}.muse-observatory .muse-native-cosmic-profile .muse-native-profile-label { font-size: 11px; line-height: 14px; white-space: nowrap; letter-spacing: 0; }
   ${page}.muse-observatory .muse-whimsy-experience-header { margin: 0; padding: 0; }
   ${page}.muse-observatory .muse-whimsy-experience-side { gap: 0; justify-items: start; }
   ${page}.muse-observatory .muse-whimsy-experience-context { text-align: left; margin: 0; }
   ${page}.muse-observatory .muse-whimsy-experience-actions:has(> [data-native-relocated-source]) { display: none; }
   ${page} [data-native-relocated-source] { display: none !important; }
 }
-@media (max-width: 360px) {
-  ${page}.muse-observatory .muse-header-title-row { flex-wrap: wrap; }
-  ${page}.muse-observatory .muse-header-title-row h1 { flex-basis: 100%; }
-}
 `;
 
 export function nativeMobileLayoutScript(origin: string): string {
   return `(() => {
     if (location.origin !== ${JSON.stringify(origin)} || window.top !== window.self) return;
-    const version = 'compact-screens-2';
+    const version = 'compact-screens-3';
     if (window.__museMobileLayout?.version === version) { window.__museMobileLayout.refresh(); return; }
     window.__museMobileLayout?.dispose();
     let frame = 0, disposed = false;
@@ -116,7 +115,16 @@ export function nativeMobileLayoutScript(origin: string): string {
         target.append(button);
       }
       if (original.dataset.nativeRelocatedSource !== key) original.dataset.nativeRelocatedSource = key;
-      if (button.innerHTML !== original.innerHTML) button.innerHTML = original.innerHTML;
+      const mark = key === 'cosmic-profile' ? original.querySelector('.muse-zodiac-tile,.muse-sign-medallion') : null;
+      const content = mark ? mark.outerHTML + '<span class="muse-native-profile-label">Profile</span>' : original.innerHTML;
+      if (button.innerHTML !== content) button.innerHTML = content;
+      if (key === 'cosmic-profile') {
+        const heading = original.querySelector('small')?.textContent.trim() || 'My Cosmic Profile';
+        const details = original.textContent.replace(heading, '').trim();
+        const label = (heading + (details ? ' — ' + details : '')).replace(/\\s+/g, ' ');
+        if (button.getAttribute('aria-label') !== label) button.setAttribute('aria-label', label);
+        if (button.title !== label) button.title = label;
+      }
       button.disabled = original.disabled;
       if (target.classList.contains('mj-toolbar') && target.lastElementChild !== button) target.append(button);
     }
