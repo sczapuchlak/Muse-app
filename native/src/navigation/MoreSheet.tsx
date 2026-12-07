@@ -1,9 +1,14 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, Linking, Modal, PanResponder, Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
+import { Animated, Linking, Modal, PanResponder, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import Svg, { Path } from 'react-native-svg';
+import { usePathname } from 'expo-router';
+import { fonts, radius } from '@native/theme/tokens';
+import { signOut } from '@native/data/session';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from '@native/components/Text';
-import { IconTile, Icon } from '@native/components/Icon';
+import { Icon } from '@native/components/Icon';
 import { tap } from '@native/components/Controls';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { withAlpha } from '@native/theme/ink';
@@ -29,36 +34,51 @@ export function MoreSheet({ visible, onClose }: { visible: boolean; onClose: () 
   })).current;
   const go = (d: (typeof moreDestinations)[number]) => { tap(); onClose(); if (d.route) router.push(d.route as never); else void Linking.openURL(`${webOrigin}${d.href}`); };
   const groups = ['Everyday', 'Life', 'Whimsy', 'Tools'] as const;
-  let tone = 0;
+  const path = usePathname();
   return (
     <Modal visible={visible} transparent animationType="none" onRequestClose={close} statusBarTranslucent>
       <Pressable accessibilityLabel="Close More" onPress={close} style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.28)' }} />
       <Animated.View {...pan.panHandlers} accessibilityViewIsModal
-        style={{ transform: [{ translateY: y }], maxHeight: height * 0.56, backgroundColor: theme.c.surfaceRaised, borderTopLeftRadius: 22, borderTopRightRadius: 22, paddingBottom: insets.bottom + 10, paddingHorizontal: 12, borderTopWidth: 1, borderColor: theme.c.border }}>
+        style={{ transform: [{ translateY: y }], maxHeight: height * 0.62, backgroundColor: theme.c.surfaceRaised, borderTopLeftRadius: 22, borderTopRightRadius: 22, paddingBottom: insets.bottom + 10, paddingHorizontal: 12, borderTopWidth: 1, borderColor: theme.c.border }}>
         <View style={{ alignItems: 'center', paddingVertical: 6 }}><View style={{ width: 38, height: 5, borderRadius: 3, backgroundColor: withAlpha(theme.c.cardMuted, 0.35) }} /></View>
         <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 4 }}>
-          <Text variant="section" color={theme.c.cardInk} style={{ flex: 1 }}>More of Muse</Text>
-          <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={close} hitSlop={10} style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: withAlpha(theme.c.cardInk, 0.06) }}><Icon name="close" size={16} color={theme.c.cardInk} /></Pressable>
+          <Text variant="eyebrow" color={theme.c.muted} style={{ flex: 1, letterSpacing: 1.4 }}>More from Muse</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={close} hitSlop={10} style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: withAlpha(theme.c.muted, 0.12) }}><Icon name="close" size={16} color={theme.c.muted} /></Pressable>
         </View>
         <ScrollView showsVerticalScrollIndicator={false} bounces={false}>
-        {groups.map((g) => {
-          const items = moreDestinations.filter((d) => d.group === g);
-          if (!items.length) return null;
-          return (
-            <View key={g} style={{ marginTop: 2 }}>
-              <Text variant="eyebrow" color={theme.c.cardMuted} style={{ marginBottom: 4 }}>{g}</Text>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
-                {items.map((d) => (
-                  <Pressable key={d.id} accessibilityRole="link" accessibilityLabel={d.route ? d.label : `${d.label}, opens Muse Web`} onPress={() => go(d)}
-                    style={({ pressed }) => ({ width: '25%', alignItems: 'center', paddingVertical: 5, gap: 3, opacity: pressed ? 0.6 : 1 })}>
-                    <IconTile name={d.icon} size={40} tone={(tone++ % 3) as 0 | 1 | 2} />
-                    <Text variant="meta" color={theme.c.cardInk} numberOfLines={1} center style={{ fontSize: 11.5 }}>{d.label}</Text>
-                  </Pressable>
-                ))}
+          {/* The web's More menu (components/AppShell.tsx + AppShell.css): groups with small uppercase labels (none for
+              Tools), rows of a prismatic icon + label, the current page in the navigation gradient with a Muse star,
+              thin dividers between groups, Log out last. */}
+          {groups.map((g, gi) => {
+            const items = moreDestinations.filter((d) => d.group === g);
+            if (!items.length) return null;
+            return (
+              <View key={g} style={gi ? { marginTop: 4, paddingTop: 6, borderTopWidth: StyleSheet.hairlineWidth, borderColor: theme.c.divider } : undefined}>
+                {g !== 'Tools' ? <Text variant="eyebrow" color={theme.c.muted} style={{ fontSize: 10, letterSpacing: 1.4, marginHorizontal: 12, marginBottom: 2 }}>{g}</Text> : null}
+                {items.map((d) => {
+                  const active = !!d.route && (path === d.route || path.startsWith(`${d.route}/`));
+                  const row = (
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44, paddingHorizontal: 12, borderRadius: radius.md, borderWidth: 1, borderColor: active ? theme.c.selectedBorder : 'transparent' }}>
+                      <Icon name={d.icon} size={20} prismatic />
+                      <Text variant="body" color={active ? theme.c.navText : theme.c.muted} style={{ flex: 1, fontFamily: active ? fonts.uiSemibold : fonts.uiMedium }} numberOfLines={1}>{d.label}</Text>
+                      {!d.route ? <Text variant="meta" color={theme.c.muted} style={{ fontSize: 10 }}>web</Text> : null}
+                      {active ? <Svg width={11} height={18} viewBox="0 0 24 40"><Path d="M12 0C13.7 15.8 15.5 17.8 24 20C15.5 22.2 13.7 24.2 12 40C10.3 24.2 8.5 22.2 0 20C8.5 17.8 10.3 15.8 12 0Z" fill={theme.c.pop} /></Svg> : null}
+                    </View>
+                  );
+                  return (
+                    <Pressable key={d.id} accessibilityRole="link" accessibilityState={{ selected: active }} accessibilityLabel={d.route ? d.label : `${d.label}, opens Muse Web`} onPress={() => go(d)} style={({ pressed }) => ({ marginVertical: 1, opacity: pressed ? 0.6 : 1 })}>
+                      {active && theme.selected ? <LinearGradient colors={theme.selected.colors} locations={theme.selected.locations} start={theme.selected.start} end={theme.selected.end} style={{ borderRadius: radius.md }}>{row}</LinearGradient> : row}
+                    </Pressable>
+                  );
+                })}
               </View>
-            </View>
-          );
-        })}
+            );
+          })}
+          <View style={{ marginTop: 4, paddingTop: 6, borderTopWidth: StyleSheet.hairlineWidth, borderColor: theme.c.divider }}>
+            <Pressable accessibilityRole="button" onPress={() => { onClose(); void signOut(); }} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44, paddingHorizontal: 12, opacity: pressed ? 0.6 : 1 })}>
+              <Icon name="logout" size={20} prismatic /><Text variant="body" color={theme.c.muted}>Log out</Text>
+            </Pressable>
+          </View>
         </ScrollView>
       </Animated.View>
     </Modal>
