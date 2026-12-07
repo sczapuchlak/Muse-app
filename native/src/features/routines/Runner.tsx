@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Alert, Modal, Pressable, ScrollView, View } from 'react-native';
+import { Alert, AppState, Modal, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import Svg, { Circle } from 'react-native-svg';
-import { current, elapsed, isDue, isPaused, isRunning, hasStarted, targetOf, results, isComplete, activeSeconds, restSeconds, pausedSeconds, longStretch, track, type Run } from '@/lib/routines/engine';
+import { current, overdue, elapsed, isDue, isPaused, isRunning, hasStarted, targetOf, results, isComplete, activeSeconds, restSeconds, pausedSeconds, longStretch, track, type Run } from '@/lib/routines/engine';
 import { clockText, span, stepTypeLabel } from '@/lib/routines/model';
 import { planMarks } from '@/lib/routines/stats';
 import { Atmosphere, Card, Divider } from '@native/components/Surfaces';
@@ -74,10 +74,30 @@ function Live({ run }: { run: Run }) {
   const live = isRunning(run), t = useNow(live), target = targetOf(run, step), spent = elapsed(run, step, t), due = isDue(run, t);
   const timed = step.type === 'countdown' || step.type === 'stopwatch' || step.type === 'rest';
   const started = hasStarted(run), paused = isPaused(run);
-  const wasDue = useRef(false);
-  useEffect(() => { if (due && !wasDue.current) void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined); wasDue.current = due; }, [due]);
-  // Auto-advance (a routine setting): a finished countdown moves on by itself.
-  useEffect(() => { if (due && run.autoAdvance && step.type !== 'stopwatch') dispatchRun({ type: 'complete' }); }, [due]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [foreground, setForeground] = useState(AppState.currentState === 'active');
+  const [ready, setReady] = useState<number | null>(null);
+  const armed = useRef(''), cancelled = useRef(''), cue = useRef('');
+  const key = `${step.key}/${track(run, step.key).extra}`, next = run.steps[run.index + 1];
+  const late = overdue(run, t);
+  useEffect(() => { const sub = AppState.addEventListener('change', state => { setForeground(state === 'active'); if (state !== 'active') { setReady(null); cancelled.current = key; } }); return () => sub.remove(); }, [key]);
+  useEffect(() => { setReady(null); }, [key]);
+  useEffect(() => {
+    if (!due || !foreground || cue.current === key) return;
+    cue.current = key;
+    if (late < 3) void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
+  }, [due, foreground, key, late]);
+  useEffect(() => {
+    if (run.autoAdvance && due && live && foreground && late < 3 && next && cancelled.current !== key && armed.current !== key) { armed.current = key; setReady(5); }
+  }, [run.autoAdvance, due, live, foreground, late, next, key]);
+  useEffect(() => {
+    if (ready === null || !due || !live || !foreground) return;
+    const id = setTimeout(() => {
+      if (AppState.currentState !== 'active') { setReady(null); return; }
+      if (ready > 1) setReady(ready - 1);
+      else { setReady(null); dispatchRun({ type: 'complete' }); if (next && next.type !== 'rest' && (next.type === 'countdown' || next.type === 'stopwatch')) dispatchRun({ type: 'start' }); }
+    }, 1000);
+    return () => clearTimeout(id);
+  }, [ready, due, live, foreground, next]);
   const big = timed ? clockText(target === null ? spent : Math.max(0, Math.ceil(target - spent - 0.05))) : `${run.index + 1}/${run.steps.length}`;
   const ring = timed ? (target ? spent / target : (spent % 60) / 60) : run.index / run.steps.length;
   return (
@@ -98,15 +118,16 @@ function Live({ run }: { run: Run }) {
         </View>
         {step.instructions ? <Text variant="quote" tone="muted" center>{step.instructions}</Text> : null}
       </View>
-      <View style={{ paddingHorizontal: 20, gap: 10 }}>
+      <View style={{ paddingHorizontal: 16, gap: 8 }}>
+        {ready !== null && due && live ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Text variant="label" style={{ flex: 1 }} accessibilityLiveRegion="polite">Next step in {ready}</Text><Button compact kind="secondary" label="Wait here" onPress={() => { cancelled.current = key; setReady(null); }} /></View> : null}
         {timed && !due ? (
           <Button label={live ? 'Pause' : paused || started ? 'Resume' : 'Start'} icon={live ? 'pause' : 'play'} onPress={() => dispatchRun({ type: live ? 'pause' : paused ? 'resume' : started ? 'resume' : 'start' })} />
-        ) : <Button label={run.index === run.steps.length - 1 ? 'Finish' : 'Done, next'} icon="check" onPress={() => dispatchRun({ type: 'complete' })} />}
+        ) : <Button label={run.index === run.steps.length - 1 ? 'Finish' : 'Done, next'} icon="check" onPress={() => { setReady(null); dispatchRun({ type: 'complete' }); }} />}
         <View style={{ flexDirection: 'row', gap: 8 }}>
           <Button compact kind="secondary" label="Back" disabled={!run.index} onPress={() => dispatchRun({ type: 'previous' })} style={{ flex: 1 }} />
           {timed && target !== null ? <Button compact kind="secondary" label="+1 min" onPress={() => dispatchRun({ type: 'extend', seconds: 60 })} style={{ flex: 1 }} /> : null}
-          {timed && due ? <Button compact kind="secondary" label="Next" onPress={() => dispatchRun({ type: 'complete' })} style={{ flex: 1 }} /> : null}
-          <Button compact kind="secondary" label="Skip" onPress={() => dispatchRun({ type: 'skip' })} style={{ flex: 1 }} />
+          {timed && due ? <Button compact kind="secondary" label="Next" onPress={() => { setReady(null); dispatchRun({ type: 'complete' }); }} style={{ flex: 1 }} /> : null}
+          <Button compact kind="secondary" label="Skip" onPress={() => { setReady(null); dispatchRun({ type: 'skip' }); }} style={{ flex: 1 }} />
         </View>
         {run.steps.length > 1 ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
