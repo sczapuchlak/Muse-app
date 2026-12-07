@@ -58,6 +58,16 @@ export function nativeViewportScript(insets: NativeInsets, origin: string): stri
       }
     }
     @media (max-width: 640px) {
+      :root .muse-app-shell[data-module="daily"] .muse-greeting {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        max-width: none;
+        font-size: clamp(1.2rem, 6.2vw, 1.65rem);
+        white-space: nowrap;
+        text-wrap: nowrap;
+      }
+      :root .muse-app-shell[data-module="daily"] .muse-inline-signature { flex-shrink: 0; margin-left: 0; }
       :root[data-mobile-density=compact] .muse-app-shell .muse-page {
         --page-padding: 12px;
         --card-padding: 12px;

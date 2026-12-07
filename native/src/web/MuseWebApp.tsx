@@ -11,6 +11,7 @@ import * as Sharing from 'expo-sharing';
 import { shareBootstrap } from './share-bootstrap';
 import { parseShareRequest } from './share-policy';
 import { presentShare } from './native-share';
+import { nativeGreetingScript } from './greeting';
 
 /** One document owns all ordinary routes, immersive editors, web stores, and the actual Muse navigation. */
 export function MuseWebApp() {
@@ -35,7 +36,9 @@ export function MuseWebApp() {
   const source = useMemo(() => origin ? { uri: `${origin}/` } : null, [origin]);
   const viewport = useMemo(() => origin ? nativeViewportScript(insets, origin) : '', [origin, insets.top, insets.bottom, insets.left, insets.right]);
   const shareScript = useMemo(() => origin ? shareBootstrap(origin, shareToken, fileSharing) : '', [origin, shareToken, fileSharing]);
-  const bootstrap = useMemo(() => origin ? `${webBootstrap(origin)}\n${viewport}\n${shareScript}` : '', [origin, viewport, shareScript]);
+  const greetingScript = useMemo(() => origin ? nativeGreetingScript(origin) : '', [origin]);
+  const bootstrap = useMemo(() => origin ? `${webBootstrap(origin)}\n${viewport}\n${shareScript}\n${greetingScript}` : '', [origin, viewport, shareScript, greetingScript]);
+  useEffect(() => { if (greetingScript) web.current?.injectJavaScript(greetingScript); }, [greetingScript]);
   useEffect(() => { if (viewport) web.current?.injectJavaScript(viewport); }, [viewport]);
   useEffect(() => { if (shareScript) web.current?.injectJavaScript(shareScript); }, [shareScript]);
   useEffect(() => {
