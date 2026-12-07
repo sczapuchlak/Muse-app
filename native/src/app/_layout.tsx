@@ -5,7 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { useFonts } from 'expo-font';
+import { useFonts, Fraunces_400Regular_Italic, Fraunces_500Medium, Fraunces_500Medium_Italic, Fraunces_600SemiBold } from '@expo-google-fonts/fraunces';
 import { PlusJakartaSans_400Regular, PlusJakartaSans_500Medium, PlusJakartaSans_600SemiBold, PlusJakartaSans_700Bold } from '@expo-google-fonts/plus-jakarta-sans';
 import { ThemeProvider, useTheme } from '@native/theme/ThemeProvider';
 import { SessionGate, useProfile } from '@native/data/session';
@@ -40,13 +40,7 @@ function Shell() {
 
 export default function RootLayout() {
   // Muse's two families (same as next/font on the web). If loading fails, the system font stands in.
-  const [loaded, error] = useFonts({
-    'MuseFrauncesDisplay-Italic500': require('../../assets/fonts/MuseFrauncesDisplay-Italic500.ttf'),
-    'MuseFrauncesDisplay-Italic400': require('../../assets/fonts/MuseFrauncesDisplay-Italic400.ttf'),
-    'MuseFrauncesEditorial-500': require('../../assets/fonts/MuseFrauncesEditorial-500.ttf'),
-    'MuseFrauncesNumeric-620': require('../../assets/fonts/MuseFrauncesNumeric-620.ttf'),
-    'MuseFrauncesQuote-Italic400': require('../../assets/fonts/MuseFrauncesQuote-Italic400.ttf'),
-    PlusJakartaSans_400Regular, PlusJakartaSans_500Medium, PlusJakartaSans_600SemiBold, PlusJakartaSans_700Bold });
+  const [loaded, error] = useFonts({ Fraunces_400Regular_Italic, Fraunces_500Medium, Fraunces_500Medium_Italic, Fraunces_600SemiBold, PlusJakartaSans_400Regular, PlusJakartaSans_500Medium, PlusJakartaSans_600SemiBold, PlusJakartaSans_700Bold });
   if (!loaded && !error) return null;
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>

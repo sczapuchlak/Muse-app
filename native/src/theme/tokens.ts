@@ -8,14 +8,12 @@ export const radius = { sm: 8, md: 12, lg: 16, xl: 22, pill: 999 } as const;
 export const layout = { gutter: 12, cardPad: 10, sectionGap: 10, rowGap: 4, minTouch: 44 } as const;
 
 export const fonts = {
-  // Fraunces exactly as the web sets it (variable font, "SOFT" 100, "WONK" 0, optical size auto), cut into static
-  // instances by scripts/make-fraunces.py at the optical size each role is drawn at (iOS can't set font axes).
-  display: 'MuseFrauncesDisplay-Italic500',
-  displayRegular: 'MuseFrauncesDisplay-Italic400',
-  editorial: 'MuseFrauncesEditorial-500',
+  display: 'Fraunces_500Medium_Italic',
+  displayRegular: 'Fraunces_400Regular_Italic',
+  editorial: 'Fraunces_500Medium',
   /** .type-numeric inside editorial numbers (weight 620): the streak count */
-  editorialNumeric: 'MuseFrauncesNumeric-620',
-  editorialItalic: 'MuseFrauncesQuote-Italic400',
+  editorialNumeric: 'Fraunces_600SemiBold',
+  editorialItalic: 'Fraunces_400Regular_Italic',
   ui: 'PlusJakartaSans_400Regular',
   uiMedium: 'PlusJakartaSans_500Medium',
   uiSemibold: 'PlusJakartaSans_600SemiBold',
