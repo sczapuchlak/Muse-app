@@ -13,6 +13,15 @@ import { useTheme } from '@native/theme/ThemeProvider';
 import { withAlpha } from '@native/theme/ink';
 import { fonts } from '@native/theme/tokens';
 
+/** CSS text-wrap: balance for two lines: break where the two halves are most even (iOS has no balance). */
+function balanced(text: string) {
+  const words = text.split(' ');
+  if (words.length < 3) return text;
+  let best = 1, diff = Infinity;
+  for (let i = 1; i < words.length; i++) { const d = Math.abs(words.slice(0, i).join(' ').length - words.slice(i).join(' ').length); if (d < diff) { diff = d; best = i; } }
+  return `${words.slice(0, best).join(' ')}\n${words.slice(best).join(' ')}`;
+}
+
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 /**
@@ -31,12 +40,11 @@ export function DailyEditHeader({ date, today, firstName, timeZone, onChange }: 
   );
   return (
     <View style={{ gap: 14, marginBottom: 6 }}>
-      <View>
-        <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: 33, lineHeight: 37, letterSpacing: -1.2, color: c.text }}>
-          {personalizedGreeting(dailyEditSample.greeting, firstName)}
-        </Text>
-        <View style={{ position: 'absolute', right: 0, bottom: -2 }}><StarCluster /></View>
-      </View>
+      {/* .muse-greeting: text-wrap:balance (two even lines on a phone), the star cluster inline after the last word */}
+      <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: 33, lineHeight: 39, letterSpacing: -1.2, color: c.text }}>
+        {balanced(personalizedGreeting(dailyEditSample.greeting, firstName))}
+        <View style={{ paddingLeft: 4, transform: [{ translateY: 6 }] }}><StarCluster /></View>
+      </Text>
       <Text style={{ fontFamily: fonts.ui, fontSize: 14, lineHeight: 21, color: c.muted }}>{mantra}</Text>
       <View style={{ flexDirection: 'row', alignItems: 'center', borderRadius: 999, borderWidth: 1, borderColor: withAlpha(c.secondary, 0.25), backgroundColor: withAlpha(theme.dark ? c.surfaceRaised : '#ffffff', theme.dark ? 0.85 : 0.82) }}>
         {step(-1)}
