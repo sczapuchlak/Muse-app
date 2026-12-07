@@ -23,7 +23,7 @@ try {
   await p.getByText('The Daily Edit',{exact:true}).waitFor();
   await p.getByText('Pilates',{exact:true}).waitFor(); // In-memory sample; never operate on a signed-in account.
   const forecast=p.getByRole('button',{name:'Read full forecast',exact:true});await forecast.waitFor();
-  check(await forecast.evaluate(n=>!!n.querySelector('[style*="linear-gradient"]')),`${width}: forecast action uses the theme gradient`);
+  check(await forecast.evaluate(n=>!!n.querySelector('[style*="linear-gradient"]')),`${width}: forecast action uses the translucent selection gradient`);
   const source=p.getByText('A little room to grow, and a little magic in the ordinary.',{exact:true});
   check(await source.evaluate(n=>getComputedStyle(n).fontFamily.includes('Jakarta')),`${width}: forecast keeps the interface face`);
   const art=p.getByLabel(/This week: .* of 7 days written/).first();await art.scrollIntoViewIfNeeded();
@@ -44,11 +44,27 @@ try {
     await p.getByRole('button',{name:'Add feeling',exact:true}).click();await p.getByRole('button',{name:'Your feelings',exact:true}).click();await p.getByRole('button',{name:'Delete',exact:true}).click();await p.getByRole('button',{name:'Confirm delete',exact:true}).click();await p.getByRole('button',{name:'Done',exact:true}).click();
     check(await p.getByRole('button',{name:'Remove feeling: A little electric',exact:true}).count()===1,'library deletion leaves the saved check-in snapshot intact');
     await p.screenshot({path:`${shots}/mood.png`});
-    for(const id of Object.keys(generatedThemes)){
+    for(const id of (process.env.MUSE_RN_FAST ? [] : Object.keys(generatedThemes))){
       await p.evaluate(id=>localStorage.setItem('muse.theme',id),id);await p.reload({waitUntil:'domcontentloaded'});await forecast.waitFor();
-      check(await forecast.evaluate(n=>!!n.querySelector('[style*="linear-gradient"]')),`${id}: native rainbow action remains a gradient`);
+      check(await forecast.evaluate(n=>!!n.querySelector('[style*="linear-gradient"]')),`${id}: native translucent action retains the selection gradient`);
+      check(await forecast.evaluate((n,color)=>{const probe=document.createElement('span');probe.style.color=color;document.body.append(probe);const expected=getComputedStyle(probe).color;probe.remove();return [...n.querySelectorAll('[dir=auto]')].some(t=>getComputedStyle(t).color===expected);},generatedThemes[id].colors.selectedText),`${id}: translucent action uses tinted selection ink`);
     }
   }
+  // Open the route directly: Expo's development warning toast can cover the bottom navigation in Chromium.
+  await p.goto(`${base}/planner`,{waitUntil:'domcontentloaded'});
+  const strip=p.getByRole('tablist',{name:'Week containing the selected day',exact:true});
+  const selector=p.getByRole('button',{name:'Tasks view: Scheduled Board',exact:true});await selector.waitFor();
+  const selectedDate=()=>strip.getByRole('tab').evaluateAll(ns=>ns.find(n=>n.querySelector('[style*="linear-gradient"]'))?.getAttribute('aria-label'));
+  const original=await selectedDate();check(!!original,`${width}: one day is visually selected`);
+  check(await strip.evaluate((n)=>n.getBoundingClientRect().bottom<=document.querySelector('[aria-label="Tasks view: Scheduled Board"]').getBoundingClientRect().top),`${width}: Planner view controls are beneath the dates`);
+  await selector.click();await p.getByRole('menuitem',{name:'Running List',exact:true}).click();
+  check(await strip.count()===1&&await selectedDate()===original,`${width}: switching to Running List keeps one shared strip and selected date`);
+  check(await p.getByRole('button',{name:'Previous week',exact:true}).count()===0,`${width}: Running List has no duplicate date-range toolbar`);
+  await p.getByRole('button',{name:'Next planning day',exact:true}).click();
+  check(await selectedDate()!==original,`${width}: shared date arrows work in Running List`);
+  await p.screenshot({path:`${shots}/running-${width}.png`});
+  await p.getByRole('button',{name:'Tasks view: Running List',exact:true}).click();await p.getByRole('menuitem',{name:'Scheduled Board',exact:true}).click();
+  check(await selectedDate()!==original,`${width}: returning to the board retains the new date`);
   check(errors.length===0,`${width}: no uncaught preview errors`);await p.close();
  }
  console.log(`${checks} real native-browser checks passed. Artifacts: ${shots}`);

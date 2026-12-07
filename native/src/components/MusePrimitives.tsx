@@ -58,17 +58,16 @@ export function GradientText({ children, colors, angle = 120, fontFamily, fontSi
  * `selected` is the shared selection role (aria-expanded/aria-pressed): selected background, border and text,
  * with the .muse-edge glow from app/surfaces.css.
  */
-export function MuseButton({ label, children, onPress, selected, primary, rainbow, disabled, style, textStyle, accessibilityLabel, height = TOUCH, align = 'center' }: { label?: string; children?: React.ReactNode; onPress?: () => void; selected?: boolean; /** .button-primary: filled with the control ink (--action-fill), on-accent text */ primary?: boolean; /** Existing theme progress gradient for rainbow actions. */ rainbow?: boolean; disabled?: boolean; style?: StyleProp<ViewStyle>; textStyle?: StyleProp<TextStyle>; accessibilityLabel?: string; height?: number; align?: 'center' | 'space-between' }) {
+export function MuseButton({ label, children, onPress, selected, primary, disabled, style, textStyle, accessibilityLabel, height = TOUCH, align = 'center' }: { label?: string; children?: React.ReactNode; onPress?: () => void; selected?: boolean; /** .button-primary: filled with the control ink (--action-fill), on-accent text */ primary?: boolean; disabled?: boolean; style?: StyleProp<ViewStyle>; textStyle?: StyleProp<TextStyle>; accessibilityLabel?: string; height?: number; align?: 'center' | 'space-between' }) {
   const { theme } = useTheme();
   const c = theme.c;
-  const content = children ?? <Text numberOfLines={1} style={[{ fontFamily: fonts.uiMedium, fontSize: rem(0.8), lineHeight: rem(0.8) * 1.2, color: primary || rainbow ? c.onAccent : selected ? c.selectedText : c.text }, textStyle]}>{label}</Text>;
+  const content = children ?? <Text numberOfLines={1} style={[{ fontFamily: fonts.uiMedium, fontSize: rem(0.8), lineHeight: rem(0.8) * 1.2, color: primary ? c.onAccent : selected ? c.selectedText : c.text }, textStyle]}>{label}</Text>;
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label} accessibilityState={{ disabled, expanded: selected }} disabled={disabled}
       onPress={() => { tap(); onPress?.(); }}
-      style={({ pressed }) => [{ minHeight: height, height, borderRadius: webRadius.control, borderWidth: 1, borderColor: primary || rainbow ? c.action : selected ? c.selectedBorder : c.border, backgroundColor: primary ? c.action : pressed ? c.washSecondary : c.surfaceSubtle, overflow: 'hidden', opacity: disabled ? 0.5 : pressed && primary ? 0.85 : 1 },
+      style={({ pressed }) => [{ minHeight: height, height, borderRadius: webRadius.control, borderWidth: 1, borderColor: primary ? c.action : selected ? c.selectedBorder : c.border, backgroundColor: primary ? c.action : pressed ? c.washSecondary : c.surfaceSubtle, overflow: 'hidden', opacity: disabled ? 0.5 : pressed && primary ? 0.85 : 1 },
         selected ? { shadowColor: c.edge2, shadowOpacity: 0.34, shadowRadius: 6, shadowOffset: { width: 0, height: 0 } } : null, style]}>
-      {rainbow ? <LinearGradient colors={[c.action, c.progress2, c.progress3]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: 'absolute', inset: 0 }} /> : null}
-      {selected && !primary && !rainbow && theme.selected ? <LinearGradient colors={theme.selected.colors} locations={theme.selected.locations} start={theme.selected.start} end={theme.selected.end} style={{ position: 'absolute', inset: 0 }} /> : null}
+      {selected && !primary && theme.selected ? <LinearGradient colors={theme.selected.colors} locations={theme.selected.locations} start={theme.selected.start} end={theme.selected.end} style={{ position: 'absolute', inset: 0 }} /> : null}
       <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: align, gap: 8, paddingHorizontal: 12 }}>{content}</View>
     </Pressable>
   );

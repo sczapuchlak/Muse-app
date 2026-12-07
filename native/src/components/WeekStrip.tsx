@@ -40,7 +40,7 @@ export function WeekStrip({ selectedDate, today, onChange, onPrevious, onNext, p
         const custom = renderNumber?.(date, selected) ?? null;
         const label = `${dateLabel(date)}${isToday ? ', today' : ''}`;
         return (
-          <Pressable key={date} accessibilityRole="tab" accessibilityLabel={label} accessibilityState={{ selected }} onPress={() => { if (!selected) { tap(); onChange(date); } }}
+          <Pressable key={date} accessibilityRole="tab" accessibilityLabel={label} accessibilityState={{ selected }} aria-selected={selected} onPress={() => { if (!selected) { tap(); onChange(date); } }}
             style={{ flex: 1, minWidth: 0, minHeight: 54, alignItems: 'center', justifyContent: 'center', gap: 4, paddingVertical: 4, borderRadius: webRadius.control, borderWidth: 1, overflow: 'hidden',
               borderColor: selected ? c.selectedBorder : 'transparent', borderBottomColor: selected ? c.selectedBorder : isToday ? c.primary : 'transparent' }}>
             {selected && theme.selected ? <LinearGradient colors={theme.selected.colors} locations={theme.selected.locations} start={theme.selected.start} end={theme.selected.end} style={{ position: 'absolute', inset: 0 }} /> : null}

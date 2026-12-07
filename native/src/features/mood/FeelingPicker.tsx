@@ -62,7 +62,7 @@ export function FeelingPicker({ visible, onClose, selectedIds, selectedQuadrants
     {mode.kind === 'create' || mode.kind === 'edit' ? <>
       <TextInput value={name} onChangeText={setName} maxLength={MAX_FEELING_NAME} accessibilityLabel="Feeling name" placeholder="Name your feeling" placeholderTextColor={c.muted} style={input} />
       <Text variant="label">How does it feel to you?</Text><Quadrants value={chosen} onChange={setChosen} />
-      {existing ? <><Text variant="meta">“{existing.name}” is already in your library.</Text><MuseButton label={`Use ${existing.name}`} onPress={() => { onSelect(existing,chosen ?? existing.quadrant); back(); }} /></> : <MuseButton label={mode.kind === 'edit' ? 'Save feeling' : 'Add feeling'} rainbow disabled={!cleanFeelingName(name) || !chosen || busy} onPress={() => void run(async () => { if (!chosen) return; if (mode.kind === 'edit') await store.update(mode.id,{ name,quadrant: chosen }); else { const e = await store.create({ name,quadrant: chosen }); onSelect(e,chosen); } back(); })} />}
+      {existing ? <><Text variant="meta">“{existing.name}” is already in your library.</Text><MuseButton label={`Use ${existing.name}`} onPress={() => { onSelect(existing,chosen ?? existing.quadrant); back(); }} /></> : <MuseButton label={mode.kind === 'edit' ? 'Save feeling' : 'Add feeling'} primary disabled={!cleanFeelingName(name) || !chosen || busy} onPress={() => void run(async () => { if (!chosen) return; if (mode.kind === 'edit') await store.update(mode.id,{ name,quadrant: chosen }); else { const e = await store.create({ name,quadrant: chosen }); onSelect(e,chosen); } back(); })} />}
     </> : null}
     {mode.kind === 'manage' ? <>
       <Text variant="meta" tone="muted">Changes affect your library. Past entries keep the feeling and meaning you recorded.</Text>
@@ -75,7 +75,7 @@ export function FeelingPicker({ visible, onClose, selectedIds, selectedQuadrants
     {mode.kind === 'interpret' ? <>
       {mode.emotion.definition ? <Text variant="body">{mode.emotion.definition}</Text> : null}
       <Text variant="meta">There’s no single right way to feel a word. Choose what it means in this check-in.</Text>
-      <Quadrants value={chosen} onChange={setChosen} /><MuseButton label="Use this feeling" rainbow onPress={() => { onSelect(mode.emotion,chosen ?? mode.emotion.quadrant); back(); }} />
+      <Quadrants value={chosen} onChange={setChosen} /><MuseButton label="Use this feeling" primary onPress={() => { onSelect(mode.emotion,chosen ?? mode.emotion.quadrant); back(); }} />
     </> : null}
   </Sheet>;
 }

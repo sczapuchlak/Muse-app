@@ -41,8 +41,8 @@ function usePriorityIds(start: string, end: string) {
 }
 
 /**
- * components/planner/Planner.tsx on iPhone. Same structure as Muse Web: header, section nav, the board toolbar
- * (Scheduled Board ⌄ · Task List · N · ⚙), the week strip with ‹ › beside it, and the focused day card.
+ * components/planner/Planner.tsx on iPhone. Same structure as Muse Web: header, section nav, the shared week strip and board toolbar
+ * (Scheduled Board ⌄ · Task List · N · ⚙), with the focused day card or Running List below.
  */
 export function PlannerScreen() {
   const [tab, setTab] = useState<PlannerTab>('tasks');
@@ -97,16 +97,7 @@ function TasksTab({ nav }: { nav: React.ReactNode }) {
       {view.error ? <ErrorState message={view.error} onRetry={() => store.retry()} onDiscard={view.conflict ? () => void store.discard() : undefined} /> : null}
       {view.loaded ? (
         <>
-          {tasksView === 'running' ? (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <MuseButton accessibilityLabel="Previous week" style={{ width: TOUCH }} onPress={() => sel.set(shiftDate(date, -7))}><View style={{ transform: [{ rotate: '90deg' }] }}><Icon name="chevron" size={16} color={theme.c.text} /></View></MuseButton>
-              <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
-                <Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: fonts.display, fontSize: rem(1.2), color: theme.c.text }}>{rangeTitle(week[0]!, week[6]!)}</Text>
-                {!week.includes(today) ? <MuseButton label="Today" height={30} style={{ borderRadius: 999 }} onPress={sel.goToday} /> : null}
-              </View>
-              <MuseButton accessibilityLabel="Next week" style={{ width: TOUCH }} onPress={() => sel.set(shiftDate(date, 7))}><View style={{ transform: [{ rotate: '-90deg' }] }}><Icon name="chevron" size={16} color={theme.c.text} /></View></MuseButton>
-            </View>
-          ) : null}
+          <WeekStrip selectedDate={date} today={today} onChange={sel.set} onPrevious={() => sel.set(shiftDate(date, -1))} onNext={() => sel.set(shiftDate(date, 1))} previousLabel="Previous planning day" nextLabel="Next planning day" />
           <View onLayout={(e) => setRowWidth(e.nativeEvent.layout.width)} style={{ flexDirection: 'row', gap: 8, opacity: rowWidth ? 1 : 0 }}>
             <ChoiceMenu label="Tasks view" value={tasksView} options={tasksViews} onSelect={chooseView} style={{ width: tasksView === 'board' ? TOUCH + col * 2 + 16 : TOUCH + col * 4 + 32 }} />
             {tasksView === 'board' ? <MuseButton label={`Task List · ${inbox.length}`} style={{ width: col * 2 + 8 }} onPress={() => setListOpen(true)} accessibilityLabel={`Task List, ${inbox.length} tasks`} /> : null}
@@ -114,7 +105,6 @@ function TasksTab({ nav }: { nav: React.ReactNode }) {
           </View>
           {tasksView === 'board' ? (
             <>
-              <WeekStrip selectedDate={date} today={today} onChange={sel.set} onPrevious={() => sel.set(shiftDate(date, -1))} onNext={() => sel.set(shiftDate(date, 1))} previousLabel="Previous planning day" nextLabel="Next planning day" />
               {activeTimerTask ? (
                 <Text accessibilityRole="alert" style={{ fontFamily: fonts.ui, fontSize: rem(0.75), color: theme.c.muted }}>
                   Timer running: {activeTimerTask.title}. <Text onPress={() => open(activeTimerTask)} style={{ color: theme.c.link }}>Open timer</Text>
@@ -134,6 +124,3 @@ function TasksTab({ nav }: { nav: React.ReactNode }) {
     </Screen>
   );
 }
-
-const fmtDay = (d: string, year = false) => new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', ...(year ? { year: 'numeric' } : {}), timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`));
-const rangeTitle = (a: string, b: string) => `${fmtDay(a)} – ${fmtDay(b)}`;

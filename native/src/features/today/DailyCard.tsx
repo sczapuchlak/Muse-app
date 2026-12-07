@@ -106,7 +106,7 @@ export function CardHeading({ title, icon, actions, tone: forcedTone }: { title:
           <Text style={{ flexShrink: 1, fontFamily: fonts.editorial, fontSize: rem(1.18), lineHeight: rem(1.18) * 1.25, letterSpacing: -0.08, color: c.text }}>{title}</Text>
           <TwinkleStar color={mixHex(aura, c.text, 0.6)} />
         </View>
-        {actions ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginVertical: -8 }}>{actions}</View> : null}
+        {actions ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginVertical: 0 }}>{actions}</View> : null}
       </View>
       <LinearGradient colors={[withAlpha(aura, 0.7), withAlpha(c.border, 0.8), 'transparent']} locations={[0, 0.4, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ height: 1, marginTop: 6 }} />
     </View>

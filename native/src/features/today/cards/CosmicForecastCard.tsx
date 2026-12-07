@@ -133,7 +133,7 @@ export function CosmicForecastCard({ date, today }: { date: string; today: strin
           {!result ? state('Looking to the sky for your current reading…') : ready ? <SourceWords text={ready.forecast.preview} style={{ fontFamily: fonts.ui, fontSize: rem(0.95), lineHeight: rem(0.95) * 1.5, color: c.text }} /> : state((result as { message?: string }).message ?? 'The forecast could not load. Please try again.', (result as { status: string }).status === 'error')}
           {/* .muse-cosmic-forecast-actions on a phone: one row of real buttons, so they never read as part of the reading */}
           <View style={{ flexDirection: 'row', gap: 8 }}>
-            {ready ? <MuseButton label="Read full forecast" rainbow style={{ flex: 1, minHeight: 40, height: 40 }} onPress={() => openModule('/dreams')} /> : null}
+            {ready ? <MuseButton label="Read full forecast" selected style={{ flex: 1, minHeight: 40, height: 40 }} onPress={() => openModule('/dreams')} /> : null}
             {result && (result as { status: string }).status === 'error' ? <MuseButton label="Try again" primary style={{ flex: 1, minHeight: 40, height: 40 }} onPress={() => setAttempt((a) => a + 1)} /> : null}
             <MuseButton label="Cosmic Observatory" style={{ flex: 1, minHeight: 40, height: 40, backgroundColor: 'transparent' }} onPress={() => openModule('/dreams')} />
           </View>
