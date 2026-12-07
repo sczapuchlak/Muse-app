@@ -25,7 +25,7 @@ export function DailyEditHeader({ date, today, firstName, timeZone, onChange }: 
   const name = firstName.trim();
   const greeting = name ? `You are magic, ${name[0]!.toLocaleUpperCase()}${name.slice(1)}.` : 'You are magic.';
   return (
-    <View style={{ gap: 12, marginBottom: 4 }}>
+    <View style={{ gap: 8, marginBottom: 0 }}>
       <View accessible accessibilityRole="header" accessibilityLabel={greeting} style={{ flexDirection: 'row', alignItems: 'center' }}>
         <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ flexShrink: 1, fontFamily: fonts.displayRegular, fontSize: 33, lineHeight: 39, letterSpacing: -1.3, color: c.text }}>{greeting}</Text>
         <View style={{ marginTop: 6 }}><StarCluster /></View>

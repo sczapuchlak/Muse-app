@@ -4,6 +4,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { emotionalRecords } from '@/lib/data/daily-store';
 import { emptyCheckIn, type MoodPeriod } from '@/lib/mood';
 import { emotionCatalog } from '@/lib/emotions';
+import { FeelingPicker } from '@native/features/mood/FeelingPicker';
+import { useModule, stores } from '@native/data/stores';
 import { deselectFeeling, quadrantKeys, recordedFeeling, selectFeeling, type FeelingSnapshot } from '@/lib/feelings';
 import type { EmotionQuadrant } from '@/lib/models';
 import { Text } from '@native/components/Text';
@@ -67,17 +69,19 @@ export function MoodCard({ date }: { date: string }) {
   const { theme } = useTheme();
   const c = theme.c;
   const mood = useMood(date);
+  const [, feelingLibrary] = useModule(stores.feelings);
+  const catalog = feelingLibrary.all();
   const { record, period, setPeriod, update, snapshot, store } = mood;
   const qColor: Record<EmotionQuadrant, string> = { red: c.moodRed, yellow: c.moodYellow, blue: c.moodBlue, green: c.moodGreen };
-  const selected = record.emotionIds.flatMap((id) => recordedFeeling(id, record.feelings, emotionCatalog) ?? []);
+  const selected = record.emotionIds.flatMap((id) => recordedFeeling(id, record.feelings, catalog) ?? []);
   const recentIds = useMemo(() => [...new Set([...mood.records].sort((a, b) => (b.updatedAt ?? b.date).localeCompare(a.updatedAt ?? a.date)).flatMap((r) => r.emotionIds))].slice(0, 12), [mood.records]);
   const [picking, setPicking] = useState(false);
   const [influencing, setInfluencing] = useState(false);
   useEffect(() => { void (store as unknown as { loadInfluences?: () => Promise<void> }).loadInfluences?.(); }, [store]);
   const toggle = (id: string) => {
     if (record.emotionIds.includes(id)) { update(deselectFeeling(record, id)); return; }
-    const e = emotionCatalog.find((x) => x.id === id); if (!e) return;
-    success(); update(selectFeeling(record, e, e.quadrant, emotionCatalog));
+    const e = catalog.find((x) => x.id === id); if (!e) return;
+    success(); update(selectFeeling(record, e, e.quadrant, catalog));
   };
   const label = (t: string) => <Text style={{ minHeight: 24, fontFamily: fonts.uiSemibold, fontSize: rem(0.98), color: c.text }}>{t}</Text>;
   const chip = (key: string, text: React.ReactNode, onPress: () => void, a11y: string, tint?: string) => (
@@ -120,7 +124,7 @@ export function MoodCard({ date }: { date: string }) {
         </View>
       </Step>
       <Step n={3} last><MoodWhy date={date} mood={mood} feelings={selected.map((e) => e.name)} /></Step></View>
-      <FeelingPicker visible={picking} onClose={() => setPicking(false)} selectedIds={record.emotionIds} recentIds={recentIds} onToggle={toggle} qColor={qColor} />
+      <FeelingPicker visible={picking} onClose={() => setPicking(false)} selectedIds={record.emotionIds} recentIds={recentIds} onToggle={toggle} selectedQuadrants={Object.fromEntries((record.feelings ?? []).map(f => [f.id,f.quadrant]))} onSelect={(e,q) => update(selectFeeling(record,e,q,catalog))} />
       <InfluenceSheet visible={influencing} onClose={() => setInfluencing(false)} influences={influences} chosen={record.causeTagIds}
         onToggle={(id) => update({ causeTagIds: record.causeTagIds.includes(id) ? record.causeTagIds.filter((x) => x !== id) : [...record.causeTagIds, id].slice(0, 3) })}
         onCreate={async (name) => { const id = await (store as unknown as { createInfluence: (n: string) => Promise<string | undefined> }).createInfluence(name); if (id) update({ causeTagIds: [...record.causeTagIds, id].slice(0, 3) }); }} />
@@ -153,44 +157,6 @@ function MoodWhy({ date, mood, feelings }: { date: string; mood: ReturnType<type
         style={{ minHeight: 84, padding: 12, borderRadius: webRadius.control, borderWidth: 1, borderColor: c.divider, backgroundColor: c.surfaceSubtle, color: c.text, fontFamily: fonts.ui, fontSize: rem(0.92), textAlignVertical: 'top' }} />
       {dirty ? <View style={{ flexDirection: 'row', gap: 8 }}><MuseButton label="Save reflection" selected onPress={() => { update({ reflection: draft ?? '' }); setDraft(null); success(); }} /><MuseButton label="Discard" onPress={() => setDraft(null)} /></View> : null}
     </View>
-  );
-}
-
-/** EmotionPicker in a tall sheet: search, Recent, then feelings browsed by quadrant, each a tinted chip with its emoji. */
-function FeelingPicker({ visible, onClose, selectedIds, recentIds, onToggle, qColor }: { visible: boolean; onClose: () => void; selectedIds: string[]; recentIds: string[]; onToggle: (id: string) => void; qColor: Record<EmotionQuadrant, string> }) {
-  const { theme } = useTheme();
-  const c = theme.c;
-  const [query, setQuery] = useState('');
-  const [quadrant, setQuadrant] = useState<EmotionQuadrant>('yellow');
-  const q = query.trim().toLowerCase();
-  const shown = q ? emotionCatalog.filter((e) => e.name.toLowerCase().includes(q)) : emotionCatalog.filter((e) => e.quadrant === quadrant);
-  const recent = recentIds.flatMap((id) => emotionCatalog.find((e) => e.id === id) ?? []);
-  const pill = (e: (typeof emotionCatalog)[number]) => {
-    const on = selectedIds.includes(e.id);
-    return (
-      <Pressable key={e.id} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityHint={e.definition} onPress={() => onToggle(e.id)}
-        style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: on ? qColor[e.quadrant] : mixColor(qColor[e.quadrant], 0.35, c.border), backgroundColor: on ? mixColor(qColor[e.quadrant], 0.22) : 'transparent' }}>
-        <Text style={{ fontSize: 15 }}>{e.emoji}</Text><Text style={{ fontFamily: fonts.uiMedium, fontSize: rem(0.8), color: c.text }}>{e.name}</Text>{on ? <Icon name="check" size={12} color={c.text} /> : null}
-      </Pressable>
-    );
-  };
-  return (
-    <Sheet visible={visible} title="Find a feeling" onClose={onClose} onDone={onClose} doneLabel="Done">
-      <TextInput value={query} onChangeText={setQuery} placeholder="Search feelings" placeholderTextColor={c.muted} accessibilityLabel="Search feelings"
-        style={{ minHeight: TOUCH, paddingHorizontal: 12, borderRadius: webRadius.control, borderWidth: 1, borderColor: c.divider, backgroundColor: c.surfaceSubtle, color: c.text, fontFamily: fonts.ui, fontSize: rem(1) }} />
-      {!q && recent.length ? <View style={{ gap: 8 }}><Text variant="eyebrow" tone="muted">Recent</Text><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{recent.map(pill)}</View></View> : null}
-      {!q ? (
-        <View accessibilityLabel="Browse by quadrant" style={{ flexDirection: 'row', gap: 6 }}>
-          {quadrantKeys.map((k) => (
-            <Pressable key={k} accessibilityRole="tab" accessibilityState={{ selected: quadrant === k }} onPress={() => { tap(); setQuadrant(k); }}
-              style={{ flex: 1, minHeight: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 999, borderWidth: 1, borderColor: quadrant === k ? qColor[k] : c.border, backgroundColor: quadrant === k ? mixColor(qColor[k], 0.2) : 'transparent' }}>
-              <Text style={{ fontFamily: fonts.uiSemibold, fontSize: rem(0.75), color: c.text }}>{quadrantName[k]}</Text>
-            </Pressable>
-          ))}
-        </View>
-      ) : null}
-      <View accessibilityLabel="Feelings" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{shown.map(pill)}</View>
-    </Sheet>
   );
 }
 

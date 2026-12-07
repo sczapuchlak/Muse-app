@@ -3,6 +3,8 @@ import { Animated, Pressable, TextInput, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { defaultWaterSettings, formatWaterAmount } from '@/lib/water';
 import { Text } from '@native/components/Text';
+import { useCelebrateOnCrossing } from '@native/components/NativeCelebrations';
+import { pickLine } from '@/lib/celebration-copy';
 import { success, tap } from '@native/components/Controls';
 import { Sheet } from '@native/components/Screen';
 import { AchievementBadge } from '@native/components/AchievementStar';
@@ -41,6 +43,7 @@ export function WaterCard({ date }: { date: string }) {
     if (a.kind === 'water' && (a.mode === 'add' || (a.amount ?? 0) > total)) { ripple.setValue(0); Animated.timing(ripple, { toValue: 1, duration: 700, useNativeDriver: true }).start(); tap(); }
     store.dispatch(action);
   };
+  useCelebrateOnCrossing(achieved, view.loaded && !view.pending && !view.error, date, () => ({ kind:'starburst', key:`water:${date}`, message:pickLine('water'),detail:`${formatWaterAmount(total)} ${unit} today` }));
   const wasAchieved = useRef(achieved);
   useEffect(() => { if (achieved && !wasAchieved.current && view.loaded) success(); wasAchieved.current = achieved; }, [achieved, view.loaded]);
   const water = [c.water1, c.water2, c.waterHighlight, c.water3] as const;

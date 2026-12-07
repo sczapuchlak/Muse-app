@@ -35,7 +35,7 @@ export function DailyCard({ tone, children, style, sky = true }: { tone?: MuseTo
     <LinearGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end}
       style={[{ borderRadius: webRadius.card, padding: 1, shadowColor: theme.dark ? '#000' : '#4d4482', shadowOpacity: theme.dark ? 0.28 : 0.06, shadowRadius: 12, shadowOffset: { width: 0, height: 5 } }, style]}>
       <View onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
-        style={{ borderRadius: webRadius.card - 1, backgroundColor: c.surface, overflow: 'hidden', padding: CARD_PAD }}>
+        style={{ borderRadius: webRadius.card - 1, backgroundColor: c.surface, overflow: 'hidden', paddingHorizontal: CARD_PAD, paddingVertical: 10 }}>
         {size.w > 0 ? (
           <Svg pointerEvents="none" width={size.w} height={size.h} style={{ position: 'absolute', left: 0, top: 0 }}>
             {aura ? (
@@ -99,7 +99,7 @@ export function CardHeading({ title, icon, actions, tone: forcedTone }: { title:
   const tone = forcedTone ?? mark.tone;
   const aura = chartOf(theme, tone);
   return (
-    <View style={{ marginBottom: 10 }}>
+    <View style={{ marginBottom: 6 }}>
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8, minHeight: 30 }}>
         <View accessibilityRole="header" style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flexShrink: 1 }}>
           <View style={{ width: 30, height: 30 }}><IconTile name={mark.icon} size={30} glyph={16} tone={tone} /></View>
@@ -108,7 +108,7 @@ export function CardHeading({ title, icon, actions, tone: forcedTone }: { title:
         </View>
         {actions ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginVertical: -8 }}>{actions}</View> : null}
       </View>
-      <LinearGradient colors={[withAlpha(aura, 0.7), withAlpha(c.border, 0.8), 'transparent']} locations={[0, 0.4, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ height: 1, marginTop: 8 }} />
+      <LinearGradient colors={[withAlpha(aura, 0.7), withAlpha(c.border, 0.8), 'transparent']} locations={[0, 0.4, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ height: 1, marginTop: 6 }} />
     </View>
   );
 }

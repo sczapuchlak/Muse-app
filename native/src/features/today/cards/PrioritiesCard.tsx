@@ -6,6 +6,8 @@ import { dailyTextDisplay, priorityCompletion } from '@/lib/data/daily-projectio
 import { todayInTimeZone } from '@/lib/dates';
 import { Text } from '@native/components/Text';
 import { Icon } from '@native/components/Icon';
+import { SparkPressable, useCelebrateOnCrossing } from '@native/components/NativeCelebrations';
+import { pickLine } from '@/lib/celebration-copy';
 import { success, tap } from '@native/components/Controls';
 import { Sheet } from '@native/components/Screen';
 import { MuseButton, MuseStar, TOUCH, rem, webRadius } from '@native/components/MusePrimitives';
@@ -60,6 +62,7 @@ export function PrioritiesCard({ date }: { date: string }) {
   const values = priorities.map((i) => i.task_id && !historical ? tasks.find((t) => t.id === i.task_id)?.complete ?? priorityCompletion(i) : i.task_id && historical && priorityCompletion(i) !== true && completedOnOrBefore(i.task_id) ? true : priorityCompletion(i));
   const completed = values.filter((v) => v === true).length, unknown = values.filter((v) => v === null).length;
   const aligned = day.priorities.length === 3 && completed === 3;
+  useCelebrateOnCrossing(aligned, !!status?.loaded && !status.pending && !status.saving && !status.error && plannerView.loaded && !plannerView.pending && !plannerView.error, date, () => ({kind:'constellation',stars:3,key:`priorities:${date}`,message:pickLine('priorities')}));
   const shimmer = useRef(new Animated.Value(0)).current;
   const wasAligned = useRef(aligned);
   useEffect(() => { if (aligned && !wasAligned.current && status?.loaded && !status.pending) { shimmer.setValue(0); Animated.timing(shimmer, { toValue: 1, duration: 1100, useNativeDriver: true }).start(); success(); } wasAligned.current = aligned; }, [aligned, status, shimmer]);
@@ -100,13 +103,13 @@ export function PrioritiesCard({ date }: { date: string }) {
           return (
             <View key={p.id} style={index ? { paddingTop: 4, marginTop: 4, borderTopWidth: 1, borderTopColor: c.divider } : undefined}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: value === null ? 'mixed' : value }} accessibilityLabel={`${historical && p.task_id ? 'Close out priority for that day' : 'Complete priority'}: ${p.text}`}
+                <SparkPressable sparkWhen={value !== true} accessibilityRole="checkbox" accessibilityState={{ checked: value === null ? 'mixed' : value }} accessibilityLabel={`${historical && p.task_id ? 'Close out priority for that day' : 'Complete priority'}: ${p.text}`}
                   disabled={disabled || (!!p.task_id && historical && priorityCompletion(p) === true) || (p.task_unavailable === true)} onPress={() => { if (value !== true) success(); else tap(); complete(p, value !== true); }}
                   style={{ width: TOUCH, height: TOUCH, alignItems: 'center', justifyContent: 'center' }}>
                   <View style={{ width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', borderColor: value === true ? c.success : c.secondary, backgroundColor: value === true ? c.success : c.surfaceSubtle }}>
                     {value === true ? <Icon name="check" size={15} color={c.onAccent} strokeWidth={2.2} /> : value === null ? <Text style={{ color: c.muted, fontSize: 12 }}>?</Text> : null}
                   </View>
-                </Pressable>
+                </SparkPressable>
                 <View style={{ flex: 1, minWidth: 0 }}>
                   {unavailable && !p.task_id ? <EditableText value={p.text} label="Edit priority" maxLength={160} strike={value === true} onSave={() => undefined} disabled /> : unavailable ? <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.88), color: c.text, paddingHorizontal: 8 }}>{p.text}</Text>
                     : <EditableText value={p.text} label="Edit priority" maxLength={160} strike={value === true} disabled={disabled} onSave={(t) => { if (p.task_id) planner.dispatch({ type: 'priority/title', id: p.id, taskId: p.task_id, priorityRevision: p.revision, title: t }); }} />}

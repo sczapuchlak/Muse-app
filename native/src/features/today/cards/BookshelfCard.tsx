@@ -73,8 +73,8 @@ export function BookshelfCard({ date }: { date: string }) {
   const fill = timer?.targetMinutes && clock ? Math.min(100, Math.round((100 * clock.elapsed) / (timer.targetMinutes * 60))) : null;
   const water = [c.water1, c.water2, c.waterHighlight, c.water3] as const;
   const pill = (label: string, onPress: () => void, primary = false, icon?: string) => (
-    <MuseButton key={label} selected={primary} disabled={busy} onPress={onPress} style={{ borderRadius: 999, minHeight: 42, height: 42, flexGrow: 1 }}>
-      {icon ? <Icon name={icon} size={16} color={primary ? c.selectedText : c.text} /> : null}<Text style={{ fontFamily: fonts.uiMedium, fontSize: rem(0.8), color: primary ? c.selectedText : c.text }}>{label}</Text>
+    <MuseButton key={label} rainbow={primary} disabled={busy} onPress={onPress} style={{ borderRadius: 999, minHeight: 42, height: 42, flexGrow: 1 }}>
+      {icon ? <Icon name={icon} size={16} color={primary ? c.onAccent : c.text} /> : null}<Text style={{ fontFamily: fonts.uiMedium, fontSize: rem(0.8), color: primary ? c.onAccent : c.text }}>{label}</Text>
     </MuseButton>
   );
   return (

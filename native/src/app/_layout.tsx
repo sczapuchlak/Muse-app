@@ -10,6 +10,7 @@ import { PlusJakartaSans_400Regular, PlusJakartaSans_500Medium, PlusJakartaSans_
 import { ThemeProvider, useTheme } from '@native/theme/ThemeProvider';
 import { SessionGate, useProfile } from '@native/data/session';
 import { connectRoutines } from '@native/features/routines/store';
+import { NativeCelebrations } from '@native/components/NativeCelebrations';
 import { RunnerModal } from '@native/features/routines/Runner';
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
@@ -36,7 +37,7 @@ function NativeShell() {
   return (
     <>
       <StatusBar style={theme.dark ? 'light' : 'dark'} />
-      <SessionGate>
+      <SessionGate><NativeCelebrations>
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.c.background }, animation: 'default', gestureEnabled: true }}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="task/[id]" />
@@ -45,7 +46,7 @@ function NativeShell() {
           <Stack.Screen name="muse" />
         </Stack>
         <Signed />
-      </SessionGate>
+      </NativeCelebrations></SessionGate>
     </>
   );
 }

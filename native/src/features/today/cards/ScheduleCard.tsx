@@ -64,14 +64,14 @@ export function ScheduleCard({ date, priorityTaskIds }: { date: string; priority
       {!preview.events.length && !preview.tasks.length ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><DailyArt kind="plan" ink={chartOf(theme, 2)} /><View style={{ flex: 1 }}><CardDescription>A clear day so far. Add an event or a task when something comes up.</CardDescription></View></View>
       ) : null}
-      <View style={{ marginTop: 12 }}>
+      <View style={{ marginTop: 8 }}>
         <PlanHead title="Schedule"><GhostButton label="+ Add event" onPress={() => setAdding('event')} /></PlanHead>
         {preview.visibleEvents.map((e, i) => <EventLine key={e.id} event={e} first={i === 0} onGoogle={setGoogleEvent} />)}
         {!preview.events.length ? <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.72), color: c.muted }}>No events.</Text> : null}
         {preview.hiddenEvents > 0 ? more('event', preview.events.length) : null}
         <SpacesDueLine date={date} />
       </View>
-      <View style={{ marginTop: 12, paddingTop: 8, borderTopWidth: 1, borderTopColor: c.divider }}>
+      <View style={{ marginTop: 8, paddingTop: 8, borderTopWidth: 1, borderTopColor: c.divider }}>
         <PlanHead title="Tasks">
           {state.workspaces.length > 1 ? <ChoiceMenu label="Workspace shown in Today’s plan" value={wsValid} options={[{ id: '', label: 'All workspaces' }, ...state.workspaces.map((w) => ({ id: w.id, label: w.name }))]} onSelect={choose} style={{ flexShrink: 1, maxWidth: '55%', marginRight: 'auto' }} /> : null}
           <GhostButton label="+ Add task" onPress={() => setAdding('task')} />
@@ -102,7 +102,7 @@ function EventLine({ event, first, onGoogle }: { event: DayEvent; first: boolean
   const canceled = event.status === 'canceled', tentative = event.status === 'tentative';
   return (
     <Pressable accessibilityRole="button" onPress={() => { if (event.source === 'google') onGoogle(event); else router.push({ pathname: '/event/[id]', params: { id: event.seriesId ?? event.id } }); }}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, borderTopWidth: first ? 0 : 1, borderTopColor: c.divider }}>
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 6, borderTopWidth: first ? 0 : 1, borderTopColor: c.divider }}>
       <Text style={{ width: 70, fontFamily: fonts.uiSemibold, fontSize: rem(0.75), color: c.text, fontVariant: ['tabular-nums'] }}>{event.time}</Text>
       <View style={{ flex: 1, minWidth: 0, paddingLeft: 12, borderLeftWidth: 2, borderLeftColor: event.source === 'google' && event.color ? event.color : c.primary }}>
         <Text numberOfLines={2} style={{ fontFamily: fonts.uiMedium, fontSize: rem(0.87), color: c.text, opacity: canceled ? 0.7 : 1, textDecorationLine: canceled ? 'line-through' : 'none', fontStyle: tentative ? 'italic' : 'normal' }}>{event.source === 'google' ? <Text style={{ color: event.color ?? c.secondary }}>● </Text> : null}{event.title}{event.seriesId ? <Text style={{ color: c.muted }}> ↻</Text> : null}</Text>

@@ -20,12 +20,12 @@ export function ModuleNav<T extends string>({ value, tabs, onChange, ns, ids }: 
   const { theme } = useTheme();
   const c = theme.c;
   return (
-    <View style={{ borderRadius: 22, borderWidth: 1, borderColor: c.border, backgroundColor: withAlpha(c.surface, theme.dark ? 0.72 : 0.82), padding: 4 }}>
+    <View style={{ borderRadius: 22, borderWidth: 1, borderColor: c.border, backgroundColor: withAlpha(c.surface, theme.dark ? 0.72 : 0.82), padding: 3 }}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 4 }} accessibilityRole="tablist">
         {tabs.map((t, i) => {
           const on = t.id === value;
           const inner = (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 6, paddingRight: 12, paddingVertical: 6 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 6, paddingRight: 10, paddingVertical: 4 }}>
               {(() => { const art = ns ? navArt(ns, ids?.[t.id] ?? t.id) : null; return <IconTile name={art?.icon ?? t.icon} size={28} tone={(art?.tone ?? (i % 8) + 1) as MuseTone} />; })()}
               <View style={{ alignItems: 'center', gap: 3 }}>
                 <Text style={{ fontFamily: on ? fonts.uiSemibold : fonts.uiMedium, fontSize: 14.5, color: on ? c.text : withAlpha(c.text, 0.82) }}>{t.label}</Text>
@@ -35,7 +35,7 @@ export function ModuleNav<T extends string>({ value, tabs, onChange, ns, ids }: 
           );
           return (
             <Pressable key={t.id} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => { if (!on) { tap(); onChange(t.id); } }}
-              style={({ pressed }) => ({ borderRadius: 18, borderWidth: 1.5, borderColor: on ? c.selectedBorder : 'transparent', overflow: 'hidden', opacity: pressed ? 0.7 : 1 })}>
+              style={({ pressed }) => ({ minHeight: 44, justifyContent: 'center', borderRadius: 18, borderWidth: 1.5, borderColor: on ? c.selectedBorder : 'transparent', overflow: 'hidden', opacity: pressed ? 0.7 : 1 })}>
               {on && theme.selected ? <LinearGradient colors={theme.selected.colors} locations={theme.selected.locations} start={theme.selected.start} end={theme.selected.end}>{inner}</LinearGradient> : inner}
             </Pressable>
           );

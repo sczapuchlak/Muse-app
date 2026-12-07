@@ -90,14 +90,14 @@ export function ChapterCard() {
 
 const weekdayLetter = (d: string) => new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`)).slice(0, 1);
 /** components/journal/JournalArt.tsx WeekConstellation: the week as a rising arc of stars, lit on written days. */
-export function WeekConstellation({ days, written, today, width = 300 }: { days: string[]; written: ReadonlySet<string>; today: string; width?: number }) {
+export function WeekConstellation({ days, written, today, width }: { days: string[]; written: ReadonlySet<string>; today: string; width?: number }) {
   const { theme } = useTheme();
   const c = theme.c;
   const pts = days.map((_, i) => ({ x: 14 + i * 32, y: 40 - Math.sin((i / 6) * Math.PI) * 22 + (i % 2 ? 4 : -2) }));
   const lit = days.map((d) => written.has(d));
   const inks = [c.chart1, c.chart2, c.chart3, c.chart4, c.chart5, c.chart6, c.chart7];
   return (
-    <Svg width={width} height={(width * 64) / 220} viewBox="0 0 220 64" accessibilityLabel={`This week: ${lit.filter(Boolean).length} of 7 days written`}>
+    <View style={{ width: width ?? '100%', aspectRatio: 220 / 64 }}><Svg width="100%" height="100%" viewBox="0 0 220 64" accessibilityLabel={`This week: ${lit.filter(Boolean).length} of 7 days written`}>
       {pts.slice(1).map((p, i) => <Line key={i} x1={pts[i]!.x} y1={pts[i]!.y} x2={p.x} y2={p.y} stroke={lit[i] && lit[i + 1] ? mixColor(c.secondary, 0.7) : mixColor(c.text, 0.18)} strokeWidth={lit[i] && lit[i + 1] ? 1.2 : 0.8} strokeDasharray={lit[i] && lit[i + 1] ? undefined : '2 3'} />)}
       {days.map((d, i) => {
         const { x, y } = pts[i]!, on = lit[i], h = on ? 15 : 7;
@@ -109,7 +109,7 @@ export function WeekConstellation({ days, written, today, width = 300 }: { days:
           </G>
         );
       })}
-    </Svg>
+    </Svg></View>
   );
 }
 
@@ -157,7 +157,7 @@ export function JournalCard({ date }: { date: string }) {
           </View>
         ) : null}
       </View>
-      <View style={{ alignItems: 'center', marginTop: 8 }}><WeekConstellation days={days} written={view.written} today={date} width={250} /></View>
+      <View style={{ alignSelf: 'stretch', marginTop: 8 }}><WeekConstellation days={days} written={view.written} today={date} /></View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
         {done && latest ? <>
           <MuseButton primary onPress={() => go(latest.id)} style={{ height: 42, minHeight: 42 }}><Icon name={open ? 'edit' : 'journal'} size={15} color={c.onAccent} /><Text style={{ fontFamily: fonts.uiMedium, fontSize: rem(0.8), color: c.onAccent }}>{open ? 'Keep writing' : 'Open entry'}</Text></MuseButton>

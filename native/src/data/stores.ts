@@ -1,4 +1,8 @@
 import { useEffect, useSyncExternalStore } from 'react';
+import { FeelingLibraryStore } from './feeling-library-store';
+import { emotionCatalog } from '@/lib/emotions';
+import { createCustomFeeling, updateCustomFeeling, deleteCustomFeeling, readCustomFeelings, readCatalogFavorites, setCatalogFavorite } from '@/lib/feelings-store';
+import { quadrantEmoji, type CustomFeeling } from '@/lib/feelings';
 import { AppState } from 'react-native';
 import { PlannerStore } from '@/lib/data/planner-store';
 import { RitualsStore } from '@/lib/data/rituals-store';
@@ -21,7 +25,7 @@ import { PREVIEW, previewDaily, previewPlanner, previewRituals, previewWellness 
  * asks for it, so Today never waits on Money. One registry per signed-in user.
  */
 type Registry = {
-  userId: string;
+  userId: string; feelings?: FeelingLibraryStore;
   planner?: PlannerStore; board?: ConstellationsStore; rituals?: RitualsStore; wellness?: WellnessStore; money?: MoneyStore; notes?: NotesStore; daily?: DailyStore;
 };
 let registry: Registry | null = null;
@@ -40,6 +44,25 @@ function reg(): Registry & { profile: DailyProfile } {
 }
 
 export const stores = {
+  feelings: () => {
+    const r = reg();
+    if (!r.feelings) {
+      if (PREVIEW) {
+        let custom: CustomFeeling[] = [], favorites: string[] = [];
+        r.feelings = new FeelingLibraryStore({
+          read: async () => ({ custom, favorites }),
+          create: async draft => { const c = { ...draft, id: crypto.randomUUID(), emoji: quadrantEmoji[draft.quadrant], favorite: false }; custom = [...custom,c]; return c; },
+          update: async (id, patch) => { custom = custom.map(c => c.id === id ? { ...c, ...patch, ...(patch.quadrant ? { emoji: quadrantEmoji[patch.quadrant] } : {}) } : c); return custom.find(c => c.id === id)!; },
+          remove: async id => { custom = custom.filter(c => c.id !== id); },
+          favorite: async (id,on) => { favorites = on ? [...favorites,id] : favorites.filter(x => x !== id); },
+        }, emotionCatalog);
+      } else {
+        const c = supabase();
+        r.feelings = new FeelingLibraryStore({ read: async () => { const [custom,favorites] = await Promise.all([readCustomFeelings(c),readCatalogFavorites(c)]); return { custom,favorites }; }, create: draft => createCustomFeeling(c,draft), update: (id,patch) => updateCustomFeeling(c,id,patch), remove: id => deleteCustomFeeling(c,id), favorite: (id,on) => setCatalogFavorite(c,id,on) }, emotionCatalog);
+      }
+    }
+    return r.feelings;
+  },
   planner: () => { const r = reg(); if (PREVIEW) return (r.planner ??= previewPlanner(r.profile.timeZone)); if (!r.planner) { r.planner = PlannerStore.forClient(supabase(), r.profile.timeZone); link(r); } return r.planner; },
   rituals: () => { const r = reg(); if (PREVIEW) return (r.rituals ??= previewRituals()); const c = supabase(); return (r.rituals ??= new RitualsStore({ read: () => readRituals(c), write: (v, id, s, a) => writeRituals(c, v, id, s, a) })); },
   wellness: () => { const r = reg(); if (PREVIEW) return (r.wellness ??= previewWellness()); const c = supabase(); return (r.wellness ??= new WellnessStore({ read: () => readWellness(c), write: (v, id, s) => writeWellness(c, v, id, s) })); },

@@ -101,7 +101,7 @@ export function CosmicForecastCard({ date, today }: { date: string; today: strin
   if (!prefs.ready || !prefs.enabled) return null;
   const pref = <Pressable accessibilityRole="link" onPress={() => { tap(); openModule('/settings'); }}><Text style={{ fontFamily: fonts.uiMedium, fontSize: rem(0.78), color: c.text, textDecorationLine: 'underline' }}>Preferences</Text></Pressable>;
   const state = (text: string, alert = false) => (
-    <View accessibilityRole={alert ? 'alert' : 'text'} style={{ flexDirection: 'row', alignItems: 'center', gap: 11, padding: 18, borderRadius: 16, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceSubtle }}>
+    <View accessibilityRole={alert ? 'alert' : 'text'} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, padding: 12, borderRadius: 16, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceSubtle }}>
       <MuseStar size={17} /><Text style={{ flex: 1, fontFamily: fonts.ui, fontSize: rem(0.88), lineHeight: rem(0.88) * 1.5, color: c.muted }}>{text}</Text>
     </View>
   );
@@ -118,7 +118,7 @@ export function CosmicForecastCard({ date, today }: { date: string; today: strin
           <View style={{ marginTop: 8 }}>{pref}</View>
         </>
       ) : history ? (
-        <View style={{ gap: 10 }}>
+        <View style={{ gap: 8 }}>
           <View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
             <IconTile name={history === 'future' ? 'hourglass' : 'crescent'} size={36} tone={5} />
             <View style={{ flex: 1, gap: 4 }}>
@@ -129,16 +129,16 @@ export function CosmicForecastCard({ date, today }: { date: string; today: strin
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, paddingTop: 8, borderTopWidth: 1, borderTopColor: c.border }}>{pref}<Text onPress={() => openModule('/dreams')} style={{ fontFamily: fonts.uiMedium, fontSize: rem(0.78), color: c.text, textDecorationLine: 'underline' }}>Cosmic Journal</Text></View>
         </View>
       ) : (
-        <View style={{ gap: 10 }}>
+        <View style={{ gap: 8 }}>
           {!result ? state('Looking to the sky for your current reading…') : ready ? <SourceWords text={ready.forecast.preview} style={{ fontFamily: fonts.ui, fontSize: rem(0.95), lineHeight: rem(0.95) * 1.5, color: c.text }} /> : state((result as { message?: string }).message ?? 'The forecast could not load. Please try again.', (result as { status: string }).status === 'error')}
           {/* .muse-cosmic-forecast-actions on a phone: one row of real buttons, so they never read as part of the reading */}
           <View style={{ flexDirection: 'row', gap: 8 }}>
-            {ready ? <MuseButton label="Read full forecast" primary style={{ flex: 1, minHeight: 40, height: 40 }} onPress={() => openModule('/dreams')} /> : null}
+            {ready ? <MuseButton label="Read full forecast" rainbow style={{ flex: 1, minHeight: 40, height: 40 }} onPress={() => openModule('/dreams')} /> : null}
             {result && (result as { status: string }).status === 'error' ? <MuseButton label="Try again" primary style={{ flex: 1, minHeight: 40, height: 40 }} onPress={() => setAttempt((a) => a + 1)} /> : null}
             <MuseButton label="Cosmic Observatory" style={{ flex: 1, minHeight: 40, height: 40, backgroundColor: 'transparent' }} onPress={() => openModule('/dreams')} />
           </View>
           {/* .muse-forecast-footer: a rule, then Preferences and the attribution */}
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: 8, paddingTop: 10, borderTopWidth: 1, borderTopColor: c.border }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: 8, paddingTop: 6, borderTopWidth: 1, borderTopColor: c.border }}>
             {pref}
             {ready ? <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.78), color: c.muted }}>Forecast by <Text onPress={() => void Linking.openURL(ready.forecast.sourceUrl)} style={{ color: c.text, textDecorationLine: 'underline' }}>CosmyDay ↗</Text></Text> : null}
           </View>

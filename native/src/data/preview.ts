@@ -74,7 +74,16 @@ export function previewDaily() {
     load: async () => undefined, hasPending: () => false, loadRange: async (_s: string, _e: string) => undefined, refresh: () => undefined, subscribeChanges: () => () => undefined, setProfile: () => undefined,
     edit: (date: string, job: { kind: string; patch?: Record<string, unknown>; items?: { id: string; text: string; complete: boolean | null; taskId?: string | null }[] }) => {
       const day = (snap.days[date] ?? { record: null, priorities: [], checkins: [] }) as unknown as { record: Record<string, unknown> | null; priorities: unknown[]; checkins: unknown[] };
-      const next = job.kind === 'daily' ? { ...day, record: { ...(day.record ?? {}), ...job.patch } } : job.kind === 'priorities' ? { ...day, priorities: (job.items ?? []).map((i, position) => ({ id: i.id, text: i.text, position, task_id: i.taskId ?? null, standalone_complete: i.complete, revision: 1 })) } : day;
+      let next = job.kind === 'daily' ? { ...day, record: { ...(day.record ?? {}), ...job.patch } } : job.kind === 'priorities' ? { ...day, priorities: (job.items ?? []).map((i, position) => ({ id: i.id, text: i.text, position, task_id: i.taskId ?? null, standalone_complete: i.complete, revision: 1 })) } : day;
+      if (job.kind === 'morning' || job.kind === 'evening') {
+        const previous = day.checkins.find(r => (r as {period:string}).period === job.kind) as Record<string,unknown> | undefined;
+        const patch = job.patch ?? {}, now = new Date().toISOString();
+        const checkin = { ...previous, id: previous?.id ?? crypto.randomUUID(), period: job.kind, captured_time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone, created_at: previous?.created_at ?? now, updated_at: now,
+          reflection: patch.reflection ?? previous?.reflection ?? '', feelings: patch.feelings ?? previous?.feelings ?? [],
+          checkin_emotions: Array.isArray(patch.emotionIds) ? patch.emotionIds.map(emotion_id => ({emotion_id})) : previous?.checkin_emotions ?? [],
+          checkin_influences: Array.isArray(patch.causeTagIds) ? patch.causeTagIds.map((influence_id,position) => ({influence_id,position})) : previous?.checkin_influences ?? [] };
+        next = { ...day, checkins: [...day.checkins.filter(r => (r as {period:string}).period !== job.kind),checkin] };
+      }
       snap = { ...snap, days: { ...snap.days, [date]: next as never } }; listeners.forEach((l) => l());
     },
   };

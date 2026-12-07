@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
+import { SparkPressable } from '@native/components/NativeCelebrations';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Circle, Defs, LinearGradient as SvgGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { dateLabel } from '@/lib/dates';
@@ -69,7 +70,7 @@ export function RitualWeekCell({ ritual, date, today, accent, size = 44, view, o
   };
   const dashed = cell.status === 'upcoming' || cell.status === 'unknown';
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`${ritual.name}, ${dateLabel(date)}: ${statusLabel}${connected ? '. Connected — edit the source record to change it.' : ''}`} disabled={disabled}
+    <SparkPressable sparkWhen={ritual.type === 'checkbox' && !complete} accessibilityRole="button" accessibilityLabel={`${ritual.name}, ${dateLabel(date)}: ${statusLabel}${connected ? '. Connected — edit the source record to change it.' : ''}`} disabled={disabled}
       onPress={() => { if (ritual.type === 'checkbox') { if (cell.status !== 'complete') success(); else tap(); record(null, true); } else { tap(); onEdit(ritual, date); } }}
       style={{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', opacity: cell.status === 'upcoming' ? 0.65 : 1,
         borderWidth: cell.status === 'partial' ? 0 : 1, borderStyle: dashed ? 'dashed' : 'solid',
@@ -92,7 +93,7 @@ export function RitualWeekCell({ ritual, date, today, accent, size = 44, view, o
       {complete && ritual.type !== 'checkbox' && ritual.type !== 'category' ? (
         <View style={{ position: 'absolute', zIndex: 2, top: -2, right: -2, width: 17, height: 17, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: c.completionBadge, borderWidth: 1, borderColor: edge }}><Icon name="check" size={11} color={c.completionCheck} strokeWidth={2.4} /></View>
       ) : null}
-    </Pressable>
+    </SparkPressable>
   );
 }
 
