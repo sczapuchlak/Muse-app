@@ -85,6 +85,26 @@ Nothing has been exercised by a person on a device yet (Expo Go preview is ready
 | Apple Health | Core tested with mock adapter; schema prepared, not applied |
 | Not ported (open Muse Web from More) | Astrology, Tarot, Dreams encyclopedia/symbols, Stream, Profile/Showcases, Vision Boards canvas, Life Atlas planner, Future Log, Journal settings/companion studio/import/memories/reviews, Books catalog search/series/timer/share, Money splits/Debt Lab/No-Spend, Spaces layout editing |
 
+## CONTINUE HERE — Complete Fidelity & Parity Sprint (brief from Stephanie, 2026-12-07)
+
+Standard: every web module, screen, section, widget, editor, filter, setting, state, animation and relationship belongs in native, visually and functionally faithful, compact by spacing only. Record per feature: Implemented · Automated tests passed · Staging verified · Visually verified · Real iPhone verified · Blocked. Commit each milestone; never push/deploy/touch Production.
+
+Order: **1 Books (finish) → 2 Today → 3 Rituals & Routines → 4 Wellness → 5 Money → 6 Envision → 7 Mindspace, Planner, Journal, Insights, Whimsy (Astrology, Tarot, Dreams), Stream, Profile, Future Log, settings.**
+
+### 1. Books — next steps, in order
+1. **Reading timer (Start).** Port the web flow exactly; read first: `components/whimsy/Bookshelf.tsx` `timerAction` (start/pause/resume/finish/discard), `ReadingSessionCard.tsx`, `lib/whimsy/reading-timer.ts` (`readReadingTimer`, `startBookReadingTimer(client, bookRecord, bookRevision, timer, commandId)`, `saveReadingTimer`, `discardReadingTimer`, `saveBookReading` with `timer`), `lib/whimsy/books.ts` (`ReadingTimer`, `timerSeconds`, `closeRunningSegment`, `effectiveTimerSegments`, `clockLabel`), and `sittingClock`. Native home: new `features/books/ReadingTimer.tsx` + a store like `features/routines/store.ts` (server row is truth; AsyncStorage copy for offline). Show the running card at the top of the Reading Desk and on the book page; finishing uses `saveReadingPlan(..., sitting)` as the web does.
+2. Streak milestones + AlmanacWhisper text (`components/whimsy/ReadingStreak.tsx`, `lib/whimsy/reading-streak.ts` milestones).
+3. Spin a Book animation (`components/whimsy/plans/*` spin; `?spin=1`), Plan month art/inks (`plans/PlanArt.tsx monthInk`).
+4. Atlas: custom date range + cover-calendar styling (`components/whimsy/atlas/*`, `CoverCalendar.tsx`).
+5. Library parity (gallery/list views, filters, pagination, series, curated collections: `components/collections/*`), catalog search/add (needs `/api/books/*` to accept bearer auth like Journal — a web change: ask first).
+6. Visual pass on all four tabs vs the responsive web.
+
+### 2. Today — scope to audit before coding
+`app/(app)/page.tsx` → `components/daily/*` (and `lib/daily-edit-data.ts`, `DAILY_EDIT_STACKS.md`, arrangement code from #241–245: phone and computer arrangements, hide). She named: Daily Edit, Today's Energy, priorities (Three-Star Alignment), intention + emoji, Little Rituals, movement, **water (complete: quick adds, Edit, Manage, Custom, progress, themed styling — `components/*Water*`)**, meals, tasks, events, daily reflection, plus Whimsy widgets, journal card, chapter card, celebrations — not exhaustive; list every rendered widget first.
+
+### Status of this session's Books work (session 6)
+Implemented + typecheck/tests/iOS export pass; **not** Staging-verified, **not** visually verified, **not** on a real iPhone: Dashboard (6 sections), Reading Plan, Reading Atlas, GoalSheet, SessionSheet, daily goal via `activeDailyGoal/targetOn`.
+
 ## Parity inventory (web vs native) — the rule for all further work
 
 **Stephanie's direction (2026-12-07, durable):** Muse Web is the definitive design *and* functionality spec. Each native screen must carry over every tab, section, metric, carousel, chart, interaction and bit of whimsy of its web counterpart, adapted to iPhone by *tightening space* (padding, gaps, header size, horizontal use) — never by removing content, merging sections into generic cards, or inventing new layouts. Session 1–2 module screens are **scaffolding**: data wiring and writes are reusable, their layouts are not faithful. Method per module: read the web component tree + CSS → list every section → build the native equivalent → compare → update this table.
