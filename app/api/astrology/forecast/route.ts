@@ -1,5 +1,5 @@
 import {NextResponse,type NextRequest} from 'next/server';
-import {routeAuthClient,privateResponse} from '@/lib/auth/http';
+import {apiAuth,privateResponse} from '@/lib/auth/http';
 import {todayInTimeZone,validDate} from '@/lib/dates';
 import {createHoroscopeService,forecastRange,validForecastRequest,type ForecastRequest,type HoroscopeProvider,type HoroscopeResult} from '@/lib/astrology/forecast';
 import {zodiacSigns} from '@/lib/cosmic-forecast';
@@ -30,9 +30,9 @@ const provider:HoroscopeProvider={
 const service=createHoroscopeService(provider);
 export async function GET(request:NextRequest){
  const reply=(result:HoroscopeResult,status=200)=>privateResponse(NextResponse.json(result,{status}));
- const client=routeAuthClient(request,NextResponse.json({}));
- const {data,error}=await client.auth.getUser();
- if(error||!data.user)return reply({status:'error',code:'invalid-request',message:'Sign in to view your horoscope.'},401);
+ // A browser cookie session (unchanged) or, from Muse for iPhone, a Supabase access token verified with Supabase Auth.
+ const {user}=await apiAuth(request,NextResponse.json({}),{requireOrigin:false});
+ if(!user)return reply({status:'error',code:'invalid-request',message:'Sign in to view your horoscope.'},401);
  const params=request.nextUrl.searchParams;
  const query=Object.fromEntries(['sign','category','period','date','timeZone','language'].map(key=>[key,params.get(key)])) as ForecastRequest;
  if(!validForecastRequest(query))return reply({status:'error',code:'invalid-request',message:'Choose a valid forecast request.'},400);
