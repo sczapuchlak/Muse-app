@@ -12,6 +12,7 @@ import { Empty, ErrorState, Loading } from '@native/components/Feedback';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { withAlpha } from '@native/theme/ink';
 import { DraggableList, moved } from '@native/components/DraggableList';
+import { ModuleTabs, moduleTabs } from '@native/navigation/moduleTabs';
 import { useToday, monthDay } from '@native/data/hooks';
 import { stores, useModule } from '@native/data/stores';
 import { archiveRoutine, beginRoutine, beginTimer, deleteRoutine, deleteSession, loadRoutines, orderRoutines, saveRoutine, useRoutineLibrary } from './store';
@@ -25,7 +26,7 @@ export function RoutinesScreen() {
   const archived = s.routines.filter((r) => r.archivedAt);
   const week = weekSummary(s.sessions, today);
   return (
-    <Screen title="Routines" back actions={<><IconButton icon="timer" label="Quick timer" onPress={() => setQuick(true)} /><IconButton icon="plus" filled label="New routine" onPress={() => router.push('/routines/edit')} /></>}
+    <Screen title="Rituals" back toolbar={<ModuleTabs tabs={moduleTabs.rituals} current="routines" />} actions={<><IconButton icon="timer" label="Quick timer" onPress={() => setQuick(true)} /><IconButton icon="plus" filled label="New routine" onPress={() => router.push('/routines/edit')} /></>}
       onRefresh={() => void loadRoutines(true)}>
       {s.error ? <ErrorState message={s.error} onRetry={() => void loadRoutines(true)} /> : null}
       {!s.loaded && !s.error ? <Loading label="Opening your routines…" /> : null}

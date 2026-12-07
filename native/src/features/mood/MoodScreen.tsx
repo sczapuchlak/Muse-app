@@ -13,6 +13,7 @@ import { Text } from '@native/components/Text';
 import { Chip, Field, IconButton, Segmented } from '@native/components/Controls';
 import { ErrorState, Loading, SaveStatus } from '@native/components/Feedback';
 import { stores } from '@native/data/stores';
+import { ModuleTabs, moduleTabs } from '@native/navigation/moduleTabs';
 import { useDay, useSelectedDate, relativeDay, shortDate } from '@native/data/hooks';
 import { useProfile } from '@native/data/session';
 import { useTheme } from '@native/theme/ThemeProvider';
@@ -49,8 +50,9 @@ export function MoodScreen() {
   const rec = daily.day.record;
   const recent = records.filter((r) => r.date < sel.date || (r.date === sel.date && r.period !== period)).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8);
   return (
-    <Screen title="Mood" back actions={<SaveStatus view={status ?? {}} />}
-      toolbar={<View style={{ gap: 8 }}>
+    <Screen title="Wellness" back actions={<SaveStatus view={status ?? {}} />}
+      toolbar={<View style={{ gap: 6 }}>
+        <ModuleTabs tabs={moduleTabs.wellness} current="mood" />
         <DateStepper label={relativeDay(sel.date, sel.today)} isToday={sel.isToday} onPrev={sel.prev} onNext={sel.next} onToday={sel.goToday} />
         <Segmented value={period} onChange={setPeriod} options={[{ value: 'morning', label: 'Morning' }, { value: 'evening', label: 'Evening' }]} />
       </View>}>

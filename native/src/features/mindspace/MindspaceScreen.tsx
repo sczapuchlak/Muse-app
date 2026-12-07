@@ -10,6 +10,7 @@ import { Text } from '@native/components/Text';
 import { Check, Chip, Field, IconButton, Button } from '@native/components/Controls';
 import { Empty, ErrorState, Loading, SaveStatus } from '@native/components/Feedback';
 import { stores, useModule, refresh } from '@native/data/stores';
+import { ModuleTabs, moduleTabs } from '@native/navigation/moduleTabs';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { accentColor } from '@native/theme/accent';
 import { withAlpha } from '@native/theme/ink';
@@ -33,10 +34,6 @@ export function MindspaceScreen() {
     <View style={{ gap: 10, paddingBottom: 10 }}>
       {view.error ? <ErrorState message={view.error} onRetry={() => store.retry()} onDiscard={view.conflict ? () => void store.discard() : undefined} /> : null}
       {!view.loaded && !view.error ? <Loading label="Opening Mindspace…" /> : null}
-      <View style={{ flexDirection: 'row', gap: 6 }}>
-        <Chip icon="pin" label="Sticky Board" onPress={() => router.push('/mindspace/board')} />
-        <Chip icon="notes" label="Spaces" onPress={() => router.push('/mindspace/spaces')} />
-      </View>
       <Field placeholder="Search notes" value={filter.query} onChangeText={(query) => setFilter({ ...filter, query })} clearButtonMode="while-editing" />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
         {([['all', 'All'], ['pinned', 'Pinned'], ['archive', 'Archive'], ['trash', 'Trash']] as const).map(([v, label]) => <Chip key={v} label={label} selected={filter.view === v} onPress={() => setFilter({ ...filter, view: v, tagId: undefined })} />)}
@@ -45,7 +42,7 @@ export function MindspaceScreen() {
     </View>
   );
   return (
-    <Screen title="Mindspace" back scroll={false} actions={<><SaveStatus view={view} /><IconButton icon="plus" filled label="New note" onPress={create} /></>}>
+    <Screen title="Mindspace" back scroll={false} toolbar={<ModuleTabs tabs={moduleTabs.mindspace} current="notes" />} actions={<><SaveStatus view={view} /><IconButton icon="plus" filled label="New note" onPress={create} /></>}>
       <FlatList
         data={view.loaded ? notes : []}
         keyExtractor={(n) => n.id}

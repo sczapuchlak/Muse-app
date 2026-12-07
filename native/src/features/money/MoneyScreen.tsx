@@ -7,6 +7,8 @@ import {
 import { shiftDate } from '@/lib/dates';
 import { Screen, Section, Sheet } from '@native/components/Screen';
 import { MoneyManage } from './MoneyManage';
+import { SubTabs } from '@native/components/SubTabs';
+import { moduleTabs } from '@native/navigation/moduleTabs';
 import { Card, Divider } from '@native/components/Surfaces';
 import { Text } from '@native/components/Text';
 import { Button, Chip, Field, IconButton, Progress, Row, Segmented } from '@native/components/Controls';
@@ -20,7 +22,7 @@ import { accentColor } from '@native/theme/accent';
 
 type MStore = ReturnType<typeof stores.money>;
 type MView = ReturnType<MStore['getSnapshot']>;
-type Tab = 'overview' | 'spending' | 'cards' | 'manage';
+type Tab = 'overview' | 'paychecks' | 'spending' | 'recurring' | 'cards' | 'categories';
 
 /**
  * Money on iPhone. Every number comes from lib/money.ts (paycheck plans, spending, coming up, card
@@ -33,14 +35,14 @@ export function MoneyScreen() {
   const [editing, setEditing] = useState<MoneyTransaction | 'new' | null>(null);
   return (
     <Screen title="Money" back actions={<><SaveStatus view={view} /><IconButton icon="plus" filled label="Add transaction" onPress={() => setEditing('new')} /></>}
-      toolbar={<Segmented<Tab> value={tab} onChange={setTab} options={[{ value: 'overview', label: 'Overview' }, { value: 'spending', label: 'Spending' }, { value: 'cards', label: 'Cards' }, { value: 'manage', label: 'Manage' }]} />}
+      toolbar={<SubTabs value={tab} tabs={moduleTabs.money} onChange={(t) => setTab(t as Tab)} />}
       onRefresh={() => refresh(store)}>
       {!view.loaded && !view.error ? <Loading label="Opening Money…" /> : null}
       {view.error ? <ErrorState message={view.error} onRetry={() => store.retry()} onDiscard={view.conflict ? () => void store.discard() : undefined} /> : null}
       {view.loaded && tab === 'overview' ? <Overview view={view} store={store} today={today} /> : null}
       {view.loaded && tab === 'spending' ? <Spending view={view} today={today} onEdit={setEditing} /> : null}
-      {view.loaded && tab === 'cards' ? <Cards view={view} /> : null}
-      {view.loaded && tab === 'manage' ? <MoneyManage view={view} store={store} today={today} /> : null}
+      {view.loaded && tab === 'cards' ? <><Cards view={view} /><MoneyManage only="cards" view={view} store={store} today={today} /></> : null}
+      {view.loaded && (tab === 'paychecks' || tab === 'recurring' || tab === 'categories') ? <MoneyManage only={tab} view={view} store={store} today={today} /> : null}
       <TransactionSheet value={editing} view={view} store={store} today={today} onClose={() => setEditing(null)} />
     </Screen>
   );

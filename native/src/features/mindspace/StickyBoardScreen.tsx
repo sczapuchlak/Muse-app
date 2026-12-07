@@ -9,6 +9,7 @@ import { Button, Check, Chip, Field, IconButton } from '@native/components/Contr
 import { DateField } from '@native/components/DateField';
 import { Empty, ErrorState, Loading, SaveStatus } from '@native/components/Feedback';
 import { stores, useModule, refresh } from '@native/data/stores';
+import { ModuleTabs, moduleTabs } from '@native/navigation/moduleTabs';
 import { useProfile } from '@native/data/session';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { accentColor } from '@native/theme/accent';
@@ -25,7 +26,7 @@ export function StickyBoardScreen() {
   const columns = [cards.filter((_, i) => i % 2 === 0), cards.filter((_, i) => i % 2 === 1)];
   const create = () => { const c = newBoardCard(crypto.randomUUID(), new Date().toISOString()); store.dispatch({ type: 'card/save', card: c }); setEditing(c); };
   return (
-    <Screen title="Sticky Board" back actions={<><SaveStatus view={view} /><IconButton icon="plus" filled label="New card" onPress={create} /></>} onRefresh={() => refresh(store)}>
+    <Screen title="Mindspace" back toolbar={<ModuleTabs tabs={moduleTabs.mindspace} current="board" />} actions={<><SaveStatus view={view} /><IconButton icon="plus" filled label="New card" onPress={create} /></>} onRefresh={() => refresh(store)}>
       {view.error ? <ErrorState message={view.error} onRetry={() => store.retry()} onDiscard={view.conflict ? () => void store.discard() : undefined} /> : null}
       {!view.loaded && !view.error ? <Loading /> : null}
       <Field placeholder="Search the board" value={filter.query} onChangeText={(query) => setFilter({ ...filter, query })} clearButtonMode="while-editing" />

@@ -57,7 +57,7 @@ export function Chip({ label, selected, onPress, icon }: { label: string; select
   const ink = useInk();
   return (
     <Pressable accessibilityRole="button" accessibilityState={{ selected: !!selected }} onPress={onPress && (() => { tap(); onPress(); })}
-      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 5, height: 30, paddingHorizontal: 11, borderRadius: radius.pill, borderWidth: 1,
+      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 4, height: 28, paddingHorizontal: 10, borderRadius: radius.pill, borderWidth: 1,
         borderColor: selected ? (ink.inCard ? ink.accent : theme.c.selectedBorder) : ink.line, backgroundColor: selected ? withAlpha(ink.inCard ? ink.accent : theme.c.selectedBorder, 0.14) : 'transparent', opacity: pressed ? 0.7 : 1 })}>
       {icon ? <Icon name={icon} size={14} /> : null}
       <Text variant="label" color={selected ? (ink.inCard ? ink.accent : theme.c.selectedText) : ink.text}>{label}</Text>
@@ -100,7 +100,7 @@ export const Field = forwardRef<FieldRef, FieldProps>(function Field({ label, er
         selectionColor={theme.c.focus}
         multiline={multiline}
         {...rest}
-        style={[{ fontFamily: fonts.ui, fontSize: 15, color: ink.text, minHeight: multiline ? 88 : 42, paddingHorizontal: 12, paddingVertical: multiline ? 10 : 0,
+        style={[{ fontFamily: fonts.ui, fontSize: 15, color: ink.text, minHeight: multiline ? 76 : 38, paddingHorizontal: 10, paddingVertical: multiline ? 8 : 0,
           borderRadius: radius.md, borderWidth: 1, borderColor: error ? theme.c.moodRed : ink.line, backgroundColor: ink.fill, textAlignVertical: multiline ? 'top' : 'center' }, style]}
       />
       {error ? <Text variant="meta" color={theme.c.moodRed}>{error}</Text> : null}
@@ -152,7 +152,7 @@ export function Stepper({ value, onChange, min = 0, max = 999, step = 1, label, 
 /** A compact tappable list row: optional leading element, title, detail, trailing. */
 export function Row({ title, detail, leading, trailing, onPress, onLongPress, strike, accessibilityLabel }: { title: string; detail?: string; leading?: React.ReactNode; trailing?: React.ReactNode; onPress?: () => void; onLongPress?: () => void; strike?: boolean; accessibilityLabel?: string }) {
   const body = (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: layout.minTouch, paddingVertical: 6 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: layout.minTouch, paddingVertical: 2 }}>
       {leading}
       <View style={{ flex: 1, gap: 1 }}>
         <Text variant="body" numberOfLines={2} style={strike ? { textDecorationLine: 'line-through', opacity: 0.55 } : undefined}>{title}</Text>

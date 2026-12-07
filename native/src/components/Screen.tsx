@@ -30,8 +30,8 @@ export function Screen({ title, eyebrow, back, actions, toolbar, children, refre
   const insets = useSafeAreaInsets();
   const { theme } = useTheme();
   const header = (
-    <View style={{ paddingTop: insets.top + 6, paddingHorizontal: layout.gutter, paddingBottom: toolbar ? space.sm : space.xs, gap: space.sm }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: 40 }}>
+    <View style={{ paddingTop: insets.top + 2, paddingHorizontal: layout.gutter, paddingBottom: toolbar ? space.xs + 2 : 2, gap: space.xs + 2 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: 36 }}>
         {back ? (
           <Pressable accessibilityRole="button" accessibilityLabel="Back" hitSlop={12} onPress={() => { tap(); if (router.canGoBack()) router.back(); else router.replace('/'); }} style={{ marginLeft: -6, transform: [{ rotate: '90deg' }] }}>
             <Icon name="chevron" size={24} color={theme.c.navText} />
@@ -54,7 +54,7 @@ export function Screen({ title, eyebrow, back, actions, toolbar, children, refre
           {header}
           <ScrollView
             style={{ flex: 1 }}
-            contentContainerStyle={{ paddingHorizontal: layout.gutter, paddingTop: space.xs, paddingBottom: insets.bottom + 96, gap: contentGap }}
+            contentContainerStyle={{ paddingHorizontal: layout.gutter, paddingTop: 2, paddingBottom: insets.bottom + 72, gap: contentGap }}
             keyboardShouldPersistTaps={keyboardShouldPersistTaps}
             keyboardDismissMode="interactive"
             refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.c.navIcon} /> : undefined}

@@ -9,6 +9,8 @@ import { AuraLine } from '@native/components/Surfaces';
 import { tap } from '@native/components/Controls';
 import { primaryTabs } from '@native/navigation/destinations';
 import { RoutineDock } from '@native/features/routines/Runner';
+import { MoreSheet } from '@native/navigation/MoreSheet';
+import { useState } from 'react';
 
 type BarProps = Parameters<NonNullable<React.ComponentProps<typeof Tabs>['tabBar']>>[0];
 
@@ -18,6 +20,7 @@ type BarProps = Parameters<NonNullable<React.ComponentProps<typeof Tabs>['tabBar
  */
 function TabBar({ state, navigateToTab }: BarProps) {
   const { theme } = useTheme();
+  const [more, setMore] = useState(false);
   const insets = useSafeAreaInsets();
   return (
     <View>
@@ -32,16 +35,19 @@ function TabBar({ state, navigateToTab }: BarProps) {
           <Pressable key={route.key} accessibilityRole="tab" accessibilityState={{ selected: focused }} accessibilityLabel={tab.label}
             onPress={() => {
               tap();
+              // More opens secondary navigation over the current screen instead of a page.
+              if (route.name === 'more') { setMore(true); return; }
               if (!focused) navigateToTab(route.key);
             }}
             style={{ flex: 1, alignItems: 'center', gap: 2, minHeight: 44 }}>
-            <Icon name={tab.icon} size={22} color={color} strokeWidth={focused ? 1.9 : 1.6} />
+            <Icon name={tab.icon} size={22} color={route.name === 'more' && more ? theme.c.cardInk : color} strokeWidth={focused ? 1.9 : 1.6} />
             <Text variant="meta" color={color} style={{ fontSize: 11 }}>{tab.label}</Text>
             <View style={{ height: 3 }}>{focused ? <AuraLine width={18} height={2} /> : null}</View>
           </Pressable>
         );
       })}
     </View>
+    <MoreSheet visible={more} onClose={() => setMore(false)} />
     </View>
   );
 }

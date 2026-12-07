@@ -22,7 +22,7 @@ type Editing =
  * Every save is the web's MoneyAction validated by moneyError first; the shared reducer keeps cards and plans
  * reconciled exactly as on Muse Web.
  */
-export function MoneyManage({ view, store, today }: { view: MView; store: MStore; today: string }) {
+export function MoneyManage({ view, store, today, only }: { view: MView; store: MStore; today: string; only: 'paychecks' | 'recurring' | 'cards' | 'categories' }) {
   const s = view.state;
   const [editing, setEditing] = useState<Editing | null>(null);
   const [error, setError] = useState('');
@@ -35,7 +35,7 @@ export function MoneyManage({ view, store, today }: { view: MView; store: MStore
   const recent = [...s.paychecks].sort((a, b) => b.receivedDate.localeCompare(a.receivedDate)).slice(0, 6);
   return (
     <>
-      <Section title="Paychecks" action={<IconButton icon="plus" filled label="New paycheck" onPress={() => setEditing({ kind: 'paycheck', r: { id: id(), name: 'Paycheck', receivedDate: today, periodStart: today, periodEnd: shiftDate(today, 13) } })} />}>
+      {only === 'paychecks' ? <Section title="Paychecks" action={<IconButton icon="plus" filled label="New paycheck" onPress={() => setEditing({ kind: 'paycheck', r: { id: id(), name: 'Paycheck', receivedDate: today, periodStart: today, periodEnd: shiftDate(today, 13) } })} />}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{recent.map((p) => <Chip key={p.id} label={`${p.name} · ${monthDay(p.receivedDate)}`} selected={shown?.id === p.id} onPress={() => setPaycheckId(p.id)} />)}</View>
         {shown && summary ? (
           <Card pad={10}>
@@ -44,8 +44,8 @@ export function MoneyManage({ view, store, today }: { view: MView; store: MStore
             <Button compact kind="ghost" icon="plus" label="Add to the plan" onPress={() => setEditing({ kind: 'row', r: { id: id(), paycheckId: shown.id, name: '', plannedCents: 0 } })} />
           </Card>
         ) : null}
-      </Section>
-      <Section title="Bills" action={<IconButton icon="plus" filled label="New bill" onPress={() => setEditing({ kind: 'bill', r: { id: id(), name: '', amountCents: 0, dueDate: today, recurrence: 'once', paid: false } })} />}>
+      </Section> : null}
+      {only === 'recurring' ? <><Section title="Bills" action={<IconButton icon="plus" filled label="New bill" onPress={() => setEditing({ kind: 'bill', r: { id: id(), name: '', amountCents: 0, dueDate: today, recurrence: 'once', paid: false } })} />}>
         <Card pad={10}>
           {[...s.bills].filter((b) => !b.paid || b.dueDate >= shiftDate(today, -31)).sort((a, b) => a.dueDate.localeCompare(b.dueDate)).slice(0, 20).map((b, i) => (
             <View key={b.id}>{i ? <Divider /> : null}<Row title={b.name} detail={`${monthDay(b.dueDate)} · ${b.paid ? 'Paid' : b.dueDate < today ? 'Overdue' : 'Unpaid'}`} strike={b.paid} trailing={<Text variant="label">{formatMoney(b.amountCents)}</Text>} onPress={() => setEditing({ kind: 'bill', r: b })} /></View>
@@ -60,13 +60,13 @@ export function MoneyManage({ view, store, today }: { view: MView; store: MStore
           ))}
           {!s.recurring.length ? <Text variant="meta" tone="muted">Add subscriptions and repeating payments on Muse Web.</Text> : null}
         </Card>
-      </Section>
-      <Section title="Cards" action={<IconButton icon="plus" filled label="New card" onPress={() => setEditing({ kind: 'card', r: { id: id(), name: '', balanceCents: 0 } })} />}>
+      </Section></> : null}
+      {only === 'cards' ? <Section title="Manage cards" action={<IconButton icon="plus" filled label="New card" onPress={() => setEditing({ kind: 'card', r: { id: id(), name: '', balanceCents: 0 } })} />}>
         <Card pad={10}>{s.cards.map((c, i) => <View key={c.id}>{i ? <Divider /> : null}<Row title={c.name} detail={c.dueDate ? `Due ${monthDay(c.dueDate)}` : undefined} trailing={<Text variant="label">{formatMoney(c.balanceCents)}</Text>} onPress={() => setEditing({ kind: 'card', r: c })} /></View>)}{!s.cards.length ? <Text variant="meta" tone="muted">No cards.</Text> : null}</Card>
-      </Section>
-      <Section title="Categories" action={<IconButton icon="plus" filled label="New category" onPress={() => setEditing({ kind: 'category', r: { id: id(), name: '', accent: 'primary', archived: false, subcategories: [] } })} />}>
+      </Section> : null}
+      {only === 'categories' ? <Section title="Categories" action={<IconButton icon="plus" filled label="New category" onPress={() => setEditing({ kind: 'category', r: { id: id(), name: '', accent: 'primary', archived: false, subcategories: [] } })} />}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{s.categories.filter((c) => !c.archived).map((c) => <Chip key={c.id} label={c.name} onPress={() => setEditing({ kind: 'category', r: c })} />)}</View>
-      </Section>
+      </Section> : null}
       {error ? <Text variant="meta" tone="urgency">{error}</Text> : null}
       <Editor editing={editing} view={view} onClose={() => { setEditing(null); setError(''); }} error={error}
         save={(a) => { if (dispatch(a)) setEditing(null); }} />

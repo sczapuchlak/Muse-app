@@ -13,6 +13,7 @@ import { Empty, ErrorState, Loading } from '@native/components/Feedback';
 import { IconTile } from '@native/components/Icon';
 import { useToday } from '@native/data/hooks';
 import { currentProfile } from '@native/data/stores';
+import { ModuleTabs, moduleTabs } from '@native/navigation/moduleTabs';
 import { supabase } from '@native/lib/supabase';
 
 /**
@@ -81,7 +82,7 @@ export function SpacesScreen() {
   const today = useToday();
   const lists = s.lists.filter((l) => !l.archivedAt && !l.isTemplate).sort((a, b) => Number(b.pinned) - Number(a.pinned) || a.position - b.position);
   return (
-    <Screen title="Spaces" back onRefresh={() => void loadSpaces()}>
+    <Screen title="Mindspace" back toolbar={<ModuleTabs tabs={moduleTabs.mindspace} current="spaces" />} onRefresh={() => void loadSpaces()}>
       {s.error ? <ErrorState message={s.error} onRetry={() => void loadSpaces()} /> : null}
       {!s.loaded ? <Loading /> : null}
       {lists.map((l, i) => {

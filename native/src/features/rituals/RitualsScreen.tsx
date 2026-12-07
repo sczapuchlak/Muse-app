@@ -15,6 +15,7 @@ import { IconTile } from '@native/components/Icon';
 import { stores, useModule, refresh } from '@native/data/stores';
 import { useSelectedDate, relativeDay, shortDate } from '@native/data/hooks';
 import { RitualLine } from '@native/features/today/TodayScreen';
+import { ModuleTabs, moduleTabs } from '@native/navigation/moduleTabs';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { useInk, withAlpha } from '@native/theme/ink';
 
@@ -35,7 +36,7 @@ export function RitualsScreen() {
     <Screen
       title="Rituals" back
       actions={<><SaveStatus view={view} /><IconButton icon="timer" label="Routines and timers" onPress={() => router.push('/routines')} /><IconButton icon="plus" filled label="New ritual" onPress={() => setEditing('new')} /></>}
-      toolbar={<DateStepper label={relativeDay(sel.date, sel.today)} isToday={sel.isToday} onPrev={sel.prev} onNext={sel.next} onToday={sel.goToday} />}
+      toolbar={<View style={{ gap: 6 }}><ModuleTabs tabs={moduleTabs.rituals} current="rituals" /><DateStepper label={relativeDay(sel.date, sel.today)} isToday={sel.isToday} onPrev={sel.prev} onNext={sel.next} onToday={sel.goToday} /></View>}
       refreshing={false} onRefresh={() => refresh(store)}
     >
       {!view.loaded && !view.error ? <Loading label="Gathering your rituals…" /> : null}

@@ -82,7 +82,7 @@ export function Card({ children, style, pad = layout.cardPad, edge = 'gradient',
 }
 
 const shadow = (dark: boolean): ViewStyle => ({
-  shadowColor: dark ? '#000' : '#4d4482', shadowOpacity: dark ? 0.35 : 0.08, shadowRadius: 12, shadowOffset: { width: 0, height: 4 },
+  shadowColor: dark ? '#000' : '#4d4482', shadowOpacity: dark ? 0.3 : 0.06, shadowRadius: 8, shadowOffset: { width: 0, height: 4 },
 });
 
 /** A thin gradient rule (section dividers, active tab underline). */

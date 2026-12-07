@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
+import { ModuleTabs, moduleTabs } from '@native/navigation/moduleTabs';
 import { Alert, View } from 'react-native';
 import { defaultWaterSettings, formatWaterAmount, parseWaterAmount } from '@/lib/water';
 import { mealSlots, mealLabels, type MealSlot, type DailyMealAssignment } from '@/lib/models';
@@ -16,23 +17,25 @@ import { useSelectedDate, relativeDay } from '@native/data/hooks';
 
 type WStore = ReturnType<typeof stores.wellness>;
 type WView = ReturnType<WStore['getSnapshot']>;
-type Tab = 'day' | 'grocery';
+type Tab = 'goals' | 'plan' | 'grocery';
 
 /** Wellness: water, movement and meals for a day, plus the grocery list. One store, one revision. */
 export function WellnessScreen() {
   const sel = useSelectedDate();
-  const [tab, setTab] = useState<Tab>('day');
+  const { tab: raw } = useLocalSearchParams<{ tab?: string }>();
+  const tab: Tab = raw === 'plan' || raw === 'grocery' ? raw : 'goals';
   const [view, store] = useModule(stores.wellness);
   return (
     <Screen title="Wellness" back actions={<><SaveStatus view={view} /><IconButton icon="mood" label="Mood" onPress={() => router.push('/mood')} /></>}
       toolbar={<View style={{ gap: 8 }}>
-        <Segmented<Tab> value={tab} onChange={setTab} options={[{ value: 'day', label: 'Day' }, { value: 'grocery', label: 'Grocery list' }]} />
-        {tab === 'day' ? <DateStepper label={relativeDay(sel.date, sel.today)} isToday={sel.isToday} onPrev={sel.prev} onNext={sel.next} onToday={sel.goToday} /> : null}
+        <ModuleTabs tabs={moduleTabs.wellness} current={tab} />
+        {tab !== 'grocery' ? <DateStepper label={relativeDay(sel.date, sel.today)} isToday={sel.isToday} onPrev={sel.prev} onNext={sel.next} onToday={sel.goToday} /> : null}
       </View>}
       onRefresh={() => refresh(store)}>
       {!view.loaded && !view.error ? <Loading /> : null}
       {view.error ? <ErrorState message={view.error} onRetry={() => store.retry()} onDiscard={view.conflict ? () => void store.discard() : undefined} /> : null}
-      {view.loaded && tab === 'day' ? <><Water date={sel.date} view={view} store={store} /><Movement date={sel.date} view={view} store={store} /><Meals date={sel.date} view={view} store={store} /></> : null}
+      {view.loaded && tab === 'goals' ? <><Water date={sel.date} view={view} store={store} /><Movement date={sel.date} view={view} store={store} /></> : null}
+      {view.loaded && tab === 'plan' ? <Meals date={sel.date} view={view} store={store} /> : null}
       {view.loaded && tab === 'grocery' ? <Grocery view={view} store={store} /> : null}
     </Screen>
   );
