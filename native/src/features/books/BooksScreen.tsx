@@ -9,6 +9,11 @@ import { completionEvents, sessionSeconds } from '@/lib/whimsy/reading-stats';
 import { validateRows } from '@/lib/books/completion';
 import { saveReadingPlan } from '@/lib/books/finish';
 import { BookEditor } from './BookEditor';
+import { BooksDashboard } from './BooksDashboard';
+import { SubTabs } from '@native/components/SubTabs';
+import { moduleTabs } from '@native/navigation/moduleTabs';
+import { Linking } from 'react-native';
+import { webOrigin } from '@native/lib/supabase';
 import { IconButton } from '@native/components/Controls';
 import { Screen, Section, Sheet } from '@native/components/Screen';
 import { Card, Divider } from '@native/components/Surfaces';
@@ -44,13 +49,13 @@ export function useBooks() {
 }
 const progressOf = (b: Book) => (b.totalPages && b.currentPage ? Math.min(1, b.currentPage / b.totalPages) : 0);
 
-function Cover({ book, size = 48 }: { book: Book; size?: number }) {
+export function Cover({ book, size = 48 }: { book: Book; size?: number }) {
   const ink = useInk();
   return book.coverUrl ? <Image source={{ uri: book.coverUrl }} style={{ width: size, height: size * 1.5, borderRadius: 4 }} accessibilityIgnoresInvertColors />
     : <View style={{ width: size, height: size * 1.5, borderRadius: 4, backgroundColor: ink.fill, borderWidth: 1, borderColor: ink.line, alignItems: 'center', justifyContent: 'center', padding: 3 }}><Text variant="meta" numberOfLines={3} center style={{ fontSize: 9 }}>{book.title}</Text></View>;
 }
 
-type Tab = 'home' | 'library';
+type Tab = 'home' | 'library' | 'plan' | 'atlas';
 export function BooksScreen() {
   const insets = useSafeAreaInsets();
   const today = useToday();
@@ -71,35 +76,9 @@ export function BooksScreen() {
     <View style={{ gap: 12, paddingBottom: 10 }}>
       {error ? <ErrorState message={error} onRetry={() => void loadBooks(true)} /> : null}
       {!records && loading ? <Loading label="Opening your shelves…" /> : null}
-      {records && tab === 'home' ? (
-        <>
-          <Card>
-            <Section title={`${year} in books`} detail={yearGoal ? `${finishedThisYear.length} of ${yearGoal.target} books` : `${finishedThisYear.length} finished`}>
-              {yearGoal ? <Progress value={finishedThisYear.length / yearGoal.target} /> : null}
-            </Section>
-          </Card>
-          <Section title="Currently reading">
-            {reading.map((b) => (
-              <Card key={b.id} onPress={() => router.push({ pathname: '/books/[id]', params: { id: b.id } })} accessibilityLabel={b.title}>
-                <View style={{ flexDirection: 'row', gap: 12 }}>
-                  <Cover book={b} size={44} />
-                  <View style={{ flex: 1, gap: 4 }}>
-                    <Text variant="heading" numberOfLines={2}>{b.title}</Text>
-                    {b.author ? <Text variant="meta" tone="muted">{b.author}</Text> : null}
-                    {b.totalPages ? <><Progress value={progressOf(b)} /><Text variant="meta" tone="muted">Page {b.currentPage ?? 0} of {b.totalPages}</Text></> : null}
-                  </View>
-                </View>
-              </Card>
-            ))}
-            {!reading.length ? <Card><Empty icon="bookshelf" title="Nothing on the go" detail="Start a book on Muse Web or pick one from your library." /></Card> : null}
-          </Section>
-          <Section title="Recently finished">
-            <Card pad={10}>
-              {finishedThisYear.slice(-5).reverse().map((e, i) => <View key={`${e.book.id}-${e.completion.id}`}>{i ? <Divider /> : null}<Row title={e.book.title} detail={`${monthDay(e.completion.finishedOn)}${e.completion.rating ? ` · ${e.completion.rating}★` : ''}${e.reread ? ' · reread' : ''}`} onPress={() => router.push({ pathname: '/books/[id]', params: { id: e.book.id } })} /></View>)}
-              {!finishedThisYear.length ? <Text variant="meta" tone="muted">No finished books yet this year.</Text> : null}
-            </Card>
-          </Section>
-        </>
+      {records && tab === 'home' ? <BooksDashboard records={records} today={today} reload={() => void loadBooks(true)} onTab={(t) => setTab(t === 'library' ? 'library' : t)} /> : null}
+      {records && (tab === 'plan' || tab === 'atlas') ? (
+        <Card><Empty icon="bookshelf" title={tab === 'plan' ? 'Reading Plan' : 'Reading Atlas'} detail="Not yet rebuilt for iPhone — this opens the web version for now." action={{ label: 'Open on Muse Web', onPress: () => void Linking.openURL(`${webOrigin}/collections/${tab === 'plan' ? 'plans' : 'reading-atlas'}`) }} /></Card>
       ) : null}
       {records && tab === 'library' ? (
         <>
@@ -114,7 +93,7 @@ export function BooksScreen() {
     </View>
   );
   return (
-    <Screen title="Books" back scroll={false} actions={<IconButton icon="plus" filled label="Add a book" onPress={() => setAdding(true)} />} toolbar={<Segmented<Tab> value={tab} onChange={setTab} options={[{ value: 'home', label: 'Dashboard' }, { value: 'library', label: 'Library' }]} />}>
+    <Screen title="Books" back scroll={false} actions={<IconButton icon="plus" filled label="Add a book" onPress={() => setAdding(true)} />} toolbar={<SubTabs value={tab} tabs={moduleTabs.books} onChange={(t) => setTab(t as Tab)} />}>
       <FlatList
         data={tab === 'library' ? library : []}
         keyExtractor={(b) => b.id}
@@ -172,7 +151,7 @@ export function BookDetail() {
   );
 }
 
-function LogSheet({ visible, book, sessions, onClose }: { visible: boolean; book: Book; sessions: readonly ReadingSession[]; onClose: () => void }) {
+export function LogSheet({ visible, book, sessions, onClose }: { visible: boolean; book: Book; sessions: readonly ReadingSession[]; onClose: () => void }) {
   const profile = useProfile();
   const today = useToday();
   const [date, setDate] = useState(today);
