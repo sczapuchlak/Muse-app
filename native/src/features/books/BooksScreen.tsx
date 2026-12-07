@@ -8,6 +8,8 @@ import { BOOK_STATUS_LABEL, BOOK_STATUS_SHORT, BOOK_STATUS_ORDER } from '@/lib/b
 import { completionEvents, sessionSeconds } from '@/lib/whimsy/reading-stats';
 import { validateRows } from '@/lib/books/completion';
 import { saveReadingPlan } from '@/lib/books/finish';
+import { BookEditor } from './BookEditor';
+import { IconButton } from '@native/components/Controls';
 import { Screen, Section, Sheet } from '@native/components/Screen';
 import { Card, Divider } from '@native/components/Surfaces';
 import { Text } from '@native/components/Text';
@@ -56,8 +58,11 @@ export function BooksScreen() {
   const [tab, setTab] = useState<Tab>('home');
   const [status, setStatus] = useState<Book['status'] | ''>('');
   const [query, setQuery] = useState('');
-  const books = records?.books ?? [];
-  const library = useMemo(() => books.filter((b) => (!status || b.status === status) && (!query.trim() || `${b.title} ${b.author ?? ''}`.toLowerCase().includes(query.trim().toLowerCase()))), [books, status, query]);
+  const [adding, setAdding] = useState(false);
+  const [archived, setArchived] = useState(false);
+  const all = records?.books ?? [];
+  const books = all.filter((b) => !b.archivedAt);
+  const library = useMemo(() => (archived ? all.filter((b) => !!b.archivedAt) : books).filter((b) => (!status || b.status === status) && (!query.trim() || `${b.title} ${b.author ?? ''}`.toLowerCase().includes(query.trim().toLowerCase()))), [books, all, archived, status, query]);
   const reading = books.filter((b) => b.status === 'reading');
   const year = today.slice(0, 4);
   const finishedThisYear = completionEvents(books).filter((e) => e.completion.finishedOn.startsWith(year));
@@ -102,13 +107,14 @@ export function BooksScreen() {
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
             <Chip label={`All ${books.length}`} selected={!status} onPress={() => setStatus('')} />
             {BOOK_STATUS_ORDER.map((s) => <Chip key={s} label={`${BOOK_STATUS_SHORT[s]} ${books.filter((b) => b.status === s).length}`} selected={status === s} onPress={() => setStatus(s)} />)}
+            {all.length > books.length ? <Chip label={`Archived ${all.length - books.length}`} selected={archived} onPress={() => setArchived(!archived)} /> : null}
           </View>
         </>
       ) : null}
     </View>
   );
   return (
-    <Screen title="Books" back scroll={false} toolbar={<Segmented<Tab> value={tab} onChange={setTab} options={[{ value: 'home', label: 'Dashboard' }, { value: 'library', label: 'Library' }]} />}>
+    <Screen title="Books" back scroll={false} actions={<IconButton icon="plus" filled label="Add a book" onPress={() => setAdding(true)} />} toolbar={<Segmented<Tab> value={tab} onChange={setTab} options={[{ value: 'home', label: 'Dashboard' }, { value: 'library', label: 'Library' }]} />}>
       <FlatList
         data={tab === 'library' ? library : []}
         keyExtractor={(b) => b.id}
@@ -122,6 +128,7 @@ export function BooksScreen() {
         initialNumToRender={20} windowSize={11} removeClippedSubviews keyboardDismissMode="on-drag"
         refreshing={loading && !!records} onRefresh={() => void loadBooks(true)}
       />
+      <BookEditor book={null} visible={adding} onClose={() => setAdding(false)} onSaved={() => void loadBooks(true)} />
     </Screen>
   );
 }
@@ -131,13 +138,14 @@ export function BookDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { records } = useBooks();
   const [logging, setLogging] = useState(false);
+  const [editing, setEditing] = useState(false);
   const book = records?.books.find((b) => b.id === id);
   if (!records) return <Screen title="Book" back><Loading /></Screen>;
   if (!book) return <Screen title="Book" back><Empty icon="bookshelf" title="This book is gone" /></Screen>;
   const sessions = records.sessions.filter((s) => s.bookId === book.id).sort((a, b) => b.date.localeCompare(a.date));
   const minutes = Math.round(sessions.reduce((n, s) => n + sessionSeconds(s), 0) / 60);
   return (
-    <Screen title={book.title} eyebrow={BOOK_STATUS_LABEL[book.status]} back>
+    <Screen title={book.title} eyebrow={`${BOOK_STATUS_LABEL[book.status]}${book.archivedAt ? ' · archived' : ''}`} back actions={<IconButton icon="edit" label="Edit book" onPress={() => setEditing(true)} />}>
       <Card>
         <View style={{ flexDirection: 'row', gap: 14 }}>
           <Cover book={book} size={70} />
@@ -157,7 +165,8 @@ export function BookDetail() {
           {!sessions.length ? <Text variant="meta" tone="muted">No reading sessions yet.</Text> : null}
         </Section>
       </Card>
-      <Text variant="meta" tone="muted" center>Finishing, rereads, timers and editing details: Muse Web for now.</Text>
+      <Text variant="meta" tone="muted" center>Edit to change status, pages, dates, rating and thoughts. Timers and rereads: Muse Web.</Text>
+      <BookEditor book={book} visible={editing} onClose={() => setEditing(false)} onSaved={() => void loadBooks(true)} />
       <LogSheet visible={logging} book={book} sessions={records.sessions} onClose={() => setLogging(false)} />
     </Screen>
   );
