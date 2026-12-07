@@ -43,7 +43,7 @@ export function DailyEditHeader({ date, today, firstName, timeZone, onChange }: 
       {/* .muse-greeting: text-wrap:balance (two even lines on a phone), the star cluster inline after the last word */}
       {(() => {
         const [first, second] = balanced(personalizedGreeting(dailyEditSample.greeting, firstName)).split('\n');
-        const style = { fontFamily: fonts.display, fontSize: 33, lineHeight: 39, letterSpacing: -1.3, color: c.text } as const;
+        const style = { fontFamily: fonts.displayRegular, fontSize: 33, lineHeight: 39, letterSpacing: -1.3, color: c.text } as const;
         return (
           <View accessible accessibilityRole="header" accessibilityLabel={`${first ?? ''} ${second ?? ''}`.trim()}>
             <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={style}>{first}</Text>
