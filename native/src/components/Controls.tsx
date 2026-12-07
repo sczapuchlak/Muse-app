@@ -58,7 +58,8 @@ export function Chip({ label, selected, onPress, icon }: { label: string; select
   return (
     <Pressable accessibilityRole="button" accessibilityState={{ selected: !!selected }} onPress={onPress && (() => { tap(); onPress(); })}
       style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 4, height: 28, paddingHorizontal: 10, borderRadius: radius.pill, borderWidth: 1,
-        borderColor: selected ? (ink.inCard ? ink.accent : theme.c.selectedBorder) : ink.line, backgroundColor: selected ? withAlpha(ink.inCard ? ink.accent : theme.c.selectedBorder, 0.14) : 'transparent', opacity: pressed ? 0.7 : 1 })}>
+        borderColor: selected ? (ink.inCard ? ink.accent : theme.c.selectedBorder) : ink.line, backgroundColor: selected ? withAlpha(ink.inCard ? ink.accent : theme.c.selectedBorder, theme.selected && !ink.inCard ? 0 : 0.14) : 'transparent', overflow: 'hidden', opacity: pressed ? 0.7 : 1 })}>
+      {selected && theme.selected && !ink.inCard ? <LinearGradient colors={theme.selected.colors} locations={theme.selected.locations} start={theme.selected.start} end={theme.selected.end} style={[StyleSheet.absoluteFill, { borderRadius: radius.pill }]} /> : null}
       {icon ? <Icon name={icon} size={14} /> : null}
       <Text variant="label" color={selected ? (ink.inCard ? ink.accent : theme.c.selectedText) : ink.text}>{label}</Text>
     </Pressable>

@@ -79,6 +79,7 @@ export const generatedThemes = {
    "#d33291"
   ],
   "cardBorderCss": "linear-gradient(135deg,#8050cf,#008b9c 50%,#d33291)",
+  "selectedCss": "linear-gradient(115deg, rgba(27,188,210,.24), rgba(171,105,228,.20), rgba(221,76,155,.14))",
   "subtitle": "Light, pastel, and a little magical.",
   "preview": "linear-gradient(135deg, #05b8d2, #8138d6, #d93691)"
  },
@@ -163,6 +164,7 @@ export const generatedThemes = {
    "#6a4fc8"
   ],
   "cardBorderCss": "linear-gradient(135deg,#ff8fc0,#f6d9b4 24%,#b79cff 50%,#9fb6e8 72%,#6a4fc8)",
+  "selectedCss": "linear-gradient(115deg, rgba(255,111,181,0.26), rgba(63,214,240,0.2))",
   "subtitle": "A pastel swirl of violet, periwinkle, blush and cream out of the dark.",
   "preview": "linear-gradient(135deg, #0b0d08 0%, #633d92 28%, #909dbe 48%, #f0a8b6 64%, #fff1cc 80%, #463765 100%)"
  },
@@ -248,6 +250,7 @@ export const generatedThemes = {
    "#e0509f"
   ],
   "cardBorderCss": "linear-gradient(135deg,#e0509f,#e8d86a 24%,#8cd379 46%,#45a08d 66%,#9095c8 84%,#e0509f)",
+  "selectedCss": "linear-gradient(115deg, rgba(208,54,154,.22), rgba(155,211,106,.24) 55%, rgba(127,159,216,.2))",
   "subtitle": "A light-mode hologram: magenta, lime and mint shimmering on pearl.",
   "preview": "linear-gradient(90deg, #e0509f 0%, #e8e4d6 22%, #d3d7ad 38%, #8cd379 50%, #45a08d 58%, #9095c8 72%, #e8e4d6 84%, #e0509f 100%)"
  },
@@ -330,6 +333,7 @@ export const generatedThemes = {
    "#bf711e"
   ],
   "cardBorderCss": "linear-gradient(135deg,#d4446c,#d32b88 50%,#bf711e)",
+  "selectedCss": "linear-gradient(115deg, rgba(200,52,128,.22), rgba(233,120,85,.13))",
   "subtitle": "All-day sunshine. All-day trouble.",
   "preview": "linear-gradient(135deg, #fff5eb, #e79279, #c83480, #0aa5b5)"
  },
@@ -414,6 +418,7 @@ export const generatedThemes = {
    "#c6ff34"
   ],
   "cardBorderCss": "linear-gradient(135deg,#ffdefd,#9d5cff 30%,#4712c4 55%,#2dd4bf 80%,#c6ff34)",
+  "selectedCss": "linear-gradient(115deg, rgba(157,92,255,0.26), rgba(198,255,52,0.2))",
   "subtitle": "A little witchcraft. A lot of hexes.",
   "preview": "linear-gradient(135deg, #07040f, #4712c4, #ffdefd, #2dd4bf, #c6ff34)"
  },
@@ -496,6 +501,7 @@ export const generatedThemes = {
    "#d4a2ff"
   ],
   "cardBorderCss": "linear-gradient(135deg,#ff9dab,#81ffcf 50%,#d4a2ff)",
+  "selectedCss": "linear-gradient(115deg, rgba(41,239,255,.25), rgba(166,122,255,.26))",
   "subtitle": "Soft pastels for when the neon gets too loud.",
   "preview": "linear-gradient(135deg, #0d0e11, #29efff, #cd78ff, #ff3eaf)"
  },
@@ -578,6 +584,7 @@ export const generatedThemes = {
    "#eb0077"
   ],
   "cardBorderCss": "linear-gradient(135deg,#8000ff,#009bb5 50%,#eb0077)",
+  "selectedCss": "linear-gradient(115deg,rgba(0,223,255,.24),rgba(255,255,255,.65) 42%,rgba(255,0,157,.20) 72%,rgba(189,255,0,.16))",
   "subtitle": "Sweet frosting and a little birthday magic.",
   "preview": "radial-gradient(circle at 25% 28%,#ff1599 0 13%,transparent 14%),radial-gradient(circle at 73% 72%,#a2e600 0 14%,transparent 15%),linear-gradient(130deg,#fffefd 30%,#00cfe8 49%,#fffefd 63%,#ff7621)"
  },
@@ -660,6 +667,7 @@ export const generatedThemes = {
    "#a9f43a"
   ],
   "cardBorderCss": "linear-gradient(135deg,#ff4eb3,#52edff 50%,#a9f43a)",
+  "selectedCss": "linear-gradient(115deg,rgba(139,32,255,.26),rgba(255,21,153,.14))",
   "subtitle": "After hours, when the party gets a little wild.",
   "preview": "radial-gradient(circle at 25% 28%,#ff1599 0 13%,transparent 14%),radial-gradient(circle at 73% 72%,#a2e600 0 14%,transparent 15%),linear-gradient(130deg,#030304 30%,#00cfe8 49%,#030304 63%,#ff7621)"
  },
@@ -744,6 +752,7 @@ export const generatedThemes = {
    "#c6ff00"
   ],
   "cardBorderCss": "linear-gradient(135deg,#00eeff,#7b5cff 26%,#ff159b 52%,#ffb000 76%,#c6ff00)",
+  "selectedCss": "linear-gradient(115deg,rgba(0,238,255,.18),rgba(157,89,255,.13) 48%,rgba(255,21,155,.19))",
   "subtitle": "LFG. It's party time!",
   "preview": "conic-gradient(from 40deg,#050507 0 55%,#00eeff 61%,#c6ff00 66%,#f6f7f8 69%,#9d59ff 73%,#ff159b 79%,#ff711c 84%,#050507 90%)"
  },
@@ -828,6 +837,7 @@ export const generatedThemes = {
    "#ff4c30"
   ],
   "cardBorderCss": "linear-gradient(135deg,#fe006f,#ff69b4 28%,#8cf4f3 56%,#29fe8c 76%,#ff4c30)",
+  "selectedCss": "linear-gradient(115deg, rgba(255,46,138,.34), rgba(0,212,230,.30) 55%, rgba(41,254,140,.26))",
   "subtitle": "Glossy Barbie-pink glass with a little cyan trouble.",
   "preview": "linear-gradient(135deg, #ffcfe7, #ff369b, #fe006f, #8cf4f3, #29fe8c)"
  },
@@ -913,6 +923,7 @@ export const generatedThemes = {
    "#c42426"
   ],
   "cardBorderCss": "linear-gradient(135deg,#c42426,#f44838 18%,#f39a1e 36%,#7b97ee 60%,#2f55e0 80%,#c42426)",
+  "selectedCss": "linear-gradient(115deg, rgba(47,85,224,.18), rgba(243,154,30,.18) 55%, rgba(212,42,42,.16))",
   "subtitle": "Sunday-best cream with cobalt ribbons and a cherry-red, tangerine sunset.",
   "preview": "linear-gradient(135deg, #fbf0df 0%, #fbf0df 34%, #7b97ee 50%, #2f55e0 60%, #f39a1e 74%, #f44838 86%, #c42426 100%)"
  },
@@ -998,6 +1009,7 @@ export const generatedThemes = {
    "#55d3ff"
   ],
   "cardBorderCss": "linear-gradient(120deg,#ff7a2e,#f2897e 22%,#d9a8f0 44%,#8b87f7 64%,#3f8cff 82%,#55d3ff)",
+  "selectedCss": "linear-gradient(115deg, rgba(255,106,31,0.26), rgba(169,139,255,0.22))",
   "subtitle": "Last light: a tangerine flare melting into violet, cobalt and aqua.",
   "preview": "linear-gradient(160deg, #2f278b 0%, #f96630 24%, #e4b0e7 46%, #8b87f7 64%, #3773ff 82%, #55d3ff 100%)"
  },
@@ -1082,6 +1094,7 @@ export const generatedThemes = {
    "#00e5ff"
   ],
   "cardBorderCss": "linear-gradient(120deg,#ff2d8d,#ff9a00 26%,#ffd600 46%,#7cff00 66%,#00e5ff)",
+  "selectedCss": "linear-gradient(115deg, rgba(255,45,141,0.26), rgba(0,229,255,0.2))",
   "subtitle": "A tropical cocktail party that got slightly out of hand.",
   "preview": "radial-gradient(circle at 22% 30%,#ff2d8d 0 22%,transparent 23%),radial-gradient(circle at 70% 60%,#7cff00 0 12%,#00e5ff 13% 24%,transparent 25%),radial-gradient(circle at 88% 18%,#ffd600 0 10%,#ff9a00 11% 18%,transparent 19%),#050507"
  },
@@ -1166,6 +1179,7 @@ export const generatedThemes = {
    "#ff4fd0"
   ],
   "cardBorderCss": "linear-gradient(135deg,#2fe37a,#00e6c3 24%,#3fd8ff 48%,#8a5cff 74%,#ff4fd0)",
+  "selectedCss": "linear-gradient(115deg, rgba(0,230,195,0.26), rgba(138,92,255,0.2))",
   "subtitle": "Electric ribbons of cyan, emerald, violet and pink over a dark forest.",
   "preview": "linear-gradient(135deg, #2838eb, #3cebaa, #a03cff, #ff64d2, #aae650)"
  }

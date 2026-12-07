@@ -1,7 +1,7 @@
 import React from 'react';
 import { View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import Svg, { Circle, Ellipse, Line, Path, Polyline, Rect } from 'react-native-svg';
+import Svg, { Circle, Defs, Ellipse, Line, LinearGradient as SvgGradient, Path, Polyline, Rect, Stop } from 'react-native-svg';
 import { iconShapes } from './icons.generated';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { useInk } from '@native/theme/ink';
@@ -11,12 +11,17 @@ const tags = { path: Path, circle: Circle, rect: Rect, line: Line, ellipse: Elli
 const camel = (k: string) => k.replace(/-([a-z])/g, (_, ch: string) => ch.toUpperCase());
 
 /** The same glyphs as Muse Web's MuseIcon (generated from it). Plain stroke, currentColor-style. */
-export function Icon({ name, size = 20, color, strokeWidth = 1.6, fill }: { name: IconName; size?: number; color?: string; strokeWidth?: number; fill?: string }) {
+/** `prismatic` = the web's PrismaticSvg: the glyph stroked with the theme's three-color icon gradient. */
+export function Icon({ name, size = 20, color, strokeWidth = 1.6, fill, prismatic }: { name: IconName; size?: number; color?: string; strokeWidth?: number; fill?: string; prismatic?: boolean }) {
   const ink = useInk();
+  const { theme } = useTheme();
+  const gid = React.useId().replace(/[^a-z0-9]/gi, '');
   const shapes = iconShapes[name] ?? iconShapes.sparkle ?? [];
-  const stroke = color ?? ink.icon;
+  const stroke = prismatic ? `url(#p${gid})` : color ?? ink.icon;
+  const [a, b, c] = ink.inCard ? [theme.c.cardIcon1, theme.c.cardIcon2, theme.c.cardIcon3] : [theme.c.icon1, theme.c.icon2, theme.c.icon3];
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={stroke} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+      {prismatic ? <Defs><SvgGradient id={`p${gid}`} x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor={a} /><Stop offset="0.5" stopColor={b} /><Stop offset="1" stopColor={c} /></SvgGradient></Defs> : null}
       {shapes.map(({ tag, ...attrs }, i) => {
         const Shape = tags[tag] as React.ComponentType<Record<string, unknown>>;
         const props: Record<string, unknown> = {};
