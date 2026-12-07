@@ -1,126 +1,55 @@
-import React, { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
-import { View } from 'react-native';
-import { glancePeriods, glanceRange, shiftGlance, glanceTitle, pastDays, dailyGlance, waterGlance, movementGlance, readingGlance, readingDuration, type GlancePeriod } from '@/lib/insights/glance';
-import { emotionalRecords } from '@/lib/data/daily-store';
-import { emotionCatalog } from '@/lib/emotions';
-import { quadrantEmoji } from '@/lib/feelings';
-import { ritualDayProgress } from '@/lib/rituals';
-import { spendingTotal, categorySpending, formatMoney } from '@/lib/money';
-import type { EmotionQuadrant } from '@/lib/models';
-import { Screen, Section, DateStepper } from '@native/components/Screen';
-import { Card } from '@native/components/Surfaces';
-import { Text } from '@native/components/Text';
-import { Progress, Segmented } from '@native/components/Controls';
-import { Loading } from '@native/components/Feedback';
-import { stores, useModule } from '@native/data/stores';
-import { useToday, monthDay } from '@native/data/hooks';
-import { useBooks } from '@native/features/books/shared';
-import { useTheme } from '@native/theme/ThemeProvider';
+import React,{useEffect,useMemo,useState,useSyncExternalStore} from 'react';
+import {Pressable,ScrollView,View} from 'react-native';
+import Svg,{Circle} from 'react-native-svg';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import {useLocalSearchParams} from 'expo-router';
+import {dailyGlance,glanceRange,glanceTitle,shiftGlance,waterGlance,movementGlance,movementRate,movementByCategory,readingGlance,readingDuration,currentlyReading,yearByMonth,dayNote,type GlancePeriod} from '@/lib/insights/glance';
+import {emotionalRecords} from '@/lib/data/daily-store';
+import {emotionCatalog} from '@/lib/emotions';
+import {summarizeSteps,formatSteps} from '@/lib/steps';
+import {validDate} from '@/lib/dates';
+import {Screen,DateStepper,Sheet} from '@native/components/Screen';
+import {Text} from '@native/components/Text';
+import {ChoiceMenu,MuseButton,mixColor} from '@native/components/MusePrimitives';
+import {Segmented,Progress} from '@native/components/Controls';
+import {DateField} from '@native/components/DateField';
+import {ErrorState,Loading} from '@native/components/Feedback';
+import {IconTile} from '@native/components/Icon';
+import {DailyCard} from '@native/features/today/DailyCard';
+import {stores,useModule} from '@native/data/stores';
+import {useToday,monthDay} from '@native/data/hooks';
+import {useBooks,Cover} from '@native/features/books/shared';
+import {useTheme} from '@native/theme/ThemeProvider';
+import {fonts} from '@native/theme/tokens';
+import {useInsightExtras,useReadingPreference} from './useInsightExtras';
 
-/**
- * Insights at a glance on iPhone. Every number is the web's own (lib/insights/glance.ts, lib/rituals.ts,
- * lib/money.ts) over the same records, so the two never disagree; only the layout is native and compact.
- */
-export function InsightsScreen() {
-  const today = useToday();
-  const [period, setPeriod] = useState<GlancePeriod>('week');
-  const [anchor, setAnchor] = useState(today);
-  const range = glanceRange(period, anchor);
-  const daily = stores.daily();
-  const snapshot = useSyncExternalStore(daily.subscribe, daily.getSnapshot);
-  const [wellness] = useModule(stores.wellness);
-  const [rituals] = useModule(stores.rituals);
-  const [money] = useModule(stores.money);
-  const books = useBooks();
-  const { theme } = useTheme();
-  useEffect(() => { void daily.loadRange(range.start, range.end); }, [daily, range.start, range.end]);
-  const checkIns = useMemo(() => emotionalRecords(snapshot.days), [snapshot.days]);
-  const g = useMemo(() => dailyGlance(snapshot.days, checkIns, emotionCatalog, range), [snapshot.days, checkIns, range.start, range.end]); // eslint-disable-line react-hooks/exhaustive-deps
-  const water = waterGlance(wellness.state.water, range, wellness.state.waterSettings?.unit ?? 'oz')[0];
-  const movement = movementGlance(wellness.state.activities, wellness.state.types, range);
-  const reading = books.records ? readingGlance(books.records.books, books.records.sessions, range) : null;
-  const days = pastDays(range, today);
-  const ritualDays = days.map((d) => ritualDayProgress(rituals.state, d, today)).filter((p) => p.total > 0);
-  const ritualRate = ritualDays.length ? ritualDays.reduce((n, p) => n + p.completed, 0) / ritualDays.reduce((n, p) => n + p.total, 0) : null;
-  const spent = money.loaded ? spendingTotal(money.state, { start: range.start, end: range.end, label: '' }) : null;
-  const topCats = money.loaded ? categorySpending(money.state, { start: range.start, end: range.end, label: '' }).sort((a, b) => b.amount - a.amount).slice(0, 3) : [];
-  const families = Object.entries(g.families) as [EmotionQuadrant, number][];
-  const familyTotal = families.reduce((n, [, v]) => n + v, 0);
-  const qColor: Record<EmotionQuadrant, string> = { red: theme.c.moodRed, yellow: theme.c.moodYellow, blue: theme.c.moodBlue, green: theme.c.moodGreen };
-  const loading = snapshot.ranges[`${range.start}:${range.end}`] === undefined && !Object.keys(snapshot.days).length;
-  return (
-    <Screen title="Insights" eyebrow={glanceTitle(range)} back
-      toolbar={<View style={{ gap: 8 }}>
-        <Segmented value={period} onChange={setPeriod} options={glancePeriods.map((p) => ({ value: p.id, label: p.label }))} />
-        <DateStepper label={glanceTitle(range)} isToday={range.start <= today && today <= range.end} onPrev={() => setAnchor(shiftGlance(period, anchor, -1))} onNext={() => setAnchor(shiftGlance(period, anchor, 1))} onToday={() => setAnchor(today)} />
-      </View>}>
-      {loading ? <Loading label="Gathering your patterns…" /> : null}
-      <View style={{ flexDirection: 'row', gap: 10 }}>
-        <Stat label="Day rating" value={g.rating.average !== null ? g.rating.average.toFixed(1) : '—'} detail={`${g.rating.days} rated day${g.rating.days === 1 ? '' : 's'}`} />
-        <Stat label="Energy" value={g.energy.average !== null ? g.energy.average.toFixed(1) : '—'} detail={g.stress.average !== null ? `Stress ${g.stress.average.toFixed(1)}` : 'Stress —'} />
-      </View>
-      <Card>
-        <Section title="Feelings" detail={`${g.checkIns} check-in${g.checkIns === 1 ? '' : 's'}`}>
-          {familyTotal ? (
-            <View style={{ flexDirection: 'row', height: 12, borderRadius: 6, overflow: 'hidden' }} accessibilityLabel={families.map(([k, v]) => `${k} ${v}`).join(', ')}>
-              {families.filter(([, v]) => v > 0).map(([k, v]) => <View key={k} style={{ flex: v, backgroundColor: qColor[k] }} />)}
-            </View>
-          ) : <Text variant="meta" tone="muted">No check-ins in this period.</Text>}
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {families.filter(([, v]) => v > 0).map(([k, v]) => <Text key={k} variant="meta" tone="muted">{quadrantEmoji[k]} {Math.round((v / familyTotal) * 100)}%</Text>)}
-          </View>
-          {g.emotions.slice(0, 6).map((e) => <Text key={e.id} variant="body">{e.emoji ?? ''} {e.name} <Text variant="meta" tone="muted">× {e.count}</Text></Text>)}
-          {g.dayInThree.length ? <Text variant="title" style={{ letterSpacing: 2 }}>{g.dayInThree.slice(0, 8).map((d) => d.emoji).join(' ')}</Text> : null}
-        </Section>
-      </Card>
-      <Card>
-        <Section title="Plans & priorities">
-          <Text variant="body">{g.priorities.completed} of {g.priorities.planned} priorities done{g.priorities.unknown ? ` · ${g.priorities.unknown} not known` : ''}</Text>
-          {g.priorities.planned ? <Progress value={g.priorities.completed / g.priorities.planned} /> : null}
-          {ritualRate !== null ? <><Text variant="body">Rituals: {Math.round(ritualRate * 100)}% of scheduled check-ins</Text><Progress value={ritualRate} /></> : null}
-        </Section>
-      </Card>
-      <Card>
-        <Section title="Body">
-          {water ? <Text variant="body">💧 {water.average} {water.unit} a day on average · goal met {water.goalMet} of {water.goalDays} days</Text> : <Text variant="meta" tone="muted">No water logged.</Text>}
-          <Text variant="body">🏃 {movement.sessions} movement session{movement.sessions === 1 ? '' : 's'} on {movement.days} day{movement.days === 1 ? '' : 's'}{movement.minutes ? ` · ${movement.minutes} min` : ''}</Text>
-          {movement.top.length ? <Text variant="meta" tone="muted">{movement.top.map((t) => `${t.name} × ${t.count}`).join(' · ')}</Text> : null}
-        </Section>
-      </Card>
-      {reading ? (
-        <Card>
-          <Section title="Reading">
-            <Text variant="body">📚 {readingDuration(reading.seconds)} · {reading.pages} pages · {reading.readingDays} reading day{reading.readingDays === 1 ? '' : 's'}</Text>
-            {reading.completed.map((c) => <Text key={`${c.book.id}-${c.finishedOn}`} variant="meta" tone="muted">Finished {c.book.title} · {monthDay(c.finishedOn)}{c.reread ? ' (reread)' : ''}</Text>)}
-          </Section>
-        </Card>
-      ) : null}
-      {spent !== null ? (
-        <Card>
-          <Section title="Spending" detail={formatMoney(spent)}>
-            {topCats.map((c) => <View key={c.id || 'none'} style={{ gap: 3 }}><Text variant="label">{c.name} · {formatMoney(c.amount)}</Text><Progress value={spent ? c.amount / spent : 0} height={4} /></View>)}
-          </Section>
-        </Card>
-      ) : null}
-      {g.intentions.length ? (
-        <Card>
-          <Section title="Intentions">
-            {g.intentions.slice(0, 7).map((x) => <Text key={x.date} variant="quote" tone="muted">{x.emoji ?? '✨'} {x.text} <Text variant="meta" tone="muted">· {monthDay(x.date)}</Text></Text>)}
-          </Section>
-        </Card>
-      ) : null}
-    </Screen>
-  );
-}
-function Stat({ label, value, detail }: { label: string; value: string; detail: string }) {
-  const { theme } = useTheme();
-  return (
-    <View style={{ flex: 1 }}>
-      <Card pad={12}>
-        <Text variant="eyebrow" tone="muted">{label}</Text>
-        <Text variant="numeric" color={theme.c.cardInk}>{value}</Text>
-        <Text variant="meta" tone="muted">{detail}</Text>
-      </Card>
-    </View>
-  );
+function InsightCard({title,icon,children}:{title:string;icon:string;children:React.ReactNode}){return <DailyCard tone={2}><View accessibilityLabel={title} style={{gap:10}}><View style={{flexDirection:'row',alignItems:'center',gap:9}}><IconTile name={icon} size={28} tone={2}/><Text style={{fontFamily:fonts.uiSemibold,fontSize:16}}>{title}</Text></View>{children}</View></DailyCard>;}
+function Ring({value,max=10,label}:{value:number|null;max?:number;label:string}){const {theme}=useTheme(),c=Math.PI*2*34;return <View accessibilityLabel={label} style={{width:90,height:90,alignItems:'center',justifyContent:'center'}}><Svg width={90} height={90} style={{position:'absolute'}}><Circle cx={45} cy={45} r={34} stroke={mixColor(theme.c.text,.1)} strokeWidth={8} fill="none"/>{value!==null?<Circle cx={45} cy={45} r={34} stroke={theme.c.progress2} strokeWidth={8} fill="none" strokeLinecap="round" strokeDasharray={`${Math.min(1,Math.max(0,value/max))*c} ${c}`} rotation={-90} origin="45,45"/>:null}</Svg><Text style={{fontFamily:fonts.uiSemibold,fontSize:23}}>{value===null?'—':value.toFixed(1)}</Text></View>;}
+export function InsightsScreen(){
+ const today=useToday(),query=useLocalSearchParams<{period?:string;date?:string}>(),[period,setPeriodState]=useState<GlancePeriod>(['week','month','year'].includes(query.period??'')?query.period as GlancePeriod:'week'),[anchor,setAnchor]=useState(validDate(query.date)?query.date:today),[inspect,setInspect]=useState<string|null>(null),{theme}=useTheme();
+ const range=useMemo(()=>glanceRange(period,anchor),[period,anchor]),daily=stores.daily(),snapshot=useSyncExternalStore(daily.subscribe,daily.getSnapshot),[wellness]=useModule(stores.wellness),books=useBooks(),extras=useInsightExtras(range.start,range.end),readingPref=useReadingPreference();
+ useEffect(()=>{if(query.period)return;let live=true;void AsyncStorage.getItem('muse.insights.period').then(p=>{if(live&&p&&['week','month','year'].includes(p))setPeriodState(p as GlancePeriod);});return()=>{live=false;};},[]);
+ const setPeriod=(p:GlancePeriod)=>{setPeriodState(p);void AsyncStorage.setItem('muse.insights.period',p).catch(()=>{});};
+ useEffect(()=>{void daily.loadRange(range.start,range.end);},[daily,range.start,range.end]);
+ const checkIns=useMemo(()=>emotionalRecords(snapshot.days),[snapshot.days]),g=useMemo(()=>dailyGlance(snapshot.days,checkIns,emotionCatalog,range),[snapshot.days,checkIns,range]),water=waterGlance(wellness.state.water,range,wellness.state.waterSettings?.unit??'oz'),movement=movementGlance(wellness.state.activities,wellness.state.types,range),rate=movementRate(movement.sessions,range,today),byCategory=movementByCategory(wellness.state.activities,wellness.state.types,range),reading=books.records?readingGlance(books.records.books,books.records.sessions,range):null,nightstand=books.records?currentlyReading(books.records.books,books.records.sessions):[],months=period==='year'?yearByMonth(range,snapshot.days,checkIns,emotionCatalog,wellness.state.water,water[0]?.unit,wellness.state.activities):[],steps=extras.steps?summarizeSteps(extras.steps):null;
+ const key=`${range.start}/${range.end}`,error=snapshot.rangeErrors[key],loaded=!!snapshot.ranges[key],colors={red:theme.c.moodRed,yellow:theme.c.moodYellow,blue:theme.c.moodBlue,green:theme.c.moodGreen},best=g.rating.best.slice(0,period==='week'?3:period==='month'?4:6);
+ const calendar=(dates:string[],mini=false)=><View style={{gap:5}}><View style={{flexDirection:'row'}}>{['M','T','W','T','F','S','S'].map((d,i)=><Text key={i} variant="meta" center tone="muted" style={{flex:1}}>{d}</Text>)}</View>{Array.from({length:Math.ceil((((new Date(`${dates[0]}T12:00Z`).getUTCDay()+6)%7)+dates.length)/7)},(_,row)=><View key={row} style={{flexDirection:'row',gap:3}}>{Array.from({length:7},(_,col)=>{const n=row*7+col-(new Date(`${dates[0]}T12:00Z`).getUTCDay()+6)%7,d=dates[n],rating=g.ratings.find(r=>r.date===d)?.overallDay;return <Pressable key={col} accessibilityRole="button" accessibilityLabel={d?`Inspect ${d}`:'Blank calendar cell'} disabled={!d} onPress={()=>d&&setInspect(d)} style={{flex:1,minHeight:mini?48:57,borderRadius:10,alignItems:'center',justifyContent:'center',gap:4,borderWidth:d===today?1:0,borderColor:theme.c.selectedBorder,backgroundColor:d&&rating!==null&&rating!==undefined?mixColor(theme.c.primary,.12):'transparent'}}><Text variant="label">{d?Number(d.slice(8)):''}</Text>{d?<Text variant="meta" tone="muted">{d>today?'':rating??'—'}</Text>:null}</Pressable>;})}</View>)}</View>;
+ const moments=<InsightCard title="Little moments" icon="sparkle">{extras.error?<><Text variant="body" tone="urgency">{extras.error}</Text><MuseButton label="Retry moments" onPress={extras.retry}/></>:!extras.memories?<Text variant="body" tone="muted">Loading…</Text>:!extras.memories.length?<Text variant="body" tone="muted">No little moments saved in this {period}.</Text>:<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:12}}>{extras.memories.map(m=><Pressable key={m.id} accessibilityRole="button" onPress={()=>setInspect(m.date)} style={{width:230,gap:7,paddingVertical:8}}><Text variant="label">{m.emoji??''} {monthDay(m.date)}</Text><Text variant="body">{m.body}</Text></Pressable>)}</ScrollView>}</InsightCard>;
+ const rating=<InsightCard title="Overall Day" icon="mood">{g.rating.average===null?<Text variant="body" tone="muted">No days rated yet.</Text>:<View style={{flexDirection:'row',gap:18,alignItems:'center'}}><Ring value={g.rating.average} label={`Average Overall Day ${g.rating.average.toFixed(1)} of 10`}/><View style={{flex:1,gap:9}}><Text variant="body">⚡ Energy {g.energy.average?.toFixed(1)??'—'}</Text><Text variant="body">🌀 Stress {g.stress.average?.toFixed(1)??'—'}</Text><Text variant="meta" tone="muted">Average of {g.rating.days} rated days. Unrated days are left out.</Text></View></View>}</InsightCard>;
+ const priorities=<InsightCard title="Priorities" icon="favorite"><Text style={{fontFamily:fonts.uiSemibold,fontSize:26}}>{g.priorities.completed}<Text variant="body" tone="muted"> / {g.priorities.planned}</Text></Text>{g.priorities.planned?<Progress value={g.priorities.completed/g.priorities.planned}/>:null}<Text variant="meta" tone="muted">{g.priorities.open} open{g.priorities.unknown?` · ${g.priorities.unknown} not known`:''}</Text></InsightCard>;
+ const hydration=<InsightCard title="Water" icon="water">{!wellness.loaded||wellness.error?<Text variant="body" tone="muted">{wellness.error?'Water history couldn’t load.':'Loading…'}</Text>:water.length?water.map(w=><View key={w.unit} style={{gap:5}}><Text style={{fontFamily:fonts.uiSemibold,fontSize:25}}>{w.average} <Text variant="body" tone="muted">{w.unit} a day</Text></Text><Text variant="meta" tone="muted">Goal met {w.goalMet} of {w.goalDays} days · recorded units kept apart</Text></View>):<Text variant="body" tone="muted">No water logged.</Text>}</InsightCard>;
+ const stepsCard=extras.stepsError==='unavailable'?null:<InsightCard title="Steps" icon="movement">{extras.stepsError?<Text variant="body" tone="urgency">{extras.stepsError}</Text>:!steps?<Text variant="body" tone="muted">Loading…</Text>:steps.days?<><Text style={{fontFamily:fonts.uiSemibold,fontSize:25}}>{formatSteps(steps.average??0)} <Text variant="body" tone="muted">steps a day</Text></Text><Text variant="meta" tone="muted">Goal reached {steps.goalDays} of {steps.days} recorded days. Days without an entry are left out.</Text></>:<Text variant="body" tone="muted">No steps recorded.</Text>}</InsightCard>;
+ const feelings=<InsightCard title={period==='year'?'Feelings across the year':'Feelings'} icon="heart">{!g.checkIns?<Text variant="body" tone="muted">No check-ins in this period.</Text>:<><View style={{flexDirection:'row',flexWrap:'wrap',gap:5}}>{g.emotions.slice(0,12).map(e=><View key={e.id} style={{padding:6,borderRadius:9,backgroundColor:mixColor(colors[e.quadrant??'green'],.1)}}><Text variant="body">{e.emoji??''} {e.name} <Text variant="meta">×{e.count}</Text></Text></View>)}</View><View style={{flexDirection:'row',height:10,borderRadius:9,overflow:'hidden'}}>{Object.entries(g.families).filter(([,n])=>n>0).map(([q,n])=><View key={q} style={{flex:n,backgroundColor:colors[q as keyof typeof colors]}}/>)}</View><Text variant="meta" tone="muted">{g.checkIns} check-ins</Text></>}</InsightCard>;
+ const three=<InsightCard title={period==='year'?'The year in emoji':'Day in Three'} icon="sparkle">{g.dayInThree.length?<View style={{flexDirection:'row',flexWrap:'wrap',gap:15}}>{g.dayInThree.slice(0,8).map(d=><View key={d.emoji} style={{gap:4,alignItems:'center'}}><Text style={{fontSize:30}}>{d.emoji}</Text><Text variant="meta" tone="muted">×{d.count}</Text></View>)}</View>:<Text variant="body" tone="muted">No Day in Three recorded.</Text>}</InsightCard>;
+ const bright=<InsightCard title="Bright days" icon="favorite">{best.length?<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:10}}>{best.map(d=><Pressable key={d.date} accessibilityRole="button" onPress={()=>setInspect(d.date)} style={{width:210,gap:8,paddingVertical:8}}><View style={{flexDirection:'row',gap:10,alignItems:'center'}}><Ring value={d.value} label={`${d.value} of 10`}/><Text variant="body">{monthDay(d.date)}</Text></View>{dayNote(checkIns,d.date)?<Text variant="quote">{dayNote(checkIns,d.date)}</Text>:null}</Pressable>)}</ScrollView>:<Text variant="body" tone="muted">No days rated yet.</Text>}</InsightCard>;
+ const intentions=<InsightCard title="Intentions" icon="sprout">{g.intentions.length?g.intentions.map(i=><Pressable key={i.date} accessibilityRole="button" onPress={()=>setInspect(i.date)} style={{minHeight:44,gap:4,justifyContent:'center'}}><Text variant="body">{i.emoji??''} {i.text}</Text><Text variant="meta" tone="muted">{monthDay(i.date)}</Text></Pressable>):<Text variant="body" tone="muted">No intentions recorded.</Text>}</InsightCard>;
+ const moving=<InsightCard title="Movement" icon="movement">{!wellness.loaded||wellness.error?<Text variant="body" tone="muted">{wellness.error?'Movement history couldn’t load.':'Loading…'}</Text>:<><Text style={{fontFamily:fonts.uiSemibold,fontSize:25}}>{movement.sessions} <Text variant="body" tone="muted">workouts</Text></Text><Text variant="meta" tone="muted">{movement.days} active days{movement.minutes?` · ${movement.minutes} min recorded`:''}{period!=='week'&&rate.perWeek!==null?` · ${rate.perWeek} per week`:''}</Text>{movement.top.map(t=><Text key={t.id} variant="body">{t.name} × {t.count}</Text>)}{period!=='week'?<View style={{gap:5}}>{Object.entries(byCategory).filter(([,n])=>n>0).map(([id,n])=><Text key={id} variant="meta" tone="muted">{id} · {n}</Text>)}</View>:null}</>}</InsightCard>;
+ const readingCard=<InsightCard title="Bookshelf" icon="book"><ChoiceMenu label="Reading progress display" value={readingPref.mode} options={[{id:'percent',label:'Percent'},{id:'pages',label:'Pages'},{id:'time',label:'Time'}]} onSelect={mode=>void readingPref.save(mode)}/>{readingPref.error?<Text variant="meta" tone="urgency">{readingPref.error}</Text>:null}{reading?<>{!reading.sessions&&!reading.completed.length?<Text variant="body" tone="muted">No reading recorded in this {period}.</Text>:<Text variant="body">{reading.seconds?readingDuration(reading.seconds):'—'} · {reading.pages?`${reading.pages} pages`:'Pages —'} · {reading.readingDays} reading days</Text>}{reading.completed.map(c=><Text key={`${c.book.id}/${c.finishedOn}`} variant="body">Finished {c.book.title} · {monthDay(c.finishedOn)}{c.reread?' · reread':''}</Text>)}{nightstand.map(n=><View key={n.book.id} style={{flexDirection:'row',gap:10,alignItems:'center'}}><Cover book={n.book} size={45}/><View style={{flex:1,gap:5}}><Text variant="label">{n.book.title}</Text><Text variant="meta" tone="muted">{readingPref.mode==='percent'?n.percent===null?'Progress not entered':`${n.percent}%`:readingPref.mode==='pages'?`${n.position}${n.total?` of ${n.total}`:''} pages`:readingDuration(n.seconds)}</Text>{n.percent!==null?<Progress value={n.percent/100} height={4}/>:null}</View></View>)}</>:<Text variant="body" tone="muted">Reading records are not available yet.</Text>}</InsightCard>;
+ const monthlyBars=(title:string,value:(m:typeof months[number])=>number|null,unit:string)=><InsightCard title={title} icon="trend"><View style={{flexDirection:'row',alignItems:'flex-end',gap:5,height:95}}>{months.map(m=>{const n=value(m),max=Math.max(1,...months.map(m=>value(m)??0));return <Pressable key={m.month} accessibilityRole="button" accessibilityLabel={`${m.month}: ${n??'not recorded'} ${unit}`} onPress={()=>{setAnchor(`${m.month}-01`);setPeriod('month');}} style={{flex:1,alignItems:'center',gap:5}}><View style={{height:70,justifyContent:'flex-end',width:'100%'}}><View style={{height:n===null?2:Math.max(2,n/max*70),backgroundColor:n===null?theme.c.border:theme.c.progress2,borderRadius:5}}/></View><Text variant="meta" tone="muted">{new Intl.DateTimeFormat('en-US',{month:'narrow',timeZone:'UTC'}).format(new Date(`${m.month}-01T12:00Z`))}</Text></Pressable>;})}</View></InsightCard>;
+ const inspection=inspect?dailyGlance(snapshot.days,checkIns,emotionCatalog,glanceRange('day',inspect)):null;
+ return <Screen title="Insights" back toolbar={<View style={{gap:8}}><Segmented value={period} onChange={setPeriod} options={[{value:'week',label:'Week'},{value:'month',label:'Month'},{value:'year',label:'Year'}]}/><DateStepper label={glanceTitle(range)} isToday={range.start<=today&&today<=range.end} onPrev={()=>setAnchor(shiftGlance(period,anchor,-1))} onNext={()=>setAnchor(shiftGlance(period,anchor,1))} onToday={()=>setAnchor(today)}/><DateField label="Inspect period containing" value={anchor} onChange={d=>d&&setAnchor(d)}/></View>}>
+  <Text variant="meta" tone="muted">{g.recordedDays} recorded days{range.end>today?' · this period is still unfolding':''}. Missing days stay missing.</Text>{error?<ErrorState message={error} onRetry={()=>void daily.loadRange(range.start,range.end,true)}/>:!loaded&&!Object.keys(snapshot.days).length?<Loading label="Gathering your days…"/>:null}
+  {period==='week'?<><InsightCard title="Your week" icon="calendar">{calendar(range.days,true)}</InsightCard>{moments}{rating}{priorities}{hydration}{stepsCard}{feelings}{three}{bright}{intentions}{moving}{readingCard}</>:period==='month'?<><InsightCard title="Your month" icon="calendar">{calendar(range.days)}</InsightCard>{rating}{priorities}{feelings}{moving}{bright}{hydration}{three}{readingCard}{stepsCard}{moments}{intentions}</>:<><InsightCard title="Your year" icon="sparkle"><Text variant="body">{g.recordedDays} recorded days · {reading?.completed.length??'—'} books finished · {wellness.loaded?movement.sessions:'—'} workouts</Text></InsightCard>{monthlyBars('The year at a glance',m=>m.rating,'of 10')}{moments}{feelings}{three}{monthlyBars('Priorities done',m=>m.prioritiesDone||null,'completed')}{monthlyBars('Movement',m=>wellness.loaded?m.movement||null:null,'workouts')}{monthlyBars('Water',m=>wellness.loaded?m.water:null,water[0]?.unit??'')}{readingCard}{bright}</>}
+  {inspect&&inspection?<Sheet visible title={monthDay(inspect)} onClose={()=>setInspect(null)}><Text variant="label">{inspect}</Text><Ring value={inspection.rating.average} label="Overall Day"/><Text variant="body">Energy {inspection.energy.average??'—'} · Stress {inspection.stress.average??'—'}</Text><Text variant="body">{inspection.priorities.completed} of {inspection.priorities.planned} priorities completed</Text>{inspection.intentions.map(i=><Text key={i.date} variant="quote">{i.emoji??''} {i.text}</Text>)}{inspection.emotions.map(e=><Text key={e.id} variant="body">{e.emoji??''} {e.name}</Text>)}{dayNote(checkIns,inspect)?<Text variant="body">{dayNote(checkIns,inspect)}</Text>:null}{extras.memories?.filter(m=>m.date===inspect).map(m=><Text key={m.id} variant="body">{m.emoji??''} {m.body}</Text>)}</Sheet>:null}
+ </Screen>;
 }

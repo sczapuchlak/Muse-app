@@ -10,6 +10,9 @@ import { Atmosphere } from '@native/components/Surfaces';
 import { SignIn } from '@native/features/auth/SignIn';
 
 export type Profile = { id: string; firstName: string; timeZone: string; email: string };
+const profileListeners=new Set<(p:Profile)=>void>();
+/** Apply only a confirmed save from the account owner; existing records keep their capture timezone. */
+export function applySavedProfile(p:Profile){startRegistry({id:p.id,firstName:p.firstName,timeZone:p.timeZone});for(const listener of profileListeners)listener(p);}
 const ProfileContext = createContext<Profile | null>(null);
 export function useProfile(): Profile {
   const p = useContext(ProfileContext);
@@ -27,7 +30,8 @@ export function SessionGate({ children }: { children: React.ReactNode }) {
 
 /** Development preview only: a local profile and in-memory stores (src/data/preview.ts). */
 function PreviewGate({ children }: { children: React.ReactNode }) {
-  const [profile] = useState<Profile>(() => { const p = { id: 'preview', firstName: 'Stephanie', timeZone: deviceZone(), email: '' }; startRegistry({ id: p.id, firstName: p.firstName, timeZone: p.timeZone }); return p; });
+  const [profile,setProfile] = useState<Profile>(() => { const p = { id: 'preview', firstName: 'Stephanie', timeZone: deviceZone(), email: '' }; startRegistry({ id: p.id, firstName: p.firstName, timeZone: p.timeZone }); return p; });
+  useEffect(()=>{const update=(p:Profile)=>setProfile(old=>old?.id===p.id?p:old);profileListeners.add(update);return()=>{profileListeners.delete(update);};},[]);
   return <ProfileContext.Provider value={profile}>{children}</ProfileContext.Provider>;
 }
 
@@ -65,11 +69,13 @@ function LiveSessionGate({ children }: { children: React.ReactNode }) {
     return () => { alive = false; };
   }, [userId, attempt]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  useEffect(()=>{const update=(p:Profile)=>setProfile(old=>old?.id===p.id?p:old);profileListeners.add(update);return()=>{profileListeners.delete(update);};},[]);
   if (!backendConfigured()) return <Centered><Text variant="title" center>Muse isn’t configured</Text><Text variant="body" tone="muted" center>Add EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY to native/.env.local (see .env.example), then restart Expo.</Text></Centered>;
   if (session === undefined) return <Centered><Loading label="Opening Muse…" /></Centered>;
   if (!session) return <SignIn />;
   if (error) return <Centered><ErrorState message={error} onRetry={() => setAttempt((n) => n + 1)} /></Centered>;
   if (!profile) return <Centered><Loading label="Opening your space…" /></Centered>;
+
   return <ProfileContext.Provider value={profile}>{children}</ProfileContext.Provider>;
 }
 

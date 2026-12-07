@@ -4,6 +4,14 @@
 
 Stephanie's final directive supersedes the "hybrid only / compactness only" instructions below: the finished app must render Muse natively in React Native, using the recovered WebView experience as the **visual reference**, not the renderer. Same design, slightly tighter spacing; no redesign.
 
+### Latest Codex wrap-up — December 7
+
+See [Codex native handoff](MUSE_CODEX_NATIVE_HANDOFF.md#native-wrap-up-increment--december-7-2026) for current implemented coverage, file ownership, verification and outstanding parity gaps. This increment adds native Mindspace Notes/Spaces/Board workflows and private media, current Life-at-a-Glance Insights, revision-aware private account/observation settings, Routines recovery/photos/optional connections/foreground wake behavior and Money slider/input guards. Browser-only account workflows and unported public Profile are explicitly listed; HealthKit/background/offline integrations are not claimed.
+
+**Stephanie rejected the stripped-down Wellness implementation.** Mood now reuses the original guided dashboard capture cards (Add feeling picker, gradient numbered thread, influences/reflection, Day in Three, Day Pulse); Wellness gets original prismatic glass tabs/date capsule, goal rings and the phone day-strip composition, colored/icon-marked meal slots and the Grocery desk/category workflows. These native corrections preserve current data owners; they still need physical iPhone visual acceptance. Do not treat functionality tests as approval for generic replacement layouts.
+
+Typecheck, 27 native unit tests, the targeted shared-domain suites and isolated native-browser workflows pass; final Hermes iOS export is `/tmp/muse-native-wrapup`. Browser preview is not signed-build or device verification. No Web/Production deployment or schema change. Preserve the existing Expo Go session/URL and recovery commit `35c95b8`; keep the three original uncommitted files excluded from local milestone commits. All 14 theme definitions remain unchanged.
+
 ### Codex continuation — December 7 (native screens, not WebView)
 
 - **Button correction from Stephanie’s screenshot:** Read full forecast and Start reading use the existing translucent selection gradient, selected outline and tinted selection ink. The initial opaque progress-gradient attempt in `402950d` was incorrect and has been removed; no new rainbow palette or opacity on the label. Journal's week constellation now uses the card's available width at 220:64, replacing the fixed 250pt width without changing its geometry/history.
