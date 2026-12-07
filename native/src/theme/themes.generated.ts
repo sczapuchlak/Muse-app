@@ -77,7 +77,10 @@ export const generatedThemes = {
    "#8050cf",
    "#008b9c",
    "#d33291"
-  ]
+  ],
+  "cardBorderCss": "linear-gradient(135deg,#8050cf,#008b9c 50%,#d33291)",
+  "subtitle": "Light, pastel, and a little magical.",
+  "preview": "linear-gradient(135deg, #05b8d2, #8138d6, #d93691)"
  },
  "astral": {
   "id": "astral",
@@ -158,7 +161,10 @@ export const generatedThemes = {
    "#b79cff",
    "#9fb6e8",
    "#6a4fc8"
-  ]
+  ],
+  "cardBorderCss": "linear-gradient(135deg,#ff8fc0,#f6d9b4 24%,#b79cff 50%,#9fb6e8 72%,#6a4fc8)",
+  "subtitle": "A pastel swirl of violet, periwinkle, blush and cream out of the dark.",
+  "preview": "linear-gradient(135deg, #0b0d08 0%, #633d92 28%, #909dbe 48%, #f0a8b6 64%, #fff1cc 80%, #463765 100%)"
  },
  "nightbloom": {
   "id": "nightbloom",
@@ -240,7 +246,10 @@ export const generatedThemes = {
    "#45a08d",
    "#9095c8",
    "#e0509f"
-  ]
+  ],
+  "cardBorderCss": "linear-gradient(135deg,#e0509f,#e8d86a 24%,#8cd379 46%,#45a08d 66%,#9095c8 84%,#e0509f)",
+  "subtitle": "A light-mode hologram: magenta, lime and mint shimmering on pearl.",
+  "preview": "linear-gradient(90deg, #e0509f 0%, #e8e4d6 22%, #d3d7ad 38%, #8cd379 50%, #45a08d 58%, #9095c8 72%, #e8e4d6 84%, #e0509f 100%)"
  },
  "solstice": {
   "id": "solstice",
@@ -319,7 +328,10 @@ export const generatedThemes = {
    "#d4446c",
    "#d32b88",
    "#bf711e"
-  ]
+  ],
+  "cardBorderCss": "linear-gradient(135deg,#d4446c,#d32b88 50%,#bf711e)",
+  "subtitle": "All-day sunshine. All-day trouble.",
+  "preview": "linear-gradient(135deg, #fff5eb, #e79279, #c83480, #0aa5b5)"
  },
  "prism-noir": {
   "id": "prism-noir",
@@ -400,7 +412,10 @@ export const generatedThemes = {
    "#4712c4",
    "#2dd4bf",
    "#c6ff34"
-  ]
+  ],
+  "cardBorderCss": "linear-gradient(135deg,#ffdefd,#9d5cff 30%,#4712c4 55%,#2dd4bf 80%,#c6ff34)",
+  "subtitle": "A little witchcraft. A lot of hexes.",
+  "preview": "linear-gradient(135deg, #07040f, #4712c4, #ffdefd, #2dd4bf, #c6ff34)"
  },
  "afterglow": {
   "id": "afterglow",
@@ -479,7 +494,10 @@ export const generatedThemes = {
    "#ff9dab",
    "#81ffcf",
    "#d4a2ff"
-  ]
+  ],
+  "cardBorderCss": "linear-gradient(135deg,#ff9dab,#81ffcf 50%,#d4a2ff)",
+  "subtitle": "Soft pastels for when the neon gets too loud.",
+  "preview": "linear-gradient(135deg, #0d0e11, #29efff, #cd78ff, #ff3eaf)"
  },
  "issya-bday": {
   "id": "issya-bday",
@@ -558,7 +576,10 @@ export const generatedThemes = {
    "#8000ff",
    "#009bb5",
    "#eb0077"
-  ]
+  ],
+  "cardBorderCss": "linear-gradient(135deg,#8000ff,#009bb5 50%,#eb0077)",
+  "subtitle": "Sweet frosting and a little birthday magic.",
+  "preview": "radial-gradient(circle at 25% 28%,#ff1599 0 13%,transparent 14%),radial-gradient(circle at 73% 72%,#a2e600 0 14%,transparent 15%),linear-gradient(130deg,#fffefd 30%,#00cfe8 49%,#fffefd 63%,#ff7621)"
  },
  "issya-bday-xxx": {
   "id": "issya-bday-xxx",
@@ -637,7 +658,10 @@ export const generatedThemes = {
    "#ff4eb3",
    "#52edff",
    "#a9f43a"
-  ]
+  ],
+  "cardBorderCss": "linear-gradient(135deg,#ff4eb3,#52edff 50%,#a9f43a)",
+  "subtitle": "After hours, when the party gets a little wild.",
+  "preview": "radial-gradient(circle at 25% 28%,#ff1599 0 13%,transparent 14%),radial-gradient(circle at 73% 72%,#a2e600 0 14%,transparent 15%),linear-gradient(130deg,#030304 30%,#00cfe8 49%,#030304 63%,#ff7621)"
  },
  "disco-damage": {
   "id": "disco-damage",
@@ -718,7 +742,10 @@ export const generatedThemes = {
    "#ff159b",
    "#ffb000",
    "#c6ff00"
-  ]
+  ],
+  "cardBorderCss": "linear-gradient(135deg,#00eeff,#7b5cff 26%,#ff159b 52%,#ffb000 76%,#c6ff00)",
+  "subtitle": "LFG. It's party time!",
+  "preview": "conic-gradient(from 40deg,#050507 0 55%,#00eeff 61%,#c6ff00 66%,#f6f7f8 69%,#9d59ff 73%,#ff159b 79%,#ff711c 84%,#050507 90%)"
  },
  "bubblegum-baby": {
   "id": "bubblegum-baby",
@@ -799,7 +826,10 @@ export const generatedThemes = {
    "#8cf4f3",
    "#29fe8c",
    "#ff4c30"
-  ]
+  ],
+  "cardBorderCss": "linear-gradient(135deg,#fe006f,#ff69b4 28%,#8cf4f3 56%,#29fe8c 76%,#ff4c30)",
+  "subtitle": "Glossy Barbie-pink glass with a little cyan trouble.",
+  "preview": "linear-gradient(135deg, #ffcfe7, #ff369b, #fe006f, #8cf4f3, #29fe8c)"
  },
  "all-american-girl": {
   "id": "all-american-girl",
@@ -881,7 +911,10 @@ export const generatedThemes = {
    "#7b97ee",
    "#2f55e0",
    "#c42426"
-  ]
+  ],
+  "cardBorderCss": "linear-gradient(135deg,#c42426,#f44838 18%,#f39a1e 36%,#7b97ee 60%,#2f55e0 80%,#c42426)",
+  "subtitle": "Sunday-best cream with cobalt ribbons and a cherry-red, tangerine sunset.",
+  "preview": "linear-gradient(135deg, #fbf0df 0%, #fbf0df 34%, #7b97ee 50%, #2f55e0 60%, #f39a1e 74%, #f44838 86%, #c42426 100%)"
  },
  "hot-summer-nights": {
   "id": "hot-summer-nights",
@@ -963,7 +996,10 @@ export const generatedThemes = {
    "#8b87f7",
    "#3f8cff",
    "#55d3ff"
-  ]
+  ],
+  "cardBorderCss": "linear-gradient(120deg,#ff7a2e,#f2897e 22%,#d9a8f0 44%,#8b87f7 64%,#3f8cff 82%,#55d3ff)",
+  "subtitle": "Last light: a tangerine flare melting into violet, cobalt and aqua.",
+  "preview": "linear-gradient(160deg, #2f278b 0%, #f96630 24%, #e4b0e7 46%, #8b87f7 64%, #3773ff 82%, #55d3ff 100%)"
  },
  "booze-pinata": {
   "id": "booze-pinata",
@@ -1044,7 +1080,10 @@ export const generatedThemes = {
    "#ffd600",
    "#7cff00",
    "#00e5ff"
-  ]
+  ],
+  "cardBorderCss": "linear-gradient(120deg,#ff2d8d,#ff9a00 26%,#ffd600 46%,#7cff00 66%,#00e5ff)",
+  "subtitle": "A tropical cocktail party that got slightly out of hand.",
+  "preview": "radial-gradient(circle at 22% 30%,#ff2d8d 0 22%,transparent 23%),radial-gradient(circle at 70% 60%,#7cff00 0 12%,#00e5ff 13% 24%,transparent 25%),radial-gradient(circle at 88% 18%,#ffd600 0 10%,#ff9a00 11% 18%,transparent 19%),#050507"
  },
  "northern-lights-out": {
   "id": "northern-lights-out",
@@ -1125,7 +1164,10 @@ export const generatedThemes = {
    "#3fd8ff",
    "#8a5cff",
    "#ff4fd0"
-  ]
+  ],
+  "cardBorderCss": "linear-gradient(135deg,#2fe37a,#00e6c3 24%,#3fd8ff 48%,#8a5cff 74%,#ff4fd0)",
+  "subtitle": "Electric ribbons of cyan, emerald, violet and pink over a dark forest.",
+  "preview": "linear-gradient(135deg, #2838eb, #3cebaa, #a03cff, #ff64d2, #aae650)"
  }
 } as const;
 export type ThemeColors = { [K in 'background' | 'text' | 'muted' | 'primary' | 'secondary' | 'pop' | 'warm' | 'action' | 'onAccent' | 'surface' | 'surfaceRaised' | 'surfaceControl' | 'surfaceSubtle' | 'border' | 'edge' | 'divider' | 'atmosphere1' | 'atmosphere2' | 'atmosphere3' | 'atmosphere4' | 'haze1' | 'haze2' | 'icon1' | 'icon2' | 'icon3' | 'progress1' | 'progress2' | 'progress3' | 'water1' | 'water2' | 'water3' | 'selectedBorder' | 'selectedText' | 'navText' | 'navIcon' | 'focus' | 'link' | 'info' | 'urgency' | 'success' | 'washPrimary' | 'washSecondary' | 'washPop' | 'inkPrimary' | 'inkSecondary' | 'inkPop' | 'chart1' | 'chart2' | 'chart3' | 'chart4' | 'chart5' | 'star1' | 'star2' | 'star3' | 'cardInk' | 'cardMuted' | 'cardAccent' | 'cardIcon1' | 'cardIcon2' | 'cardIcon3' | 'cardChart1' | 'cardChart2' | 'cardChart3' | 'moodRed' | 'moodBlue' | 'moodGreen' | 'moodYellow']: string };

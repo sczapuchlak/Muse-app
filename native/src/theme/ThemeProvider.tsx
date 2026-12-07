@@ -1,12 +1,14 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { generatedThemes, type ThemeColors } from './themes.generated';
+import { linearSpec } from '@native/components/CssGradient';
 
 export type ThemeId = keyof typeof generatedThemes;
-export type MuseTheme = { id: ThemeId; name: string; dark: boolean; c: ThemeColors; cardBorder: readonly string[] };
+export type MuseTheme = { id: ThemeId; name: string; subtitle: string; preview: string; dark: boolean; c: ThemeColors; cardBorder: readonly string[]; border: NonNullable<ReturnType<typeof linearSpec>> };
 export const themeList: MuseTheme[] = Object.values(generatedThemes).map(toTheme);
 function toTheme(t: (typeof generatedThemes)[ThemeId]): MuseTheme {
-  return { id: t.id as ThemeId, name: t.name, dark: t.mode === 'dark', c: t.colors as ThemeColors, cardBorder: t.cardBorder };
+  const border = linearSpec(t.cardBorderCss) ?? { colors: [...t.cardBorder] as [string, string, ...string[]], locations: t.cardBorder.map((_, i) => i / Math.max(1, t.cardBorder.length - 1)) as [number, number, ...number[]], start: { x: 0, y: 0 }, end: { x: 1, y: 1 } };
+  return { id: t.id as ThemeId, name: t.name, subtitle: t.subtitle, preview: t.preview, dark: t.mode === 'dark', c: t.colors as ThemeColors, cardBorder: t.cardBorder, border };
 }
 /** Same storage key as Muse Web's localStorage ("muse.theme"); the choice is per device on both. */
 export const THEME_KEY = 'muse.theme';

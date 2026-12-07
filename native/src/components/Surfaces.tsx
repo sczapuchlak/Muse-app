@@ -67,7 +67,7 @@ export function Card({ children, style, pad = layout.cardPad, edge = 'gradient',
     <View style={{ backgroundColor: theme.c.surface, borderRadius: radius.lg - 1, padding: pad }}><InCard.Provider value>{children}</InCard.Provider></View>
   );
   const shell = edge === 'gradient' ? (
-    <LinearGradient colors={theme.cardBorder as unknown as [string, string, ...string[]]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[{ borderRadius: radius.lg, padding: 1 }, shadow(theme.dark), style]}>
+    <LinearGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={[{ borderRadius: radius.lg, padding: 1 }, shadow(theme.dark), style]}>
       {inner}
     </LinearGradient>
   ) : (
