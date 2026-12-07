@@ -76,3 +76,5 @@ export async function untagEntry(conversationId: string, tag: Tag) {
 }
 export async function switchCompanion(c: Conversation, companion: Companion) { const saved = await P.switchCompanion(supabase(), currentProfile().id, c, companion); putConversation(saved); return saved; }
 export type { Companion, Journal };
+/** Patch the cached journal state after a write (prefs, journals). */
+export const patchJournal = (fn: (s: JournalState) => JournalState) => patchState(fn);

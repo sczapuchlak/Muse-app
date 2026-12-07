@@ -17,6 +17,8 @@ import { useToday, monthDay } from '@native/data/hooks';
 import { supabase } from '@native/lib/supabase';
 import { layout, space } from '@native/theme/tokens';
 import { useJournal, loadJournalCache } from './data';
+import { JournalHeader, JournalToday, JournalInsights, type JournalTab } from './JournalHeader';
+import { ScrollView } from 'react-native';
 
 /** The Journal archive: newest first, searchable on the device, one tap to start writing. */
 export function JournalScreen() {
@@ -31,6 +33,7 @@ export function JournalScreen() {
   const [to, setTo] = useState<string | undefined>();
   const [tagId, setTagId] = useState('');
   const [filters, setFilters] = useState(false);
+  const [tab, setTab] = useState<JournalTab>('today');
   const [hits, setHits] = useState<Map<string, string> | null>(null);
   // Full-text search across your words (the web's search_journal), debounced; titles/summaries match on the device too.
   useEffect(() => {
@@ -53,11 +56,6 @@ export function JournalScreen() {
 
   const header = (
     <View style={{ gap: space.sm, paddingBottom: space.sm }}>
-      <View style={{ flexDirection: 'row', gap: 8 }}>
-        {open ? <Button style={{ flex: 1 }} icon="edit" label="Continue today’s entry" onPress={() => router.push({ pathname: '/journal/[id]', params: { id: open.id } })} />
-          : <Button style={{ flex: 1 }} icon="edit" label="New entry" onPress={() => router.push({ pathname: '/journal/[id]', params: { id: 'new', ...(journalId ? { journal: journalId } : {}) } })} />}
-        {open ? <Button kind="secondary" label="New" onPress={() => router.push({ pathname: '/journal/[id]', params: { id: 'new', ...(journalId ? { journal: journalId } : {}) } })} /> : null}
-      </View>
       <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
         <View style={{ flex: 1 }}><Field placeholder="Search your journal" value={query} onChangeText={setQuery} clearButtonMode="while-editing" autoCorrect={false} /></View>
         <Chip icon="filter" label={active ? `Filters · ${active}` : 'Filters'} selected={!!active} onPress={() => setFilters(true)} />
@@ -95,7 +93,13 @@ export function JournalScreen() {
     </Sheet>
   );
   return (
-    <Screen title="Journal" scroll={false}>
+    <Screen title="Journal" scroll={false} toolbar={<JournalHeader state={state} tab={tab} setTab={setTab} journalId={journalId} setJournalId={setJournalId} />}>
+      {tab !== 'history' ? (
+        <ScrollView contentContainerStyle={{ paddingHorizontal: layout.gutter, paddingBottom: insets.bottom + 96 }}>
+          {error ? <ErrorState message={error} onRetry={() => void loadJournalCache(true)} /> : null}
+          {!state ? <Loading label="Opening your journal…" /> : tab === 'today' ? <JournalToday state={state} today={today} journalId={journalId} /> : <JournalInsights state={state} today={today} />}
+        </ScrollView>
+      ) : (
       <FlatList
         data={list}
         keyExtractor={(c) => c.id}
@@ -108,6 +112,7 @@ export function JournalScreen() {
         initialNumToRender={12} windowSize={9} removeClippedSubviews
         refreshing={loading && !!state} onRefresh={() => void loadJournalCache(true)}
       />
+      )}
       {sheet}
     </Screen>
   );
