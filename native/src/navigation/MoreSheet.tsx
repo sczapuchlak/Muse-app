@@ -1,3 +1,4 @@
+import { openModule } from '@native/navigation/openModule';
 import React, { useEffect, useRef } from 'react';
 import { Animated, Linking, Modal, PanResponder, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -32,7 +33,7 @@ export function MoreSheet({ visible, onClose }: { visible: boolean; onClose: () 
     onPanResponderMove: (_, g) => { if (g.dy > 0) y.setValue(g.dy); },
     onPanResponderRelease: (_, g) => { if (g.dy > 90 || g.vy > 0.8) close(); else Animated.spring(y, { toValue: 0, useNativeDriver: true }).start(); },
   })).current;
-  const go = (d: (typeof moreDestinations)[number]) => { console.log('[muse-nav] More →', d.id, d.route ?? '(web)'); tap(); onClose(); if (d.route) router.navigate(d.route as never); else void Linking.openURL(`${webOrigin}${d.href}`); };
+  const go = (d: (typeof moreDestinations)[number]) => { console.log('[muse-nav] More →', d.id, d.route ?? '(web)'); tap(); onClose(); if (d.route) openModule(d.route); else void Linking.openURL(`${webOrigin}${d.href}`); };
   const groups = ['Everyday', 'Life', 'Whimsy', 'Tools'] as const;
   const path = usePathname();
   return (

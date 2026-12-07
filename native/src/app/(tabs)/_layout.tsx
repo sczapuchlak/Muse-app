@@ -11,7 +11,11 @@ import { tap } from '@native/components/Controls';
 import { primaryTabs } from '@native/navigation/destinations';
 import { RoutineDock } from '@native/features/routines/Runner';
 import { MoreSheet } from '@native/navigation/MoreSheet';
+import { registerTabNavigator } from '@native/navigation/openModule';
 import { useState } from 'react';
+
+/** Every module screen inside (tabs) other than the four bar tabs (folders have their own Stack layout). */
+const MODULE_ROUTES = ['books', 'mindspace', 'rituals', 'routines', 'appearance', 'dreams', 'envision', 'insights', 'intentions', 'reflections', 'money', 'mood', 'settings', 'wellness'] as const;
 
 type BarProps = Parameters<NonNullable<React.ComponentProps<typeof Tabs>['tabBar']>>[0];
 
@@ -20,7 +24,8 @@ type BarProps = Parameters<NonNullable<React.ComponentProps<typeof Tabs>['tabBar
  * A JS tab bar (not native tabs) so module visibility can change what it shows.
  */
 function TabBar({ state, navigateToTab }: BarProps) {
-  React.useEffect(() => { console.log('[muse-nav] tab route:', state.routes[state.index]?.name); }, [state.index, state.routes]);
+  React.useEffect(() => { console.log('[muse-nav] tab route:', state.routes[state.index]?.name, '| routes:', state.routes.map((r) => r.name).join(',')); }, [state.index, state.routes]);
+  React.useEffect(() => { registerTabNavigator((name) => { const r = state.routes.find((x) => x.name === name || x.name === `${name}/index`); console.log('[muse-nav] openModule', name, r ? 'found' : 'NOT FOUND'); if (!r) return false; navigateToTab(r.key); return true; }); }, [state.routes, navigateToTab]);
   const { theme } = useTheme();
   const [more, setMore] = useState(false);
   const insets = useSafeAreaInsets();
@@ -60,6 +65,9 @@ export default function TabsLayout() {
   return (
     <Tabs backBehavior="history" screenOptions={{ headerShown: false, lazy: true }} tabBar={(p) => <TabBar {...p} />}>
       {primaryTabs.map((t) => <Tabs.Screen key={t.route} name={t.route} options={{ title: t.label }} />)}
+      {/* Module screens live in this shell (bar stays visible) but have no bar button. They must be declared:
+          when any Tabs.Screen is listed, Expo Router registers only the listed ones. */}
+      {MODULE_ROUTES.map((name) => <Tabs.Screen key={name} name={name} />)}
     </Tabs>
   );
 }

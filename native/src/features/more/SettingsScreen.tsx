@@ -1,3 +1,4 @@
+import { openModule } from '@native/navigation/openModule';
 import React from 'react';
 import { Alert, View } from 'react-native';
 import Constants from 'expo-constants';
@@ -23,7 +24,7 @@ export function SettingsScreen() {
       </Card>
       <Card>
         <Section title="Make it yours">
-          <Row title="Appearance" detail="Themes" onPress={() => router.navigate('/appearance')} />
+          <Row title="Appearance" detail="Themes" onPress={() => openModule('/appearance')} />
           <Divider />
           <Row title="Apple Health" detail={healthStatusLabel()} />
         </Section>

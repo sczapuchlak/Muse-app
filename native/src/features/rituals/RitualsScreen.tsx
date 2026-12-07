@@ -1,3 +1,4 @@
+import { openModule } from '@native/navigation/openModule';
 import React, { useEffect, useState } from 'react';
 import { Alert, Pressable, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -35,7 +36,7 @@ export function RitualsScreen() {
   return (
     <Screen
       title="Rituals" back
-      actions={<><SaveStatus view={view} /><IconButton icon="timer" label="Routines and timers" onPress={() => router.navigate('/routines')} /><IconButton icon="plus" filled label="New ritual" onPress={() => setEditing('new')} /></>}
+      actions={<><SaveStatus view={view} /><IconButton icon="timer" label="Routines and timers" onPress={() => openModule('/routines')} /><IconButton icon="plus" filled label="New ritual" onPress={() => setEditing('new')} /></>}
       toolbar={<View style={{ gap: 6 }}><ModuleTabs tabs={moduleTabs.rituals} current="rituals" /><DateStepper label={relativeDay(sel.date, sel.today)} isToday={sel.isToday} onPrev={sel.prev} onNext={sel.next} onToday={sel.goToday} /></View>}
       refreshing={false} onRefresh={() => refresh(store)}
     >
