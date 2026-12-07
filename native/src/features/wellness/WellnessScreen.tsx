@@ -1,20 +1,26 @@
-import { openModule } from '@native/navigation/openModule';
-import React, { useState } from 'react';
-import { router, useLocalSearchParams } from 'expo-router';
-import { ModuleTabs, moduleTabs } from '@native/navigation/moduleTabs';
-import { Alert, View } from 'react-native';
-import { defaultWaterSettings, formatWaterAmount, parseWaterAmount } from '@/lib/water';
+import React, { useRef, useState } from 'react';
+import { useLocalSearchParams } from 'expo-router';
+import { Pressable, ScrollView, View } from 'react-native';
+import {weekDates,shiftDate} from '@/lib/dates';
+import {visibleGrocerySections} from '@/lib/grocery-sections';
+import {DailyCard,CardHeading,chartOf} from '@native/features/today/DailyCard';
+import {WellnessNav,WellnessDate} from './WellnessNav';
+import {WaterCard} from '@native/features/today/cards/WaterCard';
+import {MovementCard} from '@native/features/today/cards/MovementCard';
+import {useTheme} from '@native/theme/ThemeProvider';
+import {withAlpha} from '@native/theme/ink';
+import {Icon} from '@native/components/Icon';
+import {MuseButton} from '@native/components/MusePrimitives';
 import { mealSlots, mealLabels, type MealSlot, type DailyMealAssignment } from '@/lib/models';
-import { movementStatus, movementStatuses, type MovementStatus } from '@/lib/movement-status';
 import { createGroceryItem, groceryItemsFor } from '@/lib/nourish';
-import { Screen, Section, Sheet, DateStepper } from '@native/components/Screen';
-import { Card, Divider } from '@native/components/Surfaces';
+import { Screen, Section, Sheet } from '@native/components/Screen';
+import { Divider } from '@native/components/Surfaces';
 import { Text } from '@native/components/Text';
-import { Button, Check, Chip, Field, IconButton, Progress, Row, Segmented } from '@native/components/Controls';
-import { Empty, ErrorState, Loading, SaveStatus } from '@native/components/Feedback';
+import { Button, Check, Chip, Field, IconButton, Row } from '@native/components/Controls';
+import { ErrorState, Loading, SaveStatus } from '@native/components/Feedback';
 import { IconTile } from '@native/components/Icon';
 import { stores, useModule, refresh } from '@native/data/stores';
-import { useToday, useSelectedDate, relativeDay } from '@native/data/hooks';
+import { useSelectedDate } from '@native/data/hooks';
 
 import { Goals } from './Goals';
 import { WellnessWeek } from './Week';
@@ -35,171 +41,45 @@ export function WellnessScreen() {
   const tab: Tab = raw === 'plan' || raw === 'grocery' ? raw : 'goals';
   const [view, store] = useModule(stores.wellness);
   return (
-    <Screen title="Wellness" back actions={<><SaveStatus view={view} /><IconButton icon="mood" label="Mood" onPress={() => openModule('/mood')} /></>}
+    <Screen title="Wellness" back actions={<SaveStatus view={view} />}
       toolbar={<View style={{ gap: 8 }}>
-        <ModuleTabs tabs={moduleTabs.wellness} current={tab} />
-        {tab === 'plan' ? <DateStepper label={relativeDay(sel.date, sel.today)} isToday={sel.isToday} onPrev={sel.prev} onNext={sel.next} onToday={sel.goToday} /> : null}
+        <WellnessDate date={sel.date} today={sel.today} onPrev={sel.prev} onNext={sel.next} onToday={sel.goToday}/><WellnessNav current={tab} date={sel.date}/>
       </View>}
       onRefresh={() => refresh(store)}>
       {!view.loaded && !view.error ? <Loading /> : null}
       {view.error ? <ErrorState message={view.error} onRetry={() => store.retry()} onDiscard={view.conflict ? () => void store.discard() : undefined} /> : null}
-      {view.loaded && tab === 'goals' ? <><Goals state={view.state} store={store} date={sel.date} today={sel.today}/><WellnessWeek state={view.state} store={store} date={sel.date} today={sel.today} onDate={sel.set} renderDay={date=><><Water date={date} view={view} store={store}/><Movement date={date} view={view} store={store}/></>}/><WellnessTrends state={view.state} today={sel.today}/></> : null}
-      {view.loaded && tab === 'plan' ? <><Meals date={sel.date} view={view} store={store}/><MealLibrary state={view.state} store={store}/></> : null}
+      {view.loaded && tab === 'goals' ? <><Goals state={view.state} store={store} date={sel.date} today={sel.today}/><WellnessWeek state={view.state} store={store} date={sel.date} today={sel.today} onDate={sel.set} renderDay={date=><><WaterCard date={date}/><MovementCard date={date}/></>}/><WellnessTrends state={view.state} today={sel.today}/></> : null}
+      {view.loaded && tab === 'plan' ? <><Meals date={sel.date} today={sel.today} onDate={sel.set} view={view} store={store}/><MealLibrary state={view.state} store={store}/></> : null}
       {view.loaded && tab === 'grocery' ? <Grocery view={view} store={store} /> : null}
     </Screen>
   );
 }
 
-function Water({ date, view, store }: { date: string; view: WView; store: WStore }) {
-  const settings = view.state.waterSettings ?? defaultWaterSettings;
-  const day = view.state.water.find((d) => d.date === date);
-  const total = day?.total ?? 0, goal = day?.goal ?? settings.goal, unit = day?.unit ?? settings.unit;
-  const [custom, setCustom] = useState('');
-  const [editGoal, setEditGoal] = useState<string | null>(null);
-  return (
-    <Card>
-      <View style={{ gap: 10 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <IconTile name="water" tone={1} />
-          <View style={{ flex: 1 }}><Text variant="section">Water</Text><Text variant="meta" tone="muted">{formatWaterAmount(total)} of {formatWaterAmount(goal)} {unit}</Text></View>
-          <Text variant="numeric">{goal ? Math.round((total / goal) * 100) : 0}%</Text>
-        </View>
-        <Progress value={goal ? total / goal : 0} height={8} />
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-          {settings.quickAdds.map((a) => <Chip key={a} label={`+${formatWaterAmount(a)} ${unit}`} onPress={() => store.dispatch({ kind: 'water', date, mode: 'add', amount: a, settings })} />)}
-        </View>
-        <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-end' }}>
-          <View style={{ flex: 1 }}><Field label={`Set the day’s total (${unit})`} keyboardType="decimal-pad" value={custom} onChangeText={setCustom} placeholder={formatWaterAmount(total)} /></View>
-          <Button compact kind="secondary" label="Set" onPress={() => { const v = parseWaterAmount(custom, true); if (v !== null) { store.dispatch({ kind: 'water', date, mode: 'set', amount: v, settings }); setCustom(''); } }} />
-          {day ? <IconButton icon="trash" label="Clear water for this day" onPress={() => store.dispatch({ kind: 'water/remove', date })} /> : null}
-        </View>
-        {editGoal === null ? <Button compact kind="ghost" label={`Daily goal: ${formatWaterAmount(settings.goal)} ${settings.unit}`} onPress={() => setEditGoal(String(settings.goal))} /> : (
-          <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-end' }}>
-            <View style={{ flex: 1 }}><Field label={`Daily goal (${settings.unit})`} keyboardType="decimal-pad" value={editGoal} onChangeText={setEditGoal} /></View>
-            <Button compact label="Save" onPress={() => { const v = parseWaterAmount(editGoal); if (v) store.dispatch({ kind: 'water/settings', settings: { ...settings, goal: v }, date }); setEditGoal(null); }} />
-          </View>
-        )}
-      </View>
-    </Card>
-  );
+const mealMarks={breakfast:{icon:'sun',tone:4},lunch:{icon:'leaf',tone:1},dinner:{icon:'crescent',tone:6},snacks:{icon:'cookie',tone:2}} as const;
+function Meals({date,today,onDate,view,store}:{date:string;today:string;onDate:(d:string)=>void;view:WView;store:WStore}){
+ const {theme}=useTheme(),[adding,setAdding]=useState<{date:string;slot:MealSlot}|null>(null),[editing,setEditing]=useState<DailyMealAssignment|null>(null),[title,setTitle]=useState('');
+ const dates=weekDates(date),mealScroll=useRef<React.ComponentRef<typeof ScrollView>>(null);
+ function add(name:string,savedMealId?:string){if(!adding||!name.trim())return;const saved=view.state.savedMeals.find(m=>m.id===savedMealId),assignment:DailyMealAssignment={id:crypto.randomUUID(),date:adding.date,slot:adding.slot,title:name.trim(),recipeId:null,...(saved?{savedMealId:saved.id,...(saved.nutrition?{nutrition:saved.nutrition}:{})}:{}),order:view.state.assignments.filter(m=>m.date===adding.date&&m.slot===adding.slot).length};store.dispatch({kind:'meal',action:{type:'assignment/save',assignment}});setAdding(null);setTitle('');}
+ return <>
+ <View style={{flexDirection:'row',alignItems:'center',gap:6}}><View style={{transform:[{rotate:'90deg'}]}}><IconButton icon="chevron" label="Previous meals week" onPress={()=>onDate(shiftDate(date,-7))}/></View><View style={{flex:1}}><Text variant="section" center>{dates.includes(today)?'This week':date>today?'Planning ahead':'Looking back'}</Text><Text variant="meta" tone="muted" center>{dates[0]} – {dates[6]}</Text></View><View style={{transform:[{rotate:'-90deg'}]}}><IconButton icon="chevron" label="Next meals week" onPress={()=>onDate(shiftDate(date,7))}/></View></View>
+ <View style={{flexDirection:'row',gap:3}}>{dates.map((d,i)=><Pressable key={d} accessibilityRole="button" accessibilityLabel={`Select meals ${d}`} accessibilityState={{selected:date===d}} onPress={()=>{onDate(d);mealScroll.current?.scrollTo({x:i*320,animated:true});}} style={{flex:1,minHeight:72,alignItems:'center',justifyContent:'center',gap:5,borderRadius:14,borderWidth:1,borderColor:date===d?theme.c.selectedBorder:theme.c.border,backgroundColor:date===d?theme.c.washPrimary:theme.c.surfaceSubtle}}><Text variant="meta">{'MTWTFSS'[i]}</Text><Text variant="heading">{Number(d.slice(-2))}</Text><View style={{flexDirection:'row',gap:3}}>{mealSlots.map(slot=><View key={slot} style={{width:5,height:5,borderRadius:3,backgroundColor:view.state.assignments.some(m=>m.date===d&&m.slot===slot)?chartOf(theme,mealMarks[slot].tone):theme.c.divider}}/>)}</View></Pressable>)}</View>
+ <ScrollView ref={mealScroll} horizontal showsHorizontalScrollIndicator={false} onContentSizeChange={()=>mealScroll.current?.scrollTo({x:dates.indexOf(date)*320,animated:false})} contentContainerStyle={{gap:10}}><View style={{flexDirection:'row',gap:10}}>{dates.map(d=><View key={d} style={{width:310}}><DailyCard tone={4}><CardHeading title={new Intl.DateTimeFormat('en-US',{weekday:'long',month:'short',day:'numeric',timeZone:'UTC'}).format(new Date(d+'T12:00:00Z'))} icon="calendar" tone={4}/>{mealSlots.map(slot=>{const mark=mealMarks[slot],ink=chartOf(theme,mark.tone),list=view.state.assignments.filter(m=>m.date===d&&m.slot===slot).sort((a,b)=>(a.order??0)-(b.order??0));return <View key={slot} style={{gap:5,paddingVertical:10,borderBottomWidth:1,borderBottomColor:theme.c.divider}}><View style={{flexDirection:'row',alignItems:'center',gap:8}}><IconTile name={mark.icon} tone={mark.tone} size={26} glyph={15}/><Text variant="label" color={ink} style={{flex:1}}>{mealLabels[slot]}</Text><IconButton icon="plus" label={d===date?`Add ${mealLabels[slot]}`:`Add ${mealLabels[slot]} on ${d}`} onPress={()=>setAdding({date:d,slot})}/></View>{list.length?list.map(m=><View key={m.id} style={{paddingHorizontal:8,borderLeftWidth:2,borderColor:ink,backgroundColor:withAlpha(ink,.05)}}><Row title={m.title} detail={m.nutrition?.calories!==undefined?`${m.nutrition.calories} cal`:m.note} onPress={()=>setEditing(m)} trailing={<IconButton icon="close" label={`Remove ${m.title}`} onPress={()=>store.dispatch({kind:'meal',action:{type:'assignment/remove',id:m.id}})}/>}/></View>):<MuseButton label="+ Add" accessibilityLabel={`Plan ${slot} on ${d}`} onPress={()=>setAdding({date:d,slot})} style={{alignSelf:'flex-start',backgroundColor:withAlpha(ink,.07),borderColor:withAlpha(ink,.4)}}/>}</View>;})}</DailyCard></View>)}</View></ScrollView>
+ {editing?<MealOccurrence key={editing.id} meal={editing} store={store} onClose={()=>setEditing(null)}/>:null}
+ <Sheet visible={!!adding} title={adding?`Add ${mealLabels[adding.slot]}`:''} onClose={()=>setAdding(null)} onDone={()=>add(title)} doneLabel="Add" doneDisabled={!title.trim()}><Field label="What did you have?" value={title} onChangeText={setTitle} autoFocus maxLength={160} returnKeyType="done" onSubmitEditing={()=>add(title)}/>{view.state.savedMeals.length?<Section title="Saved meals"><View style={{flexDirection:'row',flexWrap:'wrap',gap:6}}>{view.state.savedMeals.filter(m=>!adding||!m.mealTypes.length||m.mealTypes.includes(adding.slot)).slice(0,30).map(m=><Chip key={m.id} label={m.name} onPress={()=>add(m.name,m.id)}/>)}</View></Section>:null}</Sheet>
+ </>;
 }
 
-function Movement({ date, view, store }: { date: string; view: WView; store: WStore }) {
-  const day = view.state.movement.find((d) => d.date === date);
-  const records = view.state.activities.filter((a) => a.date === date);
-  const planned = day?.typeIds ?? [];
-  const completedOnly = records.map((r) => r.typeId).filter((id) => !planned.includes(id));
-  const shown = [...planned, ...new Set(completedOnly)];
-  const quick = (view.state.quickIds.length ? view.state.quickIds : view.state.types.filter((t) => !t.archived).slice(0, 6).map((t) => t.id)).filter((id) => !shown.includes(id));
-  const typeName = (id: string) => view.state.types.find((t) => t.id === id)?.name ?? 'Movement';
-  const today=useToday();
-  const setStatus = (typeId: string, status: MovementStatus) => {
-    if(status==='completed'&&date>today)return;
-    if (!view.state.movementOutcomes && status !== 'planned' && status !== 'completed') return;
-    store.dispatch({ kind: 'movement/status', date, typeId, status, id: crypto.randomUUID() });
-  };
-  const plan = (typeId:string) => {const s=store.getSnapshot().state,d=s.movement.find(x=>x.date===date);store.dispatch({kind:'movement',day:{...d,date,typeIds:[...new Set([...(d?.typeIds??[]),typeId])]},types:s.types,quickIds:s.quickIds,recentIds:s.recentIds});};
-  return (
-    <Card>
-      <Section title="Movement" detail={records.length ? `${new Set(records.map((r) => r.typeId)).size} completed` : undefined}>
-        {shown.map((id, i) => {
-          const status = movementStatus(day, view.state.activities, id);
-          return (
-            <View key={id}>
-              {i ? <Divider inset={34} /> : null}
-              <Row title={typeName(id)} detail={movementStatuses.find((s) => s.id === status)?.label}
-                leading={<Check checked={status === 'completed'} label={typeName(id)} onPress={() => {if(date<=today)store.dispatch({ kind: 'movement/complete', date, typeId: id, complete: status !== 'completed', id: crypto.randomUUID() });}} />}
-                onLongPress={view.state.movementOutcomes ? () => Alert.alert(typeName(id), 'How did it go?', [...movementStatuses.filter(s=>s.id!=='completed'||date<=today).map((s) => ({ text: s.label, onPress: () => setStatus(id, s.id) })), { text: 'Cancel', style: 'cancel' as const }]) : undefined} />
-            </View>
-          );
-        })}
-        {!shown.length ? <Text variant="meta" tone="muted">Nothing planned. Add a movement below.</Text> : null}
-        {quick.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{quick.map((id) => <Chip key={id} icon="plus" label={typeName(id)} onPress={() => plan(id)} />)}</View> : null}
-        {view.state.movementOutcomes ? <Text variant="meta" tone="muted">Press and hold a movement to mark it skipped, rest or sick.</Text> : null}
-      </Section>
-    </Card>
-  );
-}
-
-function Meals({ date, view, store }: { date: string; view: WView; store: WStore }) {
-  const [adding, setAdding] = useState<MealSlot | null>(null);
-  const [editing,setEditing]=useState<DailyMealAssignment|null>(null);
-  const [title, setTitle] = useState('');
-  const meals = view.state.assignments.filter((a) => a.date === date);
-  function add(slot: MealSlot, name: string, savedMealId?: string) {
-    if (!name.trim()) return;
-    const saved = savedMealId ? view.state.savedMeals.find((m) => m.id === savedMealId) : undefined;
-    const assignment: DailyMealAssignment = { id: crypto.randomUUID(), date, slot, title: name.trim(), recipeId: null, ...(saved ? { savedMealId: saved.id, ...(saved.nutrition ? { nutrition: saved.nutrition } : {}) } : {}), order: meals.filter((m) => m.slot === slot).length };
-    store.dispatch({ kind: 'meal', action: { type: 'assignment/save', assignment } });
-    setAdding(null); setTitle('');
-  }
-  return (
-    <Card>
-      <Section title="Meals">
-        {mealSlots.map((slot, i) => {
-          const list = meals.filter((m) => m.slot === slot).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-          return (
-            <View key={slot} style={{ gap: 2 }}>
-              {i ? <Divider /> : null}
-              <View style={{ flexDirection: 'row', alignItems: 'center', paddingTop: 6 }}>
-                <Text variant="eyebrow" tone="muted" style={{ flex: 1 }}>{mealLabels[slot]}</Text>
-                <IconButton icon="plus" size={15} label={`Add ${mealLabels[slot]}`} onPress={() => setAdding(slot)} />
-              </View>
-              {list.map((m) => <Row key={m.id} title={m.title} onPress={()=>setEditing(m)} detail={m.nutrition?.calories !== undefined ? `${m.nutrition.calories} cal` : m.note}
-                trailing={<IconButton icon="close" size={13} label={`Remove ${m.title}`} onPress={() => store.dispatch({ kind: 'meal', action: { type: 'assignment/remove', id: m.id } })} />} />)}
-            </View>
-          );
-        })}
-      </Section>
-      {editing?<MealOccurrence key={editing.id} meal={editing} store={store} onClose={()=>setEditing(null)}/>:null}
-      <Sheet visible={!!adding} title={adding ? `Add ${mealLabels[adding]}` : ''} onClose={() => setAdding(null)} onDone={() => adding && add(adding, title)} doneLabel="Add" doneDisabled={!title.trim()}>
-        <Field label="What did you have?" value={title} onChangeText={setTitle} autoFocus maxLength={160} returnKeyType="done" onSubmitEditing={() => adding && add(adding, title)} />
-        {view.state.savedMeals.length ? (
-          <Section title="Saved meals">
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-              {view.state.savedMeals.filter((m) => !adding || !m.mealTypes.length || m.mealTypes.includes(adding)).slice(0, 30).map((m) => <Chip key={m.id} label={m.name} onPress={() => adding && add(adding, m.name, m.id)} />)}
-            </View>
-          </Section>
-        ) : null}
-      </Sheet>
-    </Card>
-  );
-}
-
-function Grocery({ view, store }: { view: WView; store: WStore }) {
-  const [editing,setEditing]=useState<GroceryItem|null>(null),[removed,setRemoved]=useState<GroceryItem[]>([]);
-  const [name, setName] = useState('');
-  const nourish = { assignments: view.state.assignments, savedMeals: view.state.savedMeals, groceryItems: view.state.groceryItems, grocerySections: view.state.grocerySections };
-  const remaining = view.state.groceryItems.filter((i) => !i.complete).length;
-  const add = () => { if (!name.trim()) return; const item = createGroceryItem(name, crypto.randomUUID(), new Date().toISOString()); store.dispatch({ kind: 'meal', action: { type: 'grocery/save', item } }); setName(''); };
-  const done = view.state.groceryItems.filter((i) => i.complete);
-  return (
-    <>
-      <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-        <View style={{ flex: 1 }}><Field placeholder="Add to the list…" value={name} onChangeText={setName} returnKeyType="done" onSubmitEditing={add} blurOnSubmit={false} maxLength={160} /></View>
-        <IconButton icon="plus" filled label="Add item" onPress={add} />
-      </View>
-      <Text variant="meta" tone="muted">{remaining} to get</Text>
-      {view.state.grocerySections.map((section) => {
-        const items = groceryItemsFor(nourish, section.id);
-        if (!items.length) return null;
-        return (
-          <Card key={section.id} pad={12}>
-            <Section title={section.name}>
-              {items.map((item, i) => (
-                <View key={item.id}>{i ? <Divider inset={34} /> : null}
-                  <Row title={item.name} onLongPress={()=>setEditing(item)} trailing={<IconButton icon="edit" label={`Edit ${item.name}`} onPress={()=>setEditing(item)}/>} detail={[item.quantity, item.note].filter(Boolean).join(' · ') || undefined} strike={item.complete}
-                    leading={<Check size={22} checked={item.complete} label={item.name} onPress={() => store.dispatch({ kind: 'meal', action: { type: 'grocery/complete', id: item.id, complete: !item.complete } })} />} />
-                </View>
-              ))}
-            </Section>
-          </Card>
-        );
-      })}
-      {!view.state.groceryItems.length ? <Card><Empty icon="meals" title="Your list is empty" detail="Add what you need; it shows up on Muse Web too." /></Card> : null}
-      {editing?<GroceryEditor key={editing.id} item={editing} sections={view.state.grocerySections} store={store} onClose={()=>setEditing(null)}/>:null}
-      {removed.length?<Button kind="ghost" label="Undo clear" onPress={()=>{store.dispatch({kind:'meal',action:{type:'grocery/restore',items:removed}});setRemoved([]);}}/>:null}
-      {done.length ? <Button kind="secondary" label={`Clear ${done.length} checked`} onPress={() => {setRemoved(done);store.dispatch({kind:'meal',action:{type:'grocery/clear-completed'}});}} /> : null}
-    </>
-  );
+function Grocery({view,store}:{view:WView;store:WStore}){
+ const {theme}=useTheme(),c=theme.c,[editing,setEditing]=useState<GroceryItem|null>(null),[removed,setRemoved]=useState<GroceryItem[]>([]),[name,setName]=useState(''),[groceryQuery,setGroceryQuery]=useState(''),[showAll,setShowAll]=useState(false),[collapsed,setCollapsed]=useState<string[]>([]),[categoryDrafts,setCategoryDrafts]=useState<Record<string,string>>({});
+ const nourish={assignments:view.state.assignments,savedMeals:view.state.savedMeals,groceryItems:view.state.groceryItems,grocerySections:view.state.grocerySections},done=view.state.groceryItems.filter(i=>i.complete);
+ const add=(value:string,sectionId?:string)=>{if(!value.trim())return;const item=createGroceryItem(value,crypto.randomUUID(),new Date().toISOString());store.dispatch({kind:'meal',action:{type:'grocery/save',item:sectionId?{...item,sectionId}:item}});if(sectionId)setCategoryDrafts(d=>({...d,[sectionId]:''}));else setName('');};
+ const categories=visibleGrocerySections(view.state.grocerySections,view.state.groceryItems,showAll);
+ return <>
+ <DailyCard tone={2}><View pointerEvents="none" style={{position:'absolute',right:-12,top:-10,width:150,height:95,opacity:.22,transform:[{rotate:'-8deg'}]}}>{Array.from({length:5},(_,i)=><View key={i} style={{position:'absolute',left:0,right:0,top:i*20,height:8,backgroundColor:c.chart2}}/>)}{Array.from({length:7},(_,i)=><View key={i} style={{position:'absolute',top:0,bottom:0,left:i*22,width:8,backgroundColor:c.chart2}}/>)}</View><CardHeading title="Grocery list" icon="basket" tone={2} actions={<Button compact kind="ghost" label="Clear completed" disabled={!done.length} onPress={()=>{setRemoved(done);store.dispatch({kind:'meal',action:{type:'grocery/clear-completed'}});}}/>}/><Text variant="body" tone="muted">{view.state.groceryItems.length?'A little list. Something lovely to bring home.':'Start with a few essentials. There’s room for the extras.'}</Text><View style={{flexDirection:'row',gap:8,alignItems:'center',marginTop:8}}><View style={{flex:1}}><Field placeholder="Add to the list…" value={name} onChangeText={setName} returnKeyType="done" onSubmitEditing={()=>add(name)} blurOnSubmit={false} maxLength={160}/></View><IconButton icon="plus" filled label="Add item" onPress={()=>add(name)}/></View></DailyCard>
+ {removed.length?<View style={{flexDirection:'row',alignItems:'center',gap:8}}><Text variant="meta" style={{flex:1}}>{removed.length} {removed.length===1?'item':'items'} removed</Text><Button compact kind="ghost" label="Undo clear" onPress={()=>{store.dispatch({kind:'meal',action:{type:'grocery/restore',items:removed}});setRemoved([]);}}/><IconButton icon="close" label="Dismiss undo" onPress={()=>setRemoved([])}/></View>:null}
+ <View style={{flexDirection:'row',alignItems:'center'}}><Text variant="eyebrow" tone="muted" style={{flex:1}}>Shopping categories</Text><Button compact kind="ghost" label={showAll?'Show relevant categories':'Show all categories'} onPress={()=>setShowAll(!showAll)}/></View>
+ {view.state.groceryItems.length?<Field accessibilityLabel="Search groceries" placeholder="Search groceries" value={groceryQuery} onChangeText={setGroceryQuery}/>:null}
+ {categories.map(section=>{const all=groceryItemsFor(nourish,section.id),items=all.filter(i=>[i.name,i.note].join(' ').toLowerCase().includes(groceryQuery.trim().toLowerCase())),closed=collapsed.includes(section.id);if(groceryQuery&&!items.length)return null;return <DailyCard key={section.id} tone={2}><Pressable accessibilityRole="button" accessibilityLabel={`${closed?'Expand':'Collapse'} ${section.name}`} accessibilityState={{expanded:!closed}} onPress={()=>setCollapsed(v=>closed?v.filter(id=>id!==section.id):[...v,section.id])} style={{flexDirection:'row',gap:8,alignItems:'center',minHeight:44}}><Text variant="eyebrow" color={c.inkSecondary} style={{flex:1}}>{section.name}</Text><Text variant="meta" tone="muted">{all.length?`${all.filter(i=>!i.complete).length} / ${all.length}`:'0 items'}</Text><View style={{transform:[{rotate:closed?'-90deg':'0deg'}]}}><Icon name="chevron" size={14}/></View></Pressable>{!closed?<>{items.map((item,i)=><View key={item.id}>{i?<Divider inset={34}/>:null}<Row title={item.name} onLongPress={()=>setEditing(item)} trailing={<View style={{flexDirection:'row'}}><IconButton icon="edit" label={`Edit ${item.name}`} onPress={()=>setEditing(item)}/><IconButton icon="trash" label={`Remove ${item.name}`} onPress={()=>{setRemoved([item]);store.dispatch({kind:'meal',action:{type:'grocery/remove',id:item.id}});}}/></View>} detail={[item.quantity,item.note].filter(Boolean).join(' · ')||undefined} strike={item.complete} leading={<Check size={22} checked={item.complete} label={item.name} onPress={()=>store.dispatch({kind:'meal',action:{type:'grocery/complete',id:item.id,complete:!item.complete}})}/>}/></View>)}<View style={{flexDirection:'row',gap:6,alignItems:'center',marginTop:5}}><View style={{flex:1}}><Field accessibilityLabel={`Add to ${section.name}`} placeholder={`Add to ${section.name.toLowerCase()}…`} value={categoryDrafts[section.id]??''} onChangeText={value=>setCategoryDrafts(v=>({...v,[section.id]:value}))} returnKeyType="done" onSubmitEditing={()=>add(categoryDrafts[section.id]??'',section.id)}/></View><IconButton icon="plus" label={`Add item to ${section.name}`} onPress={()=>add(categoryDrafts[section.id]??'',section.id)}/></View></>:null}</DailyCard>;})}
+ {editing?<GroceryEditor key={editing.id} item={editing} sections={view.state.grocerySections} store={store} onClose={()=>setEditing(null)}/>:null}
+ </>;
 }
