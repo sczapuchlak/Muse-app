@@ -7,6 +7,9 @@ import { Text } from './Text';
 import { Icon } from './Icon';
 import { IconButton, tap } from './Controls';
 import { useTheme } from '@native/theme/ThemeProvider';
+import { StarCluster } from './StarCluster';
+import { pageMantra } from '@/lib/page-header';
+import { fonts } from '@native/theme/tokens';
 import { layout, space } from '@native/theme/tokens';
 
 type ScreenProps = {
@@ -43,8 +46,13 @@ export function Screen({ title, eyebrow, back, actions, toolbar, children, refre
         ) : null}
         <View style={{ flex: 1 }}>
           {eyebrow ? <Text variant="eyebrow" tone="muted" numberOfLines={1}>{eyebrow}</Text> : null}
-          <Text variant="display" accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{title}</Text>
-          {subtitle ? <Text variant="meta" tone="muted" numberOfLines={2} style={{ fontSize: 13 }}>{subtitle}</Text> : null}
+          {/* The web's MusePageHeader: italic serif title + the prismatic star cluster, then the module mantra
+              (lib/page-header.ts) or the page description in letterspaced uppercase. */}
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <Text variant="display" accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={{ fontSize: 32, lineHeight: 38, flexShrink: 1 }}>{title}</Text>
+            {!back || subtitle || pageMantra(title) ? <StarCluster /> : null}
+          </View>
+          {pageMantra(title) ?? subtitle ? <Text numberOfLines={2} style={{ fontFamily: fonts.uiMedium, fontSize: 12.5, letterSpacing: 1.8, textTransform: 'uppercase', color: theme.c.muted, marginTop: 2 }}>{pageMantra(title) ?? subtitle}</Text> : null}
         </View>
         {actions ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>{actions}</View> : null}
       </View>}

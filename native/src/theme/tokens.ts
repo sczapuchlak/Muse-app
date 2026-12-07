@@ -11,6 +11,8 @@ export const fonts = {
   display: 'Fraunces_500Medium_Italic',
   displayRegular: 'Fraunces_400Regular_Italic',
   editorial: 'Fraunces_500Medium',
+  /** .type-numeric inside editorial numbers (weight 620): the streak count */
+  editorialNumeric: 'Fraunces_600SemiBold',
   editorialItalic: 'Fraunces_400Regular_Italic',
   ui: 'PlusJakartaSans_400Regular',
   uiMedium: 'PlusJakartaSans_500Medium',

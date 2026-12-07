@@ -39,7 +39,7 @@ export function StreakPanel({ detail, celebrate, onPress }: { detail: StreakDeta
   const { theme } = useTheme();
   const c = theme.c;
   const label = `Reading streak: ${detail.current} ${detail.current === 1 ? 'day' : 'days'}${detail.readToday ? '' : ', read today to keep it going'}. Personal best ${detail.longest} days.`;
-  const countText = String(detail.current), w = 14 + countText.length * 17;
+  const countText = String(detail.current), w = 6 + countText.length * 19;
   return (
     <ExpoGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{ borderRadius: 20, padding: 1 }}>
     <Pressable accessibilityRole="link" accessibilityLabel={label} onPress={onPress}
@@ -52,11 +52,12 @@ export function StreakPanel({ detail, celebrate, onPress }: { detail: StreakDeta
           (sparkle above each read day, today in a dashed ring), chevron. */}
       <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, paddingVertical: 8, gap: 6 }}>
         <Text style={{ fontSize: 15 }}>🔥</Text>
-        <Svg width={w} height={30}>
+        {/* ReadingStreak.css .muse-streak-count strong: Fraunces (weight 620), 1.8rem on a phone, -.03em tracking */}
+        <Svg width={w} height={34}>
           <Defs><LinearGradient id="sc" x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor={c.primary} /><Stop offset="0.6" stopColor={c.secondary} /><Stop offset="1" stopColor={c.pop} /></LinearGradient></Defs>
-          <SvgText x={0} y={26} fill="url(#sc)" fontFamily={fonts.uiBold} fontSize={28} letterSpacing={-0.5}>{countText}</SvgText>
+          <SvgText x={0} y={27} fill="url(#sc)" fontFamily={fonts.editorialNumeric} fontSize={29} letterSpacing={-0.9}>{countText}</SvgText>
         </Svg>
-        <Text style={{ fontFamily: fonts.uiMedium, fontSize: 12, letterSpacing: 1.3, color: c.muted }}>{celebrate ? `✦ ${celebrate}-DAY STREAK!` : detail.current === 1 ? 'DAY STREAK' : 'DAY STREAK'}</Text>
+        <Text style={{ fontFamily: fonts.uiMedium, fontSize: 10.5, letterSpacing: 0.7, color: c.muted }}>{celebrate ? `✦ ${celebrate}-DAY STREAK!` : detail.current === 1 ? 'DAY STREAK' : 'DAY STREAK'}</Text>
         <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'space-between', marginLeft: 4 }}>
           {detail.week.map((d) => (
             <View key={d.date} style={{ alignItems: 'center' }}>
