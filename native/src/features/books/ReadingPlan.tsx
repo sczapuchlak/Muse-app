@@ -17,6 +17,7 @@ import { supabase } from '@native/lib/supabase';
 import { Cover } from './BooksScreen';
 import { usePlanEntries, GoalBar } from './BooksDashboard';
 import { SeasonMotif, monthInk } from './PlanArt';
+import { Roulette } from './Roulette';
 
 /**
  * Reading Plan (the web's ReadingPlans, full variant): a month or year shelf of planned books in your order, drag to
@@ -32,6 +33,7 @@ export function ReadingPlan({ records, today }: { records: WhimsyRecords; today:
   const [query, setQuery] = useState('');
   const [error, setError] = useState('');
   const [spin, setSpin] = useState<{ at: number; done: boolean } | null>(null);
+  const [roulette, setRoulette] = useState(false);
   const spinTimer = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
   useEffect(() => () => clearInterval(spinTimer.current), []);
   const byId = new Map(records.books.map((b) => [b.id, b]));
@@ -63,7 +65,7 @@ export function ReadingPlan({ records, today }: { records: WhimsyRecords; today:
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 }}>
           {kind === 'month' ? <SeasonMotif month={period} size={34} /> : <IconTile name="calendar" size={24} tone={1} />}
           <View style={{ flex: 1 }}><Text variant="section">{periodLabel(kind, period)}</Text><Text variant="meta" tone="muted">{books.length} planned · {finished} finished</Text></View>
-          <Chip icon="sparkle" label="Spin a book" onPress={doSpin} />
+          <Chip icon="sparkle" label="Spin a book" onPress={() => setRoulette(true)} />
         </View>
         {books.length ? <GoalBar done={finished} target={books.length} /> : null}
         {books.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>{dist.filter((d) => d.count).map((d) => <Text key={d.status} variant="meta" tone="muted">{PLAN_STATUS_LABEL[d.status]} {d.count}</Text>)}</View> : null}
@@ -101,6 +103,9 @@ export function ReadingPlan({ records, today }: { records: WhimsyRecords; today:
       </Card>
       {ownRows.length !== rows.length && kind === 'year' ? <Text variant="meta" tone="muted">Month plans in {period} are included here; reorder or move them in Month view.</Text> : null}
       {error ? <Text variant="meta" tone="urgency">{error}</Text> : null}
+      <Roulette visible={roulette} books={records.books} plans={plans.entries} today={today} taken={new Set(books.map((b) => b.id))} at={{ month: kind === 'month' ? period : `${period}-01`, year: period.slice(0, 4) }}
+        hint={`Spin to add a book to ${periodLabel(kind, period)}. Nothing is saved until you keep it.`} keepLabel={`Add to ${periodLabel(kind, period)}`}
+        onKeep={(id) => { setRoulette(false); void run(addToPlan(supabase(), kind, period, [id])); }} onClose={() => setRoulette(false)} />
       <Sheet visible={adding} title={`Add to ${periodLabel(kind, period)}`} onClose={() => setAdding(false)}>
         <Field placeholder="Search your library" value={query} onChangeText={setQuery} clearButtonMode="while-editing" />
         {candidates.slice(0, 60).map((b) => (

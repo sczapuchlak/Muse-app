@@ -3,7 +3,8 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
 import type { Book, ReadingSession } from '@/lib/whimsy/models';
 import type { WhimsyRecords } from '@/lib/whimsy/persistence';
-import { readPlanEntries, planEntries, periodOf, type PlanEntry } from '@/lib/books/reading-plans';
+import { readPlanEntries, planEntries, periodOf, addToPlan, type PlanEntry } from '@/lib/books/reading-plans';
+import { Roulette } from './Roulette';
 import { upNextQueue } from '@/lib/books/up-next';
 import { challengeFor, challengeProgress } from '@/lib/whimsy/reading-challenge';
 import { monthProgress } from '@/lib/whimsy/reading-goals';
@@ -83,7 +84,8 @@ export function BooksDashboard({ records, today, reload, onTab }: { records: Whi
   const [logBook, setLogBook] = useState<Book | null>(null);
   const [moveBook, setMoveBook] = useState<Book | null>(null);
   const [nextRead, setNextRead] = useState(false);
-  const [spun, setSpun] = useState<string | null>(null);
+  const [spun] = useState<string | null>(null);
+  const [roulette, setRoulette] = useState(false);
   const [goalSheet, setGoalSheet] = useState<null | 'year' | 'month' | 'daily'>(null);
   const timer = useReadingTimer();
   const { timeZone } = useProfile();
@@ -133,7 +135,7 @@ export function BooksDashboard({ records, today, reload, onTab }: { records: Whi
       {/* 2 · Up next, from the reading plan */}
       <Card>
         <Head icon="dice" title={`Up next${upNext.length ? ` · ${upNext.length}` : ''}`} sub="From your reading plan" tone={1} onPress={() => onTab('plan')}
-          right={upNext.length ? <Chip icon="sparkle" label="Spin a book" onPress={() => setSpun(upNext[Math.floor(Math.random() * upNext.length)]!.book.id)} /> : null} />
+          right={<Chip icon="sparkle" label="Spin a book" onPress={() => setRoulette(true)} />} />
         {upNext.length ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
             {upNext.map((i, n) => (
@@ -221,6 +223,8 @@ export function BooksDashboard({ records, today, reload, onTab }: { records: Whi
       </Card>
 
       {logBook ? <LogSheet visible book={logBook} sessions={sessions} onClose={() => { setLogBook(null); reload(); }} /> : null}
+      <Roulette visible={roulette} books={books} plans={plans.entries} today={today} taken={new Set(planned.map((b) => b.id))} hint={`Spin to add a book to ${monthLong(month)}. Nothing is saved until you keep it.`} keepLabel={`Add to ${monthLong(month)}`}
+        onKeep={(id) => { setRoulette(false); void addToPlan(supabase(), 'month', month, [id]).then(() => plans.reload()); }} onClose={() => setRoulette(false)} />
       <GoalSheet visible={!!goalSheet} goals={goals} today={today} initial={goalSheet ?? 'year'} onClose={() => setGoalSheet(null)} onSaved={reload} />
       <BookEditor book={moveBook} visible={!!moveBook} onClose={() => setMoveBook(null)} onSaved={reload} />
       <Sheet visible={nextRead} title="Choose your next read" onClose={() => setNextRead(false)}>
