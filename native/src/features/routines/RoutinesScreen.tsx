@@ -1,3 +1,8 @@
+import { RoutineConnections } from './Connections';
+import { ChoiceMenu } from '@native/components/MusePrimitives';
+import { useEditorDraft } from './useEditorDraft';
+import { PrivatePhoto, pickPrivatePhoto } from '@native/features/mindspace/media';
+import { useProfile } from '@native/data/session';
 import React, { useEffect, useState } from 'react';
 import { Alert, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -111,6 +116,7 @@ export function RoutineEditor() {
   const [rituals] = useModule(stores.rituals);
   const existing = s.routines.find((r) => r.id === id);
   const [draft, setDraft] = useState<Routine | null>(null);
+  const recovery=useEditorDraft(s.userId,id??`new-${kind??'sequence'}`,draft);
   const [line, setLine] = useState('');
   const [editing, setEditing] = useState<Step | null>(null);
   const [busy, setBusy] = useState(false);
@@ -123,11 +129,12 @@ export function RoutineEditor() {
   const set = (p: Partial<Routine>) => setDraft({ ...draft, ...p });
   const addLine = () => { const st = parseStepLine(line); if (st && draft.steps.length < LIMITS.steps) { set({ steps: [...draft.steps, st] }); setLine(''); } };
   const valid = !!draft.name.trim() && (draft.kind === 'activity' || draft.steps.length > 0);
-  async function save() { if (!valid || busy) return; setBusy(true); const ok = await saveRoutine(draft!); setBusy(false); if (ok) router.back(); }
+  async function save() { if (!valid || busy) return; setBusy(true); const ok = await saveRoutine(draft!); setBusy(false); if (ok) {await recovery.saved();router.back();} }
   const ritualLinks = rituals.state.rituals.filter(linkable);
   return (
     <Screen title={existing ? 'Edit routine' : 'New routine'} back actions={<Button compact label="Save" onPress={save} busy={busy} disabled={!valid} />}>
       {s.error ? <ErrorState message={s.error} /> : null}
+      {recovery.recovery?<Card><Text variant="body">An unsaved routine draft is here.</Text><View style={{flexDirection:'row',gap:8}}><MuseButton label="Restore draft" onPress={()=>{const saved=recovery.restore();if(saved)setDraft(!id&&s.routines.some(r=>r.id===saved.id)?{...saved,id:crypto.randomUUID()}:saved);}}/><MuseButton label="Discard draft" onPress={()=>void recovery.discard()}/></View></Card>:null}{recovery.error?<Text variant="meta" tone="urgency">{recovery.error}</Text>:null}
       <Card>
         <View style={{ gap: 10 }}>
           <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -161,13 +168,8 @@ export function RoutineEditor() {
           </View>
         </Section>
       ) : null}
-      {ritualLinks.length ? (
-        <Section title="Counts toward" detail="Saving a session checks these off (or adds minutes)">
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-            {ritualLinks.map((r) => { const on = draft.links.some((l) => l.kind === 'ritual' && l.id === r.id); return <Chip key={r.id} label={r.name} selected={on} onPress={() => set({ links: on ? draft.links.filter((l) => !(l.kind === 'ritual' && l.id === r.id)) : [...draft.links, { kind: 'ritual', id: r.id, name: r.name }] })} />; })}
-          </View>
-        </Section>
-      ) : null}
+      <RoutineConnections links={draft.links} onChange={links=>set({links})}/>
+
       {existing ? (
         <View style={{ gap: 8 }}>
           <Button kind="secondary" label={existing.archivedAt ? 'Restore' : 'Archive'} onPress={() => { void archiveRoutine(existing.id, !existing.archivedAt); router.back(); }} />
@@ -181,6 +183,9 @@ export function RoutineEditor() {
 const stepDetail = (x: Step) => [stepTypes.find((t) => t.id === x.type)?.label, x.config.seconds ? span(x.config.seconds) : null, x.config.reps ? `× ${x.config.reps}` : null, x.config.bothSides ? 'each side' : null, x.config.optional ? 'optional' : null].filter(Boolean).join(' · ');
 
 function StepSheet({ step, onClose, onSave, onDelete, onDuplicate }: { step: Step | null; onClose: () => void; onSave: (s: Step) => void; onDelete: (s: Step) => void; onDuplicate: (s: Step) => void }) {
+  const profile=useProfile();
+  const [ritualView]=useModule(stores.rituals);
+  const [photoBusy,setPhotoBusy]=useState(false),[photoError,setPhotoError]=useState('');
   const [x, setX] = useState<Step | null>(step);
   useEffect(() => setX(step), [step]);
   if (!x) return null;
@@ -196,7 +201,9 @@ function StepSheet({ step, onClose, onSave, onDelete, onDuplicate }: { step: Ste
       {x.type === 'countdown' ? <Row title="Each side" detail="Left, then right, timed separately" trailing={<Chip label={c.bothSides ? 'On' : 'Off'} selected={!!c.bothSides} onPress={() => setC({ bothSides: !c.bothSides })} />} /> : null}
       {x.type === 'countdown' && (c.reps || c.bothSides) ? <Stepper label="rest between" unit="s" step={5} min={0} max={3600} value={c.restSeconds ?? 0} onChange={(v) => setC({ restSeconds: v || undefined })} /> : null}
       <Row title="Optional" detail="Doesn’t hold the session back from complete" trailing={<Chip label={c.optional ? 'On' : 'Off'} selected={!!c.optional} onPress={() => setC({ optional: !c.optional })} />} />
+      {x.type!=='rest'?<ChoiceMenu label="Ritual this step marks" value={c.ritual?.id??''} options={[{id:'',label:'None'},...ritualView.state.rituals.filter(linkable).map(r=>({id:r.id,label:r.name})),...(c.ritual&&!ritualView.state.rituals.some(r=>r.id===c.ritual!.id)?[{id:c.ritual.id,label:c.ritual.name}]:[])]} onSelect={id=>{const r=ritualView.state.rituals.find(r=>r.id===id);setC({ritual:r?{id:r.id,name:r.name}:id===c.ritual?.id?c.ritual:undefined});}}/>:null}
       <Button compact kind="secondary" label="Save to My steps" disabled={!x.name.trim()} onPress={()=>void saveTemplate({...x,id:crypto.randomUUID()})}/>
+      {c.image?<View style={{gap:7}}><PrivatePhoto path={c.image.path} alt={x.name}/><Button compact kind="secondary" label="Remove step photo" onPress={()=>setC({image:undefined})}/></View>:null}<Button compact kind="secondary" label={photoBusy?'Preparing photo…':'Add step photo'} disabled={photoBusy} onPress={async()=>{setPhotoBusy(true);setPhotoError('');try{const image=await pickPrivatePhoto(profile.id,x.id);if(image)setX(current=>current?.id===x.id?{...current,config:{...current.config,image:{id:image.id,path:image.path,thumbnailPath:image.thumbnailPath,width:image.width,height:image.height,mime:'image/webp'}}}:current);}catch(e){setPhotoError(e instanceof Error?e.message:'Photo could not be added.');}finally{setPhotoBusy(false);}}}/>{photoError?<Text variant="meta" tone="urgency">{photoError}</Text>:null}
       <Field label="Instructions" multiline value={c.instructions ?? ''} onChangeText={(instructions) => setC({ instructions: instructions || undefined })} maxLength={LIMITS.instructions} />
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <Button compact kind="secondary" label="Duplicate" onPress={() => onDuplicate(x)} style={{ flex: 1 }} />

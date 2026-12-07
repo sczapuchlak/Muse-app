@@ -1,3 +1,5 @@
+import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
+import { PrivatePhoto } from '@native/features/mindspace/media';
 import React, { useEffect, useRef, useState } from 'react';
 import { Alert, AppState, Modal, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -75,6 +77,7 @@ function Live({ run }: { run: Run }) {
   const timed = step.type === 'countdown' || step.type === 'stopwatch' || step.type === 'rest';
   const started = hasStarted(run), paused = isPaused(run);
   const [foreground, setForeground] = useState(AppState.currentState === 'active');
+  useEffect(()=>{if(!live||!foreground)return;let alive=true;const tag=`muse-routine:${run.id}`;void activateKeepAwakeAsync(tag).then(()=>{if(!alive)void deactivateKeepAwake(tag);}).catch(()=>{});return()=>{alive=false;void deactivateKeepAwake(tag);};},[live,foreground,run.id]);
   const [ready, setReady] = useState<number | null>(null);
   const armed = useRef(''), cancelled = useRef(''), cue = useRef('');
   const key = `${step.key}/${track(run, step.key).extra}`, next = run.steps[run.index + 1];
@@ -116,6 +119,7 @@ function Live({ run }: { run: Run }) {
           <Text variant="numeric" style={{ fontSize: 46, lineHeight: 52 }} accessibilityLiveRegion="polite">{due ? 'Done' : big}</Text>
           {step.reps ? <Text variant="label" tone="muted">× {step.reps}</Text> : null}
         </View>
+        {step.image?<PrivatePhoto path={step.image.path} alt={step.name} height={180}/>:null}
         {step.instructions ? <Text variant="quote" tone="muted" center>{step.instructions}</Text> : null}
       </View>
       <View style={{ paddingHorizontal: 16, gap: 8 }}>
