@@ -1,12 +1,17 @@
 // Web APIs the shared ../lib code relies on that Hermes doesn't provide. Imported first by the root layout.
 import 'react-native-url-polyfill/auto';
-import { randomUUID, getRandomValues } from 'expo-crypto';
+import { randomUUID, getRandomValues, digest, CryptoDigestAlgorithm } from 'expo-crypto';
 
-type CryptoLike = { randomUUID?: () => string; getRandomValues?: <T extends ArrayBufferView>(a: T) => T };
+type CryptoLike = { randomUUID?: () => string; getRandomValues?: <T extends ArrayBufferView>(a: T) => T; subtle?: { digest?: (alg: string, data: BufferSource) => Promise<ArrayBuffer> } };
 const g = globalThis as unknown as { crypto?: CryptoLike };
 g.crypto = g.crypto ?? {};
 // Command ids (idempotency keys) for every shared store come from crypto.randomUUID().
 if (!g.crypto.randomUUID) g.crypto.randomUUID = randomUUID as () => string;
+// lib/books/finish.ts derives stable command ids with SHA-256 (crypto.subtle.digest).
+if (!g.crypto.subtle?.digest) {
+  const algorithms: Record<string, CryptoDigestAlgorithm> = { 'SHA-256': CryptoDigestAlgorithm.SHA256, 'SHA-1': CryptoDigestAlgorithm.SHA1, 'SHA-512': CryptoDigestAlgorithm.SHA512 };
+  g.crypto.subtle = { ...(g.crypto.subtle ?? {}), digest: (alg: string, data: BufferSource) => { const a = algorithms[alg.toUpperCase()]; if (!a) return Promise.reject(new Error(`Unsupported digest ${alg}`)); return digest(a, data); } };
+}
 if (!g.crypto.getRandomValues) g.crypto.getRandomValues = getRandomValues as CryptoLike['getRandomValues'];
 
 // lib/data/daily.ts validates single emoji with Intl.Segmenter. Hermes lacks it: a small grapheme
