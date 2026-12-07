@@ -12,6 +12,8 @@ import { layout, space } from '@native/theme/tokens';
 type ScreenProps = {
   title: string;
   eyebrow?: string;
+  /** The web page header's description line under the title (MusePageHeader description). */
+  subtitle?: string;
   /** Show a back chevron (stack screens). Tab roots leave it off. */
   back?: boolean;
   actions?: React.ReactNode;
@@ -28,7 +30,7 @@ type ScreenProps = {
 } & Pick<ScrollViewProps, 'keyboardShouldPersistTaps'>;
 
 /** Every Muse screen: atmosphere, a compact editorial header, one scroll. No duplicate native header. */
-export function Screen({ title, eyebrow, back, actions, toolbar, children, refreshing = false, onRefresh, scroll = true, contentGap = layout.sectionGap, keyboardShouldPersistTaps = 'handled', bare }: ScreenProps) {
+export function Screen({ title, eyebrow, back, actions, toolbar, children, refreshing = false, onRefresh, scroll = true, contentGap = layout.sectionGap, keyboardShouldPersistTaps = 'handled', bare, subtitle }: ScreenProps) {
   const insets = useSafeAreaInsets();
   const { theme } = useTheme();
   const header = (
@@ -42,6 +44,7 @@ export function Screen({ title, eyebrow, back, actions, toolbar, children, refre
         <View style={{ flex: 1 }}>
           {eyebrow ? <Text variant="eyebrow" tone="muted" numberOfLines={1}>{eyebrow}</Text> : null}
           <Text variant="display" accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{title}</Text>
+          {subtitle ? <Text variant="meta" tone="muted" numberOfLines={2} style={{ fontSize: 13 }}>{subtitle}</Text> : null}
         </View>
         {actions ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>{actions}</View> : null}
       </View>}

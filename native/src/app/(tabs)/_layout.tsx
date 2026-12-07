@@ -24,8 +24,7 @@ type BarProps = Parameters<NonNullable<React.ComponentProps<typeof Tabs>['tabBar
  * A JS tab bar (not native tabs) so module visibility can change what it shows.
  */
 function TabBar({ state, navigateToTab }: BarProps) {
-  React.useEffect(() => { console.log('[muse-nav] tab route:', state.routes[state.index]?.name, '| routes:', state.routes.map((r) => r.name).join(',')); }, [state.index, state.routes]);
-  React.useEffect(() => { registerTabNavigator((name) => { const r = state.routes.find((x) => x.name === name || x.name === `${name}/index`); console.log('[muse-nav] openModule', name, r ? 'found' : 'NOT FOUND'); if (!r) return false; navigateToTab(r.key); return true; }); }, [state.routes, navigateToTab]);
+  React.useEffect(() => { registerTabNavigator((name) => { const r = state.routes.find((x) => x.name === name || x.name === `${name}/index`); if (!r) return false; navigateToTab(r.key); return true; }); }, [state.routes, navigateToTab]);
   const { theme } = useTheme();
   const [more, setMore] = useState(false);
   const insets = useSafeAreaInsets();

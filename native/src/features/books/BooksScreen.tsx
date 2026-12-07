@@ -35,7 +35,6 @@ export { loadBooks, useBooks, Cover, LogSheet } from './shared';
 /** Books, sessions and goals: the same Whimsy records the web's Books reads (lib/whimsy/persistence.ts). */
 type Tab = 'home' | 'library' | 'plan' | 'atlas';
 export function BooksScreen() {
-  React.useEffect(() => { console.log('[muse-nav] BooksScreen mounted'); }, []);
   const insets = useSafeAreaInsets();
   const today = useToday();
   const { records, loading, error } = useBooks();
@@ -72,7 +71,7 @@ export function BooksScreen() {
     </View>
   );
   return (
-    <Screen title="Books" back scroll={false} actions={<IconButton icon="plus" filled label="Add a book" onPress={() => setAdding(true)} />} bare toolbar={<ModuleNav value={tab} tabs={[{ id: 'home', label: 'Dashboard', icon: 'chart' }, { id: 'library', label: 'Library', icon: 'journal' }, { id: 'plan', label: 'Reading Plan', icon: 'calendar' }, { id: 'atlas', label: 'Reading Atlas', icon: 'map-pin' }]} onChange={(t) => setTab(t as Tab)} />}>
+    <Screen title="Books" subtitle={tab === 'library' ? 'Everything you own, read and want.' : 'Your reading life, at a glance.'} scroll={false} actions={<IconButton icon="plus" filled label="Add a book" onPress={() => setAdding(true)} />} toolbar={<ModuleNav value={tab} tabs={[{ id: 'home', label: 'Dashboard', icon: 'chart' }, { id: 'library', label: 'Library', icon: 'journal' }, { id: 'plan', label: 'Reading Plan', icon: 'calendar' }, { id: 'atlas', label: 'Reading Atlas', icon: 'map-pin' }]} onChange={(t) => setTab(t as Tab)} />}>
       <FlatList
         data={tab === 'library' ? library : []}
         keyExtractor={(b) => b.id}
