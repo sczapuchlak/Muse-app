@@ -2,6 +2,10 @@
 
 Approved product direction. Implementation status lives in FEATURE_SPEC.md.
 
+## Native recovery — approved direction, December 6, 2026
+
+Muse iPhone preserves the actual existing web application's hierarchy, layouts, features, themes, artwork and interactions. It is not a redesign or simplified companion. Compact spacing is permitted; compactness must not remove or reorganize content. Stephanie explicitly approved omitting the top Muse logo in native and extending the theme atmosphere across the whole screen; controls still respect device safe areas. These adaptations are native-only; Muse Web and Production remain unchanged. Technical implementation and verification status: [MUSE_NATIVE_HANDOFF](MUSE_NATIVE_HANDOFF.md).
+
 “Be the muse of your own life.”
 
 “Your plans, your rituals, your feelings, your future.”

@@ -1,5 +1,11 @@
 # Muse feature specification
 
+## Native fidelity recovery — implemented shell; device acceptance pending (December 6, 2026)
+
+`feat/native-ios` now starts a single persistent Expo/WKWebView surface containing the existing Staging Muse UI. All authenticated web routes and query views reuse their original components, stores, server endpoints, themes and navigation. Earlier handwritten native module screens are preserved but protected from recovery navigation. Native-only viewport adaptation removes the top logo, fills the whole screen with the theme and applies device insets to controls. The existing Compact phone preference is the first-visit default. Web source/appearance and Production are unchanged.
+
+Implemented: Staging-only origin validation, internal navigation/history, external-link policy, theme/status-bar display metadata, manual connection-error recovery, compact bootstrap and full-bleed geometry. This establishes code reuse, not verified functional or visual parity. Unverified: signed-in Staging persistence, actual Planner comparison, all-theme rendering, animations, accessibility, keyboard/editors/canvas, background timers, and device history. Not implemented: full offline operation, native share/download/print adapters, OAuth/passkey callback integration or HealthKit adapter/permissions. No migration or deploy performed. See [MUSE_NATIVE_HANDOFF](MUSE_NATIVE_HANDOFF.md) for separate quality gates, rationale and acceptance steps.
+
 Status vocabulary: **IMPLEMENTED** means working in this local-state prototype, not production/persisted. **APPROVED/PLANNED** is approved direction awaiting implementation. **FUTURE/EXPLORATORY** is an idea to evaluate separately. Domain data resets on refresh; theme, material and optional Cosmic Forecast preferences are stored when browser storage is available.
 
 ## Global shell and Appearance

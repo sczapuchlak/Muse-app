@@ -1,5 +1,9 @@
 # Muse design system
 
+## Native recovery adaptation — approved December 6, 2026
+
+The iPhone shell reuses the existing responsive Muse UI and its Compact density preference. Stephanie approved removing the native top logo strip and painting the actual theme atmosphere edge to edge, behind the status bar and home indicator. Apply safe-area spacing to content and controls, not to the atmospheric canvas. Preserve the floating Today | Planner | Journal | More navigation, original typography, materials, gradients, icons, section hierarchy and animations. Native-specific viewport styles live under `native/src/web/`; web styling stays unchanged. Device fidelity remains unverified until compared on iPhone.
+
 ## Character
 
 Sophisticated, feminine, editorial, celestial, ethereal, vibrant, luminous, structured, polished: “grown-ass-woman cute.” Avoid pastel SaaS, muted-purple-everything, childish cartoons, generic confetti, unrelated sparkles, photography backgrounds, arbitrary cards, beige productivity UI, and one purple/pink palette applied to every theme.

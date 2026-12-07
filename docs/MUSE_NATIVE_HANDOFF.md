@@ -1,3 +1,75 @@
+# Muse Native — recovery handoff
+
+## Current direction — December 6, 2026 (supersedes the historical rebuild plan below)
+
+Stephanie's recovery brief makes the **actual Muse Web implementation** authoritative. Prior native parity claims and invented layouts are not approval. The later instructions approve removing the native top logo, full-screen theme color/atmosphere, and modest compactness. Web appearance/functionality and Production must stay unchanged.
+
+### Chosen approach and why
+
+**A persistent WKWebView inside the existing Expo Router app**, loading the existing Staging app at https://muse-staging-khaki.vercel.app. The shell now mounts `src/app/muse.tsx` → `src/web/MuseWebApp.tsx`. The original web AppShell owns Today | Planner | Journal | More, all ordinary/nested routes, immersive experiences, module stores, authentication and editors. There is no second native tab bar, auth gate, timer runner or data store mounted over it. All earlier native screens, shared logic and HealthKit core are retained; the former root layout is saved in `src/legacy/LegacyLayout.tsx` for reference. Expo protected routes prevent old native screens/editors from entering the recovery experience.
+
+The audit found structural drift in native Planner (`features/planner/PlannerScreen.tsx`: Day/Week/Month/Tasks and generic Tasks & events) versus `components/planner/Planner.tsx` (Tasks/Intentions/Reflections, original board/running list, date/week controls, Task List sheet, actual day cards). More handwritten ports would multiply the same problem. Sharing tokens alone cannot share DOM layouts, CSS materials, variable-font axes, SVG treatments, artwork or animations. The hosted approach reuses those implementations directly across Planner, Books, Today, Journal and every other route, instead of treating module names/data connectivity as parity.
+
+Alternatives considered:
+- **Continue pure RN:** retains native controls/integration access, but recreates the entire visual and interaction layer twice; rejected as the default because it caused the current drift.
+- **Expo DOM / bundled static web:** the actual app uses Next server layouts, cookie auth and server API routes; it is not a static bundle that can be dropped into an offline DOM component without additional architecture changes.
+- **Per-screen WebViews:** fragment navigation, cookies and state and encourage a second tab shell. One WebView preserves the existing Next layout and its client navigation instead.
+- **Selected native capabilities:** keep Expo and the tested HealthKit core as the platform boundary. Add explicit, validated, permissioned capabilities only when needed; the current bridge accepts theme display metadata only and cannot invoke HealthKit or data writes.
+
+References used: [Expo WebView](https://docs.expo.dev/versions/latest/sdk/webview/), [WebView reference](https://github.com/react-native-webview/react-native-webview/blob/master/docs/Reference.md), [Apple review guidelines](https://developer.apple.com/app-store/review/guidelines/). SDK-supported WebView 14.0.1 is installed. Its default generic is `undefined`, which collapses JSX props to `never` under TS 6; using `WebView<{}>` fixes type checking without editing vendor code.
+
+### Implemented recovery behavior
+
+- Original web UI throughout one persistent document, with internal URLs/queries kept inside it. iOS back/forward gestures and Android back use document history; theme updates never change `source` or reload unsaved work.
+- Existing web email-code sign-in and cookie session, with no native token/cookie transfer. Safari and old native Keychain sessions remain separate. Journal calls the same-origin server endpoints with the existing model/prompts/context/memory/tagging unchanged.
+- Staging-only recovery origin policy; Production, lookalike hosts, URL credentials, path/query payloads, mixed-content and executable/file links are rejected. External HTTPS/mail/tel links use the OS on user interaction. No secrets in injected scripts.
+- First visit selects the **existing** `muse.mobileDensity=compact` preference; a later Appearance choice is respected. No copied theme tokens or component CSS.
+- **Full-screen atmosphere, no top logo strip** (Stephanie's explicit follow-up): the WebView fills the native screen rather than sitting inside a SafeAreaView rectangle. Native-only injected viewport geometry sets `viewport-fit=cover`, hides `.muse-global-bar`, and pads content, bottom navigation, More, drawers and modals using actual native insets. The web theme paints behind status/home-indicator regions. Theme CSS supplies the native status-bar ink/background. All these adaptations are inside `native/`; no web stylesheet/component changed.
+- Connection/process-error recovery requires an explicit Retry rather than silently reloading an editor. No background reload on app resume.
+
+### Cohesion check
+
+1. **Authoritative home:** existing web modules and Supabase tables remain the owners of every record; the shell creates no domain records.
+2. **Related owners:** unchanged Planner/Daily Edit, Rituals/Routines, Books, Journal, Money, Wellness, Envision, Mindspace and other relationships.
+3. **Duplicates:** no copied native records or parallel mounted module stores; the web performs its existing writes.
+4. **Optional connections:** unchanged. No automatic Health import or new cross-module writes.
+5. **Patterns:** reuse the actual AppShell, More, Planner, themes, materials, density control, editors and animations.
+6. **Cycle:** unchanged; this is a transport/platform boundary, not a new module.
+7. **Now/later:** UI reuse now; native HealthKit/notifications/share/download/offline enhancements remain separate work. Existing name/version/history snapshots remain owned by their existing web code.
+
+### Quality gates — no visual-completion claim
+
+| Gate | Evidence / current state |
+|---|---|
+| Functional scope | All 35 `app/(app)/**/page.tsx` routes use the hosted original, including nested Books, profile, Astrology/Tarot/Dreams routes. Not exercised end-to-end in WKWebView. Query tabs/editors are owned by the same components, not a new native implementation. |
+| Planner proof | Source/architecture proof: uses the actual Planner and CSS, not the previous substitute. Signed-in rendered comparison and iPhone interactions remain unverified. |
+| Data/persistence | No schema/migration/backend changes; original web persistence is reused. No Staging write tests run. Cookie persistence across force quit/sign out remains to be tested. |
+| Visual fidelity | Actual web DOM/CSS/fonts/assets reused; native-only full-bleed/compact adaptations implemented. No signed-in screenshot comparison or 14-theme device pass performed. |
+| Animation/interaction | Original implementations reused. WKWebView performance, reduced motion, touch drag/move, timers under lock/background, keyboard, rich editors, canvas and VoiceOver unverified. |
+| Navigation | Expo route discovery confirms all four legacy route roots are protected; only Muse and redirecting not-found remain accessible. Same-origin route/query policy tested; persistent web bottom bar is source-confirmed. Device history/back/immersive behavior unverified. |
+| Automated checks | Passed native `npm run typecheck`; `npm test` 13/13 (8 existing HealthKit-core tests + 5 shell security/bootstrap/viewport tests); iOS Hermes export 5.1 MB at `/tmp/muse-native-recovery-export`. Expo route discovery passed. Live Expo Go manifest reports `exposdk:58.0.0`; its fetched iOS dev bundle includes the full-screen/logo-free viewport adaptation. `git diff --check` passed. These are technical checks, not device acceptance. |
+| Staging availability | Read-only `/planner` request returns 307 to `/login?next=%2Fplanner`. Existing deployment was not replaced. Hosted deployed commit not independently identified in this session. |
+| Actual device | Not verified. Xcode is absent (Command Line Tools only). Browser automation inventory was unavailable and native Chrome acquisition timed out. Local web/Supabase test servers were not running. |
+
+### Remaining limitations and concrete acceptance work
+
+This is a recovery implementation, **not a completed native release**. A hosted first load and server operations require a connection. Web caching/store behavior is retained but full offline launch/edit/replay is not provided. Device verification is essential for WKWebView blur/animation performance, safe areas, theme changes, zoom/accessibility, keyboard, nested dialogs, drag/move alternatives, reading/routine timers and state restoration. Test sign-in → force quit → reopen → sign out; verify writes using disposable Staging records and confirm web sync. Do not create test AI conversations in Stephanie's personal data.
+
+Web-specific APIs may need native equivalents: print/PDF, browser download/export, Web Share, clipboard/image picking, OAuth/passkeys (associated-domain/session work), and native URL callbacks. These are **not verified or implemented as native integrations**. HealthKit remains the retained mock-tested core only; no bridge permission, native adapter or migration was added/applied. App Store readiness also needs native capabilities and review against Apple's minimum-functionality guideline; this wrapper is an acceptance preview, not a claim of approval.
+
+The hosted Staging app can change independently of the native binary. Before any future Staging replacement, identify its deployed commit and preserve unfinished work as AGENTS.md requires. No deploy/merge/push was performed here. Recovery intentionally refuses Production even if configured; enabling Production requires a deliberate later release change after Stephanie's acceptance.
+
+### Continue from here
+
+1. Run `npm run device -- --port 8127` in `native/` if the current preview has stopped. Do not use `CI=1` (it disables Metro watching). The session's Expo Go tunnel is `exp://c-sczapuchlak-05zfos-mxcxokqocn8ann64.on.expo.app`; QR: `/tmp/muse-recovery-qr.png`. Tunnel addresses change on restart.
+2. Compare original Staging and the Expo Go experience on iPhone, beginning with Planner. Verify Tasks/Intentions/Reflections, period controls, Scheduled Board/Running List, Task List, filters, week strip, real day cards and composers. Confirm no top logo and atmosphere reaches both screen edges.
+3. Follow the same pass through Books, Journal, Today, Rituals/Routines, Wellness, Money, Envision, Mindspace, Insights, Whimsy, Stream/Profile and settings. Fix native platform gaps at the boundary instead of redrawing web modules.
+4. Keep the seven quality gates separate. Capture evidence per screen; actual reuse does not imply device verification. Preserve the earlier historical notes below as a gap/reference inventory only.
+
+---
+
+# Historical implementation notes (superseded where they conflict with recovery)
+
 # Muse Native (iOS) — Handoff
 
 The durable progress record for the Expo / React Native iPhone app. Read this first, then continue from **Next actions**. Update it after every milestone.

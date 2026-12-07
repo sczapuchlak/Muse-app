@@ -16,6 +16,10 @@ Write down the answers before you build. Put them in the PR description or the f
 6. **Place in the cycle.** What happens before and after this experience?
 7. **Now or later.** Which integrations work now, and which are only prepared for the future? Say which in the docs.
 
+### Native recovery transport boundary (December 6, 2026)
+
+The Expo shell embeds the existing Staging web application in one persistent WebView. It owns no domain records, copies no module data and mounts no competing native module stores. Existing Supabase owners, optional relationships, IDs and history/name snapshots are unchanged. The current native message boundary accepts only validated theme display metadata from the allowed origin; it does not grant authentication, data-write or HealthKit access. Native integrations/offline storage remain future boundary work, not a new canonical source. The full Cohesion Check and quality gates are recorded in [MUSE_NATIVE_HANDOFF](MUSE_NATIVE_HANDOFF.md).
+
 ### Muse Journal V1 (Everyday → Journal)
 
 1. **Authoritative source.** Everyday → Journal owns journals, companions and their version snapshots, conversations and their messages, corrections, tags (people, places, topics, themes, moods), analyses, bookmarks, memories, weekly reflections and AI usage. See [JOURNAL](JOURNAL.md).
