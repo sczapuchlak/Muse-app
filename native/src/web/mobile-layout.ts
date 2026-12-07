@@ -47,7 +47,7 @@ export const mobileLayoutStyles = `
   ${page}.mj-page .mj-workspace { height: auto !important; min-height: var(--muse-native-panel-height, 320px) !important; padding: 12px; gap: 8px; box-sizing: border-box; }
   ${page}.mj-page .mj-ws-page { display: flex; flex-direction: column; gap: 10px; overflow: visible; min-height: 0; mask-image: none; -webkit-mask-image: none; }
   ${page}.mj-page .mj-blank { margin-top: 0; padding-bottom: 8px; gap: 6px; }
-  ${page}.mj-page .mj-blank-week .mj-constellation { max-height: 66px; }
+  ${page}.mj-page .mj-blank-week .mj-constellation { width: 100%; max-width: none; height: auto; max-height: none; aspect-ratio: 220 / 64; justify-self: stretch; }
   ${page}.mj-page .mj-live-compose { position: static !important; bottom: auto !important; margin: 0; padding: 8px 0 0; flex: 0 0 auto; }
   ${page}.mj-page .mj-live-compose::after { display: none; }
   ${page}.mj-page .mj-composer-dock { gap: 6px; }
