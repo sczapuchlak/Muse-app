@@ -113,13 +113,13 @@ export function PrioritiesCard({ date }: { date: string }) {
                   {p.task_unavailable ? <Text style={{ paddingHorizontal: 8, fontFamily: fonts.ui, fontSize: rem(0.72), color: c.muted }}>Kept for history</Text> : null}
                   {historical && p.task_id ? <Text style={{ paddingHorizontal: 8, fontFamily: fonts.ui, fontSize: rem(0.72), color: c.muted }}>Day-end status{value === null ? ' · not known' : ''}</Text> : null}
                 </View>
+              {/* .priority-actions on the item's own row (the wide arrangement fits a phone) */}
+              <View style={{ flexDirection: 'row' }}>
+                <TextButton label={`${p.task_id ? 'Manage linked task' : 'Link Planner task'} for priority: ${p.text}`} disabled={!!status?.pending || !canEdit} onPress={() => setLinking(p)} minWidth={32}><Icon name="link" size={16} color={p.task_id ? c.selectedText : c.muted} /></TextButton>
+                <TextButton label={`Move priority ${index + 1} earlier`} disabled={index === 0} minWidth={28} onPress={() => { const n = [...inputs]; [n[index - 1], n[index]] = [n[index]!, n[index - 1]!]; save(n); }}>↑</TextButton>
+                <TextButton label={`Move priority ${index + 1} later`} disabled={index === inputs.length - 1} minWidth={28} onPress={() => { const n = [...inputs]; [n[index + 1], n[index]] = [n[index]!, n[index + 1]!]; save(n); }}>↓</TextButton>
+                <TextButton label={`Remove priority: ${p.text}`} minWidth={32} onPress={() => save(inputs.filter((i) => i.id !== p.id))}><Icon name="close" size={14} color={c.muted} /></TextButton>
               </View>
-              {/* .priority-actions: second row, right-aligned, at a phone's width */}
-              <View style={{ flexDirection: 'row', justifyContent: 'flex-end', marginTop: -6 }}>
-                <TextButton label={`${p.task_id ? 'Manage linked task' : 'Link Planner task'} for priority: ${p.text}`} disabled={!!status?.pending || !canEdit} onPress={() => setLinking(p)} minWidth={TOUCH}><Icon name="link" size={16} color={p.task_id ? c.selectedText : c.muted} /></TextButton>
-                <TextButton label={`Move priority ${index + 1} earlier`} disabled={index === 0} minWidth={TOUCH} onPress={() => { const n = [...inputs]; [n[index - 1], n[index]] = [n[index]!, n[index - 1]!]; save(n); }}>↑</TextButton>
-                <TextButton label={`Move priority ${index + 1} later`} disabled={index === inputs.length - 1} minWidth={TOUCH} onPress={() => { const n = [...inputs]; [n[index + 1], n[index]] = [n[index]!, n[index + 1]!]; save(n); }}>↓</TextButton>
-                <TextButton label={`Remove priority: ${p.text}`} minWidth={TOUCH} onPress={() => save(inputs.filter((i) => i.id !== p.id))}><Icon name="close" size={14} color={c.muted} /></TextButton>
               </View>
             </View>
           );

@@ -22,6 +22,9 @@ import { GoalsGlanceCard } from './cards/GoalsGlanceCard';
 import { MoodCard } from './cards/MoodCard';
 import { DayPulseCard } from './cards/DayPulseCard';
 import { DayInThreeCard } from './cards/DayInThreeCard';
+import { CosmicForecastCard } from './cards/CosmicForecastCard';
+import { BookshelfCard } from './cards/BookshelfCard';
+import { ChapterCard, DreamsCard, FortuneCard, JournalCard } from './cards/SmallCards';
 
 /**
  * components/DailyEdit.tsx on a phone: the header, "The Daily Edit" with Arrange, then every card in the account's saved
@@ -41,6 +44,12 @@ export function DailyEditScreen() {
   const [arranging, setArranging] = useState(false);
   const priorityTaskIds = daily.day.priorities.flatMap((p) => (p.task_id ? [p.task_id] : []));
   const cards: Partial<Record<DailyCardKey, React.ReactNode>> = {
+    forecast: <CosmicForecastCard date={date} today={sel.today} />,
+    books: <BookshelfCard date={date} />,
+    dreams: <DreamsCard date={date} />,
+    fortune: <FortuneCard date={date} />,
+    chapter: <ChapterCard />,
+    journal: <JournalCard date={date} />,
     priorities: <PrioritiesCard date={date} />,
     schedule: <ScheduleCard date={date} priorityTaskIds={priorityTaskIds} />,
     rituals: <LittleRitualsCard date={date} today={sel.today} />,

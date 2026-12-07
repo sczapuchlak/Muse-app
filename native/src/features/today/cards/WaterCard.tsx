@@ -47,17 +47,18 @@ export function WaterCard({ date }: { date: string }) {
   const edgeX = Math.min((progress / 100) * width, width - 20);
   return (
     <DailyCard tone={6}>
-      <CardHeading title="Water" icon="water" actions={<GhostButton label="Manage" accessibilityLabel="Manage water" onPress={() => setEditor('manage')} />} />
-      {/* .water-summary at phone width: full row, spread */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: -4 }}>
-        <Text accessibilityRole="text" accessibilityLabel={`${formatWaterAmount(total)} of ${formatWaterAmount(goal)} ${unit}`} style={{ fontFamily: fonts.uiSemibold, fontSize: rem(1.3), letterSpacing: -0.8, color: c.text, fontVariant: ['tabular-nums'] }}>
-          {formatWaterAmount(total)} <Text style={{ fontFamily: fonts.uiMedium, fontSize: rem(0.8), letterSpacing: 0 }}>{unit}</Text>
-        </Text>
-        <Pressable accessibilityRole="button" accessibilityLabel={`Edit daily water goal: ${goal} ${unit}`} onPress={() => setEditor('goal')} style={{ minHeight: TOUCH, justifyContent: 'center', paddingHorizontal: 4 }}>
-          <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.8), color: c.muted, fontVariant: ['tabular-nums'] }}>/ {formatWaterAmount(goal)} {unit}</Text>
-        </Pressable>
-        <View style={{ marginLeft: 'auto' }}><GhostButton label="Edit" accessibilityLabel="Edit today’s water total" onPress={() => setEditor('edit')} /></View>
-      </View>
+      {/* Approved look (Stephanie, Dec 7): total / goal, Edit and Manage share the title row. */}
+      <CardHeading title="Water" icon="water" actions={
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+          <Text accessibilityRole="text" accessibilityLabel={`${formatWaterAmount(total)} of ${formatWaterAmount(goal)} ${unit}`} style={{ fontFamily: fonts.uiSemibold, fontSize: rem(1.3), letterSpacing: -0.8, color: c.text, fontVariant: ['tabular-nums'] }}>
+            {formatWaterAmount(total)}<Text style={{ fontFamily: fonts.uiMedium, fontSize: rem(0.8), letterSpacing: 0 }}> {unit}</Text>
+          </Text>
+          <Pressable accessibilityRole="button" accessibilityLabel={`Edit daily water goal: ${goal} ${unit}`} onPress={() => setEditor('goal')} style={{ minHeight: TOUCH, justifyContent: 'center', paddingHorizontal: 4 }}>
+            <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.8), color: c.muted, fontVariant: ['tabular-nums'] }}>/ {formatWaterAmount(goal)} {unit}</Text>
+          </Pressable>
+          <GhostButton tight label="Edit" accessibilityLabel="Edit today’s water total" onPress={() => setEditor('edit')} />
+          <GhostButton tight label="Manage" accessibilityLabel="Manage water" onPress={() => setEditor('manage')} />
+        </View>} />
       {/* .water-progress-goal: the track reserves the 20px finish line */}
       <View style={{ minHeight: 28, flexDirection: 'row', alignItems: 'center', paddingRight: 10, marginBottom: 4 }} onLayout={(e) => setWidth(e.nativeEvent.layout.width - 10)}>
         <View accessibilityRole="progressbar" accessibilityLabel="Water toward daily goal" accessibilityValue={{ min: 0, max: goal, now: Math.min(total, goal), text: `${formatWaterAmount(total)} of ${formatWaterAmount(goal)} ${unit}${total >= goal ? ', goal reached' : ''}` }}
@@ -76,10 +77,10 @@ export function WaterCard({ date }: { date: string }) {
         ))}
         <View pointerEvents="none" style={{ position: 'absolute', right: 0, width: 20, alignItems: 'center' }}><AchievementBadge achieved={achieved} ready={view.loaded} label="Water goal achieved" size={28} delay={220} /></View>
       </View>
-      <View accessibilityLabel="Add water" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+      <View accessibilityLabel="Add water" style={{ flexDirection: 'row', gap: 6 }}>
         {[...quickAdds.map((a) => ({ key: String(a), label: `+${a} ${unit}`, onPress: () => send({ kind: 'water', date, mode: 'add', amount: a, settings } as never) })), { key: 'custom', label: 'Custom', onPress: () => setEditor('add') }].map((b) => (
           <Pressable key={b.key} accessibilityRole="button" onPress={b.onPress}
-            style={({ pressed }) => ({ width: '31.5%', minHeight: TOUCH, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8, borderRadius: 999, borderWidth: 1.5, borderColor: pressed ? c.inkPrimary : c.waterControlBorder, backgroundColor: pressed ? c.inkPrimary : c.surfaceControl })}>
+            style={({ pressed }) => ({ flex: 1, minWidth: 0, minHeight: TOUCH, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 2, borderRadius: 999, borderWidth: 1.5, borderColor: pressed ? c.inkPrimary : c.waterControlBorder, backgroundColor: pressed ? c.inkPrimary : c.surfaceControl })}>
             {({ pressed }) => <Text numberOfLines={1} style={{ fontFamily: fonts.uiMedium, fontSize: rem(0.8), color: pressed ? c.onAccent : c.inkPrimary, fontVariant: ['tabular-nums'] }}>{b.label}</Text>}
           </Pressable>
         ))}

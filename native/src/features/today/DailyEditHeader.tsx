@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, View } from 'react-native';
-import { dateLabel, shiftDate } from '@/lib/dates';
+import { shiftDate } from '@/lib/dates';
 import { mantraWindow, selectMantra } from '@/lib/mantras';
 import { Text } from '@native/components/Text';
 import { StarCluster } from '@native/components/StarCluster';
@@ -31,10 +31,7 @@ export function DailyEditHeader({ date, today, firstName, timeZone, onChange }: 
         <View style={{ marginTop: 6 }}><StarCluster /></View>
       </View>
       <Text style={{ fontFamily: fonts.ui, fontSize: 14, lineHeight: 21, color: c.muted }}>{mantra}</Text>
-      <Pressable accessibilityRole="button" accessibilityHint="Return to today" onPress={() => { tap(); onChange(today); }}
-        style={{ minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 999, borderWidth: 1, borderColor: withAlpha(c.secondary, 0.25), backgroundColor: withAlpha(theme.dark ? c.surfaceRaised : '#ffffff', theme.dark ? 0.85 : 0.82) }}>
-        <Text numberOfLines={1} style={{ fontFamily: fonts.uiSemibold, fontSize: 15.5, color: c.text }}>{dateLabel(date)}</Text>
-      </Pressable>
+      {/* Stephanie, Dec 7: no separate date pill on native — the week strip (days + arrows) is the one date control. */}
       <WeekStrip selectedDate={date} today={today} onChange={onChange} onPrevious={() => onChange(shiftDate(date, -1))} onNext={() => onChange(shiftDate(date, 1))} previousLabel="Previous day" nextLabel="Next day" />
     </View>
   );

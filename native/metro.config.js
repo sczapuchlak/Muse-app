@@ -8,7 +8,8 @@ const nativeRoot = __dirname;
 const repoRoot = path.resolve(nativeRoot, '..');
 const config = getDefaultConfig(nativeRoot);
 
-config.watchFolders = [path.join(repoRoot, 'lib')];
+// content/whimsy holds the shared fortune library that lib/whimsy/fortunes.ts imports.
+config.watchFolders = [path.join(repoRoot, 'lib'), path.join(repoRoot, 'content', 'whimsy')];
 config.resolver.nodeModulesPaths = [path.join(nativeRoot, 'node_modules')];
 config.resolver.blockList = [/\/\.next\/.*/, new RegExp(`^${repoRoot.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/node_modules/.*`)];
 

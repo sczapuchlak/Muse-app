@@ -122,11 +122,11 @@ export function ModuleBadge({ module }: { module: 'planner' | 'nourish' | 'ritua
 }
 
 /** .muse-button.button-ghost: transparent, foreground ink; a link-style action ("Manage", "Open Planner →"). */
-export function GhostButton({ label, onPress, href, accessibilityLabel }: { label: string; onPress?: () => void; href?: string; accessibilityLabel?: string }) {
+export function GhostButton({ label, onPress, href, accessibilityLabel, tight }: { label: string; onPress?: () => void; href?: string; accessibilityLabel?: string; tight?: boolean }) {
   const { theme } = useTheme();
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label} onPress={() => { tap(); if (href) openModule(href); onPress?.(); }}
-      style={({ pressed }) => ({ minHeight: 44, justifyContent: 'center', paddingHorizontal: 10, borderRadius: webRadius.control, borderWidth: 1, borderColor: pressed ? theme.c.border : 'transparent', backgroundColor: pressed ? theme.c.surfaceSubtle : 'transparent', alignSelf: 'flex-start' })}>
+      style={({ pressed }) => ({ minHeight: 44, justifyContent: 'center', paddingHorizontal: tight ? 5 : 10, borderRadius: webRadius.control, borderWidth: 1, borderColor: pressed ? theme.c.border : 'transparent', backgroundColor: pressed ? theme.c.surfaceSubtle : 'transparent', alignSelf: 'flex-start' })}>
       <Text style={{ fontFamily: fonts.uiMedium, fontSize: rem(0.8), color: theme.c.text }}>{label}</Text>
     </Pressable>
   );
