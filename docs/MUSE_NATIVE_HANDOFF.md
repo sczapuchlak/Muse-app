@@ -20,6 +20,8 @@ References used: [Expo WebView](https://docs.expo.dev/versions/latest/sdk/webvie
 
 ### Implemented recovery behavior
 
+- **Bottom navigation follow-up:** Stephanie requested a sticky full-width bar. Native viewport styles now fix the existing Today | Planner | Journal | More bar to the screen bottom, remove its floating outer margins/rounded container, keep the themed material and original tab treatments, and pad inside for the home indicator. More sits above the bar; page-bottom spacing keeps content accessible. Web navigation styling is unchanged. Type checking and the existing 13 tests pass; iPhone appearance/scroll/keyboard verification remains pending.
+
 - Original web UI throughout one persistent document, with internal URLs/queries kept inside it. iOS back/forward gestures and Android back use document history; theme updates never change `source` or reload unsaved work.
 - Existing web email-code sign-in and cookie session, with no native token/cookie transfer. Safari and old native Keychain sessions remain separate. Journal calls the same-origin server endpoints with the existing model/prompts/context/memory/tagging unchanged.
 - Staging-only recovery origin policy; Production, lookalike hosts, URL credentials, path/query payloads, mixed-content and executable/file links are rejected. External HTTPS/mail/tel links use the OS on user interaction. No secrets in injected scripts.

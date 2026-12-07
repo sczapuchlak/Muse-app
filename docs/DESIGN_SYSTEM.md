@@ -2,7 +2,7 @@
 
 ## Native recovery adaptation — approved December 6, 2026
 
-The iPhone shell reuses the existing responsive Muse UI and its Compact density preference. Stephanie approved removing the native top logo strip and painting the actual theme atmosphere edge to edge, behind the status bar and home indicator. Apply safe-area spacing to content and controls, not to the atmospheric canvas. Preserve the floating Today | Planner | Journal | More navigation, original typography, materials, gradients, icons, section hierarchy and animations. Native-specific viewport styles live under `native/src/web/`; web styling stays unchanged. Device fidelity remains unverified until compared on iPhone.
+The iPhone shell reuses the existing responsive Muse UI and its Compact density preference. Stephanie approved removing the native top logo strip and painting the actual theme atmosphere edge to edge, behind the status bar and home indicator. Apply safe-area spacing to content and controls, not to the atmospheric canvas. The native Today | Planner | Journal | More bar is fixed to the bottom and spans the full screen width (Stephanie’s follow-up), with safe-area padding inside its theme-aware surface. Preserve original typography, materials, gradients, icons, section hierarchy and animations. Native-specific viewport styles live under `native/src/web/`; web styling stays unchanged. Device fidelity remains unverified until compared on iPhone.
 
 ## Character
 

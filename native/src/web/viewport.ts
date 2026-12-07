@@ -18,9 +18,22 @@ export function nativeViewportScript(insets: NativeInsets, origin: string): stri
         padding-inline: var(--muse-native-left) var(--muse-native-right);
       }
       .muse-app-shell::before { content: none !important; }
-      .muse-app-shell .muse-bottom-navigation { bottom: calc(var(--space-3) + var(--muse-native-bottom)); }
+      .muse-app-shell .muse-bottom-navigation {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        transform: none;
+        width: 100%;
+        max-width: none;
+        box-sizing: border-box;
+        border-radius: 0;
+        border-inline: 0;
+        border-bottom: 0;
+        padding: 6px max(var(--space-3), var(--muse-native-right)) calc(6px + var(--muse-native-bottom)) max(var(--space-3), var(--muse-native-left));
+      }
       #muse-more-navigation.muse-popover-panel {
-        bottom: calc(var(--space-3) + 92px + var(--muse-native-bottom)) !important;
+        bottom: calc(80px + var(--muse-native-bottom)) !important;
         max-height: calc(100dvh - 120px - var(--muse-native-top) - var(--muse-native-bottom)) !important;
       }
       :root .muse-drawer-header { padding-top: calc(var(--space-3) + var(--muse-native-top)) !important; }
