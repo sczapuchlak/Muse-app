@@ -1,3 +1,4 @@
+import {sampleMode} from '@native/data/previewMode';
 import React, { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { ActionSheetIOS, Alert, Image, Platform, Pressable, Switch, TextInput, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -53,7 +54,7 @@ const bucketImages = 'constellation-images';
 
 export async function reloadBucket() {
   try {
-    if (PREVIEW) { const p = previewBucket(); set({ ...p, loaded: true, error: '' }); return; }
+    if (PREVIEW) { const p = sampleMode==='empty'?{stored:defaultList(new Date().toISOString().slice(0,10)),entries:[],aspirations:[]}:previewBucket(); set({ ...p, loaded: true, error: '' }); return; }
     const [next, asp] = await Promise.all([loadBucketList(supabase(), uid()), loadAspirations(supabase(), uid()).catch(() => null)]);
     set({ stored: next.list, entries: next.entries, aspirations: asp?.aspirations ?? state.aspirations, loaded: true, error: '' });
   } catch (e) {

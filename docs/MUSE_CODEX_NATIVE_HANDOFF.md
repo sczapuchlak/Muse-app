@@ -127,3 +127,12 @@ Additional implementation: Bucket collectible cards regain the original inset fr
 Verified at this checkpoint: native typecheck; 27 native unit tests; 27 local native routes with mandatory nonblank sample toolbar and no page exceptions; iOS/Hermes export `/tmp/muse-native-closeout/ios`. These are not visual approval or an iPhone acceptance pass. The checklist Stephanie recovered from Claude remains active: Bucket complete paired comparisons, Inner Compass content/buttons/compact Chapters, Journal same-page send + History/Insights, Books Dashboard/Library/Plan/Atlas parity, then remaining assigned modules and all themes. Older Claude notes claiming whole modules finished do not establish visual parity. No whole-app completion is claimed.
 
 The three original uncommitted files remain excluded and preserved. No Production data, deployment, migration, branch merge or push.
+
+
+### Journal workspace and Expo review follow-up — December 8, 2026
+
+The combined checkpoint is `9f08f02`. Journal now stays on `/journal` after Send, including the same saved conversation and companion reply flow; New entry, Still open and History can use that same embedded workspace. Words remain present on a failed message save; Finish aborts if its pending message could not save. A failed post-save cache refresh does not misreport a successful message as unsaved. Draft timers clear on unmount. Journal uses the canonical local table adapter in sample mode, so the archive, streak and On This Day now have actual records instead of Claude's empty metadata fixture. A clearly labeled prior-year sample exercises On This Day. Local message writes update the same word/message counts the hosted trigger maintains. Imported Envision and Planner fixtures now honor the shared Empty sample selection instead of always repopulating themselves.
+
+Verification: typecheck, seven local sample/domain tests and six browser Journal workflow checks (Send → same page → Finish → History; anniversary visible; no page exceptions and zero external requests). Hosted authenticated AI reply generation and complete History/Insights visual parity remain unverified/unfinished. This increment does not mark Journal finished.
+
+Stephanie's phone showed the old Metro configuration's MuseStar resolution error. The old port-8127 process was restarted with the current committed alias and content watch folders. The new Expo Go URL is `exp://c-sczapuchlak-05zfos-mxfceordorc5f6xe.on.expo.app`; the prior URL is obsolete. Browser preview remains 8094. No Production changes or deployment.

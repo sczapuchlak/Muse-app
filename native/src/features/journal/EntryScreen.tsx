@@ -30,8 +30,11 @@ const short = (c: { name: string } | null | undefined) => c?.name.replace(/^The 
  * Route: /journal/<id> for an entry, /journal/new?journal=<id> for a fresh page (created on first send, or by
  * the companion's greeting when "start new entries with a greeting" is on — the web's rule).
  */
-export function EntryScreen() {
-  const params = useLocalSearchParams<{ id: string; journal?: string; text?: string; date?: string }>();
+export type EntryParams={id:string;journal?:string;text?:string;date?:string};
+export function EntryScreen({initial,embedded=false,onClose}:{initial?:EntryParams;embedded?:boolean;onClose?:()=>void}={}) {
+  const routeParams=useLocalSearchParams<EntryParams>();
+  const params=initial??routeParams;
+  const goBack=()=>onClose?onClose():router.back();
   const insets = useSafeAreaInsets();
   const profile = useProfile();
   const today = useToday();
@@ -46,7 +49,7 @@ export function EntryScreen() {
   const [loaded, setLoaded] = useState(params.id === 'new');
   const [ai, setAi] = useState<AiStatus | null>(null);
   const [stream, setStream] = useState<string | null>(null);
-  const [text, setText] = useState('');
+  const [text, setText] = useState(params.text??'');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<{ text: string; retry?: Pending } | null>(null);
   const [note, setNote] = useState('');
@@ -58,10 +61,10 @@ export function EntryScreen() {
   const aiOn = !!ai?.enabled && !!companion;
   const open = !conv || conv.status !== 'completed';
 
-  useEffect(() => { void aiStatus().then(setAi); }, []);
+  useEffect(() => { void aiStatus().then(setAi);return()=>clearTimeout(draftTimer.current); }, []);
   useEffect(() => {
     if (!convId) return; let alive = true;
-    loadMessages(supabase(), profile.id, convId).then((r) => { if (alive) { setMessages(r.messages); setLoaded(true); } }).catch(() => { if (alive) { setError({ text: 'This entry could not load.' }); setLoaded(true); } });
+    loadMessages(supabase(), profile.id, convId).then((r) => { if (alive) { setMessages(list=>[...r.messages,...list.filter(m=>m.conversationId===convId&&!r.messages.some(x=>x.id===m.id))]); setLoaded(true); } }).catch(() => { if (alive) { setError({ text: 'This entry could not load.' }); setLoaded(true); } });
     return () => { alive = false; };
   }, [convId, profile.id]);
   useEffect(() => { if (conv?.draft && !text) setText(conv.draft); }, [conv?.id]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -116,23 +119,25 @@ export function EntryScreen() {
     clearTimeout(draftTimer.current);
     if (conv) draftTimer.current = setTimeout(() => { void saveDraft(supabase(), profile.id, conv.id, t).catch(() => undefined); }, 700);
   }
-  async function send(given?: string) {
+  async function send(given?: string):Promise<boolean> {
     const words = (given ?? text).trim();
-    if (!words || sending || stream !== null) return;
+    if (!words || sending || stream !== null) return false;
     setSending(true); setError(null); tap();
     try {
-      const c = await ensureEntry('active'); if (!c) return;
+      const c = await ensureEntry('active'); if (!c) return false;
       const m = await addMessage(supabase(), profile.id, { id: crypto.randomUUID(), conversationId: c.id, body: words, localDate: c.localDate });
       setMessages((list) => [...list, m]); setText(''); clearTimeout(draftTimer.current);
       void saveDraft(supabase(), profile.id, c.id, '').catch(() => undefined);
       setSending(false);
+      const fresh=await refreshConversation(supabase(),profile.id,c.id).catch(()=>null);if(fresh)putConversation(fresh);
       if (aiOn && c.companionId) await ask(c.id, { kind: 'reply', messageId: m.id });
-    } catch { setError({ text: 'Not saved. Your words are still here; try again.' }); }
+      return true;
+    } catch { setError({ text: 'Not saved. Your words are still here; try again.' });return false; }
     finally { setSending(false); }
   }
   async function finish() {
     if (!conv) return;
-    if (text.trim()) await send();
+    if (text.trim() && !await send()) return;
     // The web's rule: analyse when AI is on, auto-analysis is on and the entry isn't memory-off.
     const analyse = !!ai?.enabled && !!state?.prefs.analysisAuto && !conv.memoryOff;
     try {
@@ -147,14 +152,14 @@ export function EntryScreen() {
   }
 
   if (!state) return <View style={{ flex: 1 }}><Atmosphere /><Loading /></View>;
-  if (params.id !== 'new' && !conv && loaded) return <View style={{ flex: 1, paddingTop: insets.top }}><Atmosphere /><Empty icon="journal" title="This entry is gone" action={{ label: 'Back', onPress: () => router.back() }} /></View>;
+  if (params.id !== 'new' && !conv && loaded) return <View style={{ flex: 1, paddingTop: insets.top }}><Atmosphere /><Empty icon="journal" title="This entry is gone" action={{ label: 'Back', onPress: goBack }} /></View>;
   const lastUser = [...messages].reverse().find((m) => m.role === 'user');
   const unanswered = aiOn && stream === null && !!lastUser && messages[messages.length - 1]?.id === lastUser.id && open;
   return (
-    <View style={{ flex: 1 }}>
-      <Atmosphere />
-      <View style={{ paddingTop: insets.top + 2, paddingHorizontal: 8, flexDirection: 'row', alignItems: 'center', gap: 2, borderBottomWidth: 0.5, borderColor: theme.c.divider }}>
-        <View style={{ transform: [{ rotate: '90deg' }] }}><IconButton icon="chevron" label="Back" color={theme.c.navText} onPress={() => router.back()} /></View>
+    <View style={{ flex: 1,paddingBottom:embedded?88:0 }}>
+      {!embedded?<Atmosphere />:null}
+      <View style={{ paddingTop: embedded?2:insets.top + 2, paddingHorizontal: 8, flexDirection: 'row', alignItems: 'center', gap: 2, borderBottomWidth: 0.5, borderColor: theme.c.divider }}>
+        <View style={{ transform: [{ rotate: '90deg' }] }}><IconButton icon="chevron" label="Back" color={theme.c.navText} onPress={goBack} /></View>
         <View style={{ flex: 1, paddingVertical: 4 }}>
           <Text variant="heading" numberOfLines={1} style={{ fontFamily: fonts.display, fontSize: 18 }}>{conv ? entryTitle(conv) : 'New entry'}</Text>
           <Text variant="meta" tone="muted" numberOfLines={1}>{longDate(conv?.localDate ?? today)}{journal && activeJournals(state).length > 1 ? ` · ${journal.name}` : ''}</Text>
@@ -199,7 +204,7 @@ export function EntryScreen() {
             {conv ? (
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Text variant="meta" color={theme.c.cardMuted}>{stream !== null ? `${short(companion)} is writing…` : sending ? 'Saving…' : 'Saved as you go'}</Text>
-                <Button compact kind="ghost" label="Finish entry" onPress={finish} disabled={stream !== null} />
+                <Button compact kind="ghost" label="Finish entry" onPress={finish} disabled={sending||stream !== null} />
               </View>
             ) : null}
           </View>

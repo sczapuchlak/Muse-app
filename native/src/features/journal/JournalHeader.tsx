@@ -56,7 +56,7 @@ function Square({ icon, label, onPress }: { icon: string; label: string; onPress
  * The Journal header (web components/journal/Journal.tsx + JournalToolbar): Journal | History | Insights, then one
  * full-width controls row — journal, companion (flexible, truncates), New entry, Settings — as Stephanie specified.
  */
-export function JournalHeader({ state, tab, setTab, journalId, setJournalId }: { state: JournalState | null; tab: JournalTab; setTab: (t: JournalTab) => void; journalId: string; setJournalId: (id: string) => void }) {
+export function JournalHeader({ state, tab, setTab, journalId, setJournalId,onNew }: { state: JournalState | null; tab: JournalTab; setTab: (t: JournalTab) => void; journalId: string; setJournalId: (id: string) => void;onNew?:(journal?:string)=>void }) {
   const profile = useProfile();
   const [sheet, setSheet] = useState<null | 'journal' | 'companion' | 'settings' | 'manager'>(null);
   const [editingJournal, setEditingJournal] = useState<Journal | null>(null);
@@ -79,7 +79,7 @@ export function JournalHeader({ state, tab, setTab, journalId, setJournalId }: {
       <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
         <Drop label="Journal" value={journal?.name ?? '—'} icon={journal?.icon ?? 'journal'} tone={journal?.tone ?? 5} flex={1} onPress={() => setSheet('journal')} />
         <Drop label="Companion" value={companion?.name ?? 'None'} icon={companion?.icon ?? 'sparkle'} tone={companion?.tone ?? 6} flex={1} onPress={() => setSheet('companion')} />
-        <Square icon="plus" label="New entry" onPress={() => router.push({ pathname: '/journal/[id]', params: { id: 'new', ...(journal ? { journal: journal.id } : {}) } })} />
+        <Square icon="plus" label="New entry" onPress={() => onNew?onNew(journal?.id):router.push({ pathname: '/journal/[id]', params: { id: 'new', ...(journal ? { journal: journal.id } : {}) } })} />
         <Square icon="gear" label="Journal settings" onPress={() => setSheet('settings')} />
       </View>
       {error ? <Text variant="meta" tone="urgency">{error}</Text> : null}
@@ -108,15 +108,15 @@ export function JournalHeader({ state, tab, setTab, journalId, setJournalId }: {
 }
 
 /** The Journal tab: the web's blank page (BlankPage.tsx), then entries still open (today's first). */
-export function JournalToday({ state, today, journalId, onHistory, height = 0 }: { state: JournalState; today: string; journalId: string; onHistory: () => void; height?: number }) {
+export function JournalToday({ state, today, journalId, onHistory, height = 0,onWrite,onOpen }: { state: JournalState; today: string; journalId: string; onHistory: () => void; height?: number;onWrite?:(words:string,date?:string,journal?:string)=>void;onOpen?:(id:string)=>void }) {
   const open = state.conversations.filter((c) => c.status !== 'completed' && c.origin === 'journal' && (!journalId || c.journalId === journalId)).sort((a, b) => b.localDate.localeCompare(a.localDate));
   return (
     <View style={{ gap: 10 }}>
-      <JournalBlankPage state={state} today={today} journalId={journalId} onHistory={onHistory} minHeight={height} />
+      <JournalBlankPage state={state} today={today} journalId={journalId} onHistory={onHistory} minHeight={height} onWrite={onWrite} />
       {open.length ? (
         <Card>
           <Text variant="section">Still open</Text>
-          {open.slice(0, 8).map((c: Conversation) => <Row key={c.id} title={c.localDate === today ? 'Continue today’s entry' : entryTitle(c)} detail={c.localDate === today ? (c.draft || entryTitle(c)) : monthDay(c.localDate)} onPress={() => router.push({ pathname: '/journal/[id]', params: { id: c.id } })} />)}
+          {open.slice(0, 8).map((c: Conversation) => <Row key={c.id} title={c.localDate === today ? 'Continue today’s entry' : entryTitle(c)} detail={c.localDate === today ? (c.draft || entryTitle(c)) : monthDay(c.localDate)} onPress={() => onOpen?onOpen(c.id):router.push({ pathname: '/journal/[id]', params: { id: c.id } })} />)}
         </Card>
       ) : null}
     </View>

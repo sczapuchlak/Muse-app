@@ -1,3 +1,4 @@
+import {sampleMode} from '@native/data/previewMode';
 import { useEffect, useSyncExternalStore } from 'react';
 import { usedPaths, type VisionBoard } from '@/lib/vision-boards/model';
 import { deleteBoard, loadBoard, loadBoards, missingTable, saveBoard } from '@/lib/vision-boards/persistence';
@@ -24,7 +25,7 @@ const newId = () => (globalThis.crypto?.randomUUID?.() ?? 'xxxxxxxx-xxxx-4xxx-8x
 
 export async function reloadBoards() {
   if (owner !== uid()) { owner = uid(); state = empty; }
-  if (PREVIEW) { if (!state.status.loaded) set({ boards: previewBoards(), status: { ...state.status, loaded: true } }); return; }
+  if (PREVIEW) { if (!state.status.loaded) set({ boards: sampleMode==='empty'?[]:previewBoards(), status: { ...state.status, loaded: true } }); return; }
   try {
     set({ boards: await loadBoards(supabase()) });
     status({ loaded: true, error: '', unavailable: false });

@@ -83,9 +83,9 @@ function OnThisDay({ memories, today, accent, onHistory }: { memories: readonly 
 /**
  * components/journal/Workspace.tsx, the blank page: BlankHead (the day, the streak, a greeting, yesterday's line,
  * On This Day, this week as a constellation) above the composer. Sending opens the entry with those words, which
- * EntryScreen saves and (with a companion) asks for a reply — the web's flow on one page, split across two screens.
+ * The same Journal workspace keeps the words and companion reply on the current page.
  */
-export function JournalBlankPage({ state, today, journalId, onHistory, minHeight = 0 }: { state: JournalState; today: string; journalId: string; onHistory: () => void; /** .mj-workspace fills the screen: the page's own height */ minHeight?: number }) {
+export function JournalBlankPage({ state, today, journalId, onHistory, minHeight = 0,onWrite }: { state: JournalState; today: string; journalId: string; onHistory: () => void; /** .mj-workspace fills the screen: the page's own height */ minHeight?: number;onWrite?:(words:string,date?:string,journal?:string)=>void }) {
   const { theme } = useTheme(), c = theme.c;
   const journal = state.journals.find((x) => x.id === journalId) ?? primaryJournal(state);
   const tone = journal?.tone ?? 1, accent = chartOf(c as unknown as Record<string, string>, tone);
@@ -98,6 +98,7 @@ export function JournalBlankPage({ state, today, journalId, onHistory, minHeight
   const [text, setText] = useState('');
   const send = () => {
     const words = text.trim(); if (!words) return;
+    if(onWrite){onWrite(words,forDay??undefined,journal?.id);return;}
     setText('');
     router.push({ pathname: '/journal/[id]', params: { id: 'new', text: words, ...(journal ? { journal: journal.id } : {}), ...(forDay ? { date: forDay } : {}) } });
     setForDay(null);

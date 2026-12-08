@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+const browser=await chromium.launch({headless:true,executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',args:['--no-sandbox']});
+const context=await browser.newContext({viewport:{width:390,height:844}});let external=0;
+await context.route('**/*',r=>{const u=new URL(r.request().url());if(u.hostname==='localhost'&&u.port==='8094')return r.continue();external++;return r.abort();});
+await context.addInitScript(()=>{localStorage.setItem('muse.expo.sampleMode.v1','populated');localStorage.setItem('muse.theme','nightbloom');});
+const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+await page.goto('http://localhost:8094/journal');await page.getByLabel('Write or dictate',{exact:true}).waitFor({timeout:90000});
+await page.getByText('On this day',{exact:true}).waitFor();
+const words='Sample workspace words stay on the same Journal page.';
+await page.getByLabel('Write or dictate',{exact:true}).fill(words);await page.getByRole('button',{name:'Send',exact:true}).click();
+await page.getByText(words,{exact:true}).waitFor();assert.equal(new URL(page.url()).pathname,'/journal');
+await page.getByRole('button',{name:'Finish entry',exact:true}).waitFor();
+await page.getByRole('button',{name:'Finish entry',exact:true}).click();await page.getByRole('button',{name:'Finish entry',exact:true}).waitFor({state:'hidden'});
+await page.getByRole('tab',{name:'History',exact:true}).click();await page.getByText('9 words',{exact:false}).waitFor();
+await page.screenshot({path:'/tmp/muse-native-closeout/journal-history.png'});
+assert.deepEqual(errors,[]);assert.equal(external,0);console.log(JSON.stringify({passed:6,externalRequests:external,errors}));await browser.close();

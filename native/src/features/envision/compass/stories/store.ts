@@ -1,3 +1,4 @@
+import {sampleMode} from '@native/data/previewMode';
 import { useEffect, useSyncExternalStore } from 'react';
 import * as S from '@/lib/inner-compass/stories-persistence';
 import type { Chapter, Collection, Experience, Module } from '@/lib/inner-compass/stories';
@@ -27,7 +28,7 @@ const bump = <T extends { revision: number }>(x: T): T => ({ ...x, revision: x.r
 
 export async function reloadStories() {
   if (owner !== uid()) { owner = uid(); state = empty; }
-  if (PREVIEW) { if (!state.loaded) set({ ...previewStories(), loaded: true }); return; }
+  if (PREVIEW) { if (!state.loaded) set({ ...(sampleMode==='empty'?empty:previewStories()), loaded: true }); return; }
   try {
     const w = await S.loadStories(supabase(), uid());
     set({ ...w, loaded: true, error: '' });

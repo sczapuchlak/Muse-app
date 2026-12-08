@@ -1,3 +1,4 @@
+import {sampleMode} from '@native/data/previewMode';
 import { useEffect, useSyncExternalStore } from 'react';
 import type { Aspiration, AspirationUpdate } from '@/lib/aspirations/models';
 import { addAspirationUpdate, deleteAspiration, deleteAspirationUpdate, loadAspirations, saveAspiration } from '@/lib/aspirations/persistence';
@@ -33,7 +34,7 @@ const bump = <T extends { revision: number }>(x: T): T => ({ ...x, revision: x.r
 
 export async function reloadAtlas() {
   if (owner !== uid()) { owner = uid(); state = empty; }
-  if (PREVIEW) { if (!state.loaded) set({ ...previewAtlas(), loaded: true, atlasLoaded: true }); return; }
+  if (PREVIEW) { if (!state.loaded) set({ ...(sampleMode==='empty'?empty:previewAtlas()), loaded: true, atlasLoaded: true }); return; }
   const c = supabase();
   await Promise.all([
     loadAspirations(c, uid()).then((n) => set({ aspirations: n.aspirations, updates: n.updates, loaded: true, error: '' }))

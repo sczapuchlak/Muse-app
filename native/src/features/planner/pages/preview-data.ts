@@ -1,3 +1,4 @@
+import {sampleMode} from '@native/data/previewMode';
 import { intentionRange, type IntentionPeriod } from '@/lib/intentions/periods';
 import { seedSections, type IntentionSection } from '@/lib/intentions/model';
 import type { IntentionPage } from '@/lib/intentions/persistence';
@@ -10,6 +11,7 @@ import type { Review } from '@/lib/reflections/persistence';
  * writing in them, so read-first mode, the theme word and priorities can be seen. Every other period starts blank.
  */
 export function previewIntentions(period: IntentionPeriod, start: string): IntentionPage | null {
+  if(sampleMode==='empty')return null;
   const today = new Date().toISOString().slice(0, 10);
   const range = intentionRange('month', today);
   if (period !== 'month' || start !== range.start) return null;
@@ -43,6 +45,7 @@ export function previewRatings(period: ReflectionPeriod, start: string, areas: L
 }
 /** This week is a filled "Little Moments" page; this month is a filled "Monthly Edit". */
 export function previewReview(period: ReflectionPeriod, start: string): Review | null {
+  if(sampleMode==='empty')return null;
   const today = new Date().toISOString().slice(0, 10), range = glanceRange(period, today);
   if (period === 'year' || start !== range.start) return null;
   let n = 0;

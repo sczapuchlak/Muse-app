@@ -1,4 +1,5 @@
 import type {SupabaseClient} from '@supabase/supabase-js';
+import {wordCount} from '@/lib/journal/model';
 import type {Database} from '@/lib/database.types';
 import {sampleRecords} from './samples';
 import {sampleMode} from './previewMode';
@@ -26,7 +27,9 @@ export function createSampleBackend(mode:'populated'|'empty'=sampleMode==='empty
     const all=tables[table]??=[],match=(r:Row)=>tests.every(f=>f(r));let rows=all.filter(match);const now=new Date().toISOString();
     if(mode==='delete')tables[table]=all.filter(r=>!match(r));
     if(mode==='update'){const updated=new Map(rows.map(r=>[r,{...r,...clone(values[0]),revision:Number(r.revision??0)+1,updated_at:now}]));tables[table]=all.map(r=>updated.get(r)??r);rows=[...updated.values()];}
-    if(mode==='insert'||mode==='upsert'){const keys=conflict.split(',');rows=values.map(v=>{const previous=mode==='upsert'?all.find(r=>keys.every(k=>r[k]===v[k])):undefined;return {...(previous??{}),id:previous?.id??crypto.randomUUID(),user_id:'preview',revision:Number(previous?.revision??0)+1,created_at:now,updated_at:now,...clone(v)};});tables[table]=[...all.filter(r=>!rows.some(v=>keys.every(k=>r[k]===v[k]))),...rows];}
+    if(mode==='insert'||mode==='upsert'){const keys=conflict.split(',');rows=values.map(v=>{const previous=mode==='upsert'?all.find(r=>keys.every(k=>r[k]===v[k])):undefined;return {...(table==='journal_conversations'?{origin:'journal',title:'',title_source:'auto',summary:'',summary_source:'auto',user_words:0,message_count:0,memory_off:false,exclude_from_memory:false,favorite:false,images:[],analysis_status:'skipped',started_at:now,last_message_at:null,completed_at:null}:{}),...(previous??{}),id:previous?.id??crypto.randomUUID(),user_id:'preview',revision:Number(previous?.revision??0)+1,created_at:now,updated_at:now,...clone(v)};});tables[table]=[...all.filter(r=>!rows.some(v=>keys.every(k=>r[k]===v[k]))),...rows];}
+    // Match the hosted Journal message trigger so the same cache/history/streak flow can be exercised locally.
+    if(table==='journal_messages'&&mode!=='read')tables.journal_conversations=(tables.journal_conversations??[]).map(c=>{const own=(tables.journal_messages??[]).filter(m=>m.conversation_id===c.id),latest=own.at(-1);return {...c,user_words:own.filter(m=>m.role==='user').reduce((n,m)=>n+wordCount(String(m.body??'')),0),message_count:own.length,last_message_at:latest?.created_at??null};});
     for(const {key,ascending} of [...sorts].reverse())rows.sort((a,b)=>(String(a[key]??'').localeCompare(String(b[key]??'')))*(ascending?1:-1));
     rows=rows.slice(start,Math.min(end+1,start+limit));return {data:clone(single?rows[0]??null:rows),error:null,count:rows.length};
    });return promise.then(resolve,reject);}

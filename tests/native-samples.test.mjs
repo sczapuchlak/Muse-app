@@ -44,3 +44,14 @@ test('sample Daily supports the Mood period, influence and deletion contracts',a
  const checkin=store.getSnapshot().days[date].checkins.find(c=>c.period==='morning');assert.equal(checkin.reflection,'Sample changed locally');assert.equal(checkin.checkin_influences[0].influence_id,id);
  store.edit(date,{kind:'delete',id:checkin.id});assert.ok(!store.getSnapshot().days[date].checkins.some(c=>c.id===checkin.id));
 });
+
+
+test('local Journal messages update canonical history counts and preserve the saved entry',async()=>{
+ const c=createSampleBackend('empty'),P=load('lib/journal/persistence');
+ const entry=await P.createConversation(c,'preview',{id:'local-entry',journalId:'local-journal',companion:null,mode:'open',localDate:'2026-12-08',timeZone:'America/Los_Angeles',status:'active'});
+ assert.equal(entry.origin,'journal');assert.equal(entry.userWords,0);
+ await P.addMessage(c,'preview',{id:'local-message',conversationId:entry.id,body:'These are five sample words.',localDate:entry.localDate});
+ const current=await P.refreshConversation(c,'preview',entry.id);assert.equal(current.userWords,5);assert.equal(current.messageCount,1);
+ const done=await P.completeConversation(c,'preview',current,false);assert.equal(done.status,'completed');
+ const messages=await P.loadMessages(c,'preview',entry.id);assert.equal(messages.messages[0].body,'These are five sample words.');
+});

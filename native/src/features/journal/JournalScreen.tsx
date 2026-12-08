@@ -17,6 +17,7 @@ import { useToday, monthDay } from '@native/data/hooks';
 import { supabase } from '@native/lib/supabase';
 import { layout, space } from '@native/theme/tokens';
 import { useJournal, loadJournalCache } from './data';
+import {EntryScreen,type EntryParams} from './EntryScreen';
 import { JournalHeader, JournalToday, JournalInsights, type JournalTab } from './JournalHeader';
 import { ScrollView } from 'react-native';
 
@@ -34,6 +35,8 @@ export function JournalScreen() {
   const [tagId, setTagId] = useState('');
   const [filters, setFilters] = useState(false);
   const [tab, setTab] = useState<JournalTab>('today');
+  const [workspace,setWorkspace]=useState<(EntryParams&{key:number})|null>(null);
+  const openWorkspace=(p:EntryParams)=>{setWorkspace({...p,key:Date.now()});setTab('today');};
   const [pageH, setPageH] = useState(0);
   const [hits, setHits] = useState<Map<string, string> | null>(null);
   // Full-text search across your words (the web's search_journal), debounced; titles/summaries match on the device too.
@@ -94,17 +97,17 @@ export function JournalScreen() {
     </Sheet>
   );
   return (
-    <Screen title="Journal" scroll={false} toolbar={<JournalHeader state={state} tab={tab} setTab={setTab} journalId={journalId} setJournalId={setJournalId} />}>
-      {tab !== 'history' ? (
+    <Screen title="Journal" scroll={false} toolbar={<JournalHeader state={state} tab={tab} setTab={setTab} journalId={journalId} setJournalId={setJournalId} onNew={journal=>openWorkspace({id:'new',journal})} />}>
+      {tab==='today'&&workspace?<EntryScreen key={workspace.key} initial={workspace} embedded onClose={()=>setWorkspace(null)}/>:tab !== 'history' ? (
         <ScrollView onLayout={(e) => setPageH(e.nativeEvent.layout.height)} contentContainerStyle={{ paddingHorizontal: layout.gutter, paddingBottom: insets.bottom + 96 }}>
           {error ? <ErrorState message={error} onRetry={() => void loadJournalCache(true)} /> : null}
-          {!state ? <Loading label="Opening your journal…" /> : tab === 'today' ? <JournalToday state={state} today={today} journalId={journalId} onHistory={() => setTab('history')} height={Math.max(0, pageH - insets.bottom - 96 - 4)} /> : <JournalInsights state={state} today={today} />}
+          {!state ? <Loading label="Opening your journal…" /> : tab === 'today' ? <JournalToday state={state} today={today} journalId={journalId} onHistory={() => setTab('history')} height={Math.max(0, pageH - insets.bottom - 96 - 4)} onWrite={(text,date,journal)=>openWorkspace({id:'new',text,date,journal})} onOpen={id=>openWorkspace({id})} /> : <JournalInsights state={state} today={today} />}
         </ScrollView>
       ) : (
       <FlatList
         data={list}
         keyExtractor={(c) => c.id}
-        renderItem={({ item }) => <EntryRow c={item} snippet={hits?.get(item.id)} />}
+        renderItem={({ item }) => <EntryRow c={item} snippet={hits?.get(item.id)} onOpen={()=>openWorkspace({id:item.id})} />}
         ListHeaderComponent={header}
         ListEmptyComponent={state ? <Empty icon="journal" title={query ? 'No entries match' : 'Your journal is waiting'} /> : undefined}
         ItemSeparatorComponent={() => <View style={{ height: 8 }} />}
@@ -119,9 +122,9 @@ export function JournalScreen() {
   );
 }
 
-const EntryRow = React.memo(function EntryRow({ c, snippet }: { c: Conversation; snippet?: string }) {
+const EntryRow = React.memo(function EntryRow({ c, snippet,onOpen }: { c: Conversation; snippet?: string;onOpen:()=>void }) {
   return (
-    <Card pad={12} edge="hairline" onPress={() => router.push({ pathname: '/journal/[id]', params: { id: c.id } })} accessibilityLabel={`${c.title || 'Untitled entry'}, ${monthDay(c.localDate)}`}>
+    <Card pad={12} edge="hairline" onPress={onOpen} accessibilityLabel={`${c.title || 'Untitled entry'}, ${monthDay(c.localDate)}`}>
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <View style={{ width: 40, alignItems: 'center' }}>
           <Text variant="eyebrow" tone="muted">{monthDay(c.localDate).split(' ')[0]}</Text>

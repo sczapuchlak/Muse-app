@@ -1,3 +1,4 @@
+import {sampleMode} from '@native/data/previewMode';
 import { useEffect, useSyncExternalStore } from 'react';
 import * as P from '@/lib/inner-compass/persistence';
 import { pair, type AreaLink, type Discovery, type Link, type Reflection, type Response, type Version } from '@/lib/inner-compass/model';
@@ -29,7 +30,7 @@ const bump = <T extends { revision: number }>(x: T): T => ({ ...x, revision: x.r
 
 export async function reloadCompass() {
   if (owner !== uid()) { owner = uid(); state = empty; }
-  if (PREVIEW) { if (!state.loaded) set({ ...previewCompass(), loaded: true }); return; }
+  if (PREVIEW) { if (!state.loaded) set({ ...(sampleMode==='empty'?empty:previewCompass()), loaded: true }); return; }
   try {
     const c = supabase();
     const [w, a] = await Promise.all([

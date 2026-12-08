@@ -14,5 +14,7 @@ export function sampleRecords(){
  for(const table of ['intention_pages','reflection_reviews'])for(const row of result.tables[table]??[]){const range=intentionRange(row.period as 'week'|'month'|'quarter'|'year',today);row.period_start=range.start;row.period_end=range.end;}
  for(const row of result.tables.meal_ideas??[])row.week_start=weekDates(today)[0];
  for(const row of result.whimsy.questWeeks)row.weekStart=weekDates(today)[0];
+ const first=result.tables.journal_conversations?.[0];
+ if(first){const memory={...first,id:'sample-anniversary',title:'Sample · A year ago today',local_date:`${Number(today.slice(0,4))-1}${today.slice(4)}`};result.tables.journal_conversations.push(memory);result.tables.journal_messages.push({...result.tables.journal_messages[0],id:'sample-anniversary-message',conversation_id:memory.id,local_date:memory.local_date});}
  return result;
 }
