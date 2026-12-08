@@ -22,7 +22,7 @@ async function loadRange(start: string, end: string, force = false) {
   if (pending.has(key)) return pending.get(key);
   const run = (async () => {
     try {
-      const list = PREVIEW ? [] : await readMemories(client(), start, end), byDate = { ...snapshot.byDate };
+      const list = await readMemories(client(), start, end), byDate = { ...snapshot.byDate };
       for (let d = start; d <= end; d = nextDay(d)) byDate[d] = null;
       for (const m of list) byDate[m.date] = m;
       emit({ byDate, loaded: new Set([...snapshot.loaded, key]), error: '' });
@@ -37,12 +37,12 @@ export function useMemory(date: string) {
   useEffect(() => { if (date) void loadRange(date, date); }, [date]);
   const memory = snap.byDate[date] ?? null, loaded = date in snap.byDate;
   const save = useCallback(async (body: string, emoji: string | null) => {
-    const saved = PREVIEW ? { id: 'preview', date, body, emoji } as unknown as DailyMemory : await saveMemory(client(), date, body, emoji, snapshot.byDate[date] ?? null);
+    const saved = await saveMemory(client(), date, body, emoji, snapshot.byDate[date] ?? null);
     emit({ byDate: { ...snapshot.byDate, [date]: saved } }); return saved;
   }, [date]);
   const remove = useCallback(async () => {
     const cur = snapshot.byDate[date]; if (!cur) return;
-    if (!PREVIEW) await deleteMemory(client(), cur.id);
+    await deleteMemory(client(), cur.id);
     emit({ byDate: { ...snapshot.byDate, [date]: null } });
   }, [date]);
   return { memory, loaded, save, remove };

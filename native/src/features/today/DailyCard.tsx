@@ -13,7 +13,7 @@ import { fonts } from '@native/theme/tokens';
 import { openModule } from '@native/navigation/openModule';
 
 /** CardHeading's byTitle table (components/CardHeading.tsx): one glyph and tone per subject. */
-const byTitle: [RegExp, string, MuseTone][] = [[/forecast|horoscope/i, 'crescent', 5], [/priorit/i, 'target', 1], [/ritual/i, 'checkmark', 7], [/plan|schedule/i, 'calendar', 2], [/meal/i, 'utensils', 3], [/water/i, 'water', 6], [/movement|steps/i, 'bolt', 3], [/mood|emotional|feel/i, 'heart', 2], [/pulse/i, 'pulse', 6], [/day in three/i, 'smile', 8], [/reflection|noticed/i, 'quill', 5], [/book/i, 'openbook', 5], [/goal/i, 'summit', 1], [/google|calendar/i, 'calendar', 2]];
+const byTitle: [RegExp, string, MuseTone][] = [[/forecast|horoscope/i, 'crescent', 5], [/priorit/i, 'target', 1], [/ritual/i, 'checkmark', 7], [/plan|schedule/i, 'calendar', 2], [/meal/i, 'utensils', 3], [/water/i, 'water', 6], [/movement|steps/i, 'bolt', 3], [/mood|emotional|feel/i, 'heart', 2], [/pulse/i, 'pulse', 6], [/day in three/i, 'smile', 8], [/reflection|noticed/i, 'quill', 5], [/book/i, 'openbook', 5], [/goal/i, 'summit', 1], [/google|calendar/i, 'calendar', 2], [/account|preferences/i, 'settings', 6], [/privacy|data/i, 'key', 7], [/observation|universe|stream/i, 'constellation', 4], [/credits|about/i, 'sparkle', 4]];
 export function cardMark(title: string, icon?: string): { icon: string; tone: MuseTone } { const f = byTitle.find(([t]) => t.test(title)); return f ? { icon: f[1], tone: f[2] } : { icon: icon ?? 'sparkle', tone: 1 }; }
 export const chartOf = (theme: MuseTheme, tone: number) => (theme.c as unknown as Record<string, string>)[`chart${tone}`] ?? theme.c.chart1;
 

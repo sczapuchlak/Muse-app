@@ -16,7 +16,6 @@ export function useWeekData(dates:readonly string[]) {
  useEffect(()=>{
   let live=true;
   const read=()=>{
-   if(PREVIEW){setSteps(o=>({...o,owner:profile.id,week:start,phase:'ready'}));setFood(o=>({...o,owner:profile.id,week:start,phase:'ready'}));return;}
    void Promise.all([readStepRange(supabase(),start,end),readGoal(supabase())]).then(([days,goal])=>{if(live)setSteps({owner:profile.id,week:start,phase:'ready',days:Object.fromEntries(days.map(d=>[d.date,d])),goal});}).catch(e=>{if(live)setSteps(o=>({...o,owner:profile.id,week:start,phase:stepsUnavailable(e)?'unavailable':'error',days:{}}));});
    void Promise.all([readNutritionRange(supabase(),start,end),readNutritionSettings(supabase())]).then(([days,settings])=>{if(live)setFood({owner:profile.id,week:start,phase:'ready',days:Object.fromEntries(days.map(d=>[d.date,d])),settings});}).catch(e=>{if(live)setFood(o=>({...o,owner:profile.id,week:start,phase:nutritionUnavailable(e)?'unavailable':'error',days:{}}));});
   };

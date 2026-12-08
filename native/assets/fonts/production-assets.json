@@ -1,0 +1,29 @@
+{
+  "productionCommit": "464d6e7734618e6c169894aa73c8bfec10cb8418",
+  "checks": [
+    {
+      "url": "https://hellomuse.life/_next/static/immutable/media/67ff7386ca3ee52c-s.p.3xdkf2df5spiy.woff2",
+      "sha256": "f6cb5ecfce80bdb07f44a1a330e7258d0c7618eb6b0a8043b7ba2afe19fcbfa8",
+      "localSource": "67ff7386ca3ee52c-s.p.3slq8sz4zhb1g.woff2",
+      "identical": true
+    },
+    {
+      "url": "https://hellomuse.life/_next/static/immutable/media/d8aeca813a9ab546-s.p.08ssgmy_tb90r.woff2",
+      "sha256": "cd8db90cd950e26bc8761f65d323588bd5cd112d326d6d322bc7c8ea86771215",
+      "localSource": "d8aeca813a9ab546-s.p.18rizl4rsrl42.woff2",
+      "identical": true
+    },
+    {
+      "url": "https://hellomuse.life/_next/static/immutable/media/e081215b1d68c229-s.p.1x5es1flj2cxs.woff2",
+      "sha256": "f7f3c763fa6749357a187418d736aab5b2acdd1d0a83a408631382bcfd80d141",
+      "localSource": "e081215b1d68c229-s.p.05kfue1i651q-.woff2",
+      "identical": true
+    },
+    {
+      "url": "https://hellomuse.life/_next/static/immutable/media/e368dbf2d3b24ea3-s.p.1h6pn64pmfi2q.woff2",
+      "sha256": "94bb7e04bb1a32237a67935c72526e42a3e52ee4aebd50299802b18a93114251",
+      "localSource": "e368dbf2d3b24ea3-s.p.20jfceqj9zyw9.woff2",
+      "identical": true
+    }
+  ]
+}

@@ -5,8 +5,8 @@ import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { useFonts, Fraunces_400Regular_Italic, Fraunces_500Medium, Fraunces_500Medium_Italic, Fraunces_600SemiBold } from '@expo-google-fonts/fraunces';
-import { PlusJakartaSans_400Regular, PlusJakartaSans_500Medium, PlusJakartaSans_600SemiBold, PlusJakartaSans_700Bold } from '@expo-google-fonts/plus-jakarta-sans';
+import { useFonts } from 'expo-font';
+
 import { ThemeProvider, useTheme } from '@native/theme/ThemeProvider';
 import { SessionGate, useProfile } from '@native/data/session';
 import { connectRoutines } from '@native/features/routines/store';
@@ -68,7 +68,34 @@ function WebShell() {
 
 export default function RootLayout() {
   // Muse's two families (same as next/font on the web). If loading fails, the system font stands in.
-  const [loaded, error] = useFonts({ Fraunces_400Regular_Italic, Fraunces_500Medium, Fraunces_500Medium_Italic, Fraunces_600SemiBold, PlusJakartaSans_400Regular, PlusJakartaSans_500Medium, PlusJakartaSans_600SemiBold, PlusJakartaSans_700Bold });
+  const [loaded, error] = useFonts({
+    // Named Production roles avoid reusing an already-loaded development font alias.
+    MuseFrauncesDisplay: require('../../assets/fonts/MuseFrauncesDisplay.ttf'),
+    MuseFrauncesQuote: require('../../assets/fonts/MuseFrauncesQuote.ttf'),
+    MuseFrauncesEditorial: require('../../assets/fonts/MuseFrauncesEditorial.ttf'),
+    MuseFrauncesSemibold: require('../../assets/fonts/MuseFrauncesSemibold.ttf'),
+    MuseJakartaRegular: require('../../assets/fonts/MuseJakartaRegular.ttf'),
+    MuseJakartaMedium: require('../../assets/fonts/MuseJakartaMedium.ttf'),
+    MuseJakartaSemibold: require('../../assets/fonts/MuseJakartaSemibold.ttf'),
+    MuseJakartaBold: require('../../assets/fonts/MuseJakartaBold.ttf'),
+    // Compatibility for existing literal family names; screens using tokens select the roles above.
+    Fraunces_400Regular_Italic: require('../../assets/fonts/MuseFrauncesQuote.ttf'),
+    Fraunces_500Medium: require('../../assets/fonts/MuseFrauncesEditorial.ttf'),
+    Fraunces_500Medium_Italic: require('../../assets/fonts/MuseFrauncesDisplay.ttf'),
+    Fraunces_600SemiBold: require('../../assets/fonts/MuseFrauncesSemibold.ttf'),
+    MuseFrauncesBold: require('../../assets/fonts/MuseFrauncesBold.ttf'),
+    MuseJakartaExtraBold: require('../../assets/fonts/MuseJakartaExtraBold.ttf'),
+    MuseFrauncesSubheading: require('../../assets/fonts/MuseFrauncesSubheading.ttf'),
+    MuseFrauncesStat: require('../../assets/fonts/MuseFrauncesStat.ttf'),
+    MuseFrauncesReading: require('../../assets/fonts/MuseFrauncesReading.ttf'),
+    MuseFrauncesTitle: require('../../assets/fonts/MuseFrauncesTitle.ttf'),
+    MuseFrauncesNumeral: require('../../assets/fonts/MuseFrauncesNumeral.ttf'),
+    MuseJakartaHeading: require('../../assets/fonts/MuseJakartaHeading.ttf'),
+    PlusJakartaSans_400Regular: require('../../assets/fonts/MuseJakartaRegular.ttf'),
+    PlusJakartaSans_500Medium: require('../../assets/fonts/MuseJakartaMedium.ttf'),
+    PlusJakartaSans_600SemiBold: require('../../assets/fonts/MuseJakartaSemibold.ttf'),
+    PlusJakartaSans_700Bold: require('../../assets/fonts/MuseJakartaBold.ttf'),
+  });
   if (WEB_RENDERER) return <SafeAreaProvider><WebShell /></SafeAreaProvider>;
   if (!loaded && !error) return null;
   return (

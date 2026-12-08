@@ -1,0 +1,6072 @@
+{
+  "anchor": "2026-12-07",
+  "money": {
+    "paychecks": [
+      {
+        "id": "9f979cdc-e8cf-4289-b73c-c5f585f12066",
+        "name": "This paycheck",
+        "receivedDate": "2026-12-04",
+        "periodStart": "2026-12-04",
+        "periodEnd": "2026-12-18",
+        "expectedCents": 320000,
+        "actualCents": 320000,
+        "autoBills": true
+      }
+    ],
+    "allocations": [
+      {
+        "id": "73d50e21-fd8b-42ad-a011-6b82a067c84e",
+        "paycheckId": "9f979cdc-e8cf-4289-b73c-c5f585f12066",
+        "name": "Sapphire payment",
+        "plannedCents": 17000,
+        "categoryId": "e7c95fd8-88a4-4f74-9ccb-a8f38f1eef8e",
+        "cardId": "01bc2687-cc3b-4dd8-9e92-32c086d4becd"
+      }
+    ],
+    "templates": [],
+    "transactions": [
+      {
+        "id": "8c68e972-8754-47a2-a419-4362b72cf47a",
+        "merchant": "Bookshop",
+        "amountCents": 5000,
+        "date": "2026-11-22",
+        "tagIds": [],
+        "paymentMethod": "debit",
+        "splits": [],
+        "cardId": "01bc2687-cc3b-4dd8-9e92-32c086d4becd"
+      },
+      {
+        "id": "5a0dd7c1-d3b1-48e0-baa4-899de4e38f44",
+        "merchant": "Water company",
+        "amountCents": 3820,
+        "date": "2026-12-06",
+        "tagIds": [],
+        "paymentMethod": "debit",
+        "splits": [],
+        "categoryId": "6861afd5-75e3-4e97-aaa6-9e4f0b205aad"
+      },
+      {
+        "id": "c23548eb-7b7e-4278-982c-e5c2110c65c4",
+        "merchant": "Dinner",
+        "amountCents": 4200,
+        "date": "2026-11-29",
+        "tagIds": [],
+        "paymentMethod": "debit",
+        "splits": [],
+        "cardId": "c8f53159-dfba-496d-8c2b-817bcad92167"
+      }
+    ],
+    "cards": [
+      {
+        "id": "01bc2687-cc3b-4dd8-9e92-32c086d4becd",
+        "name": "Chase Sapphire",
+        "balanceCents": 260000,
+        "openingBalanceCents": 260000,
+        "openingAsOf": "2026-10-08",
+        "limitCents": 800000,
+        "apr": 22.9,
+        "minimumCents": 7000,
+        "dueDate": "2026-12-09",
+        "accent": "pop"
+      },
+      {
+        "id": "996365f4-cd35-4c26-9b46-1aacff9bef18",
+        "name": "Store Card",
+        "balanceCents": 48000,
+        "openingBalanceCents": 48000,
+        "openingAsOf": "2026-10-08",
+        "limitCents": 100000,
+        "apr": 27.5,
+        "minimumCents": 2500,
+        "dueDate": "2026-12-12",
+        "accent": "info"
+      },
+      {
+        "id": "c1f5e440-5b2f-4909-9426-470258b13318",
+        "name": "Citi Bank",
+        "balanceCents": 120000,
+        "openingBalanceCents": 120000,
+        "openingAsOf": "2026-10-08",
+        "limitCents": 300000,
+        "apr": 40,
+        "minimumCents": 4000,
+        "dueDate": "2026-11-15",
+        "accent": "#2faa74"
+      },
+      {
+        "id": "c8f53159-dfba-496d-8c2b-817bcad92167",
+        "name": "Visa Card",
+        "balanceCents": 190000,
+        "openingBalanceCents": 190000,
+        "openingAsOf": "2026-10-08",
+        "limitCents": 450000,
+        "apr": 38,
+        "minimumCents": 7500,
+        "dueDate": "2026-12-19",
+        "accent": "#4b5bff"
+      },
+      {
+        "id": "96660ebb-d4ca-4592-96bf-b1bb34fea814",
+        "name": "Amex",
+        "balanceCents": 0,
+        "openingBalanceCents": 0,
+        "openingAsOf": "2026-10-08",
+        "limitCents": 500000,
+        "apr": 0,
+        "accent": "secondary"
+      },
+      {
+        "id": "10fb1d39-16f8-4cea-a41d-9e76e4a22d16",
+        "name": "Discover",
+        "balanceCents": 75000,
+        "openingBalanceCents": 75000,
+        "openingAsOf": "2026-10-08",
+        "limitCents": 200000,
+        "apr": 15,
+        "minimumCents": 3500,
+        "dueDate": "2026-12-22",
+        "accent": "warm"
+      }
+    ],
+    "payments": [
+      {
+        "id": "2dcfeedf-d317-48f3-b482-625a48775af2",
+        "cardId": "01bc2687-cc3b-4dd8-9e92-32c086d4becd",
+        "amountCents": 40000,
+        "date": "2026-11-17"
+      },
+      {
+        "id": "fb1846e6-a9fc-4cbb-9e34-3b589beacceb",
+        "cardId": "10fb1d39-16f8-4cea-a41d-9e76e4a22d16",
+        "amountCents": 5000,
+        "date": "2026-11-27"
+      }
+    ],
+    "bills": [
+      {
+        "id": "6d4a88ad-a07e-4135-a6d5-42b2ebe31725",
+        "name": "Rent",
+        "amountCents": 145000,
+        "dueDate": "2026-12-09",
+        "recurrence": "once",
+        "categoryId": "74c3473e-5e35-4140-ad07-67d341823b05",
+        "paid": true,
+        "recurringId": "7df1feb4-8bc3-4d81-a809-f49120950942"
+      }
+    ],
+    "categories": [
+      {
+        "id": "74c3473e-5e35-4140-ad07-67d341823b05",
+        "name": "Home",
+        "accent": "primary",
+        "icon": "home",
+        "archived": false,
+        "subcategories": []
+      },
+      {
+        "id": "6861afd5-75e3-4e97-aaa6-9e4f0b205aad",
+        "name": "Utilities",
+        "accent": "info",
+        "archived": false,
+        "subcategories": []
+      },
+      {
+        "id": "0a270f7f-72b1-4c94-9194-0613a46cada5",
+        "name": "Entertainment",
+        "accent": "pop",
+        "archived": false,
+        "subcategories": []
+      },
+      {
+        "id": "10c845ef-386b-4628-b963-d158ff36e843",
+        "name": "Wellness",
+        "accent": "warm",
+        "archived": false,
+        "subcategories": []
+      },
+      {
+        "id": "97a5780d-7522-479f-91e0-f05f9513c5a7",
+        "name": "Car",
+        "accent": "secondary",
+        "archived": false,
+        "subcategories": []
+      },
+      {
+        "id": "e7c95fd8-88a4-4f74-9ccb-a8f38f1eef8e",
+        "name": "Credit cards",
+        "accent": "primary",
+        "archived": false,
+        "subcategories": []
+      }
+    ],
+    "tags": [],
+    "groups": [],
+    "recurring": [
+      {
+        "id": "7df1feb4-8bc3-4d81-a809-f49120950942",
+        "name": "Rent",
+        "amountCents": 145000,
+        "amountBehavior": "fixed",
+        "categoryId": "74c3473e-5e35-4140-ad07-67d341823b05",
+        "recurrence": {
+          "interval": 1,
+          "unit": "month"
+        },
+        "nextChargeDate": "2026-12-09",
+        "billingSource": "Direct",
+        "status": "active",
+        "showInBills": true,
+        "autopay": true,
+        "kind": "bill",
+        "paymentMethodId": "32135e6e-060a-4c4e-92b1-3899d8a26e17"
+      },
+      {
+        "id": "31d85686-f901-45b2-adab-2e4da9810fec",
+        "name": "Electricity",
+        "amountCents": 6400,
+        "amountBehavior": "estimated",
+        "categoryId": "6861afd5-75e3-4e97-aaa6-9e4f0b205aad",
+        "recurrence": {
+          "interval": 1,
+          "unit": "month"
+        },
+        "nextChargeDate": "2026-12-10",
+        "billingSource": "Direct",
+        "status": "active",
+        "showInBills": true,
+        "kind": "bill"
+      },
+      {
+        "id": "6b758670-a0c7-4e79-88d9-710fa71ab94a",
+        "name": "Phone & Internet",
+        "amountCents": 8500,
+        "amountBehavior": "fixed",
+        "categoryId": "6861afd5-75e3-4e97-aaa6-9e4f0b205aad",
+        "recurrence": {
+          "interval": 1,
+          "unit": "month"
+        },
+        "nextChargeDate": "2026-12-12",
+        "billingSource": "Direct",
+        "status": "active",
+        "showInBills": true,
+        "autopay": true,
+        "kind": "bill",
+        "cardId": "01bc2687-cc3b-4dd8-9e92-32c086d4becd"
+      },
+      {
+        "id": "a199a60f-8d4d-4adc-b7a0-e40ac0029b57",
+        "name": "Water",
+        "amountCents": 3820,
+        "amountBehavior": "fixed",
+        "categoryId": "6861afd5-75e3-4e97-aaa6-9e4f0b205aad",
+        "recurrence": {
+          "interval": 1,
+          "unit": "month"
+        },
+        "nextChargeDate": "2026-12-05",
+        "billingSource": "Direct",
+        "status": "active",
+        "showInBills": true
+      },
+      {
+        "id": "f37d37c0-e757-474f-8a49-c6d3b72af64d",
+        "name": "Spotify",
+        "amountCents": 1199,
+        "amountBehavior": "fixed",
+        "categoryId": "0a270f7f-72b1-4c94-9194-0613a46cada5",
+        "recurrence": {
+          "interval": 1,
+          "unit": "month"
+        },
+        "nextChargeDate": "2026-12-18",
+        "billingSource": "Website",
+        "status": "active",
+        "kind": "subscription",
+        "autopay": true,
+        "manageAt": "https://www.spotify.com/account",
+        "cardId": "01bc2687-cc3b-4dd8-9e92-32c086d4becd"
+      },
+      {
+        "id": "2f4fe4ee-4a86-42d7-ac9f-680781cc7061",
+        "name": "Cloud Storage",
+        "amountCents": 299,
+        "amountBehavior": "fixed",
+        "recurrence": {
+          "interval": 1,
+          "unit": "month"
+        },
+        "nextChargeDate": "2026-12-26",
+        "billingSource": "Apple App Store",
+        "status": "active",
+        "kind": "subscription"
+      },
+      {
+        "id": "0ffa4edf-e0f0-4799-952b-62e230ef3401",
+        "name": "Gym",
+        "amountCents": 4500,
+        "amountBehavior": "fixed",
+        "categoryId": "10c845ef-386b-4628-b963-d158ff36e843",
+        "recurrence": {
+          "interval": 1,
+          "unit": "month"
+        },
+        "nextChargeDate": "2027-01-04",
+        "billingSource": "Direct",
+        "status": "active",
+        "kind": "subscription",
+        "audit": "later",
+        "auditedOn": "2026-12-07"
+      },
+      {
+        "id": "a5f58af1-9c4c-4abf-916c-912f21d9b8d5",
+        "name": "Netflix",
+        "amountCents": 1549,
+        "amountBehavior": "fixed",
+        "categoryId": "0a270f7f-72b1-4c94-9194-0613a46cada5",
+        "recurrence": {
+          "interval": 1,
+          "unit": "month"
+        },
+        "nextChargeDate": "2027-01-08",
+        "billingSource": "Direct",
+        "status": "active",
+        "kind": "subscription",
+        "autopay": true
+      },
+      {
+        "id": "063537d2-bcc5-4835-bafc-8e4fc728859e",
+        "name": "Car Insurance",
+        "amountCents": 54000,
+        "amountBehavior": "fixed",
+        "categoryId": "97a5780d-7522-479f-91e0-f05f9513c5a7",
+        "recurrence": {
+          "interval": 1,
+          "unit": "year"
+        },
+        "nextChargeDate": "2027-01-22",
+        "billingSource": "Insurance provider",
+        "status": "active",
+        "kind": "bill"
+      },
+      {
+        "id": "097e0da9-22f9-4a59-bbbf-309f679e94c8",
+        "name": "Quarterly filter",
+        "amountCents": 3600,
+        "amountBehavior": "fixed",
+        "categoryId": "74c3473e-5e35-4140-ad07-67d341823b05",
+        "recurrence": {
+          "interval": 3,
+          "unit": "month"
+        },
+        "nextChargeDate": "2027-02-15",
+        "billingSource": "Direct",
+        "status": "active"
+      },
+      {
+        "id": "3d0c1e94-2408-4940-ba5c-ca270615f495",
+        "name": "A very long membership name that should truncate gracefully instead of pushing columns",
+        "amountBehavior": "estimated",
+        "categoryId": "0a270f7f-72b1-4c94-9194-0613a46cada5",
+        "recurrence": {
+          "interval": 1,
+          "unit": "month"
+        },
+        "nextChargeDate": "2026-12-31",
+        "billingSource": "Direct",
+        "status": "active"
+      },
+      {
+        "id": "98a63fc3-cfb4-41bc-a882-bd0c4eab201c",
+        "name": "Cleaning",
+        "amountCents": 9000,
+        "amountBehavior": "fixed",
+        "categoryId": "74c3473e-5e35-4140-ad07-67d341823b05",
+        "recurrence": {
+          "interval": 2,
+          "unit": "week"
+        },
+        "nextChargeDate": "2026-12-13",
+        "billingSource": "Direct",
+        "status": "active"
+      },
+      {
+        "id": "b67dc8c1-1cfd-4722-9542-d0cd2918c205",
+        "name": "Hulu",
+        "amountCents": 1799,
+        "amountBehavior": "fixed",
+        "categoryId": "0a270f7f-72b1-4c94-9194-0613a46cada5",
+        "recurrence": {
+          "interval": 1,
+          "unit": "month"
+        },
+        "nextChargeDate": "2026-12-11",
+        "billingSource": "Direct",
+        "status": "paused",
+        "kind": "subscription"
+      },
+      {
+        "id": "ac757ccc-1f08-45be-baf3-c1f7e456510f",
+        "name": "Old magazine",
+        "amountCents": 500,
+        "amountBehavior": "fixed",
+        "categoryId": "0a270f7f-72b1-4c94-9194-0613a46cada5",
+        "recurrence": {
+          "interval": 1,
+          "unit": "month"
+        },
+        "nextChargeDate": "2026-12-11",
+        "billingSource": "Direct",
+        "status": "cancelled",
+        "kind": "subscription",
+        "cancelledDate": "2026-11-17"
+      }
+    ],
+    "paymentMethods": [
+      {
+        "id": "32135e6e-060a-4c4e-92b1-3899d8a26e17",
+        "name": "Checking"
+      }
+    ]
+  },
+  "wellness": {
+    "assignments": [
+      {
+        "id": "c709d686-bb59-432e-8acf-cf94fa1eb3e0",
+        "date": "2026-12-07",
+        "slot": "dinner",
+        "title": "Lemon herb salmon bowl",
+        "recipeId": null,
+        "savedMealId": "669ac251-6ed4-4abe-9e93-b59a92ce1284",
+        "nutrition": {
+          "calories": 620,
+          "protein": 42
+        },
+        "order": 0,
+        "createdAt": "2026-12-08T06:47:22.810Z"
+      },
+      {
+        "id": "300b16b1-6de7-46ec-b807-0cd0a356d70b",
+        "date": "2026-12-08",
+        "slot": "breakfast",
+        "title": "Berry overnight oats",
+        "recipeId": null,
+        "savedMealId": "d35f484a-d867-41a4-bf92-069bec685a1f",
+        "nutrition": {
+          "calories": 380,
+          "protein": 18,
+          "carbs": 52,
+          "fat": 9
+        },
+        "order": 1,
+        "createdAt": "2026-12-08T06:47:22.810Z"
+      },
+      {
+        "id": "69bfe9f6-ec7a-4ffc-94ff-1fb068e073e3",
+        "date": "2026-12-08",
+        "slot": "breakfast",
+        "title": "Coffee with oat milk",
+        "recipeId": null,
+        "order": 2,
+        "createdAt": "2026-12-08T06:47:22.810Z"
+      },
+      {
+        "id": "983e9b6c-323d-47fc-98ad-4d26b2468571",
+        "date": "2026-12-08",
+        "slot": "dinner",
+        "title": "Pesto pasta with peas",
+        "recipeId": null,
+        "savedMealId": "aa6f71ad-6c8c-4080-af89-bd909957f927",
+        "order": 3,
+        "createdAt": "2026-12-08T06:47:22.810Z"
+      },
+      {
+        "id": "c82b8610-05c0-4418-840d-f8b935eaa874",
+        "date": "2026-12-08",
+        "slot": "snacks",
+        "title": "Apple and peanut butter",
+        "recipeId": null,
+        "order": 4,
+        "createdAt": "2026-12-08T06:47:22.810Z",
+        "nutrition": {
+          "calories": 0
+        }
+      },
+      {
+        "id": "0c0836ad-51d6-44a5-b7d2-4b658abca023",
+        "date": "2026-12-09",
+        "slot": "dinner",
+        "title": "Sheet-pan chicken",
+        "recipeId": null,
+        "savedMealId": "56aaf09d-a7f6-4ec8-a690-1b5443278377",
+        "nutrition": {
+          "protein": 38
+        },
+        "order": 5,
+        "createdAt": "2026-12-08T06:47:22.810Z"
+      },
+      {
+        "id": "a635d617-4436-4c75-85bc-537b23c66782",
+        "date": "2026-12-09",
+        "slot": "lunch",
+        "title": "Chicken salad",
+        "recipeId": null,
+        "order": 6,
+        "createdAt": "2026-12-08T06:47:22.810Z",
+        "note": "Use the leftover chicken"
+      },
+      {
+        "id": "7bc65b0f-7cb9-4751-9b46-befd7595df6c",
+        "date": "2026-12-10",
+        "slot": "lunch",
+        "title": "Lentil soup",
+        "recipeId": null,
+        "savedMealId": "8ba965cf-2860-43a6-a07f-c79d73499e67",
+        "order": 7,
+        "createdAt": "2026-12-08T06:47:22.810Z"
+      },
+      {
+        "id": "c3eb77cf-7fe2-417c-b547-0afaca10c8ae",
+        "date": "2026-12-10",
+        "slot": "dinner",
+        "title": "Leftovers",
+        "recipeId": null,
+        "order": 8,
+        "createdAt": "2026-12-08T06:47:22.810Z"
+      },
+      {
+        "id": "2ea0bb3a-ebe7-4f18-bda1-e4a1787b4743",
+        "date": "2026-12-11",
+        "slot": "breakfast",
+        "title": "Eggs",
+        "recipeId": null,
+        "order": 9,
+        "createdAt": "2026-12-08T06:47:22.810Z"
+      },
+      {
+        "id": "05afee7d-ad58-4a39-a0af-01a90f6fa805",
+        "date": "2026-12-11",
+        "slot": "breakfast",
+        "title": "Toast",
+        "recipeId": null,
+        "order": 10,
+        "createdAt": "2026-12-08T06:47:22.810Z"
+      },
+      {
+        "id": "8eaf5f3b-481f-4570-b2d0-b9ab17f32a40",
+        "date": "2026-12-11",
+        "slot": "breakfast",
+        "title": "Fruit",
+        "recipeId": null,
+        "order": 11,
+        "createdAt": "2026-12-08T06:47:22.810Z"
+      },
+      {
+        "id": "17f99abe-5d80-4766-b8a8-e883a2488a0e",
+        "date": "2026-12-11",
+        "slot": "lunch",
+        "title": "Sheet-pan chicken",
+        "recipeId": null,
+        "savedMealId": "56aaf09d-a7f6-4ec8-a690-1b5443278377",
+        "nutrition": {
+          "protein": 38
+        },
+        "order": 12,
+        "createdAt": "2026-12-08T06:47:22.810Z"
+      },
+      {
+        "id": "2ae4a30e-80ea-4ebb-b02d-da5b86041215",
+        "date": "2026-12-11",
+        "slot": "dinner",
+        "title": "Lentil soup",
+        "recipeId": null,
+        "savedMealId": "8ba965cf-2860-43a6-a07f-c79d73499e67",
+        "order": 13,
+        "createdAt": "2026-12-08T06:47:22.810Z"
+      },
+      {
+        "id": "8c0da6f2-caf7-46af-bf95-ef1d81ffe15e",
+        "date": "2026-12-12",
+        "slot": "breakfast",
+        "title": "Berry overnight oats",
+        "recipeId": null,
+        "savedMealId": "d35f484a-d867-41a4-bf92-069bec685a1f",
+        "nutrition": {
+          "calories": 380,
+          "protein": 18,
+          "carbs": 52,
+          "fat": 9
+        },
+        "order": 14,
+        "createdAt": "2026-12-08T06:47:22.810Z"
+      },
+      {
+        "id": "1076ef8f-77fd-4da1-96e3-f8c74e533778",
+        "date": "2026-12-12",
+        "slot": "dinner",
+        "title": "Dinner out",
+        "recipeId": null,
+        "order": 15,
+        "createdAt": "2026-12-08T06:47:22.810Z"
+      },
+      {
+        "id": "5188515d-de49-4398-901c-12ca41f99956",
+        "date": "2026-12-13",
+        "slot": "lunch",
+        "title": "Picnic in the park",
+        "recipeId": null,
+        "order": 16,
+        "createdAt": "2026-12-08T06:47:22.810Z"
+      },
+      {
+        "id": "0a508cb0-d977-4553-91f1-36bf858c299a",
+        "date": "2026-12-13",
+        "slot": "dinner",
+        "title": "Pesto pasta with peas",
+        "recipeId": null,
+        "savedMealId": "aa6f71ad-6c8c-4080-af89-bd909957f927",
+        "order": 17,
+        "createdAt": "2026-12-08T06:47:22.810Z"
+      },
+      {
+        "id": "00a6b02b-4b07-4456-8238-61fbcfa2ad82",
+        "date": "2026-12-13",
+        "slot": "snacks",
+        "title": "Dark chocolate",
+        "recipeId": null,
+        "order": 18,
+        "createdAt": "2026-12-08T06:47:22.810Z"
+      },
+      {
+        "id": "6382aaf8-c6a0-446b-aca1-e6d4f1545be8",
+        "date": "2026-12-09",
+        "slot": "breakfast",
+        "title": "Greek yogurt parfait with granola, honey and a very long description of berries",
+        "recipeId": null,
+        "order": 19,
+        "createdAt": "2026-12-08T06:47:22.810Z"
+      },
+      {
+        "id": "5c8ad656-d4d9-4919-b68f-2ec2b0bbe621",
+        "date": "2026-12-09",
+        "slot": "breakfast",
+        "title": "Matcha latte",
+        "recipeId": null,
+        "order": 20,
+        "createdAt": "2026-12-08T06:47:22.810Z"
+      },
+      {
+        "id": "4ec93469-27c1-432f-ba48-b8ba1462037e",
+        "date": "2026-12-09",
+        "slot": "lunch",
+        "title": "Big salad",
+        "recipeId": null,
+        "order": 21,
+        "createdAt": "2026-12-08T06:47:22.810Z"
+      },
+      {
+        "id": "7a5e8314-4f23-4ec5-bbcd-ede1e722d8a6",
+        "date": "2026-12-09",
+        "slot": "snacks",
+        "title": "Hummus and carrots",
+        "recipeId": null,
+        "order": 22,
+        "createdAt": "2026-12-08T06:47:22.810Z"
+      },
+      {
+        "id": "490ddb0a-c219-48c6-9008-bfd43aefdb2a",
+        "date": "2026-12-09",
+        "slot": "snacks",
+        "title": "Almonds",
+        "recipeId": null,
+        "order": 23,
+        "createdAt": "2026-12-08T06:47:22.810Z"
+      },
+      {
+        "id": "dda852e2-6ebf-42cd-a8ee-1ae2b6295f56",
+        "date": "2026-12-09",
+        "slot": "dinner",
+        "title": "Roasted vegetables",
+        "recipeId": null,
+        "order": 24,
+        "createdAt": "2026-12-08T06:47:22.810Z"
+      },
+      {
+        "id": "7858904d-8970-4d97-ba5c-5ffc3d7b4620",
+        "date": "2026-12-04",
+        "slot": "dinner",
+        "title": "Last week’s tacos",
+        "recipeId": null,
+        "order": 25,
+        "createdAt": "2026-12-08T06:47:22.810Z"
+      },
+      {
+        "id": "b58d54a5-92d1-4e97-b9ab-00846cb02a6e",
+        "date": "2026-12-07",
+        "slot": "breakfast",
+        "title": "Berry overnight oats",
+        "recipeId": null,
+        "savedMealId": "d35f484a-d867-41a4-bf92-069bec685a1f",
+        "nutrition": {
+          "calories": 380,
+          "protein": 18,
+          "carbs": 52,
+          "fat": 9
+        },
+        "order": 0,
+        "createdAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "0ed28b76-bb86-4e29-ade0-9fa46d927889",
+        "date": "2026-12-07",
+        "slot": "lunch",
+        "title": "Lemon herb salmon bowl",
+        "recipeId": null,
+        "savedMealId": "669ac251-6ed4-4abe-9e93-b59a92ce1284",
+        "nutrition": {
+          "calories": 620,
+          "protein": 42
+        },
+        "order": 0,
+        "createdAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "e4336a5b-09e9-4c10-9f23-269467471f08",
+        "date": "2026-12-07",
+        "slot": "snacks",
+        "title": "Apple and peanut butter",
+        "recipeId": null,
+        "order": 0,
+        "createdAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "21c59874-2175-4350-8e54-94bd6ccfd6d7",
+        "date": "2026-12-08",
+        "slot": "lunch",
+        "title": "Lemon herb salmon bowl",
+        "recipeId": null,
+        "savedMealId": "669ac251-6ed4-4abe-9e93-b59a92ce1284",
+        "nutrition": {
+          "calories": 620,
+          "protein": 42
+        },
+        "order": 0,
+        "createdAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "be1d8a3e-1cfd-433b-a2b4-291fd4165b8f",
+        "date": "2026-12-10",
+        "slot": "breakfast",
+        "title": "Berry overnight oats",
+        "recipeId": null,
+        "savedMealId": "d35f484a-d867-41a4-bf92-069bec685a1f",
+        "nutrition": {
+          "calories": 380,
+          "protein": 18,
+          "carbs": 52,
+          "fat": 9
+        },
+        "order": 0,
+        "createdAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "e39bd7c9-7bd2-4489-af72-83c5a7437c87",
+        "date": "2026-12-10",
+        "slot": "snacks",
+        "title": "Apple and peanut butter",
+        "recipeId": null,
+        "order": 0,
+        "createdAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "bb3e72e2-51c8-460a-a30e-d766bdd90a41",
+        "date": "2026-12-11",
+        "slot": "snacks",
+        "title": "Apple and peanut butter",
+        "recipeId": null,
+        "order": 0,
+        "createdAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "c253b78d-468f-4dc9-b7cf-9d6b343d7b37",
+        "date": "2026-12-12",
+        "slot": "lunch",
+        "title": "Lemon herb salmon bowl",
+        "recipeId": null,
+        "savedMealId": "669ac251-6ed4-4abe-9e93-b59a92ce1284",
+        "nutrition": {
+          "calories": 620,
+          "protein": 42
+        },
+        "order": 0,
+        "createdAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "3360fd78-8dd3-4084-9830-336c37295009",
+        "date": "2026-12-12",
+        "slot": "snacks",
+        "title": "Apple and peanut butter",
+        "recipeId": null,
+        "order": 0,
+        "createdAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "865d2fe0-1484-4a59-8b22-e82f5e851cc1",
+        "date": "2026-12-13",
+        "slot": "breakfast",
+        "title": "Berry overnight oats",
+        "recipeId": null,
+        "savedMealId": "d35f484a-d867-41a4-bf92-069bec685a1f",
+        "nutrition": {
+          "calories": 380,
+          "protein": 18,
+          "carbs": 52,
+          "fat": 9
+        },
+        "order": 0,
+        "createdAt": "2026-12-07T12:00:00Z"
+      }
+    ],
+    "savedMeals": [
+      {
+        "id": "669ac251-6ed4-4abe-9e93-b59a92ce1284",
+        "name": "Lemon herb salmon bowl",
+        "mealTypes": [
+          "dinner",
+          "lunch"
+        ],
+        "nutrition": {
+          "calories": 620,
+          "protein": 42
+        },
+        "createdAt": "2026-12-08T06:47:22.810Z"
+      },
+      {
+        "id": "d35f484a-d867-41a4-bf92-069bec685a1f",
+        "name": "Berry overnight oats",
+        "mealTypes": [
+          "breakfast"
+        ],
+        "nutrition": {
+          "calories": 380,
+          "protein": 18,
+          "carbs": 52,
+          "fat": 9
+        },
+        "createdAt": "2026-12-08T06:47:22.810Z"
+      },
+      {
+        "id": "aa6f71ad-6c8c-4080-af89-bd909957f927",
+        "name": "Pesto pasta with peas",
+        "mealTypes": [
+          "dinner"
+        ],
+        "createdAt": "2026-12-08T06:47:22.810Z"
+      },
+      {
+        "id": "56aaf09d-a7f6-4ec8-a690-1b5443278377",
+        "name": "Sheet-pan chicken",
+        "mealTypes": [
+          "dinner",
+          "lunch"
+        ],
+        "nutrition": {
+          "protein": 38
+        },
+        "createdAt": "2026-12-08T06:47:22.810Z"
+      },
+      {
+        "id": "8ba965cf-2860-43a6-a07f-c79d73499e67",
+        "name": "Lentil soup",
+        "mealTypes": [
+          "lunch",
+          "dinner"
+        ],
+        "createdAt": "2026-12-08T06:47:22.810Z"
+      }
+    ],
+    "water": [
+      {
+        "date": "2026-12-07",
+        "total": 48,
+        "goal": 80,
+        "unit": "oz"
+      },
+      {
+        "date": "2026-12-06",
+        "total": 80,
+        "goal": 80,
+        "unit": "oz"
+      },
+      {
+        "date": "2026-12-05",
+        "total": 64,
+        "goal": 80,
+        "unit": "oz"
+      },
+      {
+        "date": "2026-12-04",
+        "total": 96,
+        "goal": 80,
+        "unit": "oz"
+      },
+      {
+        "date": "2026-12-03",
+        "total": 0,
+        "goal": 80,
+        "unit": "oz"
+      },
+      {
+        "date": "2026-12-02",
+        "total": 48,
+        "goal": 80,
+        "unit": "oz"
+      },
+      {
+        "date": "2026-12-01",
+        "total": 80,
+        "goal": 80,
+        "unit": "oz"
+      },
+      {
+        "date": "2026-11-30",
+        "total": 64,
+        "goal": 80,
+        "unit": "oz"
+      },
+      {
+        "date": "2026-11-29",
+        "total": 96,
+        "goal": 80,
+        "unit": "oz"
+      },
+      {
+        "date": "2026-11-28",
+        "total": 0,
+        "goal": 80,
+        "unit": "oz"
+      },
+      {
+        "date": "2026-11-27",
+        "total": 48,
+        "goal": 80,
+        "unit": "oz"
+      },
+      {
+        "date": "2026-11-26",
+        "total": 80,
+        "goal": 80,
+        "unit": "oz"
+      },
+      {
+        "date": "2026-11-25",
+        "total": 64,
+        "goal": 80,
+        "unit": "oz"
+      },
+      {
+        "date": "2026-11-24",
+        "total": 96,
+        "goal": 80,
+        "unit": "oz"
+      },
+      {
+        "date": "2026-11-23",
+        "total": 0,
+        "goal": 80,
+        "unit": "oz"
+      },
+      {
+        "date": "2026-11-22",
+        "total": 48,
+        "goal": 80,
+        "unit": "oz"
+      },
+      {
+        "date": "2026-11-21",
+        "total": 80,
+        "goal": 80,
+        "unit": "oz"
+      },
+      {
+        "date": "2026-11-20",
+        "total": 64,
+        "goal": 80,
+        "unit": "oz"
+      },
+      {
+        "date": "2026-11-19",
+        "total": 96,
+        "goal": 80,
+        "unit": "oz"
+      },
+      {
+        "date": "2026-11-18",
+        "total": 0,
+        "goal": 80,
+        "unit": "oz"
+      },
+      {
+        "date": "2026-11-17",
+        "total": 48,
+        "goal": 80,
+        "unit": "oz"
+      },
+      {
+        "date": "2026-11-16",
+        "total": 80,
+        "goal": 80,
+        "unit": "oz"
+      },
+      {
+        "date": "2026-11-15",
+        "total": 64,
+        "goal": 80,
+        "unit": "oz"
+      },
+      {
+        "date": "2026-11-14",
+        "total": 96,
+        "goal": 80,
+        "unit": "oz"
+      },
+      {
+        "date": "2026-11-13",
+        "total": 0,
+        "goal": 80,
+        "unit": "oz"
+      },
+      {
+        "date": "2026-11-12",
+        "total": 48,
+        "goal": 80,
+        "unit": "oz"
+      },
+      {
+        "date": "2026-11-11",
+        "total": 80,
+        "goal": 80,
+        "unit": "oz"
+      },
+      {
+        "date": "2026-11-10",
+        "total": 64,
+        "goal": 80,
+        "unit": "oz"
+      }
+    ],
+    "waterSettings": null,
+    "types": [
+      {
+        "id": "movement-upper",
+        "name": "Upper",
+        "source": "starter",
+        "archived": false
+      },
+      {
+        "id": "movement-lower",
+        "name": "Lower",
+        "source": "starter",
+        "archived": false
+      },
+      {
+        "id": "movement-cardio",
+        "name": "Cardio",
+        "source": "starter",
+        "archived": false
+      },
+      {
+        "id": "movement-yoga",
+        "name": "Yoga",
+        "source": "starter",
+        "archived": false
+      },
+      {
+        "id": "movement-walk",
+        "name": "Walk",
+        "source": "starter",
+        "archived": false
+      }
+    ],
+    "quickIds": [
+      "movement-upper",
+      "movement-lower",
+      "movement-cardio",
+      "movement-yoga",
+      "movement-walk"
+    ],
+    "recentIds": [],
+    "movement": [
+      {
+        "date": "2026-12-07",
+        "typeIds": [
+          "movement-upper",
+          "movement-lower"
+        ]
+      },
+      {
+        "date": "2026-12-08",
+        "typeIds": [
+          "movement-cardio"
+        ]
+      }
+    ],
+    "activities": [
+      {
+        "id": "sample-workout-0",
+        "date": "2026-12-07",
+        "typeId": "movement-upper",
+        "durationMinutes": 20,
+        "createdAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "sample-workout-1",
+        "date": "2026-12-05",
+        "typeId": "movement-lower",
+        "durationMinutes": 30,
+        "createdAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "sample-workout-2",
+        "date": "2026-12-03",
+        "typeId": "movement-cardio",
+        "durationMinutes": 40,
+        "createdAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "sample-workout-3",
+        "date": "2026-12-01",
+        "typeId": "movement-yoga",
+        "durationMinutes": 50,
+        "createdAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "sample-workout-4",
+        "date": "2026-11-29",
+        "typeId": "movement-upper",
+        "durationMinutes": 20,
+        "createdAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "sample-workout-5",
+        "date": "2026-11-27",
+        "typeId": "movement-lower",
+        "durationMinutes": 30,
+        "createdAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "sample-workout-6",
+        "date": "2026-11-25",
+        "typeId": "movement-cardio",
+        "durationMinutes": 40,
+        "createdAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "sample-workout-7",
+        "date": "2026-11-23",
+        "typeId": "movement-yoga",
+        "durationMinutes": 50,
+        "createdAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "sample-workout-8",
+        "date": "2026-11-21",
+        "typeId": "movement-upper",
+        "durationMinutes": 20,
+        "createdAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "sample-workout-9",
+        "date": "2026-11-19",
+        "typeId": "movement-lower",
+        "durationMinutes": 30,
+        "createdAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "sample-workout-10",
+        "date": "2026-11-17",
+        "typeId": "movement-cardio",
+        "durationMinutes": 40,
+        "createdAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "sample-workout-11",
+        "date": "2026-11-15",
+        "typeId": "movement-yoga",
+        "durationMinutes": 50,
+        "createdAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "sample-workout-12",
+        "date": "2026-11-13",
+        "typeId": "movement-upper",
+        "durationMinutes": 20,
+        "createdAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "sample-workout-13",
+        "date": "2026-11-11",
+        "typeId": "movement-lower",
+        "durationMinutes": 30,
+        "createdAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "sample-workout-14",
+        "date": "2026-11-09",
+        "typeId": "movement-cardio",
+        "durationMinutes": 40,
+        "createdAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "sample-workout-15",
+        "date": "2026-11-07",
+        "typeId": "movement-yoga",
+        "durationMinutes": 50,
+        "createdAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "sample-workout-16",
+        "date": "2026-11-05",
+        "typeId": "movement-upper",
+        "durationMinutes": 20,
+        "createdAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "sample-workout-17",
+        "date": "2026-11-03",
+        "typeId": "movement-lower",
+        "durationMinutes": 30,
+        "createdAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "sample-workout-18",
+        "date": "2026-11-01",
+        "typeId": "movement-cardio",
+        "durationMinutes": 40,
+        "createdAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "sample-workout-19",
+        "date": "2026-10-30",
+        "typeId": "movement-yoga",
+        "durationMinutes": 50,
+        "createdAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "sample-workout-20",
+        "date": "2026-10-28",
+        "typeId": "movement-upper",
+        "durationMinutes": 20,
+        "createdAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "sample-workout-21",
+        "date": "2026-10-26",
+        "typeId": "movement-lower",
+        "durationMinutes": 30,
+        "createdAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "sample-workout-22",
+        "date": "2026-10-24",
+        "typeId": "movement-cardio",
+        "durationMinutes": 40,
+        "createdAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "sample-workout-23",
+        "date": "2026-10-22",
+        "typeId": "movement-yoga",
+        "durationMinutes": 50,
+        "createdAt": "2026-12-07T12:00:00Z"
+      }
+    ],
+    "groceryItems": [
+      {
+        "id": "sample-grocery-0",
+        "name": "Lemons",
+        "quantity": "2",
+        "sectionId": "produce",
+        "complete": false,
+        "createdAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "sample-grocery-1",
+        "name": "Oat milk",
+        "quantity": "1 carton",
+        "sectionId": "dairy",
+        "complete": true,
+        "createdAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "sample-grocery-2",
+        "name": "Salmon",
+        "quantity": "2 fillets",
+        "sectionId": "protein",
+        "complete": false,
+        "createdAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "sample-grocery-3",
+        "name": "Coffee beans",
+        "quantity": "1 bag",
+        "sectionId": "unsorted",
+        "complete": false,
+        "createdAt": "2026-12-07T12:00:00Z"
+      }
+    ],
+    "grocerySections": [
+      {
+        "id": "unsorted",
+        "name": "Unsorted"
+      },
+      {
+        "id": "produce",
+        "name": "Produce",
+        "position": 0
+      },
+      {
+        "id": "dairy",
+        "name": "Dairy & eggs",
+        "position": 1
+      },
+      {
+        "id": "protein",
+        "name": "Meat & protein",
+        "position": 2
+      }
+    ],
+    "goals": [
+      {
+        "id": "sample-goal",
+        "metric": "workouts",
+        "period": "week",
+        "createdAt": "2026-12-07T12:00:00Z",
+        "versions": [
+          {
+            "effectiveFrom": "2026-10-08",
+            "target": 4,
+            "unit": "sessions",
+            "direction": "atLeast",
+            "status": "active",
+            "recordedAt": "2026-12-07T12:00:00Z"
+          }
+        ]
+      }
+    ],
+    "movementOutcomes": true
+  },
+  "rituals": {
+    "groups": [
+      {
+        "id": "7f41f4ad-5ca9-417a-80e7-ecaaa11ee6e3",
+        "name": "glow",
+        "icon": "sparkle",
+        "accent": "pop",
+        "collapsed": false,
+        "gradient": {
+          "colors": [
+            "#ff4fa3",
+            "#ff8ac2"
+          ],
+          "angle": 180
+        }
+      },
+      {
+        "id": "6ec3c1dd-f905-4f72-b9c7-f6b1592b51dc",
+        "name": "move",
+        "icon": "movement",
+        "accent": "warm",
+        "collapsed": false,
+        "gradient": {
+          "colors": [
+            "#d7f24a",
+            "#9be15d"
+          ],
+          "angle": 180
+        }
+      },
+      {
+        "id": "880529e2-5983-4ec8-a66c-c606470d7d03",
+        "name": "focus",
+        "icon": "favorite",
+        "accent": "info",
+        "collapsed": false,
+        "gradient": {
+          "colors": [
+            "#28d7e8",
+            "#36b5ff"
+          ],
+          "angle": 180
+        }
+      },
+      {
+        "id": "14bc894e-436e-4c33-92e4-e24c995758cc",
+        "name": "unwind",
+        "icon": "moon",
+        "accent": "secondary",
+        "collapsed": false,
+        "gradient": "secondary-pop"
+      }
+    ],
+    "rituals": [
+      {
+        "id": "04944046-fa51-46ae-a5e7-612d83b5a1d8",
+        "name": "water",
+        "emoji": "💧",
+        "groupId": "7f41f4ad-5ca9-417a-80e7-ecaaa11ee6e3",
+        "type": "numeric",
+        "goal": 64,
+        "unit": "oz",
+        "recurrence": {
+          "kind": "daily"
+        },
+        "startDate": "2026-10-08",
+        "createdAt": "2026-12-08T06:47:22.814Z",
+        "status": "active",
+        "connection": {
+          "metric": "water",
+          "since": "2026-11-16",
+          "unit": "oz",
+          "followGoal": true
+        }
+      },
+      {
+        "id": "4b747db2-2f66-4c5e-a23e-debf39330711",
+        "name": "vitamins",
+        "emoji": "💊",
+        "groupId": "7f41f4ad-5ca9-417a-80e7-ecaaa11ee6e3",
+        "type": "checkbox",
+        "goal": 1,
+        "unit": "check-in",
+        "recurrence": {
+          "kind": "daily"
+        },
+        "startDate": "2026-10-08",
+        "createdAt": "2026-12-08T06:47:22.814Z",
+        "status": "active"
+      },
+      {
+        "id": "fa0addb4-6475-47df-bd98-f93c3ebfe5fa",
+        "name": "gua sha",
+        "emoji": "🩷",
+        "groupId": "7f41f4ad-5ca9-417a-80e7-ecaaa11ee6e3",
+        "type": "checkbox",
+        "goal": 1,
+        "unit": "check-in",
+        "recurrence": {
+          "kind": "daily"
+        },
+        "startDate": "2026-10-08",
+        "createdAt": "2026-12-08T06:47:22.814Z",
+        "status": "active"
+      },
+      {
+        "id": "9977df1b-9d28-47f3-8560-33f43f6ef148",
+        "name": "no alcohol",
+        "emoji": "🚱",
+        "groupId": "7f41f4ad-5ca9-417a-80e7-ecaaa11ee6e3",
+        "type": "checkbox",
+        "goal": 1,
+        "unit": "check-in",
+        "recurrence": {
+          "kind": "daily"
+        },
+        "startDate": "2026-10-08",
+        "createdAt": "2026-12-08T06:47:22.814Z",
+        "status": "active"
+      },
+      {
+        "id": "0d1c8483-f3ef-4ad7-a6f1-5868194b576c",
+        "name": "steps",
+        "emoji": "👣",
+        "groupId": "6ec3c1dd-f905-4f72-b9c7-f6b1592b51dc",
+        "type": "numeric",
+        "goal": 8000,
+        "unit": "steps",
+        "recurrence": {
+          "kind": "daily"
+        },
+        "startDate": "2026-10-08",
+        "createdAt": "2026-12-08T06:47:22.814Z",
+        "status": "active"
+      },
+      {
+        "id": "3a801e0a-9976-4224-b87d-f9645c52fe55",
+        "name": "sunshine walk",
+        "emoji": "☀️",
+        "groupId": "6ec3c1dd-f905-4f72-b9c7-f6b1592b51dc",
+        "type": "checkbox",
+        "goal": 1,
+        "unit": "check-in",
+        "recurrence": {
+          "kind": "daily"
+        },
+        "startDate": "2026-10-08",
+        "createdAt": "2026-12-08T06:47:22.814Z",
+        "status": "active"
+      },
+      {
+        "id": "7d20cc60-be5c-4d59-bf23-f3b2a7945c31",
+        "name": "lift!",
+        "emoji": "🏋️",
+        "groupId": "6ec3c1dd-f905-4f72-b9c7-f6b1592b51dc",
+        "type": "checkbox",
+        "goal": 1,
+        "unit": "check-in",
+        "recurrence": {
+          "kind": "daily"
+        },
+        "startDate": "2026-10-08",
+        "createdAt": "2026-12-08T06:47:22.814Z",
+        "status": "active",
+        "timesPerWeek": 4
+      },
+      {
+        "id": "d2e2f199-30db-426e-8ebd-1846b89b2dc2",
+        "name": "read a book",
+        "emoji": "📖",
+        "groupId": "880529e2-5983-4ec8-a66c-c606470d7d03",
+        "type": "duration",
+        "goal": 20,
+        "unit": "min",
+        "recurrence": {
+          "kind": "daily"
+        },
+        "startDate": "2026-10-08",
+        "createdAt": "2026-12-08T06:47:22.814Z",
+        "status": "active"
+      },
+      {
+        "id": "1720a852-c638-4e13-b3eb-4d797304fd35",
+        "name": "journal",
+        "emoji": "✏️",
+        "groupId": "880529e2-5983-4ec8-a66c-c606470d7d03",
+        "type": "checkbox",
+        "goal": 1,
+        "unit": "check-in",
+        "recurrence": {
+          "kind": "daily"
+        },
+        "startDate": "2026-10-08",
+        "createdAt": "2026-12-08T06:47:22.814Z",
+        "status": "active"
+      },
+      {
+        "id": "fa94a69a-ac14-4258-bff6-1d6bf9d9b96d",
+        "name": "meditate",
+        "emoji": "🪷",
+        "groupId": "880529e2-5983-4ec8-a66c-c606470d7d03",
+        "type": "duration",
+        "goal": 20,
+        "unit": "min",
+        "recurrence": {
+          "kind": "daily"
+        },
+        "startDate": "2026-10-08",
+        "createdAt": "2026-12-08T06:47:22.814Z",
+        "status": "active"
+      },
+      {
+        "id": "6cd8ac70-d3db-4f2f-9f07-bed38ba48d87",
+        "name": "in bed by 11:30",
+        "emoji": "🛏️",
+        "groupId": "14bc894e-436e-4c33-92e4-e24c995758cc",
+        "type": "checkbox",
+        "goal": 1,
+        "unit": "check-in",
+        "recurrence": {
+          "kind": "weekdays",
+          "weekdays": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "startDate": "2026-10-08",
+        "createdAt": "2026-12-08T06:47:22.814Z",
+        "status": "active"
+      },
+      {
+        "id": "5b894b8e-ba8e-4e07-860a-66e4afb169c1",
+        "name": "nighttime skincare",
+        "emoji": "🌙",
+        "groupId": "14bc894e-436e-4c33-92e4-e24c995758cc",
+        "type": "checkbox",
+        "goal": 1,
+        "unit": "check-in",
+        "recurrence": {
+          "kind": "daily"
+        },
+        "startDate": "2026-10-08",
+        "createdAt": "2026-12-08T06:47:22.814Z",
+        "status": "active"
+      }
+    ],
+    "entries": [
+      {
+        "id": "788c1279-0850-4c91-9449-f5ae9e38ea07",
+        "ritualId": "4b747db2-2f66-4c5e-a23e-debf39330711",
+        "date": "2026-12-07",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "401008e9-f0a2-4567-bec2-f4795e3aba32",
+        "ritualId": "fa0addb4-6475-47df-bd98-f93c3ebfe5fa",
+        "date": "2026-12-07",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "af8d76d5-2625-4670-a150-f1ecf652173f",
+        "ritualId": "9977df1b-9d28-47f3-8560-33f43f6ef148",
+        "date": "2026-12-07",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "3e4406e0-30c7-4c5b-b38c-093674b79257",
+        "ritualId": "0d1c8483-f3ef-4ad7-a6f1-5868194b576c",
+        "date": "2026-12-07",
+        "value": 8000,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "df44f854-78d1-4de6-b0e9-5946c2f41974",
+        "ritualId": "7d20cc60-be5c-4d59-bf23-f3b2a7945c31",
+        "date": "2026-12-07",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "d3733b32-8fdf-4ddd-baa2-954694457cdb",
+        "ritualId": "d2e2f199-30db-426e-8ebd-1846b89b2dc2",
+        "date": "2026-12-07",
+        "value": 0,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "b03e3648-3574-4f08-9e1d-0e33bfdd1eec",
+        "ritualId": "1720a852-c638-4e13-b3eb-4d797304fd35",
+        "date": "2026-12-07",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "652fcd4f-d091-4c26-a049-19067c1b94aa",
+        "ritualId": "fa94a69a-ac14-4258-bff6-1d6bf9d9b96d",
+        "date": "2026-12-07",
+        "value": 10,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "1101f568-8a40-4a7d-91c7-c1b1cbd14b1c",
+        "ritualId": "5b894b8e-ba8e-4e07-860a-66e4afb169c1",
+        "date": "2026-12-07",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "2881f94a-ba25-4bd4-a949-9fd318106b06",
+        "ritualId": "04944046-fa51-46ae-a5e7-612d83b5a1d8",
+        "date": "2026-12-06",
+        "value": 64,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "7691944a-1a97-414a-ab1a-a36d792546e9",
+        "ritualId": "4b747db2-2f66-4c5e-a23e-debf39330711",
+        "date": "2026-12-06",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "2ffbdbe8-be72-49d8-a739-9fa5195fe9db",
+        "ritualId": "fa0addb4-6475-47df-bd98-f93c3ebfe5fa",
+        "date": "2026-12-06",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "5f1445b3-94df-44ec-9acf-6075c54d7945",
+        "ritualId": "9977df1b-9d28-47f3-8560-33f43f6ef148",
+        "date": "2026-12-06",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "e92b471b-bac2-4d5a-b5cc-6d8d23172acb",
+        "ritualId": "3a801e0a-9976-4224-b87d-f9645c52fe55",
+        "date": "2026-12-06",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "2cb5b720-2f18-4c9b-a0de-52b4fa2d10de",
+        "ritualId": "7d20cc60-be5c-4d59-bf23-f3b2a7945c31",
+        "date": "2026-12-06",
+        "value": 0,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "3dfb8f0c-82ab-4b8e-a4c9-8c696aeef304",
+        "ritualId": "d2e2f199-30db-426e-8ebd-1846b89b2dc2",
+        "date": "2026-12-06",
+        "value": 20,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "b96b8eca-32d2-41b1-b634-198b17acf105",
+        "ritualId": "1720a852-c638-4e13-b3eb-4d797304fd35",
+        "date": "2026-12-06",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "c16b11c2-4777-4d2c-975b-3b5b4a7cd302",
+        "ritualId": "6cd8ac70-d3db-4f2f-9f07-bed38ba48d87",
+        "date": "2026-12-06",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "9898c870-c44a-4c1c-a8f0-017cf9a6f60a",
+        "ritualId": "5b894b8e-ba8e-4e07-860a-66e4afb169c1",
+        "date": "2026-12-06",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "0f3f3e1f-ef8e-4ad6-9448-35e8a5968f9b",
+        "ritualId": "04944046-fa51-46ae-a5e7-612d83b5a1d8",
+        "date": "2026-12-05",
+        "value": 64,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "fe5df7b3-e8d8-4263-9369-a26d4e493869",
+        "ritualId": "4b747db2-2f66-4c5e-a23e-debf39330711",
+        "date": "2026-12-05",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "5c164a78-d289-4aa4-b685-6d475af495a8",
+        "ritualId": "fa0addb4-6475-47df-bd98-f93c3ebfe5fa",
+        "date": "2026-12-05",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "49887b7b-18ce-4845-aeee-40e7df80149c",
+        "ritualId": "0d1c8483-f3ef-4ad7-a6f1-5868194b576c",
+        "date": "2026-12-05",
+        "value": 4000,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "30df17ef-b702-4b30-ad63-d799c4435131",
+        "ritualId": "3a801e0a-9976-4224-b87d-f9645c52fe55",
+        "date": "2026-12-05",
+        "value": 0,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "17f4bd39-9a6c-4527-8b7c-30ce249dca45",
+        "ritualId": "7d20cc60-be5c-4d59-bf23-f3b2a7945c31",
+        "date": "2026-12-05",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "1eadba7c-a11d-4045-85fd-36b7ab1d48d1",
+        "ritualId": "d2e2f199-30db-426e-8ebd-1846b89b2dc2",
+        "date": "2026-12-05",
+        "value": 10,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "80576adf-40d0-4487-960d-a8c8044f4916",
+        "ritualId": "fa94a69a-ac14-4258-bff6-1d6bf9d9b96d",
+        "date": "2026-12-05",
+        "value": 20,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "dd65a4ee-2cf8-4cf9-95b6-e45629248321",
+        "ritualId": "6cd8ac70-d3db-4f2f-9f07-bed38ba48d87",
+        "date": "2026-12-05",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "1d83411f-13e0-4bc5-addc-9d8c22324777",
+        "ritualId": "5b894b8e-ba8e-4e07-860a-66e4afb169c1",
+        "date": "2026-12-05",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "cd8216de-78fc-4384-a5a7-11e31278b7ac",
+        "ritualId": "04944046-fa51-46ae-a5e7-612d83b5a1d8",
+        "date": "2026-12-04",
+        "value": 32,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "ed02ec67-5bf1-43ff-9078-a02e169b0090",
+        "ritualId": "4b747db2-2f66-4c5e-a23e-debf39330711",
+        "date": "2026-12-04",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "a3bcc01c-3ada-45cf-aabd-db06e55ec185",
+        "ritualId": "9977df1b-9d28-47f3-8560-33f43f6ef148",
+        "date": "2026-12-04",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "76763c2d-d41d-4787-a2c2-6478e8c57ce1",
+        "ritualId": "0d1c8483-f3ef-4ad7-a6f1-5868194b576c",
+        "date": "2026-12-04",
+        "value": 0,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "80d0bbdd-27f7-4b71-bee3-8e6a34d5ae87",
+        "ritualId": "3a801e0a-9976-4224-b87d-f9645c52fe55",
+        "date": "2026-12-04",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "100c2c71-62ff-43e0-89cc-3940b5ee78f7",
+        "ritualId": "7d20cc60-be5c-4d59-bf23-f3b2a7945c31",
+        "date": "2026-12-04",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "94b7ff86-f6bc-4594-87b1-4a715ca43259",
+        "ritualId": "1720a852-c638-4e13-b3eb-4d797304fd35",
+        "date": "2026-12-04",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "e1440e84-1307-4bb9-9721-9fa741a3ae34",
+        "ritualId": "fa94a69a-ac14-4258-bff6-1d6bf9d9b96d",
+        "date": "2026-12-04",
+        "value": 10,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "a7caa265-ef0b-46d0-b423-2c123cec1893",
+        "ritualId": "6cd8ac70-d3db-4f2f-9f07-bed38ba48d87",
+        "date": "2026-12-04",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "19d1e9b2-6073-4c13-bd44-e42a5800cfc2",
+        "ritualId": "5b894b8e-ba8e-4e07-860a-66e4afb169c1",
+        "date": "2026-12-04",
+        "value": 0,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "947d35c5-8be9-44ff-93cf-206b6f367e63",
+        "ritualId": "04944046-fa51-46ae-a5e7-612d83b5a1d8",
+        "date": "2026-12-03",
+        "value": 64,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "3657da33-5285-4739-ad2c-3b5adc50e1d2",
+        "ritualId": "fa0addb4-6475-47df-bd98-f93c3ebfe5fa",
+        "date": "2026-12-03",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "db1bb348-fb94-4035-bc9d-960c7e61552b",
+        "ritualId": "9977df1b-9d28-47f3-8560-33f43f6ef148",
+        "date": "2026-12-03",
+        "value": 0,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "4b8c0f9b-4703-41e2-9975-7578a9122c7e",
+        "ritualId": "0d1c8483-f3ef-4ad7-a6f1-5868194b576c",
+        "date": "2026-12-03",
+        "value": 8000,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "e0640c98-7a11-4a4f-ba0b-d2f6043b1b3c",
+        "ritualId": "3a801e0a-9976-4224-b87d-f9645c52fe55",
+        "date": "2026-12-03",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "c37c2ea9-526f-4a16-83ca-9eba15026c0b",
+        "ritualId": "d2e2f199-30db-426e-8ebd-1846b89b2dc2",
+        "date": "2026-12-03",
+        "value": 20,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "61f8a549-35a6-4fa1-8173-3e458eaa3244",
+        "ritualId": "1720a852-c638-4e13-b3eb-4d797304fd35",
+        "date": "2026-12-03",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "4597a8be-85d8-4967-addb-5f744655a05d",
+        "ritualId": "fa94a69a-ac14-4258-bff6-1d6bf9d9b96d",
+        "date": "2026-12-03",
+        "value": 20,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "11cb441d-ef91-4658-8c8e-a915e17b33e4",
+        "ritualId": "6cd8ac70-d3db-4f2f-9f07-bed38ba48d87",
+        "date": "2026-12-03",
+        "value": 0,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "8b377ef4-e7cd-4d23-aa4e-b2b2af49488d",
+        "ritualId": "4b747db2-2f66-4c5e-a23e-debf39330711",
+        "date": "2026-12-02",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "35b553a1-8ade-4b82-8259-80b39549efaf",
+        "ritualId": "fa0addb4-6475-47df-bd98-f93c3ebfe5fa",
+        "date": "2026-12-02",
+        "value": 0,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "939aff4d-8150-4ea6-8604-778703995632",
+        "ritualId": "9977df1b-9d28-47f3-8560-33f43f6ef148",
+        "date": "2026-12-02",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "37047d71-9959-4418-8787-619a6db76407",
+        "ritualId": "0d1c8483-f3ef-4ad7-a6f1-5868194b576c",
+        "date": "2026-12-02",
+        "value": 4000,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "40cc109b-a465-4e7a-9833-92fe5f558a75",
+        "ritualId": "7d20cc60-be5c-4d59-bf23-f3b2a7945c31",
+        "date": "2026-12-02",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "2019ee0e-5269-42db-9852-1f0377162e65",
+        "ritualId": "d2e2f199-30db-426e-8ebd-1846b89b2dc2",
+        "date": "2026-12-02",
+        "value": 10,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "409690b1-93ee-4ec8-bf77-89817a3739c6",
+        "ritualId": "1720a852-c638-4e13-b3eb-4d797304fd35",
+        "date": "2026-12-02",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "2e59ef5f-2474-4649-90e1-375b08e92a0b",
+        "ritualId": "fa94a69a-ac14-4258-bff6-1d6bf9d9b96d",
+        "date": "2026-12-02",
+        "value": 0,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "47fa754a-d137-42a8-9ee5-acb3f3a9d06b",
+        "ritualId": "5b894b8e-ba8e-4e07-860a-66e4afb169c1",
+        "date": "2026-12-02",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "dc23c276-f22d-49a5-8ed1-d12fda987b8c",
+        "ritualId": "04944046-fa51-46ae-a5e7-612d83b5a1d8",
+        "date": "2026-12-01",
+        "value": 32,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "f174fff3-fb20-44d9-8467-05148d946952",
+        "ritualId": "4b747db2-2f66-4c5e-a23e-debf39330711",
+        "date": "2026-12-01",
+        "value": 0,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "b73cff71-8cbf-43cc-b828-b84bdf13cf37",
+        "ritualId": "fa0addb4-6475-47df-bd98-f93c3ebfe5fa",
+        "date": "2026-12-01",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "52905404-a4b4-46f6-b41e-ab82e0be655e",
+        "ritualId": "9977df1b-9d28-47f3-8560-33f43f6ef148",
+        "date": "2026-12-01",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "f8f8a37a-7713-4842-9ae4-144a1aab9cee",
+        "ritualId": "3a801e0a-9976-4224-b87d-f9645c52fe55",
+        "date": "2026-12-01",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "f9cac618-905d-494c-bee7-87e57bc85ea4",
+        "ritualId": "7d20cc60-be5c-4d59-bf23-f3b2a7945c31",
+        "date": "2026-12-01",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "fbd76360-8ccd-4a28-9365-4ee6bf00d8e0",
+        "ritualId": "d2e2f199-30db-426e-8ebd-1846b89b2dc2",
+        "date": "2026-12-01",
+        "value": 20,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "8114d9ac-a6fc-4f9e-9ea6-3beeb7d473fb",
+        "ritualId": "1720a852-c638-4e13-b3eb-4d797304fd35",
+        "date": "2026-12-01",
+        "value": 0,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "7bcdaf61-ea84-460d-a193-f64d374f796e",
+        "ritualId": "6cd8ac70-d3db-4f2f-9f07-bed38ba48d87",
+        "date": "2026-12-01",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "e3a1ec9b-a6d9-44fa-8c8a-90d240957029",
+        "ritualId": "5b894b8e-ba8e-4e07-860a-66e4afb169c1",
+        "date": "2026-12-01",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "e04f84a7-a63f-48e2-af9b-0b555c67f5f8",
+        "ritualId": "04944046-fa51-46ae-a5e7-612d83b5a1d8",
+        "date": "2026-11-30",
+        "value": 0,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "fe7839cb-7c51-4a1e-83b8-eadf5b9e8017",
+        "ritualId": "4b747db2-2f66-4c5e-a23e-debf39330711",
+        "date": "2026-11-30",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "8bb54425-4b63-43ef-82cc-08bfc92921c8",
+        "ritualId": "fa0addb4-6475-47df-bd98-f93c3ebfe5fa",
+        "date": "2026-11-30",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "1e4d38f8-ef77-426b-8698-d453d9261cdc",
+        "ritualId": "0d1c8483-f3ef-4ad7-a6f1-5868194b576c",
+        "date": "2026-11-30",
+        "value": 8000,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "c945cc40-68da-4205-9bec-dccbd8393efb",
+        "ritualId": "3a801e0a-9976-4224-b87d-f9645c52fe55",
+        "date": "2026-11-30",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "71cc358d-6957-44b6-a09f-62c8bd63dcbb",
+        "ritualId": "7d20cc60-be5c-4d59-bf23-f3b2a7945c31",
+        "date": "2026-11-30",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "8ea725ed-98dd-4df5-89e2-ff4f58d27a5b",
+        "ritualId": "d2e2f199-30db-426e-8ebd-1846b89b2dc2",
+        "date": "2026-11-30",
+        "value": 0,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "d4b861a8-022a-4a7b-855a-b6d1c0bb31af",
+        "ritualId": "fa94a69a-ac14-4258-bff6-1d6bf9d9b96d",
+        "date": "2026-11-30",
+        "value": 20,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "6f8fb5f9-df93-4766-9e94-d991345874cb",
+        "ritualId": "6cd8ac70-d3db-4f2f-9f07-bed38ba48d87",
+        "date": "2026-11-30",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "a0b1c82e-6804-40e8-a69b-4aa47d3cc71a",
+        "ritualId": "5b894b8e-ba8e-4e07-860a-66e4afb169c1",
+        "date": "2026-11-30",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "efbac112-0060-4ac7-86eb-f69ecae5961e",
+        "ritualId": "04944046-fa51-46ae-a5e7-612d83b5a1d8",
+        "date": "2026-11-29",
+        "value": 64,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "1b608b9d-1376-46eb-b519-1599a3bb6ee5",
+        "ritualId": "4b747db2-2f66-4c5e-a23e-debf39330711",
+        "date": "2026-11-29",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "a2d31f56-d90a-4251-b596-b240bae60611",
+        "ritualId": "9977df1b-9d28-47f3-8560-33f43f6ef148",
+        "date": "2026-11-29",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "184bfc15-ce7a-405a-b2de-3baca45c8496",
+        "ritualId": "0d1c8483-f3ef-4ad7-a6f1-5868194b576c",
+        "date": "2026-11-29",
+        "value": 4000,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "a1a9af48-486b-4538-9172-4c72181cfe81",
+        "ritualId": "3a801e0a-9976-4224-b87d-f9645c52fe55",
+        "date": "2026-11-29",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "6e23a562-3e46-47c5-9bd3-b36d56ddacc4",
+        "ritualId": "7d20cc60-be5c-4d59-bf23-f3b2a7945c31",
+        "date": "2026-11-29",
+        "value": 0,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "30d64cfd-0641-42ff-9bae-f2d5de17d59a",
+        "ritualId": "1720a852-c638-4e13-b3eb-4d797304fd35",
+        "date": "2026-11-29",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "b7110dee-1072-49ee-a09a-002b6890d1f2",
+        "ritualId": "fa94a69a-ac14-4258-bff6-1d6bf9d9b96d",
+        "date": "2026-11-29",
+        "value": 20,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "2ce0c97e-f8d2-410a-aacf-56365d727a92",
+        "ritualId": "6cd8ac70-d3db-4f2f-9f07-bed38ba48d87",
+        "date": "2026-11-29",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "3dfe46ed-7ea4-43b1-912e-b30f111f843d",
+        "ritualId": "5b894b8e-ba8e-4e07-860a-66e4afb169c1",
+        "date": "2026-11-29",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "ca6ec5e7-7ff0-463a-bcb9-7f1ff5aaee9b",
+        "ritualId": "04944046-fa51-46ae-a5e7-612d83b5a1d8",
+        "date": "2026-11-28",
+        "value": 32,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "2f12914a-4594-4655-95ab-5ac50ea74a77",
+        "ritualId": "fa0addb4-6475-47df-bd98-f93c3ebfe5fa",
+        "date": "2026-11-28",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "e8f995d2-8c5f-4bac-8e65-31e6502c9ac3",
+        "ritualId": "9977df1b-9d28-47f3-8560-33f43f6ef148",
+        "date": "2026-11-28",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "82401bae-c520-4505-85a9-aee9288ca7fc",
+        "ritualId": "0d1c8483-f3ef-4ad7-a6f1-5868194b576c",
+        "date": "2026-11-28",
+        "value": 8000,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "224b2cc0-1951-45f4-82e6-7927c1e8138f",
+        "ritualId": "3a801e0a-9976-4224-b87d-f9645c52fe55",
+        "date": "2026-11-28",
+        "value": 0,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "419f4a47-4d31-4951-b1a3-10f73183c039",
+        "ritualId": "d2e2f199-30db-426e-8ebd-1846b89b2dc2",
+        "date": "2026-11-28",
+        "value": 20,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "977a4043-a498-4a6e-a9df-5f3606ee5bd3",
+        "ritualId": "1720a852-c638-4e13-b3eb-4d797304fd35",
+        "date": "2026-11-28",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "939c1671-e6c7-404a-b4ac-1eba625c49c3",
+        "ritualId": "fa94a69a-ac14-4258-bff6-1d6bf9d9b96d",
+        "date": "2026-11-28",
+        "value": 10,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "3faed776-bf0b-4577-af15-4ca6f3df887a",
+        "ritualId": "6cd8ac70-d3db-4f2f-9f07-bed38ba48d87",
+        "date": "2026-11-28",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "70895fc8-7a68-476e-836e-dca536ae20d8",
+        "ritualId": "4b747db2-2f66-4c5e-a23e-debf39330711",
+        "date": "2026-11-27",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "30913cbf-652f-47ec-b81c-ed046837f86b",
+        "ritualId": "fa0addb4-6475-47df-bd98-f93c3ebfe5fa",
+        "date": "2026-11-27",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "452faf5a-e1f5-4480-8684-abe0ee1693c9",
+        "ritualId": "9977df1b-9d28-47f3-8560-33f43f6ef148",
+        "date": "2026-11-27",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "684dd064-902b-4637-bcdf-7cc1125c49db",
+        "ritualId": "0d1c8483-f3ef-4ad7-a6f1-5868194b576c",
+        "date": "2026-11-27",
+        "value": 0,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "ef494392-5307-44cb-84a6-35cd3e96a97c",
+        "ritualId": "7d20cc60-be5c-4d59-bf23-f3b2a7945c31",
+        "date": "2026-11-27",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "2ac61b6c-d152-4a47-a5cc-86fab01c9483",
+        "ritualId": "d2e2f199-30db-426e-8ebd-1846b89b2dc2",
+        "date": "2026-11-27",
+        "value": 20,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "e9366e14-2b29-4a2f-8045-14e3126d929f",
+        "ritualId": "1720a852-c638-4e13-b3eb-4d797304fd35",
+        "date": "2026-11-27",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "f802cbed-b766-4880-a508-fe5c00aaadd0",
+        "ritualId": "fa94a69a-ac14-4258-bff6-1d6bf9d9b96d",
+        "date": "2026-11-27",
+        "value": 20,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "7196179b-1d2f-4491-b71a-af6c5ab7b623",
+        "ritualId": "5b894b8e-ba8e-4e07-860a-66e4afb169c1",
+        "date": "2026-11-27",
+        "value": 0,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "1742e5bc-08ce-4289-b268-6cd50e0bdb20",
+        "ritualId": "04944046-fa51-46ae-a5e7-612d83b5a1d8",
+        "date": "2026-11-26",
+        "value": 64,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "bda4bd7d-1167-4b99-bbbe-da29631e5684",
+        "ritualId": "4b747db2-2f66-4c5e-a23e-debf39330711",
+        "date": "2026-11-26",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "3c527371-76e6-4bc3-be3b-5b4d2a10c526",
+        "ritualId": "fa0addb4-6475-47df-bd98-f93c3ebfe5fa",
+        "date": "2026-11-26",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "c10c016f-7316-4b64-bda7-3c25953ec62d",
+        "ritualId": "9977df1b-9d28-47f3-8560-33f43f6ef148",
+        "date": "2026-11-26",
+        "value": 0,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "22eb0730-2627-43ea-bcc5-de5370764943",
+        "ritualId": "3a801e0a-9976-4224-b87d-f9645c52fe55",
+        "date": "2026-11-26",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "6d3c2096-ce47-41c1-8e83-9c1b63b462d5",
+        "ritualId": "7d20cc60-be5c-4d59-bf23-f3b2a7945c31",
+        "date": "2026-11-26",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "7901eee0-ba28-4e02-bcf3-a19031910e63",
+        "ritualId": "d2e2f199-30db-426e-8ebd-1846b89b2dc2",
+        "date": "2026-11-26",
+        "value": 10,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "c39a51ed-41a0-4e3f-9462-abb230e01db9",
+        "ritualId": "1720a852-c638-4e13-b3eb-4d797304fd35",
+        "date": "2026-11-26",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "658e77da-d60d-4d46-b494-d43e8ee9d172",
+        "ritualId": "6cd8ac70-d3db-4f2f-9f07-bed38ba48d87",
+        "date": "2026-11-26",
+        "value": 0,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "da97b159-8a02-498c-8a75-7b4232370497",
+        "ritualId": "5b894b8e-ba8e-4e07-860a-66e4afb169c1",
+        "date": "2026-11-26",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "0b9bf176-7f99-4a00-9f6c-f453a61aa54a",
+        "ritualId": "04944046-fa51-46ae-a5e7-612d83b5a1d8",
+        "date": "2026-11-25",
+        "value": 32,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "308ddea5-2cbb-4dd6-8e24-ba43770be657",
+        "ritualId": "4b747db2-2f66-4c5e-a23e-debf39330711",
+        "date": "2026-11-25",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "4ec9bba7-63ee-4a53-a73e-4d2c69642287",
+        "ritualId": "fa0addb4-6475-47df-bd98-f93c3ebfe5fa",
+        "date": "2026-11-25",
+        "value": 0,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "613d1dd9-de40-463c-9f36-a079bb911701",
+        "ritualId": "0d1c8483-f3ef-4ad7-a6f1-5868194b576c",
+        "date": "2026-11-25",
+        "value": 8000,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "6beba747-3a6e-49fa-a4bb-8ca1cd336aa9",
+        "ritualId": "3a801e0a-9976-4224-b87d-f9645c52fe55",
+        "date": "2026-11-25",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "03c3d685-42d4-4a18-b4a5-cb7c6efb9e49",
+        "ritualId": "7d20cc60-be5c-4d59-bf23-f3b2a7945c31",
+        "date": "2026-11-25",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "4132f74c-cbd8-44b2-b54d-8a5b4a2f0e0b",
+        "ritualId": "d2e2f199-30db-426e-8ebd-1846b89b2dc2",
+        "date": "2026-11-25",
+        "value": 20,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "0811a7c3-37db-4274-9f62-7f09a3e7ddd7",
+        "ritualId": "fa94a69a-ac14-4258-bff6-1d6bf9d9b96d",
+        "date": "2026-11-25",
+        "value": 0,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "fb13859f-bc97-49c0-b5a3-c4efff5c7666",
+        "ritualId": "6cd8ac70-d3db-4f2f-9f07-bed38ba48d87",
+        "date": "2026-11-25",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "9c4904bb-e379-4916-82c2-8a8b7c87c6f4",
+        "ritualId": "5b894b8e-ba8e-4e07-860a-66e4afb169c1",
+        "date": "2026-11-25",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "8a3ebd11-4fe8-4844-956e-bc625b0272b5",
+        "ritualId": "04944046-fa51-46ae-a5e7-612d83b5a1d8",
+        "date": "2026-11-24",
+        "value": 64,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "8725ee88-1581-4f47-b9f7-80669bcda5cc",
+        "ritualId": "4b747db2-2f66-4c5e-a23e-debf39330711",
+        "date": "2026-11-24",
+        "value": 0,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "51399a44-8bfb-4678-9721-b50bdeb39d65",
+        "ritualId": "9977df1b-9d28-47f3-8560-33f43f6ef148",
+        "date": "2026-11-24",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "a7c96a06-d544-4242-afaa-82ce7d0aaf71",
+        "ritualId": "0d1c8483-f3ef-4ad7-a6f1-5868194b576c",
+        "date": "2026-11-24",
+        "value": 8000,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "e1756820-5e33-4b4f-9da4-d8d6f16d4cb0",
+        "ritualId": "3a801e0a-9976-4224-b87d-f9645c52fe55",
+        "date": "2026-11-24",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "cabf8c9d-900e-4ccf-a91f-11569e771d97",
+        "ritualId": "7d20cc60-be5c-4d59-bf23-f3b2a7945c31",
+        "date": "2026-11-24",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "153d2a12-df07-4ca3-9ad7-fa32597243e0",
+        "ritualId": "1720a852-c638-4e13-b3eb-4d797304fd35",
+        "date": "2026-11-24",
+        "value": 0,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "c38451e9-3cb1-487a-b638-f09c8070831e",
+        "ritualId": "fa94a69a-ac14-4258-bff6-1d6bf9d9b96d",
+        "date": "2026-11-24",
+        "value": 20,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "f3b7e339-fe29-4bf5-b24f-f6aa79062b2b",
+        "ritualId": "6cd8ac70-d3db-4f2f-9f07-bed38ba48d87",
+        "date": "2026-11-24",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "93e226e0-5bbd-4297-87bf-6fa981f491ef",
+        "ritualId": "5b894b8e-ba8e-4e07-860a-66e4afb169c1",
+        "date": "2026-11-24",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "f87c9420-9024-436c-a707-3e050eb352d2",
+        "ritualId": "04944046-fa51-46ae-a5e7-612d83b5a1d8",
+        "date": "2026-11-23",
+        "value": 0,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "8a1ea058-f4d2-4c7f-bf0f-4e9db575ccb7",
+        "ritualId": "fa0addb4-6475-47df-bd98-f93c3ebfe5fa",
+        "date": "2026-11-23",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "78e3f998-915a-4f87-aafe-51e39720335f",
+        "ritualId": "9977df1b-9d28-47f3-8560-33f43f6ef148",
+        "date": "2026-11-23",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "33bb1164-cfd1-4f59-8f3c-78a8610b3769",
+        "ritualId": "0d1c8483-f3ef-4ad7-a6f1-5868194b576c",
+        "date": "2026-11-23",
+        "value": 4000,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "086ab9f7-d73a-4eae-bc6e-1128bc55eb96",
+        "ritualId": "3a801e0a-9976-4224-b87d-f9645c52fe55",
+        "date": "2026-11-23",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "28a5fead-7c96-420d-b592-b91b482cf715",
+        "ritualId": "d2e2f199-30db-426e-8ebd-1846b89b2dc2",
+        "date": "2026-11-23",
+        "value": 0,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "99c503bc-6314-4dc1-8025-cdf851e8161f",
+        "ritualId": "1720a852-c638-4e13-b3eb-4d797304fd35",
+        "date": "2026-11-23",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "87ae067a-c0ba-4319-9a55-99dc2c11c0dd",
+        "ritualId": "fa94a69a-ac14-4258-bff6-1d6bf9d9b96d",
+        "date": "2026-11-23",
+        "value": 20,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "ca6dd09d-0b08-445e-bbdf-bf33831a5d67",
+        "ritualId": "6cd8ac70-d3db-4f2f-9f07-bed38ba48d87",
+        "date": "2026-11-23",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "483ed8c6-9531-4d64-bbbe-5ad8bbea5f92",
+        "ritualId": "4b747db2-2f66-4c5e-a23e-debf39330711",
+        "date": "2026-11-22",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "1f52024e-9549-4210-82ef-85f5c9e30913",
+        "ritualId": "fa0addb4-6475-47df-bd98-f93c3ebfe5fa",
+        "date": "2026-11-22",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "c125f5e0-18d4-4dd2-bcad-0b982ef84790",
+        "ritualId": "9977df1b-9d28-47f3-8560-33f43f6ef148",
+        "date": "2026-11-22",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "7ca83598-a505-4a54-bc2b-7619f752f9f9",
+        "ritualId": "0d1c8483-f3ef-4ad7-a6f1-5868194b576c",
+        "date": "2026-11-22",
+        "value": 8000,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "57fa692f-a0a3-469e-953c-38b8602c906e",
+        "ritualId": "7d20cc60-be5c-4d59-bf23-f3b2a7945c31",
+        "date": "2026-11-22",
+        "value": 0,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "6bc9e052-7b75-4bd1-9e02-697e41fbdb52",
+        "ritualId": "d2e2f199-30db-426e-8ebd-1846b89b2dc2",
+        "date": "2026-11-22",
+        "value": 20,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "6c9e6bd5-8725-4adb-a852-eed1c0861b16",
+        "ritualId": "1720a852-c638-4e13-b3eb-4d797304fd35",
+        "date": "2026-11-22",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "ac636238-f029-4a63-95c7-8abfdfa6a179",
+        "ritualId": "fa94a69a-ac14-4258-bff6-1d6bf9d9b96d",
+        "date": "2026-11-22",
+        "value": 10,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "e2ef6f9a-ca48-491a-9df1-b15838176f99",
+        "ritualId": "5b894b8e-ba8e-4e07-860a-66e4afb169c1",
+        "date": "2026-11-22",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "e6af6de5-430f-4275-88c4-c508d8a27c58",
+        "ritualId": "04944046-fa51-46ae-a5e7-612d83b5a1d8",
+        "date": "2026-11-21",
+        "value": 64,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "ab054b9a-3c4a-496e-be5c-d0a69990819a",
+        "ritualId": "4b747db2-2f66-4c5e-a23e-debf39330711",
+        "date": "2026-11-21",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "45367434-1a90-4942-9598-75371c4683a7",
+        "ritualId": "fa0addb4-6475-47df-bd98-f93c3ebfe5fa",
+        "date": "2026-11-21",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "a2ed1bce-ea01-4c86-9159-3d24d15982e5",
+        "ritualId": "9977df1b-9d28-47f3-8560-33f43f6ef148",
+        "date": "2026-11-21",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "999250c5-bbe3-4b55-9327-d06f895c3160",
+        "ritualId": "3a801e0a-9976-4224-b87d-f9645c52fe55",
+        "date": "2026-11-21",
+        "value": 0,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "a6d5109c-69f5-43ac-8d1f-14c35a6390b6",
+        "ritualId": "7d20cc60-be5c-4d59-bf23-f3b2a7945c31",
+        "date": "2026-11-21",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "eff02d23-d2dd-4851-ac50-abed043ffda0",
+        "ritualId": "d2e2f199-30db-426e-8ebd-1846b89b2dc2",
+        "date": "2026-11-21",
+        "value": 20,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "75f30fc4-d892-4ab7-b03f-e03d155863d8",
+        "ritualId": "1720a852-c638-4e13-b3eb-4d797304fd35",
+        "date": "2026-11-21",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "ea5e2bd5-619c-47f0-94d5-635df9e207e4",
+        "ritualId": "6cd8ac70-d3db-4f2f-9f07-bed38ba48d87",
+        "date": "2026-11-21",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "97c18685-4087-49e0-834f-0fba4bcc3619",
+        "ritualId": "5b894b8e-ba8e-4e07-860a-66e4afb169c1",
+        "date": "2026-11-21",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "c1aae99e-09c1-4c46-b0b6-59ec6f721cc9",
+        "ritualId": "04944046-fa51-46ae-a5e7-612d83b5a1d8",
+        "date": "2026-11-20",
+        "value": 64,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "2a0b9ae5-058e-4889-8be0-e86a654fb290",
+        "ritualId": "4b747db2-2f66-4c5e-a23e-debf39330711",
+        "date": "2026-11-20",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "f33e2f76-ceee-4bb6-980c-e08e84bdff0b",
+        "ritualId": "fa0addb4-6475-47df-bd98-f93c3ebfe5fa",
+        "date": "2026-11-20",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "fd65cdf8-c916-490e-98d3-044e537dac6a",
+        "ritualId": "0d1c8483-f3ef-4ad7-a6f1-5868194b576c",
+        "date": "2026-11-20",
+        "value": 0,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "f6f6177c-9493-43a0-81c8-7009534f104c",
+        "ritualId": "3a801e0a-9976-4224-b87d-f9645c52fe55",
+        "date": "2026-11-20",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "1e27cd88-9014-429a-8fc8-51afe8502824",
+        "ritualId": "7d20cc60-be5c-4d59-bf23-f3b2a7945c31",
+        "date": "2026-11-20",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "580dee3b-85e6-4324-9bd3-424a18808613",
+        "ritualId": "d2e2f199-30db-426e-8ebd-1846b89b2dc2",
+        "date": "2026-11-20",
+        "value": 10,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "e977fe65-0791-4f0c-af51-d64341d070de",
+        "ritualId": "fa94a69a-ac14-4258-bff6-1d6bf9d9b96d",
+        "date": "2026-11-20",
+        "value": 20,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "fc1bbd82-36d2-4972-9640-8b379292b653",
+        "ritualId": "6cd8ac70-d3db-4f2f-9f07-bed38ba48d87",
+        "date": "2026-11-20",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "20765375-d1de-4c3c-b315-8b9fd3b851a6",
+        "ritualId": "5b894b8e-ba8e-4e07-860a-66e4afb169c1",
+        "date": "2026-11-20",
+        "value": 0,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "7990f065-bc3a-4a74-b74b-7efaa0cc0751",
+        "ritualId": "04944046-fa51-46ae-a5e7-612d83b5a1d8",
+        "date": "2026-11-19",
+        "value": 32,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "bfac43f7-8995-4afe-9ceb-cfe7a9f6fe21",
+        "ritualId": "4b747db2-2f66-4c5e-a23e-debf39330711",
+        "date": "2026-11-19",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "8d069c13-cd17-439a-bb5c-e124a2995561",
+        "ritualId": "9977df1b-9d28-47f3-8560-33f43f6ef148",
+        "date": "2026-11-19",
+        "value": 0,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "1877d94e-e677-49b5-ae9d-d49a564e8e3a",
+        "ritualId": "0d1c8483-f3ef-4ad7-a6f1-5868194b576c",
+        "date": "2026-11-19",
+        "value": 8000,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "05e6d683-87ed-4d25-9c22-d1eadd7bc569",
+        "ritualId": "3a801e0a-9976-4224-b87d-f9645c52fe55",
+        "date": "2026-11-19",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "e1ca3c7b-135f-4f5c-9370-0d4ac5738d67",
+        "ritualId": "7d20cc60-be5c-4d59-bf23-f3b2a7945c31",
+        "date": "2026-11-19",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "872b4ebc-d2ad-467b-b9a0-1640026ba848",
+        "ritualId": "1720a852-c638-4e13-b3eb-4d797304fd35",
+        "date": "2026-11-19",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "278c4536-8ae5-488a-bbc8-e94dce5c933a",
+        "ritualId": "fa94a69a-ac14-4258-bff6-1d6bf9d9b96d",
+        "date": "2026-11-19",
+        "value": 10,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "27d43ac3-54c5-497a-a217-681b76c0ee80",
+        "ritualId": "6cd8ac70-d3db-4f2f-9f07-bed38ba48d87",
+        "date": "2026-11-19",
+        "value": 0,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "00488a89-f08e-41c2-ae75-32bcb6455abe",
+        "ritualId": "5b894b8e-ba8e-4e07-860a-66e4afb169c1",
+        "date": "2026-11-19",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "a8d9ee39-dfba-4cdf-aed1-ca12e14b4c92",
+        "ritualId": "04944046-fa51-46ae-a5e7-612d83b5a1d8",
+        "date": "2026-11-18",
+        "value": 64,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "73a09582-d7e0-4002-a5be-4b921dd48c90",
+        "ritualId": "fa0addb4-6475-47df-bd98-f93c3ebfe5fa",
+        "date": "2026-11-18",
+        "value": 0,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "c15c6970-93a4-44c8-bfe5-38369288739c",
+        "ritualId": "9977df1b-9d28-47f3-8560-33f43f6ef148",
+        "date": "2026-11-18",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "eeef16c6-9cd3-4bf7-bb37-25a2eb64fa23",
+        "ritualId": "0d1c8483-f3ef-4ad7-a6f1-5868194b576c",
+        "date": "2026-11-18",
+        "value": 8000,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "ae564eb6-7f6b-47d5-abf6-c9b7f07d9586",
+        "ritualId": "3a801e0a-9976-4224-b87d-f9645c52fe55",
+        "date": "2026-11-18",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "04100a97-b4fa-4cd0-9d15-b125dedaae05",
+        "ritualId": "d2e2f199-30db-426e-8ebd-1846b89b2dc2",
+        "date": "2026-11-18",
+        "value": 20,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "5eed5ba5-6d90-4fca-86e5-04ba080e6463",
+        "ritualId": "1720a852-c638-4e13-b3eb-4d797304fd35",
+        "date": "2026-11-18",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "0916eb69-c0ec-4f50-8f0e-f77ed5d26d5a",
+        "ritualId": "fa94a69a-ac14-4258-bff6-1d6bf9d9b96d",
+        "date": "2026-11-18",
+        "value": 0,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "6832bd68-2724-4e70-a6da-1c05874ea020",
+        "ritualId": "6cd8ac70-d3db-4f2f-9f07-bed38ba48d87",
+        "date": "2026-11-18",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "fbb2e8bf-40e3-48f9-990b-e38b630c64e4",
+        "ritualId": "4b747db2-2f66-4c5e-a23e-debf39330711",
+        "date": "2026-11-17",
+        "value": 0,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "07c23e15-f980-45fb-afa4-c9b6ba5675c8",
+        "ritualId": "fa0addb4-6475-47df-bd98-f93c3ebfe5fa",
+        "date": "2026-11-17",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "34f20bea-787d-43ff-b031-5663d4d2ae10",
+        "ritualId": "9977df1b-9d28-47f3-8560-33f43f6ef148",
+        "date": "2026-11-17",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "3628a9db-9f61-47a5-a607-e32366436e9c",
+        "ritualId": "0d1c8483-f3ef-4ad7-a6f1-5868194b576c",
+        "date": "2026-11-17",
+        "value": 4000,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "b9f9157b-0c3d-4364-ab66-f493340f45f3",
+        "ritualId": "7d20cc60-be5c-4d59-bf23-f3b2a7945c31",
+        "date": "2026-11-17",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "b4c02786-9a96-477d-932e-1b16db482095",
+        "ritualId": "d2e2f199-30db-426e-8ebd-1846b89b2dc2",
+        "date": "2026-11-17",
+        "value": 10,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "f96984af-6a3f-4c52-afe2-275518352600",
+        "ritualId": "1720a852-c638-4e13-b3eb-4d797304fd35",
+        "date": "2026-11-17",
+        "value": 0,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "1ec2c3d2-868b-45fd-8ed8-71fefc90b246",
+        "ritualId": "fa94a69a-ac14-4258-bff6-1d6bf9d9b96d",
+        "date": "2026-11-17",
+        "value": 20,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "de86ba92-0d79-415d-b460-11c6c9f10a98",
+        "ritualId": "5b894b8e-ba8e-4e07-860a-66e4afb169c1",
+        "date": "2026-11-17",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "c06b11c3-6b77-4568-bac1-237420cea04b",
+        "ritualId": "04944046-fa51-46ae-a5e7-612d83b5a1d8",
+        "date": "2026-11-16",
+        "value": 0,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "1da10419-c012-4730-9bec-4c6ae049d96b",
+        "ritualId": "4b747db2-2f66-4c5e-a23e-debf39330711",
+        "date": "2026-11-16",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "7e075d4c-aa43-4672-a499-a67b5915d77c",
+        "ritualId": "fa0addb4-6475-47df-bd98-f93c3ebfe5fa",
+        "date": "2026-11-16",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "7269bc59-9620-46a7-88a1-b1bc7b4fadfe",
+        "ritualId": "9977df1b-9d28-47f3-8560-33f43f6ef148",
+        "date": "2026-11-16",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "b63ff80d-1f44-4a9d-a54e-7fa4e217fe52",
+        "ritualId": "3a801e0a-9976-4224-b87d-f9645c52fe55",
+        "date": "2026-11-16",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "b733755d-e48f-4f6b-aebc-8a58d3d37fbd",
+        "ritualId": "7d20cc60-be5c-4d59-bf23-f3b2a7945c31",
+        "date": "2026-11-16",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "a972a266-54af-4632-8280-6f5ffe4d0b87",
+        "ritualId": "d2e2f199-30db-426e-8ebd-1846b89b2dc2",
+        "date": "2026-11-16",
+        "value": 0,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "e710bf97-ad1b-44a9-8de9-e1a24b2c607a",
+        "ritualId": "1720a852-c638-4e13-b3eb-4d797304fd35",
+        "date": "2026-11-16",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "a7a0762e-e146-4f75-8532-5cb5ec35703a",
+        "ritualId": "6cd8ac70-d3db-4f2f-9f07-bed38ba48d87",
+        "date": "2026-11-16",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "47dccee6-75b9-43d3-82fd-d2a5ff47b579",
+        "ritualId": "5b894b8e-ba8e-4e07-860a-66e4afb169c1",
+        "date": "2026-11-16",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "3ab49d33-1afd-45a7-9ed4-77fca551ea7b",
+        "ritualId": "04944046-fa51-46ae-a5e7-612d83b5a1d8",
+        "date": "2026-11-15",
+        "value": 64,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "c858b088-c6c2-4f9a-befd-de5dfec32fdb",
+        "ritualId": "4b747db2-2f66-4c5e-a23e-debf39330711",
+        "date": "2026-11-15",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "6d7cbcd5-7cec-4208-8be7-f0e77e013bdb",
+        "ritualId": "fa0addb4-6475-47df-bd98-f93c3ebfe5fa",
+        "date": "2026-11-15",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "36f17c36-01b5-491f-b518-68e3d766346e",
+        "ritualId": "0d1c8483-f3ef-4ad7-a6f1-5868194b576c",
+        "date": "2026-11-15",
+        "value": 8000,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "4f614a06-1dbc-4b33-be53-5467b33a6618",
+        "ritualId": "3a801e0a-9976-4224-b87d-f9645c52fe55",
+        "date": "2026-11-15",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "9f50a3c3-57ee-43d0-a7b4-1ca2c69d0f9b",
+        "ritualId": "7d20cc60-be5c-4d59-bf23-f3b2a7945c31",
+        "date": "2026-11-15",
+        "value": 0,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "35dc7346-4dba-4c04-bd1b-442acd446496",
+        "ritualId": "d2e2f199-30db-426e-8ebd-1846b89b2dc2",
+        "date": "2026-11-15",
+        "value": 20,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "691bb3d4-6992-42cf-80b8-edb5105b9e60",
+        "ritualId": "fa94a69a-ac14-4258-bff6-1d6bf9d9b96d",
+        "date": "2026-11-15",
+        "value": 20,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "31fe8666-fe03-4462-a4af-53bac07bc7d3",
+        "ritualId": "6cd8ac70-d3db-4f2f-9f07-bed38ba48d87",
+        "date": "2026-11-15",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "d2604945-ef4d-4956-a01a-62ae2c1a979d",
+        "ritualId": "5b894b8e-ba8e-4e07-860a-66e4afb169c1",
+        "date": "2026-11-15",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "4af62d59-7987-40a5-956f-44da99a9e0ff",
+        "ritualId": "04944046-fa51-46ae-a5e7-612d83b5a1d8",
+        "date": "2026-11-14",
+        "value": 64,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "f6f0d8f6-032a-4533-a07b-6a0c147db00d",
+        "ritualId": "4b747db2-2f66-4c5e-a23e-debf39330711",
+        "date": "2026-11-14",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "6081d7b1-78ed-48cf-bee2-68ca4fc18d39",
+        "ritualId": "9977df1b-9d28-47f3-8560-33f43f6ef148",
+        "date": "2026-11-14",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "b5f4311d-f1c9-40d0-a567-e5952ed5b0c6",
+        "ritualId": "0d1c8483-f3ef-4ad7-a6f1-5868194b576c",
+        "date": "2026-11-14",
+        "value": 4000,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "5d208af6-13df-4caf-82f6-0bf72efb41b9",
+        "ritualId": "3a801e0a-9976-4224-b87d-f9645c52fe55",
+        "date": "2026-11-14",
+        "value": 0,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "f5d41187-666d-4ec4-b63d-69d9f1dd8f9c",
+        "ritualId": "7d20cc60-be5c-4d59-bf23-f3b2a7945c31",
+        "date": "2026-11-14",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "63ff66a0-86ce-4040-8851-c8b7ec849fea",
+        "ritualId": "1720a852-c638-4e13-b3eb-4d797304fd35",
+        "date": "2026-11-14",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "21e572d7-18e0-4b42-bb17-e650bdd76650",
+        "ritualId": "fa94a69a-ac14-4258-bff6-1d6bf9d9b96d",
+        "date": "2026-11-14",
+        "value": 20,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "3cc23db4-7628-4c3a-b5a7-7f5ce91f41c0",
+        "ritualId": "6cd8ac70-d3db-4f2f-9f07-bed38ba48d87",
+        "date": "2026-11-14",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "76a073f3-119b-4337-bf28-dada278dc005",
+        "ritualId": "5b894b8e-ba8e-4e07-860a-66e4afb169c1",
+        "date": "2026-11-14",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "5eecc468-afbd-42a8-8ce5-e3e1aceb37df",
+        "ritualId": "04944046-fa51-46ae-a5e7-612d83b5a1d8",
+        "date": "2026-11-13",
+        "value": 32,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "f61790fa-a918-45f8-a5e8-ec243de083a0",
+        "ritualId": "fa0addb4-6475-47df-bd98-f93c3ebfe5fa",
+        "date": "2026-11-13",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "d44de568-5784-408d-bad7-d79b3e78c18a",
+        "ritualId": "9977df1b-9d28-47f3-8560-33f43f6ef148",
+        "date": "2026-11-13",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "18cb54db-6ff4-431a-9c0f-9eabb245619c",
+        "ritualId": "0d1c8483-f3ef-4ad7-a6f1-5868194b576c",
+        "date": "2026-11-13",
+        "value": 0,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "72b0c608-2f57-4ed3-9e28-91e2a35ad5e1",
+        "ritualId": "3a801e0a-9976-4224-b87d-f9645c52fe55",
+        "date": "2026-11-13",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "106aba4e-3ac9-4c7d-9de2-34d0ab14046f",
+        "ritualId": "d2e2f199-30db-426e-8ebd-1846b89b2dc2",
+        "date": "2026-11-13",
+        "value": 20,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "63870115-645f-4e7f-9950-42a581b1112c",
+        "ritualId": "1720a852-c638-4e13-b3eb-4d797304fd35",
+        "date": "2026-11-13",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "fd4aaad5-b70b-4eb6-a71d-8c438219cda1",
+        "ritualId": "fa94a69a-ac14-4258-bff6-1d6bf9d9b96d",
+        "date": "2026-11-13",
+        "value": 10,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "35ad5c92-bfe9-45e1-84df-3fbfb224af01",
+        "ritualId": "6cd8ac70-d3db-4f2f-9f07-bed38ba48d87",
+        "date": "2026-11-13",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "3c88f293-7e08-4176-8158-6ad6d442e8b8",
+        "ritualId": "4b747db2-2f66-4c5e-a23e-debf39330711",
+        "date": "2026-11-12",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "11112f14-17c3-4c10-8b36-a535d59a2c4a",
+        "ritualId": "fa0addb4-6475-47df-bd98-f93c3ebfe5fa",
+        "date": "2026-11-12",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "af4aa4af-e372-40d4-81d6-f380a2ca04ad",
+        "ritualId": "9977df1b-9d28-47f3-8560-33f43f6ef148",
+        "date": "2026-11-12",
+        "value": 0,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "2111a144-371c-4449-aab4-0797a6e97719",
+        "ritualId": "0d1c8483-f3ef-4ad7-a6f1-5868194b576c",
+        "date": "2026-11-12",
+        "value": 8000,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "c0acb582-85b7-451c-9791-9eece67eb3e9",
+        "ritualId": "7d20cc60-be5c-4d59-bf23-f3b2a7945c31",
+        "date": "2026-11-12",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "6803cc43-a557-4929-8364-55e0a058df2a",
+        "ritualId": "d2e2f199-30db-426e-8ebd-1846b89b2dc2",
+        "date": "2026-11-12",
+        "value": 20,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "6872ed49-87e2-4dce-8a8e-2706bae543ab",
+        "ritualId": "1720a852-c638-4e13-b3eb-4d797304fd35",
+        "date": "2026-11-12",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "61982e3f-7c12-4f28-b51d-e5815cf4ec5a",
+        "ritualId": "fa94a69a-ac14-4258-bff6-1d6bf9d9b96d",
+        "date": "2026-11-12",
+        "value": 20,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "06929935-0d7d-4825-9d6d-69ea2efe3b8d",
+        "ritualId": "5b894b8e-ba8e-4e07-860a-66e4afb169c1",
+        "date": "2026-11-12",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "ff8eb959-e015-4d6b-9271-7fdb3be281bb",
+        "ritualId": "04944046-fa51-46ae-a5e7-612d83b5a1d8",
+        "date": "2026-11-11",
+        "value": 64,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "20e6d9ed-5f82-4a05-bfb4-d839374be9a5",
+        "ritualId": "4b747db2-2f66-4c5e-a23e-debf39330711",
+        "date": "2026-11-11",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "c9b12a68-0c3e-4e5a-93e2-748837acb562",
+        "ritualId": "fa0addb4-6475-47df-bd98-f93c3ebfe5fa",
+        "date": "2026-11-11",
+        "value": 0,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "22fd16ca-33ed-468e-b3ee-800dc8b83809",
+        "ritualId": "9977df1b-9d28-47f3-8560-33f43f6ef148",
+        "date": "2026-11-11",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "d31e3cd1-154b-4346-908b-946254d2b6cb",
+        "ritualId": "3a801e0a-9976-4224-b87d-f9645c52fe55",
+        "date": "2026-11-11",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "89454bd1-6cff-4869-b427-71ccdde52e08",
+        "ritualId": "7d20cc60-be5c-4d59-bf23-f3b2a7945c31",
+        "date": "2026-11-11",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "7bcb0a1e-6fee-4e0a-9ed4-698b97c8d29a",
+        "ritualId": "d2e2f199-30db-426e-8ebd-1846b89b2dc2",
+        "date": "2026-11-11",
+        "value": 10,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "868677c3-7dde-4e67-a756-5aa26f440437",
+        "ritualId": "1720a852-c638-4e13-b3eb-4d797304fd35",
+        "date": "2026-11-11",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "b8446365-455d-4dc3-a52a-c9e2057f6ac3",
+        "ritualId": "6cd8ac70-d3db-4f2f-9f07-bed38ba48d87",
+        "date": "2026-11-11",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "53081277-e2bd-4974-8695-9720dbb3d170",
+        "ritualId": "5b894b8e-ba8e-4e07-860a-66e4afb169c1",
+        "date": "2026-11-11",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "eb3587cc-2d49-445e-8e83-786478260894",
+        "ritualId": "04944046-fa51-46ae-a5e7-612d83b5a1d8",
+        "date": "2026-11-10",
+        "value": 32,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "ac4b61c2-fd9f-470b-a202-9ad2fcef2390",
+        "ritualId": "4b747db2-2f66-4c5e-a23e-debf39330711",
+        "date": "2026-11-10",
+        "value": 0,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "7fa76881-526d-43e1-a7ea-4e36c3ec7257",
+        "ritualId": "fa0addb4-6475-47df-bd98-f93c3ebfe5fa",
+        "date": "2026-11-10",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "1457f054-c494-496c-af7a-80dc0340e87e",
+        "ritualId": "0d1c8483-f3ef-4ad7-a6f1-5868194b576c",
+        "date": "2026-11-10",
+        "value": 8000,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "8d4b7253-690d-4f88-9646-feed338951bb",
+        "ritualId": "3a801e0a-9976-4224-b87d-f9645c52fe55",
+        "date": "2026-11-10",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "50ee9d68-aa3c-42f2-8332-058f0936ad3e",
+        "ritualId": "7d20cc60-be5c-4d59-bf23-f3b2a7945c31",
+        "date": "2026-11-10",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "1055ba6e-5ffb-4329-8996-98bd549243e0",
+        "ritualId": "d2e2f199-30db-426e-8ebd-1846b89b2dc2",
+        "date": "2026-11-10",
+        "value": 20,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "1d1bf821-a9c4-478e-81e5-a061e9598a27",
+        "ritualId": "fa94a69a-ac14-4258-bff6-1d6bf9d9b96d",
+        "date": "2026-11-10",
+        "value": 10,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "50d7fa6a-e2d1-4766-a944-4516d5528eb1",
+        "ritualId": "6cd8ac70-d3db-4f2f-9f07-bed38ba48d87",
+        "date": "2026-11-10",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "82c6b145-1332-46fb-bed7-8619c2897405",
+        "ritualId": "5b894b8e-ba8e-4e07-860a-66e4afb169c1",
+        "date": "2026-11-10",
+        "value": 1,
+        "updatedAt": "2026-12-07T12:00:00Z"
+      }
+    ],
+    "celebratedMilestones": []
+  },
+  "tables": {
+    "inner_discoveries": [
+      {
+        "id": "fb8c45a7-afbd-4d87-a05b-f07de6cbbbc6",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "category": "values",
+        "title": "Sample · Creativity",
+        "meaning": "A little truth I am learning about myself.",
+        "reflection": "Sample reflection for testing the full card.",
+        "details": {},
+        "tags": [],
+        "favorite": true,
+        "significance_date": null,
+        "source_kind": null,
+        "source_id": null,
+        "source_label": null,
+        "archived_at": null
+      },
+      {
+        "id": "4f3afac9-e838-44df-87b9-d464832b16e9",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "category": "character",
+        "title": "Sample · Curiosity",
+        "meaning": "A little truth I am learning about myself.",
+        "reflection": "Sample reflection for testing the full card.",
+        "details": {},
+        "tags": [],
+        "favorite": false,
+        "significance_date": null,
+        "source_kind": null,
+        "source_id": null,
+        "source_label": null,
+        "archived_at": null
+      },
+      {
+        "id": "321420f5-95e2-4e9d-9406-fbf7059dfa06",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "category": "beliefs",
+        "title": "Sample · Small steps matter",
+        "meaning": "A little truth I am learning about myself.",
+        "reflection": "Sample reflection for testing the full card.",
+        "details": {},
+        "tags": [],
+        "favorite": false,
+        "significance_date": null,
+        "source_kind": null,
+        "source_id": null,
+        "source_label": null,
+        "archived_at": null
+      },
+      {
+        "id": "844329f3-33a5-4116-91d1-6f81c9188ed5",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "category": "philosophy",
+        "title": "Sample · Leave room for wonder",
+        "meaning": "A little truth I am learning about myself.",
+        "reflection": "Sample reflection for testing the full card.",
+        "details": {},
+        "tags": [],
+        "favorite": false,
+        "significance_date": null,
+        "source_kind": null,
+        "source_id": null,
+        "source_label": null,
+        "archived_at": null
+      },
+      {
+        "id": "021a64c3-4324-4cd8-b02d-d3ae9d143edc",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "category": "boundaries",
+        "title": "Sample · Quiet mornings",
+        "meaning": "A little truth I am learning about myself.",
+        "reflection": "Sample reflection for testing the full card.",
+        "details": {},
+        "tags": [],
+        "favorite": false,
+        "significance_date": null,
+        "source_kind": null,
+        "source_id": null,
+        "source_label": null,
+        "archived_at": null
+      },
+      {
+        "id": "a4d94fc7-cc7e-4d9c-8760-77858a65674a",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "category": "patterns",
+        "title": "Sample · Making space",
+        "meaning": "A little truth I am learning about myself.",
+        "reflection": "Sample reflection for testing the full card.",
+        "details": {},
+        "tags": [],
+        "favorite": false,
+        "significance_date": null,
+        "source_kind": null,
+        "source_id": null,
+        "source_label": null,
+        "archived_at": null
+      }
+    ],
+    "inner_chapters": [
+      {
+        "id": "sample-chapter",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "title": "Sample · A softer season",
+        "subtitle": "",
+        "word": "",
+        "meaning": "",
+        "starts_on": null,
+        "ends_on": null,
+        "cover": {
+          "preset": "dawn"
+        },
+        "is_primary": false,
+        "show_on_daily": false,
+        "closing": {},
+        "closed_at": null,
+        "archived_at": null,
+        "carried_from": null,
+        "carried_from_title": null
+      }
+    ],
+    "inner_experiences": [
+      {
+        "id": "sample-experience",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "title": "Sample · A day at the coast",
+        "happened_on": "2026-12-07",
+        "description": "",
+        "location": "",
+        "people": "",
+        "theme": "",
+        "tags": [],
+        "cover": {
+          "preset": "eclipse"
+        },
+        "photos": [],
+        "event": null,
+        "archived_at": null
+      }
+    ],
+    "journal_journals": [
+      {
+        "id": "sample-journal",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "name": "Sample · Everyday pages",
+        "description": "A populated journal for testing.",
+        "icon": "✍️",
+        "tone": "rose",
+        "cover": null,
+        "default_companion_id": null,
+        "instructions": "",
+        "morning_instructions": "",
+        "evening_instructions": "",
+        "memory_scope": "journal",
+        "preset_key": null,
+        "position": 0,
+        "archived_at": null,
+        "guided": false
+      }
+    ],
+    "journal_conversations": [
+      {
+        "id": "sample-entry-0",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "journal_id": "sample-journal",
+        "companion_id": null,
+        "companion_version_id": null,
+        "companion_name": "",
+        "origin": "manual",
+        "mode": "free",
+        "status": "completed",
+        "local_date": "2026-12-07",
+        "time_zone": "America/Los_Angeles",
+        "started_at": "2026-12-07T12:00:00Z",
+        "completed_at": "2026-12-07T12:00:00Z",
+        "title": "Sample · Little things that felt good",
+        "title_source": "user",
+        "summary": "A walk, a good book, and time to breathe.",
+        "summary_source": "user",
+        "favorite": true,
+        "exclude_from_memory": false,
+        "memory_off": true,
+        "analysis_status": "skipped",
+        "images": [],
+        "draft": "",
+        "user_words": 25,
+        "message_count": 1,
+        "last_message_at": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "sample-entry-1",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "journal_id": "sample-journal",
+        "companion_id": null,
+        "companion_version_id": null,
+        "companion_name": "",
+        "origin": "manual",
+        "mode": "free",
+        "status": "completed",
+        "local_date": "2026-12-06",
+        "time_zone": "America/Los_Angeles",
+        "started_at": "2026-12-07T12:00:00Z",
+        "completed_at": "2026-12-07T12:00:00Z",
+        "title": "Sample · Weekend reflections",
+        "title_source": "user",
+        "summary": "A walk, a good book, and time to breathe.",
+        "summary_source": "user",
+        "favorite": false,
+        "exclude_from_memory": false,
+        "memory_off": true,
+        "analysis_status": "skipped",
+        "images": [],
+        "draft": "",
+        "user_words": 25,
+        "message_count": 1,
+        "last_message_at": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "sample-entry-2",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "journal_id": "sample-journal",
+        "companion_id": null,
+        "companion_version_id": null,
+        "companion_name": "",
+        "origin": "manual",
+        "mode": "free",
+        "status": "completed",
+        "local_date": "2026-12-05",
+        "time_zone": "America/Los_Angeles",
+        "started_at": "2026-12-07T12:00:00Z",
+        "completed_at": "2026-12-07T12:00:00Z",
+        "title": "Sample · A fresh perspective",
+        "title_source": "user",
+        "summary": "A walk, a good book, and time to breathe.",
+        "summary_source": "user",
+        "favorite": false,
+        "exclude_from_memory": false,
+        "memory_off": true,
+        "analysis_status": "skipped",
+        "images": [],
+        "draft": "",
+        "user_words": 25,
+        "message_count": 1,
+        "last_message_at": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "sample-entry-3",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "journal_id": "sample-journal",
+        "companion_id": null,
+        "companion_version_id": null,
+        "companion_name": "",
+        "origin": "manual",
+        "mode": "free",
+        "status": "completed",
+        "local_date": "2026-12-04",
+        "time_zone": "America/Los_Angeles",
+        "started_at": "2026-12-07T12:00:00Z",
+        "completed_at": "2026-12-07T12:00:00Z",
+        "title": "Sample · Making space",
+        "title_source": "user",
+        "summary": "A walk, a good book, and time to breathe.",
+        "summary_source": "user",
+        "favorite": false,
+        "exclude_from_memory": false,
+        "memory_off": true,
+        "analysis_status": "skipped",
+        "images": [],
+        "draft": "",
+        "user_words": 25,
+        "message_count": 1,
+        "last_message_at": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "sample-entry-4",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "journal_id": "sample-journal",
+        "companion_id": null,
+        "companion_version_id": null,
+        "companion_name": "",
+        "origin": "manual",
+        "mode": "free",
+        "status": "completed",
+        "local_date": "2026-12-03",
+        "time_zone": "America/Los_Angeles",
+        "started_at": "2026-12-07T12:00:00Z",
+        "completed_at": "2026-12-07T12:00:00Z",
+        "title": "Sample · Today, slowly",
+        "title_source": "user",
+        "summary": "A walk, a good book, and time to breathe.",
+        "summary_source": "user",
+        "favorite": false,
+        "exclude_from_memory": false,
+        "memory_off": true,
+        "analysis_status": "skipped",
+        "images": [],
+        "draft": "",
+        "user_words": 25,
+        "message_count": 1,
+        "last_message_at": "2026-12-07T12:00:00Z"
+      }
+    ],
+    "journal_messages": [
+      {
+        "id": "sample-message-0",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "conversation_id": "sample-entry-0",
+        "role": "user",
+        "body": "Sample writing: Today I made room for a walk and a little creativity. I want to remember how good it felt to slow down.",
+        "local_date": "2026-12-07"
+      },
+      {
+        "id": "sample-message-1",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "conversation_id": "sample-entry-1",
+        "role": "user",
+        "body": "Sample writing: Today I made room for a walk and a little creativity. I want to remember how good it felt to slow down.",
+        "local_date": "2026-12-06"
+      },
+      {
+        "id": "sample-message-2",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "conversation_id": "sample-entry-2",
+        "role": "user",
+        "body": "Sample writing: Today I made room for a walk and a little creativity. I want to remember how good it felt to slow down.",
+        "local_date": "2026-12-05"
+      },
+      {
+        "id": "sample-message-3",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "conversation_id": "sample-entry-3",
+        "role": "user",
+        "body": "Sample writing: Today I made room for a walk and a little creativity. I want to remember how good it felt to slow down.",
+        "local_date": "2026-12-04"
+      },
+      {
+        "id": "sample-message-4",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "conversation_id": "sample-entry-4",
+        "role": "user",
+        "body": "Sample writing: Today I made room for a walk and a little creativity. I want to remember how good it felt to slow down.",
+        "local_date": "2026-12-03"
+      }
+    ],
+    "step_days": [
+      {
+        "id": "sample-step-0",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-12-07",
+        "steps": 6500,
+        "goal": 8000,
+        "captured_time_zone": "America/Los_Angeles"
+      },
+      {
+        "id": "sample-step-1",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-12-06",
+        "steps": 8200,
+        "goal": 8000,
+        "captured_time_zone": "America/Los_Angeles"
+      },
+      {
+        "id": "sample-step-2",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-12-05",
+        "steps": 10450,
+        "goal": 8000,
+        "captured_time_zone": "America/Los_Angeles"
+      },
+      {
+        "id": "sample-step-3",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-12-04",
+        "steps": 3200,
+        "goal": 8000,
+        "captured_time_zone": "America/Los_Angeles"
+      },
+      {
+        "id": "sample-step-4",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-12-03",
+        "steps": 0,
+        "goal": 8000,
+        "captured_time_zone": "America/Los_Angeles"
+      },
+      {
+        "id": "sample-step-5",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-12-02",
+        "steps": 6500,
+        "goal": 8000,
+        "captured_time_zone": "America/Los_Angeles"
+      },
+      {
+        "id": "sample-step-6",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-12-01",
+        "steps": 8200,
+        "goal": 8000,
+        "captured_time_zone": "America/Los_Angeles"
+      },
+      {
+        "id": "sample-step-7",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-11-30",
+        "steps": 10450,
+        "goal": 8000,
+        "captured_time_zone": "America/Los_Angeles"
+      },
+      {
+        "id": "sample-step-8",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-11-29",
+        "steps": 3200,
+        "goal": 8000,
+        "captured_time_zone": "America/Los_Angeles"
+      },
+      {
+        "id": "sample-step-9",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-11-28",
+        "steps": 0,
+        "goal": 8000,
+        "captured_time_zone": "America/Los_Angeles"
+      },
+      {
+        "id": "sample-step-10",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-11-27",
+        "steps": 6500,
+        "goal": 8000,
+        "captured_time_zone": "America/Los_Angeles"
+      },
+      {
+        "id": "sample-step-11",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-11-26",
+        "steps": 8200,
+        "goal": 8000,
+        "captured_time_zone": "America/Los_Angeles"
+      },
+      {
+        "id": "sample-step-12",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-11-25",
+        "steps": 10450,
+        "goal": 8000,
+        "captured_time_zone": "America/Los_Angeles"
+      },
+      {
+        "id": "sample-step-13",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-11-24",
+        "steps": 3200,
+        "goal": 8000,
+        "captured_time_zone": "America/Los_Angeles"
+      },
+      {
+        "id": "sample-step-14",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-11-23",
+        "steps": 0,
+        "goal": 8000,
+        "captured_time_zone": "America/Los_Angeles"
+      },
+      {
+        "id": "sample-step-15",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-11-22",
+        "steps": 6500,
+        "goal": 8000,
+        "captured_time_zone": "America/Los_Angeles"
+      },
+      {
+        "id": "sample-step-16",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-11-21",
+        "steps": 8200,
+        "goal": 8000,
+        "captured_time_zone": "America/Los_Angeles"
+      },
+      {
+        "id": "sample-step-17",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-11-20",
+        "steps": 10450,
+        "goal": 8000,
+        "captured_time_zone": "America/Los_Angeles"
+      },
+      {
+        "id": "sample-step-18",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-11-19",
+        "steps": 3200,
+        "goal": 8000,
+        "captured_time_zone": "America/Los_Angeles"
+      },
+      {
+        "id": "sample-step-19",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-11-18",
+        "steps": 0,
+        "goal": 8000,
+        "captured_time_zone": "America/Los_Angeles"
+      },
+      {
+        "id": "sample-step-20",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-11-17",
+        "steps": 6500,
+        "goal": 8000,
+        "captured_time_zone": "America/Los_Angeles"
+      },
+      {
+        "id": "sample-step-21",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-11-16",
+        "steps": 8200,
+        "goal": 8000,
+        "captured_time_zone": "America/Los_Angeles"
+      },
+      {
+        "id": "sample-step-22",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-11-15",
+        "steps": 10450,
+        "goal": 8000,
+        "captured_time_zone": "America/Los_Angeles"
+      },
+      {
+        "id": "sample-step-23",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-11-14",
+        "steps": 3200,
+        "goal": 8000,
+        "captured_time_zone": "America/Los_Angeles"
+      },
+      {
+        "id": "sample-step-24",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-11-13",
+        "steps": 0,
+        "goal": 8000,
+        "captured_time_zone": "America/Los_Angeles"
+      },
+      {
+        "id": "sample-step-25",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-11-12",
+        "steps": 6500,
+        "goal": 8000,
+        "captured_time_zone": "America/Los_Angeles"
+      },
+      {
+        "id": "sample-step-26",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-11-11",
+        "steps": 8200,
+        "goal": 8000,
+        "captured_time_zone": "America/Los_Angeles"
+      },
+      {
+        "id": "sample-step-27",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-11-10",
+        "steps": 10450,
+        "goal": 8000,
+        "captured_time_zone": "America/Los_Angeles"
+      }
+    ],
+    "daily_memories": [
+      {
+        "id": "sample-memory-0",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-12-07",
+        "body": "Sample · A long walk in the sunshine.",
+        "emoji": "☀️"
+      },
+      {
+        "id": "sample-memory-1",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-12-06",
+        "body": "Sample · Finished a small creative project.",
+        "emoji": "🎨"
+      },
+      {
+        "id": "sample-memory-2",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-12-05",
+        "body": "Sample · Dinner with a friend.",
+        "emoji": "🌷"
+      },
+      {
+        "id": "sample-memory-3",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-12-04",
+        "body": "Sample · A long walk in the sunshine.",
+        "emoji": "☀️"
+      },
+      {
+        "id": "sample-memory-4",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-12-03",
+        "body": "Sample · Finished a small creative project.",
+        "emoji": "🎨"
+      },
+      {
+        "id": "sample-memory-5",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-12-02",
+        "body": "Sample · Dinner with a friend.",
+        "emoji": "🌷"
+      },
+      {
+        "id": "sample-memory-6",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-12-01",
+        "body": "Sample · A long walk in the sunshine.",
+        "emoji": "☀️"
+      }
+    ],
+    "nutrition_days": [
+      {
+        "id": "sample-nutrition-0",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-12-07",
+        "calories": 1800,
+        "protein": 80,
+        "carbs": null,
+        "fat": 55
+      },
+      {
+        "id": "sample-nutrition-1",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-12-06",
+        "calories": 1830,
+        "protein": 83,
+        "carbs": null,
+        "fat": 55
+      },
+      {
+        "id": "sample-nutrition-2",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-12-05",
+        "calories": null,
+        "protein": 86,
+        "carbs": null,
+        "fat": 55
+      },
+      {
+        "id": "sample-nutrition-3",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-12-04",
+        "calories": 1890,
+        "protein": 89,
+        "carbs": null,
+        "fat": 55
+      },
+      {
+        "id": "sample-nutrition-4",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-12-03",
+        "calories": 1920,
+        "protein": 92,
+        "carbs": null,
+        "fat": 55
+      },
+      {
+        "id": "sample-nutrition-5",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-12-02",
+        "calories": 1950,
+        "protein": 95,
+        "carbs": null,
+        "fat": 55
+      },
+      {
+        "id": "sample-nutrition-6",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-12-01",
+        "calories": 1980,
+        "protein": 98,
+        "carbs": null,
+        "fat": 55
+      }
+    ],
+    "nutrition_settings": [
+      {
+        "id": "sample-nutrition-settings",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "shown": true,
+        "calories": null,
+        "protein": 100,
+        "carbs": null,
+        "fat": null
+      }
+    ],
+    "meal_ideas": [
+      {
+        "id": "sample-idea-0",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "week_start": "2026-12-07",
+        "slot": "breakfast",
+        "text": "Berry overnight oats",
+        "position": 0
+      },
+      {
+        "id": "sample-idea-1",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "week_start": "2026-12-07",
+        "slot": "lunch",
+        "text": "Lentil soup with toast",
+        "position": 0
+      },
+      {
+        "id": "sample-idea-2",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "week_start": "2026-12-07",
+        "slot": "dinner",
+        "text": "Salmon bowls",
+        "position": 0
+      },
+      {
+        "id": "sample-idea-3",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "week_start": "2026-12-07",
+        "slot": "snacks",
+        "text": "Apples and peanut butter",
+        "position": 0
+      }
+    ],
+    "routines": [
+      {
+        "id": "sample-routine",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "name": "Sample · A slower morning",
+        "kind": "sequence",
+        "emoji": "☀️",
+        "description": "A small routine to try.",
+        "paint": "primary-secondary",
+        "timer": null,
+        "links": [],
+        "auto_advance": false,
+        "position": 0,
+        "archived_at": null
+      },
+      {
+        "id": "sample-focus",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "name": "Sample · Creative focus",
+        "kind": "activity",
+        "emoji": "🎨",
+        "description": "A little room to make things.",
+        "paint": null,
+        "timer": {
+          "mode": "stopwatch"
+        },
+        "links": [],
+        "auto_advance": false,
+        "position": 1,
+        "archived_at": null
+      }
+    ],
+    "routine_steps": [
+      {
+        "id": "7d70e7e9-35e9-4f10-b547-03c9a383d32d",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "type": "action",
+        "name": "Make a cup of tea",
+        "config": {},
+        "routine_id": "sample-routine",
+        "position": 0
+      },
+      {
+        "id": "96bc9461-394f-4db0-94e5-92cc7552cde7",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "type": "timer",
+        "name": "Read for a little while",
+        "config": {},
+        "routine_id": "sample-routine",
+        "position": 1
+      }
+    ],
+    "routine_settings": [
+      {
+        "id": "sample-routine-settings",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "presets": [
+          5,
+          15,
+          25,
+          30
+        ],
+        "pomodoro": {
+          "focus": 25,
+          "short": 5,
+          "long": 15,
+          "rounds": 4
+        }
+      }
+    ],
+    "routine_sessions": [
+      {
+        "id": "sample-session",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "routine_id": "sample-routine",
+        "name": "Sample · A slower morning",
+        "emoji": "☀️",
+        "paint": null,
+        "mode": "routine",
+        "local_date": "2026-12-07",
+        "captured_time_zone": "America/Los_Angeles",
+        "started_at": "2026-12-07T08:00:00Z",
+        "ended_at": "2026-12-07T08:20:00Z",
+        "paused_seconds": 0,
+        "status": "complete",
+        "results": [
+          {
+            "key": "sample-timed-step",
+            "stepId": "96bc9461-394f-4db0-94e5-92cc7552cde7",
+            "name": "Read for a little while",
+            "type": "timer",
+            "required": true,
+            "seconds": 1200,
+            "status": "complete"
+          }
+        ],
+        "links": [],
+        "notes": "Sample session history."
+      }
+    ],
+    "aspirations": [
+      {
+        "id": "sample-aspiration",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "title": "Sample · Make room for creativity",
+        "description": "A little progress each week.",
+        "motivation": "More joy in the everyday.",
+        "category": "Creative",
+        "icon": "🎨",
+        "accent": "pop",
+        "planning_style": null,
+        "mantra": null,
+        "cover": null,
+        "show_progress": true,
+        "completion": null,
+        "keepsake": null,
+        "target_period": null,
+        "start_date": "2026-12-07",
+        "target_date": null,
+        "timeframe": "ongoing",
+        "status": "active",
+        "progress_kind": "milestones",
+        "target": null,
+        "unit": null,
+        "connection": null,
+        "milestones": [
+          {
+            "id": "sample-m1",
+            "title": "Set up a creative corner",
+            "completedOn": "2026-12-07"
+          },
+          {
+            "id": "sample-m2",
+            "title": "Finish one small project"
+          }
+        ],
+        "ritual_ids": [],
+        "task_ids": [],
+        "reflection": null,
+        "completed_on": null,
+        "celebrated": [],
+        "position": 0,
+        "renewed_from": null
+      }
+    ],
+    "aspiration_updates": [
+      {
+        "id": "sample-aspiration-update",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "aspiration_id": "sample-aspiration",
+        "recorded_on": "2026-12-07",
+        "value": null,
+        "note": "Sample · The creative corner is ready.",
+        "milestone_id": "sample-m1"
+      }
+    ],
+    "bucket_entries": [
+      {
+        "id": "sample-bucket-0",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "title": "Sample · See the northern lights",
+        "number": 1,
+        "position": 0,
+        "notes": "A little possibility to look forward to.",
+        "category": "Experiences",
+        "tags": [],
+        "icon": "✨",
+        "status": "dreaming",
+        "target_year": 2027,
+        "links": [],
+        "cover": null,
+        "aspiration_id": null,
+        "completed_on": null,
+        "completion": {},
+        "history": [],
+        "archived_at": null
+      },
+      {
+        "id": "sample-bucket-1",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "title": "Sample · Take a pottery class",
+        "number": 2,
+        "position": 1,
+        "notes": "A little possibility to look forward to.",
+        "category": "Experiences",
+        "tags": [],
+        "icon": "✨",
+        "status": "dreaming",
+        "target_year": 2027,
+        "links": [],
+        "cover": null,
+        "aspiration_id": null,
+        "completed_on": null,
+        "completion": {},
+        "history": [],
+        "archived_at": null
+      },
+      {
+        "id": "sample-bucket-2",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "title": "Sample · Have a picnic by the ocean",
+        "number": 3,
+        "position": 2,
+        "notes": "A little possibility to look forward to.",
+        "category": "Experiences",
+        "tags": [],
+        "icon": "✨",
+        "status": "completed",
+        "target_year": 2027,
+        "links": [],
+        "cover": null,
+        "aspiration_id": null,
+        "completed_on": "2026-12-07",
+        "completion": {},
+        "history": [],
+        "archived_at": null
+      }
+    ],
+    "life_areas": [
+      {
+        "id": "sample-area-0",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "label": "Health & fitness",
+        "color": "#2ec4b6",
+        "position": 0,
+        "archived_at": null
+      },
+      {
+        "id": "sample-area-1",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "label": "Career",
+        "color": "#4d96ff",
+        "position": 1,
+        "archived_at": null
+      },
+      {
+        "id": "sample-area-2",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "label": "Finances",
+        "color": "#7cb518",
+        "position": 2,
+        "archived_at": null
+      },
+      {
+        "id": "sample-area-3",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "label": "Family",
+        "color": "#f4a259",
+        "position": 3,
+        "archived_at": null
+      },
+      {
+        "id": "sample-area-4",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "label": "Friends",
+        "color": "#ffd166",
+        "position": 4,
+        "archived_at": null
+      },
+      {
+        "id": "sample-area-5",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "label": "Romance",
+        "color": "#e85d75",
+        "position": 5,
+        "archived_at": null
+      },
+      {
+        "id": "sample-area-6",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "label": "Personal growth",
+        "color": "#8050cf",
+        "position": 6,
+        "archived_at": null
+      },
+      {
+        "id": "sample-area-7",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "label": "Fun & recreation",
+        "color": "#f45cad",
+        "position": 7,
+        "archived_at": null
+      },
+      {
+        "id": "sample-area-8",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "label": "Home & environment",
+        "color": "#8d6e63",
+        "position": 8,
+        "archived_at": null
+      },
+      {
+        "id": "sample-area-9",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "label": "Spirituality",
+        "color": "#c77dff",
+        "position": 9,
+        "archived_at": null
+      }
+    ],
+    "reflection_reviews": [
+      {
+        "id": "sample-review",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "period": "week",
+        "period_start": "2026-12-07",
+        "period_end": "2026-12-13",
+        "layout": "little-moments",
+        "modules": [
+          {
+            "id": "7885e975-8eaf-4a06-8fe5-6ea965c0d952",
+            "type": "memories",
+            "title": "Favorite moments",
+            "size": "full",
+            "content": {
+              "items": [
+                {
+                  "id": "sample-ref-memory",
+                  "title": "Sample · Sunshine and a good book",
+                  "text": "An afternoon with nowhere to rush.",
+                  "caption": "A small moment worth keeping.",
+                  "photos": []
+                }
+              ]
+            }
+          },
+          {
+            "id": "4a1d17af-e7d8-429a-8be4-490ac4ec55f7",
+            "type": "highlights",
+            "title": "Weekly wins",
+            "size": "half",
+            "content": {
+              "items": [
+                {
+                  "id": "sample-win",
+                  "text": "Sample · Finished a creative project",
+                  "kind": "win"
+                }
+              ]
+            }
+          },
+          {
+            "id": "0e7d34c7-00dd-40ba-9fbe-42cd2d7858a6",
+            "type": "guided",
+            "title": "Gratitude",
+            "size": "half",
+            "content": {
+              "prompt": "gratitude",
+              "question": "",
+              "entries": [
+                {
+                  "id": "sample-guided-0e7d34c7-00dd-40ba-9fbe-42cd2d7858a6",
+                  "text": "Sample · More time outside and a slower pace."
+                }
+              ]
+            }
+          },
+          {
+            "id": "24e7adbb-2af7-4c64-8c13-7b97e278084a",
+            "type": "guided",
+            "title": "Lessons learned",
+            "size": "half",
+            "content": {
+              "prompt": "lessons",
+              "question": "",
+              "entries": [
+                {
+                  "id": "sample-guided-24e7adbb-2af7-4c64-8c13-7b97e278084a",
+                  "text": "Sample · More time outside and a slower pace."
+                }
+              ]
+            }
+          },
+          {
+            "id": "892a0bd2-2827-4af0-94b6-bad7ceb81a55",
+            "type": "guided",
+            "title": "Next week’s intentions",
+            "size": "half",
+            "content": {
+              "prompt": "intentions",
+              "question": "",
+              "entries": [
+                {
+                  "id": "sample-guided-892a0bd2-2827-4af0-94b6-bad7ceb81a55",
+                  "text": "Sample · More time outside and a slower pace."
+                }
+              ]
+            }
+          },
+          {
+            "id": "300c273a-f1ef-4eb4-b11b-0687077ba237",
+            "type": "level10",
+            "title": "Level 10 Life",
+            "size": "full",
+            "content": {}
+          }
+        ],
+        "status": "draft",
+        "title": "Sample · The week in little things"
+      }
+    ],
+    "life_ratings": [
+      {
+        "id": "sample-rating-0",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "area_id": "sample-area-0",
+        "period": "week",
+        "period_start": "2026-12-07",
+        "period_end": "2026-12-13",
+        "rating": 5,
+        "note": "Sample reflection."
+      },
+      {
+        "id": "sample-rating-1",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "area_id": "sample-area-1",
+        "period": "week",
+        "period_start": "2026-12-07",
+        "period_end": "2026-12-13",
+        "rating": 6,
+        "note": "Sample reflection."
+      },
+      {
+        "id": "sample-rating-2",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "area_id": "sample-area-2",
+        "period": "week",
+        "period_start": "2026-12-07",
+        "period_end": "2026-12-13",
+        "rating": 7,
+        "note": "Sample reflection."
+      },
+      {
+        "id": "sample-rating-3",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "area_id": "sample-area-3",
+        "period": "week",
+        "period_start": "2026-12-07",
+        "period_end": "2026-12-13",
+        "rating": 8,
+        "note": "Sample reflection."
+      },
+      {
+        "id": "sample-rating-4",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "area_id": "sample-area-4",
+        "period": "week",
+        "period_start": "2026-12-07",
+        "period_end": "2026-12-13",
+        "rating": 9,
+        "note": "Sample reflection."
+      },
+      {
+        "id": "sample-rating-5",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "area_id": "sample-area-5",
+        "period": "week",
+        "period_start": "2026-12-07",
+        "period_end": "2026-12-13",
+        "rating": 5,
+        "note": "Sample reflection."
+      },
+      {
+        "id": "sample-rating-6",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "area_id": "sample-area-6",
+        "period": "week",
+        "period_start": "2026-12-07",
+        "period_end": "2026-12-13",
+        "rating": 6,
+        "note": "Sample reflection."
+      },
+      {
+        "id": "sample-rating-7",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "area_id": "sample-area-7",
+        "period": "week",
+        "period_start": "2026-12-07",
+        "period_end": "2026-12-13",
+        "rating": 7,
+        "note": "Sample reflection."
+      },
+      {
+        "id": "sample-rating-8",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "area_id": "sample-area-8",
+        "period": "week",
+        "period_start": "2026-12-07",
+        "period_end": "2026-12-13",
+        "rating": 8,
+        "note": "Sample reflection."
+      },
+      {
+        "id": "sample-rating-9",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "area_id": "sample-area-9",
+        "period": "week",
+        "period_start": "2026-12-07",
+        "period_end": "2026-12-13",
+        "rating": 9,
+        "note": "Sample reflection."
+      }
+    ],
+    "intention_pages": [
+      {
+        "id": "sample-intentions-week",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "period": "week",
+        "period_start": "2026-12-07",
+        "period_end": "2026-12-13",
+        "sections": [
+          {
+            "id": "f58f6e7a-1726-4336-8f38-9db032deebac",
+            "type": "writing",
+            "title": "A little intention",
+            "content": {
+              "prompt": "intention",
+              "text": "Sample · One thing at a time, with room for joy."
+            }
+          },
+          {
+            "id": "2c76eea7-e910-426e-9cd5-fb004743ab17",
+            "type": "priorities",
+            "title": "This week's priorities",
+            "content": {
+              "items": [
+                {
+                  "id": "dc3c081c-0cc2-4b35-afe5-7fcd3c6fc217",
+                  "text": "Sample · Leave time for something lovely."
+                }
+              ]
+            }
+          },
+          {
+            "id": "c7d4a674-e17e-4acb-87e4-59fc5c579919",
+            "type": "list",
+            "title": "What matters most",
+            "content": {
+              "prompt": "matters",
+              "items": [
+                {
+                  "id": "c5f7a379-75d3-48ed-bcc2-3184f5903879",
+                  "text": "Sample · Leave time for something lovely."
+                }
+              ]
+            }
+          },
+          {
+            "id": "8a9ef3c5-dabc-4194-a7d4-6fc776827558",
+            "type": "forward",
+            "title": "Looking forward to",
+            "content": {
+              "items": [
+                {
+                  "id": "3a653cc6-4df7-4a0a-8c9d-c75f3383786a",
+                  "text": "Sample · Leave time for something lovely."
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "sample-intentions-month",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "period": "month",
+        "period_start": "2026-12-01",
+        "period_end": "2026-12-31",
+        "sections": [
+          {
+            "id": "c6c25bc0-8480-4058-a7d1-52da6032ce73",
+            "type": "theme",
+            "title": "This month's theme",
+            "content": {
+              "word": "Room to grow",
+              "text": "Sample · A little creativity each day."
+            }
+          },
+          {
+            "id": "6e1052af-4cb3-4936-a72f-cfaf4b39e3f4",
+            "type": "writing",
+            "title": "My intention",
+            "content": {
+              "prompt": "intention",
+              "text": "Sample · One thing at a time, with room for joy."
+            }
+          },
+          {
+            "id": "4ec4cba2-824e-4d57-bdd1-8a7459ee1d6e",
+            "type": "priorities",
+            "title": "Top priorities",
+            "content": {
+              "items": [
+                {
+                  "id": "7b85cbf3-3198-420f-ab7c-f559732ec82e",
+                  "text": "Sample · Leave time for something lovely."
+                }
+              ]
+            }
+          },
+          {
+            "id": "282d5029-535a-4e6f-a66a-edd7e1ee596a",
+            "type": "aspirations",
+            "title": "Aspirations I'm nurturing",
+            "content": {
+              "items": [
+                {
+                  "id": "6fba2be6-66d4-41ff-9bde-7b5da0094e48",
+                  "ref": {
+                    "kind": "aspiration",
+                    "id": "sample-aspiration",
+                    "label": "Sample · Make room for creativity"
+                  },
+                  "note": "Sample · Give this a little attention."
+                }
+              ]
+            }
+          },
+          {
+            "id": "50d0cbed-88bd-4de8-a763-247ddff8b4f4",
+            "type": "forward",
+            "title": "Things I'm looking forward to",
+            "content": {
+              "items": [
+                {
+                  "id": "87d7db7d-6e02-413d-bc30-593711c2fe01",
+                  "text": "Sample · Leave time for something lovely."
+                }
+              ]
+            }
+          },
+          {
+            "id": "9103a0ee-bffe-4598-a463-332148b0da6d",
+            "type": "rituals",
+            "title": "Rituals to focus on",
+            "content": {
+              "items": [
+                {
+                  "id": "57ade146-0a61-4e94-bd41-7efe92658b33",
+                  "ref": {
+                    "kind": "ritual",
+                    "id": "4b747db2-2f66-4c5e-a23e-debf39330711",
+                    "label": "vitamins"
+                  },
+                  "note": "Sample · A small daily practice."
+                }
+              ]
+            }
+          },
+          {
+            "id": "0331a77c-6954-45fa-ba93-eb1e2a151893",
+            "type": "list",
+            "title": "Things I want to try",
+            "content": {
+              "prompt": "try",
+              "items": [
+                {
+                  "id": "f73a25c9-468c-4bfe-a122-62a4717a04d1",
+                  "text": "Sample · Leave time for something lovely."
+                }
+              ]
+            }
+          },
+          {
+            "id": "5013ecb1-edc4-4223-bca0-c9337ebced0f",
+            "type": "writing",
+            "title": "A promise to myself",
+            "content": {
+              "prompt": "promise",
+              "text": "Sample · One thing at a time, with room for joy."
+            }
+          }
+        ]
+      },
+      {
+        "id": "sample-intentions-quarter",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "period": "quarter",
+        "period_start": "2026-10-01",
+        "period_end": "2026-12-31",
+        "sections": [
+          {
+            "id": "a29dbf83-92a4-47a1-abda-0cc772897917",
+            "type": "theme",
+            "title": "The season ahead",
+            "content": {
+              "word": "Room to grow",
+              "text": "Sample · A little creativity each day."
+            }
+          },
+          {
+            "id": "4c1145d9-211b-407b-9110-db3da341facc",
+            "type": "aspirations",
+            "title": "Key aspirations",
+            "content": {
+              "items": [
+                {
+                  "id": "d6c480fa-2172-47e4-aa60-081f832aa674",
+                  "ref": {
+                    "kind": "aspiration",
+                    "id": "sample-aspiration",
+                    "label": "Sample · Make room for creativity"
+                  },
+                  "note": "Sample · Give this a little attention."
+                }
+              ]
+            }
+          },
+          {
+            "id": "c30c1c76-3119-49bd-b8b1-661f93b7492f",
+            "type": "list",
+            "title": "Milestones",
+            "content": {
+              "prompt": "milestones",
+              "items": [
+                {
+                  "id": "50ba9264-3a8b-4b77-826e-9aedac53fcbe",
+                  "text": "Sample · Leave time for something lovely."
+                }
+              ]
+            }
+          },
+          {
+            "id": "840185a0-6d00-4c1f-a4bb-fa85b36218d8",
+            "type": "list",
+            "title": "Personal growth",
+            "content": {
+              "prompt": "growth",
+              "items": [
+                {
+                  "id": "8009aad5-3290-4aff-934d-9ddc60b31df8",
+                  "text": "Sample · Leave time for something lovely."
+                }
+              ]
+            }
+          },
+          {
+            "id": "c1bfa00b-5b68-4d05-a711-b399b01f5a81",
+            "type": "priorities",
+            "title": "What to prioritize",
+            "content": {
+              "items": [
+                {
+                  "id": "2ad79ef9-8d5f-44d1-9ed4-f5ee632adcca",
+                  "text": "Sample · Leave time for something lovely."
+                }
+              ]
+            }
+          },
+          {
+            "id": "d8125eaa-a56b-4a7d-9ea8-03aca9c1e782",
+            "type": "list",
+            "title": "What to simplify",
+            "content": {
+              "prompt": "simplify",
+              "items": [
+                {
+                  "id": "d1bb3cce-a979-4c33-9b54-5f8f6f81671b",
+                  "text": "Sample · Leave time for something lovely."
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "sample-intentions-year",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "period": "year",
+        "period_start": "2026-01-01",
+        "period_end": "2026-12-31",
+        "sections": [
+          {
+            "id": "55076982-4447-4edb-a234-dc09bfee892b",
+            "type": "theme",
+            "title": "Word of the year",
+            "content": {
+              "word": "Room to grow",
+              "text": "Sample · A little creativity each day."
+            }
+          },
+          {
+            "id": "fdfabc6b-fb54-47a2-93c1-52d5ec0fc078",
+            "type": "writing",
+            "title": "Personal vision",
+            "content": {
+              "prompt": "vision",
+              "text": "Sample · One thing at a time, with room for joy."
+            }
+          },
+          {
+            "id": "5f2934a7-6185-4178-b98f-f3e894f6d611",
+            "type": "aspirations",
+            "title": "Major aspirations",
+            "content": {
+              "items": [
+                {
+                  "id": "92113619-0f04-465e-930d-85eababac348",
+                  "ref": {
+                    "kind": "aspiration",
+                    "id": "sample-aspiration",
+                    "label": "Sample · Make room for creativity"
+                  },
+                  "note": "Sample · Give this a little attention."
+                }
+              ]
+            }
+          },
+          {
+            "id": "06d60b38-e3f9-45a3-aead-97c5ea2b2ac2",
+            "type": "bucket",
+            "title": "Bucket List experiences",
+            "content": {
+              "items": [
+                {
+                  "id": "ae7bf409-9368-48bf-978d-1b5faf5e6414",
+                  "ref": {
+                    "kind": "bucket",
+                    "id": "sample-bucket-0",
+                    "label": "See the northern lights"
+                  },
+                  "note": "Sample · A possibility for the year."
+                }
+              ]
+            }
+          },
+          {
+            "id": "6596cb75-8c06-4237-acb6-bb54a1d3ebf5",
+            "type": "list",
+            "title": "Life areas to nurture",
+            "content": {
+              "prompt": "areas",
+              "items": [
+                {
+                  "id": "54732345-0dd9-4b5c-bb15-c14d8bc820e9",
+                  "text": "Sample · Leave time for something lovely."
+                }
+              ]
+            }
+          },
+          {
+            "id": "7cd7c52f-5b5d-4d70-a720-9ccb471d8823",
+            "type": "writing",
+            "title": "A promise to myself",
+            "content": {
+              "prompt": "promise",
+              "text": "Sample · One thing at a time, with room for joy."
+            }
+          }
+        ]
+      }
+    ],
+    "no_spend_settings": [
+      {
+        "id": "sample-no-spend-settings",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "enabled": true,
+        "started_on": "2026-11-09",
+        "suggestions": true,
+        "exclude_bills": true,
+        "excluded_category_ids": [],
+        "excluded_subcategory_ids": [],
+        "intention": "Sample · Notice the little purchases."
+      }
+    ],
+    "no_spend_days": [
+      {
+        "id": "sample-no-spend-0",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-12-07",
+        "outcome": "spent",
+        "note": "Sample · Planned a little treat."
+      },
+      {
+        "id": "sample-no-spend-1",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-12-06",
+        "outcome": "no_spend",
+        "note": null
+      },
+      {
+        "id": "sample-no-spend-2",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-12-05",
+        "outcome": "no_spend",
+        "note": null
+      },
+      {
+        "id": "sample-no-spend-3",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-12-04",
+        "outcome": "spent",
+        "note": null
+      },
+      {
+        "id": "sample-no-spend-4",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-12-03",
+        "outcome": "no_spend",
+        "note": null
+      },
+      {
+        "id": "sample-no-spend-5",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-12-02",
+        "outcome": "no_spend",
+        "note": null
+      },
+      {
+        "id": "sample-no-spend-6",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-12-01",
+        "outcome": "spent",
+        "note": null
+      },
+      {
+        "id": "sample-no-spend-7",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-11-30",
+        "outcome": "no_spend",
+        "note": null
+      },
+      {
+        "id": "sample-no-spend-8",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-11-29",
+        "outcome": "no_spend",
+        "note": null
+      },
+      {
+        "id": "sample-no-spend-9",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-11-28",
+        "outcome": "spent",
+        "note": null
+      },
+      {
+        "id": "sample-no-spend-10",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-11-27",
+        "outcome": "no_spend",
+        "note": null
+      },
+      {
+        "id": "sample-no-spend-11",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-11-26",
+        "outcome": "no_spend",
+        "note": null
+      },
+      {
+        "id": "sample-no-spend-12",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-11-25",
+        "outcome": "spent",
+        "note": null
+      },
+      {
+        "id": "sample-no-spend-13",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-11-24",
+        "outcome": "no_spend",
+        "note": null
+      },
+      {
+        "id": "sample-no-spend-14",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-11-23",
+        "outcome": "no_spend",
+        "note": null
+      },
+      {
+        "id": "sample-no-spend-15",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-11-22",
+        "outcome": "spent",
+        "note": null
+      },
+      {
+        "id": "sample-no-spend-16",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-11-21",
+        "outcome": "no_spend",
+        "note": null
+      },
+      {
+        "id": "sample-no-spend-17",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-11-20",
+        "outcome": "no_spend",
+        "note": null
+      },
+      {
+        "id": "sample-no-spend-18",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-11-19",
+        "outcome": "spent",
+        "note": null
+      },
+      {
+        "id": "sample-no-spend-19",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "local_date": "2026-11-18",
+        "outcome": "no_spend",
+        "note": null
+      }
+    ],
+    "debt_plans": [
+      {
+        "id": "sample-debt-plan",
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "started_on": "2026-12-07",
+        "ended_on": null,
+        "strategy": "avalanche",
+        "extra_cents": 10000,
+        "monthly_cents": 34500,
+        "interest_cents": 249359,
+        "debt_free_month": "2029-04",
+        "hybrid_first_id": null,
+        "custom_order": [],
+        "one_times": [],
+        "cards": [
+          {
+            "cardId": "01bc2687-cc3b-4dd8-9e92-32c086d4becd",
+            "name": "Chase Sapphire",
+            "balanceCents": 260000,
+            "apr": 22.9,
+            "minimumCents": 7000,
+            "minimumEstimated": false,
+            "paidCents": 0,
+            "chargedCents": 0
+          },
+          {
+            "cardId": "996365f4-cd35-4c26-9b46-1aacff9bef18",
+            "name": "Store Card",
+            "balanceCents": 48000,
+            "apr": 27.5,
+            "minimumCents": 2500,
+            "minimumEstimated": false,
+            "paidCents": 0,
+            "chargedCents": 0
+          },
+          {
+            "cardId": "c1f5e440-5b2f-4909-9426-470258b13318",
+            "name": "Citi Bank",
+            "balanceCents": 120000,
+            "apr": 40,
+            "minimumCents": 4000,
+            "minimumEstimated": false,
+            "paidCents": 0,
+            "chargedCents": 0
+          },
+          {
+            "cardId": "c8f53159-dfba-496d-8c2b-817bcad92167",
+            "name": "Visa Card",
+            "balanceCents": 190000,
+            "apr": 38,
+            "minimumCents": 7500,
+            "minimumEstimated": false,
+            "paidCents": 0,
+            "chargedCents": 0
+          },
+          {
+            "cardId": "10fb1d39-16f8-4cea-a41d-9e76e4a22d16",
+            "name": "Discover",
+            "balanceCents": 75000,
+            "apr": 15,
+            "minimumCents": 3500,
+            "minimumEstimated": false,
+            "paidCents": 0,
+            "chargedCents": 0
+          }
+        ]
+      }
+    ]
+  },
+  "whimsy": {
+    "questWeeks": [
+      {
+        "id": "sample-quest-week",
+        "userId": "preview",
+        "revision": 1,
+        "createdAt": "2026-12-07T12:00:00Z",
+        "updatedAt": "2026-12-07T12:00:00Z",
+        "weekStart": "2026-12-07",
+        "timeZone": "America/Los_Angeles",
+        "draws": [
+          {
+            "contentId": "quest-build-a-blanket-nest",
+            "version": 1
+          },
+          {
+            "contentId": "quest-the-good-mug-ceremony",
+            "version": 1
+          },
+          {
+            "contentId": "quest-window-weather-watch",
+            "version": 1
+          },
+          {
+            "contentId": "quest-read-by-lamplight",
+            "version": 1
+          },
+          {
+            "contentId": "quest-soup-from-almost-nothing",
+            "version": 1
+          },
+          {
+            "contentId": "quest-a-very-small-spa",
+            "version": 1
+          }
+        ],
+        "selectedIds": [
+          "quest-build-a-blanket-nest",
+          "quest-the-good-mug-ceremony",
+          "quest-window-weather-watch"
+        ],
+        "revealedIds": [
+          "quest-build-a-blanket-nest",
+          "quest-the-good-mug-ceremony",
+          "quest-window-weather-watch"
+        ],
+        "chosenSlots": [
+          0,
+          1,
+          2
+        ],
+        "swaps": []
+      }
+    ],
+    "questCompletions": [
+      {
+        "id": "sample-quest-completion",
+        "userId": "preview",
+        "revision": 1,
+        "createdAt": "2026-12-07T12:00:00Z",
+        "updatedAt": "2026-12-07T12:00:00Z",
+        "date": "2026-12-07",
+        "timeZone": "America/Los_Angeles",
+        "weekId": "sample-quest-week",
+        "quest": {
+          "contentId": "quest-build-a-blanket-nest",
+          "version": 1
+        },
+        "category": "Cozy",
+        "completedAt": "2026-12-07T12:00:00Z"
+      }
+    ],
+    "tarot": [
+      {
+        "id": "sample-tarot",
+        "userId": "preview",
+        "revision": 1,
+        "createdAt": "2026-12-07T12:00:00Z",
+        "updatedAt": "2026-12-07T12:00:00Z",
+        "date": "2026-12-07",
+        "timeZone": "America/Los_Angeles",
+        "readAt": "2026-12-07T12:00:00Z",
+        "deckId": "rws1909",
+        "spreadId": "single",
+        "cards": [
+          {
+            "position": 0,
+            "card": {
+              "contentId": "tarot-major-00",
+              "version": 1
+            },
+            "orientation": "upright"
+          }
+        ],
+        "question": "Sample · What can I make room for?",
+        "reflection": "Sample reflection: a fresh beginning."
+      }
+    ],
+    "meanings": [],
+    "dreams": [
+      {
+        "id": "sample-dream",
+        "userId": "preview",
+        "revision": 1,
+        "createdAt": "2026-12-07T12:00:00Z",
+        "updatedAt": "2026-12-07T12:00:00Z",
+        "date": "2026-12-07",
+        "timeZone": "America/Los_Angeles",
+        "loggedAt": "2026-12-07T12:00:00Z",
+        "title": "Sample · A house beside the sea",
+        "text": "I walked through a sunlit house with doors opening onto the ocean.",
+        "symbolIds": [],
+        "emotions": [
+          "peaceful"
+        ],
+        "interpretation": "",
+        "tags": [
+          "ocean"
+        ]
+      }
+    ],
+    "fortunes": [
+      {
+        "id": "sample-fortune-0",
+        "userId": "preview",
+        "revision": 1,
+        "createdAt": "2026-12-07T12:00:00Z",
+        "updatedAt": "2026-12-07T12:00:00Z",
+        "date": "2026-12-07",
+        "timeZone": "America/Los_Angeles",
+        "kind": "cookie",
+        "content": {
+          "contentId": "fortune-cookie-001",
+          "version": 1
+        },
+        "shownAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "sample-fortune-1",
+        "userId": "preview",
+        "revision": 1,
+        "createdAt": "2026-12-07T12:00:00Z",
+        "updatedAt": "2026-12-07T12:00:00Z",
+        "date": "2026-12-07",
+        "timeZone": "America/Los_Angeles",
+        "kind": "oracle",
+        "content": {
+          "contentId": "fortune-oracle-001",
+          "version": 1
+        },
+        "shownAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "sample-fortune-2",
+        "userId": "preview",
+        "revision": 1,
+        "createdAt": "2026-12-07T12:00:00Z",
+        "updatedAt": "2026-12-07T12:00:00Z",
+        "date": "2026-12-07",
+        "timeZone": "America/Los_Angeles",
+        "kind": "prophecy",
+        "content": {
+          "contentId": "fortune-prophecy-001",
+          "version": 1
+        },
+        "shownAt": "2026-12-07T12:00:00Z"
+      },
+      {
+        "id": "sample-fortune-3",
+        "userId": "preview",
+        "revision": 1,
+        "createdAt": "2026-12-07T12:00:00Z",
+        "updatedAt": "2026-12-07T12:00:00Z",
+        "date": "2026-12-07",
+        "timeZone": "America/Los_Angeles",
+        "kind": "curiosity",
+        "content": {
+          "contentId": "fortune-curiosity-001",
+          "version": 1
+        },
+        "shownAt": "2026-12-07T12:00:00Z"
+      }
+    ],
+    "saved": [
+      {
+        "id": "sample-discovery",
+        "userId": "preview",
+        "revision": 1,
+        "createdAt": "2026-12-07T12:00:00Z",
+        "updatedAt": "2026-12-07T12:00:00Z",
+        "date": "2026-12-07",
+        "timeZone": "America/Los_Angeles",
+        "assignmentId": "sample-fortune",
+        "savedAt": "2026-12-07T12:00:00Z",
+        "note": "Sample keepsake",
+        "snapshot": {
+          "title": "A little possibility",
+          "body": "Leave room for something lovely."
+        }
+      }
+    ],
+    "books": [
+      {
+        "id": "sample-book-1",
+        "userId": "preview",
+        "revision": 1,
+        "createdAt": "2026-12-07T12:00:00Z",
+        "updatedAt": "2026-12-07T12:00:00Z",
+        "title": "Sample · The Secret Garden",
+        "author": "Frances Hodgson Burnett",
+        "status": "reading",
+        "reviewEmojis": [],
+        "totalPages": 280,
+        "currentPage": 124,
+        "startingPage": 0,
+        "format": "physical",
+        "startedOn": "2026-12-01"
+      },
+      {
+        "id": "sample-book-2",
+        "userId": "preview",
+        "revision": 1,
+        "createdAt": "2026-12-07T12:00:00Z",
+        "updatedAt": "2026-12-07T12:00:00Z",
+        "title": "Sample · A Room of One’s Own",
+        "author": "Virginia Woolf",
+        "status": "reading",
+        "reviewEmojis": [],
+        "totalPages": 160,
+        "currentPage": 24,
+        "format": "ebook",
+        "startedOn": "2026-12-07"
+      },
+      {
+        "id": "sample-book-3",
+        "userId": "preview",
+        "revision": 1,
+        "createdAt": "2026-12-07T12:00:00Z",
+        "updatedAt": "2026-12-07T12:00:00Z",
+        "title": "Sample · Anne of Green Gables",
+        "author": "L. M. Montgomery",
+        "status": "finished",
+        "reviewEmojis": [
+          "🌷"
+        ],
+        "totalPages": 320,
+        "currentPage": 320,
+        "finishedOn": "2026-12-07",
+        "completions": [
+          {
+            "id": "sample-finish",
+            "finishedOn": "2026-12-07",
+            "recordedAt": "2026-12-07T12:00:00Z",
+            "rating": 5,
+            "emojis": [
+              "🌷"
+            ]
+          }
+        ]
+      }
+    ],
+    "sessions": [
+      {
+        "id": "sample-reading-0",
+        "userId": "preview",
+        "revision": 1,
+        "createdAt": "2026-12-07T12:00:00Z",
+        "updatedAt": "2026-12-07T12:00:00Z",
+        "bookId": "sample-book-1",
+        "date": "2026-12-07",
+        "timeZone": "America/Los_Angeles",
+        "pages": 20,
+        "startingPage": 0,
+        "endingPage": 20,
+        "manual": true,
+        "activeSegments": [
+          {
+            "start": "2026-12-07T12:00:00Z",
+            "end": "2026-12-07T12:25:00Z"
+          }
+        ]
+      },
+      {
+        "id": "sample-reading-1",
+        "userId": "preview",
+        "revision": 1,
+        "createdAt": "2026-12-07T12:00:00Z",
+        "updatedAt": "2026-12-07T12:00:00Z",
+        "bookId": "sample-book-1",
+        "date": "2026-12-06",
+        "timeZone": "America/Los_Angeles",
+        "pages": 20,
+        "startingPage": 20,
+        "endingPage": 40,
+        "manual": true,
+        "activeSegments": [
+          {
+            "start": "2026-12-06T12:00:00Z",
+            "end": "2026-12-06T12:25:00Z"
+          }
+        ]
+      },
+      {
+        "id": "sample-reading-2",
+        "userId": "preview",
+        "revision": 1,
+        "createdAt": "2026-12-07T12:00:00Z",
+        "updatedAt": "2026-12-07T12:00:00Z",
+        "bookId": "sample-book-1",
+        "date": "2026-12-05",
+        "timeZone": "America/Los_Angeles",
+        "pages": 20,
+        "startingPage": 40,
+        "endingPage": 60,
+        "manual": true,
+        "activeSegments": [
+          {
+            "start": "2026-12-05T12:00:00Z",
+            "end": "2026-12-05T12:25:00Z"
+          }
+        ]
+      },
+      {
+        "id": "sample-reading-3",
+        "userId": "preview",
+        "revision": 1,
+        "createdAt": "2026-12-07T12:00:00Z",
+        "updatedAt": "2026-12-07T12:00:00Z",
+        "bookId": "sample-book-1",
+        "date": "2026-12-04",
+        "timeZone": "America/Los_Angeles",
+        "pages": 20,
+        "startingPage": 60,
+        "endingPage": 80,
+        "manual": true,
+        "activeSegments": [
+          {
+            "start": "2026-12-04T12:00:00Z",
+            "end": "2026-12-04T12:25:00Z"
+          }
+        ]
+      },
+      {
+        "id": "sample-reading-4",
+        "userId": "preview",
+        "revision": 1,
+        "createdAt": "2026-12-07T12:00:00Z",
+        "updatedAt": "2026-12-07T12:00:00Z",
+        "bookId": "sample-book-1",
+        "date": "2026-12-03",
+        "timeZone": "America/Los_Angeles",
+        "pages": 20,
+        "startingPage": 80,
+        "endingPage": 100,
+        "manual": true,
+        "activeSegments": [
+          {
+            "start": "2026-12-03T12:00:00Z",
+            "end": "2026-12-03T12:25:00Z"
+          }
+        ]
+      },
+      {
+        "id": "sample-reading-5",
+        "userId": "preview",
+        "revision": 1,
+        "createdAt": "2026-12-07T12:00:00Z",
+        "updatedAt": "2026-12-07T12:00:00Z",
+        "bookId": "sample-book-1",
+        "date": "2026-12-02",
+        "timeZone": "America/Los_Angeles",
+        "pages": 20,
+        "startingPage": 100,
+        "endingPage": 120,
+        "manual": true,
+        "activeSegments": [
+          {
+            "start": "2026-12-02T12:00:00Z",
+            "end": "2026-12-02T12:25:00Z"
+          }
+        ]
+      }
+    ],
+    "goals": [
+      {
+        "id": "sample-reading-goal",
+        "userId": "preview",
+        "revision": 1,
+        "createdAt": "2026-12-07T12:00:00Z",
+        "updatedAt": "2026-12-07T12:00:00Z",
+        "period": "year",
+        "start": "2026-01-01",
+        "end": "2026-12-31",
+        "target": 12,
+        "unit": "books"
+      }
+    ],
+    "widgets": []
+  }
+}

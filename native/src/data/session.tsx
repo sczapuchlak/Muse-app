@@ -1,4 +1,7 @@
-import { PREVIEW } from './preview';
+import { PREVIEW, SAMPLE_TOOLS, SAMPLE_MODE_KEY, initializeSampleMode } from './previewMode';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import {SampleDataTools} from './SampleDataTools';
+import {SafeAreaInsetsContext,useSafeAreaInsets} from 'react-native-safe-area-context';
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { AppState, View } from 'react-native';
 import type { Session } from '@supabase/supabase-js';
@@ -24,8 +27,12 @@ const deviceZone = () => { try { return Intl.DateTimeFormat().resolvedOptions().
 
 /** Signed out → Sign in. Signed in → load the same private profile row the web layout loads. */
 export function SessionGate({ children }: { children: React.ReactNode }) {
-  if (PREVIEW) return <PreviewGate>{children}</PreviewGate>;
-  return <LiveSessionGate>{children}</LiveSessionGate>;
+  const insets=useSafeAreaInsets();
+  const [ready,setReady]=useState(!SAMPLE_TOOLS);
+  useEffect(()=>{if(!SAMPLE_TOOLS)return;void AsyncStorage.getItem(SAMPLE_MODE_KEY).then(initializeSampleMode).finally(()=>setReady(true));},[]);
+  if(!ready)return <Centered><Loading label="Opening Muse…"/></Centered>;
+  const content=PREVIEW?<PreviewGate>{children}</PreviewGate>:<LiveSessionGate>{children}</LiveSessionGate>;
+  return <View style={{flex:1,paddingTop:SAMPLE_TOOLS?insets.top:0}}>{SAMPLE_TOOLS?<SampleDataTools/>:null}<View style={{flex:1}}>{SAMPLE_TOOLS?<SafeAreaInsetsContext.Provider value={{...insets,top:0}}>{content}</SafeAreaInsetsContext.Provider>:content}</View></View>;
 }
 
 /** Development preview only: a local profile and in-memory stores (src/data/preview.ts). */

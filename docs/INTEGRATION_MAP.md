@@ -240,3 +240,8 @@ Week summaries, streak, balance and monthly trends are derived at read time (`li
 5. **Patterns.** `AtlasBand`, `PagedList`, `Donut`, `MuseHeading`, `MuseSegmented`, `MusePaintPicker`, `EmojiButton`, `uploadBoardImage`/`SpaceImg`, `useMuseDialog`, Muse sounds, the Spaces pointer drag, the Books long-stretch question.
 6. **Place in the cycle.** Live: between intending (Intentions, Goals) and reflecting (Rituals history, practice history).
 7. **Now or later.** Now: everything above. Later, with a decision: goals that count practice time, a Skills home, a Planner task link, reminders.
+
+
+### Expo development samples (implemented December 7, 2026)
+
+Sample mode substitutes local repositories/adapters at the existing native data boundary. Canonical owners, IDs/references, historical name snapshots and optional connections are unchanged; no sample writes reach Supabase. Dataset switching reloads all caches and sample edits reset. Release builds ignore the mode preference. The sample adapter explicitly rejects unsupported server operations rather than fabricating cloud receipts. Fixtures cover existing native screens; they do not create a second owner or implement missing native features.

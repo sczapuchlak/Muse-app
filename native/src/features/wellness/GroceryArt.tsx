@@ -1,0 +1,5 @@
+import React from 'react';
+import Svg,{Defs,Mask,RadialGradient,Rect,Stop,Pattern} from 'react-native-svg';
+import {useTheme} from '@native/theme/ThemeProvider';
+/** Nourish.css grocery desk pattern, faded toward its top-right corner. */
+export function GroceryArt(){const {theme:{c}}=useTheme(),id=React.useId().replace(/:/g,'');return <Svg pointerEvents="none" width={150} height={100} style={{position:'absolute',right:-10,top:-10,opacity:.5}}><Defs><Pattern id={id+'p'} width={20} height={20} patternUnits="userSpaceOnUse"><Rect width={10} height={20} fill={c.chart2} opacity={.16}/><Rect width={20} height={10} fill={c.chart2} opacity={.16}/></Pattern><RadialGradient id={id+'g'} cx="100%" cy="0%" r="100%"><Stop offset="0" stopColor="#ffffff"/><Stop offset=".2" stopColor="#ffffff"/><Stop offset="1" stopColor="#000000"/></RadialGradient><Mask id={id+'m'}><Rect width={150} height={100} fill={`url(#${id}g)`}/></Mask></Defs><Rect width={150} height={100} fill={`url(#${id}p)`} mask={`url(#${id}m)`}/></Svg>;}

@@ -36,7 +36,7 @@ export function ClipStar({ size, fill, gradient }: { size: number; fill?: string
 }
 
 /** background-clip:text gradients (e.g. Planner's editorial day numbers), drawn as SVG text in the same face. */
-export function GradientText({ children, colors, angle = 120, fontFamily, fontSize, letterSpacing = 0, height }: { children: string; colors: [string, string]; angle?: number; fontFamily: string; fontSize: number; letterSpacing?: number; height?: number }) {
+export function GradientText({ children, colors, angle = 120, fontFamily, fontSize, letterSpacing = 0, height, fullWidth = false }: { children: string; colors: [string, string, ...string[]]; angle?: number; fontFamily: string; fontSize: number; letterSpacing?: number; height?: number; fullWidth?:boolean }) {
   const id = React.useId().replace(/:/g, '');
   const [width, setWidth] = useState(fontSize * children.length * 0.62);
   const h = height ?? fontSize;
@@ -45,9 +45,9 @@ export function GradientText({ children, colors, angle = 120, fontFamily, fontSi
   return (
     <View>
       {/* Invisible text measures the real advance width so the SVG box hugs the glyphs. */}
-      <Text style={{ position: 'absolute', opacity: 0, fontFamily, fontSize, letterSpacing }} onTextLayout={(e) => { const w = e.nativeEvent.lines[0]?.width; if (w) setWidth(Math.ceil(w) + 2); }}>{children}</Text>
-      <Svg width={width} height={h} accessibilityLabel={children}>
-        <Defs><SvgGradient id={id} x1={0.5 - dx} y1={0.5 - dy} x2={0.5 + dx} y2={0.5 + dy}><Stop offset="0" stopColor={colors[0]} /><Stop offset="1" stopColor={colors[1]} /></SvgGradient></Defs>
+      <Text accessible={false} accessibilityElementsHidden aria-hidden importantForAccessibility="no-hide-descendants" style={{ position: 'absolute', opacity: 0, fontFamily, fontSize, letterSpacing }} onTextLayout={(e) => { const w = e.nativeEvent.lines[0]?.width; if (w) setWidth(Math.ceil(w) + 2); }}>{children}</Text>
+      <Svg width={fullWidth?'100%':width} height={h} accessibilityLabel={children}>
+        <Defs><SvgGradient id={id} x1={0.5 - dx} y1={0.5 - dy} x2={0.5 + dx} y2={0.5 + dy}>{colors.map((color,i)=><Stop key={i} offset={i/(colors.length-1)} stopColor={color}/>)}</SvgGradient></Defs>
         <SvgText x={0} y={h * 0.8} fill={`url(#${id})`} fontFamily={fontFamily} fontSize={fontSize} letterSpacing={letterSpacing}>{children}</SvgText>
       </Svg>
     </View>

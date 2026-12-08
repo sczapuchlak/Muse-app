@@ -34,7 +34,7 @@ export function MoodScreen(){
  const colors:Record<EmotionQuadrant,string>={red:c.moodRed,yellow:c.moodYellow,blue:c.moodBlue,green:c.moodGreen};
  const historyRecords=records.filter(r=>r.date>=start&&r.date<=week[6]!),day=week.includes(picked)?picked:week[0]!,selected=historyRecords.filter(r=>r.date===day);
  const status=daily.status;
- return <Screen title="Wellness" back actions={<SaveStatus view={status??{}}/>} toolbar={<View style={{gap:8}}><WellnessDate date={sel.date} today={sel.today} onPrev={sel.prev} onNext={sel.next} onToday={sel.goToday}/><WellnessNav current="mood" date={sel.date}/></View>}>
+ return <Screen title="Wellness" compactMantra back actions={<SaveStatus view={status??{}}/>} toolbar={<View style={{gap:16,marginTop:8,marginBottom:8}}><WellnessDate date={sel.date} today={sel.today} onPrev={sel.prev} onNext={sel.next} onToday={sel.goToday}/><WellnessNav current="mood" date={sel.date}/></View>}>
   {!status?.loaded&&!status?.error?<Loading/>:null}{status?.error?<ErrorState message={status.error} onRetry={()=>store.retry(sel.date)} onDiscard={status.conflict?()=>void store.discard(sel.date):undefined}/>:null}
   <MoodCard key={sel.date} date={sel.date}/>
   <DayInThreeCard date={sel.date}/><DayPulseCard date={sel.date}/>

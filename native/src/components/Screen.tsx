@@ -30,10 +30,12 @@ type ScreenProps = {
   contentGap?: number;
   /** No title row (the web's module pages lead with their section nav, not a page title). */
   bare?: boolean;
+  /** Fit a long uppercase module mantra on one line, without changing body typography. */
+  compactMantra?: boolean;
 } & Pick<ScrollViewProps, 'keyboardShouldPersistTaps'>;
 
 /** Every Muse screen: atmosphere, a compact editorial header, one scroll. No duplicate native header. */
-export function Screen({ title, eyebrow, back, actions, toolbar, children, refreshing = false, onRefresh, scroll = true, contentGap = layout.sectionGap, keyboardShouldPersistTaps = 'handled', bare, subtitle }: ScreenProps) {
+export function Screen({ title, eyebrow, back, actions, toolbar, children, refreshing = false, onRefresh, scroll = true, contentGap = layout.sectionGap, keyboardShouldPersistTaps = 'handled', bare, subtitle, compactMantra }: ScreenProps) {
   const insets = useSafeAreaInsets();
   const { theme } = useTheme();
   const header = (
@@ -49,13 +51,13 @@ export function Screen({ title, eyebrow, back, actions, toolbar, children, refre
           {/* The web's MusePageHeader: italic serif title + the prismatic star cluster, then the module mantra
               (lib/page-header.ts) or the page description in letterspaced uppercase. */}
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <Text variant="display" accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={{ fontSize: 32, lineHeight: 38, flexShrink: 1 }}>{title}</Text>
+            <Text variant="display" accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={{ fontSize: 35.2, lineHeight: 36.96, letterSpacing:-1.232, flexShrink: 1 }}>{title}</Text>
             {!back || subtitle || pageMantra(title) ? <StarCluster /> : null}
           </View>
-          {pageMantra(title) ?? subtitle ? <Text numberOfLines={2} style={{ fontFamily: fonts.uiMedium, fontSize: 12.5, letterSpacing: 1.8, textTransform: 'uppercase', color: theme.c.muted, marginTop: 2 }}>{pageMantra(title) ?? subtitle}</Text> : null}
         </View>
         {actions ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>{actions}</View> : null}
       </View>}
+      {!bare&&(pageMantra(title)??subtitle)?<Text numberOfLines={compactMantra?1:2} adjustsFontSizeToFit={compactMantra} minimumFontScale={0.85} style={{fontFamily:fonts.uiMedium,fontSize:11.2,lineHeight:16.8,letterSpacing:1.232,textTransform:'uppercase',color:theme.c.muted,marginTop:2}}>{pageMantra(title)??subtitle}</Text>:null}
       {toolbar}
     </View>
   );

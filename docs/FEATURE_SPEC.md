@@ -1391,3 +1391,8 @@ A conversational journal with companions you write yourself, memory you control,
 - **Migration:** `20261228000100_journal.sql` (additive; also lets discoveries cite a journal entry and lets ritual connections use `journal-days`). Read-only check: `scripts/verify-hosted-journal.sql`.
 
 **Daily experience and visual pass (branch `feat/journal-visual`, awaiting review):** Journal | History | Insights. The Journal tab is the writing workspace (first-run setup of one journal and one companion; resume or blank page; toolbar for journal, companion, New entry, ⋯ and Finish & save; optional greeting on New entry). The Journals page is replaced by a management modal and a Studio sheet. History uses Muse's week control and date pickers, folds empty days and offers "More filters". Insights uses the shared week control with quiet empty-week states. Additive migration `20261229000100_journal_greeting.sql`. See [JOURNAL](JOURNAL.md) and the Design System entry.
+
+
+### Expo sample view and Production parity — December 7, 2026
+
+Implemented in native development: a local populated/empty/account dataset switch, broad example records across the currently implemented screens, and source-derived typography/control/card corrections. Production commit `464d6e77` is the verified visual baseline. Existing Web-only/native feature gaps remain; sample fixtures do not establish functionality or visual acceptance. See [native handoff](MUSE_NATIVE_HANDOFF.md#production-parity-correction--december-7-latest-instruction). No hosted seed, migration or deployment.

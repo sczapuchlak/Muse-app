@@ -1,0 +1,9 @@
+import {chromium} from 'playwright';
+import {readFileSync} from 'node:fs';
+const browser=await chromium.launch({headless:true,executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',args:['--no-sandbox']});
+const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});await context.route('**/*',r=>{const u=new URL(r.request().url());return u.hostname==='localhost'&&u.port==='8094'?r.continue():r.abort();});
+const source=await context.newPage();await source.setContent(readFileSync('/tmp/muse-production-reading-reference.html','utf8'));await source.evaluate(()=>document.fonts.ready);await source.screenshot({path:'/tmp/muse-production-bookshelf-source.png',fullPage:true});
+const sourceValues=await source.locator('.muse-glance-card-title,.muse-glance-yearbook,.muse-glance-yearread-stats dd').evaluateAll(nodes=>nodes.map(el=>({text:el.textContent,font:getComputedStyle(el).fontFamily,size:getComputedStyle(el).fontSize,background:getComputedStyle(el).backgroundColor,radius:getComputedStyle(el).borderRadius})));
+await context.addInitScript(()=>{localStorage.setItem('muse.expo.sampleMode.v1','populated');localStorage.setItem('muse.theme','nightbloom');});
+const page=await context.newPage();await page.goto('http://localhost:8094/insights');await page.getByText('Now reading',{exact:true}).waitFor();await page.getByRole('tab',{name:'Pages',exact:true}).click();await page.getByLabel('Bookshelf',{exact:true}).evaluate(el=>{for(let p=el.parentElement;p;p=p.parentElement){p.style.overflow='visible';p.style.maxHeight='none';p.style.height='auto';p.style.flexShrink='0';}});await page.getByLabel('Bookshelf',{exact:true}).screenshot({path:'/tmp/muse-production-bookshelf-native.png'});
+console.log(JSON.stringify({sourceValues,nativeText:await page.getByLabel('Bookshelf',{exact:true}).innerText()}));await browser.close();

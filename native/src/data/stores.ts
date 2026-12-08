@@ -69,7 +69,7 @@ export const stores = {
   money: () => { const r = reg(); if(PREVIEW)return (r.money??=previewMoney()); const c = supabase(); return (r.money ??= new MoneyStore({ read: () => readMoney(c), write: (v, id, s) => writeMoney(c, v, id, s) })); },
   notes: () => { const r = reg(); if(PREVIEW)return (r.notes??=previewNotes()); const c = supabase(); return (r.notes ??= new NotesStore({ read: () => readNotes(c), write: (v, id, s) => writeNotes(c, v, id, s) })); },
   board: () => { const r = reg(); if(PREVIEW)return (r.board??=previewBoard()); const c = supabase(); return (r.board ??= new ConstellationsStore({ read: () => readConstellations(c), write: (v, id, s) => writeConstellations(c, v, id, s) })); },
-  daily: () => { const r = reg(); if (PREVIEW) return (r.daily ??= previewDaily() as unknown as DailyStore); if (!r.daily) { r.daily = new DailyStore(supabase(), r.profile); link(r); } return r.daily; },
+  daily: () => { const r = reg(); if (PREVIEW) return (r.daily ??= previewDaily(r.profile.timeZone) as unknown as DailyStore); if (!r.daily) { r.daily = new DailyStore(supabase(), r.profile); link(r); } return r.daily; },
 };
 
 /** Same coupling as components/PlannerStore.tsx: priorities live in both, so each refreshes the other. */

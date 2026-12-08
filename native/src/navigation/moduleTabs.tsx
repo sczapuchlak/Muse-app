@@ -10,7 +10,7 @@ import { SubTabs } from '@native/components/SubTabs';
 export const moduleTabs = {
   rituals: [{ id: 'rituals', label: 'Rituals', route: '/rituals' }, { id: 'routines', label: 'Routines', route: '/routines' }],
   wellness: [{ id: 'mood', label: 'Mood', route: '/mood' }, { id: 'goals', label: 'Goals', route: '/wellness?tab=goals' }, { id: 'plan', label: 'Meals', route: '/wellness?tab=plan' }, { id: 'grocery', label: 'Grocery List', route: '/wellness?tab=grocery' }],
-  mindspace: [{ id: 'board', label: 'Sticky Board', route: '/mindspace/board' }, { id: 'spaces', label: 'Spaces', route: '/mindspace/spaces' }, { id: 'notes', label: 'Notes', route: '/mindspace' }],
+  mindspace: [{ id: 'board', label: 'Sticky Board', route: '/mindspace/board' }, { id: 'spaces', label: 'Spaces', route: '/mindspace/spaces' }],
   money: [{ id: 'overview', label: 'Overview' }, { id: 'paychecks', label: 'Paychecks' }, { id: 'spending', label: 'Spending' }, { id: 'recurring', label: 'Recurring' }, { id: 'cards', label: 'Cards' }, { id: 'categories', label: 'Categories' }],
   books: [{ id: 'home', label: 'Dashboard' }, { id: 'library', label: 'Library' }, { id: 'plan', label: 'Reading Plan' }, { id: 'atlas', label: 'Reading Atlas' }],
   envision: [{ id: 'aspirations', label: 'Life Atlas' }, { id: 'vision-boards', label: 'Visions' }, { id: 'bucket', label: 'Bucket List' }, { id: 'inner-compass', label: 'Inner Compass' }],

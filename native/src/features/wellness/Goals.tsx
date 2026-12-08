@@ -1,3 +1,4 @@
+import {fonts} from '@native/theme/tokens';
 import React, { useState } from 'react';
 import { Pressable,View } from 'react-native';
 import Svg,{Circle,Defs,LinearGradient as SvgGradient,Stop} from 'react-native-svg';
@@ -27,7 +28,7 @@ export function Goals({state,store,date,today}:{state:WellnessState;store:Wellne
  const weekData=useWeekData(dates),water=dates.flatMap(d=>state.water.find(w=>w.date===d)??[]),waterMet=water.filter(w=>w.goal!==undefined&&w.total>=w.goal).length,stepDays=Object.values(weekData.steps.days).filter(d=>dates.includes(d.date));
  const active=(state.goals??[]).filter(g=>currentVersion(g)?.status!=='inactive');
  return <>
-  <Card pad={12}><Section title="Your goals" detail={`${dates[0]} – ${dates[6]}`} action={state.goals?<Button compact kind="ghost" label="Add goal" onPress={()=>setEditing('new')}/>:undefined}>
+  <Card pad={12}><View style={{gap:12}}><View style={{flexDirection:'row',gap:12,alignItems:'center'}}><IconTile name="target" tone={1} size={38} glyph={22}/><View style={{flex:1,gap:3}}><Text accessibilityRole="header" style={{fontFamily:fonts.display,fontSize:23,lineHeight:29}}>Your goals</Text><Text variant="meta" tone="muted">{new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',timeZone:'UTC'}).format(new Date(dates[0]+'T12:00Z'))} – {Number(dates[6].slice(-2))}</Text><View style={{flexDirection:'row',gap:10}}>{state.goals?<Button compact kind="ghost" label="Add goal" onPress={()=>setEditing('new')}/>:null}{active.length||water.length?<Button compact kind="ghost" label="Goal details" onPress={()=>setDetails('all')}/>:null}</View></View></View>
    <View style={{flexDirection:'row',flexWrap:'wrap',gap:10}} accessibilityLabel="This week’s progress">
    {!active.some(g=>g.metric==='workouts'&&g.period==='week')?<GoalMeasure icon="dumbbell" tone={1} label="Workouts" value={String(summary.completed)} of={summary.planned?` / ${summary.planned}`:''} note={summary.planned?`${summary.plannedDone} of ${summary.planned} planned done`:'Plan one below'} progress={summary.planned?summary.plannedDone/summary.planned:null}/>:null}
    {active.map(g=>{
@@ -39,8 +40,7 @@ export function Goals({state,store,date,today}:{state:WellnessState;store:Wellne
    {water.length||state.waterSettings?<GoalMeasure icon="water" tone={6} label="Water" value={String(waterMet)} of=" / 7 days" note={water.length?`at goal, ${water.length} logged`:'Not logged yet'} progress={waterMet/7} onPress={()=>setDetails('water')}/>:null}
    {stepDays.length?<GoalMeasure icon="shoe" tone={3} label="Steps" value={stepDays.reduce((s,d)=>s+d.steps,0).toLocaleString()} note={`${stepDays.filter(d=>d.steps>=d.goal).length} of ${stepDays.length} days at goal`} progress={stepDays.filter(d=>d.steps>=d.goal).length/7}/>:null}
    </View>
-   <Button compact kind="ghost" label="Goal details" onPress={()=>setDetails('all')}/>
-  </Section></Card>
+  </View></Card>
   {details?<Sheet visible title="Goal details" onClose={()=>setDetails(null)}>{details==='water'?<Card tone={6}><Section title="Hydration"><Text variant="heading">{state.waterSettings?.goal??defaultWaterSettings.goal} {state.waterSettings?.unit??defaultWaterSettings.unit} per day</Text>{water.map(w=><Row key={w.date} title={w.date} detail={`${w.total} / ${w.goal??'—'} ${w.unit??state.waterSettings?.unit??defaultWaterSettings.unit}`}/>)}</Section></Card>:null}{(state.goals??[]).filter(g=>details==='all'||g.id===details).map(g=>{const h=goalHistory(g,sources,today),a=adherence(h.results),info=goalMetricInfo[g.metric];return <Card key={g.id} pad={12}><Section title={info.label} detail={`${g.period==='day'?'Daily':'Weekly'} · ${a.rate===null?'No decided periods':`${Math.round(a.rate*100)}% of decided periods met`}`} action={<Button compact kind="ghost" label="Edit goal" onPress={()=>{setDetails(null);setEditing(g);}}/>}>{!h.available?<Text variant="meta" tone="urgency">{h.issue}</Text>:null}{[...h.results].reverse().map(r=><Row key={r.start} title={r.start} detail={goalStatusLabel(r.status,info.basis)} trailing={<Text variant="label">{r.value} / {r.target??'—'} {r.unit}</Text>}/>)}<Text variant="meta" tone="muted">Unknown, paused and open periods are not counted as missed.</Text></Section></Card>;})}{!state.goals?.length?<Text variant="body" tone="muted">No custom goals yet. Hydration keeps its own daily target.</Text>:null}</Sheet>:null}
   {editing?<GoalEditor key={editing==='new'?'new':editing.id} goal={editing==='new'?null:editing} store={store} today={today} onClose={()=>setEditing(null)}/>:null}
  </>;

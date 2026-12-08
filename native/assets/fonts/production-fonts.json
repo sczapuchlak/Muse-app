@@ -1,0 +1,413 @@
+{
+  "productionCommit": "464d6e7734618e6c169894aa73c8bfec10cb8418",
+  "roles": [
+    {
+      "family": "MuseFrauncesDisplay",
+      "sourceFamily": "Fraunces",
+      "style": "Italic",
+      "weight": 380,
+      "SOFT": 100,
+      "WONK": 0,
+      "opsz": 35.2,
+      "sources": [
+        {
+          "file": "67ff7386ca3ee52c-s.p.3slq8sz4zhb1g.woff2",
+          "sha256": "f6cb5ecfce80bdb07f44a1a330e7258d0c7618eb6b0a8043b7ba2afe19fcbfa8"
+        },
+        {
+          "file": "113ff28cf9b2d953-s.421v1u00lnp2a.woff2",
+          "sha256": "6e929bb741281c850e883e874c7c91d620227e01b70a424fd62617e018f87d0f"
+        },
+        {
+          "file": "acc2f8c5bbec793d-s.1t_e7nl3ovll-.woff2",
+          "sha256": "d7a49baf574c46db65f5a1754a578506c5643b3f40090e423bbfff843c1a0470"
+        }
+      ],
+      "sha256": "d562e11d567184b7fa039997add8e075437e097705c513f41cb3e1dec23dcd2c"
+    },
+    {
+      "family": "MuseFrauncesQuote",
+      "sourceFamily": "Fraunces",
+      "style": "Italic",
+      "weight": 360,
+      "SOFT": 100,
+      "WONK": 0,
+      "opsz": 16,
+      "sources": [
+        {
+          "file": "67ff7386ca3ee52c-s.p.3slq8sz4zhb1g.woff2",
+          "sha256": "f6cb5ecfce80bdb07f44a1a330e7258d0c7618eb6b0a8043b7ba2afe19fcbfa8"
+        },
+        {
+          "file": "113ff28cf9b2d953-s.421v1u00lnp2a.woff2",
+          "sha256": "6e929bb741281c850e883e874c7c91d620227e01b70a424fd62617e018f87d0f"
+        },
+        {
+          "file": "acc2f8c5bbec793d-s.1t_e7nl3ovll-.woff2",
+          "sha256": "d7a49baf574c46db65f5a1754a578506c5643b3f40090e423bbfff843c1a0470"
+        }
+      ],
+      "sha256": "140fa8ef6d60b83ff1e55949c10f463f246be887c7c210d708e9ed6faf36796f"
+    },
+    {
+      "family": "MuseFrauncesEditorial",
+      "sourceFamily": "Fraunces",
+      "style": "Regular",
+      "weight": 460,
+      "SOFT": 100,
+      "WONK": 0,
+      "opsz": 19,
+      "sources": [
+        {
+          "file": "e368dbf2d3b24ea3-s.p.20jfceqj9zyw9.woff2",
+          "sha256": "94bb7e04bb1a32237a67935c72526e42a3e52ee4aebd50299802b18a93114251"
+        },
+        {
+          "file": "180a42cfd56a8f5d-s.0s5mkn35-hrc5.woff2",
+          "sha256": "bfbcc574c88f5008f497dd150b7d043db484b5d5866c949b1c6e64f50a085ad8"
+        },
+        {
+          "file": "2c0a97eaefa9a972-s.09mqwf_zjnrdf.woff2",
+          "sha256": "bc5c1f2dca610837c6a11a164ae3cc7ed51b0a0d209eb0cbf705d7f63e87a2c4"
+        }
+      ],
+      "sha256": "b96ce9db57278367c236ba6f717dfe61e55697af687e3eb4f3e868a15a40b240"
+    },
+    {
+      "family": "MuseFrauncesReading",
+      "sourceFamily": "Fraunces",
+      "style": "Regular",
+      "weight": 400,
+      "SOFT": 100,
+      "WONK": 0,
+      "opsz": 16,
+      "sources": [
+        {
+          "file": "e368dbf2d3b24ea3-s.p.20jfceqj9zyw9.woff2",
+          "sha256": "94bb7e04bb1a32237a67935c72526e42a3e52ee4aebd50299802b18a93114251"
+        },
+        {
+          "file": "180a42cfd56a8f5d-s.0s5mkn35-hrc5.woff2",
+          "sha256": "bfbcc574c88f5008f497dd150b7d043db484b5d5866c949b1c6e64f50a085ad8"
+        },
+        {
+          "file": "2c0a97eaefa9a972-s.09mqwf_zjnrdf.woff2",
+          "sha256": "bc5c1f2dca610837c6a11a164ae3cc7ed51b0a0d209eb0cbf705d7f63e87a2c4"
+        }
+      ],
+      "sha256": "fa1bfb2ce656ebb7a18f1158dd82537bc523535b8676da306a9004bf53c96022"
+    },
+    {
+      "family": "MuseFrauncesTitle",
+      "sourceFamily": "Fraunces",
+      "style": "Regular",
+      "weight": 520,
+      "SOFT": 100,
+      "WONK": 0,
+      "opsz": 12,
+      "sources": [
+        {
+          "file": "e368dbf2d3b24ea3-s.p.20jfceqj9zyw9.woff2",
+          "sha256": "94bb7e04bb1a32237a67935c72526e42a3e52ee4aebd50299802b18a93114251"
+        },
+        {
+          "file": "180a42cfd56a8f5d-s.0s5mkn35-hrc5.woff2",
+          "sha256": "bfbcc574c88f5008f497dd150b7d043db484b5d5866c949b1c6e64f50a085ad8"
+        },
+        {
+          "file": "2c0a97eaefa9a972-s.09mqwf_zjnrdf.woff2",
+          "sha256": "bc5c1f2dca610837c6a11a164ae3cc7ed51b0a0d209eb0cbf705d7f63e87a2c4"
+        }
+      ],
+      "sha256": "80bd8859f5140a902a121b829dee7b2e55c9a862da35a4551ccc5ab38b50c02d"
+    },
+    {
+      "family": "MuseFrauncesNumeral",
+      "sourceFamily": "Fraunces",
+      "style": "Regular",
+      "weight": 620,
+      "SOFT": 100,
+      "WONK": 0,
+      "opsz": 28,
+      "sources": [
+        {
+          "file": "e368dbf2d3b24ea3-s.p.20jfceqj9zyw9.woff2",
+          "sha256": "94bb7e04bb1a32237a67935c72526e42a3e52ee4aebd50299802b18a93114251"
+        },
+        {
+          "file": "180a42cfd56a8f5d-s.0s5mkn35-hrc5.woff2",
+          "sha256": "bfbcc574c88f5008f497dd150b7d043db484b5d5866c949b1c6e64f50a085ad8"
+        },
+        {
+          "file": "2c0a97eaefa9a972-s.09mqwf_zjnrdf.woff2",
+          "sha256": "bc5c1f2dca610837c6a11a164ae3cc7ed51b0a0d209eb0cbf705d7f63e87a2c4"
+        }
+      ],
+      "sha256": "0e6d8bb8decdb123a906ea1a72fa8d52e3aba35586ffab7d73c639ba1bbcad21"
+    },
+    {
+      "family": "MuseFrauncesSemibold",
+      "sourceFamily": "Fraunces",
+      "style": "Regular",
+      "weight": 600,
+      "SOFT": 100,
+      "WONK": 0,
+      "opsz": 14.72,
+      "sources": [
+        {
+          "file": "e368dbf2d3b24ea3-s.p.20jfceqj9zyw9.woff2",
+          "sha256": "94bb7e04bb1a32237a67935c72526e42a3e52ee4aebd50299802b18a93114251"
+        },
+        {
+          "file": "180a42cfd56a8f5d-s.0s5mkn35-hrc5.woff2",
+          "sha256": "bfbcc574c88f5008f497dd150b7d043db484b5d5866c949b1c6e64f50a085ad8"
+        },
+        {
+          "file": "2c0a97eaefa9a972-s.09mqwf_zjnrdf.woff2",
+          "sha256": "bc5c1f2dca610837c6a11a164ae3cc7ed51b0a0d209eb0cbf705d7f63e87a2c4"
+        }
+      ],
+      "sha256": "8678f4ba8de4cc868d313e383004e1a6e0f56f47d85d4cb4bf9d4137368a704c"
+    },
+    {
+      "family": "MuseFrauncesBold",
+      "sourceFamily": "Fraunces",
+      "style": "Regular",
+      "weight": 700,
+      "SOFT": 100,
+      "WONK": 0,
+      "opsz": 17.28,
+      "sources": [
+        {
+          "file": "e368dbf2d3b24ea3-s.p.20jfceqj9zyw9.woff2",
+          "sha256": "94bb7e04bb1a32237a67935c72526e42a3e52ee4aebd50299802b18a93114251"
+        },
+        {
+          "file": "180a42cfd56a8f5d-s.0s5mkn35-hrc5.woff2",
+          "sha256": "bfbcc574c88f5008f497dd150b7d043db484b5d5866c949b1c6e64f50a085ad8"
+        },
+        {
+          "file": "2c0a97eaefa9a972-s.09mqwf_zjnrdf.woff2",
+          "sha256": "bc5c1f2dca610837c6a11a164ae3cc7ed51b0a0d209eb0cbf705d7f63e87a2c4"
+        }
+      ],
+      "sha256": "41711240b92a8a5dcc5402d03beca5199c948795164802ca412e275cce02f618"
+    },
+    {
+      "family": "MuseJakartaExtraBold",
+      "sourceFamily": "Plus Jakarta Sans",
+      "style": "Regular",
+      "weight": 800,
+      "SOFT": null,
+      "WONK": null,
+      "opsz": null,
+      "sources": [
+        {
+          "file": "9f5a2b9f13a4ecbb-s.35a5cae5tspm2.woff2",
+          "sha256": "0303e02b53b0298fb26a0193941a2e8754f0f9a9fce50d90b178d8da3424873f"
+        },
+        {
+          "file": "d8aeca813a9ab546-s.p.18rizl4rsrl42.woff2",
+          "sha256": "cd8db90cd950e26bc8761f65d323588bd5cd112d326d6d322bc7c8ea86771215"
+        },
+        {
+          "file": "cabb10e1d7cbc7c1-s.10u7vx61f1ie7.woff2",
+          "sha256": "5c913fc1b1f86f4b475e5df45a796aa480d1f7f0891ed6f1a5991d6d1be887c3"
+        },
+        {
+          "file": "12d4e8c1f08b4a66-s.0e__wj8580tc5.woff2",
+          "sha256": "a16f29d7d2a21a4f9b3249a82eb2725ed5bdb91500dfb5c4758977de27477f20"
+        }
+      ],
+      "sha256": "d67c86fdfd0930dafacc9f70ed204811c502ca26902d59f67b3e705a8e64b18a"
+    },
+    {
+      "family": "MuseFrauncesSubheading",
+      "sourceFamily": "Fraunces",
+      "style": "Italic",
+      "weight": 380,
+      "SOFT": 100,
+      "WONK": 0,
+      "opsz": 17.6,
+      "sources": [
+        {
+          "file": "67ff7386ca3ee52c-s.p.3slq8sz4zhb1g.woff2",
+          "sha256": "f6cb5ecfce80bdb07f44a1a330e7258d0c7618eb6b0a8043b7ba2afe19fcbfa8"
+        },
+        {
+          "file": "113ff28cf9b2d953-s.421v1u00lnp2a.woff2",
+          "sha256": "6e929bb741281c850e883e874c7c91d620227e01b70a424fd62617e018f87d0f"
+        },
+        {
+          "file": "acc2f8c5bbec793d-s.1t_e7nl3ovll-.woff2",
+          "sha256": "d7a49baf574c46db65f5a1754a578506c5643b3f40090e423bbfff843c1a0470"
+        }
+      ],
+      "sha256": "66eedb7cdcfef02e8d2071b18b02becdedafbc00169c2b9cc8a21445069cccec"
+    },
+    {
+      "family": "MuseFrauncesStat",
+      "sourceFamily": "Fraunces",
+      "style": "Regular",
+      "weight": 400,
+      "SOFT": 100,
+      "WONK": 0,
+      "opsz": 27.2,
+      "sources": [
+        {
+          "file": "e368dbf2d3b24ea3-s.p.20jfceqj9zyw9.woff2",
+          "sha256": "94bb7e04bb1a32237a67935c72526e42a3e52ee4aebd50299802b18a93114251"
+        },
+        {
+          "file": "180a42cfd56a8f5d-s.0s5mkn35-hrc5.woff2",
+          "sha256": "bfbcc574c88f5008f497dd150b7d043db484b5d5866c949b1c6e64f50a085ad8"
+        },
+        {
+          "file": "2c0a97eaefa9a972-s.09mqwf_zjnrdf.woff2",
+          "sha256": "bc5c1f2dca610837c6a11a164ae3cc7ed51b0a0d209eb0cbf705d7f63e87a2c4"
+        }
+      ],
+      "sha256": "bbbbbb96753f3b6c757638834d31fd2d40b5073d740e2ff577e054e8fef56aab"
+    },
+    {
+      "family": "MuseJakartaHeading",
+      "sourceFamily": "Plus Jakarta Sans",
+      "style": "Regular",
+      "weight": 620,
+      "SOFT": null,
+      "WONK": null,
+      "opsz": null,
+      "sources": [
+        {
+          "file": "9f5a2b9f13a4ecbb-s.35a5cae5tspm2.woff2",
+          "sha256": "0303e02b53b0298fb26a0193941a2e8754f0f9a9fce50d90b178d8da3424873f"
+        },
+        {
+          "file": "d8aeca813a9ab546-s.p.18rizl4rsrl42.woff2",
+          "sha256": "cd8db90cd950e26bc8761f65d323588bd5cd112d326d6d322bc7c8ea86771215"
+        },
+        {
+          "file": "cabb10e1d7cbc7c1-s.10u7vx61f1ie7.woff2",
+          "sha256": "5c913fc1b1f86f4b475e5df45a796aa480d1f7f0891ed6f1a5991d6d1be887c3"
+        },
+        {
+          "file": "12d4e8c1f08b4a66-s.0e__wj8580tc5.woff2",
+          "sha256": "a16f29d7d2a21a4f9b3249a82eb2725ed5bdb91500dfb5c4758977de27477f20"
+        }
+      ],
+      "sha256": "0f7b538f3c200919feb2688bec60c14c7ef9610ab177c8addbd7da002b2ad465"
+    },
+    {
+      "family": "MuseJakartaRegular",
+      "sourceFamily": "Plus Jakarta Sans",
+      "style": "Regular",
+      "weight": 400,
+      "SOFT": null,
+      "WONK": null,
+      "opsz": null,
+      "sources": [
+        {
+          "file": "9f5a2b9f13a4ecbb-s.35a5cae5tspm2.woff2",
+          "sha256": "0303e02b53b0298fb26a0193941a2e8754f0f9a9fce50d90b178d8da3424873f"
+        },
+        {
+          "file": "d8aeca813a9ab546-s.p.18rizl4rsrl42.woff2",
+          "sha256": "cd8db90cd950e26bc8761f65d323588bd5cd112d326d6d322bc7c8ea86771215"
+        },
+        {
+          "file": "cabb10e1d7cbc7c1-s.10u7vx61f1ie7.woff2",
+          "sha256": "5c913fc1b1f86f4b475e5df45a796aa480d1f7f0891ed6f1a5991d6d1be887c3"
+        },
+        {
+          "file": "12d4e8c1f08b4a66-s.0e__wj8580tc5.woff2",
+          "sha256": "a16f29d7d2a21a4f9b3249a82eb2725ed5bdb91500dfb5c4758977de27477f20"
+        }
+      ],
+      "sha256": "2fab5e8b5ab45d3550dc8a08c2c71b01af4ae7c439242436fe645e3490de12e9"
+    },
+    {
+      "family": "MuseJakartaMedium",
+      "sourceFamily": "Plus Jakarta Sans",
+      "style": "Regular",
+      "weight": 500,
+      "SOFT": null,
+      "WONK": null,
+      "opsz": null,
+      "sources": [
+        {
+          "file": "9f5a2b9f13a4ecbb-s.35a5cae5tspm2.woff2",
+          "sha256": "0303e02b53b0298fb26a0193941a2e8754f0f9a9fce50d90b178d8da3424873f"
+        },
+        {
+          "file": "d8aeca813a9ab546-s.p.18rizl4rsrl42.woff2",
+          "sha256": "cd8db90cd950e26bc8761f65d323588bd5cd112d326d6d322bc7c8ea86771215"
+        },
+        {
+          "file": "cabb10e1d7cbc7c1-s.10u7vx61f1ie7.woff2",
+          "sha256": "5c913fc1b1f86f4b475e5df45a796aa480d1f7f0891ed6f1a5991d6d1be887c3"
+        },
+        {
+          "file": "12d4e8c1f08b4a66-s.0e__wj8580tc5.woff2",
+          "sha256": "a16f29d7d2a21a4f9b3249a82eb2725ed5bdb91500dfb5c4758977de27477f20"
+        }
+      ],
+      "sha256": "45192f8832f04f1705c61575fc1dc393bcae7f70b5ee3275a1332fac5052a4e9"
+    },
+    {
+      "family": "MuseJakartaSemibold",
+      "sourceFamily": "Plus Jakarta Sans",
+      "style": "Regular",
+      "weight": 600,
+      "SOFT": null,
+      "WONK": null,
+      "opsz": null,
+      "sources": [
+        {
+          "file": "9f5a2b9f13a4ecbb-s.35a5cae5tspm2.woff2",
+          "sha256": "0303e02b53b0298fb26a0193941a2e8754f0f9a9fce50d90b178d8da3424873f"
+        },
+        {
+          "file": "d8aeca813a9ab546-s.p.18rizl4rsrl42.woff2",
+          "sha256": "cd8db90cd950e26bc8761f65d323588bd5cd112d326d6d322bc7c8ea86771215"
+        },
+        {
+          "file": "cabb10e1d7cbc7c1-s.10u7vx61f1ie7.woff2",
+          "sha256": "5c913fc1b1f86f4b475e5df45a796aa480d1f7f0891ed6f1a5991d6d1be887c3"
+        },
+        {
+          "file": "12d4e8c1f08b4a66-s.0e__wj8580tc5.woff2",
+          "sha256": "a16f29d7d2a21a4f9b3249a82eb2725ed5bdb91500dfb5c4758977de27477f20"
+        }
+      ],
+      "sha256": "6c2b9973974de7ac60cc5d4bec9ed8b8e25d9bf6b93bb20eec885a62667eb3b5"
+    },
+    {
+      "family": "MuseJakartaBold",
+      "sourceFamily": "Plus Jakarta Sans",
+      "style": "Regular",
+      "weight": 700,
+      "SOFT": null,
+      "WONK": null,
+      "opsz": null,
+      "sources": [
+        {
+          "file": "9f5a2b9f13a4ecbb-s.35a5cae5tspm2.woff2",
+          "sha256": "0303e02b53b0298fb26a0193941a2e8754f0f9a9fce50d90b178d8da3424873f"
+        },
+        {
+          "file": "d8aeca813a9ab546-s.p.18rizl4rsrl42.woff2",
+          "sha256": "cd8db90cd950e26bc8761f65d323588bd5cd112d326d6d322bc7c8ea86771215"
+        },
+        {
+          "file": "cabb10e1d7cbc7c1-s.10u7vx61f1ie7.woff2",
+          "sha256": "5c913fc1b1f86f4b475e5df45a796aa480d1f7f0891ed6f1a5991d6d1be887c3"
+        },
+        {
+          "file": "12d4e8c1f08b4a66-s.0e__wj8580tc5.woff2",
+          "sha256": "a16f29d7d2a21a4f9b3249a82eb2725ed5bdb91500dfb5c4758977de27477f20"
+        }
+      ],
+      "sha256": "64a7fac045e04dec0c7c9a4140f7bfc43755f8c10b998bb060f32786eb30a272"
+    }
+  ]
+}

@@ -8,16 +8,24 @@ export const radius = { sm: 8, md: 12, lg: 16, xl: 22, pill: 999 } as const;
 export const layout = { gutter: 12, cardPad: 10, sectionGap: 10, rowGap: 4, minTouch: 44 } as const;
 
 export const fonts = {
-  display: 'Fraunces_500Medium_Italic',
-  displayRegular: 'Fraunces_400Regular_Italic',
-  editorial: 'Fraunces_500Medium',
+  display: 'MuseFrauncesDisplay',
+  displayRegular: 'MuseFrauncesQuote',
+  editorial: 'MuseFrauncesEditorial',
+  editorialTitle: 'MuseFrauncesTitle',
+  editorialSemibold: 'MuseFrauncesSemibold',
+  reading: 'MuseFrauncesReading',
+  editorialSubheading: 'MuseFrauncesSubheading',
+  editorialBold: 'MuseFrauncesBold',
+  uiExtraBold: 'MuseJakartaExtraBold',
+  editorialStat: 'MuseFrauncesStat',
+  uiHeading: 'MuseJakartaHeading',
   /** .type-numeric inside editorial numbers (weight 620): the streak count */
-  editorialNumeric: 'Fraunces_600SemiBold',
-  editorialItalic: 'Fraunces_400Regular_Italic',
-  ui: 'PlusJakartaSans_400Regular',
-  uiMedium: 'PlusJakartaSans_500Medium',
-  uiSemibold: 'PlusJakartaSans_600SemiBold',
-  uiBold: 'PlusJakartaSans_700Bold',
+  editorialNumeric: 'MuseFrauncesNumeral',
+  editorialItalic: 'MuseFrauncesQuote',
+  ui: 'MuseJakartaRegular',
+  uiMedium: 'MuseJakartaMedium',
+  uiSemibold: 'MuseJakartaSemibold',
+  uiBold: 'MuseJakartaBold',
 } as const;
 
 /** Type ramp (pt). Dynamic Type scales these; maxFontSizeMultiplier caps only the display sizes. */
@@ -25,13 +33,13 @@ export const type = {
   display: { fontFamily: fonts.display, fontSize: 23, lineHeight: 27, letterSpacing: -0.4 },
   title: { fontFamily: fonts.display, fontSize: 19, lineHeight: 23, letterSpacing: -0.3 },
   section: { fontFamily: fonts.display, fontSize: 16, lineHeight: 20, letterSpacing: -0.2 },
-  heading: { fontFamily: fonts.uiSemibold, fontSize: 15, lineHeight: 20 },
+  heading: { fontFamily: fonts.uiHeading, fontSize: 15, lineHeight: 20 },
   body: { fontFamily: fonts.ui, fontSize: 15, lineHeight: 21 },
-  reading: { fontFamily: fonts.editorial, fontSize: 16, lineHeight: 25 },
+  reading: { fontFamily: fonts.reading, fontSize: 16, lineHeight: 25 },
   quote: { fontFamily: fonts.editorialItalic, fontSize: 16, lineHeight: 23 },
   label: { fontFamily: fonts.uiMedium, fontSize: 13, lineHeight: 17 },
   meta: { fontFamily: fonts.uiMedium, fontSize: 12, lineHeight: 16, letterSpacing: 0.1 },
   eyebrow: { fontFamily: fonts.uiSemibold, fontSize: 11, lineHeight: 14, letterSpacing: 0.9, textTransform: 'uppercase' as const },
-  numeric: { fontFamily: fonts.uiSemibold, fontSize: 19, lineHeight: 23, fontVariant: ['tabular-nums' as const] },
+  numeric: { fontFamily: fonts.uiHeading, fontSize: 19, lineHeight: 23, fontVariant: ['tabular-nums' as const] },
 } as const;
 export type TypeVariant = keyof typeof type;

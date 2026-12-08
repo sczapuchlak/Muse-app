@@ -13,12 +13,12 @@ import {ErrorState,Loading,SaveStatus} from '@native/components/Feedback';
 import {useProfile,signOut} from '@native/data/session';
 import {museEnv,webOrigin} from '@native/lib/supabase';
 import {healthStatusLabel} from '@native/health';
-import {DailyCard} from '@native/features/today/DailyCard';
+import {DailyCard,CardHeading,cardMark} from '@native/features/today/DailyCard';
 import {IconTile} from '@native/components/Icon';
 import {fonts} from '@native/theme/tokens';
 import {useAccount} from './useAccount';
 import {ObservationSettings} from './ObservationSettings';
-export function SettingsPanel({title,icon,children}:{title:string;icon:string;children:React.ReactNode}){return <DailyCard tone={2}><View style={{gap:10}}><View style={{flexDirection:'row',gap:9,alignItems:'center'}}><IconTile name={icon} size={30} tone={2}/><Text style={{fontFamily:fonts.uiSemibold,fontSize:17}}>{title}</Text></View>{children}</View></DailyCard>;}
+export function SettingsPanel({title,icon,children}:{title:string;icon:string;children:React.ReactNode}){const mark=cardMark(title,icon);return <DailyCard tone={mark.tone}><View style={{gap:10}}><CardHeading title={title} icon={icon}/>{children}</View></DailyCard>;}
 export function SettingsScreen(){const profile=useProfile(),[view,account]=useAccount(),[name,setName]=useState<string|null>(null),[zone,setZone]=useState<string|null>(null),[licenses,setLicenses]=useState(false),p=view.saved?.profile,ready=view.loaded&&!view.error&&!view.pending,chosen=zone??view.draft.time_zone??p?.time_zone??profile.timeZone,first=name??view.draft.first_name??p?.first_name??profile.firstName;
  const browserSettings=()=>void Linking.openURL(`${webOrigin}/settings`);
  return <Screen title="Settings" subtitle="A few things, just the way you like them." back actions={<SaveStatus view={view}/>}>

@@ -1,0 +1,52 @@
+import type {SupabaseClient} from '@supabase/supabase-js';
+import type {Database} from '@/lib/database.types';
+import {sampleRecords} from './samples';
+import {sampleMode} from './previewMode';
+type Row=Record<string,unknown>;
+type Result={data:unknown;error:null|{message:string;code:string};count?:number};
+const clone=<T,>(x:T):T=>JSON.parse(JSON.stringify(x));
+const unsupported=(name:string):Result=>({data:null,error:{code:'SAMPLE_UNSUPPORTED',message:`${name} needs your account. Sample mode never contacts a server.`}});
+/** Local table adapter for screens that use canonical persistence directly. No fetch/client/credentials exist here.
+ * Unknown RPCs fail explicitly; server/AI results are never fabricated. */
+export function createSampleBackend(mode:'populated'|'empty'=sampleMode==='empty'?'empty':'populated'):SupabaseClient<Database>{
+ const records=sampleRecords(),tables:Record<string,Row[]>=mode==='empty'?{}:records.tables,whimsy:Record<string,Row[]>=mode==='empty'?Object.fromEntries(Object.keys(records.whimsy).map(k=>[k,[]])):records.whimsy as unknown as Record<string,Row[]>;
+ function from(table:string){
+  let mode='read',values:Row[]=[],single=false,start=0,end=Infinity,limit=Infinity,conflict='id',promise:Promise<Result>|undefined;
+  const tests:((r:Row)=>boolean)[]=[],sorts:{key:string;ascending:boolean}[]=[];
+  const q={
+   select:(_columns?:string)=>q,eq:(k:string,v:unknown)=>{tests.push(r=>r[k]===v);return q;},neq:(k:string,v:unknown)=>{tests.push(r=>r[k]!==v);return q;},
+   is:(k:string,v:unknown)=>{tests.push(r=>(r[k]??null)===v);return q;},in:(k:string,v:unknown[])=>{tests.push(r=>v.includes(r[k]));return q;},
+   gte:(k:string,v:string|number)=>{tests.push(r=>r[k]!=null&&String(r[k])>=String(v));return q;},lte:(k:string,v:string|number)=>{tests.push(r=>r[k]!=null&&String(r[k])<=String(v));return q;},
+   gt:(k:string,v:string|number)=>{tests.push(r=>r[k]!=null&&String(r[k])>String(v));return q;},lt:(k:string,v:string|number)=>{tests.push(r=>r[k]!=null&&String(r[k])<String(v));return q;},
+   order:(key:string,options?:{ascending?:boolean})=>{sorts.push({key,ascending:options?.ascending!==false});return q;},limit:(n:number)=>{limit=n;return q;},range:(a:number,b:number)=>{start=a;end=b;return q;},
+   single:()=>{single=true;return q;},maybeSingle:()=>{single=true;return q;},
+   insert:(v:Row|Row[])=>{mode='insert';values=(Array.isArray(v)?v:[v]).map(r=>({user_id:'preview',...r}));return q;},upsert:(v:Row|Row[],o?:{onConflict?:string})=>{mode='upsert';values=(Array.isArray(v)?v:[v]).map(r=>({user_id:'preview',...r}));conflict=o?.onConflict??'id';return q;},
+   update:(v:Row)=>{mode='update';values=[v];return q;},delete:()=>{mode='delete';return q;},
+   then:(resolve:(r:Result)=>unknown,reject?:(e:unknown)=>unknown)=>{promise??=Promise.resolve().then(()=>{
+    const all=tables[table]??=[],match=(r:Row)=>tests.every(f=>f(r));let rows=all.filter(match);const now=new Date().toISOString();
+    if(mode==='delete')tables[table]=all.filter(r=>!match(r));
+    if(mode==='update'){const updated=new Map(rows.map(r=>[r,{...r,...clone(values[0]),revision:Number(r.revision??0)+1,updated_at:now}]));tables[table]=all.map(r=>updated.get(r)??r);rows=[...updated.values()];}
+    if(mode==='insert'||mode==='upsert'){const keys=conflict.split(',');rows=values.map(v=>{const previous=mode==='upsert'?all.find(r=>keys.every(k=>r[k]===v[k])):undefined;return {...(previous??{}),id:previous?.id??crypto.randomUUID(),user_id:'preview',revision:Number(previous?.revision??0)+1,created_at:now,updated_at:now,...clone(v)};});tables[table]=[...all.filter(r=>!rows.some(v=>keys.every(k=>r[k]===v[k]))),...rows];}
+    for(const {key,ascending} of [...sorts].reverse())rows.sort((a,b)=>(String(a[key]??'').localeCompare(String(b[key]??'')))*(ascending?1:-1));
+    rows=rows.slice(start,Math.min(end+1,start+limit));return {data:clone(single?rows[0]??null:rows),error:null,count:rows.length};
+   });return promise.then(resolve,reject);}
+  };return q;
+ }
+ async function rpc(name:string,args:Row={}):Promise<Result>{
+  if(name==='read_whimsy_page')return {data:{rows:clone(whimsy[String(args.p_kind)]??[]),next:null},error:null};
+  if(name==='read_whimsy')return {data:clone(whimsy),error:null};
+  if(name==='read_whimsy_record')return {data:clone((whimsy[String(args.p_kind)]??[]).find(r=>r.id===args.p_id)??null),error:null};
+  if(name==='save_whimsy_record'){
+   const kind=String(args.p_kind),record=args.p_record as Row,old=(whimsy[kind]??[]).find(r=>r.id===record.id);
+   if(Number(args.p_expected_revision??0)!==Number(old?.revision??0))return {data:null,error:{code:'40001',message:'This sample changed. Reload before saving.'}};
+   const revision=Number(old?.revision??0)+1;whimsy[kind]=(whimsy[kind]??[]).filter(r=>r.id!==record.id);
+   if(!args.p_delete)whimsy[kind].push({...old,...clone(record),userId:'preview',revision,createdAt:old?.createdAt??new Date().toISOString(),updatedAt:new Date().toISOString()});
+   return {data:args.p_delete?{deleted:true}:{sourceId:record.id,revision},error:null};
+  }
+  return unsupported(name);
+ }
+ const auth={getSession:async()=>({data:{session:null},error:null}),getUser:async()=>({data:{user:{id:'preview',email:'sample@example.invalid'}},error:null}),signOut:async()=>({error:null}),updateUser:async()=>unsupported('Account changes')};
+ const channel={on:()=>channel,subscribe:()=>channel,unsubscribe:async()=>undefined};
+ const storage={from:()=>({createSignedUrl:async()=>unsupported('Private media'),upload:async()=>unsupported('Uploads'),remove:async()=>unsupported('Private media')})};
+ return {from,rpc,auth,storage,channel:()=>channel,removeChannel:async()=>undefined} as unknown as SupabaseClient<Database>;
+}

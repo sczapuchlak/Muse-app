@@ -151,7 +151,6 @@ type SessionRow = { id: string; routine_id: string | null; name: string; emoji: 
 const sessionFromRow = (r: SessionRow): Session => ({ id: r.id, routineId: r.routine_id, name: r.name, emoji: r.emoji, paint: parsePaint(r.paint) ?? null, mode: r.mode as Session['mode'], date: r.local_date, timeZone: r.captured_time_zone, startedAt: r.started_at, endedAt: r.ended_at, pausedSeconds: r.paused_seconds, status: r.status === 'complete' ? 'complete' : 'partial', results: (Array.isArray(r.results) ? r.results : []) as unknown as StepResult[], links: (Array.isArray(r.links) ? r.links : []) as unknown as SessionLink[], notes: r.notes });
 async function pages<T>(read: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>): Promise<T[]> { const out: T[] = []; for (let from = 0; ; from += 1000) { const { data, error } = await read(from, from + 999); if (error) throw error; out.push(...(data ?? [])); if ((data?.length ?? 0) < 1000) return out; } }
 export async function loadRoutines(force = false) {
-  if (PREVIEW) { emit({ loaded: true, loading: false }); return; }
   if (snap.loading || (snap.loaded && !force)) return; const mine = generation; emit({ loading: true });
   try {
     const [routines, steps, templates, sessions, settings] = await Promise.all([

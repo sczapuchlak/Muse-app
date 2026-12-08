@@ -46,7 +46,7 @@ export function MoneyScreen() {
   const period:MoneyPeriod=periodMode==='month'?monthPeriod(`${month}-01`):periodMode==='custom'&&validDate(start)&&validDate(end)&&start<=end?{start,end,label:'Custom period'}:paycheck?paycheckPeriod(paycheck):monthPeriod(sel.date);
   return (
     <Screen title="Money" back actions={<><SaveStatus view={view} /><IconButton icon="plus" filled label="Add transaction" onPress={() => setEditing('new')} /></>}
-      toolbar={<View style={{gap:6}}><DateStepper label={relativeDay(sel.date,today)} isToday={sel.isToday} onPrev={sel.prev} onNext={sel.next} onToday={sel.goToday}/><ModuleNav ns="money" value={tab} tabs={moduleTabs.money.map(t=>({...t,icon:t.id}))} onChange={setTab}/></View>}
+      toolbar={<ModuleNav ns="money" value={tab} tabs={moduleTabs.money.map(t=>({...t,icon:t.id}))} onChange={setTab}/>}
       onRefresh={() => refresh(store)}>
       {!view.loaded && !view.error ? <Loading label="Opening Money…" /> : null}
       {view.error ? <ErrorState message={view.error} onRetry={() => store.retry()} onDiscard={view.conflict ? () => void store.discard() : undefined} /> : null}
