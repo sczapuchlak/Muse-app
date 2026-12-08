@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useBarHeight } from '@native/navigation/barHeight';
@@ -23,7 +23,8 @@ import { fonts } from '@native/theme/tokens';
 import { PlannerDay } from './PlannerDay';
 import { TaskListSheet } from './TaskListSheet';
 import { RunningWeek } from './RunningWeek';
-import { PagesScreen } from './PagesScreen';
+import { Intentions } from './pages/Intentions';
+import { Reflections } from './pages/Reflections';
 
 const TASKS_VIEW_KEY = 'muse.planner.tasksView';
 
@@ -45,9 +46,18 @@ function usePriorityIds(start: string, end: string) {
  * (Scheduled Board ⌄ · Task List · N · ⚙), with the focused day card or Running List below.
  */
 export function PlannerScreen() {
-  const [tab, setTab] = useState<PlannerTab>('tasks');
+  // Links from Intentions ↔ Reflections (and elsewhere) arrive as ?view=…&period=…&date=….
+  const params = useLocalSearchParams<{ view?: string; period?: string; date?: string }>();
+  const fromLink = (v?: string): PlannerTab | null => visiblePlannerTabs.some((t) => t.id === v) ? v as PlannerTab : null;
+  const [tab, setTab] = useState<PlannerTab>(fromLink(params.view) ?? 'tasks');
+  const sel = useSelectedDate();
+  useEffect(() => { const v = fromLink(params.view); if (v) setTab(v); if (params.date && /^\d{4}-\d{2}-\d{2}$/.test(params.date)) sel.set(params.date); }, [params.view, params.date, params.period]); // eslint-disable-line react-hooks/exhaustive-deps
+  // `?view=agenda` (hidden from the tabs, as on the web) opens the Agenda's Future Log, the part ported to native.
+  useEffect(() => { if (params.view === 'agenda') router.replace(`/futurelog${params.date ? `?date=${params.date}` : ''}`); }, [params.view, params.date]);
   const nav = <PlannerNav tab={tab} onTab={setTab} />;
-  if (tab === 'intentions' || tab === 'reflections') return <PagesScreen key={tab} kind={tab} nav={nav} />;
+  /** Planner → Intentions / Reflections: the page sits under the Planner header and nav, like Muse Web. */
+  if (tab === 'intentions') return <Screen title="Planner" toolbar={nav}><Intentions date={sel.date} today={sel.today} onDate={sel.set} requestedPeriod={params.view === 'intentions' ? params.period : null} /></Screen>;
+  if (tab === 'reflections') return <Screen title="Planner" toolbar={nav}><Reflections date={sel.date} today={sel.today} onDate={sel.set} requestedPeriod={params.view === 'reflections' ? params.period : null} /></Screen>;
   return <TasksTab nav={nav} />;
 }
 
@@ -124,3 +134,15 @@ function TasksTab({ nav }: { nav: React.ReactNode }) {
     </Screen>
   );
 }
+
+/** The standalone Intentions and Reflections routes show the same native pages as Planner, with a back button. */
+function StandalonePage({ kind }: { kind: 'intentions' | 'reflections' }) {
+  const params = useLocalSearchParams<{ period?: string; date?: string }>();
+  const sel = useSelectedDate();
+  useEffect(() => { if (params.date && /^\d{4}-\d{2}-\d{2}$/.test(params.date)) sel.set(params.date); }, [params.date]); // eslint-disable-line react-hooks/exhaustive-deps
+  return <Screen title={kind === 'intentions' ? 'Intentions' : 'Reflections'} back>
+    {kind === 'intentions' ? <Intentions date={sel.date} today={sel.today} onDate={sel.set} requestedPeriod={params.period} /> : <Reflections date={sel.date} today={sel.today} onDate={sel.set} requestedPeriod={params.period} />}
+  </Screen>;
+}
+export const IntentionsScreen = () => <StandalonePage kind="intentions" />;
+export const ReflectionsScreen = () => <StandalonePage kind="reflections" />;

@@ -78,7 +78,7 @@ export function MuseButton({ label, children, onPress, selected, primary, disabl
  * MuseChoiceMenu: the trigger reads "value ⌄" across the full cell (planning-control background); choosing opens the
  * same glass list of options, the selected one checked.
  */
-export function ChoiceMenu<T extends string>({ label, value, options, onSelect, style }: { label: string; value: T; options: readonly { id: T; label: string }[]; onSelect: (id: T) => void; style?: StyleProp<ViewStyle> }) {
+export function ChoiceMenu<T extends string>({ label, value, options, onSelect, style, chip, icon }: { label: string; value: T; options: readonly { id: T; label: string }[]; onSelect: (id: T) => void; style?: StyleProp<ViewStyle>; /** MuseChoiceMenu variant="chip": a pill on the control surface, smaller type */ chip?: boolean; /** the icon before the value (MuseChoiceMenu `icon`) */ icon?: string }) {
   const { theme } = useTheme();
   const c = theme.c;
   const window=useWindowDimensions(),insets=useSafeAreaInsets();
@@ -89,8 +89,10 @@ export function ChoiceMenu<T extends string>({ label, value, options, onSelect, 
   const menuWidth=Math.min(Math.max(anchor?.w??200,200),window.width-24),below=anchor?window.height-insets.bottom-10-anchor.y-anchor.h-6:0,above=anchor?anchor.y-insets.top-10:0,menuHeight=Math.min(360,Math.max(44,Math.max(below,above)),options.length*(TOUCH+2)+12),menuTop=anchor?(below>=menuHeight?anchor.y+anchor.h+6:Math.max(insets.top+8,anchor.y-menuHeight-6)):0;
   return (
     <View ref={ref} style={style}>
-      <MuseButton accessibilityLabel={`${label}: ${current}`} selected={open} align="space-between" onPress={() => ref.current?.measureInWindow((x, y, w, h) => { setAnchor({ x, y, w, h }); setOpen(true); })}>
-        <Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: fonts.uiMedium, fontSize: rem(0.8), color: open ? c.selectedText : c.text }}>{current}</Text>
+      <MuseButton accessibilityLabel={`${label}: ${current}`} selected={open} align="space-between" onPress={() => ref.current?.measureInWindow((x, y, w, h) => { setAnchor({ x, y, w, h }); setOpen(true); })}
+        style={chip ? { borderRadius: 999, backgroundColor: c.surfaceControl } : undefined}>
+        {icon ? <Icon name={icon} size={14} color={open ? c.selectedText : c.text} /> : null}
+        <Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: fonts.uiMedium, fontSize: chip ? rem(0.73) : rem(0.8), color: open ? c.selectedText : c.text }}>{current}</Text>
         <View style={{ transform: [{ rotate: open ? '180deg' : '0deg' }] }}><Icon name="chevron" size={14} color={c.muted} /></View>
       </MuseButton>
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>

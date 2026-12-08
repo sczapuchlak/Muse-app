@@ -17,7 +17,7 @@ import { useState } from 'react';
 import { setBarHeight } from '@native/navigation/barHeight';
 
 /** Every module screen inside (tabs) other than the four bar tabs (folders have their own Stack layout). */
-const MODULE_ROUTES = ['books', 'mindspace', 'rituals', 'routines', 'appearance', 'dreams', 'envision', 'insights', 'intentions', 'reflections', 'money', 'mood', 'settings', 'wellness'] as const;
+const MODULE_ROUTES = ['books', 'mindspace', 'rituals', 'routines', 'appearance', 'dreams', 'tarot', 'observatory', 'futurelog', 'fortunes', 'side-quests', 'envision', 'insights', 'intentions', 'reflections', 'money', 'mood', 'settings', 'wellness'] as const;
 
 type BarProps = Parameters<NonNullable<React.ComponentProps<typeof Tabs>['tabBar']>>[0];
 

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, TextInput, View, useWindowDimensions } from 'react-native';
+import { Platform, Pressable, TextInput, View, useWindowDimensions } from 'react-native';
 import Svg, { Circle, Defs, Mask, Rect } from 'react-native-svg';
 import type { PlannedTask, DayEvent } from '@/lib/models';
 import type { PlannerState, PlannerAction } from '@/lib/planner';
@@ -116,7 +116,7 @@ export function EmptyCrescent({ text }: { text: string }) {
   const id = React.useId().replace(/:/g, '');
   return (
     <View style={{ alignItems: 'center', paddingTop: 76, paddingHorizontal: 8, paddingBottom: 20 }}>
-      <View pointerEvents="none" style={{ position: 'absolute', top: 8, width: 50, height: 50, transform: [{ rotate: '-18deg' }], shadowColor: c.primary, shadowOpacity: 0.45, shadowRadius: 7, shadowOffset: { width: 0, height: 6 } }}>
+      <View pointerEvents="none" style={{ position: 'absolute', top: 8, width: 50, height: 50, transform: [{ rotate: '-18deg' }], ...(Platform.OS === 'web' ? { filter: `drop-shadow(0 6px 7px ${withAlpha(c.primary, 0.45)})` } as object : { shadowColor: c.primary, shadowOpacity: 0.45, shadowRadius: 7, shadowOffset: { width: 0, height: 6 } }) }}>
         <Svg width={50} height={50}>
           <Defs><Mask id={id}><Rect width={50} height={50} fill="#fff" /><Circle cx={25 + 13} cy={25 - 6} r={25} fill="#000" /></Mask></Defs>
           <Circle cx={25} cy={25} r={25} fill={moon} mask={`url(#${id})`} />

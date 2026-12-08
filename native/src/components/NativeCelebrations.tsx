@@ -44,6 +44,8 @@ function MomentArt({ moment }: { moment: Moment }) {
     {moment.kind==='constellation' ? <Svg width={220} height={132} viewBox="0 0 200 120">{points.slice(1).map(([x,y],i)=><Line key={i} x1={points[i]![0]} y1={points[i]![1]} x2={x} y2={y} stroke={achievement.champagne} strokeWidth={.9}/>)}{points.map(([x,y],i)=><React.Fragment key={i}><Circle cx={x} cy={y} r={9} fill={achievement.champagne} opacity={.25}/><Circle cx={x} cy={y} r={i===points.length-1?4.2:3} fill={achievement.gold}/></React.Fragment>)}</Svg> : <View style={{width:100,height:74,alignItems:'center',justifyContent:'center'}}><MuseStar size={34}/>{[[12,12],[72,10],[5,52],[79,50]].map(([x,y],i)=><View key={i} style={{position:'absolute',left:x,top:y}}><MuseStar size={13} color={i%2?'aqua':'pink'}/></View>)}</View>}
   </Animated.View>;
 }
+/** One-off celebration for an explicit act (e.g. crossing off a bucket-list dream), keyed so it shows once. */
+export function useCelebrate() { return useContext(Feedback).celebrate; }
 /** Same saved false → true crossing rule as Muse Web: the first settled observation is only a baseline. */
 export function useCelebrateOnCrossing(achieved:boolean,ready:boolean,scope:string,moment:Moment | (()=>Moment)) {
   const { celebrate }=useContext(Feedback);

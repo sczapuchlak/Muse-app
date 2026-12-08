@@ -1,1 +1,1 @@
-export { IntentionsScreen as default } from '@native/features/planner/PagesScreen';
+export { IntentionsScreen as default } from '@native/features/planner/PlannerScreen';

@@ -1,5 +1,5 @@
 import {NextResponse,type NextRequest} from 'next/server';
-import {privateResponse,routeAuthClient,trustedOrigin} from '@/lib/auth/http';
+import {apiAuth,privateResponse} from '@/lib/auth/http';
 import {validateBirthProfile} from '@/lib/astrology/calculations';
 import type {BirthProfile} from '@/lib/astrology/models';
 import type {Json} from '@/lib/database.types';
@@ -10,7 +10,7 @@ function reply(base:NextResponse,payload:unknown,status=200){const response=priv
 export async function GET(request:NextRequest){
  const base=privateResponse(NextResponse.json({}));
  try{
-  const client=routeAuthClient(request,base),{data,error}=await client.auth.getUser();
+  const auth=await apiAuth(request,base,{requireOrigin:false}),{client}=auth,data={user:auth.user},error=null;
   if(error||!data.user)return reply(base,{error:'Sign in to view private comparison profiles.'},401);
   const result=await client.from('astrology_comparison_profiles').select('id,name,payload,revision,created_at,updated_at').eq('user_id',data.user.id).order('name');
   if(result.error)throw result.error;
@@ -21,8 +21,8 @@ export async function GET(request:NextRequest){
 export async function POST(request:NextRequest){
  const base=privateResponse(NextResponse.json({}));
  try{
-  if(!trustedOrigin(request))return reply(base,{error:'Use Muse from its configured origin.'},403);
-  const client=routeAuthClient(request,base),{data,error}=await client.auth.getUser();
+  const auth=await apiAuth(request,base,{requireOrigin:true});if(!auth.originOk)return reply(base,{error:'Use Muse from its configured origin.'},403);
+  const {client}=auth,data={user:auth.user},error=null;
   if(error||!data.user)return reply(base,{error:'Sign in to save private comparison profiles.'},401);
   const raw=await request.text();if(raw.length>6500)return reply(base,{error:'The comparison profile is too large.'},400);
   const input=JSON.parse(raw) as {id?:unknown;name?:unknown;profile?:BirthProfile;expectedRevision?:unknown};
@@ -46,8 +46,8 @@ export async function POST(request:NextRequest){
 export async function DELETE(request:NextRequest){
  const base=privateResponse(NextResponse.json({}));
  try{
-  if(!trustedOrigin(request))return reply(base,{error:'Use Muse from its configured origin.'},403);
-  const client=routeAuthClient(request,base),{data,error}=await client.auth.getUser();
+  const auth=await apiAuth(request,base,{requireOrigin:true});if(!auth.originOk)return reply(base,{error:'Use Muse from its configured origin.'},403);
+  const {client}=auth,data={user:auth.user},error=null;
   if(error||!data.user)return reply(base,{error:'Sign in to delete a comparison profile.'},401);
   const raw=await request.text();if(raw.length>500)return reply(base,{error:'Invalid deletion request.'},400);
   const input=JSON.parse(raw) as {id?:unknown;expectedRevision?:unknown;confirmation?:unknown};

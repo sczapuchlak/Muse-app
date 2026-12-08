@@ -1,0 +1,107 @@
+import React, { useEffect, useRef } from 'react';
+import { Animated, Easing, Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
+import Svg, { Circle, G, Line, Path, Text as SvgText } from 'react-native-svg';
+import { zodiacSigns, type ZodiacSign } from '@/lib/cosmic-forecast';
+import { signInfo } from '@/lib/astrology/library';
+import type { PlanetId } from '@/lib/astrology/models';
+import { Text } from '@native/components/Text';
+import { IconTile } from '@native/components/Icon';
+import { CssGradient } from '@native/components/CssGradient';
+import { mixColor } from '@native/components/MusePrimitives';
+import { useTheme, type MuseTheme } from '@native/theme/ThemeProvider';
+import { fonts } from '@native/theme/tokens';
+import { signColor, zodiacPaths } from '@native/features/today/cards/CosmicForecastCard';
+
+export { ZodiacTile, signColor } from '@native/features/today/cards/CosmicForecastCard';
+export const planetGlyphs: Record<PlanetId, string> = { Sun: '☉', Moon: '☽', Mercury: '☿', Venus: '♀', Mars: '♂', Jupiter: '♃', Saturn: '♄', Uranus: '♅', Neptune: '♆', Pluto: '♇' };
+/** var(--chart-n) */
+export const chart = (theme: MuseTheme, n: number) => (theme.c as unknown as Record<string, string>)[`chart${n}`] ?? theme.c.primary;
+export const signInk = (theme: MuseTheme, sign: ZodiacSign | null | undefined) => sign ? signColor(theme, sign) : chart(theme, 2);
+
+/** Muse's zodiac glyph on its 24px grid (ZodiacGlyph). */
+export function ZodiacGlyph({ sign, size = 22, color }: { sign: ZodiacSign; size?: number; color: string }) {
+  return <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round"><Path d={zodiacPaths[sign]} /></Svg>;
+}
+
+/** MuseMark: the gradient tile with a white glyph, at the web's sm / md / lg sizes. */
+export function Mark({ icon, tone, size = 'md' }: { icon: string; tone: number; size?: 'sm' | 'md' | 'lg' }) {
+  const px = size === 'sm' ? 28 : size === 'lg' ? 48 : 36;
+  return <IconTile name={icon} size={px} glyph={Math.round(px * 0.5)} tone={tone as 1} />;
+}
+
+/**
+ * SignWheel (ForecastReading): the whole zodiac on a ring with the reader's sign at the top, glowing, around a
+ * lit medallion holding its glyph. The ring turns in once and the core breathes, as on the web.
+ */
+export function SignWheel({ sign, size }: { sign: ZodiacSign; size: number }) {
+  const { theme } = useTheme();
+  const c = theme.c, ink = signColor(theme, sign), here = zodiacSigns.indexOf(sign);
+  const turn = useRef(new Animated.Value(0)).current, breathe = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    turn.setValue(0);
+    Animated.timing(turn, { toValue: 1, duration: 2400, easing: Easing.bezier(0.2, 0.8, 0.2, 1), useNativeDriver: true }).start();
+    const loop = Animated.loop(Animated.sequence([Animated.timing(breathe, { toValue: 1, duration: 4000, easing: Easing.inOut(Easing.ease), useNativeDriver: true }), Animated.timing(breathe, { toValue: 0, duration: 4000, easing: Easing.inOut(Easing.ease), useNativeDriver: true })]), { iterations: 3 });
+    loop.start(); return () => loop.stop();
+  }, [sign, turn, breathe]);
+  const core = size * 0.58;
+  return <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+    <CssGradient css={`radial-gradient(closest-side, ${mixColor(ink, 0.4)}, transparent)`} style={{ position: 'absolute', left: -size * 0.18, top: -size * 0.18, width: size * 1.36, height: size * 1.36, borderRadius: size }} />
+    <Animated.View style={{ position: 'absolute', inset: 0, opacity: turn, transform: [{ rotate: turn.interpolate({ inputRange: [0, 1], outputRange: ['-60deg', '0deg'] }) }] }}>
+      <Svg width={size} height={size} viewBox="0 0 120 120">
+        <Circle cx={60} cy={60} r={56} fill="none" stroke={mixColor(ink, 0.55)} strokeWidth={1} />
+        <Circle cx={60} cy={60} r={41} fill={mixColor(c.background, 0.7)} stroke={mixColor(ink, 0.4)} strokeWidth={0.8} />
+        {zodiacSigns.map((z, i) => {
+          const a = (i - here) * 30 - 90, rad = a * Math.PI / 180, x = 60 + 48.5 * Math.cos(rad), y = 60 + 48.5 * Math.sin(rad), o = rad + Math.PI / 12;
+          return <G key={z}><Line x1={60 + 41 * Math.cos(o)} y1={60 + 41 * Math.sin(o)} x2={60 + 56 * Math.cos(o)} y2={60 + 56 * Math.sin(o)} stroke={mixColor(c.text, 0.22)} strokeWidth={0.6} />
+            <SvgText x={x} y={y + (z === sign ? 3.3 : 2.6)} textAnchor="middle" fontSize={z === sign ? 9.5 : 7.5} fill={z === sign ? ink : mixColor(c.text, 0.55)} fontFamily={fonts.ui}>{signInfo[z].glyph}</SvgText></G>;
+        })}
+      </Svg>
+    </Animated.View>
+    <View style={{ width: core, height: core, borderRadius: core, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', shadowColor: ink, shadowOpacity: 0.9, shadowRadius: 15, shadowOffset: { width: 0, height: 0 } }}>
+      <CssGradient css={`radial-gradient(circle at 35% 30%, ${mixColor('#ffffff', 0.35, ink)}, ${ink} 55%, ${mixColor(ink, 0.6, '#000000')})`} style={{ position: 'absolute', inset: 0 }} />
+      <Animated.View style={{ position: 'absolute', inset: 0, borderRadius: core, backgroundColor: '#ffffff', opacity: breathe.interpolate({ inputRange: [0, 1], outputRange: [0, 0.12] }) }} />
+      <View style={{ position: 'absolute', top: 1, left: core * 0.2, right: core * 0.2, height: 2, borderRadius: 2, backgroundColor: 'rgba(255,255,255,.35)' }} />
+      <ZodiacGlyph sign={sign} size={Math.round(core * 0.48)} color="#ffffff" />
+    </View>
+  </View>;
+}
+
+/** The Observatory's surface panel (.muse-cosmic-panel on the atmosphere: the opaque card glass). */
+export function Panel({ children, style, glow }: { children: React.ReactNode; style?: StyleProp<ViewStyle>; glow?: string }) {
+  const { theme } = useTheme();
+  return <View style={[{ gap: 12, padding: 16, borderRadius: 20, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surface, overflow: 'hidden' }, style]}>
+    {glow ? <CssGradient css={`radial-gradient(110% 90% at 100% 0%, ${mixColor(glow, 0.14)}, transparent 62%)`} style={{ position: 'absolute', inset: 0 }} /> : null}
+    {children}
+  </View>;
+}
+export function Kicker({ children, color }: { children: React.ReactNode; color?: string }) {
+  const { theme } = useTheme();
+  return <Text style={{ fontFamily: fonts.uiBold, fontSize: 11.5, letterSpacing: 1.6, textTransform: 'uppercase', color: color ?? theme.c.muted }}>{children}</Text>;
+}
+export function Small({ children, style }: { children: React.ReactNode; style?: object }) {
+  const { theme } = useTheme();
+  return <Text style={[{ fontSize: 12.5, lineHeight: 18, color: theme.c.muted }, style]}>{children}</Text>;
+}
+export function Title({ children, size = 26 }: { children: React.ReactNode; size?: number }) {
+  const { theme } = useTheme();
+  return <Text style={{ fontFamily: fonts.editorialItalic, fontSize: size, lineHeight: size * 1.18, color: theme.c.text }}>{children}</Text>;
+}
+export function TextButton({ label, onPress, disabled }: { label: string; onPress: () => void; disabled?: boolean }) {
+  const { theme } = useTheme();
+  return <Pressable accessibilityRole="button" disabled={disabled} onPress={onPress} hitSlop={8} style={{ alignSelf: 'flex-start', opacity: disabled ? 0.5 : 1 }}><Text style={{ fontFamily: fonts.uiSemibold, fontSize: 14, color: theme.c.text, textDecorationLine: 'underline' }}>{label}</Text></Pressable>;
+}
+/** A tinted pill (.muse-horoscope-facts li / .muse-placement-chips span). */
+export function Pill({ children, ink }: { children: React.ReactNode; ink?: string }) {
+  const { theme } = useTheme();
+  const t = ink ?? theme.c.border;
+  return <View style={{ paddingVertical: 4, paddingHorizontal: 11, borderRadius: 999, borderWidth: 1, borderColor: ink ? mixColor(ink, 0.4, theme.c.border) : t, backgroundColor: ink ? mixColor(ink, 0.1, theme.c.surfaceSubtle) : theme.c.surfaceSubtle }}><Text style={{ fontSize: 12.5, color: theme.c.text }}>{children}</Text></View>;
+}
+/** **bold** and *italic* words from the source (SourceWords). */
+export function SourceWords({ text, style }: { text: string; style?: object }) {
+  return <Text style={style}>{text.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/gu).map((p, i) => p.startsWith('**') && p.endsWith('**') ? <Text key={i} style={{ fontFamily: fonts.uiBold }}>{p.slice(2, -2)}</Text> : p.startsWith('*') && p.endsWith('*') ? <Text key={i} style={{ fontStyle: 'italic' }}>{p.slice(1, -1)}</Text> : p)}</Text>;
+}
+/** .muse-cosmic-notice: a soft rule-left note. */
+export function Notice({ children, role }: { children: React.ReactNode; role?: 'alert' }) {
+  const { theme } = useTheme();
+  return <View accessibilityRole={role} style={{ gap: 6, paddingVertical: 12, paddingHorizontal: 14, borderLeftWidth: 3, borderLeftColor: theme.c.secondary, borderTopRightRadius: 13, borderBottomRightRadius: 13, backgroundColor: mixColor(theme.c.secondary, 0.07, theme.c.surfaceSubtle) }}>{typeof children === 'string' ? <Text style={{ fontSize: 14, lineHeight: 21, color: theme.c.text }}>{children}</Text> : children}</View>;
+}

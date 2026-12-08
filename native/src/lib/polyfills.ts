@@ -39,3 +39,7 @@ if (!intl.Segmenter) {
   }
   intl.Segmenter = Segmenter;
 }
+
+// lib/astrology/store.ts copies each command with structuredClone (plain JSON records). Hermes may lack it.
+const sc = globalThis as unknown as { structuredClone?: <T>(value: T) => T };
+if (typeof sc.structuredClone !== 'function') sc.structuredClone = <T,>(value: T): T => (value === undefined ? value : JSON.parse(JSON.stringify(value)));

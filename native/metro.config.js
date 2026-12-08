@@ -8,8 +8,8 @@ const nativeRoot = __dirname;
 const repoRoot = path.resolve(nativeRoot, '..');
 const config = getDefaultConfig(nativeRoot);
 
-// content/whimsy: the fortune library lib/whimsy/fortunes.ts imports. components/lists: pure taskLink.ts (Spaces due line).
-config.watchFolders = [path.join(repoRoot, 'lib'), path.join(repoRoot, 'content', 'whimsy'), path.join(repoRoot, 'components', 'lists')];
+// Shared domain helpers and original bundled artwork/content used by the native ports.
+config.watchFolders = ['lib', 'content', 'components', 'public'].map(folder => path.join(repoRoot, folder));
 config.resolver.nodeModulesPaths = [path.join(nativeRoot, 'node_modules')];
 config.resolver.blockList = [/\/\.next\/.*/, new RegExp(`^${repoRoot.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/node_modules/.*`)];
 
@@ -17,6 +17,8 @@ const resolve = config.resolver.resolveRequest;
 config.resolver.resolveRequest = (context, moduleName, platform) => {
   const next = resolve ?? context.resolveRequest;
   // "@/lib/x" is the web app's alias for the repo root; "@native/x" is this app's src/.
+  // lib/vision-boards/shapes.ts needs only the star's path from this web component (which imports CSS).
+  if (moduleName === '@/components/MuseStar') return next(context, path.join(nativeRoot, 'src', 'shims', 'MuseStar.ts'), platform);
   if (moduleName.startsWith('@/')) return next(context, path.join(repoRoot, moduleName.slice(2)), platform);
   if (moduleName.startsWith('@native/')) return next(context, path.join(nativeRoot, 'src', moduleName.slice(8)), platform);
   const fromShared = context.originModulePath.startsWith(repoRoot + path.sep) && !context.originModulePath.startsWith(nativeRoot + path.sep);

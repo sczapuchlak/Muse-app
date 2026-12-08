@@ -19,7 +19,7 @@ import { CardDescription, CardHeading, DailyCard, GhostButton, chartOf } from '.
 import { DailyArt } from '../DailyArt';
 
 /** components/astrology/ZodiacGlyph.tsx paths (24px grid, 1.7 rounded stroke). */
-const paths: Record<ZodiacSign, string> = {
+export const zodiacPaths: Record<ZodiacSign, string> = {
   aries: 'M12 20V10M12 10c0-3.6-1.9-6-4.6-6C5.2 4 4 5.7 4 7.6 4 9.9 5.8 11.4 7.6 11.2M12 10c0-3.6 1.9-6 4.6-6C18.8 4 20 5.7 20 7.6c0 2.3-1.8 3.8-3.6 3.6',
   taurus: 'M5 4.2c1.2 3.6 3.9 5.6 7 5.6s5.8-2 7-5.6M12 9.8a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z',
   gemini: 'M5 4.5c4.3 1.6 9.7 1.6 14 0M5 19.5c4.3-1.6 9.7-1.6 14 0M9 6v12M15 6v12',
@@ -46,7 +46,7 @@ export function ZodiacTile({ sign, size = 'md' }: { sign: ZodiacSign | null; siz
   const box = size === 'sm' ? 28 : size === 'lg' ? 56 : 44, px = size === 'sm' ? 18 : size === 'lg' ? 30 : 24;
   return (
     <LinearGradient importantForAccessibility="no-hide-descendants" colors={[mixColor(color, 0.26), mixColor(color, 0.08)]} start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: 1 }} style={{ width: box, height: box, borderRadius: size === 'sm' ? 9 : size === 'lg' ? 18 : 14, alignItems: 'center', justifyContent: 'center' }}>
-      <Svg width={px} height={px} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round"><Path d={sign ? paths[sign] : 'M12 4v4M12 16v4M4 12h4M16 12h4'} /></Svg>
+      <Svg width={px} height={px} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round"><Path d={sign ? zodiacPaths[sign] : 'M12 4v4M12 16v4M4 12h4M16 12h4'} /></Svg>
     </LinearGradient>
   );
 }

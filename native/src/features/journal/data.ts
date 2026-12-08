@@ -4,6 +4,8 @@ import { loadJournal, type JournalState } from '@/lib/journal/persistence';
 import type { Conversation } from '@/lib/journal/model';
 import { supabase } from '@native/lib/supabase';
 import { currentProfile } from '@native/data/stores';
+import { PREVIEW } from '@native/data/preview';
+import { previewJournal } from './preview-data';
 
 /**
  * Journal metadata cache for the phone (messages load per entry). Same reads as the web's Journal

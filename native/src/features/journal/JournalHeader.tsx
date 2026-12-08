@@ -2,33 +2,38 @@ import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, Switch, View } from 'react-native';
 import { router } from 'expo-router';
 import { saveJournal, savePreferences } from '@/lib/journal/persistence';
-import { onThisDay, weekStart, weekStats, addDays, streak } from '@/lib/journal/stats';
+import { weekStart, weekStats, addDays, streak } from '@/lib/journal/stats';
 import { entryTitle, tagLabel, type Conversation, type Preferences } from '@/lib/journal/model';
-import { SubTabs } from '@native/components/SubTabs';
+import { ModuleNav } from '@native/components/ModuleNav';
+import type { MuseTone } from '@native/theme/mark';
 import { Sheet } from '@native/components/Screen';
 import { Card, Divider } from '@native/components/Surfaces';
 import { Text } from '@native/components/Text';
 import { Button, Row, tap } from '@native/components/Controls';
-import { Icon } from '@native/components/Icon';
+import { Icon, IconTile } from '@native/components/Icon';
 import { DateStepper } from '@native/components/Screen';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { withAlpha } from '@native/theme/ink';
 import { fonts, radius } from '@native/theme/tokens';
 import { supabase } from '@native/lib/supabase';
 import { useProfile } from '@native/data/session';
-import { longDate, monthDay } from '@native/data/hooks';
+import { monthDay } from '@native/data/hooks';
 import { activeCompanions, activeJournals, defaultCompanionFor, patchJournal, primaryJournal, type Journal } from './data';
 import type { JournalState } from '@/lib/journal/persistence';
+import { JournalEditor, JournalManager, JournalSettingsSheet, blankJournal } from './JournalSettings';
+import { CompanionStudio } from './CompanionStudio';
+import { JournalBlankPage } from './BlankPage';
 
 export const journalTabs = [{ id: 'today', label: 'Journal' }, { id: 'history', label: 'History' }, { id: 'insights', label: 'Insights' }] as const;
 export type JournalTab = (typeof journalTabs)[number]['id'];
 
 /** A compact dropdown trigger: label + chevron, truncates, selected-state gradient edge from the theme. */
-function Drop({ label, value, onPress, flex }: { label: string; value: string; onPress: () => void; flex: number }) {
+function Drop({ label, value, icon, tone, onPress, flex }: { label: string; value: string; /** JournalToolbar Menu: the journal's / companion's MuseMark */ icon: string; tone: number; onPress: () => void; flex: number }) {
   const { theme } = useTheme();
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={`${label}: ${value}`} onPress={() => { tap(); onPress(); }}
-      style={({ pressed }) => ({ flex, minWidth: 0, height: 40, borderRadius: radius.md, borderWidth: 1, borderColor: theme.c.border, backgroundColor: withAlpha(theme.c.surface, 0.9), flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, gap: 4, opacity: pressed ? 0.7 : 1 })}>
+      style={({ pressed }) => ({ flex, minWidth: 0, height: 40, borderRadius: radius.md, borderWidth: 1, borderColor: theme.c.border, backgroundColor: withAlpha(theme.c.surface, 0.9), flexDirection: 'row', alignItems: 'center', paddingLeft: 7, paddingRight: 10, gap: 7, opacity: pressed ? 0.7 : 1 })}>
+      <IconTile name={icon} tone={(((tone - 1) % 8) + 8) % 8 + 1 as MuseTone} size={24} />
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text variant="meta" tone="muted" style={{ fontSize: 9.5 }} numberOfLines={1}>{label}</Text>
         <Text variant="label" numberOfLines={1} ellipsizeMode="tail" style={{ fontFamily: fonts.uiSemibold, fontSize: 13 }}>{value}</Text>
@@ -53,7 +58,9 @@ function Square({ icon, label, onPress }: { icon: string; label: string; onPress
  */
 export function JournalHeader({ state, tab, setTab, journalId, setJournalId }: { state: JournalState | null; tab: JournalTab; setTab: (t: JournalTab) => void; journalId: string; setJournalId: (id: string) => void }) {
   const profile = useProfile();
-  const [sheet, setSheet] = useState<null | 'journal' | 'companion' | 'settings'>(null);
+  const [sheet, setSheet] = useState<null | 'journal' | 'companion' | 'settings' | 'manager'>(null);
+  const [editingJournal, setEditingJournal] = useState<Journal | null>(null);
+  const [studio, setStudio] = useState<string | null>(null);
   const [error, setError] = useState('');
   const journal = state ? (state.journals.find((j) => j.id === journalId) ?? primaryJournal(state)) : null;
   const companion = state ? defaultCompanionFor(state, journal) : null;
@@ -68,58 +75,48 @@ export function JournalHeader({ state, tab, setTab, journalId, setJournalId }: {
   }
   return (
     <View style={{ gap: 8 }}>
-      <SubTabs value={tab} tabs={journalTabs} onChange={(t) => setTab(t as JournalTab)} />
+      <ModuleNav ns="journal" value={tab} onChange={setTab} tabs={journalTabs.map((t) => ({ ...t, icon: t.id === 'today' ? 'quill' : t.id === 'history' ? 'openbook' : 'bars' }))} />
       <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
-        <Drop label="Journal" value={journal?.name ?? '—'} flex={1} onPress={() => setSheet('journal')} />
-        <Drop label="Companion" value={companion?.name ?? 'None'} flex={1.5} onPress={() => setSheet('companion')} />
+        <Drop label="Journal" value={journal?.name ?? '—'} icon={journal?.icon ?? 'journal'} tone={journal?.tone ?? 5} flex={1} onPress={() => setSheet('journal')} />
+        <Drop label="Companion" value={companion?.name ?? 'None'} icon={companion?.icon ?? 'sparkle'} tone={companion?.tone ?? 6} flex={1} onPress={() => setSheet('companion')} />
         <Square icon="plus" label="New entry" onPress={() => router.push({ pathname: '/journal/[id]', params: { id: 'new', ...(journal ? { journal: journal.id } : {}) } })} />
         <Square icon="gear" label="Journal settings" onPress={() => setSheet('settings')} />
       </View>
       {error ? <Text variant="meta" tone="urgency">{error}</Text> : null}
       {state ? <>
         <Sheet visible={sheet === 'journal'} title="Journal" onClose={() => setSheet(null)}>
-          {activeJournals(state).map((j, i) => <View key={j.id}>{i ? <Divider /> : null}<Row title={`${j.icon ? `${j.icon} ` : ''}${j.name}`} detail={j.description || undefined} trailing={j.id === journal?.id ? <Icon name="check" size={18} /> : null} onPress={() => { setJournalId(j.id); setSheet(null); }} /></View>)}
+          {activeJournals(state).map((j, i) => <View key={j.id}>{i ? <Divider /> : null}<Row title={j.name} leading={<IconTile name={j.icon || 'journal'} tone={((j.tone - 1) % 8 + 8) % 8 + 1 as MuseTone} size={24} />} detail={j.description || undefined} trailing={j.id === journal?.id ? <Icon name="check" size={18} /> : null} onPress={() => { setJournalId(j.id); setSheet(null); }} /></View>)}
+          <Divider />
+          <Row title="New journal" leading={<Icon name="plus" size={16} />} onPress={() => { setSheet(null); setEditingJournal(blankJournal(state.journals.length)); }} />
+          {journal ? <Row title={`Rename or edit “${journal.name}”`} leading={<Icon name="edit" size={16} />} onPress={() => { setSheet(null); setEditingJournal(journal); }} /> : null}
+          <Row title="Manage journals & companions" leading={<Icon name="notes" size={16} />} onPress={() => setSheet('manager')} />
         </Sheet>
         <Sheet visible={sheet === 'companion'} title="Companion" onClose={() => setSheet(null)}>
           <Text variant="meta" tone="muted">The companion {journal?.name ?? 'this journal'} starts new entries with.</Text>
-          {activeCompanions(state).map((c, i) => <View key={c.id}>{i ? <Divider /> : null}<Row title={c.name} detail={c.description || undefined} trailing={c.id === companion?.id ? <Icon name="check" size={18} /> : null} onPress={() => void setDefaultCompanion(c.id)} /></View>)}
+          {activeCompanions(state).map((c, i) => <View key={c.id}>{i ? <Divider /> : null}<Row title={c.name} leading={<IconTile name={c.icon || 'sparkle'} tone={((c.tone - 1) % 8 + 8) % 8 + 1 as MuseTone} size={24} />} detail={c.description || undefined} trailing={c.id === companion?.id ? <Icon name="check" size={18} /> : null} onPress={() => void setDefaultCompanion(c.id)} /></View>)}
+          <Divider />
+          {companion ? <Row title={`Customize & test ${companion.name}`} leading={<Icon name="edit" size={16} />} onPress={() => { setSheet(null); setStudio(companion.id); }} /> : null}
+          <Row title="New companion" leading={<Icon name="plus" size={16} />} onPress={() => { setSheet(null); setStudio('new'); }} />
         </Sheet>
-        <Sheet visible={sheet === 'settings'} title="Journal settings" onClose={() => setSheet(null)}>
-          {([['greetOnNew', 'Start new entries with a greeting from my companion'], ['analysisAuto', 'Summarize and tag entries when I finish them'], ['memoryEnabled', 'Let my companion remember earlier entries'], ['onThisDay', 'Show “On this day”'], ['showOnDaily', 'Show Journal on Daily Edit']] as const).map(([k, label]) => (
-            <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 }}>
-              <Text variant="body" style={{ flex: 1 }}>{label}</Text>
-              <Switch value={!!state.prefs[k]} onValueChange={(v) => void savePrefs({ ...state.prefs, [k]: v })} />
-            </View>
-          ))}
-          <Text variant="meta" tone="muted">Companions, guides, memories and AI budget are managed on Muse Web for now.</Text>
-        </Sheet>
+        <JournalSettingsSheet visible={sheet === 'settings'} state={state} onClose={() => setSheet(null)} />
+        <JournalManager visible={sheet === 'manager'} state={state} onClose={() => setSheet(null)} onStudio={(id) => { setSheet(null); setStudio(id); }} />
+        {editingJournal ? <JournalEditor state={state} journal={editingJournal} onClose={() => setEditingJournal(null)} /> : null}
+        {studio ? <CompanionStudio key={studio} state={state} companionId={studio} onClose={() => setStudio(null)} /> : null}
       </> : null}
     </View>
   );
 }
 
-/** The Journal tab: today's entry (continue or begin), drafts in progress, and On this day. */
-export function JournalToday({ state, today, journalId }: { state: JournalState; today: string; journalId: string }) {
+/** The Journal tab: the web's blank page (BlankPage.tsx), then entries still open (today's first). */
+export function JournalToday({ state, today, journalId, onHistory, height = 0 }: { state: JournalState; today: string; journalId: string; onHistory: () => void; height?: number }) {
   const open = state.conversations.filter((c) => c.status !== 'completed' && c.origin === 'journal' && (!journalId || c.journalId === journalId)).sort((a, b) => b.localDate.localeCompare(a.localDate));
-  const todays = open.find((c) => c.localDate === today);
-  const otd = state.prefs.onThisDay ? onThisDay(state.conversations, today) : [];
   return (
     <View style={{ gap: 10 }}>
-      <Card onPress={() => router.push({ pathname: '/journal/[id]', params: todays ? { id: todays.id } : { id: 'new', ...(journalId ? { journal: journalId } : {}) } })}>
-        <Text variant="eyebrow" tone="muted">{longDate(today)}</Text>
-        <Text variant="title">{todays ? 'Continue today’s entry' : 'What’s on your mind?'}</Text>
-        <Text variant="meta" tone="muted" numberOfLines={2}>{todays ? (todays.draft || entryTitle(todays)) : 'Tap to begin. Your companion is listening.'}</Text>
-      </Card>
-      {open.filter((c) => c !== todays).length ? (
+      <JournalBlankPage state={state} today={today} journalId={journalId} onHistory={onHistory} minHeight={height} />
+      {open.length ? (
         <Card>
           <Text variant="section">Still open</Text>
-          {open.filter((c) => c !== todays).slice(0, 8).map((c: Conversation) => <Row key={c.id} title={entryTitle(c)} detail={monthDay(c.localDate)} onPress={() => router.push({ pathname: '/journal/[id]', params: { id: c.id } })} />)}
-        </Card>
-      ) : null}
-      {otd.length ? (
-        <Card>
-          <Text variant="section">On this day</Text>
-          {otd.slice(0, 5).map((c) => { return <Row key={c.id} title={entryTitle(c)} detail={`${c.localDate.slice(0, 4)} · ${c.summary?.slice(0, 80) ?? ''}`} onPress={() => router.push({ pathname: '/journal/[id]', params: { id: c.id } })} />; })}
+          {open.slice(0, 8).map((c: Conversation) => <Row key={c.id} title={c.localDate === today ? 'Continue today’s entry' : entryTitle(c)} detail={c.localDate === today ? (c.draft || entryTitle(c)) : monthDay(c.localDate)} onPress={() => router.push({ pathname: '/journal/[id]', params: { id: c.id } })} />)}
         </Card>
       ) : null}
     </View>

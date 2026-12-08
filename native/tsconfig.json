@@ -8,6 +8,9 @@
     ],
     "allowImportingTsExtensions": true,
     "paths": {
+      "@/components/MuseStar": [
+        "./src/shims/MuseStar.ts"
+      ],
       "@native/*": [
         "./src/*"
       ],

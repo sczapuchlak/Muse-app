@@ -1,0 +1,147 @@
+# Muse for iPhone: Claude's module-port notes
+
+These notes cover the native modules Claude ported on `feat/native-claude-modules`, a worktree at `Muse-native-claude`. Codex keeps its own handoff in [MUSE_CODEX_NATIVE_HANDOFF.md](MUSE_CODEX_NATIVE_HANDOFF.md). Codex owns Rituals, Routines, Wellness, Money, Mindspace, Insights and Settings/Profile, and none of those modules were edited here.
+
+**The rule for every screen:** copy Muse Web faithfully, from its real components and CSS. The only allowed difference is compactness.
+
+Nothing here has been pushed, merged or deployed. Production has not been touched.
+
+## Commits (oldest first)
+
+| Commit | Module |
+| --- | --- |
+| `c22f534` | Books: Library V2 and the full Book page |
+| `850ff8c` | Journal: settings, the journals manager and Companion Studio |
+| `c9b88fc` | Envision: the full Bucket List (classic, cards and timeline views, editor, completion, settings) |
+| `6f9b2c3` | Envision: Life Atlas, Design My Year, the aspiration editor and detail |
+| `3fde4c4` | Envision: Inner Compass and My Inner World |
+| `4d7867b` | Envision: My Chapters and My Experiences |
+| `5d0f84b` | Envision: the Visions library, the board renderer and the Book reader |
+| `f46faa3` | Planner: Intentions, with read-first chapters, the period guide and the Prompt library |
+| `cf0dd64` | Planner: Reflections memory book, the Level 10 wheel, and links between Intentions and Reflections |
+| `cf3085d` | Whimsy: Tarot Sanctuary (Reading Table, Interpretation Desk, Grimoire, Study Mode, Reading Journal) |
+| `c728585` | Whimsy: Dreamscapes (Diary, Decoder, Symbol Encyclopedia, Atlas), replacing the minimal Dreams screen |
+| `2c85246` | Planner: the Future Log (Agenda's year view) with Muse Marks, My Marks and the paint picker |
+| `8f0f9db` | Envision: "Show in Future Log" in each Bucket List entry's menu |
+| `70b394c` | Whimsy: the Cosmic Observatory (Horoscopes, Birth Chart and chart tools, Astrology Library, Cosmic Calendar, Cosmic Journal, My Cosmic Profile) |
+| `0733742` | Envision: the Vision board editor (move, resize, rotate, pinch zoom, multi-select, undo and redo, layers, pages, the library, text presets, the Style inspector and board settings, autosave and a recovery draft) |
+| `2f922d7` | Whimsy: Fortunes & Nonsense and Weekly Side Quests. Both stay hidden from navigation, as on the web, but their routes open. |
+
+## How to check them
+
+- Typecheck: `cd native && npx tsc --noEmit`.
+- Unit tests: `npm test`.
+- Preview without a server: run `EXPO_PUBLIC_MUSE_PREVIEW=1 npx expo start --web`. Every store in these modules has fixtures and keeps its writes in memory, so every flow can be clicked through.
+- Never start Expo with `CI=1`; it turns off reloads.
+
+What to look at in preview:
+- **Planner:** `/planner` on the Intentions tab shows a filled month. `/planner?view=reflections` shows a filled week; add `&period=month` for the Monthly Edit.
+- **Whimsy:** `/tarot`, `/dreams`, and `/observatory?view=forecast|chart|library|calendar|journal|profile`. The Observatory preview uses a real chart computed from `lib/astrology` (`observatory/preview.json`, Lisbon 1994-09-14 07:42) and the web's sample forecast.
+- **Envision:** `/envision` with `?view=vision-boards`, `?view=bucket`, `?view=inner-compass`, and so on.
+
+## Deviations from Muse Web
+
+Each of these is deliberate and written down so it can be closed later.
+
+**Uploads and editing that stay on Muse Web for now**
+- **Photo uploads.** Native shows saved photos everywhere: Vision boards, Reflections, Bucket List and Experiences. Taking or uploading a new photo happens on Muse Web.
+  - Reflections can still add a picture as an https link, which the web also accepts.
+  - The app has no image-picker dependency yet. Adding one is the way to close this gap.
+- **The Vision editor** is native: Edit on a board opens it full screen. These parts stay on Muse Web for now:
+  - Adding or replacing a photo, cropping, making a sticker from a photo, and a photo backing or frame. The Inspector says so. Codex's image picker isn't committed yet.
+  - Exporting a board, and converting or combining formats. Details still changes the format.
+  - Snapping and guides, copying and pasting pieces, and the compass discovery links.
+  - Resizing keeps a piece's centre fixed.
+  - The font chooser lists fonts by name instead of drawing each in its own face.
+- **Formatted notes.** These are edited on Muse Web.
+
+**Drawing approximations**
+- **Board finishes and patterns.** Glossy, holo and the other finishes are SVG light-gradient layers. Built-in patterns tile the 240px `.thumb.webp` raster.
+- **Blur and glass.** Where native has no backdrop blur, a translucent surface stands in for it.
+- **Cover art.** The conic layers on Experience and Chapter covers are omitted.
+
+**Different controls on iPhone**
+- **Modules can't be drag-resized.** Arranging uses move up and move down, as on the web's keyboard path.
+- **Garden footer.** It isn't sticky.
+- **Manifesto.** It has no print action.
+- **Target month.** Where the web shows a month picker, it is entered as text.
+- **Bucket List year colours.** They use fixed swatches.
+- **Level 10 Life area colours.** The web's free colour picker is a 10-swatch palette. An area keeps its current colour even if that colour isn't one of the ten.
+
+**Layout on a phone**
+- **Toolbar.** Intentions and Reflections put the period title, ‹ This … › and the period control on two rows, so the four periods never crowd.
+- **Month week guide.** It has two columns, the web's `auto-fit, minmax(130px, 1fr)` at phone width.
+- **Level 10 Life bars.** Each area's meter sits under its name, the web's own ≤640px arrangement. The "rising" meter, gradient numeral and glow are kept.
+
+**Whimsy**
+- **Tarot card art** is bundled into the app. The face styles are colour matrices over that art rather than the web's CSS filters.
+- **AlmanacWhisper and Share to Stream** are not ported (Stream isn't in native yet). The Birth Chart's "Share my signs" is left out for the same reason.
+- **Popovers become Sheets.** The Daily Edit display options, the tarot and dream detail popovers, and the Observatory detail panels all open as sheets.
+- **Dream intensity** uses 1–5 pills where the web has a range slider.
+- **Birth time** is typed as HH:MM, because the native time picker steps in 5 minutes and a recorded birth time is exact to the minute.
+- **Observatory density** (Appearance in My Cosmic Profile) is held for the session only. On the web it lives in local storage.
+- **Charts are calculated by the server.** `astronomy-engine` isn't bundled into the app, so native calls `/api/astrology/charts`, `/calendar` and `/places`. In preview, only the natal chart has a fixture; the comparison tools say they need the server.
+
+**Fortunes & Nonsense and Weekly Side Quests**
+- **Hidden, as on the web.** `lib/module-visibility.ts` hides them, so there's no More entry. `/fortunes` (with `?view=cookie|oracle|prophecy|curiosity|collection`) and `/side-quests` open them, and the Fortune & Fun tab bar moves between the two, as on the web.
+- **Copy** opens the share sheet, which includes Copy. The app has no clipboard module, so Copy and Share behave the same. The result text can also be selected.
+- **Share to Stream** on keepsakes and completed quests isn't ported, because Stream isn't in native yet.
+- **No sounds.** The seal and completion sounds (`lib/muse-sound`) aren't ported. The haptic celebration and the three-star constellation are.
+- **The Daily Edit toggle** opens a small sheet, the same pattern as Dreamscapes.
+- **Layout on a phone.**
+  - The curiosity drawers and the six sealed invitations sit two to a row. The web uses one column at phone width.
+  - The trail map runs down the page, with dashed links between stops.
+- **The Oracle's charge** is a ring around the crystal ball and a small bar, with no `<progress>` element. The blur-in on the Oracle's verdict is a fade.
+
+**Future Log**
+- **Only the Future Log is ported from the Agenda.** The Agenda is hidden from the Planner tabs on the web too. Its Day, Week and Month views aren't in native yet. `/planner?view=agenda` opens `/futurelog`, and the month names don't link to a Month view.
+- **Agenda settings** show only the Muse Marks toggle, the key and My Marks. The completed-task and canceled-event toggles don't change the Future Log, so they're left out. The choice is kept per device, as on the web.
+- **Popovers become Sheets.** The editors and the "this day" list open as a sheet. There are no hover tooltips on the mini month.
+- **Make it an event** opens a compact new-event form: title, dates, all-day or times, location and details. It has no recurrence, status or Google Calendar choice. The native app has no full event editor yet.
+- **Times** are typed as HH:MM.
+
+## Changes to shared code
+
+| Change | Where | Why |
+| --- | --- | --- |
+| `@/components/MuseStar` resolves to `native/src/shims/MuseStar.ts` | `metro.config.js`, `tsconfig.json` | Lets shared `lib/vision-boards` code import the star path. |
+| `MenuButton` is exported | `features/books/Library` | Reused by Visions and Inner Compass. |
+| `useCelebrate` is exported | | Reused for celebrations. |
+| `useRitualView` is used read-only | | Intentions links to rituals; Codex's Rituals store is not changed. |
+| New module `features/futurelog/refs.tsx` | | Holds "Show in Future Log" (`FutureLogToggle`). |
+| `GradientText` lives in `MusePrimitives` | | Used by Manifesto, Intentions and Reflections. |
+| `useBucketEntries()` is exported | `envision/BucketList.tsx` | Intentions reads Bucket List entries. |
+| Cover art reads the vision store | `envision/CoverArt.tsx` | A Vision keepsake cover draws the live board. |
+| `PageToolbar` takes `todayLabel` | `planner/pages/kit.tsx` | Reflections says "Today", as on the web. |
+| Planner reads `?view=&period=&date=` | `planner/PlannerScreen.tsx` | The links between Intentions and Reflections land on the right page. |
+| The astrology API routes (`records`, `charts`, `calendar`, `places`, `comparisons`) authenticate with `apiAuth` | `app/api/astrology/*/route.ts` | They were cookie-only. `apiAuth` also accepts the app's Supabase bearer token, the same as the forecast and journal AI routes. Origin checks are unchanged for cookie requests. |
+| A JSON `structuredClone` polyfill | `native/src/lib/polyfills.ts` | Hermes doesn't have it, and `lib/astrology/store.ts` uses it. Only installed when it's missing. |
+| `zodiacPaths` is exported | `features/today/cards/CosmicForecastCard.tsx` | The Observatory draws the same zodiac glyphs. |
+| `JournalKit` | `features/whimsy/JournalKit.tsx` | Shared journal hero, stats, invites and archive pieces for the Tarot, Dream and Cosmic journals. Stat labels shrink to fit rather than truncate. |
+| Routes `/tarot`, `/dreams` (a folder with `[symbolId]`) and `/observatory` | `app/(tabs)`, `navigation/destinations.ts` | The More list opens them natively. |
+| The icon generator also reads `components/ExtendedMuseIcon.tsx` | `native/scripts/generate-icons.mjs`, `icons.generated.ts` | Mark symbols such as plane, yoga and cake drew as the sparkle fallback. The extended icons Rituals' picker lists now draw correctly too. |
+| `?view=agenda` redirects to `/futurelog` | `features/planner/PlannerScreen.tsx` | The web's links to the Agenda land somewhere real. |
+| "Show in Future Log" menu action | `features/envision/BucketList.tsx` | The same action as the web's row menu. |
+| Routes `/fortunes` and `/side-quests`; `fortune-fun` maps to `/side-quests` | `app/(tabs)`, `navigation/destinations.ts` | Still left out of More by `hiddenNavIds`, exactly as on the web. |
+| The Vision store gains `Boards.latest` and `Boards.persist`; BoardPreview exports its piece renderers | `envision/vision/store.ts`, `BoardPreview.tsx` | The editor saves with revision checks and draws pieces with the same code as the viewer. |
+| `/intentions` and `/reflections` render the same pages, with a back button | Standalone routes | They previously used the generic `PagesScreen`, which now has no importers but was left in place. |
+
+## Still to do in this sprint
+
+Every module on this sprint's list is ported: Books, Journal, Envision (including the Vision board editor), Planner, Whimsy (including the hidden Fortunes and Side Quests) and the Future Log. What's left is the deviations above, and Stephanie's own pass on a real iPhone.
+
+## Journal: not complete (Stephanie, 2026-12-07)
+
+The blank page (BlankHead, On This Day, week constellation, composer), the section nav and the journal/companion marks were ported in `980634c`. Journal is **not** finished. Open items:
+
+1. **Save and AI reply, end to end.** Verify with the existing authenticated services. In the web preview (PREVIEW mode) creating an entry fails with `permission denied for table journal_conversations`; investigate why, without changing Production permissions or database policies.
+2. **Real visuals with fixtures.** The streak flame, lit constellation stars and the On This Day line haven't been seen on screen: the preview's sample data has no entries this week. Check them with suitable test fixtures.
+3. **Send stays on the page.** Muse Web writes and receives the companion's reply in the same conversation view. The current native Send opens a separate entry screen with the words: that change was not authorized. Restore the web's single-page behavior unless a real native constraint requires otherwise.
+
+## Books: Reading Atlas (2026-12-07)
+
+- `fc03fb0` Books & Milestones ported from `components/whimsy/atlas/BooksMilestones.tsx`; the Atlas toolbar follows `.muse-atlas-toolbar` below 640px (period chip menu, then the sections in one glass pill bar). `ChoiceMenu` gained optional `chip` and `icon` props (shared component, additive).
+- Year in Review ported from `YearInReview.tsx`; Highlights (`Highlights3.tsx` OverviewHighlights) ported and placed in Year in Review and the Overview, whose plain stats card is now the drawn AtlasBand, as on the web.
+- **Not ported, blocked:** Year in Review's "Make a keepsake". The web draws the image on a canvas (`lib/whimsy/keepsake` drawKeepsake) and downloads a PNG; native has no canvas and `react-native-view-shot` isn't installed (same blocker as Vision export). The button is left out rather than shown and broken.
+- Overview shelves now follow the web: Top rated and Favorites (`TopRated.tsx`, `Favourites.tsx`: four covers a row, paged, each with its CoverGlow) and Vibes (EmojiBoard).
+- **Still to rebuild:** in the Atlas Overview, the cover calendar, the reading challenge with Your goals, the four charts (Reading time, Pages read, RatingsByMonth, Books a month) and Reading by period beside Session history are still the older loose port; the Books Dashboard also needs its fidelity pass.

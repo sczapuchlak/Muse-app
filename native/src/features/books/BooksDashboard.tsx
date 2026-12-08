@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import type { Book, ReadingSession } from '@/lib/whimsy/models';
 import type { WhimsyRecords } from '@/lib/whimsy/persistence';
 import { readPlanEntries, planEntries, periodOf, addToPlan, type PlanEntry } from '@/lib/books/reading-plans';
+import {Last30Panel} from './Last30Panel';
 import { Roulette } from './Roulette';
 import { StreakPanel } from './StreakPanel';
 import { upNextQueue } from '@/lib/books/up-next';
@@ -232,7 +233,7 @@ function FeaturedRead({ book, sessions, running, onStart, onLog, onMore }: { boo
       </View>
       <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
         <Pressable onPress={onStart} disabled={running} style={({ pressed }) => ({ flex: 1, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6, backgroundColor: theme.c.primary, opacity: pressed || running ? 0.75 : 1 })}>
-          <Icon name="play" size={15} color={inkOn(theme.c.primary)} /><Text style={{ fontFamily: fonts.uiSemibold, fontSize: 15.5, color: inkOn(theme.c.primary) }}>{running ? 'Reading now' : 'Continue reading'}</Text>
+          <Icon name="play" size={15} color={inkOn(theme.c.primary)} /><Text style={{ fontFamily: fonts.ui, fontSize: 14, color: inkOn(theme.c.primary) }}>{running ? 'Reading now' : 'Continue reading'}</Text>
         </Pressable>
         {roundBtn('plus', 'Log reading', onLog)}
         {roundBtn('more', 'More actions', onMore)}
@@ -333,8 +334,8 @@ export function BooksDashboard({ records, today, reload, onTab }: { records: Whi
           <IconTile name="sparkle" size={30} tone={2} />
           <Pressable onPress={() => onTab('plan')}><Text style={{ fontFamily: fonts.editorial, fontSize: 22, color: theme.c.cardInk }}>Up next</Text></Pressable>
           <Pressable onPress={() => setRoulette(true)} style={{ borderRadius: 18, overflow: 'hidden', shadowColor: theme.c.primary, shadowOpacity: 0.55, shadowRadius: 8 }}>
-            <ExpoGradient colors={[theme.c.primary, theme.c.secondary]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, height: 34 }}>
-              <Icon name="sparkle" size={13} color={inkOn(theme.c.primary)} /><Text style={{ fontFamily: fonts.uiSemibold, fontSize: 15, color: inkOn(theme.c.primary) }}>Spin a book</Text>
+            <ExpoGradient colors={[theme.c.primary, theme.c.secondary]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, height: 32 }}>
+              <Icon name="sparkle" size={13} color={inkOn(theme.c.primary)} /><Text style={{ fontFamily: fonts.ui, fontSize: 13.12, color: inkOn(theme.c.primary) }}>Spin a book</Text>
             </ExpoGradient>
           </Pressable>
         </View>
@@ -349,7 +350,7 @@ export function BooksDashboard({ records, today, reload, onTab }: { records: Whi
             </Pressable>
           ) : (
             <Pressable key={`open${n}`} onPress={() => onTab('plan')} style={{ flex: 1, gap: 4 }} accessibilityLabel="Plan a book">
-              <View style={{ aspectRatio: 0.66, borderRadius: 6, borderWidth: 1.5, borderStyle: 'dashed', borderColor: withAlpha(theme.c.cardMuted, 0.45), alignItems: 'center', justifyContent: 'center' }}><Icon name="plus" size={18} color={theme.c.cardMuted} /></View>
+              <View style={{ aspectRatio: 0.66, borderRadius: 6, borderWidth: 1.5, borderStyle: 'dashed', borderColor: withAlpha(theme.c.cardMuted, 0.45), backgroundColor:withAlpha(monthInk(theme.c,month).m,.12),alignItems: 'center', justifyContent: 'center' }}><Icon name="plus" size={18} color={theme.c.cardMuted} /></View>
               <Text style={{ fontFamily: fonts.editorial, fontSize: 13.5, color: theme.c.cardMuted }} numberOfLines={1}>{n === upNext.length ? 'Plan a book' : ' '}</Text>
             </Pressable>
           ))}
@@ -357,24 +358,7 @@ export function BooksDashboard({ records, today, reload, onTab }: { records: Whi
       </Card>
 
       {/* Your last 30 days — header with the range pill, stat tiles, then the daily bars */}
-      <Card>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 }}>
-          <IconTile name="trend" size={30} tone={6} />
-          <Text style={{ flex: 1, fontFamily: fonts.editorial, fontSize: 21, color: theme.c.cardInk }} numberOfLines={1}>Your last 30 days</Text>
-          <View style={{ paddingHorizontal: 10, height: 28, borderRadius: 14, justifyContent: 'center', backgroundColor: withAlpha(theme.c.cardInk, 0.08) }}><Text variant="label">{monthDay(last30[0]!.date)} – {monthDay(today)}</Text></View>
-        </View>
-        <View style={{ flexDirection: 'row', gap: 6, marginBottom: 10 }}>
-          {[['PAGES READ', String(last30.reduce((n, d) => n + d.pages, 0))], ['BOOKS FINISHED', String(completionEvents(books).filter((e) => e.completion.finishedOn >= last30[0]!.date).length)], ['TIME READING', (() => { const m = Math.round(last30.reduce((n, d) => n + d.seconds, 0) / 60); return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`; })()]].map(([l, v]) => (
-            <View key={l} style={{ flex: 1, padding: 8, borderRadius: 14, borderWidth: 1, borderColor: withAlpha(theme.c.cardMuted, 0.25) }}>
-              <Text style={{ fontFamily: fonts.uiSemibold, fontSize: 9.5, letterSpacing: 1, color: theme.c.cardMuted }} numberOfLines={1}>{l}</Text>
-              <Text style={{ fontFamily: fonts.uiBold, fontSize: 20, color: theme.c.cardInk }}>{v}</Text>
-            </View>
-          ))}
-        </View>
-        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 2, height: 46 }} accessibilityLabel="Minutes read per day, last 30 days">
-          {last30.map((d) => <View key={d.date} style={{ flex: 1, height: Math.max(2, (d.seconds / max30) * 44), borderRadius: 2, backgroundColor: d.seconds ? theme.c.cardIcon1 : withAlpha(theme.c.cardMuted, 0.15) }} />)}
-        </View>
-      </Card>
+      <Last30Panel books={books} sessions={sessions} today={today} onExplore={()=>onTab('atlas')}/>
 
       {/* 6 · Recent activity (HomeV3 RecentActivity): sittings and finished books together, newest first */}
       <RecentActivity books={books} sessions={sessions} />

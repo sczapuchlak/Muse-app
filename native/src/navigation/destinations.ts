@@ -22,7 +22,11 @@ export const nativeRoutes: Record<string, string | undefined> = {
   money: '/money',
   notes: '/mindspace',
   collections: '/books',
+  tarot: '/tarot',
   dreams: '/dreams',
+  astrology: '/observatory',
+  /** Hidden (lib/module-visibility), so it is left out of More, but its links open natively. */
+  'fortune-fun': '/side-quests',
   appearance: '/appearance',
   settings: '/settings',
 };

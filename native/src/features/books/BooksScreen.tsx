@@ -12,6 +12,7 @@ import { BookEditor } from './BookEditor';
 import { BooksDashboard } from './BooksDashboard';
 import { ReadingPlan } from './ReadingPlan';
 import { ReadingAtlas } from './ReadingAtlas';
+import { BooksSettingsSheet, Library, loadCollections } from './Library';
 import { ModuleNav } from '@native/components/ModuleNav';
 import { moduleTabs } from '@native/navigation/moduleTabs';
 import { Linking } from 'react-native';
@@ -35,57 +36,23 @@ export { loadBooks, useBooks, Cover, LogSheet } from './shared';
 /** Books, sessions and goals: the same Whimsy records the web's Books reads (lib/whimsy/persistence.ts). */
 type Tab = 'home' | 'library' | 'plan' | 'atlas';
 export function BooksScreen() {
-  const insets = useSafeAreaInsets();
   const today = useToday();
   const { records, loading, error } = useBooks();
   const [tab, setTab] = useState<Tab>('home');
-  const [status, setStatus] = useState<Book['status'] | ''>('');
-  const [query, setQuery] = useState('');
   const [adding, setAdding] = useState(false);
-  const [archived, setArchived] = useState(false);
-  const all = records?.books ?? [];
-  const books = all.filter((b) => !b.archivedAt);
-  const library = useMemo(() => (archived ? all.filter((b) => !!b.archivedAt) : books).filter((b) => (!status || b.status === status) && (!query.trim() || `${b.title} ${b.author ?? ''}`.toLowerCase().includes(query.trim().toLowerCase()))), [books, all, archived, status, query]);
-  const reading = books.filter((b) => b.status === 'reading');
-  const year = today.slice(0, 4);
-  const finishedThisYear = completionEvents(books).filter((e) => e.completion.finishedOn.startsWith(year));
-  const yearGoal = records?.goals.find((g) => g.period === 'year' && g.unit === 'books' && g.start <= today && today <= g.end);
-  const header = (
-    <View style={{ gap: 12, paddingBottom: 10 }}>
+  const [settings, setSettings] = useState(false);
+  return (
+    <Screen title="Books" subtitle={tab === 'library' ? 'Everything you own, read and want.' : 'Your reading life, at a glance.'} refreshing={loading && !!records} onRefresh={() => { void loadBooks(true); void loadCollections(true); }}
+      actions={<IconButton icon="settings" label="Books settings" onPress={() => setSettings(true)} />}
+      toolbar={<ModuleNav ns="books" ids={{ home: 'dashboard', plan: 'plans' }} value={tab} tabs={[{ id: 'home', label: 'Dashboard', icon: 'chart' }, { id: 'library', label: 'Library', icon: 'journal' }, { id: 'plan', label: 'Reading Plan', icon: 'calendar' }, { id: 'atlas', label: 'Reading Atlas', icon: 'map-pin' }]} onChange={(t) => setTab(t as Tab)} />}>
       {error ? <ErrorState message={error} onRetry={() => void loadBooks(true)} /> : null}
-      {!records && loading ? <Loading label="Opening your shelves…" /> : null}
+      {!records && loading ? <Loading label="Loading your books…" /> : null}
       {records && tab === 'home' ? <BooksDashboard records={records} today={today} reload={() => void loadBooks(true)} onTab={(t) => setTab(t === 'library' ? 'library' : t)} /> : null}
       {records && tab === 'plan' ? <ReadingPlan records={records} today={today} /> : null}
       {records && tab === 'atlas' ? <ReadingAtlas records={records} today={today} reload={() => void loadBooks(true)} /> : null}
-      {records && tab === 'library' ? (
-        <>
-          <Button compact kind="secondary" icon="plus" label="Add a book" onPress={() => setAdding(true)} style={{ alignSelf: 'flex-start' }} />
-          <Field placeholder="Search titles and authors" value={query} onChangeText={setQuery} clearButtonMode="while-editing" />
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-            <Chip label={`All ${books.length}`} selected={!status} onPress={() => setStatus('')} />
-            {BOOK_STATUS_ORDER.map((s) => <Chip key={s} label={`${BOOK_STATUS_SHORT[s]} ${books.filter((b) => b.status === s).length}`} selected={status === s} onPress={() => setStatus(s)} />)}
-            {all.length > books.length ? <Chip label={`Archived ${all.length - books.length}`} selected={archived} onPress={() => setArchived(!archived)} /> : null}
-          </View>
-        </>
-      ) : null}
-    </View>
-  );
-  return (
-    <Screen title="Books" subtitle={tab === 'library' ? 'Everything you own, read and want.' : 'Your reading life, at a glance.'} scroll={false} actions={<IconButton icon="plus" filled label="Add a book" onPress={() => setAdding(true)} />} toolbar={<ModuleNav ns="books" ids={{ home: 'dashboard', plan: 'plans' }} value={tab} tabs={[{ id: 'home', label: 'Dashboard', icon: 'chart' }, { id: 'library', label: 'Library', icon: 'journal' }, { id: 'plan', label: 'Reading Plan', icon: 'calendar' }, { id: 'atlas', label: 'Reading Atlas', icon: 'map-pin' }]} onChange={(t) => setTab(t as Tab)} />}>
-      <FlatList
-        data={tab === 'library' ? library : []}
-        keyExtractor={(b) => b.id}
-        ListHeaderComponent={header}
-        renderItem={({ item }) => (
-          <Row title={item.title} detail={[item.author, BOOK_STATUS_SHORT[item.status]].filter(Boolean).join(' · ')} leading={<Cover book={item} size={28} />}
-            onPress={() => router.push({ pathname: '/books/[id]', params: { id: item.id } })} />
-        )}
-        ListEmptyComponent={tab === 'library' && records ? <Empty icon="bookshelf" title="No books match" /> : undefined}
-        contentContainerStyle={{ paddingHorizontal: layout.gutter, paddingBottom: insets.bottom + 96 }}
-        initialNumToRender={20} windowSize={11} removeClippedSubviews keyboardDismissMode="on-drag"
-        refreshing={loading && !!records} onRefresh={() => void loadBooks(true)}
-      />
+      {records && tab === 'library' ? <Library records={records} today={today} onAdd={() => setAdding(true)} /> : null}
       <BookEditor book={null} visible={adding} onClose={() => setAdding(false)} onSaved={() => void loadBooks(true)} />
+      <BooksSettingsSheet visible={settings} onClose={() => setSettings(false)} records={records} reload={() => void loadBooks(true)} />
     </Screen>
   );
 }

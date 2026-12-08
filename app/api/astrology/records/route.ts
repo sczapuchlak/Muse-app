@@ -1,5 +1,5 @@
 import {NextResponse,type NextRequest} from 'next/server';
-import {privateResponse,routeAuthClient,trustedOrigin} from '@/lib/auth/http';
+import {apiAuth,privateResponse} from '@/lib/auth/http';
 import {calculateNatal,cosmicEvents,validateBirthProfile} from '@/lib/astrology/calculations';
 import {libraryEntry} from '@/lib/astrology/library';
 import {planetIds,type AstrologySnapshot,type BirthProfile,type AstrologyReference} from '@/lib/astrology/models';
@@ -7,12 +7,12 @@ import {todayInTimeZone,validDate,validTimeZone} from '@/lib/dates';
 import {forecastReference,forecastReferenceAllowed,parseForecastReferenceId} from '@/lib/astrology/forecast-reference';
 const uuid=(value:unknown):value is string=>typeof value==='string'&&/^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i.test(value);
 function reply(base:NextResponse,payload:unknown,status=200){const response=privateResponse(NextResponse.json(payload,{status}));for(const cookie of base.cookies.getAll())response.cookies.set(cookie);return response;}
-export async function GET(request:NextRequest){const base=privateResponse(NextResponse.json({}));try{const client=routeAuthClient(request,base),{data,error}=await client.auth.getUser();if(error||!data.user)return reply(base,{error:'Sign in to open your private Observatory.'},401);const result=await client.rpc('read_astrology');if(result.error)throw result.error;return reply(base,{snapshot:result.data});}catch{return reply(base,{error:'Private Observatory records could not load. Retry without replacing your saved data.'},503);}}
+export async function GET(request:NextRequest){const base=privateResponse(NextResponse.json({}));try{const auth=await apiAuth(request,base,{requireOrigin:false}),{client}=auth,data={user:auth.user},error=null;if(error||!data.user)return reply(base,{error:'Sign in to open your private Observatory.'},401);const result=await client.rpc('read_astrology');if(result.error)throw result.error;return reply(base,{snapshot:result.data});}catch{return reply(base,{error:'Private Observatory records could not load. Retry without replacing your saved data.'},503);}}
 export async function POST(request:NextRequest){
  const base=privateResponse(NextResponse.json({}));
  try{
-  if(!trustedOrigin(request))return reply(base,{error:'Use Muse from its configured origin.'},403);
-  const client=routeAuthClient(request,base),{data,error}=await client.auth.getUser();if(error||!data.user)return reply(base,{error:'Sign in before saving Observatory changes.'},401);
+  const auth=await apiAuth(request,base,{requireOrigin:true});if(!auth.originOk)return reply(base,{error:'Use Muse from its configured origin.'},403);
+  const {client}=auth,data={user:auth.user},error=null;if(error||!data.user)return reply(base,{error:'Sign in before saving Observatory changes.'},401);
   const raw=await request.text();if(raw.length>24000)return reply(base,{error:'This Observatory entry is too large.'},400);
   const {operation,record,expectedRevision,commandId}=JSON.parse(raw);
   if(!uuid(commandId)||!Number.isInteger(expectedRevision)||expectedRevision<0||!record||typeof record!=='object'||Array.isArray(record))return reply(base,{error:'The Observatory command was not valid.'},400);

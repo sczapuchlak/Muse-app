@@ -33,8 +33,22 @@ import { SubTabs } from '@native/components/SubTabs';
 import { IconButton, Chip } from '@native/components/Controls';
 import { GoalSheet, SessionSheet } from './BooksEditors';
 import type { ReadingSession } from '@/lib/whimsy/models';
+import { ReadingDNA } from './atlas/ReadingDNA';
+import { Patterns } from './atlas/Patterns';
+import { useCollections } from './Library';
+import { ChoiceMenu } from '@native/components/MusePrimitives';
+import { LinearGradient } from 'expo-linear-gradient';
+import { BooksMilestones } from './atlas/BooksMilestones';
+import { BooksByYear, EmojiBoard } from './atlas/shelf';
+import { hours as atlasHours, num as atlasNum, compactTime as atlasCompact, days as atlasDays } from './atlas/kit';
+import { AtlasBand } from './atlas/band';
+import { OverviewHighlights } from './atlas/Highlights';
+import { YearInReview } from './atlas/YearInReview';
+import { TopRated, Favorites } from './atlas/shelves';
+import { completedBookSeries } from '@/lib/whimsy/books';
 
 type Range = 'month' | 'year' | '30';
+const openBook = (id: string) => router.push({ pathname: '/books/[id]', params: { id } });
 const monthTitle = (m: string) => new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${m}-15T12:00:00Z`));
 
 /**
@@ -50,17 +64,47 @@ const compactTime = (s: number) => { const m = Math.round(s / 60); return m < 60
 export function ReadingAtlas({ records, today, reload }: { records: WhimsyRecords; today: string; reload: () => void }) {
   const [section, setSection] = useState<(typeof SECTIONS)[number]['id']>('overview');
   const [period, setPeriod] = useState<ReadingPeriod>('all');
+  const collections = useCollections();
   return (
     <View style={{ gap: 10 }}>
-      <SubTabs value={section} tabs={SECTIONS} onChange={(id) => setSection(id as typeof section)} />
+      <AtlasToolbar section={section} setSection={setSection} period={period} setPeriod={setPeriod} />
+      {section === 'patterns' ? <Patterns books={records.books} sessions={records.sessions} range={periodRange(period, today)} label={period === 'all' ? 'all time' : PERIODS[period].toLowerCase()} series={collections.records.series} seriesMembers={collections.records.seriesMembers} media={collections.records.media} onOpenBook={openBook} /> : null}
+      {section === 'dna' ? <ReadingDNA books={records.books} sessions={records.sessions} range={periodRange(period, today)} label={period === 'all' ? 'all time' : PERIODS[period].toLowerCase()} today={today} series={collections.records.series} seriesMembers={collections.records.seriesMembers} media={collections.records.media} onOpenBook={openBook} /> : null}
       {section === 'overview' ? <>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>{(['week', 'month', 'year', 'all'] as ReadingPeriod[]).map((p) => <Chip key={p} label={PERIODS[p]} selected={period === p} onPress={() => setPeriod(p)} />)}</ScrollView>
         <AtlasOverview records={records} today={today} reload={reload} period={period} />
-      </> : section === 'streak' ? <AtlasStreaks sessions={records.sessions} today={today} /> : (
+      </> : section === 'streak' ? <AtlasStreaks sessions={records.sessions} today={today} /> : section === 'dna' || section === 'patterns' ? null : section === 'year' ? <YearInReview books={records.books} sessions={records.sessions} today={today} onOpenBook={openBook} /> : section === 'books' ? (() => {
+        const summary = periodSummary(records.books, records.sessions, period, today), done = summary.completions;
+        return <BooksMilestones books={records.books} sessions={records.sessions} range={periodRange(period, today)} label={period === 'all' ? 'all time' : PERIODS[period].toLowerCase()} today={today} onOpenBook={openBook}
+          byYear={<BooksByYear years={completedBookSeries(records.books, 'year').slice(-10)} />}
+          stats={[{ icon: 'book', value: String(done.count), label: 'Books finished' }, { icon: 'series', value: summary.sessions ? atlasNum(summary.pages) : '—', label: 'Pages read' }, { icon: 'timer', value: summary.seconds ? atlasHours(summary.seconds) : '—', label: 'Reading time' }, { icon: 'calendar', value: String(summary.readingDays || '—'), label: 'Reading days' }]} />;
+      })() : (
         <Card><View style={{ gap: 6 }}><Text variant="section">{SECTIONS.find((x) => x.id === section)!.label}</Text><Text variant="meta" tone="muted">Not yet rebuilt for iPhone — open this section on Muse Web for now.</Text><Chip icon="arrow" label="Open on Muse Web" onPress={() => void Linking.openURL(`${webOrigin}/collections/reading-atlas?section=${section}`)} /></View></Card>
       )}
     </View>
   );
+}
+
+/**
+ * .muse-atlas-toolbar below 640px: the period as a chip menu (calendar icon) on its own line, then the sections in one
+ * glass pill bar that scrolls sideways; the current section in the selected border and background. Streaks and Year in
+ * Review have no period.
+ */
+function AtlasToolbar({ section, setSection, period, setPeriod }: { section: (typeof SECTIONS)[number]['id']; setSection: (s: (typeof SECTIONS)[number]['id']) => void; period: ReadingPeriod; setPeriod: (p: ReadingPeriod) => void }) {
+  const { theme } = useTheme(), c = theme.c;
+  return <View style={{ gap: 8 }}>
+    {section !== 'year' && section !== 'streak' ? <ChoiceMenu chip icon="calendar" label="Statistics period" value={period} onSelect={setPeriod} style={{ alignSelf: 'flex-start' }}
+      options={(['week', 'month', 'year', 'all'] as ReadingPeriod[]).map((id) => ({ id, label: PERIODS[id] }))} /> : null}
+    <View style={{ padding: 4, borderRadius: 999, borderWidth: 1, borderColor: c.border, backgroundColor: withAlpha(c.surface, theme.dark ? 0.72 : 0.82) }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 2 }} accessibilityLabel="Reading Atlas section">
+        {SECTIONS.map((x) => { const on = x.id === section;
+          return <Pressable key={x.id} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => setSection(x.id)}
+            style={({ pressed }) => ({ minHeight: 34, justifyContent: 'center', paddingHorizontal: 13, borderRadius: 999, borderWidth: 1, borderColor: on ? c.selectedBorder : 'transparent', overflow: 'hidden', backgroundColor: pressed && !on ? c.washSecondary : 'transparent' })}>
+            {on && theme.selected ? <LinearGradient colors={theme.selected.colors} locations={theme.selected.locations} start={theme.selected.start} end={theme.selected.end} style={{ position: 'absolute', inset: 0 }} /> : null}
+            <Text style={{ fontFamily: on ? fonts.uiSemibold : fonts.uiMedium, fontSize: 13, color: on ? c.selectedText : c.text }}>{x.label}</Text>
+          </Pressable>; })}
+      </ScrollView>
+    </View>
+  </View>;
 }
 
 /** Overview, in the web's order: band of stats, cover calendar (or week bars), challenge + your goals, Top rated, Favorites, Vibes, the day's sessions. */
@@ -72,9 +116,6 @@ function AtlasOverview({ records, today, reload, period }: { records: WhimsyReco
   const label = period === 'all' ? 'all time' : PERIODS[period].toLowerCase();
   const c = summary.completions;
   const streakNow = streakDetail(sessions, today);
-  const rated = readsIn(books, range_).map((r) => ({ ...r, rating: readOpinion(r.book, r.completion).rating ?? 0 })).filter((r) => r.rating > 0).sort((a, b) => b.rating - a.rating || b.completion.finishedOn.localeCompare(a.completion.finishedOn));
-  const favs = readsIn(books, range_).filter((r) => isFavoriteRead(r.book, r.completion));
-  const vibes = emojiRanking(books, range_);
   const activeGoals = goals.filter((g) => goalWindow(g, today).end >= today);
   const range: Range = period === 'year' || period === 'all' ? 'year' : period === 'week' ? '30' : 'month';
   const [month, setMonth] = useState(today.slice(0, 7));
@@ -93,16 +134,10 @@ function AtlasOverview({ records, today, reload, period }: { records: WhimsyReco
   const stat = (label: string, value: string) => <View style={{ flex: 1, alignItems: 'center' }}><Text variant="numeric">{value}</Text><Text variant="meta" tone="muted">{label}</Text></View>;
   return (
     <View style={{ gap: 10 }}>
-      <Card>
-        <Text variant="eyebrow" tone="muted">Your reading · {label}</Text>
-        <Text variant="title">{c.count ? `${c.count} ${c.count === 1 ? 'book' : 'books'} finished` : 'A reading life, taking shape'}</Text>
-        {summary.sessions ? <Text variant="meta" tone="muted">{summary.sessions} sittings{summary.averageSessionSeconds !== null ? ` · about ${compactTime(summary.averageSessionSeconds)} each` : ''}{summary.pace.pagesPerHour !== null && summary.pace.sessions >= 2 ? ` · ${Math.round(summary.pace.pagesPerHour)} pages an hour` : ''}</Text> : null}
-        <View style={{ flexDirection: 'row', marginTop: 8 }}>
-          {[['timer', compactTime(summary.seconds), 'Reading time'], ['book', summary.sessions ? String(summary.pages) : '—', 'Pages'], ['calendar', summary.readingDays ? String(summary.readingDays) : '—', 'Reading days'], ['flame', `${streakNow.current}d`, 'Streak']].map(([icon, value, lab]) => (
-            <View key={lab} style={{ flex: 1, alignItems: 'center', gap: 2 }}><Icon name={icon as string} size={16} prismatic /><Text variant="heading" style={{ fontVariant: ['tabular-nums'] }}>{value}</Text><Text variant="meta" tone="muted" style={{ fontSize: 10 }}>{lab}</Text></View>
-          ))}
-        </View>
-      </Card>
+      <AtlasBand art="overview" kicker={`Your reading · ${label}`} title={c.count ? `${c.count} ${c.count === 1 ? 'book' : 'books'} finished` : 'A reading life, taking shape'}
+        line={summary.sessions ? `${summary.sessions} sittings${summary.averageSessionSeconds !== null ? ` · about ${atlasCompact(summary.averageSessionSeconds)} each` : ''}${summary.pace.pagesPerHour !== null && summary.pace.sessions >= 2 ? ` · ${Math.round(summary.pace.pagesPerHour)} pages an hour` : ''}${c.rereads ? ` · ${c.rereads} reread${c.rereads === 1 ? '' : 's'}` : ''}` : undefined}
+        stats={[{ icon: 'timer', value: atlasCompact(summary.seconds), label: 'Reading time' }, { icon: 'book', value: summary.sessions ? atlasNum(summary.pages) : '—', label: 'Pages' }, { icon: 'calendar', value: summary.readingDays ? String(summary.readingDays) : '—', label: 'Reading days' }, { icon: 'flame', value: atlasDays(streakNow.current), label: 'Streak' }]} />
+      <OverviewHighlights books={books} sessions={sessions} range={range_} label={label} today={today} />
       {range !== '30' ? <DateStepper label={range === 'month' ? monthTitle(month) : year} isToday={month === today.slice(0, 7)}
         onPrev={() => setMonth(range === 'month' ? shiftDate(`${month}-01`, -1).slice(0, 7) : `${Number(year) - 1}${month.slice(4)}`)}
         onNext={() => setMonth(range === 'month' ? shiftDate(`${month}-28`, 7).slice(0, 7) : `${Number(year) + 1}${month.slice(4)}`)} onToday={() => setMonth(today.slice(0, 7))} /> : null}
@@ -167,25 +202,9 @@ function AtlasOverview({ records, today, reload, period }: { records: WhimsyReco
           </View>); })}
         {!activeGoals.length ? <Text variant="meta" tone="muted">No goals running. Add one to see it here.</Text> : null}
       </Card>
-      {[['Top rated', rated, 'Rate a finished read and your favorites will line up here.', true], ['Favorites', favs, 'Tap the heart on a finished book and it lands on this shelf.', false]].map(([title, list, empty, stars]) => (
-        <Card key={title as string}>
-          <View style={{ flexDirection: 'row', marginBottom: 6 }}><Text variant="section" style={{ flex: 1 }}>{title as string}</Text><Text variant="meta" tone="muted">{label}</Text></View>
-          {(list as typeof rated).length ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>{(list as typeof rated).map((r) => (
-            <Pressable key={`${r.book.id}:${r.completion.id}`} onPress={() => router.push({ pathname: '/books/[id]', params: { id: r.book.id } })} style={{ width: 64, gap: 2 }}>
-              <View style={{ shadowColor: theme.c.cardIcon2, shadowOpacity: r.book.coverUrl ? 0.4 : 0, shadowRadius: 6 }}><Cover book={r.book} size={64} /></View>
-              <Text variant="meta" tone="accent" style={{ fontSize: 10 }}>{stars ? '★'.repeat(Math.round(r.rating ?? 0)) : '♥'}</Text>
-              <Text variant="meta" numberOfLines={2} style={{ fontSize: 10 }}>{r.book.title}</Text>
-            </Pressable>))}</ScrollView> : <Text variant="meta" tone="muted">{empty as string}</Text>}
-        </Card>
-      ))}
-      <Card>
-        <View style={{ flexDirection: 'row', marginBottom: 6 }}><Text variant="section" style={{ flex: 1 }}>Vibes</Text><Text variant="meta" tone="muted">{vibes.booksWithEmojis} of {vibes.finishedBooks} books</Text></View>
-        {vibes.ranking.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, alignItems: 'flex-end' }}>{vibes.ranking.map((e, i) => (
-          <View key={e.emoji} style={{ alignItems: 'center', width: i < 4 ? 64 : 44 }}>
-            <View style={{ width: i < 4 ? 56 - i * 6 : 36, height: i < 4 ? 56 - i * 6 : 36, borderRadius: 40, alignItems: 'center', justifyContent: 'center', backgroundColor: withAlpha(theme.c.cardIcon2, i < 4 ? 0.16 : 0.08), borderWidth: i < 4 ? 1.5 : 0, borderColor: [theme.c.cardIcon1, theme.c.cardIcon2, theme.c.cardIcon3, theme.c.cardAccent][i] }}><Text style={{ fontSize: i < 4 ? 26 - i * 2 : 18 }}>{e.emoji}</Text></View>
-            <Text variant="meta" tone="muted" style={{ fontSize: 10 }}>{e.books} · {vibes.finishedBooks ? Math.round((e.books / vibes.finishedBooks) * 100) : 0}%</Text>
-          </View>))}</View> : <Text variant="meta" tone="muted">Emojis on finished reads collect here.</Text>}
-      </Card>
+      <TopRated books={books} range={range_} label={label} onOpenBook={openBook} />
+      <Favorites books={books} range={range_} label={label} onOpenBook={openBook} />
+      <EmojiBoard books={books} range={range_} label={label} title="Vibes" top={4} restSize={6} restCols={6} />
       {logBook ? <LogSheet visible book={logBook} sessions={sessions} onClose={() => { setLogBook(null); reload(); }} /> : null}
     </View>
   );

@@ -34,6 +34,7 @@ export function JournalScreen() {
   const [tagId, setTagId] = useState('');
   const [filters, setFilters] = useState(false);
   const [tab, setTab] = useState<JournalTab>('today');
+  const [pageH, setPageH] = useState(0);
   const [hits, setHits] = useState<Map<string, string> | null>(null);
   // Full-text search across your words (the web's search_journal), debounced; titles/summaries match on the device too.
   useEffect(() => {
@@ -95,9 +96,9 @@ export function JournalScreen() {
   return (
     <Screen title="Journal" scroll={false} toolbar={<JournalHeader state={state} tab={tab} setTab={setTab} journalId={journalId} setJournalId={setJournalId} />}>
       {tab !== 'history' ? (
-        <ScrollView contentContainerStyle={{ paddingHorizontal: layout.gutter, paddingBottom: insets.bottom + 96 }}>
+        <ScrollView onLayout={(e) => setPageH(e.nativeEvent.layout.height)} contentContainerStyle={{ paddingHorizontal: layout.gutter, paddingBottom: insets.bottom + 96 }}>
           {error ? <ErrorState message={error} onRetry={() => void loadJournalCache(true)} /> : null}
-          {!state ? <Loading label="Opening your journal…" /> : tab === 'today' ? <JournalToday state={state} today={today} journalId={journalId} /> : <JournalInsights state={state} today={today} />}
+          {!state ? <Loading label="Opening your journal…" /> : tab === 'today' ? <JournalToday state={state} today={today} journalId={journalId} onHistory={() => setTab('history')} height={Math.max(0, pageH - insets.bottom - 96 - 4)} /> : <JournalInsights state={state} today={today} />}
         </ScrollView>
       ) : (
       <FlatList

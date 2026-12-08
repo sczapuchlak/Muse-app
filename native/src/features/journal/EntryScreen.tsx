@@ -31,7 +31,7 @@ const short = (c: { name: string } | null | undefined) => c?.name.replace(/^The 
  * the companion's greeting when "start new entries with a greeting" is on — the web's rule).
  */
 export function EntryScreen() {
-  const params = useLocalSearchParams<{ id: string; journal?: string }>();
+  const params = useLocalSearchParams<{ id: string; journal?: string; text?: string; date?: string }>();
   const insets = useSafeAreaInsets();
   const profile = useProfile();
   const today = useToday();
@@ -69,6 +69,8 @@ export function EntryScreen() {
   useEffect(() => {
     if (params.id !== 'new' || greeted.current || !state || !ai || !journal) return;
     greeted.current = true;
+    // Words written on the blank page (Journal tab): save them and ask for a reply, as the web's Send does there.
+    if (params.text) { setText(params.text); void send(params.text); return; }
     if (!state.prefs.greetOnNew || !aiOn) return;
     if (ai.allowance?.exhausted) { setNote('No greeting this time: the AI budget is used up. Start writing whenever you’re ready.'); return; }
     void (async () => { const c = await ensureEntry('active'); if (c) void ask(c.id, { kind: 'opening' }); })();
@@ -80,8 +82,9 @@ export function EntryScreen() {
       if (!journal) { setError({ text: 'Set up a journal on Muse Web first.' }); return null; }
       const h = Number(new Intl.DateTimeFormat('en-US', { hour: 'numeric', hourCycle: 'h23', timeZone: profile.timeZone }).format(new Date()));
       const mode: Mode = h < 12 ? 'morning' : h >= 18 ? 'evening' : 'open';
+      const localDate = params.date && /^\d{4}-\d{2}-\d{2}$/.test(params.date) && params.date <= today ? params.date : today;
       try {
-        const c = await createConversation(supabase(), profile.id, { id: crypto.randomUUID(), journalId: journal.id, companion: ai?.enabled ? companion : null, mode, localDate: today, timeZone: profile.timeZone, status });
+        const c = await createConversation(supabase(), profile.id, { id: crypto.randomUUID(), journalId: journal.id, companion: ai?.enabled ? companion : null, mode, localDate, timeZone: profile.timeZone, status });
         putConversation(c); setConvId(c.id); return c;
       } catch (e) { setError({ text: e instanceof Error ? e.message : 'The entry could not start.' }); creating.current = null; return null; }
     })();
@@ -113,8 +116,8 @@ export function EntryScreen() {
     clearTimeout(draftTimer.current);
     if (conv) draftTimer.current = setTimeout(() => { void saveDraft(supabase(), profile.id, conv.id, t).catch(() => undefined); }, 700);
   }
-  async function send() {
-    const words = text.trim();
+  async function send(given?: string) {
+    const words = (given ?? text).trim();
     if (!words || sending || stream !== null) return;
     setSending(true); setError(null); tap();
     try {
@@ -188,7 +191,7 @@ export function EntryScreen() {
               <TextInput value={text} onChangeText={typing} placeholder={messages.length ? 'Keep going…' : 'Write freely…'} placeholderTextColor={withAlpha(theme.c.cardMuted, 0.8)} multiline
                 selectionColor={theme.c.focus} accessibilityLabel="Your words"
                 style={{ flex: 1, maxHeight: 160, minHeight: 40, fontFamily: fonts.ui, fontSize: 16, lineHeight: 22, color: theme.c.cardInk, paddingHorizontal: 12, paddingTop: 9, paddingBottom: 9, borderRadius: 20, backgroundColor: withAlpha(theme.c.cardInk, 0.06) }} />
-              <Pressable accessibilityRole="button" accessibilityLabel="Send" disabled={!text.trim() || sending || stream !== null} onPress={send}
+              <Pressable accessibilityRole="button" accessibilityLabel="Send" disabled={!text.trim() || sending || stream !== null} onPress={() => void send()}
                 style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: text.trim() ? theme.c.action : withAlpha(theme.c.cardMuted, 0.2) }}>
                 <View style={{ transform: [{ rotate: '-90deg' }] }}><Icon name="arrow" size={20} color={text.trim() ? theme.c.onAccent : theme.c.cardMuted} strokeWidth={2.2} /></View>
               </Pressable>

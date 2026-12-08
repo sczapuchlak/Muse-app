@@ -27,6 +27,8 @@ import { currentProfile } from '@native/data/stores';
 import { supabase } from '@native/lib/supabase';
 import { layout, radius } from '@native/theme/tokens';
 import { useInk } from '@native/theme/ink';
+import { PREVIEW } from '@native/data/preview';
+import { previewBooks } from './preview-data';
 type View_ = { records: WhimsyRecords | null; loading: boolean; error: string };
 let cache: View_ = { records: null, loading: false, error: '' };
 let owner = '';
@@ -37,9 +39,11 @@ export async function loadBooks(force = false) {
   if (owner !== id) { owner = id; cache = { records: null, loading: false, error: '' }; }
   if (cache.loading || (cache.records && !force)) return;
   publish({ loading: true, error: '' });
-  try { publish({ records: await readWhimsy(supabase()), loading: false }); }
+  try { publish({ records: PREVIEW ? (cache.records ?? previewBooks(new Date().toISOString().slice(0, 10))) : await readWhimsy(supabase()), loading: false }); }
   catch { publish({ loading: false, error: 'Your books could not load. Check your connection and try again.' }); }
 }
+/** Apply a local change to the shared Whimsy records (preview writes, and optimistic updates before a reload). */
+export function patchWhimsy(fn: (r: WhimsyRecords) => WhimsyRecords) { if (cache.records) publish({ records: fn(cache.records) }); }
 export function useBooks() {
   const v = useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l); }, () => cache);
   useEffect(() => { void loadBooks(); const s = AppState.addEventListener('change', (x) => { if (x === 'active') void loadBooks(true); }); return () => s.remove(); }, []);
