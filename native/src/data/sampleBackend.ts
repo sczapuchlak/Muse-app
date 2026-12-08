@@ -5,6 +5,9 @@ import {sampleRecords} from './samples';
 import {sampleMode} from './previewMode';
 type Row=Record<string,unknown>;
 type Result={data:unknown;error:null|{message:string;code:string};count?:number};
+/** Present only on the local sample client. */
+export const SAMPLE_WHIMSY='__museSampleWhimsy';
+export function replaceSampleWhimsy(client:unknown,records:object){const f=(client as Record<string,unknown>|null)?.[SAMPLE_WHIMSY];if(typeof f==='function')f(records);}
 const clone=<T,>(x:T):T=>JSON.parse(JSON.stringify(x));
 const unsupported=(name:string):Result=>({data:null,error:{code:'SAMPLE_UNSUPPORTED',message:`${name} needs your account. Sample mode never contacts a server.`}});
 /** Local table adapter for screens that use canonical persistence directly. No fetch/client/credentials exist here.
@@ -51,5 +54,8 @@ export function createSampleBackend(mode:'populated'|'empty'=sampleMode==='empty
  const auth={getSession:async()=>({data:{session:null},error:null}),getUser:async()=>({data:{user:{id:'preview',email:'sample@example.invalid'}},error:null}),signOut:async()=>({error:null}),updateUser:async()=>unsupported('Account changes')};
  const channel={on:()=>channel,subscribe:()=>channel,unsubscribe:async()=>undefined};
  const storage={from:()=>({createSignedUrl:async()=>unsupported('Private media'),upload:async()=>unsupported('Uploads'),remove:async()=>unsupported('Private media')})};
- return {from,rpc,auth,storage,channel:()=>channel,removeChannel:async()=>undefined} as unknown as SupabaseClient<Database>;
+ // Whimsy stores that still apply sample writes to the shared Books cache hand the result back here, so a reload of
+ // the same local dataset (Books settings, app foregrounding) returns those writes instead of discarding them.
+ const replaceWhimsy=(next:Record<string,unknown[]>)=>{for(const [kind,rows] of Object.entries(next))if(Array.isArray(rows))whimsy[kind]=clone(rows) as Row[];};
+ return {from,rpc,auth,storage,channel:()=>channel,removeChannel:async()=>undefined,[SAMPLE_WHIMSY]:replaceWhimsy} as unknown as SupabaseClient<Database>;
 }

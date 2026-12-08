@@ -5929,6 +5929,305 @@
             ]
           }
         ]
+      },
+      {
+        "id": "sample-finished-0",
+        "userId": "preview",
+        "revision": 1,
+        "createdAt": "2026-12-07T12:00:00Z",
+        "updatedAt": "2026-12-07T12:00:00Z",
+        "title": "Sample · The Night Circus",
+        "author": "Erin Morgenstern",
+        "status": "finished",
+        "reviewEmojis": [
+          "🎪",
+          "✨"
+        ],
+        "totalPages": 387,
+        "currentPage": 387,
+        "startingPage": 0,
+        "format": "physical",
+        "genre": "Fantasy",
+        "startedOn": "2026-11-09",
+        "finishedOn": "2026-11-18",
+        "rating": 5,
+        "favorite": true,
+        "completions": [
+          {
+            "id": "sample-finish-0",
+            "startedOn": "2026-11-09",
+            "finishedOn": "2026-11-18",
+            "recordedAt": "2026-11-18T20:00:00Z",
+            "rating": 5,
+            "favorite": true,
+            "emojis": [
+              "🎪",
+              "✨"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sample-finished-1",
+        "userId": "preview",
+        "revision": 1,
+        "createdAt": "2026-12-07T12:00:00Z",
+        "updatedAt": "2026-12-07T12:00:00Z",
+        "title": "Sample · Piranesi",
+        "author": "Susanna Clarke",
+        "status": "finished",
+        "reviewEmojis": [
+          "🌊",
+          "🗿"
+        ],
+        "totalPages": 272,
+        "currentPage": 272,
+        "startingPage": 0,
+        "format": "ebook",
+        "genre": "Fantasy",
+        "startedOn": "2026-09-29",
+        "finishedOn": "2026-10-09",
+        "rating": 5,
+        "favorite": true,
+        "completions": [
+          {
+            "id": "sample-finish-1",
+            "startedOn": "2026-09-29",
+            "finishedOn": "2026-10-09",
+            "recordedAt": "2026-10-09T20:00:00Z",
+            "rating": 5,
+            "favorite": true,
+            "emojis": [
+              "🌊",
+              "🗿"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sample-finished-2",
+        "userId": "preview",
+        "revision": 1,
+        "createdAt": "2026-12-07T12:00:00Z",
+        "updatedAt": "2026-12-07T12:00:00Z",
+        "title": "Sample · Circe",
+        "author": "Madeline Miller",
+        "status": "finished",
+        "reviewEmojis": [
+          "🌿"
+        ],
+        "totalPages": 393,
+        "currentPage": 393,
+        "startingPage": 0,
+        "format": "physical",
+        "genre": "Mythology",
+        "startedOn": "2026-08-16",
+        "finishedOn": "2026-08-27",
+        "rating": 4,
+        "favorite": false,
+        "completions": [
+          {
+            "id": "sample-finish-2",
+            "startedOn": "2026-08-16",
+            "finishedOn": "2026-08-27",
+            "recordedAt": "2026-08-27T20:00:00Z",
+            "rating": 4,
+            "favorite": false,
+            "emojis": [
+              "🌿"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sample-finished-3",
+        "userId": "preview",
+        "revision": 1,
+        "createdAt": "2026-12-07T12:00:00Z",
+        "updatedAt": "2026-12-07T12:00:00Z",
+        "title": "Sample · The Remains of the Day",
+        "author": "Kazuo Ishiguro",
+        "status": "finished",
+        "reviewEmojis": [
+          "🫖"
+        ],
+        "totalPages": 258,
+        "currentPage": 258,
+        "startingPage": 0,
+        "format": "ebook",
+        "genre": "Literary",
+        "startedOn": "2026-06-02",
+        "finishedOn": "2026-06-14",
+        "rating": 4,
+        "favorite": false,
+        "completions": [
+          {
+            "id": "sample-finish-3",
+            "startedOn": "2026-06-02",
+            "finishedOn": "2026-06-14",
+            "recordedAt": "2026-06-14T20:00:00Z",
+            "rating": 4,
+            "favorite": false,
+            "emojis": [
+              "🫖"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sample-finished-4",
+        "userId": "preview",
+        "revision": 1,
+        "createdAt": "2026-12-07T12:00:00Z",
+        "updatedAt": "2026-12-07T12:00:00Z",
+        "title": "Sample · Station Eleven",
+        "author": "Emily St. John Mandel",
+        "status": "finished",
+        "reviewEmojis": [
+          "🎭"
+        ],
+        "totalPages": 333,
+        "currentPage": 333,
+        "startingPage": 0,
+        "format": "physical",
+        "genre": "Literary",
+        "startedOn": "2026-03-17",
+        "finishedOn": "2026-03-30",
+        "rating": 3,
+        "favorite": false,
+        "completions": [
+          {
+            "id": "sample-finish-4",
+            "startedOn": "2026-03-17",
+            "finishedOn": "2026-03-30",
+            "recordedAt": "2026-03-30T20:00:00Z",
+            "rating": 3,
+            "favorite": false,
+            "emojis": [
+              "🎭"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sample-finished-5",
+        "userId": "preview",
+        "revision": 1,
+        "createdAt": "2026-12-07T12:00:00Z",
+        "updatedAt": "2026-12-07T12:00:00Z",
+        "title": "Sample · Little Women",
+        "author": "Louisa May Alcott",
+        "status": "finished",
+        "reviewEmojis": [
+          "💌",
+          "🕯️"
+        ],
+        "totalPages": 449,
+        "currentPage": 449,
+        "startingPage": 0,
+        "format": "ebook",
+        "genre": "Classics",
+        "startedOn": "2026-01-07",
+        "finishedOn": "2026-01-21",
+        "rating": 5,
+        "favorite": false,
+        "completions": [
+          {
+            "id": "sample-finish-5",
+            "startedOn": "2026-01-07",
+            "finishedOn": "2026-01-21",
+            "recordedAt": "2026-01-21T20:00:00Z",
+            "rating": 5,
+            "favorite": false,
+            "emojis": [
+              "💌",
+              "🕯️"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sample-paused",
+        "userId": "preview",
+        "revision": 1,
+        "createdAt": "2026-12-07T12:00:00Z",
+        "updatedAt": "2026-12-07T12:00:00Z",
+        "title": "Sample · Middlemarch",
+        "author": "George Eliot",
+        "status": "paused",
+        "reviewEmojis": [],
+        "totalPages": 880,
+        "currentPage": 212,
+        "startingPage": 0,
+        "format": "physical",
+        "startedOn": "2026-09-20"
+      },
+      {
+        "id": "sample-dnf",
+        "userId": "preview",
+        "revision": 1,
+        "createdAt": "2026-12-07T12:00:00Z",
+        "updatedAt": "2026-12-07T12:00:00Z",
+        "title": "Sample · Ulysses",
+        "author": "James Joyce",
+        "status": "dnf",
+        "reviewEmojis": [],
+        "totalPages": 730,
+        "currentPage": 60,
+        "format": "physical",
+        "startedOn": "2026-07-02"
+      },
+      {
+        "id": "sample-planned-0",
+        "userId": "preview",
+        "revision": 1,
+        "createdAt": "2026-12-07T12:00:00Z",
+        "updatedAt": "2026-12-07T12:00:00Z",
+        "title": "Sample · The Starless Sea",
+        "author": "Erin Morgenstern",
+        "status": "planned",
+        "reviewEmojis": [],
+        "totalPages": 498,
+        "format": "physical"
+      },
+      {
+        "id": "sample-planned-1",
+        "userId": "preview",
+        "revision": 1,
+        "createdAt": "2026-12-07T12:00:00Z",
+        "updatedAt": "2026-12-07T12:00:00Z",
+        "title": "Sample · Babel",
+        "author": "R. F. Kuang",
+        "status": "planned",
+        "reviewEmojis": [],
+        "totalPages": 545,
+        "format": "physical"
+      },
+      {
+        "id": "sample-planned-2",
+        "userId": "preview",
+        "revision": 1,
+        "createdAt": "2026-12-07T12:00:00Z",
+        "updatedAt": "2026-12-07T12:00:00Z",
+        "title": "Sample · Jane Eyre",
+        "author": "Charlotte Brontë",
+        "status": "planned",
+        "reviewEmojis": [],
+        "totalPages": 532,
+        "format": "physical"
+      },
+      {
+        "id": "sample-planned-3",
+        "userId": "preview",
+        "revision": 1,
+        "createdAt": "2026-12-07T12:00:00Z",
+        "updatedAt": "2026-12-07T12:00:00Z",
+        "title": "Sample · The Hobbit",
+        "author": "J. R. R. Tolkien",
+        "status": "planned",
+        "reviewEmojis": [],
+        "totalPages": 310,
+        "format": "physical"
       }
     ],
     "sessions": [
@@ -6051,6 +6350,366 @@
             "end": "2026-12-02T12:25:00Z"
           }
         ]
+      },
+      {
+        "id": "sample-finished-reading-0-0",
+        "userId": "preview",
+        "revision": 1,
+        "createdAt": "2026-12-07T12:00:00Z",
+        "updatedAt": "2026-12-07T12:00:00Z",
+        "bookId": "sample-finished-0",
+        "date": "2026-11-18",
+        "timeZone": "America/Los_Angeles",
+        "pages": 129,
+        "startingPage": 258,
+        "endingPage": 387,
+        "manual": true,
+        "activeSegments": [
+          {
+            "start": "2026-11-18T20:00:00Z",
+            "end": "2026-11-18T20:45:00Z"
+          }
+        ]
+      },
+      {
+        "id": "sample-finished-reading-0-1",
+        "userId": "preview",
+        "revision": 1,
+        "createdAt": "2026-12-07T12:00:00Z",
+        "updatedAt": "2026-12-07T12:00:00Z",
+        "bookId": "sample-finished-0",
+        "date": "2026-11-15",
+        "timeZone": "America/Los_Angeles",
+        "pages": 129,
+        "startingPage": 129,
+        "endingPage": 258,
+        "manual": true,
+        "activeSegments": [
+          {
+            "start": "2026-11-15T20:00:00Z",
+            "end": "2026-11-15T20:45:00Z"
+          }
+        ]
+      },
+      {
+        "id": "sample-finished-reading-0-2",
+        "userId": "preview",
+        "revision": 1,
+        "createdAt": "2026-12-07T12:00:00Z",
+        "updatedAt": "2026-12-07T12:00:00Z",
+        "bookId": "sample-finished-0",
+        "date": "2026-11-12",
+        "timeZone": "America/Los_Angeles",
+        "pages": 129,
+        "startingPage": 0,
+        "endingPage": 129,
+        "manual": true,
+        "activeSegments": [
+          {
+            "start": "2026-11-12T20:00:00Z",
+            "end": "2026-11-12T20:45:00Z"
+          }
+        ]
+      },
+      {
+        "id": "sample-finished-reading-1-0",
+        "userId": "preview",
+        "revision": 1,
+        "createdAt": "2026-12-07T12:00:00Z",
+        "updatedAt": "2026-12-07T12:00:00Z",
+        "bookId": "sample-finished-1",
+        "date": "2026-10-09",
+        "timeZone": "America/Los_Angeles",
+        "pages": 91,
+        "startingPage": 182,
+        "endingPage": 273,
+        "manual": true,
+        "activeSegments": [
+          {
+            "start": "2026-10-09T20:00:00Z",
+            "end": "2026-10-09T20:45:00Z"
+          }
+        ]
+      },
+      {
+        "id": "sample-finished-reading-1-1",
+        "userId": "preview",
+        "revision": 1,
+        "createdAt": "2026-12-07T12:00:00Z",
+        "updatedAt": "2026-12-07T12:00:00Z",
+        "bookId": "sample-finished-1",
+        "date": "2026-10-06",
+        "timeZone": "America/Los_Angeles",
+        "pages": 91,
+        "startingPage": 91,
+        "endingPage": 182,
+        "manual": true,
+        "activeSegments": [
+          {
+            "start": "2026-10-06T20:00:00Z",
+            "end": "2026-10-06T20:45:00Z"
+          }
+        ]
+      },
+      {
+        "id": "sample-finished-reading-1-2",
+        "userId": "preview",
+        "revision": 1,
+        "createdAt": "2026-12-07T12:00:00Z",
+        "updatedAt": "2026-12-07T12:00:00Z",
+        "bookId": "sample-finished-1",
+        "date": "2026-10-03",
+        "timeZone": "America/Los_Angeles",
+        "pages": 91,
+        "startingPage": 0,
+        "endingPage": 91,
+        "manual": true,
+        "activeSegments": [
+          {
+            "start": "2026-10-03T20:00:00Z",
+            "end": "2026-10-03T20:45:00Z"
+          }
+        ]
+      },
+      {
+        "id": "sample-finished-reading-2-0",
+        "userId": "preview",
+        "revision": 1,
+        "createdAt": "2026-12-07T12:00:00Z",
+        "updatedAt": "2026-12-07T12:00:00Z",
+        "bookId": "sample-finished-2",
+        "date": "2026-08-27",
+        "timeZone": "America/Los_Angeles",
+        "pages": 131,
+        "startingPage": 262,
+        "endingPage": 393,
+        "manual": true,
+        "activeSegments": [
+          {
+            "start": "2026-08-27T20:00:00Z",
+            "end": "2026-08-27T20:45:00Z"
+          }
+        ]
+      },
+      {
+        "id": "sample-finished-reading-2-1",
+        "userId": "preview",
+        "revision": 1,
+        "createdAt": "2026-12-07T12:00:00Z",
+        "updatedAt": "2026-12-07T12:00:00Z",
+        "bookId": "sample-finished-2",
+        "date": "2026-08-24",
+        "timeZone": "America/Los_Angeles",
+        "pages": 131,
+        "startingPage": 131,
+        "endingPage": 262,
+        "manual": true,
+        "activeSegments": [
+          {
+            "start": "2026-08-24T20:00:00Z",
+            "end": "2026-08-24T20:45:00Z"
+          }
+        ]
+      },
+      {
+        "id": "sample-finished-reading-2-2",
+        "userId": "preview",
+        "revision": 1,
+        "createdAt": "2026-12-07T12:00:00Z",
+        "updatedAt": "2026-12-07T12:00:00Z",
+        "bookId": "sample-finished-2",
+        "date": "2026-08-21",
+        "timeZone": "America/Los_Angeles",
+        "pages": 131,
+        "startingPage": 0,
+        "endingPage": 131,
+        "manual": true,
+        "activeSegments": [
+          {
+            "start": "2026-08-21T20:00:00Z",
+            "end": "2026-08-21T20:45:00Z"
+          }
+        ]
+      },
+      {
+        "id": "sample-finished-reading-3-0",
+        "userId": "preview",
+        "revision": 1,
+        "createdAt": "2026-12-07T12:00:00Z",
+        "updatedAt": "2026-12-07T12:00:00Z",
+        "bookId": "sample-finished-3",
+        "date": "2026-06-14",
+        "timeZone": "America/Los_Angeles",
+        "pages": 86,
+        "startingPage": 172,
+        "endingPage": 258,
+        "manual": true,
+        "activeSegments": [
+          {
+            "start": "2026-06-14T20:00:00Z",
+            "end": "2026-06-14T20:45:00Z"
+          }
+        ]
+      },
+      {
+        "id": "sample-finished-reading-3-1",
+        "userId": "preview",
+        "revision": 1,
+        "createdAt": "2026-12-07T12:00:00Z",
+        "updatedAt": "2026-12-07T12:00:00Z",
+        "bookId": "sample-finished-3",
+        "date": "2026-06-11",
+        "timeZone": "America/Los_Angeles",
+        "pages": 86,
+        "startingPage": 86,
+        "endingPage": 172,
+        "manual": true,
+        "activeSegments": [
+          {
+            "start": "2026-06-11T20:00:00Z",
+            "end": "2026-06-11T20:45:00Z"
+          }
+        ]
+      },
+      {
+        "id": "sample-finished-reading-3-2",
+        "userId": "preview",
+        "revision": 1,
+        "createdAt": "2026-12-07T12:00:00Z",
+        "updatedAt": "2026-12-07T12:00:00Z",
+        "bookId": "sample-finished-3",
+        "date": "2026-06-08",
+        "timeZone": "America/Los_Angeles",
+        "pages": 86,
+        "startingPage": 0,
+        "endingPage": 86,
+        "manual": true,
+        "activeSegments": [
+          {
+            "start": "2026-06-08T20:00:00Z",
+            "end": "2026-06-08T20:45:00Z"
+          }
+        ]
+      },
+      {
+        "id": "sample-finished-reading-4-0",
+        "userId": "preview",
+        "revision": 1,
+        "createdAt": "2026-12-07T12:00:00Z",
+        "updatedAt": "2026-12-07T12:00:00Z",
+        "bookId": "sample-finished-4",
+        "date": "2026-03-30",
+        "timeZone": "America/Los_Angeles",
+        "pages": 111,
+        "startingPage": 222,
+        "endingPage": 333,
+        "manual": true,
+        "activeSegments": [
+          {
+            "start": "2026-03-30T20:00:00Z",
+            "end": "2026-03-30T20:45:00Z"
+          }
+        ]
+      },
+      {
+        "id": "sample-finished-reading-4-1",
+        "userId": "preview",
+        "revision": 1,
+        "createdAt": "2026-12-07T12:00:00Z",
+        "updatedAt": "2026-12-07T12:00:00Z",
+        "bookId": "sample-finished-4",
+        "date": "2026-03-27",
+        "timeZone": "America/Los_Angeles",
+        "pages": 111,
+        "startingPage": 111,
+        "endingPage": 222,
+        "manual": true,
+        "activeSegments": [
+          {
+            "start": "2026-03-27T20:00:00Z",
+            "end": "2026-03-27T20:45:00Z"
+          }
+        ]
+      },
+      {
+        "id": "sample-finished-reading-4-2",
+        "userId": "preview",
+        "revision": 1,
+        "createdAt": "2026-12-07T12:00:00Z",
+        "updatedAt": "2026-12-07T12:00:00Z",
+        "bookId": "sample-finished-4",
+        "date": "2026-03-24",
+        "timeZone": "America/Los_Angeles",
+        "pages": 111,
+        "startingPage": 0,
+        "endingPage": 111,
+        "manual": true,
+        "activeSegments": [
+          {
+            "start": "2026-03-24T20:00:00Z",
+            "end": "2026-03-24T20:45:00Z"
+          }
+        ]
+      },
+      {
+        "id": "sample-finished-reading-5-0",
+        "userId": "preview",
+        "revision": 1,
+        "createdAt": "2026-12-07T12:00:00Z",
+        "updatedAt": "2026-12-07T12:00:00Z",
+        "bookId": "sample-finished-5",
+        "date": "2026-01-21",
+        "timeZone": "America/Los_Angeles",
+        "pages": 150,
+        "startingPage": 300,
+        "endingPage": 450,
+        "manual": true,
+        "activeSegments": [
+          {
+            "start": "2026-01-21T20:00:00Z",
+            "end": "2026-01-21T20:45:00Z"
+          }
+        ]
+      },
+      {
+        "id": "sample-finished-reading-5-1",
+        "userId": "preview",
+        "revision": 1,
+        "createdAt": "2026-12-07T12:00:00Z",
+        "updatedAt": "2026-12-07T12:00:00Z",
+        "bookId": "sample-finished-5",
+        "date": "2026-01-18",
+        "timeZone": "America/Los_Angeles",
+        "pages": 150,
+        "startingPage": 150,
+        "endingPage": 300,
+        "manual": true,
+        "activeSegments": [
+          {
+            "start": "2026-01-18T20:00:00Z",
+            "end": "2026-01-18T20:45:00Z"
+          }
+        ]
+      },
+      {
+        "id": "sample-finished-reading-5-2",
+        "userId": "preview",
+        "revision": 1,
+        "createdAt": "2026-12-07T12:00:00Z",
+        "updatedAt": "2026-12-07T12:00:00Z",
+        "bookId": "sample-finished-5",
+        "date": "2026-01-15",
+        "timeZone": "America/Los_Angeles",
+        "pages": 150,
+        "startingPage": 0,
+        "endingPage": 150,
+        "manual": true,
+        "activeSegments": [
+          {
+            "start": "2026-01-15T20:00:00Z",
+            "end": "2026-01-15T20:45:00Z"
+          }
+        ]
       }
     ],
     "goals": [
@@ -6067,6 +6726,17 @@
         "unit": "books"
       }
     ],
-    "widgets": []
+    "widgets": [
+      {
+        "id": "sample-bookshelf-widget",
+        "userId": "preview",
+        "revision": 1,
+        "createdAt": "2026-12-07T12:00:00Z",
+        "updatedAt": "2026-12-07T12:00:00Z",
+        "experience": "bookshelf",
+        "enabled": true,
+        "featuredBookId": "sample-book-1"
+      }
+    ]
   }
 }

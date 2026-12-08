@@ -55,3 +55,20 @@ test('local Journal messages update canonical history counts and preserve the sa
  const done=await P.completeConversation(c,'preview',current,false);assert.equal(done.status,'completed');
  const messages=await P.loadMessages(c,'preview',entry.id);assert.equal(messages.messages[0].body,'These are five sample words.');
 });
+test('Books sample shares the local backend: Bookshelf is on, the Books switch round-trips, Empty clears it',async()=>{
+ const {readWhimsy,saveWhimsyRecord}=load('lib/whimsy/persistence'),{replaceSampleWhimsy}=load('native/src/data/sampleBackend');
+ const c=createSampleBackend(),first=await readWhimsy(c),pref=first.widgets.find(w=>w.experience==='bookshelf');
+ assert.equal(pref?.enabled,true);assert.ok(first.books.some(b=>b.id===pref.featuredBookId&&b.status==='reading'));
+ assert.ok(first.books.filter(b=>b.status==='finished').length>=5);assert.ok(first.books.some(b=>b.favorite));
+ for(const s of first.sessions)assert.ok(first.books.some(b=>b.id===s.bookId),s.id);
+ // Library settings: "Show my current read on the Daily Edit" off, then on again, as saved records with revisions.
+ await saveWhimsyRecord(c,'widgets',{record:{id:pref.id,experience:'bookshelf',enabled:false,featuredBookId:pref.featuredBookId},expectedRevision:pref.revision,commandId:'off'});
+ const off=(await readWhimsy(c)).widgets.find(w=>w.experience==='bookshelf');assert.equal(off.enabled,false);assert.equal(off.featuredBookId,pref.featuredBookId);
+ await assert.rejects(saveWhimsyRecord(c,'widgets',{record:{id:pref.id,experience:'bookshelf',enabled:true},expectedRevision:pref.revision,commandId:'stale'}));
+ await saveWhimsyRecord(c,'widgets',{record:{id:pref.id,experience:'bookshelf',enabled:true},expectedRevision:off.revision,commandId:'on'});
+ assert.equal((await readWhimsy(c)).widgets.find(w=>w.experience==='bookshelf').enabled,true);
+ // A Whimsy store's cache patch is written back, so a later reload keeps it.
+ const patched=await readWhimsy(c);replaceSampleWhimsy(c,{...patched,dreams:[]});assert.equal((await readWhimsy(c)).dreams.length,0);
+ replaceSampleWhimsy({},{dreams:[]});
+ const empty=await readWhimsy(createSampleBackend('empty'));for(const kind of ['books','sessions','widgets','goals'])assert.equal(empty[kind].length,0,kind);
+});
