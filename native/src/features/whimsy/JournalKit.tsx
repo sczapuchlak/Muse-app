@@ -22,6 +22,12 @@ export function JournalPanel({ children, glow, pad = 18 }: { children: React.Rea
       {glow ? <CssGradient css={`radial-gradient(70% 100% at 100% 0%, ${mixColor(glow[0], 0.16)}, transparent 60%), radial-gradient(60% 80% at 0% 100%, ${mixColor(glow[1], 0.1)}, transparent 60%)`} style={{ position: 'absolute', inset: 0 }} /> : null}
       {children}</View></LinearGradient>;
 }
+/** A glass surface inside the theme's gradient ring (the card border every Production glass panel draws). */
+export function RingPanel({ radius, children, style, bg }: { radius: number; children: React.ReactNode; style?: object; bg?: string }) {
+  const { theme } = useTheme();
+  return <LinearGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{ borderRadius: radius, padding: 1 }}>
+    <View style={[{ borderRadius: radius - 1, backgroundColor: bg ?? theme.c.surface, overflow: 'hidden' }, style]}>{children}</View></LinearGradient>;
+}
 export function JournalHeroCopy({ kicker, title, body, stats, action, onAction }: { kicker: string; title: string; body: string; stats?: { label: string; value: string; small?: string }[]; action?: string; onAction?: () => void }) {
   const { theme } = useTheme();
   return <View style={{ gap: 10 }}>
@@ -64,14 +70,16 @@ export { Svg };
 /** MuseStatTile (.muse-stat-tile): a gradient mark beside a small label, an editorial value and a note. Two across on a phone. */
 export function StatTile({ icon, tone, value, label, note }: { icon: string; tone: number; value: string | number; label: string; note?: string }) {
   const { theme } = useTheme();
-  const c = theme.c, ink = (c as unknown as Record<string, string>)[`chart${tone}`] ?? c.primary;
-  return <View style={{ width: '48.6%', flexGrow: 1, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 16, borderWidth: 1, borderColor: c.border, backgroundColor: mixColor(c.surface, 0.72), overflow: 'hidden' }}>
-    <CssGradient css={`radial-gradient(circle at 100% 0%, ${mixColor(ink, 0.14)}, transparent 70%)`} style={{ position: 'absolute', inset: 0 }} />
+  // .muse-stat-tile (MuseHeading.css): one per row on phones, radius 14, a soft mark wash and a 3px mark-a→mark-b foot.
+  const c = theme.c, chart = c as unknown as Record<string, string>, a = chart[`chart${tone}`] ?? c.primary, b = chart[`chart${(tone % 8) + 1}`] ?? c.secondary;
+  return <View style={{ width: '100%', flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 14, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, overflow: 'hidden' }}>
+    <CssGradient css={`radial-gradient(120% 140% at 100% 0%, ${mixColor(a, 0.13)}, transparent 62%)`} style={{ position: 'absolute', inset: 0 }} />
     <IconTile name={icon} size={34} glyph={17} tone={tone as 1} />
     <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
-      <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ fontFamily: fonts.uiSemibold, fontSize: 10.5, letterSpacing: 1.2, textTransform: 'uppercase', color: c.muted }}>{label}</Text>
-      <Text style={{ fontFamily: fonts.editorial, fontSize: 22, lineHeight: 25, color: c.text, fontVariant: ['tabular-nums'] }}>{value}</Text>
-      {note ? <Text numberOfLines={2} style={{ fontSize: 12, lineHeight: 16, color: c.muted }}>{note}</Text> : null}
+      <Text numberOfLines={1} style={{ fontFamily: fonts.uiSemibold, fontSize: 10.88, letterSpacing: 1.2, textTransform: 'uppercase', color: c.muted }}>{label}</Text>
+      <Text style={{ fontFamily: fonts.editorial, fontSize: 20.8, lineHeight: 22.9, letterSpacing: -0.4, color: c.text, fontVariant: ['tabular-nums'] }}>{value}</Text>
+      {note ? <Text numberOfLines={2} style={{ fontSize: 12.16, lineHeight: 16.4, color: c.muted }}>{note}</Text> : null}
     </View>
+    <LinearGradient colors={[a, b]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 3, opacity: 0.85 }} />
   </View>;
 }

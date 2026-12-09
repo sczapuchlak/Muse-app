@@ -6,11 +6,13 @@ import { Text } from '@native/components/Text';
 import { Screen } from '@native/components/Screen';
 import { MuseButton, MuseStar, mixColor } from '@native/components/MusePrimitives';
 import { CssGradient } from '@native/components/CssGradient';
-import { SearchPill } from '@native/features/envision/compass/parts';
+import { KickerText } from '@native/features/envision/compass/parts';
+import { SolidChip } from '@native/features/mindspace/MindspaceArchive';
+import { RingPanel } from '../JournalKit';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
 import { EditorialText } from '../tarot/Grimoire';
-import { Artifact, DreamPager, PillToggle, Quiet, categoryGlyph, symbolGlyph, useDreamInk } from './parts';
+import { Artifact, DreamPager, DreamSearch, Quiet, categoryGlyph, symbolGlyph, useDreamInk } from './parts';
 import { saveMeaning, useDreams } from './store';
 
 const PAGE = 24;
@@ -36,44 +38,44 @@ export function DreamLibrary({ symbols, categories, dreamCounts, search, setSear
   const yours = [...dreamCounts].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([id, n]) => ({ symbol: symbols.find((s) => s.id === id), n })).filter((x): x is { symbol: DreamSymbol; n: number } => !!x.symbol);
   const browsing = !q && !category && !letter && page.page === 0;
   const go = (id: string) => openSymbol(id, 'encyclopedia', { q: search, category });
-  return <View style={{ gap: 14 }}>
-    <View style={{ gap: 12, padding: 18, borderRadius: 22, borderWidth: 1, borderColor: c.border, backgroundColor: mixColor(c.surface, 0.72), overflow: 'hidden' }}>
-      <CssGradient css={`radial-gradient(circle at 85% 10%, ${mixColor(ink.chart(6), 0.16)}, transparent 60%), radial-gradient(circle at 0% 100%, ${mixColor(ink.chart(5), 0.1)}, transparent 60%)`} style={{ position: 'absolute', inset: 0 }} />
-      <Text variant="eyebrow">An enchanted field guide</Text>
-      <Text style={{ fontFamily: fonts.editorialItalic, fontSize: 32, lineHeight: 34, color: c.text }}>{bySource.length.toLocaleString('en-US')} symbols to wander through</Text>
-      <Text style={{ fontFamily: fonts.uiSemibold, fontSize: 11.5, lineHeight: 16, letterSpacing: 0.4, textTransform: 'uppercase', color: c.muted }}>HeartYearning’s interpretations are possibilities for curiosity, not fixed meanings. Your personal meanings stay private.</Text>
-      <SearchPill label="Search symbols" value={search} onChange={(v) => reset(() => setSearch(v))} placeholder="Search a symbol, a feeling, an association…" count={results.length} />
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }} accessibilityLabel="Symbol category">
-        <PillToggle on={!category} onPress={() => reset(() => setCategory(''))}><Text style={{ fontSize: 13, color: c.text }}>All <Text style={{ fontSize: 11, color: c.muted }}>{bySource.filter(matchesText).length}</Text></Text></PillToggle>
-        {categories.map((cat) => { const n = bySource.filter((s) => s.category === cat && matchesText(s)).length; return n || category === cat ? <PillToggle key={cat} on={category === cat} onPress={() => reset(() => setCategory(category === cat ? '' : cat))}>
-          <Text style={{ fontSize: 13, color: c.text }}>{categoryGlyph[cat] ?? '✧'} {cat} <Text style={{ fontSize: 11, color: c.muted }}>{n}</Text></Text></PillToggle> : null; })}
+  const small = { fontSize: 11.52, lineHeight: 17.28, color: c.muted };
+  return <View style={{ gap: 16 }}>
+    <RingPanel radius={22} style={{ gap: 12, padding: 17 }}>
+      <CssGradient css={`radial-gradient(100% 140% at 0% 0%, ${mixColor(c.primary, 0.1)}, transparent 60%), radial-gradient(100% 140% at 100% 100%, ${mixColor(ink.chart(6), 0.12)}, transparent 60%)`} style={{ position: 'absolute', inset: 0 }} />
+      <KickerText>An enchanted field guide</KickerText>
+      <Text style={{ fontFamily: fonts.editorialItalic, fontSize: 32, lineHeight: 32.64, color: c.text }}>{bySource.length.toLocaleString('en-US')} symbols to wander through</Text>
+      <Text style={small}>HeartYearning’s interpretations are possibilities for curiosity, not fixed meanings. Your personal meanings stay private.</Text>
+      <DreamSearch label="Search symbols" value={search} onChange={(v) => reset(() => setSearch(v))} placeholder="Search a symbol, a feeling, an association…" count={results.length} noun={['symbol', 'symbols']} />
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingVertical: 4, paddingRight: 32 }} accessibilityLabel="Symbol category" style={{ marginTop: 4 }}>
+        <SolidChip index={0} on={!category} label="All" count={bySource.filter(matchesText).length} onPress={() => reset(() => setCategory(''))} />
+        {categories.map((cat, i) => { const n = bySource.filter((s) => s.category === cat && matchesText(s)).length; return n || category === cat ? <SolidChip key={cat} index={i + 1} on={category === cat} label={`${categoryGlyph[cat] ?? '✧'} ${cat}`} count={n} onPress={() => reset(() => setCategory(category === cat ? '' : cat))} /> : null; })}
       </ScrollView>
       <View accessibilityLabel="Filter by first letter" style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 2, paddingTop: 10, borderTopWidth: 1, borderColor: mixColor(c.text, 0.1) }}>
         {'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map((l) => { const on = letter === l, off = !letters.has(l);
-          return <Pressable key={l} accessibilityRole="button" accessibilityState={{ selected: on, disabled: off }} disabled={off} onPress={() => reset(() => setLetter(on ? '' : l))} style={{ minWidth: 26, height: 28, alignItems: 'center', justifyContent: 'center', borderRadius: 7, borderWidth: on ? 1 : 0, borderColor: c.selectedBorder ?? c.primary, backgroundColor: on ? mixColor(c.primary, 0.14) : 'transparent', opacity: off ? 0.25 : 1 }}>
-            <Text style={{ fontFamily: fonts.editorial, fontSize: 13.5, color: c.text }}>{l}</Text></Pressable>; })}
+          return <Pressable key={l} accessibilityRole="button" accessibilityState={{ selected: on, disabled: off }} disabled={off} onPress={() => reset(() => setLetter(on ? '' : l))} style={{ minWidth: 26, height: 28, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center', borderRadius: 7, borderWidth: on ? 1 : 0, borderColor: c.selectedBorder, backgroundColor: on ? mixColor(c.primary, 0.14) : 'transparent', opacity: off ? 0.3 : 1 }}>
+            <Text style={{ fontFamily: fonts.editorial, fontSize: 12.48, color: c.text }}>{l}</Text></Pressable>; })}
       </View>
-    </View>
-    <View style={{ gap: 12, padding: 16, borderRadius: 22, borderWidth: 1, borderColor: c.border, overflow: 'hidden' }}>
-      <CssGradient css={`radial-gradient(circle at 0% 0%, ${mixColor(ink.chart(6), 0.14)}, transparent 70%)`} style={{ position: 'absolute', inset: 0 }} />
+    </RingPanel>
+    <RingPanel radius={20} style={{ gap: 12, padding: 15 }}>
+      <CssGradient css={`radial-gradient(60% 140% at 0% 0%, ${mixColor(ink.chart(6), 0.14)}, transparent 60%)`} style={{ position: 'absolute', inset: 0 }} />
       {browsing && yours.length > 0 ? <View accessibilityLabel="Symbols from your dreams" style={{ gap: 10 }}>
         <Text style={{ fontFamily: fonts.editorialItalic, fontSize: 20, color: c.text }}>From your dreams</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{yours.map(({ symbol, n }) => <Artifact key={symbol.id} glyph={symbolGlyph(symbol)} label={symbol.name} count={n} onPress={() => go(symbol.id)} />)}</View>
-      </View> : <Text style={{ fontFamily: fonts.uiSemibold, fontSize: 11.5, letterSpacing: 0.6, textTransform: 'uppercase', color: c.muted }}>{browsing ? 'Symbols you tag in your dreams gather here.' : 'Can’t find it? Keep it as your own symbol.'}</Text>}
+      </View> : <Text style={small}>{browsing ? 'Symbols you tag in your dreams gather here.' : 'Can’t find it? Keep it as your own symbol.'}</Text>}
       {addSymbol}
-    </View>
+    </RingPanel>
     {results.length ? <View style={{ gap: 8 }}>{page.items.map((s) => { const n = dreamCounts.get(s.id) ?? 0;
-      return <Pressable key={s.id} accessibilityRole="link" onPress={() => go(s.id)} style={({ pressed }) => ({ flexDirection: 'row', gap: 12, alignItems: 'flex-start', paddingVertical: 12, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1, borderColor: pressed ? c.selectedBorder ?? c.primary : c.border, backgroundColor: c.surfaceSubtle })}>
-        <View style={{ width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: mixColor(c.secondary, 0.12) }}><Text style={{ fontSize: 16, color: c.secondary }}>{symbolGlyph(s)}</Text></View>
-        <View style={{ flex: 1, gap: 2 }}>
-          <Text style={{ fontFamily: fonts.editorial, fontSize: 17.5, lineHeight: 22, color: c.text }}>{s.name}</Text>
-          <Text numberOfLines={2} style={{ fontSize: 13.5, lineHeight: 19, color: c.muted }}>{s.description || 'Your own dream symbol.'}</Text>
-          <Text style={{ fontSize: 11.5, letterSpacing: 0.4, color: c.muted }}>{categoryGlyph[s.category] ?? '✧'} {s.category} · {s.provider === 'muse' ? 'Muse' : s.provider === 'personal' ? 'Yours' : 'HeartYearning'}{n > 0 ? <Text style={{ fontFamily: fonts.uiBold }}> · ✦ in {n} {n === 1 ? 'dream' : 'dreams'}</Text> : null}</Text>
+      return <Pressable key={s.id} accessibilityRole="link" onPress={() => go(s.id)}>{({ pressed }) => <RingPanel radius={14} style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start', paddingVertical: 11, paddingHorizontal: 13, opacity: pressed ? 0.85 : 1 }}>
+        <View style={{ width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: mixColor(c.secondary, 0.1, c.surfaceControl) }}><Text style={{ fontSize: 23.2, lineHeight: 34.8, color: c.secondary }}>{symbolGlyph(s)}</Text></View>
+        <View style={{ flex: 1, gap: 1 }}>
+          <Text style={{ fontFamily: fonts.editorial, fontSize: 17.28, lineHeight: 21.6, color: c.text }}>{s.name}</Text>
+          <Text numberOfLines={2} style={{ fontSize: 13.44, lineHeight: 20.16, color: c.muted }}>{s.description || 'Your own dream symbol.'}</Text>
+          <Text style={{ fontSize: 11.2, lineHeight: 16.8, color: c.muted }}>{categoryGlyph[s.category] ?? '✧'} {s.category} · {s.provider === 'muse' ? 'Muse' : s.provider === 'personal' ? 'Yours' : 'HeartYearning'}{n > 0 ? <Text style={{ fontFamily: fonts.uiBold }}> · ✦ in {n} {n === 1 ? 'dream' : 'dreams'}</Text> : null}</Text>
         </View>
-      </Pressable>; })}</View>
+      </RingPanel>}</Pressable>; })}</View>
       : <Quiet>{`No symbols match ${q ? `“${search.trim()}”` : 'these filters'}. Try a broader word, or add it as your own symbol.`}</Quiet>}
     <DreamPager page={page} onPage={setPageNo} label="Symbol pages" />
-    <Text style={{ fontFamily: fonts.uiSemibold, fontSize: 11, lineHeight: 16, letterSpacing: 0.4, textTransform: 'uppercase', color: c.muted }}>Muse’s own symbol prompts, plus dream symbol interpretations powered by the <Text style={{ color: c.primary, textDecorationLine: 'underline' }} onPress={() => void Linking.openURL(HEARTYEARNING.site)}>{HEARTYEARNING.name}</Text>.</Text>
+    <Text style={small}>Muse’s own symbol prompts, plus dream symbol interpretations powered by the <Text style={{ color: c.link ?? c.primary, textDecorationLine: 'underline' }} onPress={() => void Linking.openURL(HEARTYEARNING.site)}>{HEARTYEARNING.name}</Text>.</Text>
   </View>;
 }
 

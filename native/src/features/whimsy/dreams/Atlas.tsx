@@ -11,7 +11,7 @@ import { mixColor } from '@native/components/MusePrimitives';
 import { CssGradient } from '@native/components/CssGradient';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
-import { StatTile } from '../JournalKit';
+import { RingPanel, StatTile } from '../JournalKit';
 import { DreamPager, DreamTypeBadge, PillToggle, Quiet, emotionName, monthTitle, shortDate, useDreamInk } from './parts';
 
 type Selection = { kind: 'symbol' | 'emotion' | 'pair' | 'type' | 'month' | 'weekday' | 'series'; id: string; label: string };
@@ -36,18 +36,18 @@ export function DreamAtlas({ dreams, series, seriesOf, symbolName, onSymbol, tod
   const at = (id: string) => nodes.find((n) => n.id === id)!, focus = sel?.kind === 'symbol' ? sel.id : '', connected = new Set(constellation.links.filter((l) => l.a === focus || l.b === focus).flatMap((l) => [l.a, l.b]));
   const sky = Array.from({ length: 60 }, (_, i) => { const r = (n: number) => { const v = Math.sin((i + 1) * n) * 43758.5453; return v - Math.floor(v); }; return { x: Math.round(r(12.9898) * W), y: Math.round(r(78.233) * H), r: 0.4 + r(37.719) * 0.9, o: 0.25 + r(94.673) * 0.55 }; });
   const svgW = width - 32 - 30, svgH = svgW * H / W;
-  const card = (icon: string, tone: number, title: string, note: string | null, children: React.ReactNode, bg?: string) => <View style={{ gap: 12, padding: 15, borderRadius: 20, borderWidth: 1, borderColor: c.border, backgroundColor: mixColor(c.surface, 0.72), overflow: 'hidden' }}>
+  const card = (icon: string, tone: number, title: string, note: string | null, children: React.ReactNode, bg?: string) => <RingPanel radius={18} style={{ gap: 12, padding: 13 }}>
     {bg ? <CssGradient css={bg} style={{ position: 'absolute', inset: 0 }} /> : null}
-    <View style={{ gap: 6 }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><IconTile name={icon} size={30} glyph={15} tone={tone as 1} /><Text style={{ fontFamily: fonts.editorial, fontSize: 19, color: c.text }}>{title}</Text></View>
-      {note ? <Text style={{ fontFamily: fonts.uiSemibold, fontSize: 11, lineHeight: 15, letterSpacing: 0.5, textTransform: 'uppercase', color: c.muted }}>{note}</Text> : null}</View>
-    {children}</View>;
-  const h5 = (t: string) => <Text style={{ marginTop: 4, fontFamily: fonts.uiBold, fontSize: 13, color: c.text }}>{t}</Text>;
+    <View style={{ gap: 6 }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><IconTile name={icon} size={30} glyph={15} tone={tone as 1} /><Text style={{ flexShrink: 1, fontFamily: fonts.editorial, fontSize: 19.2, color: c.text }}>{title}</Text></View>
+      {note ? <Text style={{ fontSize: 11.52, lineHeight: 17.28, color: c.muted }}>{note}</Text> : null}</View>
+    {children}</RingPanel>;
+  const h5 = (t: string) => <Text style={{ marginTop: 4, fontFamily: fonts.uiBold, fontSize: 11.52, lineHeight: 17.28, letterSpacing: 0.9, textTransform: 'uppercase', color: c.muted }}>{t}</Text>;
   return <View style={{ gap: 14 }}>
     <View style={{ gap: 4 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><IconTile name="map" size={40} glyph={20} tone={5} /><Text style={{ flex: 1, fontFamily: fonts.editorialItalic, fontSize: 26, lineHeight: 30, color: c.text }}>The map of your dreaming mind</Text></View>
       <Text style={{ fontSize: 14, lineHeight: 20, color: c.muted }}>Only dreams you chose to record appear here. Select any pattern to read the dreams behind it.</Text>
     </View>
-    <View accessibilityLabel="Your dreaming at a glance" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+    <View accessibilityLabel="Your dreaming at a glance" style={{ gap: 8 }}>
       <StatTile icon="crescent" tone={5} value={counts.total} label={counts.total === 1 ? 'Dream' : 'Dreams'} note={`across ${counts.months.length} ${counts.months.length === 1 ? 'month' : 'months'}`} />
       <StatTile icon="eye" tone={1} value={counts.lucid} label="Lucid" note={counts.total ? `${Math.round(100 * counts.lucid / counts.total)}% of dreams` : undefined} />
       <StatTile icon="constellation" tone={3} value={counts.symbols.filter(([, n]) => n > 1).length} label="Returning symbols" note={counts.symbols[0] ? `most often ${symbolName(counts.symbols[0][0])}` : undefined} />
@@ -82,18 +82,18 @@ export function DreamAtlas({ dreams, series, seriesOf, symbolName, onSymbol, tod
     </>)}
 
     {card('calendar', 2, 'When dreams are remembered', 'Last 12 months', <>
-      <View accessibilityLabel="Dreams per month" style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 4, height: 110 }}>
+      <View accessibilityLabel="Dreams per month" style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 5, height: 120 }}>
         {months.map((m) => { const on = isSel('month', m.month);
           return <Pressable key={m.month} accessibilityRole="button" accessibilityLabel={`${monthTitle(m.month)}: ${m.count} dreams`} disabled={!m.count} onPress={() => pick({ kind: 'month', id: m.month, label: monthTitle(m.month) })} style={{ flex: 1, height: '100%', alignItems: 'center', justifyContent: 'flex-end', gap: 4 }}>
-            <View style={{ width: '100%', height: `${Math.max(4, Math.round(m.count / maxMonth * 82))}%`, borderRadius: 6, overflow: 'hidden', borderWidth: on ? 1 : 0, borderColor: c.selectedBorder ?? c.primary, backgroundColor: m.count ? undefined : mixColor(c.text, 0.08) }}>{m.count ? <CssGradient css={`linear-gradient(180deg, ${ink.chart(2)}, ${mixColor(ink.chart(2), 0.45)})`} style={{ flex: 1 }} /> : null}</View>
-            <Text style={{ fontSize: 10.5, color: c.muted }}>{monthTitle(m.month).slice(0, 1)}</Text></Pressable>; })}
+            <View style={{ width: '100%', height: m.count ? Math.round(m.count / maxMonth * 100) : 3, borderTopLeftRadius: 6, borderTopRightRadius: 6, borderBottomLeftRadius: 2, borderBottomRightRadius: 2, overflow: 'hidden', borderWidth: on ? 1 : 0, borderColor: c.selectedBorder, opacity: m.count ? 1 : 0.25 }}><CssGradient css={`linear-gradient(180deg, ${c.secondary}, ${c.primary})`} style={{ flex: 1 }} /></View>
+            <Text style={{ fontSize: 10.56, lineHeight: 15.84, color: c.muted }}>{monthTitle(m.month).slice(0, 1)}</Text></Pressable>; })}
       </View>
       {h5('By night of the week')}
       <View accessibilityLabel="Dreams by weekday" style={{ flexDirection: 'row', gap: 6 }}>
         {weekdays.map((n, i) => { const on = isSel('weekday', String(i));
           return <Pressable key={i} accessibilityRole="button" accessibilityLabel={`${weekdayNames[i]}: ${n} dreams`} disabled={!n} onPress={() => pick({ kind: 'weekday', id: String(i), label: `${weekdayNames[i]} nights` })} style={{ flex: 1, alignItems: 'center', gap: 4 }}>
-            <View style={{ width: '100%', aspectRatio: 1, borderRadius: 10, borderWidth: on ? 1 : 0, borderColor: c.selectedBorder ?? c.primary, backgroundColor: c.secondary, opacity: n ? 0.25 + 0.75 * n / maxDay : 0.08 }} />
-            <Text style={{ fontSize: 10.5, color: c.muted }}>{weekdayNames[i]!.slice(0, 2)}</Text></Pressable>; })}
+            <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: on ? 2 : 0, borderColor: c.selectedBorder, backgroundColor: c.secondary, opacity: n ? 0.25 + 0.75 * n / maxDay : 0.08 }} />
+            <Text style={{ fontSize: 10.56, lineHeight: 15.84, color: c.muted }}>{weekdayNames[i]!.slice(0, 2)}</Text></Pressable>; })}
       </View>
     </>)}
 

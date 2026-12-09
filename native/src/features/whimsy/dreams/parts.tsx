@@ -76,8 +76,8 @@ export function DreamPager({ page, onPage, label }: { page: Page<unknown>; onPag
   const c = theme.c;
   if (page.pages <= 1) return page.total ? <Text style={{ textAlign: 'right', fontSize: 11.52, lineHeight: 17.28, color: c.muted }}>{page.total} shown</Text> : null;
   const btn = (key: string, text: string, n: number, opts: { disabled?: boolean; current?: boolean; a11y: string }) => <Pressable key={key} accessibilityRole="button" accessibilityLabel={opts.a11y} accessibilityState={{ disabled: opts.disabled, selected: opts.current }} disabled={opts.disabled} onPress={() => onPage(n)}
-    style={{ minWidth: 36, height: 36, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center', borderRadius: 10, borderWidth: 1, borderColor: opts.current ? c.selectedBorder ?? c.primary : c.border, backgroundColor: opts.current ? mixColor(c.primary, 0.14, c.surfaceSubtle) : c.surfaceSubtle, opacity: opts.disabled ? 0.35 : 1 }}>
-    <Text style={{ fontFamily: opts.current ? fonts.uiBold : fonts.ui, fontSize: 13.5, color: c.text }}>{text}</Text></Pressable>;
+    style={{ minWidth: 36, height: 36, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center', borderRadius: 10, borderWidth: 1, borderColor: opts.current ? c.selectedBorder ?? c.primary : c.border, backgroundColor: opts.current ? mixColor(c.primary, 0.14, c.surfaceSubtle) : mixColor('#ffffff', 0.32), opacity: opts.disabled ? 0.35 : 1 }}>
+    <Text style={{ fontFamily: opts.current ? fonts.uiBold : fonts.ui, fontSize: 14, color: c.text }}>{text}</Text></Pressable>;
   return <View accessibilityLabel={label} style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10, paddingTop: 6 }}>
     <Text style={{ fontFamily: fonts.uiSemibold, fontSize: 11.5, letterSpacing: 0.8, textTransform: 'uppercase', color: c.muted }}>{page.start}–{page.end} of {page.total}</Text>
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4, alignItems: 'center' }}>
