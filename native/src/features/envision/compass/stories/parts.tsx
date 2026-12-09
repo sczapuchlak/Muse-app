@@ -121,12 +121,12 @@ export function ExperienceTile({ e, onOpen, extra }: { e: Experience; onOpen: ()
   </Pressable>;
 }
 /** Two to a row on phones, more as the screen widens (.muse-stories-exp-tiles). */
-export function TileGrid<T>({ items, min = 220, gap = 10, render, itemKey }: { items: T[]; min?: number; gap?: number; render: (t: T, i: number) => React.ReactNode; itemKey: (t: T) => string }) {
+export function TileGrid<T>({ items, min = 220, gap = 10, render, itemKey, cols: fixed }: { items: T[]; min?: number; gap?: number; render: (t: T, i: number, width: number) => React.ReactNode; itemKey: (t: T) => string; /** phones: a fixed column count */ cols?: number }) {
   const [w, setW] = useState(0);
-  const cols = w < 640 - 40 ? 2 : Math.max(2, Math.floor((w + gap) / (min + gap)));
+  const cols = w < 640 - 40 ? fixed ?? 2 : Math.max(fixed ?? 2, Math.floor((w + gap) / (min + gap)));
   const each = w ? (w - gap * (cols - 1)) / cols : 0;
   return <View onLayout={(e) => setW(e.nativeEvent.layout.width)} style={{ flexDirection: 'row', flexWrap: 'wrap', gap }}>
-    {w ? items.map((t, i) => <View key={itemKey(t)} style={{ width: each, gap: 4 }}>{render(t, i)}</View>) : null}
+    {w ? items.map((t, i) => <View key={itemKey(t)} style={{ width: each, gap: 4 }}>{render(t, i, each)}</View>) : null}
   </View>;
 }
 

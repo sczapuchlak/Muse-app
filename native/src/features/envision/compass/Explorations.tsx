@@ -15,6 +15,8 @@ import { useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
 import { useTone } from '../atlas/parts';
 import { C, useCompass } from './store';
+import { LinearGradient } from 'expo-linear-gradient';
+import { solidTag, solidTone } from '@native/features/mindspace/MindspaceArchive';
 import { CategoryChips, ChipRow, CompassChip, Kicker, KickerText, LinedInput, plural, shortDate, useCompassInk, Wash } from './parts';
 import { ReflectionComposer, ReflectionList, TextLink } from './Reflections';
 
@@ -35,35 +37,37 @@ export function Explorations({ featured, onBegin, onRevisit }: { featured: Explo
   const wide = width >= 600;
   return (
     <View style={{ gap: 14 }}>
-      <View style={{ borderRadius: 28, borderWidth: 1, borderColor: theme.c.border, overflow: 'hidden' }}>
-        <Wash css={`radial-gradient(90% 120% at 100% 50%, ${mixColor(fi.ink, 0.22)}, transparent 60%), ${theme.c.surfaceRaised}`} style={{ padding: 18 }}>
+      <LinearGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{ borderRadius: 26, padding: 1 }}><View style={{ borderRadius: 25, overflow: 'hidden', backgroundColor: theme.c.surface }}>
+        <Wash css={`radial-gradient(90% 120% at 100% 50%, ${mixColor(fi.ink, 0.22)}, transparent 60%)`} style={{ padding: 17 }}>
           <View style={{ flexDirection: wide ? 'row' : 'column', gap: 16, alignItems: wide ? 'center' : 'stretch' }}>
             <View style={{ flex: 1, gap: 10 }}>
               <Kicker><ThemeMark theme={featured.category} /><KickerText>Today’s invitation · {themes[featured.category].label}</KickerText></Kicker>
-              <Text style={{ fontFamily: fonts.display, fontSize: 32, lineHeight: 34, color: theme.c.text }}>{featured.title}</Text>
-              <Text style={{ fontSize: 14.5, lineHeight: 22, color: theme.c.muted }}>{featured.intro}</Text>
+              <Text style={{ fontFamily: fonts.display, fontSize: 28.8, lineHeight: 29.95, color: theme.c.text }}>{featured.title}</Text>
+              <Text style={{ fontSize: 14, lineHeight: 21.7, color: theme.c.muted }}>{featured.intro}</Text>
               <View><Text style={{ fontFamily: fonts.uiBold, fontSize: 10.5, letterSpacing: 1.3, textTransform: 'uppercase', color: theme.c.muted, marginBottom: 2 }}>First question</Text><Text style={{ fontFamily: fonts.editorialItalic, fontSize: 16.5, lineHeight: 24, color: theme.c.text }}>{featured.prompts[0]!.text}</Text></View>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
-                <MuseButton primary height={40} onPress={() => onBegin(featured.key)} accessibilityLabel="Begin"><Icon name="sparkle" size={15} color={theme.c.onAccent} /><Text style={{ fontFamily: fonts.uiMedium, fontSize: 13, color: theme.c.onAccent }}>Begin</Text></MuseButton>
+                <MuseButton primary height={44} style={{ borderRadius: 10, paddingHorizontal: 12 }} onPress={() => onBegin(featured.key)} accessibilityLabel="Begin"><Icon name="sparkle" size={15} color={theme.c.onAccent} /><Text style={{ fontFamily: fonts.uiMedium, fontSize: 12.8, color: theme.c.onAccent }}>Begin</Text></MuseButton>
                 <Text style={{ fontSize: 13, color: theme.c.muted }}>{plural(featured.prompts.length, 'question')} · answer as few as you like</Text>
               </View>
             </View>
             {wide ? <InviteArt ink={fi.ink} size={170} /> : null}
           </View>
         </Wash>
-      </View>
+      </View></LinearGradient>
 
-      <ChipRow>
-        <MuseButton height={36} selected={th === 'all'} onPress={() => setTh('all')} accessibilityLabel="All"><Text style={{ fontFamily: fonts.uiMedium, fontSize: 13 }}>All</Text><Text style={{ fontSize: 12, color: theme.c.muted }}>{explorations.length}</Text></MuseButton>
-        {themeOrder.map((t) => <MuseButton key={t} height={36} selected={th === t} onPress={() => setTh(t)} accessibilityLabel={themes[t].label}><ThemeMark theme={t} /><Text style={{ fontFamily: fonts.uiMedium, fontSize: 13 }}>{themes[t].label}</Text></MuseButton>)}
+      {/* .muse-chip-row: solid tags by position; pressed = primary 62% with a ring */}
+      <ChipRow>{(['all', ...themeOrder] as const).map((t, i) => { const on = th === t, tone = on ? theme.c.primary : solidTone(theme, i);
+        return <Pressable key={t} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={t === 'all' ? 'All' : themes[t].label} onPress={() => setTh(t)}
+          style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 7, minHeight: 34, paddingVertical: 4, paddingHorizontal: 12, borderRadius: 999, borderWidth: on ? 2 : 1, ...solidTag(theme, tone, on), opacity: pressed ? 0.85 : 1 })}>
+          {t === 'all' ? null : <ThemeMark theme={t} />}<Text style={{ fontFamily: fonts.uiMedium, fontSize: 12.8, lineHeight: 15.36, color: theme.c.text }}>{t === 'all' ? 'All' : themes[t].label}</Text>{t === 'all' ? <Text style={{ fontSize: 11.2, color: theme.c.muted }}>{explorations.length}</Text> : null}</Pressable>; })}
       </ChipRow>
       {th !== 'all' ? <Text style={{ fontSize: 14, lineHeight: 21, color: theme.c.muted }}>{themes[th].line}</Text> : null}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>{list.map((e) => { const n = doneCount.get(e.key) ?? 0, ink = themeInk(e.category).ink; return (
-        <Pressable key={e.key} accessibilityRole="button" onPress={() => onBegin(e.key)} style={({ pressed }) => ({ width: wide ? '32%' : '48.5%', minHeight: 150, gap: 6, paddingVertical: 12, paddingHorizontal: 13, borderRadius: 16, borderWidth: 1, borderTopWidth: 3, borderColor: theme.c.border, borderTopColor: ink, backgroundColor: theme.c.surfaceRaised, transform: [{ translateY: pressed ? -2 : 0 }] })}>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}><ThemeMark theme={e.category} /><Text style={{ fontFamily: fonts.uiBold, fontSize: 10, letterSpacing: 1.2, textTransform: 'uppercase', color: theme.c.muted }}>{themes[e.category].label}</Text>{n > 0 ? <CompassChip label={`Explored${n > 1 ? ` ×${n}` : ''}`} ink={ink} /> : null}</View>
-          <Text numberOfLines={4} style={{ fontFamily: fonts.editorial, fontSize: 16.5, lineHeight: 21, color: theme.c.text }}>{e.title}</Text>
-          <Text numberOfLines={3} style={{ flex: 1, fontSize: 13, lineHeight: 18.5, color: theme.c.muted }}>{e.intro}</Text>
-          <Text style={{ fontSize: 12, color: theme.c.muted, fontVariant: ['tabular-nums'] }}>{plural(e.prompts.length, 'question')}</Text>
+        <Pressable key={e.key} accessibilityRole="button" onPress={() => onBegin(e.key)} style={({ pressed }) => ({ width: wide ? '32%' : '48.5%', minHeight: 150, gap: 6, paddingVertical: 12, paddingHorizontal: 13, borderRadius: 16, borderWidth: 1, borderTopWidth: 3, borderColor: theme.c.border, borderTopColor: ink, backgroundColor: theme.c.surface, shadowColor: '#283c32', shadowOpacity: 0.12, shadowRadius: 14, shadowOffset: { width: 0, height: 8 }, transform: [{ translateY: pressed ? -2 : 0 }] })}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}><ThemeMark theme={e.category} /><Text style={{ fontFamily: fonts.uiBold, fontSize: 10.24, letterSpacing: 1.2, textTransform: 'uppercase', color: theme.c.muted }}>{themes[e.category].label}</Text>{n > 0 ? <CompassChip label={`Explored${n > 1 ? ` ×${n}` : ''}`} ink={ink} /> : null}</View>
+          <Text style={{ fontFamily: fonts.editorial, fontSize: 17.28, lineHeight: 22.8, color: theme.c.text }}>{e.title}</Text>
+          <Text numberOfLines={3} style={{ flex: 1, fontSize: 13.44, lineHeight: 19.49, color: theme.c.muted }}>{e.intro}</Text>
+          <Text style={{ fontFamily: fonts.uiBold, fontSize: 12.16, lineHeight: 18.24, color: theme.c.muted, fontVariant: ['tabular-nums'] }}>{plural(e.prompts.length, 'question')}</Text>
         </Pressable>
       ); })}</View>
 

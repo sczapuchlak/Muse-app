@@ -50,7 +50,7 @@ export function Chapters({ today, onOpen }: { today: string; onOpen: (id: string
       </View>
       <Scroll>{(() => { const count = (f: typeof filters[number]) => f === 'all' ? withStatus.filter((x) => x.s !== 'archived').length : withStatus.filter((x) => x.s === f).length;
         return filters.filter((f) => f === 'all' || count(f) > 0 || filter === f).map((f, i) => <SolidChip key={f} index={i} on={filter === f} onPress={() => setFilter(f)} label={f === 'all' ? 'All' : statusLabels[f]} count={count(f)} />); })()}</Scroll>
-      {shelf.length ? <TileGrid items={shelf} min={170} gap={12} itemKey={(c) => c.id} render={(c) => <Volume c={c} today={today} onOpen={() => onOpen(c.id)} />} />
+      {shelf.length ? <TileGrid items={shelf} min={150} gap={10} cols={3} itemKey={(c) => c.id} render={(c, _i, w) => <Volume c={c} today={today} width={w} onOpen={() => onOpen(c.id)} />} />
         : <Quiet>No chapters match.</Quiet>}
     </Panel> : null}
     <NewChapter how={creating} onClose={() => setCreating(null)} onCreated={(id) => { setCreating(null); onOpen(id); }} />
@@ -58,12 +58,12 @@ export function Chapters({ today, onOpen }: { today: string; onOpen: (id: string
 }
 
 /** A Chapter on the shelf: a bound volume (spine shadow on the left), its status, title and word. */
-function Volume({ c, today, onOpen }: { c: Chapter; today: string; onOpen: () => void }) {
+function Volume({ c, today, onOpen, width }: { c: Chapter; today: string; onOpen: () => void; width?: number }) {
   const { theme } = useTheme();
   const st = chapterStatus(c, today);
   return <Pressable accessibilityRole="button" accessibilityLabel={`${c.title}, ${statusLabels[st]}`} onPress={() => { tap(); onOpen(); }} style={({ pressed }) => ({ gap: 6, transform: [{ translateY: pressed ? -3 : 0 }, { rotate: pressed ? '-1deg' : '0deg' }] })}>
-    <VolumeCover c={c} status={`${c.isPrimary ? 'Primary · ' : ''}${statusLabels[st]}`} />
-    <Text style={{ paddingLeft: 4, fontSize: 12, color: theme.c.muted, fontVariant: ['tabular-nums'] }}>{rangeLabel(c.startsOn, c.endsOn)}</Text>
+    <VolumeCover c={c} width={width} status={`${c.isPrimary ? 'Primary · ' : ''}${statusLabels[st]}`} />
+    <Text numberOfLines={2} style={{ paddingLeft: 4, fontSize: width && width < 130 ? 11 : 12, color: theme.c.muted, fontVariant: ['tabular-nums'] }}>{rangeLabel(c.startsOn, c.endsOn)}</Text>
   </Pressable>;
 }
 export function VolumeCover({ c, status, numeral, width }: { c: Pick<Chapter, 'cover' | 'title' | 'word'>; status?: string; numeral?: string; width?: number }) {
@@ -71,7 +71,7 @@ export function VolumeCover({ c, status, numeral, width }: { c: Pick<Chapter, 'c
   return <View style={{ width, aspectRatio: 3 / 4, borderTopLeftRadius: 6, borderBottomLeftRadius: 6, borderTopRightRadius: 14, borderBottomRightRadius: 14, shadowColor: '#000', shadowOpacity: 0.4, shadowRadius: 14, shadowOffset: { width: 0, height: 12 } }}>
     <CoverArt cover={c.cover} style={{ flex: 1, borderTopLeftRadius: 6, borderBottomLeftRadius: 6, borderTopRightRadius: 14, borderBottomRightRadius: 14, padding: width && width < 110 ? 10 : 14, paddingLeft: width && width < 110 ? 13 : 18, justifyContent: 'flex-end' }}>
       <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 6, backgroundColor: 'rgba(0,0,0,0.22)' }} /><View style={{ position: 'absolute', left: 6, top: 0, bottom: 0, width: 2, backgroundColor: 'rgba(255,255,255,0.08)' }} />
-      {status ? <View style={{ position: 'absolute', top: 12, left: 16, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, backgroundColor: 'rgba(0,0,0,0.28)' }}><Text style={{ fontFamily: fonts.uiBold, fontSize: 9.5, letterSpacing: 1.1, textTransform: 'uppercase', color: '#fff' }}>{status}</Text></View> : null}
+      {status ? <View style={{ position: 'absolute', top: width && width < 110 ? 8 : 12, left: width && width < 110 ? 11 : 16, right: 6, alignItems: 'flex-start' }}><View style={{ maxWidth: '100%', paddingHorizontal: width && width < 110 ? 6 : 8, paddingVertical: 2, borderRadius: 999, backgroundColor: 'rgba(0,0,0,0.28)' }}><Text numberOfLines={2} style={{ fontFamily: fonts.uiBold, fontSize: width && width < 110 ? 7.5 : 9.5, letterSpacing: width && width < 110 ? 0.6 : 1.1, textTransform: 'uppercase', color: '#fff' }}>{status}</Text></View></View> : null}
       {numeral ? <Text style={{ position: 'absolute', top: 12, left: 15, fontFamily: fonts.uiBold, fontSize: 9, letterSpacing: 2.3, textTransform: 'uppercase', color: accentOf(c.cover) }}>{numeral}</Text> : null}
       {c.title ? <Text style={{ fontFamily: fonts.display, fontSize: width && width < 110 ? 13.5 : 19, lineHeight: width && width < 110 ? 15 : 21, color: ink, textShadowColor: 'rgba(0,0,0,0.3)', textShadowRadius: 10 }}>{c.title}</Text> : null}
       {c.word && c.word !== c.title ? <Text style={{ marginTop: 4, fontFamily: fonts.uiSemibold, fontSize: 10, letterSpacing: 3.2, textTransform: 'uppercase', color: accentOf(c.cover) }}>{c.word}</Text> : null}

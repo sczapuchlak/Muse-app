@@ -6,7 +6,8 @@ import { seeded, sortDiscoveries, type Discovery, type Version } from '@/lib/inn
 import { Text } from '@native/components/Text';
 import { CssGradient } from '@native/components/CssGradient';
 import { Card } from '@native/components/Surfaces';
-import { Segmented } from '@native/components/Controls';
+import { MuseSegmented } from '@native/components/MuseSegmented';
+import { LinearGradient } from 'expo-linear-gradient';
 import { mixColor } from '@native/components/MusePrimitives';
 import { MenuButton } from '@native/features/books/Library';
 import { useTheme } from '@native/theme/ThemeProvider';
@@ -41,8 +42,8 @@ export function Evolution({ onOpen, onEvolve }: { onOpen: (id: string) => void; 
   const wide = width >= 600, words = { fontFamily: fonts.editorial, fontSize: 16, lineHeight: 22, color: theme.c.text };
   return (
     <View style={{ gap: 14 }}>
-      <View style={{ borderRadius: 22, borderWidth: 1, borderColor: theme.c.border, overflow: 'hidden' }}>
-        <Wash css={`radial-gradient(70% 100% at 100% 0%, ${mixColor(tone(2), 0.16)}, transparent 60%), radial-gradient(60% 80% at 0% 100%, ${mixColor(tone(6), 0.1)}, transparent 60%), ${theme.c.surfaceRaised}`} style={{ padding: 18 }}>
+      <LinearGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{ borderRadius: 22, padding: 1 }}><View style={{ borderRadius: 21, overflow: 'hidden', backgroundColor: theme.c.surface }}>
+        <Wash css={`radial-gradient(70% 100% at 100% 0%, ${mixColor(tone(2), 0.16)}, transparent 60%), radial-gradient(60% 80% at 0% 100%, ${mixColor(tone(6), 0.1)}, transparent 60%)`} style={{ padding: 17 }}>
           <View style={{ flexDirection: wide ? 'row' : 'column', gap: 16, alignItems: 'center' }}>
             <View style={{ flex: wide ? 1.15 : undefined, alignSelf: 'stretch', gap: 10 }}>
               <Kicker><EvolvedRing color={theme.c.muted} /><KickerText>Personal evolution</KickerText></Kicker>
@@ -64,13 +65,13 @@ export function Evolution({ onOpen, onEvolve }: { onOpen: (id: string) => void; 
             <TimeRings size={wide ? 300 : Math.min(280, width - 80)} />
           </View>
         </Wash>
-      </View>
+      </View></LinearGradient>
 
       <Card pad={14}>
         <View style={{ gap: 16 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
+          <View style={{ gap: 10 }}>
             <Text style={{ fontFamily: fonts.editorial, fontSize: 18, color: theme.c.text }}>The timeline</Text>
-            <Segmented value={show} onChange={setShow} options={[{ value: 'all', label: 'Everything' }, { value: 'evolved', label: `Evolutions · ${s.versions.length}` }]} />
+            <MuseSegmented label="Timeline" value={show} onChange={setShow} options={[{ id: 'all', label: 'Everything' }, { id: 'evolved', label: `Evolutions · ${s.versions.length}` }] as const} />
           </View>
           {!events.length ? <QuietBox>{show === 'evolved' ? 'When a belief, a value or a principle changes for you, use Record evolution on it. The earlier words will be kept here.' : 'Your history begins with your first discovery.'}</QuietBox>
             : months.map(([k, list]) => (
@@ -113,9 +114,9 @@ function Meta({ e }: { e: Event }) {
   const { theme } = useTheme();
   return <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 10, rowGap: 4 }}>
     {e.d ? <CategoryMark category={e.d.category} size="xs" /> : null}
-    <Text style={{ fontFamily: fonts.uiBold, fontSize: 10, letterSpacing: 1, textTransform: 'uppercase', color: theme.c.text }}>{e.kind === 'evolved' ? 'Evolved' : 'Discovered'}</Text>
-    <Text style={{ fontSize: 12, color: theme.c.muted, fontVariant: ['tabular-nums'] }}>{shortDate(e.date)}</Text>
-    {e.d ? <Text style={{ fontSize: 12, color: theme.c.muted }}>{categoryInfo[e.d.category].title}</Text> : null}
+    <Text style={{ fontSize: 12.48, color: theme.c.muted }}>{e.kind === 'evolved' ? 'Evolved' : 'Discovered'}</Text>
+    <Text style={{ fontFamily: fonts.uiBold, fontSize: 12.48, color: theme.c.muted, fontVariant: ['tabular-nums'] }}>{shortDate(e.date)}</Text>
+    {e.d ? <Text style={{ fontSize: 12.48, color: theme.c.muted }}>{categoryInfo[e.d.category].title}</Text> : null}
   </View>;
 }
 

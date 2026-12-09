@@ -9,7 +9,7 @@ import { Icon } from '@native/components/Icon';
 import { CssGradient } from '@native/components/CssGradient';
 import { Card } from '@native/components/Surfaces';
 import { Segmented, tap } from '@native/components/Controls';
-import {MuseSegmented} from '@native/components/MuseSegmented';
+import { LinearGradient } from 'expo-linear-gradient';
 import { MuseButton, mixColor } from '@native/components/MusePrimitives';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
@@ -55,7 +55,13 @@ export function InnerCompass({ today, stories, initial }: { today: string; stori
       <View style={{ gap: 8 }}>
         {/* .muse-compass-realms[data-scroll]: one row that scrolls sideways on a phone, never a wrapped second row. */}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ paddingRight: 24 }}>
-          <View style={{ flexDirection: 'row' }}><MuseSegmented label="Inner Compass views" value={realm} onChange={setRealm} options={realms.map(x=>({id:x.value,label:x.label}))} /></View>
+          {/* .muse-segmented.muse-compass-realms: one row that never wraps (MuseSegmented wraps, and on iOS the wrapped
+              "My Experiences" fell outside the scroller and vanished). Pills 40pt, 14.08 semibold, 16 side padding. */}
+          <View accessibilityRole="tablist" accessibilityLabel="Inner Compass views" style={{ flexDirection: 'row', flexWrap: 'nowrap', gap: 3, padding: 3, borderWidth: 1, borderColor: theme.c.border, borderRadius: 999, backgroundColor: theme.c.surfaceSubtle }}>
+            {realms.map((x) => { const on = realm === x.value; return <Pressable key={x.value} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => setRealm(x.value)} style={{ minHeight: 40, justifyContent: 'center', paddingHorizontal: 10, borderRadius: 999, borderWidth: 1, borderColor: on ? theme.c.selectedBorder : 'transparent', overflow: 'hidden' }}>
+              {on && theme.selected ? <LinearGradient {...theme.selected} style={{ position: 'absolute', inset: 0 }} /> : null}
+              <Text numberOfLines={1} style={{ fontFamily: fonts.uiSemibold, fontSize: 14.08, color: on ? theme.c.selectedText : theme.c.muted }}>{x.label}</Text></Pressable>; })}
+          </View>
         </ScrollView>
         {realm === 'world' ? <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 2, paddingRight: 24 }}>
           {compassSpaces.map((x) => { const on = space === x.id; return (

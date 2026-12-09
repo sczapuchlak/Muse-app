@@ -11,6 +11,8 @@ import { MenuButton } from '@native/features/books/Library';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
 import { C, addDiscovery, useCompass } from './store';
+import { DreamSearch } from '@native/features/whimsy/dreams/parts';
+import { solidTag, solidTone } from '@native/features/mindspace/MindspaceArchive';
 import { CategoryMark, ChipRow, DiscoveryCard, Kicker, KickerText, QuickAdd, QuietBox, SearchPill, plural, useCompassInk, useFavInk } from './parts';
 
 const PAGE = 36;
@@ -41,11 +43,14 @@ export function Collections({ category, onCategory, onOpen, onGarden }: { catego
   return (
     <Card pad={14}>
       <View style={{ gap: 14 }}>
+        {/* .muse-chip-row.muse-compass-cats: solid tags (app/solid-tags.css), tone by position, pressed = primary 62% + ring */}
         <ChipRow>
-          <MuseButton height={36} selected={category === 'all'} onPress={() => pick('all')} accessibilityLabel="Everything"><Text style={{ fontFamily: fonts.uiMedium, fontSize: 13 }}>Everything</Text><Text style={{ fontSize: 12, color: theme.c.muted }}>{count()}</Text></MuseButton>
-          {categories.map((c) => <MuseButton key={c} height={36} selected={category === c} onPress={() => pick(c)} accessibilityLabel={categoryInfo[c].title}>
-            <CategoryMark category={c} size="xs" /><Text style={{ fontFamily: fonts.uiMedium, fontSize: 13 }}>{categoryInfo[c].title.replace('My ', '')}</Text><Text style={{ fontSize: 12, color: theme.c.muted }}>{count(c)}</Text>
-          </MuseButton>)}
+          {(['all', ...categories] as const).map((c, i) => { const on = category === c, tone = on ? theme.c.primary : solidTone(theme, i);
+            return <Pressable key={c} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={c === 'all' ? 'Everything' : categoryInfo[c].title} onPress={() => pick(c)}
+              style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 7, minHeight: 34, paddingVertical: 4, paddingHorizontal: 12, borderRadius: 999, borderWidth: on ? 2 : 1, ...solidTag(theme, tone, on), opacity: pressed ? 0.85 : 1 })}>
+              {c === 'all' ? null : <CategoryMark category={c} size="xs" />}
+              <Text style={{ fontFamily: fonts.uiMedium, fontSize: 12.8, lineHeight: 15.36, color: theme.c.text }}>{c === 'all' ? 'Everything' : categoryInfo[c].title.replace('My ', '')}</Text>
+              <Text style={{ fontSize: 11.2, color: theme.c.muted }}>{c === 'all' ? count() : count(c)}</Text></Pressable>; })}
         </ChipRow>
 
         <View style={{ gap: 4 }}>
@@ -54,18 +59,18 @@ export function Collections({ category, onCategory, onOpen, onGarden }: { catego
           <Text style={{ fontSize: 14, lineHeight: 21, color: theme.c.muted }}>{info ? info.line : 'Values, character, beliefs, philosophy, boundaries and patterns, together.'}</Text>
         </View>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {category === 'values' || category === 'character' ? <MuseButton height={38} onPress={() => onGarden(category)} accessibilityLabel={category === 'values' ? 'Discover values' : 'Explore qualities'}><Icon name="sparkle" size={15} color={theme.c.text} /><Text style={{ fontFamily: fonts.uiMedium, fontSize: 13 }}>{category === 'values' ? 'Discover values' : 'Explore qualities'}</Text></MuseButton> : null}
-          <MuseButton primary height={38} onPress={() => setAdding((a) => !a)} accessibilityLabel={adding ? 'Close' : info ? `Add a ${info.noun}` : 'Add a discovery'}><Icon name={adding ? 'close' : 'plus'} size={15} color={theme.c.onAccent} /><Text style={{ fontFamily: fonts.uiMedium, fontSize: 13, color: theme.c.onAccent }}>{adding ? 'Close' : info ? `Add a ${info.noun}` : 'Add a discovery'}</Text></MuseButton>
+          {category === 'values' || category === 'character' ? <MuseButton height={44} style={{ flexGrow: 1, borderRadius: 10 }} onPress={() => onGarden(category)} accessibilityLabel={category === 'values' ? 'Discover values' : 'Explore qualities'}><Icon name="sparkle" size={15} color={theme.c.text} /><Text style={{ fontFamily: fonts.uiMedium, fontSize: 13 }}>{category === 'values' ? 'Discover values' : 'Explore qualities'}</Text></MuseButton> : null}
+          <MuseButton primary height={44} style={{ flexGrow: 1, borderRadius: 10 }} onPress={() => setAdding((a) => !a)} accessibilityLabel={adding ? 'Close' : info ? `Add a ${info.noun}` : 'Add a discovery'}><Icon name={adding ? 'close' : 'plus'} size={15} color={theme.c.onAccent} /><Text style={{ fontFamily: fonts.uiMedium, fontSize: 12.8, color: theme.c.onAccent }}>{adding ? 'Close' : info ? `Add a ${info.noun}` : 'Add a discovery'}</Text></MuseButton>
         </View>
 
         {adding ? <QuickAdd key={category} initial={category === 'all' ? 'values' : category} lockCategory={category !== 'all'} areas={s.areas} saving={s.saving} onSave={addDiscovery} /> : null}
 
         <View style={{ gap: 8 }}>
-          <SearchPill label={`Search ${info ? info.title.replace('My ', '').toLowerCase() : 'discoveries'}`} value={query} onChange={(v) => { setQuery(v); setShown(PAGE); }} placeholder="Search words, meanings, tags" count={query ? list.length : undefined} />
+          <DreamSearch label={`Search ${info ? info.title.replace('My ', '').toLowerCase() : 'discoveries'}`} value={query} onChange={(v) => { setQuery(v); setShown(PAGE); }} placeholder="Search words, meanings, tags" count={query ? list.length : undefined} />
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            <MenuButton label="Filter" icon="filter" trigger={filterCount ? `Filter · ${filterCount}` : 'Filter'} value={'' as string} options={filterOptions}
+            <MenuButton chip label="Filter" trigger={filterCount ? `Filter · ${filterCount}` : 'Filter'} value={'' as string} options={filterOptions}
               onSelect={(id) => { setShown(PAGE); if (id === 'clear') reset(); else if (id === 'fav') setFavorites((f) => !f); else if (id.startsWith('t:')) setTag((t) => (t === id.slice(2) ? null : id.slice(2))); else setStance((x) => (x === id.slice(2) ? null : id.slice(2))); }} />
-            <MenuButton label="Sort" trigger={sorts.find((x) => x.id === sort)!.label} value={sort} options={sorts} onSelect={setSort} />
+            <MenuButton chip label="Sort" trigger={sorts.find((x) => x.id === sort)!.label} value={sort} options={sorts} onSelect={setSort} />
             {archivedCount > 0 || archived === 'only' ? <MuseButton height={38} selected={archived === 'only'} onPress={() => { setArchived((a) => (a === 'only' ? 'hide' : 'only')); setShown(PAGE); }} accessibilityLabel="Archived"><Icon name="archive" size={14} color={theme.c.text} /><Text style={{ fontFamily: fonts.uiMedium, fontSize: 13 }}>{archived === 'only' ? 'Back to current' : `Archived · ${archivedCount}`}</Text></MuseButton> : null}
           </View>
         </View>

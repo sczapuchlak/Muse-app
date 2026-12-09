@@ -58,8 +58,8 @@ export function Manifesto() {
   const wide = width >= 700;
   return (
     <View style={{ gap: 14 }}>
-      <View style={{ borderRadius: 22, borderWidth: 1, borderColor: theme.c.border, overflow: 'hidden' }}>
-        <Wash css={`radial-gradient(60% 90% at 85% 40%, ${mixColor(GOLD, 0.14)}, transparent 65%), radial-gradient(50% 80% at 0% 100%, ${mixColor(tone(7), 0.12)}, transparent 65%), ${theme.c.surfaceRaised}`} style={{ padding: 18 }}>
+<LinearGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{ borderRadius: 22, padding: 1 }}><View style={{ borderRadius: 21, overflow: 'hidden', backgroundColor: theme.c.surface }}>
+        <Wash css={`radial-gradient(60% 90% at 85% 40%, ${mixColor(GOLD, 0.14)}, transparent 65%), radial-gradient(50% 80% at 0% 100%, ${mixColor(tone(7), 0.12)}, transparent 65%)`} style={{ padding: 17 }}>
           <View style={{ flexDirection: wide ? 'row' : 'column', gap: 16, alignItems: 'center' }}>
             <View style={{ flex: wide ? 1.15 : undefined, alignSelf: 'stretch', gap: 10 }}>
               <Kicker><Icon name="sparkle" size={13} color={theme.c.muted} /><KickerText>Personal Manifesto</KickerText></Kicker>
@@ -68,24 +68,24 @@ export function Manifesto() {
               {started ? <View style={{ flexDirection: 'row', gap: 8 }}>{[['Lines', lines.length], ['From my discoveries', fromDiscoveries], ['Kept versions', s.manifestoVersions.length]].map(([dt, dd]) => (
                 <View key={String(dt)} style={{ flex: 1, gap: 2, paddingVertical: 8, paddingHorizontal: 12, borderRadius: 14, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceSubtle }}>
                   <Text style={{ fontFamily: fonts.uiBold, fontSize: 9.5, letterSpacing: 1.1, textTransform: 'uppercase', color: theme.c.muted }}>{dt}</Text>
-                  <GradientText text={String(dd)} size={21} colors={[theme.c.text, theme.c.secondary]} family={fonts.editorial} />
+                  <Text style={{ fontFamily: fonts.editorial, fontSize: 21.6, lineHeight: 23.76, color: theme.c.text, fontVariant: ['tabular-nums'] }}>{String(dd)}</Text>
                 </View>
               ))}</View> : null}
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
-                <MuseButton primary height={40} onPress={() => setEditing(true)} accessibilityLabel={started ? 'Edit' : 'Begin my manifesto'}><Icon name="edit" size={15} color={theme.c.onAccent} /><Text style={{ fontFamily: fonts.uiMedium, fontSize: 13, color: theme.c.onAccent }}>{started ? 'Edit' : 'Begin my manifesto'}</Text></MuseButton>
+                <MuseButton primary height={44} style={{ borderRadius: 10, paddingHorizontal: 12 }} onPress={() => setEditing(true)} accessibilityLabel={started ? 'Edit' : 'Begin my manifesto'}><Icon name="edit" size={15} color={theme.c.onAccent} /><Text style={{ fontFamily: fonts.uiMedium, fontSize: 13, color: theme.c.onAccent }}>{started ? 'Edit' : 'Begin my manifesto'}</Text></MuseButton>
                 {started && m.updatedAt ? <Text style={{ fontSize: 13, color: theme.c.muted }}>Revised {shortDate(m.updatedAt)}</Text> : null}
               </View>
             </View>
             {wide ? <Folio lines={started ? lines.slice(0, 4).map((l) => l.text) : []} title={started ? m.title : 'My Manifesto'} /> : null}
           </View>
         </Wash>
-      </View>
+      </View></LinearGradient>
 
       {started || viewing ? <>
         {viewing ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, paddingVertical: 8, paddingHorizontal: 12, borderRadius: 12, backgroundColor: theme.c.surfaceSubtle }}>
           <Text style={{ fontSize: 13.5, color: theme.c.text }}>A kept version from {shortDate(viewing.savedAt)}{viewing.note ? `: “${viewing.note}”` : ''}.</Text><TextLink label="Back to today’s" onPress={() => setViewing(null)} />
         </View> : null}
-        <Page title={viewing ? viewing.title : m.title} blocks={viewing ? viewing.blocks : m.blocks} sealed={viewing ? viewing.savedAt : m.updatedAt} kept={!!viewing} />
+        <LinearGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{ borderRadius: 22, padding: 1 }}><View style={{ borderRadius: 21, padding: 13, backgroundColor: theme.c.surface }}><Page title={viewing ? viewing.title : m.title} blocks={viewing ? viewing.blocks : m.blocks} sealed={viewing ? viewing.savedAt : m.updatedAt} kept={!!viewing} /></View></LinearGradient>
       </> : null}
       {s.manifestoVersions.length ? <Versions viewing={viewing} onView={setViewing} /> : null}
     </View>
@@ -186,12 +186,12 @@ function Page({ title, blocks, sealed, kept = false }: { title: string; blocks: 
     for (const b of blocks.filter((x) => x.text.trim())) { if (b.kind === 'heading') out.push({ heading: b, lines: [] }); else { if (!out.length) out.push({ lines: [] }); out[out.length - 1]!.lines.push(b); } }
     return out;
   }, [blocks]);
-  const pageW = Math.min(width - 24, 760);
+  const pageW = Math.min(width - 24 - 28, 760);
   let first = true;
   return (
     <View style={{ borderRadius: 6, shadowColor: '#000', shadowOpacity: 0.5, shadowRadius: 30, shadowOffset: { width: 0, height: 24 } }}>
       <View style={{ borderRadius: 6, overflow: 'hidden', borderWidth: 1, borderColor: mixColor(GOLD, 0.22) }}>
-        <Wash css={`radial-gradient(70% 45% at 50% 0%, ${mixColor(GOLD, 0.13)}, transparent 70%), radial-gradient(80% 50% at 50% 105%, ${mixColor(tone(7), 0.13)}, transparent 70%), radial-gradient(120% 120% at 50% 50%, transparent 60%, ${mixColor('#000000', 0.14)}), ${theme.c.surfaceSubtle}`} style={{ paddingTop: narrow ? 56 : 72, paddingBottom: narrow ? 84 : 96, paddingHorizontal: narrow ? 26 : 64, gap: 22, alignItems: 'center' }}>
+        <Wash css={`radial-gradient(70% 45% at 50% 0%, ${mixColor(GOLD, 0.13)}, transparent 70%), radial-gradient(80% 50% at 50% 105%, ${mixColor(tone(7), 0.13)}, transparent 70%), radial-gradient(120% 120% at 50% 50%, transparent 60%, ${mixColor('#000000', 0.14)}), ${theme.c.surface}`} style={{ paddingTop: narrow ? 56 : 72, paddingBottom: narrow ? 84 : 96, paddingHorizontal: narrow ? 26 : 64, gap: 22, alignItems: 'center' }}>
           <View pointerEvents="none" style={{ position: 'absolute', top: 14, left: 14, right: 14, bottom: 14, borderWidth: 1.5, borderColor: soft, borderRadius: 2 }} />
           <View pointerEvents="none" style={{ position: 'absolute', top: 21, left: 21, right: 21, bottom: 21, borderWidth: 1, borderColor: mixColor(GOLD, 0.3), borderRadius: 1 }} />
           <Ribbon right={narrow ? 40 : 72} height={narrow ? 70 : 96} />
