@@ -1,6 +1,6 @@
 import {deleteConstellationFiles} from '@/lib/auth/constellation-storage-cleanup';
 import {NextResponse,type NextRequest} from 'next/server';
-import {privateResponse,routeAuthClient,trustedOrigin,clearAuthCookies} from '@/lib/auth/http';
+import {bearerAuthClient,bearerToken,privateResponse,routeAuthClient,trustedOrigin,clearAuthCookies} from '@/lib/auth/http';
 import {createMuseAdminClient} from '@/lib/supabase/admin';
 import {deleteConfirmedAccount,validDeletionConfirmation} from '@/lib/auth/account-deletion';
 
@@ -12,9 +12,13 @@ export async function POST(request:NextRequest){
     return result;
   }
   try{
-    if(!trustedOrigin(request))return privateResponse(NextResponse.json({error:'Delete your account from Muse’s Settings page.'},{status:403}));
+    // Muse for iPhone confirms with its verified bearer token (never sent by a browser on its own, so not forgeable
+    // cross-site); a browser session must come from Muse's own origin.
+    const token=bearerToken(request);
+    if(!token&&!trustedOrigin(request))return privateResponse(NextResponse.json({error:'Delete your account from Muse’s Settings page.'},{status:403}));
     const response=privateResponse(NextResponse.json({ok:true,notice:'account-deleted'}));sessionResponse=response;
-    const client=routeAuthClient(request,response),{data,error}=await client.auth.getUser();
+    const bearer=token?await bearerAuthClient(token):null;
+    const {data,error}=bearer?{data:{user:bearer.user},error:null}:await routeAuthClient(request,response).auth.getUser();
     if(error||!data.user){
       const unavailable=error?.name==='AuthRetryableFetchError'||Number(error?.status)>=500;
       const denied=failure(unavailable?'Account verification is temporarily unavailable.':'Sign in before deleting your account.',unavailable?503:401);

@@ -18,6 +18,7 @@ import {IconTile} from '@native/components/Icon';
 import {fonts} from '@native/theme/tokens';
 import {useAccount} from './useAccount';
 import {ObservationSettings} from './ObservationSettings';
+import {AccountActions} from './AccountActions';
 export function SettingsPanel({title,icon,children}:{title:string;icon:string;children:React.ReactNode}){const mark=cardMark(title,icon);return <DailyCard tone={mark.tone}><View style={{gap:10}}><CardHeading title={title} icon={icon}/>{children}</View></DailyCard>;}
 export function SettingsScreen(){const profile=useProfile(),[view,account]=useAccount(),[name,setName]=useState<string|null>(null),[zone,setZone]=useState<string|null>(null),[licenses,setLicenses]=useState(false),p=view.saved?.profile,ready=view.loaded&&!view.error&&!view.pending,chosen=zone??view.draft.time_zone??p?.time_zone??profile.timeZone,first=name??view.draft.first_name??p?.first_name??profile.firstName;
  const browserSettings=()=>void Linking.openURL(`${webOrigin}/settings`);
@@ -31,7 +32,7 @@ export function SettingsScreen(){const profile=useProfile(),[view,account]=useAc
  <SettingsPanel title="Sign-in & security" icon="key"><Text variant="body" tone="muted">{profile.email}</Text><MuseButton label="Manage sign-in methods" onPress={browserSettings}/></SettingsPanel>
  <SettingsPanel title="Google Calendar" icon="calendar"><MuseButton label="Manage Google Calendar connection" onPress={browserSettings}/></SettingsPanel>
  <SettingsPanel title="Stream" icon="sparkle"><MuseButton label="Manage Stream notifications" onPress={browserSettings}/></SettingsPanel>
- <SettingsPanel title="Privacy & your data" icon="notes"><Text style={{fontFamily:fonts.uiSemibold,fontSize:16}}>Export your data</Text><Text variant="body" tone="muted">Download your saved Muse records, including retained history. Unsaved drafts and private image files are separate.</Text><MuseButton label="Export saved data in browser" onPress={browserSettings}/><Text style={{fontFamily:fonts.uiSemibold,fontSize:16}}>Delete account</Text><MuseButton label="Manage account deletion in browser" onPress={browserSettings}/></SettingsPanel>
+ <SettingsPanel title="Privacy & your data" icon="notes"><AccountActions/></SettingsPanel>
  <SettingsPanel title="Apple Health" icon="movement"><Text variant="body" tone="muted">{healthStatusLabel()}</Text></SettingsPanel>
  <SettingsPanel title="Open Source & Credits" icon="sparkle">{contentCredits.map(c=><View key={c.name} style={{gap:5}}><Text variant="label">{c.name}</Text><Text variant="meta" tone="muted">{c.use} · {c.license}</Text>{c.links.map(l=><MuseButton key={l.href} label={l.label} onPress={()=>void Linking.openURL(l.href)}/>)}</View>)}<MuseButton label={`Open-source software licenses · ${softwareCredits.length}`} onPress={()=>setLicenses(!licenses)}/>{licenses?softwareCredits.map(c=><Text key={c.name} variant="meta" tone="muted">{c.name} · {c.license}</Text>):null}</SettingsPanel>
  <MuseButton label="Appearance →" onPress={()=>openModule('/appearance')}/><MuseButton label="Sign out" onPress={()=>Alert.alert('Sign out of Muse?',view.pending?'Your account preferences are still saving. Wait for them to finish.':undefined,view.pending?[{text:'Keep working'}]:[{text:'Cancel',style:'cancel'},{text:'Sign out',style:'destructive',onPress:()=>void signOut()}])}/>
