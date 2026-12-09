@@ -46,7 +46,7 @@ export function GoalsGlanceCard({ date, today }: { date: string; today: string }
   const fmt = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 });
   return (
     <DailyCard tone={1}>
-      <CardHeading title="Goals" actions={<GhostButton label="Open" href="/wellness" />} />
+      <CardHeading title="Goals" actions={<GhostButton label="Open" href="/wellness?tab=goals" />} />
       <View style={{ gap: 12 }}>
         {active.map((g) => {
           const v = versionAt(g, periodStart(date, g.period))!;

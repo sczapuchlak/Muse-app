@@ -42,7 +42,8 @@ export function RoutinesScreen() {
       {!s.loaded && !s.error ? <Loading label="Opening your routines…" /> : null}
       {s.loaded ? (
         <>
-          <View style={{gap:8}}><View style={{flexDirection:'row',alignItems:'center',gap:10}}><IconTile name="layers" size={34} tone={2}/><Text variant="section">My routines</Text></View>
+          {/* Directly under the Rituals/Routines tabs: Quick start and New routine (no second "My routines" heading). */}
+          <View style={{gap:8}}>
             <View style={{flexDirection:'row',gap:8}}>
               <MuseButton accessibilityLabel="Quick start" selected={quick} style={{flex:1}} onPress={()=>{if(s.run||s.finishing)openRun();else setQuick(!quick);}}><Icon name="timer" size={18} color={quick?theme.c.selectedText:theme.c.text}/><Text variant="label" color={quick?theme.c.selectedText:theme.c.text}>{s.run||s.finishing?'Return to session':'Quick start'}</Text><View style={{transform:[{rotate:quick?'180deg':'0deg'}]}}><Icon name="chevron" size={14}/></View></MuseButton>
               <MuseButton accessibilityLabel="New routine" style={{flex:1}} onPress={()=>setMaking(true)}><Icon name="plus" size={18}/><Text variant="label">New routine</Text></MuseButton>

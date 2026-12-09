@@ -1,7 +1,7 @@
 import {GroceryArt} from './GroceryArt';
 import {MealIdeas} from './MealIdeas';
 import React, { useRef, useState } from 'react';
-import { useLocalSearchParams } from 'expo-router';
+import { Redirect, useLocalSearchParams } from 'expo-router';
 import { Pressable, ScrollView, View } from 'react-native';
 import {weekDates,shiftDate} from '@/lib/dates';
 import {visibleGrocerySections} from '@/lib/grocery-sections';
@@ -36,8 +36,15 @@ type WStore = ReturnType<typeof stores.wellness>;
 type WView = ReturnType<WStore['getSnapshot']>;
 type Tab = 'goals' | 'plan' | 'grocery';
 
-/** Wellness: water, movement and meals for a day, plus the grocery list. One store, one revision. */
+/** Wellness opens on Mood, as Muse Web's Nourish does with no view chosen; Goals, Meals and Grocery are tabs. */
 export function WellnessScreen() {
+  const { tab, date } = useLocalSearchParams<{ tab?: string; date?: string }>();
+  if (tab !== 'goals' && tab !== 'plan' && tab !== 'grocery') return <Redirect href={(date ? `/mood?date=${date}` : '/mood') as never} />;
+  return <WellnessSections />;
+}
+
+/** Wellness: water, movement and meals for a day, plus the grocery list. One store, one revision. */
+function WellnessSections() {
   const sel = useSelectedDate();
   const { tab: raw } = useLocalSearchParams<{ tab?: string }>();
   const tab: Tab = raw === 'plan' || raw === 'grocery' ? raw : 'goals';
