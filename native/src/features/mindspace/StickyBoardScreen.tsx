@@ -13,6 +13,7 @@ import {FilterPill,MindspaceArchive,SearchPlus,solidTag} from './MindspaceArchiv
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { PrivatePhoto, pickPrivatePhoto } from './media';
 import { ChoiceMenu, MuseButton } from '@native/components/MusePrimitives';
+import { OverflowMenu, type OverflowAction } from '@native/components/OverflowMenu';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Alert, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { boardCards, boardPreferences, primaryTag, tagColor, defaultBoardFilter, newBoardCard, hashtag, reminderStatus, type BoardCard, type BoardFilter } from '@/lib/constellation-board';
@@ -21,7 +22,7 @@ import { Screen, Sheet } from '@native/components/Screen';
 import { Card } from '@native/components/Surfaces';
 import { Text } from '@native/components/Text';
 import { Button, Check, Chip, Field, IconButton, tap } from '@native/components/Controls';
-import { DateField } from '@native/components/DateField';
+import { DateField, TimeField } from '@native/components/DateField';
 import { Empty, ErrorState, Loading, SaveStatus } from '@native/components/Feedback';
 import { stores, useModule, refresh } from '@native/data/stores';
 import { ModuleTabs, moduleTabs } from '@native/navigation/moduleTabs';
@@ -42,13 +43,30 @@ export function StickyBoardScreen() {
   const [preferencesReady,setPreferencesReady]=useState(false);
   useEffect(()=>{let live=true;void AsyncStorage.getItem('muse.constellations.layout').then(raw=>{if(live){setFilter(f=>({...f,...boardPreferences(raw)}));setPreferencesReady(true);}}).catch(()=>setPreferencesReady(true));return()=>{live=false;};},[]);
   useEffect(()=>{if(preferencesReady)void AsyncStorage.setItem('muse.constellations.layout',JSON.stringify({sort:filter.sort,layout:filter.layout})).catch(()=>{});},[preferencesReady,filter.sort,filter.layout]);
-  const [editing, setEditing] = useState<BoardCard | null>(null);
+  const [editing, setEditing] = useState<BoardCard | null>(null),[creating,setCreating]=useState(false),[removing,setRemoving]=useState<BoardCard|null>(null);
   const filtered=useMemo(()=>boardCards(view.state,filter),[view.state,filter]);
   const cards=filter.sort==='custom'?arrange(filtered,layout.layout.order):filtered;
-  const hasWide=cards.some(c=>['wide','large'].includes(layout.layout.sizes[c.id]??'')||layout.layout.phoneWide.includes(c.id));
-  const rows:BoardCard[][]=[];for(const card of cards){const wide=['wide','large'].includes(layout.layout.sizes[card.id]??'')||layout.layout.phoneWide.includes(card.id),last=rows.at(-1);if(!phone&&!wide&&last?.length===1&&!['wide','large'].includes(layout.layout.sizes[last[0].id]??'')&&!layout.layout.phoneWide.includes(last[0].id))last.push(card);else rows.push([card]);}
-  const columns = phone||filter.layout==='list'?[cards]:[cards.filter((_, i) => i % 2 === 0), cards.filter((_, i) => i % 2 === 1)];
-  const create = () => { const c = newBoardCard(crypto.randomUUID(), new Date().toISOString()); store.dispatch({ type: 'card/save', card: c }); setEditing(c); };
+  const isWide=(id:string)=>phone?layout.layout.phoneWide.includes(id):['wide','large'].includes(layout.layout.sizes[id]??'');
+  // Constellations.css #101: the phone board is two equal columns; a card spans both only when "On phone: full width"
+  // is chosen in its ⋯ menu. Runs of ordinary cards between full-width ones pack as two columns.
+  const segments:({wide:BoardCard}|{cols:BoardCard[][]})[]=[];for(const card of cards){const last=segments.at(-1);if(isWide(card.id))segments.push({wide:card});else if(last&&'cols' in last){const [a,b]=last.cols;(a.length<=b.length?a:b).push(card);}else segments.push({cols:[[card],[]]});}
+  const sizeOf=(id:string):CardSize=>layout.layout.sizes[id]??'standard';
+  const place=(id:string,to:number)=>{if(!layout.ready||layout.busy)return;setFilter(f=>({...f,sort:'custom'}));void layout.save({...layout.layout,order:moveCard(cards.map(c=>c.id),layout.layout.order,id,to)});};
+  const resize=(id:string,size:CardSize)=>{const sizes={...layout.layout.sizes};if(size==='standard')delete sizes[id];else sizes[id]=size;void layout.save({...layout.layout,sizes});};
+  const togglePhoneWide=(id:string)=>void layout.save({...layout.layout,phoneWide:layout.layout.phoneWide.includes(id)?layout.layout.phoneWide.filter(x=>x!==id):[...layout.layout.phoneWide,id]});
+  const duplicate=(card:BoardCard)=>{const copy=duplicateCard(card,crypto.randomUUID(),new Date().toISOString());store.dispatch({type:'card/save',card:copy});if(filter.sort==='custom'){const at=cards.findIndex(c=>c.id===card.id)+1;void layout.save({...layout.layout,order:moveCard([...cards.map(c=>c.id),copy.id],layout.layout.order,copy.id,at)});}};
+  /** Constellations.tsx MuseOverflowMenu actions, in Production's order. */
+  const menu=(card:BoardCard):OverflowAction[]=>{const at=cards.findIndex(c=>c.id===card.id);return [
+    {id:'edit',label:'Edit thought',onSelect:()=>setEditing(card)},
+    {id:'duplicate',label:'Duplicate',onSelect:()=>duplicate(card)},
+    {id:'earlier',label:'Move earlier',disabled:at<=0,onSelect:()=>place(card.id,Math.max(0,at-1))},
+    {id:'later',label:'Move later',disabled:at>=cards.length-1,onSelect:()=>place(card.id,at+1)},
+    ...(phone&&filter.layout!=='list'?[{id:'phone-width',label:layout.layout.phoneWide.includes(card.id)?'On phone: one column':'On phone: full width',onSelect:()=>togglePhoneWide(card.id)}]:[]),
+    ...cardSizes.filter(z=>z.id!==sizeOf(card.id)).map(z=>({id:`size-${z.id}`,label:`Size: ${z.label}`,onSelect:()=>resize(card.id,z.id)})),
+    {id:'delete',label:'Delete card…',destructive:true,onSelect:()=>setRemoving(card)},
+  ];};
+  const tile=(c:BoardCard)=><BoardTile key={c.id} card={c} store={store} paints={layout.layout.tagPaints} showDates={layout.layout.settings.showDates} compactText={layout.layout.settings.compactText||filter.layout==='compact'} size={sizeOf(c.id)} phone={phone} menu={menu(c)} onOpen={()=>setEditing(c)}/>;
+  const create = () => { const c = newBoardCard(crypto.randomUUID(), new Date().toISOString()); setCreating(true); setEditing(c); };
   return (
     <Screen title="Mindspace" back toolbar={<MindspaceNav current="board"/>} actions={<SaveStatus view={view} />} onRefresh={() => refresh(store)}>
       {view.error ? <ErrorState message={view.error} onRetry={() => store.retry()} onDiscard={view.conflict ? () => void store.discard() : undefined} /> : null}
@@ -75,11 +93,12 @@ export function StickyBoardScreen() {
       </View>
       {view.loaded && !cards.length ? <Card><Empty icon="pin" title="A clear board" detail="Little notes, lists and reminders." action={{ label: 'New card', onPress: create }} /></Card> : null}
       {layout.error?<ErrorState message={layout.error} onRetry={layout.retry}/>:null}
-      {filter.layout==='date'||filter.layout==='tag'?<View style={{gap:10}}>{[...new Set(cards.map(c=>filter.layout==='date'?c.createdAt.slice(0,10):primaryTag(view.state,c)?.name??'Untagged'))].map(group=><View key={group} style={{gap:8}}><Text variant="label">{filter.layout==='tag'&&group!=='Untagged'?'#':''}{group}</Text>{cards.filter(c=>(filter.layout==='date'?c.createdAt.slice(0,10):primaryTag(view.state,c)?.name??'Untagged')===group).map(c=><BoardTile key={c.id} card={c} store={store} paints={layout.layout.tagPaints} showDates={layout.layout.settings.showDates} compactText={layout.layout.settings.compactText} size={layout.layout.sizes[c.id]??'standard'} onOpen={()=>setEditing(c)}/>)}</View>)}</View>:hasWide?<View style={{gap:10}}>{rows.map((row,i)=><View key={i} style={{flexDirection:'row',gap:10}}>{row.map(c=><View key={c.id} style={{flex:1}}><BoardTile card={c} store={store} paints={layout.layout.tagPaints} showDates={layout.layout.settings.showDates} compactText={layout.layout.settings.compactText||filter.layout==='compact'} size={layout.layout.sizes[c.id]??'standard'} onOpen={()=>setEditing(c)}/></View>)}</View>)}</View>:<View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
-        {columns.map((col, ci) => <View key={ci} style={{ flex: 1, gap: 10 }}>{col.map((c) => <BoardTile key={c.id} card={c} store={store} paints={layout.layout.tagPaints} showDates={layout.layout.settings.showDates} compactText={layout.layout.settings.compactText||filter.layout==='compact'} size={layout.layout.sizes[c.id]??'standard'} onOpen={() => setEditing(c)} />)}</View>)}
-      </View>}
+      {filter.layout==='date'||filter.layout==='tag'?<View style={{gap:10}}>{[...new Set(cards.map(c=>filter.layout==='date'?c.createdAt.slice(0,10):primaryTag(view.state,c)?.name??'Untagged'))].map(group=><View key={group} style={{gap:8}}><Text variant="label">{filter.layout==='tag'&&group!=='Untagged'?'#':''}{group}</Text>{cards.filter(c=>(filter.layout==='date'?c.createdAt.slice(0,10):primaryTag(view.state,c)?.name??'Untagged')===group).map(tile)}</View>)}</View>
+        :filter.layout==='list'?<View style={{gap:10}}>{cards.map(tile)}</View>
+        :<View style={{gap:10}}>{segments.map((seg,i)=>'wide' in seg?<View key={seg.wide.id}>{tile(seg.wide)}</View>:<View key={i} style={{flexDirection:'row',gap:10,alignItems:'flex-start'}}>{seg.cols.map((col,ci)=><View key={ci} style={{flex:1,minWidth:0,gap:10}}>{col.map(tile)}</View>)}</View>)}</View>}
       </MindspaceArchive>
-      <CardSheet card={editing ? view.state.cards.find((c) => c.id === editing.id) ?? null : null} store={store} onSize={size=>{if(!editing)return;void layout.save({...layout.layout,sizes:{...layout.layout.sizes,[editing.id]:size}});}} size={editing?layout.layout.sizes[editing.id]??'standard':'standard'} onMove={by=>{if(!editing)return;const at=cards.findIndex(c=>c.id===editing.id);setFilter({...filter,sort:'custom'});void layout.save({...layout.layout,order:moveCard(cards.map(c=>c.id),layout.layout.order,editing.id,at+by)});}} onClose={() => { setEditing(null); store.flush(); }} />
+      <CardSheet card={editing ? (creating ? editing : view.state.cards.find((c) => c.id === editing.id) ?? null) : null} isNew={creating} store={store} onClose={() => { setEditing(null); setCreating(false); }} />
+      <DeleteCard card={removing} store={store} onClose={()=>setRemoving(null)}/>
       <Sheet visible={settings} title="Board settings" onClose={()=>setSettings(false)} scrollEnabled={!dragging}><MuseButton label="Show dates" selected={layout.layout.settings.showDates} disabled={!layout.ready||layout.busy} onPress={()=>void layout.save({...layout.layout,settings:{...layout.layout.settings,showDates:!layout.layout.settings.showDates}})}/><MuseButton label="Compact text" selected={layout.layout.settings.compactText} disabled={!layout.ready||layout.busy} onPress={()=>void layout.save({...layout.layout,settings:{...layout.layout.settings,compactText:!layout.layout.settings.compactText}})}/><Text variant="label">Tags</Text>{view.state.tags.map(t=><View key={t.id} style={{gap:6}}><View style={{flexDirection:'row',gap:7,alignItems:'center'}}><Text variant="body" style={{flex:1}}>#{t.name}</Text><MuseButton label={`Edit #${t.name}`} onPress={()=>{setEditTag(t.id);setTagName(t.name);}}/><MuseButton label={`Delete #${t.name}`} onPress={()=>Alert.alert('Delete tag?','Your cards stay intact.',[{text:'Keep',style:'cancel'},{text:'Delete',style:'destructive',onPress:()=>store.dispatch({type:'tag/delete',id:t.id})}])}/></View>{editTag===t.id?<><Field label="Tag name" value={tagName} onChangeText={setTagName}/><View style={{flexDirection:'row',gap:6,flexWrap:'wrap'}}>{noteAccents.map(color=><Chip key={color} label={color} selected={t.color===color} onPress={()=>store.dispatch({type:'tag/save',tag:{...t,color}})}/>)}</View><MuseButton label="Save board tag" disabled={!hashtag(tagName)||view.state.tags.some(x=>x.id!==t.id&&x.name===hashtag(tagName))} onPress={()=>{store.dispatch({type:'tag/save',tag:{...t,name:hashtag(tagName)}});setEditTag(null);}}/></>:null}</View>)}<Text variant="label">Your arrangement</Text><DraggableList items={cards} keyOf={c=>c.id} render={c=><Text variant="body">{c.title||c.text.slice(0,50)||'Card'}</Text>} onDragging={setDragging} onMove={(from,to)=>{if(!layout.ready||layout.busy)return;setFilter({...filter,sort:'custom'});void layout.save({...layout.layout,order:[...moved(cards,from,to).map(c=>c.id),...layout.layout.order.filter(id=>!cards.some(c=>c.id===id))]});}}/><MuseButton label="Reset arrangement" disabled={!layout.ready||layout.busy} onPress={()=>Alert.alert('Reset arrangement?','Your cards and their content stay intact.',[{text:'Keep',style:'cancel'},{text:'Reset',onPress:()=>void layout.save({...layout.layout,order:[],sizes:{},phoneWide:[]})}])}/></Sheet>
     </Screen>
   );
@@ -87,7 +106,7 @@ export function StickyBoardScreen() {
 
 /** Constellations.css .muse-thought-card: glass (surface 90%) with a 6px band (tone → 45% toward secondary) across the top and the tone
  * washing in from the top-left corner (26%, gone by 64%); Jakarta 650 title, 74% ink body, solid #tags, a small date. */
-function BoardTile({card,store,onOpen,showDates,compactText,size,paints}:{card:BoardCard;store:BStore;onOpen:()=>void;showDates:boolean;compactText:boolean;size:CardSize;paints:Record<string,Paint>}) {
+function BoardTile({card,store,onOpen,showDates,compactText,size,paints,phone,menu}:{card:BoardCard;store:BStore;onOpen:()=>void;showDates:boolean;compactText:boolean;size:CardSize;paints:Record<string,Paint>;phone:boolean;menu:OverflowAction[]}) {
   const { theme } = useTheme();
   const c=theme.c;
   const [box,setBox]=useState({w:0,h:0});
@@ -99,11 +118,13 @@ function BoardTile({card,store,onOpen,showDates,compactText,size,paints}:{card:B
   const toggle=(id:string)=>store.dispatch({ type: 'card/update', id: card.id, patch: { items: card.items.map((x) => (x.id === id ? { ...x, complete: !x.complete } : x)), updatedAt: new Date().toISOString() } });
   return (
     <Pressable accessibilityRole="button" onPress={onOpen} accessibilityLabel={card.title || card.text.slice(0, 40) || 'Card'} onLayout={e=>setBox({w:e.nativeEvent.layout.width,h:e.nativeEvent.layout.height})}
-      style={{paddingTop:20,paddingHorizontal:16,paddingBottom:12,borderRadius:18,borderWidth:1,borderColor:withAlpha(mixColor(tone,.6,'rgb(161,140,162)'),.6),backgroundColor:withAlpha(c.surface,.9),overflow:'hidden',shadowColor:'#000',shadowOpacity:.18,shadowRadius:8,shadowOffset:{width:0,height:6}}}>
+      style={{paddingTop:20,paddingHorizontal:phone?10:16,paddingBottom:phone?10:12,borderRadius:18,borderWidth:1,borderColor:withAlpha(mixColor(tone,.6,'rgb(161,140,162)'),.6),backgroundColor:withAlpha(c.surface,.9),overflow:'hidden',shadowColor:'#000',shadowOpacity:.18,shadowRadius:8,shadowOffset:{width:0,height:6}}}>
       {box.w?<Svg pointerEvents="none" style={{position:'absolute',top:0,left:0}} width={box.w} height={box.h}><Defs><RadialGradient id={`tw${card.id}`} cx={0} cy={0} fx={0} fy={0} r={box.w*1.4} rx={box.w*1.4} ry={box.h} gradientUnits="userSpaceOnUse"><Stop offset="0" stopColor={tone} stopOpacity={.26}/><Stop offset="0.64" stopColor={tone} stopOpacity={0}/></RadialGradient></Defs><Rect x={0} y={0} width={box.w} height={box.h} fill={`url(#tw${card.id})`}/></Svg>:null}
       <LinearGradient colors={band as unknown as [string,string,...string[]]} start={{x:0,y:0}} end={{x:1,y:0}} style={{position:'absolute',top:0,left:0,right:0,height:6}}/>
       {/* .muse-thought-actions: more + pin, top right */}
-      <View style={{position:'absolute',top:8,right:6,flexDirection:'row',alignItems:'center'}}><View style={{width:36,height:26,alignItems:'center',justifyContent:'center'}}><Icon name="more" size={15} color={c.muted}/></View><View style={{width:30,height:26,alignItems:'center',justifyContent:'center'}}><Icon name="pin" size={15} color={card.pinned?tone:c.muted}/></View></View>
+      <View style={{position:'absolute',top:6,right:4,flexDirection:'row',alignItems:'center',zIndex:2}}>
+        <OverflowMenu label={card.title||'Thought'} actions={menu} trigger={(open,isOpen)=><Pressable accessibilityRole="button" accessibilityLabel={`More options for ${card.title||'thought'}`} hitSlop={6} onPress={open} style={({pressed})=>({width:32,height:28,borderRadius:8,alignItems:'center',justifyContent:'center',backgroundColor:pressed||isOpen?c.washSecondary:'transparent'})}><Icon name="more" size={15} color={isOpen?c.text:c.muted}/></Pressable>}/>
+        <Pressable accessibilityRole="button" accessibilityLabel={`${card.pinned?'Unpin':'Pin'} ${card.title||'thought'}`} accessibilityState={{selected:card.pinned}} hitSlop={6} onPress={()=>{tap();store.dispatch({type:'card/update',id:card.id,patch:{pinned:!card.pinned,updatedAt:new Date().toISOString()}});}} style={({pressed})=>({width:30,height:28,borderRadius:8,alignItems:'center',justifyContent:'center',backgroundColor:pressed?c.washSecondary:'transparent'})}><Icon name="pin" size={15} color={card.pinned?tone:c.muted}/></Pressable></View>
       <View>
         {card.title ? <Text numberOfLines={2} style={{fontFamily:fonts.uiBold,fontSize:16,lineHeight:20.8,color:c.text,paddingRight:56}}>{card.title}</Text> : null}
         {card.text ? <Text numberOfLines={compactText?3:size==='tall'||size==='large'?14:6} style={{marginTop:card.title?5:0,fontFamily:fonts.ui,fontSize:13.8,lineHeight:20.6,color:withAlpha(c.text,.74),paddingRight:card.title?0:56}}>{card.text}</Text> : null}
@@ -122,55 +143,67 @@ function BoardTile({card,store,onOpen,showDates,compactText,size,paints}:{card:B
   );
 }
 
-function CardSheet({card,store,onClose,size,onSize,onMove}:{card:BoardCard|null;store:BStore;onClose:()=>void;size:CardSize;onSize:(size:CardSize)=>void;onMove:(by:number)=>void}) {
+/** Constellations.tsx "Edit thought" MuseModal: Title (optional), Thought, the Checklist / Image / Reminder tools,
+ * Hashtags with + Add tag, then Cancel / Save changes. Edits a draft; nothing is written until Save changes. */
+function CardSheet({card,isNew,store,onClose}:{card:BoardCard|null;isNew:boolean;store:BStore;onClose:()=>void}) {
   const profile = useProfile();
   const { theme } = useTheme();
-  const [item, setItem] = useState('');
-  const [tag, setTag] = useState('');
-  const [timeDraft,setTimeDraft]=useState<{id:string;text:string}|null>(null);
-  const [mediaBusy,setMediaBusy]=useState(false),[mediaError,setMediaError]=useState('');
+  const c=theme.c;
   const [view] = useModule(stores.board);
-  if (!card) return null;
-  const now = () => new Date().toISOString();
-  const patch = (p: Partial<BoardCard>) => store.dispatch({ type: 'card/update', id: card.id, patch: { ...p, updatedAt: now() } });
-  const addTag = () => {
-    const name = hashtag(tag); if (!name) return;
-    const existing = view.state.tags.find((t) => t.name === name);
-    const id = existing?.id ?? crypto.randomUUID();
-    if (!existing) store.dispatch({ type: 'tag/save', tag: { id, name } });
-    if (!card.tagIds.includes(id)) patch({ tagIds: [...card.tagIds, id] });
-    setTag('');
-  };
+  const [draft,setDraft]=useState<BoardCard|null>(card);
+  const [checklistOpen,setChecklistOpen]=useState(false),[reminderOpen,setReminderOpen]=useState(false),[tagsOpen,setTagsOpen]=useState(false),[tagText,setTagText]=useState('');
+  const [mediaBusy,setMediaBusy]=useState(false),[error,setError]=useState('');
+  useEffect(()=>{setDraft(card);setChecklistOpen(!!card?.items.length);setReminderOpen(!!card?.reminder);setTagsOpen(false);setTagText('');setError('');},[card?.id]);// eslint-disable-line react-hooks/exhaustive-deps
+  if (!card||!draft) return null;
+  const change=(p:Partial<BoardCard>)=>setDraft(d=>d?{...d,...p}:d);
+  const tagPaint=(id:string)=>{const t=view.state.tags.find(x=>x.id===id);return t?solidTag(theme,accentColor(theme,tagColor(t))).backgroundColor:c.surfaceControl;};
+  const createTag=()=>{const name=hashtag(tagText);if(!name)return;const existing=view.state.tags.find(t=>t.name===name),id=existing?.id??crypto.randomUUID();if(!existing)store.dispatch({type:'tag/save',tag:{id,name}});change({tagIds:[...new Set([...draft.tagIds,id])]});setTagText('');setTagsOpen(false);};
+  const save=()=>{const now=new Date().toISOString(),next={title:draft.title.trim(),text:draft.text,items:draft.items.filter(i=>i.text.trim()),images:draft.images,tagIds:draft.tagIds,reminder:draft.reminder,pinned:draft.pinned,updatedAt:now};if(isNew){if(!next.title&&!next.text.trim()&&!next.items.length&&!next.images.length){onClose();return;}store.dispatch({type:'card/save',card:{...draft,...next}});}else store.dispatch({type:'card/update',id:card.id,patch:next});store.flush();onClose();};
+  const textButton=(label:string,onPress:()=>void,disabled?:boolean)=><Pressable accessibilityRole="button" disabled={disabled} onPress={()=>{tap();onPress();}} hitSlop={6} style={{alignSelf:'flex-start',minHeight:32,justifyContent:'center',opacity:disabled?.5:1}}><Text style={{fontFamily:fonts.uiSemibold,fontSize:13.6,color:c.link??c.primary}}>{label}</Text></Pressable>;
+  const choice=(label:string,on:boolean,onPress:()=>void,disabled?:boolean)=><MuseButton key={label} label={label} selected={on} disabled={disabled} height={36} onPress={onPress} style={{paddingHorizontal:14}}/>;
   return (
-    <Sheet visible title="Card" onClose={onClose} onDone={onClose} doneLabel="Done">
-      <View style={{flexDirection:'row',gap:8}}><ChoiceMenu label="Card size" value={size} options={cardSizes.map(s=>({id:s.id,label:s.label}))} onSelect={onSize} style={{flex:1}}/><MuseButton label="Move earlier" onPress={()=>onMove(-1)}/><MuseButton label="Move later" onPress={()=>onMove(1)}/></View><MuseButton label="Duplicate card" onPress={()=>{const copy=duplicateCard(card,crypto.randomUUID(),now());store.dispatch({type:'card/save',card:copy});onClose();}}/>
-      <Field placeholder="Title" value={card.title} onChangeText={(title) => patch({ title })} maxLength={200} style={{ fontSize: 18 }} />
-      <Field multiline placeholder="A note…" value={card.text} onChangeText={(text) => patch({ text })} maxLength={10000} />
-      <View style={{ gap: 6 }}>
-        {card.items.map((it) => (
-          <View key={it.id} style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-            <Check size={20} checked={it.complete} label={it.text} onPress={() => patch({ items: card.items.map((x) => (x.id === it.id ? { ...x, complete: !x.complete } : x)) })} />
-            <View style={{ flex: 1 }}><Field value={it.text} onChangeText={(text) => patch({ items: card.items.map((x) => (x.id === it.id ? { ...x, text } : x)) })} style={{ minHeight: 36 }} /></View>
-            <IconButton icon="close" size={13} label="Remove item" onPress={() => patch({ items: card.items.filter((x) => x.id !== it.id) })} />
-          </View>
-        ))}
-        <Field placeholder="Add a checklist item…" value={item} onChangeText={setItem} returnKeyType="done" blurOnSubmit={false} onSubmitEditing={() => { if (item.trim()) { patch({ items: [...card.items, { id: crypto.randomUUID(), text: item.trim(), complete: false }] }); setItem(''); } }} />
+    <Sheet visible title="Edit thought" onClose={onClose} onDone={save} doneLabel="Save changes" doneDisabled={mediaBusy}>
+      <Field label="Title (optional)" value={draft.title} onChangeText={title=>change({title})} maxLength={250}/>
+      <Field label="Thought" multiline value={draft.text} onChangeText={text=>change({text})} maxLength={100000} style={{minHeight:84}}/>
+      <View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>
+        {choice('Checklist',checklistOpen,()=>setChecklistOpen(v=>!v))}
+        {choice(mediaBusy?'Uploading image…':'Image',false,async()=>{setMediaBusy(true);setError('');try{const image=await pickPrivatePhoto(profile.id,card.id);if(image)setDraft(d=>d?{...d,images:[...d.images,image]}:d);}catch(e){setError(e instanceof Error?e.message:'Image could not be added.');}finally{setMediaBusy(false);}},mediaBusy||!!view.error)}
+        {choice('Reminder',reminderOpen,()=>setReminderOpen(v=>!v))}
       </View>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-        {card.tagIds.map((id) => { const t = view.state.tags.find((x) => x.id === id); return t ? <Chip key={id} label={`#${t.name}  ×`} onPress={() => patch({ tagIds: card.tagIds.filter((x) => x !== id) })} /> : null; })}
+      {checklistOpen?<View style={{gap:6}}>
+        {draft.items.map((it,index)=><View key={it.id} style={{flexDirection:'row',gap:6,alignItems:'center'}}>
+          <Check size={20} checked={it.complete} label={`Complete ${it.text||'checklist item'}`} onPress={()=>change({items:draft.items.map(x=>x.id===it.id?{...x,complete:!x.complete}:x)})}/>
+          <View style={{flex:1}}><Field accessibilityLabel={`Checklist item ${index+1}`} value={it.text} maxLength={1000} onChangeText={text=>change({items:draft.items.map(x=>x.id===it.id?{...x,text}:x)})} style={{minHeight:38}}/></View>
+          <Pressable accessibilityRole="button" accessibilityLabel={`Move item ${index+1} up`} disabled={!index} onPress={()=>{const items=[...draft.items];[items[index-1],items[index]]=[items[index]!,items[index-1]!];change({items});}} style={{width:32,height:32,alignItems:'center',justifyContent:'center',opacity:index?1:.35}}><Text style={{fontFamily:fonts.uiSemibold,fontSize:15,color:c.muted}}>↑</Text></Pressable>
+          <IconButton icon="close" size={14} label={`Remove item ${index+1}`} onPress={()=>change({items:draft.items.filter(x=>x.id!==it.id)})}/>
+        </View>)}
+        {textButton('+ Checklist item',()=>change({items:[...draft.items,{id:crypto.randomUUID(),text:'',complete:false}]}))}
+      </View>:null}
+      {draft.images.map(image=><View key={image.id} style={{gap:6}}><PrivatePhoto path={image.path} alt={image.alt}/><Field label="Caption / alt text" value={image.alt} maxLength={1000} onChangeText={alt=>change({images:draft.images.map(x=>x.id===image.id?{...x,alt}:x)})}/>{textButton('Remove attachment',()=>change({images:draft.images.filter(x=>x.id!==image.id)}))}</View>)}
+      <View style={{gap:8}}>
+        <Text variant="label">Hashtags</Text>
+        <View style={{flexDirection:'row',flexWrap:'wrap',gap:6,alignItems:'center'}}>
+          {view.state.tags.filter(t=>draft.tagIds.includes(t.id)).map(t=><Pressable key={t.id} accessibilityRole="button" accessibilityLabel={`Remove #${t.name} from this thought`} onPress={()=>change({tagIds:draft.tagIds.filter(id=>id!==t.id)})} style={{paddingVertical:5,paddingHorizontal:11,borderRadius:999,backgroundColor:tagPaint(t.id)}}><Text style={{fontFamily:fonts.uiSemibold,fontSize:12.5,color:c.text}}>#{t.name} ×</Text></Pressable>)}
+          {textButton('+ Add tag',()=>setTagsOpen(v=>!v))}
+        </View>
+        {tagsOpen?<View style={{gap:8}}>
+          <View accessibilityLabel="Card hashtags" style={{flexDirection:'row',flexWrap:'wrap',gap:6}}>{view.state.tags.map(t=>{const on=draft.tagIds.includes(t.id);return <Pressable key={t.id} accessibilityRole="button" accessibilityState={{selected:on}} onPress={()=>change({tagIds:on?draft.tagIds.filter(id=>id!==t.id):[...draft.tagIds,t.id]})} style={{paddingVertical:5,paddingHorizontal:11,borderRadius:999,borderWidth:1,borderColor:on?c.selectedBorder:'transparent',backgroundColor:tagPaint(t.id)}}><Text style={{fontFamily:fonts.uiSemibold,fontSize:12.5,color:c.text}}>#{t.name}</Text></Pressable>;})}</View>
+          <View style={{flexDirection:'row',gap:8,alignItems:'center'}}><View style={{flex:1}}><Field accessibilityLabel="New editor hashtag" placeholder="#new-tag" autoCapitalize="none" maxLength={40} value={tagText} onChangeText={setTagText} onSubmitEditing={createTag}/></View>{textButton('Create and assign',createTag,!tagText.trim())}</View>
+        </View>:null}
       </View>
-      <Field placeholder="#tag" value={tag} onChangeText={setTag} returnKeyType="done" onSubmitEditing={addTag} autoCapitalize="none" />
-      <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
-        <Pressable accessibilityLabel="No color" onPress={() => patch({ accent: undefined })} style={{ width: 28, height: 28, borderRadius: 14, borderWidth: 1.5, borderColor: !card.accent ? theme.c.focus : theme.c.border }} />
-        {noteAccents.map((a) => <Pressable key={a} accessibilityLabel={a} onPress={() => patch({ accent: a })} style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: accentColor(theme, a), borderWidth: card.accent === a ? 3 : 0, borderColor: theme.c.focus }} />)}
-        <View style={{ flex: 1 }} />
-        <Chip label={card.pinned ? '📌 Pinned' : 'Pin'} selected={card.pinned} onPress={() => patch({ pinned: !card.pinned })} />
-      </View>
-      <DateField label="Reminder" value={card.reminder?.date} optional emptyLabel="No reminder" onChange={(d) => patch({ reminder: d ? { date: d, timeZone: profile.timeZone, ...(card.reminder?.time ? { time: card.reminder.time } : {}) } : undefined })} />
-      {card.images.map(image=><View key={image.id} style={{gap:6}}><PrivatePhoto path={image.path} alt={image.alt}/><Field label="Photo description" value={image.alt} onChangeText={alt=>patch({images:card.images.map(x=>x.id===image.id?{...x,alt}:x)})}/><MuseButton label="Remove photo" onPress={()=>patch({images:card.images.filter(x=>x.id!==image.id)})}/></View>)}<MuseButton label={mediaBusy?'Preparing photo…':'+ Photo'} disabled={mediaBusy||!!view.error} onPress={async()=>{setMediaBusy(true);setMediaError('');try{const image=await pickPrivatePhoto(profile.id,card.id);const current=store.getSnapshot();if(image&&current.state.cards.some(c=>c.id===card.id))store.dispatch({type:'card/update',id:card.id,patch:{images:[...(current.state.cards.find(c=>c.id===card.id)?.images??[]),image],updatedAt:now()}});}catch(e){setMediaError(e instanceof Error?e.message:'Photo could not be added.');}finally{setMediaBusy(false);}}}/>{mediaError?<Text variant="meta" tone="urgency">{mediaError}</Text>:null}<Field label="Reminder time · optional" placeholder="HH:mm" value={timeDraft?.id===card.id?timeDraft.text:card.reminder?.time??''} onChangeText={text=>setTimeDraft({id:card.id,text})} onBlur={()=>{const time=timeDraft?.id===card.id?timeDraft.text:card.reminder?.time??'';if(card.reminder&&(!time||/^([01]\d|2[0-3]):[0-5]\d$/.test(time))){patch({reminder:{...card.reminder,time:time||undefined}});setTimeDraft(null);}else if(time)setMediaError('Use HH:mm for the reminder time.');}}/>
-      <Button kind="danger" icon="trash" label="Delete card" onPress={() => Alert.alert('Delete this card?', undefined, [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: () => { store.dispatch({ type: 'card/delete', id: card.id }); onClose(); } }])} />
-      <View style={{ height: layout.rowGap }} />
+      {reminderOpen?<View style={{gap:8}}>
+        <DateField label="Reminder date" value={draft.reminder?.date} optional emptyLabel="Choose a date" onChange={d=>change({reminder:d?{date:d,time:draft.reminder?.time,timeZone:profile.timeZone}:undefined})}/>
+        {draft.reminder?<><TimeField label="Time (optional)" value={draft.reminder.time} onChange={time=>change({reminder:{...draft.reminder!,time}})}/>{textButton('Remove reminder',()=>change({reminder:undefined}))}</>:null}
+      </View>:null}
+      {mediaBusy?<Text variant="meta" tone="muted">Uploading image…</Text>:null}{error?<Text variant="meta" tone="urgency">{error}</Text>:null}
     </Sheet>
   );
 }
 
+/** Constellations.tsx "Delete card?" MuseModal. */
+function DeleteCard({card,store,onClose}:{card:BoardCard|null;store:BStore;onClose:()=>void}){
+  return <Sheet visible={!!card} title="Delete this card?" onClose={onClose}>
+    <Text variant="body" tone="muted">This permanently deletes this Sticky Board card. Your Notes are unaffected.</Text>
+    <View style={{flexDirection:'row',justifyContent:'flex-end',gap:8}}><MuseButton label="Keep card" onPress={onClose} style={{paddingHorizontal:18}}/><MuseButton label="Delete card" onPress={()=>{if(card)store.dispatch({type:'card/delete',id:card.id});onClose();}} style={{paddingHorizontal:18}}/></View>
+  </Sheet>;
+}

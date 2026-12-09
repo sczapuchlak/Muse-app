@@ -8,6 +8,7 @@ import { Icon } from './Icon';
 import { IconButton, tap } from './Controls';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { StarCluster } from './StarCluster';
+import { MuseModal } from './MuseModal';
 import { pageMantra } from '@/lib/page-header';
 import { fonts } from '@native/theme/tokens';
 import { layout, space } from '@native/theme/tokens';
@@ -101,30 +102,10 @@ export function Section({ title, detail, action, children, gap = layout.rowGap }
   );
 }
 
-/** Native iOS page sheet with a Cancel / title / Done bar. */
-export function Sheet({ visible, title, onClose, onDone, doneLabel = 'Save', doneDisabled, children, scrollEnabled = true }: { visible: boolean; title: string; onClose: () => void; onDone?: () => void; doneLabel?: string; doneDisabled?: boolean; children: React.ReactNode; scrollEnabled?: boolean }) {
-  const { theme } = useTheme();
-  const insets = useSafeAreaInsets();
-  return (
-    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-      <View style={{ flex: 1, backgroundColor: theme.c.background }}>
-        <Atmosphere />
-        <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: layout.gutter, paddingTop: 14, paddingBottom: 8 }}>
-          <Pressable accessibilityRole="button" onPress={onClose} hitSlop={10} style={{ minWidth: 70 }}><Text variant="body" tone="link">Cancel</Text></Pressable>
-          <View style={{ flex: 1, alignItems: 'center', gap: 4 }}>
-            <Text variant="heading" numberOfLines={1}>{title}</Text>
-            <AuraLine width={24} height={2} />
-          </View>
-          <View style={{ minWidth: 70, alignItems: 'flex-end' }}>
-            {onDone ? <Pressable accessibilityRole="button" disabled={doneDisabled} onPress={onDone} hitSlop={10}><Text variant="heading" tone="link" style={{ opacity: doneDisabled ? 0.4 : 1 }}>{doneLabel}</Text></Pressable> : null}
-          </View>
-        </View>
-        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-          <ScrollView scrollEnabled={scrollEnabled} contentContainerStyle={{ padding: layout.gutter, gap: space.md, paddingBottom: insets.bottom + 40 }} keyboardShouldPersistTaps="handled">{children}</ScrollView>
-        </KeyboardAvoidingView>
-      </View>
-    </Modal>
-  );
+/** Production's dialogs (MuseModal) on a phone: a floating glass card with the title, a × close, and, with `onDone`,
+ * the Cancel / primary footer. Not a full page. */
+export function Sheet({ visible, title, onClose, onDone, doneLabel = 'Save', doneDisabled, children, scrollEnabled = true, size }: { visible: boolean; title: string; onClose: () => void; onDone?: () => void; doneLabel?: string; doneDisabled?: boolean; children: React.ReactNode; scrollEnabled?: boolean; size?: 'auto' | 'tall' }) {
+  return <MuseModal visible={visible} title={title} onClose={onClose} onDone={onDone} doneLabel={doneLabel} doneDisabled={doneDisabled} scrollEnabled={scrollEnabled} size={size}>{children}</MuseModal>;
 }
 
 /** ‹ Today › stepper used by Today, Planner, Wellness. */
