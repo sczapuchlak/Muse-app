@@ -212,7 +212,7 @@ const LibraryRow = memo(function LibraryRow({ item, sessions, onOpen, selected }
  * MuseChoiceMenu with the web's own `valueLabel` trigger (e.g. "Sort", "24"): the same glass option list as the
  * native ChoiceMenu, the selected option checked, anchored under its trigger.
  */
-export function MenuButton<T extends string>({ label, trigger, value, options, onSelect, icon, height = 38, style, small, pill }: { label: string; trigger: string; value: T; options: readonly { id: T; label: string }[]; onSelect: (id: T) => void; icon?: IconName; height?: number; style?: object; /** three to a row on iPhone: tighter padding and type */ small?: boolean; /** Library toolbar: the .muse-lib-sort pill */ pill?: boolean }) {
+export function MenuButton<T extends string>({ label, trigger, value, options, onSelect, icon, height = 38, style, small, pill, tight }: { /** .muse-choice-trigger padding only (0 12px) */ tight?: boolean; label: string; trigger: string; value: T; options: readonly { id: T; label: string }[]; onSelect: (id: T) => void; icon?: IconName; height?: number; style?: object; /** three to a row on iPhone: tighter padding and type */ small?: boolean; /** Library toolbar: the .muse-lib-sort pill */ pill?: boolean }) {
   const { theme } = useTheme();
   const c = theme.c;
   const [open, setOpen] = useState(false);
@@ -220,7 +220,7 @@ export function MenuButton<T extends string>({ label, trigger, value, options, o
   const ref = React.useRef<React.ComponentRef<typeof View>>(null);
   return (
     <View ref={ref} style={style}>
-      {pill ? <LibPill label={trigger} chevron on={open} accessibilityLabel={`${label}: ${options.find((o) => o.id === value)?.label ?? trigger}`} onPress={() => ref.current?.measureInWindow((x, y, w, h) => { setAnchor({ x, y, w, h }); setOpen(true); })} /> : <MuseButton accessibilityLabel={`${label}: ${options.find((o) => o.id === value)?.label ?? trigger}`} selected={open} height={height} style={{ paddingHorizontal: small ? 2 : 10 }} onPress={() => ref.current?.measureInWindow((x, y, w, h) => { setAnchor({ x, y, w, h }); setOpen(true); })}>
+      {pill ? <LibPill label={trigger} chevron on={open} accessibilityLabel={`${label}: ${options.find((o) => o.id === value)?.label ?? trigger}`} onPress={() => ref.current?.measureInWindow((x, y, w, h) => { setAnchor({ x, y, w, h }); setOpen(true); })} /> : <MuseButton accessibilityLabel={`${label}: ${options.find((o) => o.id === value)?.label ?? trigger}`} selected={open} height={height} style={{ paddingHorizontal: small || tight ? (tight ? 0 : 2) : 10 }} onPress={() => ref.current?.measureInWindow((x, y, w, h) => { setAnchor({ x, y, w, h }); setOpen(true); })}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: small ? 3 : 5, flexShrink: 1, minWidth: 0 }}>
           {icon ? <Icon name={icon} size={15} color={open ? c.selectedText : c.text} /> : null}
           <Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: fonts.uiSemibold, fontSize: small ? 12 : 13, color: open ? c.selectedText : c.text }}>{trigger}</Text>
