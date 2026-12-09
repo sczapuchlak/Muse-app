@@ -202,7 +202,41 @@ Worktree `Muse-native-functional`. Nothing pushed, merged or deployed; no hosted
 
 - **Reading Plan** (`801ed1a`): the web's `ReadingPlans` (variant full) on a phone — header, Your reading intentions, the year side cards, month lineup (gallery / drag list), Other months, year view by month; Add books, Spin to add, Start reading, Move/Copy/Remove/reorder through the same plan RPCs. Sample mode seeds plans locally.
 - **Books dialogs** moved off the atmosphere `Sheet` onto `MuseDrawer` (solid surface). `MuseDrawer` gained an optional Cancel/primary footer (`onDone`, `doneLabel`, `doneDisabled`, `scrollEnabled`).
-- **Book search** (`e47237c`): Add a book = `BookSearch` + Quick Add + Which edition? + Add with details (edition row). Account mode calls the web's `/api/books/*` with the bearer token; sample mode uses `features/books/sampleCatalog.ts` (no hosted calls). Not ported: the Series tab and opening a series (native has no series page yet). Already read from Quick Add opens the details form set to Finished (the web opens Finish Book).
-- **Log several sessions** (`565637a`): `SessionRows` + `LogSessionsSheet` (FinishBook's log context) from Log reading. Not ported: "I finished the book with these sessions" toggle inside that sheet.
+- **Book search** (`e47237c`): Add a book = `BookSearch` + Quick Add + Which edition? + Add with details (edition row). Account mode calls the web's `/api/books/*` with the bearer token; sample mode uses `features/books/sampleCatalog.ts` (no hosted calls). Series tab and series pages were ported later the same day (see below); Already read now opens Finish Book.
+- **Log several sessions** (`565637a`): `SessionRows` + `LogSessionsSheet` (FinishBook's log context) from Log reading. "I finished the book with these sessions" is in Finish Book's log context (see below).
 - **Daily goal**: the Dashboard's Today row follows `.muse-dv3-today` (gradient count, ✦ when met, empty "No daily goal · + Daily goal") and opens `DailyGoalSheet` (the web's DailyGoalModal: presets, custom, Remove). Reading Plan's Daily reading opens it too.
 - **Shared change for Codex:** `components/DateField.tsx` has an optional `hideLabel` (caller draws its own label; default unchanged). The date itself is Apple's compact picker, which uses the system font on iPhone.
+
+## Fonts, Finish Book, Series, account, Routines, Spaces (Dec 8, late)
+
+- **Fonts** (`47fa2c4`): every TextInput, label and stray `fontWeight` now uses Fraunces (headings) or Plus Jakarta Sans (everything else). No system-font text is left in our screens. The only exception is Apple's compact date picker, which iOS draws itself.
+- **Finish Book** (`6d28a04`): `features/books/FinishBook.tsx` ports `components/whimsy/FinishBook.tsx` for every entry point: add, shelf, last page, timer, log and past read. It covers current or past read, dates suggested from sessions, validation, opinion and pages. In the log context, the "I finished the book with these sessions" toggle is there.
+- **Series** (`ef384cf`):
+  - `features/books/SeriesPage.tsx` and the route `app/(tabs)/books/series/[key].tsx` port `SeriesRoute`.
+  - The page has the hero, a progress card, a walnut shelf with fern and fairy lights, and a List/Grid view of the primary series. Quick add offers TBR, Reading and Read (Read opens Finish Book).
+  - Also ported: stars, Manage (refresh, correct, remove), additional works, collections and box sets, and the Correct installments drawer.
+  - Book search has a Books | Series tab. Series chips, badges and strip entries open the series.
+  - Sample mode seeds one populated-only series, `sample-series-anne`. The catalog returns nothing there, so no hosted calls happen.
+- **Account actions** (`c4ec0e9`):
+  - `features/more/AccountActions.tsx` adds Export my data (share sheet on iPhone, download on web) and Delete account (type DELETE, then sign out).
+  - Sample mode exports the local sample data. Delete is disabled there.
+  - **Web change, needs Staging deploy before it works in account mode:** `app/api/account/export` and `app/api/account/delete` now accept the app's bearer token. Cookie requests still require a trusted origin.
+  - Sign-in methods, Google Calendar and Stream still open the website.
+- **Routines** (`7b41f4d`):
+  - The runner is the Production one: the bead dial with a leading star, the five-control row, the Coming up card (Wait / Go now), the Up next rail and the step list.
+  - The Summary covers results, marks, a note, "Keep it for next time as", Save / Save and keep / Discard, and celebrate.
+  - Quiet (moon) is remembered on the device. Cues are haptics only: 3-2-1 ticks and a finish cue. The screen stays awake while timing.
+  - Routine paint has a Colours drawer (Theme or PaintPicker, border and accents).
+- **Spaces** (`4a071a6`):
+  - Information cards draw their saved look: paint and strength, left stripe or full outline, emoji tile, and title style. Ink switches dark or light by luminance.
+  - The card editor has Appearance (presets, background, border, emoji tile, title) and Save as card template.
+  - Add to this space lists My card templates. Space settings has My card templates (rename, reorder, delete), plus Move earlier and Move later.
+  - Sections and blocks have Move up and Move down.
+- **Not ported / blocked:**
+  - Muse sounds (routine cues, timer chime) need `expo-audio`.
+  - Saving share cards and Atlas keepsakes as images needs `react-native-view-shot`.
+  - Both need Stephanie's OK for `npx expo install expo-audio react-native-view-shot`.
+  - Full Spaces ListView parity (drag reorder, half-width layout editing).
+  - The web RoutineEditor's full layout.
+- **Shared files touched:** `components/*` is untouched in this batch. Changed shared files: `data/sampleBackend.ts` (series seed), `features/books/sampleCatalog.ts`, and web routes `app/api/account/{export,delete}/route.ts`.
+- **Verified:** native typecheck. Browser preview at 390px with populated samples: series page (list/grid, TBR add, Read opening Finish Book, Series search tab), export and delete drawer, routine runner (checkbox steps, timer, summary), and Spaces (settings, add a card from templates, appearance editor, save-template dialog). **Not verified:** a physical iPhone, account mode against Staging, and haptics (they only fire on a device).
