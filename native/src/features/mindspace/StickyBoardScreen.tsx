@@ -9,6 +9,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {useBoardLayout} from './useBoardLayout';
 import {arrange,moveCard,duplicateCard,cardSizes,type CardSize} from '@/lib/mindspace-board';
 import {DraggableList,moved} from '@native/components/DraggableList';
+import {FilterPill,MindspaceArchive,SearchPlus} from './MindspaceArchive';
 import { PrivatePhoto, pickPrivatePhoto } from './media';
 import { ChoiceMenu, MuseButton } from '@native/components/MusePrimitives';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -26,12 +27,13 @@ import { ModuleTabs, moduleTabs } from '@native/navigation/moduleTabs';
 import { useProfile } from '@native/data/session';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { accentColor } from '@native/theme/accent';
-import { layout } from '@native/theme/tokens';
+import { fonts, layout } from '@native/theme/tokens';
 
 type BStore = ReturnType<typeof stores.board>;
 
 /** Mindspace's Sticky Board (constellations): the web's ConstellationsStore and boardReducer, as two columns of cards. */
 export function StickyBoardScreen() {
+  const { theme } = useTheme();
   const [view, store] = useModule(stores.board);
   const phone=useWindowDimensions().width<=420;
   const layout=useBoardLayout(),[settings,setSettings]=useState(false),[dragging,setDragging]=useState(false),[editTag,setEditTag]=useState<string|null>(null),[tagName,setTagName]=useState('');
@@ -47,22 +49,32 @@ export function StickyBoardScreen() {
   const columns = phone||filter.layout==='list'?[cards]:[cards.filter((_, i) => i % 2 === 0), cards.filter((_, i) => i % 2 === 1)];
   const create = () => { const c = newBoardCard(crypto.randomUUID(), new Date().toISOString()); store.dispatch({ type: 'card/save', card: c }); setEditing(c); };
   return (
-    <Screen title="Mindspace" back toolbar={<MindspaceNav current="board"/>} actions={<><SaveStatus view={view} /><IconButton icon="settings" label="Board settings" onPress={()=>setSettings(true)}/><IconButton icon="plus" filled label="New card" onPress={create} /></>} onRefresh={() => refresh(store)}>
+    <Screen title="Mindspace" back toolbar={<MindspaceNav current="board"/>} actions={<SaveStatus view={view} />} onRefresh={() => refresh(store)}>
       {view.error ? <ErrorState message={view.error} onRetry={() => store.retry()} onDiscard={view.conflict ? () => void store.discard() : undefined} /> : null}
-      {!view.loaded && !view.error ? <Loading /> : null}
-      <Field placeholder="Search the board" value={filter.query} onChangeText={(query) => setFilter({ ...filter, query })} clearButtonMode="while-editing" />
-      <View style={{flexDirection:'row',gap:8}}><ChoiceMenu label="Board kind" value={filter.kind} options={[{id:'all',label:'All cards'},{id:'text',label:'Text'},{id:'checklist',label:'Checklists'},{id:'image',label:'Photos'}]} onSelect={kind=>setFilter({...filter,kind})} style={{flex:1}}/><ChoiceMenu label="Board sort" value={filter.sort} options={[{id:'newest',label:'Newest'},{id:'updated',label:'Last edited'},{id:'oldest',label:'Oldest'},{id:'pinned',label:'Pinned first'},{id:'custom',label:'Your arrangement'}]} onSelect={sort=>setFilter({...filter,sort})} style={{flex:1}}/></View>
-      <ChoiceMenu label="Board layout" value={filter.layout} options={[{id:'masonry',label:'Masonry'},{id:'compact',label:'Compact'},{id:'list',label:'List'},{id:'date',label:'By date'},{id:'tag',label:'By tag'}]} onSelect={mode=>setFilter({...filter,layout:mode})}/>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-        <Chip label="Pinned" selected={filter.pinned} onPress={() => setFilter({ ...filter, pinned: !filter.pinned })} />
-        <Chip label="Reminders" selected={filter.reminders} onPress={() => setFilter({ ...filter, reminders: !filter.reminders })} />
-        {view.state.tags.map((t) => { const on = filter.tagIds.includes(t.id); return <Chip key={t.id} label={`#${t.name}`} selected={on} onPress={() => setFilter({ ...filter, tagIds: on ? filter.tagIds.filter((x) => x !== t.id) : [...filter.tagIds, t.id] })} />; })}
+      {/* Constellations.tsx: one archive container — the Sticky Board hero, search with + beside it, the filter row, the tools, then the board */}
+      <MindspaceArchive kicker="Sticky Board" title="Everything on your mind">
+      <SearchPlus label="Search Sticky Board" placeholder="Search your thoughts..." value={filter.query} onChangeText={(query) => setFilter({ ...filter, query })} plusLabel="New card" onPlus={create} />
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingVertical: 2 }}>
+        <FilterPill label="All thoughts" on={!filter.tagIds.length && filter.kind === 'all' && !filter.reminders && !filter.pinned} onPress={() => setFilter({ ...filter, tagIds: [], kind: 'all', reminders: false, pinned: false })} />
+        <FilterPill label="Checklists" on={filter.kind === 'checklist'} onPress={() => setFilter({ ...filter, kind: filter.kind === 'checklist' ? 'all' : 'checklist' })} />
+        <FilterPill label="Reminders" on={filter.reminders} onPress={() => setFilter({ ...filter, reminders: !filter.reminders })} />
+        {view.state.tags.map((t) => { const on = filter.tagIds.includes(t.id); return <FilterPill key={t.id} label={`#${t.name}`} on={on} onPress={() => setFilter({ ...filter, tagIds: on ? filter.tagIds.filter((x) => x !== t.id) : [...filter.tagIds, t.id] })} />; })}
+        <FilterPill dashed label="+ Add Tag" onPress={() => setSettings(true)} />
+        <FilterPill dashed label="Edit Tags" onPress={() => setSettings(true)} />
       </ScrollView>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}>
+        <Text style={{ flex: 1, minWidth: 90, fontFamily: fonts.ui, fontSize: 12.5, color: theme.c.muted }}>{!view.loaded ? 'Loading Sticky Board…' : `${cards.length} ${cards.length === 1 ? 'thought' : 'thoughts'}`}</Text>
+        <ChoiceMenu chip label="View options" value={filter.layout} options={[{id:'masonry',label:'Board'},{id:'compact',label:'Compact'},{id:'list',label:'List'},{id:'date',label:'Group by date'},{id:'tag',label:'Group by tag'}]} onSelect={mode=>setFilter({...filter,layout:mode})}/>
+        <ChoiceMenu chip label="Sort cards" value={filter.sort} options={[{id:'newest',label:'Newest created'},{id:'oldest',label:'Oldest created'},{id:'updated',label:'Recently updated'},{id:'pinned',label:'Pinned first'},{id:'custom',label:'Your arrangement'}]} onSelect={sort=>setFilter({...filter,sort})}/>
+        <ChoiceMenu chip icon="filter" label="Card type" value={filter.kind} options={[{id:'all',label:'All types'},{id:'text',label:'Text'},{id:'checklist',label:'Checklists'},{id:'image',label:'Photos'}]} onSelect={kind=>setFilter({...filter,kind})}/>
+        <IconButton icon="settings" label="Board settings" onPress={()=>setSettings(true)}/>
+      </View>
       {view.loaded && !cards.length ? <Card><Empty icon="pin" title="A clear board" detail="Little notes, lists and reminders." action={{ label: 'New card', onPress: create }} /></Card> : null}
       {layout.error?<ErrorState message={layout.error} onRetry={layout.retry}/>:null}
       {filter.layout==='date'||filter.layout==='tag'?<View style={{gap:10}}>{[...new Set(cards.map(c=>filter.layout==='date'?c.createdAt.slice(0,10):primaryTag(view.state,c)?.name??'Untagged'))].map(group=><View key={group} style={{gap:8}}><Text variant="label">{filter.layout==='tag'&&group!=='Untagged'?'#':''}{group}</Text>{cards.filter(c=>(filter.layout==='date'?c.createdAt.slice(0,10):primaryTag(view.state,c)?.name??'Untagged')===group).map(c=><BoardTile key={c.id} card={c} store={store} paints={layout.layout.tagPaints} showDates={layout.layout.settings.showDates} compactText={layout.layout.settings.compactText} size={layout.layout.sizes[c.id]??'standard'} onOpen={()=>setEditing(c)}/>)}</View>)}</View>:hasWide?<View style={{gap:10}}>{rows.map((row,i)=><View key={i} style={{flexDirection:'row',gap:10}}>{row.map(c=><View key={c.id} style={{flex:1}}><BoardTile card={c} store={store} paints={layout.layout.tagPaints} showDates={layout.layout.settings.showDates} compactText={layout.layout.settings.compactText||filter.layout==='compact'} size={layout.layout.sizes[c.id]??'standard'} onOpen={()=>setEditing(c)}/></View>)}</View>)}</View>:<View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
         {columns.map((col, ci) => <View key={ci} style={{ flex: 1, gap: 10 }}>{col.map((c) => <BoardTile key={c.id} card={c} store={store} paints={layout.layout.tagPaints} showDates={layout.layout.settings.showDates} compactText={layout.layout.settings.compactText||filter.layout==='compact'} size={layout.layout.sizes[c.id]??'standard'} onOpen={() => setEditing(c)} />)}</View>)}
       </View>}
+      </MindspaceArchive>
       <CardSheet card={editing ? view.state.cards.find((c) => c.id === editing.id) ?? null : null} store={store} onSize={size=>{if(!editing)return;void layout.save({...layout.layout,sizes:{...layout.layout.sizes,[editing.id]:size}});}} size={editing?layout.layout.sizes[editing.id]??'standard':'standard'} onMove={by=>{if(!editing)return;const at=cards.findIndex(c=>c.id===editing.id);setFilter({...filter,sort:'custom'});void layout.save({...layout.layout,order:moveCard(cards.map(c=>c.id),layout.layout.order,editing.id,at+by)});}} onClose={() => { setEditing(null); store.flush(); }} />
       <Sheet visible={settings} title="Board settings" onClose={()=>setSettings(false)} scrollEnabled={!dragging}><MuseButton label="Show dates" selected={layout.layout.settings.showDates} disabled={!layout.ready||layout.busy} onPress={()=>void layout.save({...layout.layout,settings:{...layout.layout.settings,showDates:!layout.layout.settings.showDates}})}/><MuseButton label="Compact text" selected={layout.layout.settings.compactText} disabled={!layout.ready||layout.busy} onPress={()=>void layout.save({...layout.layout,settings:{...layout.layout.settings,compactText:!layout.layout.settings.compactText}})}/><Text variant="label">Tags</Text>{view.state.tags.map(t=><View key={t.id} style={{gap:6}}><View style={{flexDirection:'row',gap:7,alignItems:'center'}}><Text variant="body" style={{flex:1}}>#{t.name}</Text><MuseButton label={`Edit #${t.name}`} onPress={()=>{setEditTag(t.id);setTagName(t.name);}}/><MuseButton label={`Delete #${t.name}`} onPress={()=>Alert.alert('Delete tag?','Your cards stay intact.',[{text:'Keep',style:'cancel'},{text:'Delete',style:'destructive',onPress:()=>store.dispatch({type:'tag/delete',id:t.id})}])}/></View>{editTag===t.id?<><Field label="Tag name" value={tagName} onChangeText={setTagName}/><View style={{flexDirection:'row',gap:6,flexWrap:'wrap'}}>{noteAccents.map(color=><Chip key={color} label={color} selected={t.color===color} onPress={()=>store.dispatch({type:'tag/save',tag:{...t,color}})}/>)}</View><MuseButton label="Save board tag" disabled={!hashtag(tagName)||view.state.tags.some(x=>x.id!==t.id&&x.name===hashtag(tagName))} onPress={()=>{store.dispatch({type:'tag/save',tag:{...t,name:hashtag(tagName)}});setEditTag(null);}}/></>:null}</View>)}<Text variant="label">Your arrangement</Text><DraggableList items={cards} keyOf={c=>c.id} render={c=><Text variant="body">{c.title||c.text.slice(0,50)||'Card'}</Text>} onDragging={setDragging} onMove={(from,to)=>{if(!layout.ready||layout.busy)return;setFilter({...filter,sort:'custom'});void layout.save({...layout.layout,order:[...moved(cards,from,to).map(c=>c.id),...layout.layout.order.filter(id=>!cards.some(c=>c.id===id))]});}}/><MuseButton label="Reset arrangement" disabled={!layout.ready||layout.busy} onPress={()=>Alert.alert('Reset arrangement?','Your cards and their content stay intact.',[{text:'Keep',style:'cancel'},{text:'Reset',onPress:()=>void layout.save({...layout.layout,order:[],sizes:{},phoneWide:[]})}])}/></Sheet>
     </Screen>

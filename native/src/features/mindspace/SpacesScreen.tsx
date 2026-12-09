@@ -29,6 +29,7 @@ import {accentColor} from '@native/theme/accent';
 import {PrivatePhoto} from './media';
 import {BlockEditor,SectionEditor,SpaceEditor,SpaceItemEditor} from './SpacesForms';
 import {TemplateChoices,TemplateManager} from './SpaceCardTools';
+import {FilterPill,MindspaceArchive,SearchPlus} from './MindspaceArchive';
 import {moveList} from './spacesStore';
 import {addItem,copyList,deleteBlock,deleteList,deleteSection,loadSpaces,saveBlock,saveList,saveSection,toggleItem,updateItem,useSpaces} from './spacesStore';
 export {loadSpaces} from './spacesStore';
@@ -36,10 +37,20 @@ export {loadSpaces} from './spacesStore';
 export function SpacesScreen(){
  const s=useSpaces(),today=useToday(),[query,setQuery]=useState(''),[scope,setScope]=useState('active'),[sort,setSort]=useState('manual'),[editing,setEditing]=useState<ReturnType<typeof useSpaces>['lists'][number]|'new'|null>(null);
  const lists=s.lists.filter(l=>(scope==='templates'?l.isTemplate:!l.isTemplate&&(scope==='archive'?!!l.archivedAt:!l.archivedAt))&&[l.title,l.description].join(' ').toLowerCase().includes(query.trim().toLowerCase())).sort((a,b)=>Number(b.pinned)-Number(a.pinned)||(sort==='title'?a.title.localeCompare(b.title):sort==='updated'?b.updatedAt.localeCompare(a.updatedAt):a.position-b.position));
- return <Screen title="Mindspace" back toolbar={<MindspaceNav current="spaces"/>} actions={<IconButton icon="plus" filled label="New space" onPress={()=>setEditing('new')}/>} onRefresh={()=>void loadSpaces()}>
-  {s.error?<ErrorState message={s.error} onRetry={()=>void loadSpaces()}/>:null}{!s.loaded&&!s.error?<Loading/>:null}<Field accessibilityLabel="Search spaces" placeholder="Search spaces" value={query} onChangeText={setQuery}/><View style={{flexDirection:'row',gap:8}}><ChoiceMenu label="Spaces view" value={scope} options={[{id:'active',label:'My spaces'},{id:'archive',label:'Archived'},{id:'templates',label:'Templates'}]} onSelect={setScope} style={{flex:1}}/><ChoiceMenu label="Spaces sort" value={sort} options={[{id:'manual',label:'My order'},{id:'title',label:'Name A–Z'},{id:'updated',label:'Last edited'}]} onSelect={setSort} style={{flex:1}}/></View>
-  {lists.map(l=><View key={l.id} style={{gap:6}}><SpaceLibraryCard list={l} items={s.items.filter(i=>i.listId===l.id)} sections={s.sections.filter(sec=>sec.listId===l.id)} blocks={s.blocks.filter(b=>b.listId===l.id)} events={s.events} today={today} onOpen={()=>router.push({pathname:'/mindspace/space/[id]',params:{id:l.id}})} onSettings={()=>setEditing(l)}/>{scope==='templates'?<MuseButton label="Use template" onPress={async()=>{const id=await copyList(l.id,{title:l.title,isTemplate:false,today});if(id)router.push({pathname:'/mindspace/space/[id]',params:{id}});}}/>:null}</View>)}
-  {s.loaded&&!lists.length?<Empty icon="notes" title={query?'No spaces match':'A space for what matters'} action={{label:'New space',onPress:()=>setEditing('new')}}/>:null}
+ const counts={active:s.lists.filter(l=>!l.isTemplate&&!l.archivedAt).length,templates:s.lists.filter(l=>l.isTemplate).length,archive:s.lists.filter(l=>!l.isTemplate&&!!l.archivedAt).length};
+ return <Screen title="Mindspace" back toolbar={<MindspaceNav current="spaces"/>} onRefresh={()=>void loadSpaces()}>
+  {s.error?<ErrorState message={s.error} onRetry={()=>void loadSpaces()}/>:null}
+  {/* Lists.tsx: one archive container — the Spaces hero, search with + beside it, the scopes with sort, then the spaces */}
+  <MindspaceArchive kicker="Spaces" title="A space for everything you’re planning">
+   <SearchPlus label="Search spaces" placeholder="Search spaces…" value={query} onChangeText={setQuery} plusLabel="New space" onPlus={()=>setEditing('new')}/>
+   <View style={{flexDirection:'row',alignItems:'center',gap:8}}>
+    <View style={{flex:1,flexDirection:'row',flexWrap:'wrap',gap:6}}>{(['active','templates','archive'] as const).map(x=><FilterPill key={x} label={x==='active'?'Spaces':x==='templates'?'Templates':'Archived'} count={counts[x]} on={scope===x} onPress={()=>setScope(x)}/>)}</View>
+    <ChoiceMenu chip icon="sort" label="Spaces sort" value={sort} options={[{id:'manual',label:'My order'},{id:'title',label:'Name A–Z'},{id:'updated',label:'Last edited'}]} onSelect={setSort}/>
+   </View>
+   {!s.loaded&&!s.error?<Loading/>:null}
+   {lists.map(l=><View key={l.id} style={{gap:6}}><SpaceLibraryCard list={l} items={s.items.filter(i=>i.listId===l.id)} sections={s.sections.filter(sec=>sec.listId===l.id)} blocks={s.blocks.filter(b=>b.listId===l.id)} events={s.events} today={today} onOpen={()=>router.push({pathname:'/mindspace/space/[id]',params:{id:l.id}})} onSettings={()=>setEditing(l)}/>{scope==='templates'?<MuseButton label="Use template" onPress={async()=>{const id=await copyList(l.id,{title:l.title,isTemplate:false,today});if(id)router.push({pathname:'/mindspace/space/[id]',params:{id}});}}/>:null}</View>)}
+   {s.loaded&&!lists.length?<Empty icon="notes" title={query?'Nothing by that name':scope==='active'?'A space for everything you’re planning.':scope==='templates'?'No templates yet':'Nothing archived'} action={scope==='active'&&!query?{label:'New space',onPress:()=>setEditing('new')}:undefined}/>:null}
+  </MindspaceArchive>
   {editing?<SpaceEditor key={editing==='new'?'new':editing.id} initial={editing} today={today} onClose={()=>setEditing(null)} onCreated={id=>router.push({pathname:'/mindspace/space/[id]',params:{id}})}/>:null}
  </Screen>;
 }
