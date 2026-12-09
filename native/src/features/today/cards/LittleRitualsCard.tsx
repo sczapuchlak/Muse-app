@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { flexible, ritualCell, ritualOpportunity, weeklyDays, type RitualDefinition } from '@/lib/rituals';
 import { Text } from '@native/components/Text';
@@ -34,7 +34,8 @@ export function LittleRitualsCard({ date, today }: { date: string; today: string
   return (
     <DailyCard tone={7}>
       <CardHeading title="Little Rituals" actions={small(view.loaded ? `${completed} of ${scheduled.length - weekly}${weekly ? ` daily · ${weekly} weekly` : ''}` : 'Loading…')} />
-      <View accessibilityLabel="Scheduled rituals" style={{ paddingTop: 12, paddingHorizontal: 4 }}>
+      {/* LittleRituals.css: the card stops at 30rem and the list scrolls inside it (heading and footer stay put). */}
+      <ScrollView accessibilityLabel="Scheduled rituals" nestedScrollEnabled showsVerticalScrollIndicator style={{ maxHeight: rem(30) - 112, flexGrow: 0 }} contentContainerStyle={{ paddingTop: 12, paddingHorizontal: 4, paddingBottom: 4 }}>
         {!view.loaded ? <CardDescription>{view.error ? 'Rituals could not load. Pull to refresh.' : 'Loading your rituals…'}</CardDescription>
           : !scheduled.length ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><DailyArt kind="rituals" ink={chartOf(theme, 7)} /><View style={{ flex: 1 }}><CardDescription>A little room today. {state.rituals.length ? 'No rituals scheduled.' : 'Your rituals will appear here.'}</CardDescription></View></View>
             : groups.map(({ group, rituals }, gi) => {
@@ -59,7 +60,7 @@ export function LittleRitualsCard({ date, today }: { date: string; today: string
                 </View>
               );
             })}
-      </View>
+      </ScrollView>
       <View style={{ flexDirection: 'row', justifyContent: 'flex-end', paddingTop: 8, marginTop: 8, borderTopWidth: 1, borderTopColor: c.divider }}>
         <Pressable accessibilityRole="link" onPress={() => { tap(); openModule('/rituals'); }} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 32, paddingVertical: 5, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceControl }}>
           <Text style={{ fontFamily: fonts.uiSemibold, fontSize: rem(0.76), color: c.text }}>View Rituals</Text>
