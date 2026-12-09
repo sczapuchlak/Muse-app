@@ -1,9 +1,12 @@
 import React, { useEffect, useState, useSyncExternalStore } from 'react';
-import { Alert, AppState, View } from 'react-native';
+import { Alert, AppState, Pressable, TextInput, View } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Haptics from 'expo-haptics';
 import type { Book, ReadingSession } from '@/lib/whimsy/models';
 import type { ReadingTimer } from '@/lib/whimsy/books';
-import { bookPosition, closeRunningSegment, effectiveTimerSegments, sittingClock, resolveReadingProgress } from '@/lib/whimsy/books';
+import { bookPosition, closeRunningSegment, effectiveTimerSegments, sittingClock, resolveReadingProgress, localReadingInstant, goalProgress, goalWindow } from '@/lib/whimsy/books';
+import type { ReadingGoal } from '@/lib/whimsy/models';
+import { readingByDay } from '@/lib/whimsy/integrations';
 import { readReadingTimer, startBookReadingTimer, saveReadingTimer, discardReadingTimer } from '@/lib/whimsy/reading-timer';
 import { saveWhimsyRecord } from '@/lib/whimsy/persistence';
 import { shelfMove, openReadId, newCycleId } from '@/lib/whimsy/reading-cycles';
@@ -13,6 +16,10 @@ import { Card } from '@native/components/Surfaces';
 import { Text } from '@native/components/Text';
 import { Button, Chip, Field, Segmented } from '@native/components/Controls';
 import { Sheet } from '@native/components/Screen';
+import { DateField, TimeField } from '@native/components/DateField';
+import { useCelebrate } from '@native/components/NativeCelebrations';
+import { MuseButton, rem } from '@native/components/MusePrimitives';
+import { fonts } from '@native/theme/tokens';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { supabase } from '@native/lib/supabase';
 import { Cover } from './shared';
@@ -73,6 +80,34 @@ export const closeTimer = () => run(async () => { const t = state.timer!; const 
 /** An overlong unbroken stretch is confirmed (kept) or trimmed before it can be saved (the web's recovery step). */
 export const keepStretch = (start: string) => run(async () => { const t = state.timer!; await write({ ...base(t), phase: t.phase, ...(t.runningSince ? { runningSince: t.runningSince } : {}), confirmedSince: [...(t.confirmedSince ?? []), start] } as never, `keep:${t.sessionId}:${t.revision}`); });
 export const trimStretch = (stretch: ReturnType<typeof unconfirmedLongStretch>, minutes: number) => run(async () => { const t = state.timer!; if (!stretch) return; const end = new Date(Date.parse(stretch.start) + minutes * 60000).toISOString(); await write({ ...base(t), phase: t.phase === 'running' ? 'paused' : t.phase, correctedSegments: correctStretch(effectiveTimerSegments(t), stretch, end) } as never, `trim:${t.sessionId}:${t.revision}`); });
+export type StretchResolution = { kind: 'keep' } | { kind: 'end'; end: string } | { kind: 'discard' };
+/**
+ * Bookshelf.tsx resolveStretch: applies the reader's answer about one long stretch; earlier recorded reading is never
+ * removed. When the question came from Pause or End sitting, that action follows on the timer the server confirmed.
+ */
+export const resolveStretch = (stretch: NonNullable<ReturnType<typeof unconfirmedLongStretch>>, resolution: StretchResolution, reason: 'pause' | 'finish' | 'check') => run(async () => {
+  const t = state.timer!; const b = { ...base(t), confirmedSince: [...new Set([...(t.confirmedSince ?? []), stretch.start])] }, key = `stretch:${t.sessionId}:${t.revision}:${resolution.kind}`;
+  if (stretch.open) {
+    if (resolution.kind === 'keep') await write({ ...b, phase: 'running', runningSince: t.runningSince } as never, key);
+    else await write({ ...b, phase: 'paused', segments: resolution.kind === 'end' ? [...t.segments, ...closeRunningSegment(stretch.start, resolution.end)] : t.segments } as never, key);
+  } else {
+    const corrected = resolution.kind === 'keep' ? t.correctedSegments : correctStretch(effectiveTimerSegments(t), stretch, resolution.kind === 'end' ? resolution.end : null);
+    await write({ ...b, phase: t.phase, ...(t.phase === 'running' ? { runningSince: t.runningSince } : {}), ...(corrected ? { correctedSegments: corrected } : {}) } as never, key);
+  }
+  pending = null;
+  const u = state.timer;
+  if (u && (reason === 'pause' || reason === 'finish') && ['running', 'paused'].includes(u.phase)) {
+    const now = new Date().toISOString(), segments = u.phase === 'running' && u.runningSince ? [...u.segments, ...closeRunningSegment(u.runningSince, now)] : u.segments;
+    if (reason === 'pause' && u.phase === 'running') { await write({ ...base(u), segments, phase: 'paused' } as never, `pause:${u.sessionId}:${u.revision}`); pending = null; }
+    if (reason === 'finish') {
+      const next = unconfirmedLongStretch({ ...u, segments, phase: 'paused' } as ReadingTimer, Date.now());
+      if (next) { if (u.phase === 'running') { await write({ ...base(u), segments, phase: 'paused' } as never, `pause:${u.sessionId}:${u.revision}`); pending = null; } return { next }; }
+      await write({ ...base(u), segments, phase: 'finishing' } as never, `finish:${u.sessionId}:${u.revision}`); pending = null;
+    }
+  }
+  return { message: resolution.kind === 'keep' ? 'Kept the whole stretch.' : resolution.kind === 'end' ? 'Stretch corrected.' : 'That stretch was removed; earlier reading is kept.' };
+});
+
 /** Saves the sitting as a reading session (its own command id), then clears the timer only if nothing else changed it. */
 export const saveSitting = (book: Book, sessions: ReadingSession[], mode: 'position' | 'pages', value: number, notes: string, onBooks: () => void) => run(async () => {
   let t = state.timer!; if (!['finishing', 'saving'].includes(t.phase)) throw Error('End the sitting first.');
@@ -95,16 +130,24 @@ export function ReadingTimerCard({ books, sessions, onBooks }: { books: Book[]; 
   const [mode, setMode] = useState<'position' | 'pages'>('position');
   const [value, setValue] = useState('');
   const [notes, setNotes] = useState('');
+  const [recovery, setRecovery] = useState<{ reason: 'pause' | 'finish'; stretch: NonNullable<ReturnType<typeof unconfirmedLongStretch>> } | null>(null);
+  const [note, setNote] = useState('');
+  const celebrate = useCelebrate();
   useEffect(() => { if (v.timer?.phase !== 'running') return; const id = setInterval(() => setTick(Date.now()), 1000); return () => clearInterval(id); }, [v.timer?.phase]);
-  const t = v.timer; if (!t) return v.error ? <Text variant="meta" tone="urgency">{v.error}</Text> : null;
-  const book = books.find((b) => b.id === t.bookId);
-  const clock = sittingClock(t, tick);
-  const stretch = unconfirmedLongStretch(t, tick);
-  const ending = t.phase === 'finishing' || t.phase === 'saving';
-  const askStretch = (then: () => void) => stretch ? Alert.alert('Were you reading the whole time?', `This sitting ran ${Math.round(stretch.seconds / 60)} minutes without a pause.`, [
-    { text: 'Yes, keep it', onPress: () => void keepStretch(stretch.start).then(then) },
-    { text: 'I stopped after 30 min', onPress: () => void trimStretch(stretch, 30).then(then) },
-    { text: 'Cancel', style: 'cancel' }]) : then();
+  const t = v.timer;
+  const book = t ? books.find((b) => b.id === t.bookId) : undefined;
+  const clock = t ? sittingClock(t, tick) : { label: '', elapsed: 0, overtime: false };
+  const stretch = t ? unconfirmedLongStretch(t, tick) : null;
+  const ending = t?.phase === 'finishing' || t?.phase === 'saving';
+  // An overlong unbroken stretch asks before Pause/End (Bookshelf.tsx timerAction → TimerRecovery).
+  const askStretch = (reason: 'pause' | 'finish', then: () => void) => { if (stretch && (reason === 'finish' || stretch.open)) setRecovery({ reason, stretch }); else then(); };
+  // Timed sittings: the target moment celebrates once per sitting (persisted, like the web's localStorage key).
+  useEffect(() => {
+    if (!t?.targetMinutes || !['running', 'paused'].includes(t.phase) || recovery || stretch || clock.elapsed < t.targetMinutes * 60) return;
+    const key = `muse.reading.target.${t.sessionId}`; if (celebrated.has(key)) return; celebrated.add(key);
+    void AsyncStorage.getItem(key).then((seen) => { if (seen === 'reached') return; void AsyncStorage.setItem(key, 'reached'); celebrate({ kind: 'starburst', stars: 4, key, message: 'Your reading target is here. Keep going if the chapter calls.', detail: 'Your timer is now counting overtime.' }); void gentleReadingHaptic(); }).catch(() => undefined);
+  }, [t?.sessionId, t?.targetMinutes, t?.phase, clock.elapsed >= (t?.targetMinutes ?? Infinity) * 60, !!recovery, !!stretch]);
+  if (!t) return v.error ? <Text variant="meta" tone="urgency">{v.error}</Text> : null;
   return (
     <Card>
       <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
@@ -117,12 +160,14 @@ export function ReadingTimerCard({ books, sessions, onBooks }: { books: Book[]; 
       </View>
       {!ending ? (
         <View style={{ flexDirection: 'row', gap: 6, marginTop: 8 }}>
-          <Button compact style={{ flex: 1 }} label={t.phase === 'running' ? 'Pause' : 'Resume'} icon={t.phase === 'running' ? 'pause' : 'play'} busy={v.busy} onPress={() => (t.phase === 'running' ? (stretch?.open ? askStretch(() => void pauseTimer()) : void pauseTimer()) : void resumeTimer())} />
-          <Button compact kind="secondary" style={{ flex: 1 }} label="End sitting" onPress={() => askStretch(() => void closeTimer())} />
+          <Button compact style={{ flex: 1 }} label={t.phase === 'running' ? 'Pause' : 'Resume'} icon={t.phase === 'running' ? 'pause' : 'play'} busy={v.busy} onPress={() => (t.phase === 'running' ? askStretch('pause', () => void pauseTimer()) : void resumeTimer())} />
+          <Button compact kind="secondary" style={{ flex: 1 }} label="End sitting" onPress={() => askStretch('finish', () => void closeTimer())} />
           <Button compact kind="ghost" label="Discard" onPress={() => Alert.alert('Discard this session?', 'Nothing from this sitting is saved; a status change it made is restored.', [{ text: 'Keep it', style: 'cancel' }, { text: 'Discard', style: 'destructive', onPress: () => void discardTimer(onBooks) }])} />
         </View>
       ) : null}
       {v.error ? <Text variant="meta" tone="urgency">{v.error}</Text> : null}
+      {note ? <Text variant="meta" tone="muted">{note}</Text> : null}
+      {recovery ? <TimerRecovery key={`${recovery.stretch.start}:${recovery.stretch.open}`} stretch={recovery.stretch} timeZone={t.timeZone} bookTitle={book?.title ?? 'this book'} busy={v.busy} onClose={() => setRecovery(null)} onResolve={(r) => { const reason = recovery.reason; void resolveStretch(recovery.stretch, r, reason).then((out) => { if (!out) return; if ('next' in out && out.next) setRecovery({ reason: 'finish', stretch: out.next }); else { setRecovery(null); if ('message' in out && out.message) setNote(out.message); } }); }} /> : null}
       <Sheet visible={ending && !!book} title="A little more of the story explored" onClose={() => undefined} onDone={() => book && void saveSitting(book, sessions, mode, Number(value || 0), notes, onBooks)} doneLabel="Save" doneDisabled={v.busy || (!value && t.phase !== 'saving')}>
         <Text variant="meta" tone="muted">{clock.label} · started on page {t.startingPage ?? 0}</Text>
         {t.phase !== 'saving' ? <>
@@ -135,5 +180,87 @@ export function ReadingTimerCard({ books, sessions, onBooks }: { books: Book[]; 
         <Button kind="ghost" label="Keep reading" onPress={() => void resumeTimer()} disabled={t.phase === 'saving'} />
       </Sheet>
     </Card>
+  );
+}
+
+const celebrated = new Set<string>();
+// lib/whimsy/reading-haptics: off unless chosen; the same key as the web, kept on this device.
+const HAPTICS_KEY = 'muse.reading.haptics';
+let hapticsOn: boolean | null = null;
+const hapticsListeners = new Set<() => void>();
+void AsyncStorage.getItem(HAPTICS_KEY).then((v) => { hapticsOn = v === 'on'; hapticsListeners.forEach((l) => l()); }).catch(() => undefined);
+export function useReadingHaptics(): [boolean, (on: boolean) => void] {
+  const on = useSyncExternalStore((l) => { hapticsListeners.add(l); return () => hapticsListeners.delete(l); }, () => !!hapticsOn);
+  return [on, (next) => { hapticsOn = next; hapticsListeners.forEach((l) => l()); void AsyncStorage.setItem(HAPTICS_KEY, next ? 'on' : 'off').catch(() => undefined); }];
+}
+async function gentleReadingHaptic() { if (!hapticsOn || AppState.currentState !== 'active') return; await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => undefined); }
+
+const hoursLabel = (seconds: number) => { const m = Math.round(seconds / 60), h = Math.floor(m / 60), r = m % 60; return h ? `${h} hour${h === 1 ? '' : 's'}${r ? ` ${r} minute${r === 1 ? '' : 's'}` : ''}` : `${r} minute${r === 1 ? '' : 's'}`; };
+const localParts = (iso: string, zone: string) => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(iso)).map((x) => [x.type, x.value])); return { date: `${p.year}-${p.month}-${p.day}`, time: `${p.hour}:${p.minute}` }; };
+const stretchClock = (iso: string, zone: string) => new Intl.DateTimeFormat(undefined, { timeZone: zone, weekday: 'short', hour: 'numeric', minute: '2-digit' }).format(new Date(iso));
+
+/**
+ * components/whimsy/TimerRecovery.tsx: asks before an uninterrupted stretch longer than the threshold is saved as
+ * reading. Keeping it is a first-class answer; it can be corrected by when you stopped or how long you read, or that
+ * stretch alone discarded. Nothing is discarded without a choice.
+ */
+function TimerRecovery({ stretch, timeZone, bookTitle, busy, onResolve, onClose }: { stretch: NonNullable<ReturnType<typeof unconfirmedLongStretch>>; timeZone: string; bookTitle: string; busy: boolean; onResolve: (r: StretchResolution) => void; onClose: () => void }) {
+  const startMs = Date.parse(stretch.start), endMs = Date.parse(stretch.end);
+  const [minutes, setMinutes] = useState(''), [stopAt, setStopAt] = useState(() => localParts(new Date(Math.min(endMs, startMs + 60 * 60000)).toISOString(), timeZone)), [mode, setMode] = useState<'end' | 'minutes'>('end'), [error, setError] = useState('');
+  function correctedEnd() {
+    if (mode === 'minutes') { const m = Number(minutes); if (!Number.isFinite(m) || m <= 0) throw Error('Enter how many minutes you read.'); const end = startMs + m * 60000; if (end > endMs) throw Error(`That is longer than the ${hoursLabel(stretch.seconds)} the timer ran.`); return new Date(end).toISOString(); }
+    const end = Date.parse(localReadingInstant(stopAt.date, stopAt.time, timeZone)); if (end <= startMs) throw Error('Choose a time after the stretch began.'); if (end > endMs) throw Error('Choose a time before the timer stopped.'); return new Date(end).toISOString();
+  }
+  return (
+    <Sheet visible title="Were you reading the whole time?" onClose={onClose}>
+      <Text variant="body">Your timer for <Text style={{ fontFamily: fonts.uiSemibold }}>{bookTitle}</Text> has been {stretch.open ? 'running' : 'recorded'} for <Text style={{ fontFamily: fonts.uiSemibold }}>{hoursLabel(stretch.seconds)}</Text> without a pause, since {stretchClock(stretch.start, timeZone)}.</Text>
+      <Text variant="meta" tone="muted">Long reads are welcome. If the timer kept going after you stopped, correct this stretch; earlier reading in this session stays as it is.</Text>
+      {error ? <Text variant="meta" tone="urgency">{error}</Text> : null}
+      <Button label={`Yes, keep ${hoursLabel(stretch.seconds)}`} busy={busy} onPress={() => onResolve({ kind: 'keep' })} />
+      <Text variant="eyebrow" tone="muted">Correct this stretch</Text>
+      <Segmented value={mode} onChange={setMode} options={[{ value: 'end', label: 'I stopped at' }, { value: 'minutes', label: 'I read for' }]} />
+      {mode === 'end' ? <View style={{ flexDirection: 'row', gap: 8 }}><View style={{ flex: 1 }}><DateField label="Date" value={stopAt.date} onChange={(d) => d && setStopAt({ ...stopAt, date: d })} /></View><View style={{ flex: 1 }}><TimeField label="Time" value={stopAt.time} onChange={(x) => x && setStopAt({ ...stopAt, time: x })} /></View></View>
+        : <Field label="Minutes of reading in this stretch" keyboardType="number-pad" value={minutes} onChangeText={(x) => setMinutes(x.replace(/\D/g, ''))} />}
+      <Button kind="secondary" label="Save correction" busy={busy} onPress={() => { try { setError(''); onResolve({ kind: 'end', end: correctedEnd() }); } catch (e) { setError(e instanceof Error ? e.message : 'Check the time.'); } }} />
+      <Button kind="ghost" label="Discard this stretch only" disabled={busy} onPress={() => onResolve({ kind: 'discard' })} />
+    </Sheet>
+  );
+}
+
+const presets = [5, 15, 30, 45, 60, 90];
+/**
+ * components/whimsy/BookSittingChoice.tsx (panel variant, phone rules in BookPage.css): Open or Timed sitting; timed
+ * offers 5–90 minute presets or a custom 1–720; today's reading against the daily minutes goal; the target's estimated
+ * end; and the gentle haptic preference. (The web's soft chime needs an audio module native Muse doesn't have yet.)
+ */
+export function SittingChoice({ books, sessions, goals, today, busy, heading, onStart }: { books: Book[]; sessions: ReadingSession[]; goals: ReadingGoal[]; today: string; busy: boolean; heading?: string; onStart: (targetMinutes?: number) => void }) {
+  const { theme } = useTheme(), c = theme.c;
+  const [mode, setMode] = useState<'timed' | 'open'>('open'), [duration, setDuration] = useState(15), [custom, setCustom] = useState(''), [now, setNow] = useState(Date.now());
+  const [haptics, setHaptics] = useReadingHaptics();
+  useEffect(() => { if (mode !== 'timed') return; const id = setInterval(() => setNow(Date.now()), 30000); return () => clearInterval(id); }, [mode]);
+  const target = duration === 0 ? Number(custom) : duration, valid = Number.isInteger(target) && target >= 1 && target <= 720;
+  const todayMinutes = (readingByDay(sessions).find((d) => d.date === today)?.seconds ?? 0) / 60;
+  const daily = goals.filter((g) => g.period === 'day' && g.unit === 'minutes' && goalWindow(g, today).start <= today && goalWindow(g, today).end >= today).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
+  const done = daily ? goalProgress(daily, books, sessions, today) : 0, remaining = daily ? Math.max(0, Math.ceil(daily.target - done)) : 0;
+  const estimate = mode === 'timed' && valid ? new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(new Date(now + target * 60000)) : null;
+  const tile = (selected: boolean) => ({ minHeight: 52, borderRadius: 12, borderWidth: 1, borderColor: selected ? c.selectedBorder : c.border, backgroundColor: selected ? c.washPrimary : c.surfaceControl, alignItems: 'center' as const, justifyContent: 'center' as const, flexBasis: '22%' as const, flexGrow: 1 });
+  return (
+    <View accessibilityLabel="Choose a reading sitting" style={{ gap: 10, padding: 12, borderRadius: 16, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceSubtle }}>
+      {heading ? <Text style={{ fontFamily: fonts.editorial, fontSize: rem(1.28), lineHeight: rem(1.28) * 1.2, color: c.text }}>{heading}</Text> : null}
+      <Segmented value={mode} onChange={(m) => { setMode(m); setNow(Date.now()); }} options={[{ value: 'open', label: 'Open sitting' }, { value: 'timed', label: 'Timed sitting' }]} />
+      {mode === 'timed' ? (
+        <View accessibilityLabel="Target reading duration" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+          {presets.map((m) => <Pressable key={m} accessibilityRole="button" accessibilityState={{ selected: duration === m }} accessibilityLabel={`${m} minutes`} onPress={() => { setDuration(m); setNow(Date.now()); }} style={tile(duration === m)}><Text style={{ fontFamily: fonts.editorial, fontSize: rem(1.1), lineHeight: rem(1.1) * 1.2, color: c.text }}>{m}</Text><Text style={{ fontFamily: fonts.ui, fontSize: rem(0.7), color: c.muted }}>min</Text></Pressable>)}
+          <View style={[tile(duration === 0), { flexBasis: '47%', paddingHorizontal: 8 }]}><Text style={{ fontFamily: fonts.ui, fontSize: rem(0.7), color: c.muted }}>Custom</Text><TextInput accessibilityLabel="Custom duration in minutes" keyboardType="number-pad" placeholder="min" placeholderTextColor={c.muted} value={custom} onFocus={() => setDuration(0)} onChangeText={(x) => { setDuration(0); setCustom(x.replace(/\D/g, '').slice(0, 3)); setNow(Date.now()); }} style={{ width: '100%', textAlign: 'center', fontFamily: fonts.editorial, fontSize: rem(1.1), color: c.text, paddingVertical: 2 }} /></View>
+        </View>
+      ) : null}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 8, rowGap: 2, paddingTop: 10, borderTopWidth: 1, borderColor: c.border }}>
+        <Text style={{ fontFamily: fonts.editorial, fontSize: rem(0.86), color: c.text }}>{Math.floor(todayMinutes)} min read{daily ? ` · ${daily.target} min goal` : ''}</Text>
+        <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.76), color: c.muted }}>{daily ? remaining === 0 ? 'Daily goal reached ✦' : mode === 'timed' && valid && target >= remaining ? 'This sitting could complete your daily goal.' : `${remaining} min to your daily goal.` : 'No daily goal set. Every page still counts.'}</Text>
+      </View>
+      {estimate ? <Text variant="eyebrow" tone="muted">{target} min target · around {estimate}</Text> : null}
+      <MuseButton primary height={50} disabled={busy || (mode === 'timed' && !valid)} label={busy ? 'Starting…' : `Begin ${mode === 'timed' ? `${valid ? target : ''} min` : 'reading'}`} onPress={() => onStart(mode === 'timed' ? target : undefined)} style={{ borderRadius: 999 }} />
+      {mode === 'timed' ? <Pressable accessibilityRole="switch" accessibilityState={{ checked: haptics }} onPress={() => setHaptics(!haptics)} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 36 }}><View style={{ width: 18, height: 18, borderRadius: 5, borderWidth: 1, borderColor: haptics ? c.success : c.border, backgroundColor: haptics ? c.success : c.surfaceControl, alignItems: 'center', justifyContent: 'center' }}>{haptics ? <Text style={{ color: c.onAccent, fontSize: 12, lineHeight: 14 }}>✓</Text> : null}</View><Text style={{ fontFamily: fonts.ui, fontSize: rem(0.74), color: c.text }}>Gentle haptic when you reach your target</Text></Pressable> : null}
+    </View>
   );
 }

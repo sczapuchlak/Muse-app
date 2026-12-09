@@ -30,7 +30,7 @@ import { fonts } from '@native/theme/tokens';
 import { loadBooks, useBooks, LogSheet } from './shared';
 import { BookEditor } from './BookEditor';
 import { SessionSheet } from './BooksEditors';
-import { ReadingTimerCard, startTimer, useReadingTimer } from './ReadingTimer';
+import { ReadingTimerCard, SittingChoice, startTimer, useReadingTimer } from './ReadingTimer';
 import { AddToPlanSheet } from './PlacePicker';
 import { LibCover, MenuButton, RatingStars, STATUS_COLOR, StatusDot, useCollections, loadCollections } from './Library';
 import { openStreamShare, streamComposerReady } from '@native/features/stream-share/ShareToStream';
@@ -221,7 +221,7 @@ export function BookPage() {
               {timerBook ? <Button compact kind="secondary" label="Go to that book" onPress={() => router.push({ pathname: '/books/[id]', params: { id: timerBook.id } })} /> : null}
             </View>
           ) : null}
-          {!timer && timerView.loaded ? <SittingChoice heading={finished ? 'Read it again?' : undefined} busy={busy} onStart={(m) => void run(() => startTimer(book, sessions, today, profile.timeZone, reload, m))} /> : null}
+          {!timer && timerView.loaded ? <SittingChoice books={books} sessions={sessions} goals={records.goals} today={today} heading={finished ? 'Read it again?' : undefined} busy={busy} onStart={(m) => void run(() => startTimer(book, sessions, today, profile.timeZone, reload, m))} /> : null}
           {!timerView.loaded ? <Text variant="meta" tone="muted">Checking for an open sitting…</Text> : null}
           <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
             <Button compact kind="secondary" icon="plus" label="Log reading" onPress={() => setLogging(true)} />
@@ -333,19 +333,6 @@ export function BookPage() {
 }
 
 /** BookSittingChoice (panel variant): start a sitting, open-ended or with a target of minutes. */
-function SittingChoice({ heading, busy, onStart }: { heading?: string; busy: boolean; onStart: (targetMinutes?: number) => void }) {
-  const [target, setTarget] = useState<string>('');
-  return (
-    <View style={{ gap: 6, marginTop: 2 }}>
-      {heading ? <Text variant="heading">{heading}</Text> : null}
-      <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
-        <Button icon="play" label={busy ? 'Starting…' : 'Start reading'} disabled={busy} onPress={() => onStart(target ? Number(target) : undefined)} style={{ flex: 1 }} />
-        <MenuButton label="Sitting target" icon="timer" trigger={target ? `${target} min` : 'Open'} value={target} options={[{ id: '', label: 'Open-ended' }, ...[10, 15, 20, 30, 45, 60].map((m) => ({ id: String(m), label: `${m} min` }))]} onSelect={setTarget} height={44} />
-      </View>
-    </View>
-  );
-}
-
 /** ReadHistory: each read with its dates, rating, review, emojis, favourite and statistics; unlinked sessions after. */
 function ReadHistory({ book: saved, sessions, today, onEditSession, onSaveEmojis, onSaveFavorite }: { book: Book; sessions: ReadingSession[]; today: string; onEditSession: (s: ReadingSession) => void; onSaveEmojis: (readId: string, emojis: string[]) => Promise<unknown>; onSaveFavorite: (readId: string, favorite: boolean) => Promise<unknown> }) {
   const { theme } = useTheme();

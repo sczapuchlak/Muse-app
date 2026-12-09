@@ -38,6 +38,7 @@ export function createSampleBackend(mode:'populated'|'empty'=sampleMode==='empty
    });return promise.then(resolve,reject);}
   };return q;
  }
+ let timer:Row|null=null;const receipts=new Map<string,{hash:string;result:unknown}>();
  async function rpc(name:string,args:Row={}):Promise<Result>{
   if(name==='read_whimsy_page')return {data:{rows:clone(whimsy[String(args.p_kind)]??[]),next:null},error:null};
   if(name==='read_whimsy')return {data:clone(whimsy),error:null};
@@ -49,6 +50,31 @@ export function createSampleBackend(mode:'populated'|'empty'=sampleMode==='empty
    if(!args.p_delete)whimsy[kind].push({...old,...clone(record),userId:'preview',revision,createdAt:old?.createdAt??new Date().toISOString(),updatedAt:new Date().toISOString()});
    return {data:args.p_delete?{deleted:true}:{sourceId:record.id,revision},error:null};
   }
+  // The reading timer (whimsy_reading_timers): one row, revision-checked, command receipts replayed — the same
+  // contract as save/read/discard_reading_timer and start_book_reading_timer, kept in this local dataset only.
+  const replay=(id:unknown,hash:string,run:()=>Result):Result=>{const key=String(id),old=receipts.get(key);if(old)return old.hash===hash?{data:clone(old.result),error:null}:{data:null,error:{code:'22023',message:'Command reused'}};const r=run();if(!r.error)receipts.set(key,{hash,result:clone(r.data)});return r;};
+  const conflict=(message:string):Result=>({data:null,error:{code:'40001',message}});
+  const putTimer=(expected:number,payload:Row|null):Result=>{const rev=Number(timer?.revision??0);if(expected!==rev)return conflict('Reading timer changed elsewhere');if(payload===null){if(!timer)return conflict('Reading timer changed elsewhere');timer=null;return {data:{revision:rev+1,deleted:true},error:null};}timer={...clone(payload),revision:rev+1,updatedAt:new Date().toISOString()};return {data:{revision:rev+1,deleted:false},error:null};};
+  if(name==='read_reading_timer')return {data:timer?clone(timer):null,error:null};
+  if(name==='save_reading_timer')return replay(args.p_command_id,JSON.stringify(['readingTimer',args.p_expected_revision,args.p_payload]),()=>putTimer(Number(args.p_expected_revision),(args.p_payload as Row|null)??null));
+  if(name==='start_book_reading_timer')return replay(args.p_command_id,JSON.stringify(['startBookReadingTimer',args.p_book_record,args.p_expected_book_revision,args.p_timer_payload]),()=>{
+   const record=args.p_book_record as Row,payload=args.p_timer_payload as Row,auto=payload.autoStatus as Row|undefined,expected=Number(args.p_expected_book_revision),old=(whimsy.books??[]).find(r=>r.id===record.id);
+   if(record.status!=='reading'||payload.bookId!==record.id||record.cycleId!==payload.cycleId||Number(auto?.bookRevision)!==expected+1||!['planned','finished'].includes(String(auto?.previous)))return {data:null,error:{code:'22023',message:'Reading start does not match book'}};
+   if(!old||Number(old.revision)!==expected||old.status!==auto?.previous)return conflict('Book changed elsewhere');
+   if(timer)return conflict('Reading timer changed elsewhere');
+   whimsy.books=whimsy.books!.map(r=>r.id===record.id?{...old,...clone(record),revision:expected+1,updatedAt:new Date().toISOString()}:r);const t=putTimer(0,payload);
+   return {data:{bookRevision:expected+1,timerRevision:(t.data as Row).revision},error:null};
+  });
+  if(name==='discard_reading_timer')return replay(args.p_command_id,JSON.stringify(['discardReadingTimer',args.p_expected_revision]),()=>{
+   if(!timer||Number(timer.revision)!==Number(args.p_expected_revision))return conflict('Reading timer changed elsewhere');
+   const meta=timer.autoStatus as Row|undefined;let restored=false;
+   if(meta&&['planned','finished'].includes(String(meta.previous))&&meta.bookRevision!=null){const b=(whimsy.books??[]).find(r=>r.id===timer!.bookId);
+    if(b&&Number(b.revision)===Number(meta.bookRevision)&&b.status==='reading'&&b.cycleId===timer.cycleId&&!(whimsy.sessions??[]).some(x=>x.bookId===timer!.bookId&&x.cycleId===timer!.cycleId)){
+     const prior:Row={status:meta.previous};for(const k of ['startedOn','finishedOn','cycleId'])if(k in meta)prior[k]=meta[k];
+     const next:Row={...b};for(const k of ['status','startedOn','finishedOn','cycleId'])delete next[k];
+     whimsy.books=whimsy.books!.map(r=>r.id===b.id?{...next,...prior,revision:Number(b.revision)+1,updatedAt:new Date().toISOString()}:r);restored=true;}}
+   const bookId=timer.bookId;timer=null;return {data:{deleted:true,restored,bookId},error:null};
+  });
   return unsupported(name);
  }
  const auth={getSession:async()=>({data:{session:null},error:null}),getUser:async()=>({data:{user:{id:'preview',email:'sample@example.invalid'}},error:null}),signOut:async()=>({error:null}),updateUser:async()=>unsupported('Account changes')};
