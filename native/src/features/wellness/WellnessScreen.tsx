@@ -2,7 +2,8 @@ import {GroceryArt} from './GroceryArt';
 import {MealIdeas} from './MealIdeas';
 import React, { useRef, useState } from 'react';
 import { Redirect, useLocalSearchParams } from 'expo-router';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Platform, Pressable, ScrollView, View } from 'react-native';
+import { fonts } from '@native/theme/tokens';
 import {weekDates,shiftDate} from '@/lib/dates';
 import {visibleGrocerySections} from '@/lib/grocery-sections';
 import {DailyCard,CardHeading,chartOf} from '@native/features/today/DailyCard';
@@ -12,7 +13,7 @@ import {MovementCard} from '@native/features/today/cards/MovementCard';
 import {useTheme} from '@native/theme/ThemeProvider';
 import {withAlpha} from '@native/theme/ink';
 import {Icon} from '@native/components/Icon';
-import {MuseButton,ChoiceMenu} from '@native/components/MusePrimitives';
+import {MuseButton,ChoiceMenu,mixColor,rem} from '@native/components/MusePrimitives';
 import { mealSlots, mealLabels, type MealSlot, type DailyMealAssignment } from '@/lib/models';
 import { createGroceryItem, groceryItemsFor } from '@/lib/nourish';
 import { Screen, Section, Sheet } from '@native/components/Screen';
@@ -79,16 +80,44 @@ function Meals({date,today,onDate,view,store}:{date:string;today:string;onDate:(
 }
 
 function Grocery({view,store}:{view:WView;store:WStore}){
- const {theme}=useTheme(),c=theme.c,[editing,setEditing]=useState<GroceryItem|null>(null),[removed,setRemoved]=useState<GroceryItem[]>([]),[name,setName]=useState(''),[quantity,setQuantity]=useState(''),[newSection,setNewSection]=useState('unsorted'),[groceryQuery,setGroceryQuery]=useState(''),[showAll,setShowAll]=useState(false),[collapsed,setCollapsed]=useState<string[]>([]),[categoryDrafts,setCategoryDrafts]=useState<Record<string,string>>({});
+ const {theme}=useTheme(),c=theme.c,[editing,setEditing]=useState<GroceryItem|null>(null),[removed,setRemoved]=useState<GroceryItem[]>([]),[name,setName]=useState(''),[quantity,setQuantity]=useState(''),[newSection,setNewSection]=useState('unsorted'),[showAll,setShowAll]=useState(false),[collapsed,setCollapsed]=useState<string[]>([]);
  const nourish={assignments:view.state.assignments,savedMeals:view.state.savedMeals,groceryItems:view.state.groceryItems,grocerySections:view.state.grocerySections},done=view.state.groceryItems.filter(i=>i.complete);
- const add=(value:string,sectionId?:string)=>{if(!value.trim())return;const item=createGroceryItem(value,crypto.randomUUID(),new Date().toISOString());store.dispatch({kind:'meal',action:{type:'grocery/save',item:{...item,sectionId:sectionId??newSection,...(!sectionId&&quantity.trim()?{quantity:quantity.trim()}:{})}}});if(sectionId)setCategoryDrafts(d=>({...d,[sectionId]:''}));else {setName('');setQuantity('');}};
+ const add=(value:string,sectionId?:string)=>{if(!value.trim())return;const item=createGroceryItem(value,crypto.randomUUID(),new Date().toISOString());store.dispatch({kind:'meal',action:{type:'grocery/save',item:{...item,sectionId:sectionId??newSection,...(!sectionId&&quantity.trim()?{quantity:quantity.trim()}:{})}}});if(!sectionId){setName('');setQuantity('');}};
  const categories=showAll?view.state.grocerySections:view.state.grocerySections.filter(sec=>view.state.groceryItems.some(i=>i.sectionId===sec.id));
  return <>
  <DailyCard tone={2}><GroceryArt/><CardHeading title="Grocery list" icon="basket" tone={2} actions={<Button compact kind="ghost" label="Clear completed" disabled={!done.length} onPress={()=>{setRemoved(done);store.dispatch({kind:'meal',action:{type:'grocery/clear-completed'}});}}/>}/><Text variant="body" tone="muted">{view.state.groceryItems.length?'A little list. Something lovely to bring home.':'Start with a few essentials. There’s room for the extras.'}</Text><View style={{flexDirection:'row',gap:8,alignItems:'center',marginTop:8}}><View style={{flex:1}}><Field placeholder="Add to the list…" value={name} onChangeText={setName} returnKeyType="done" onSubmitEditing={()=>add(name)} blurOnSubmit={false} maxLength={160}/></View><IconButton icon="plus" filled label="Add item" onPress={()=>add(name)}/></View><View style={{flexDirection:'row',gap:8,marginTop:8}}><View style={{flex:1}}><Field label="Quantity (optional)" value={quantity} onChangeText={setQuantity} placeholder="e.g. 2 cartons"/></View><View style={{flex:1,gap:5}}><Text variant="meta" tone="muted">Category</Text><ChoiceMenu label="New grocery category" value={newSection} options={view.state.grocerySections.map(sec=>({id:sec.id,label:sec.name}))} onSelect={setNewSection}/></View></View></DailyCard>
  {removed.length?<View style={{flexDirection:'row',alignItems:'center',gap:8}}><Text variant="meta" style={{flex:1}}>{removed.length} {removed.length===1?'item':'items'} removed</Text><Button compact kind="ghost" label="Undo clear" onPress={()=>{store.dispatch({kind:'meal',action:{type:'grocery/restore',items:removed}});setRemoved([]);}}/><IconButton icon="close" label="Dismiss undo" onPress={()=>setRemoved([])}/></View>:null}
  <View style={{flexDirection:'row',alignItems:'center'}}><Text variant="eyebrow" tone="muted" style={{flex:1}}>Shopping categories</Text><Button compact kind="ghost" label={showAll?'Show relevant categories':'Show all categories'} onPress={()=>setShowAll(!showAll)}/></View>
- {view.state.groceryItems.length?<Field accessibilityLabel="Search groceries" placeholder="Search groceries" value={groceryQuery} onChangeText={setGroceryQuery}/>:null}
- {categories.map(section=>{const all=groceryItemsFor(nourish,section.id),items=all.filter(i=>[i.name,i.note].join(' ').toLowerCase().includes(groceryQuery.trim().toLowerCase())),closed=collapsed.includes(section.id);if(groceryQuery&&!items.length)return null;return <DailyCard key={section.id} tone={2}><Pressable accessibilityRole="button" accessibilityLabel={`${closed?'Expand':'Collapse'} ${section.name}`} accessibilityState={{expanded:!closed}} onPress={()=>setCollapsed(v=>closed?v.filter(id=>id!==section.id):[...v,section.id])} style={{flexDirection:'row',gap:8,alignItems:'center',minHeight:44}}><Text variant="eyebrow" color={c.inkSecondary} style={{flex:1}}>{section.name}</Text><Text variant="meta" tone="muted">{all.length?`${all.filter(i=>!i.complete).length} / ${all.length}`:'0 items'}</Text><View style={{transform:[{rotate:closed?'-90deg':'0deg'}]}}><Icon name="chevron" size={14}/></View></Pressable>{!closed?<>{items.map((item,i)=><View key={item.id}>{i?<Divider inset={34}/>:null}<Row title={item.name} onLongPress={()=>setEditing(item)} trailing={<View style={{flexDirection:'row'}}><IconButton icon="edit" label={`Edit ${item.name}`} onPress={()=>setEditing(item)}/><IconButton icon="trash" label={`Remove ${item.name}`} onPress={()=>{setRemoved([item]);store.dispatch({kind:'meal',action:{type:'grocery/remove',id:item.id}});}}/></View>} detail={[item.quantity,item.note].filter(Boolean).join(' · ')||undefined} strike={item.complete} leading={<Check size={22} checked={item.complete} label={item.name} onPress={()=>store.dispatch({kind:'meal',action:{type:'grocery/complete',id:item.id,complete:!item.complete}})}/>}/></View>)}<View style={{flexDirection:'row',gap:6,alignItems:'center',marginTop:5}}><View style={{flex:1}}><Field accessibilityLabel={`Add to ${section.name}`} placeholder={`Add to ${section.name.toLowerCase()}…`} value={categoryDrafts[section.id]??''} onChangeText={value=>setCategoryDrafts(v=>({...v,[section.id]:value}))} returnKeyType="done" onSubmitEditing={()=>add(categoryDrafts[section.id]??'',section.id)}/></View><IconButton icon="plus" label={`Add item to ${section.name}`} onPress={()=>add(categoryDrafts[section.id]??'',section.id)}/></View></>:null}</DailyCard>;})}
+ {categories.map(section=><GrocerySection key={section.id} section={section} items={groceryItemsFor(nourish,section.id)} closed={collapsed.includes(section.id)} onToggle={()=>setCollapsed(v=>v.includes(section.id)?v.filter(id=>id!==section.id):[...v,section.id])} onAdd={value=>add(value,section.id)} onEdit={setEditing} onRemove={item=>{setRemoved([item]);store.dispatch({kind:'meal',action:{type:'grocery/remove',id:item.id}});}} onCheck={item=>store.dispatch({kind:'meal',action:{type:'grocery/complete',id:item.id,complete:!item.complete}})}/>)}
  {editing?<GroceryEditor key={editing.id} item={editing} sections={view.state.grocerySections} store={store} onClose={()=>setEditing(null)}/>:null}
  </>;
+}
+
+/**
+ * Nourish.css .muse-grocery-section: a glass panel (16px radius, 12×16 padding); the summary is the category in small
+ * aqua capitals with "remaining / total" and a chevron. Rows: a 19px rounded check, the name (.8rem, 500) with its
+ * quantity beside it, muted edit/remove icons, a hairline under each. "+ Add item" opens a small capture (GroceryQuickAdd).
+ */
+function GrocerySection({section,items,closed,onToggle,onAdd,onEdit,onRemove,onCheck}:{section:{id:string;name:string};items:GroceryItem[];closed:boolean;onToggle:()=>void;onAdd:(name:string)=>void;onEdit:(item:GroceryItem)=>void;onRemove:(item:GroceryItem)=>void;onCheck:(item:GroceryItem)=>void}){
+ const {theme}=useTheme(),c=theme.c,[open,setOpen]=useState(false),[draft,setDraft]=useState('');
+ const submit=()=>{if(!draft.trim())return;onAdd(draft);setDraft('');};
+ return <View style={{backgroundColor:c.planningContainer,borderWidth:1,borderColor:c.border,borderRadius:16,paddingVertical:12,paddingHorizontal:16,...(Platform.OS==='web'?{boxShadow:`0 12px 28px -22px ${mixColor(c.text,0.5)}`}:{})}}>
+  <Pressable accessibilityRole="button" accessibilityLabel={`${closed?'Expand':'Collapse'} ${section.name}`} accessibilityState={{expanded:!closed}} onPress={onToggle} style={{flexDirection:'row',gap:8,alignItems:'center',minHeight:44}}>
+   <Text style={{flex:1,color:c.navText,fontFamily:fonts.uiHeading,fontSize:rem(0.72),letterSpacing:rem(0.72)*0.05,textTransform:'uppercase'}}>{section.name}</Text>
+   <Text style={{color:c.muted,fontFamily:fonts.ui,fontSize:rem(0.6)}}>{items.length?`${items.filter(i=>!i.complete).length} / ${items.length}`:'0 items'}</Text>
+   <View style={{transform:[{rotate:closed?'-90deg':'0deg'}]}}><Icon name="chevron" size={14} color={c.navText}/></View>
+  </Pressable>
+  {closed?null:<>{items.map(item=><View key={item.id} style={{flexDirection:'row',alignItems:'center',gap:4,borderBottomWidth:1,borderColor:c.divider}}>
+   <Pressable accessibilityRole="checkbox" accessibilityState={{checked:item.complete}} accessibilityLabel={`${item.complete?'Uncheck':'Check off'} ${item.name}`} onPress={()=>onCheck(item)} style={{width:44,height:44,alignItems:'center',justifyContent:'center'}}>
+    <View style={{width:19,height:19,borderRadius:6,borderWidth:1,borderColor:item.complete?c.success:c.border,backgroundColor:item.complete?c.success:c.surfaceControl,alignItems:'center',justifyContent:'center'}}>{item.complete?<Icon name="check" size={13} color={c.onAccent}/>:null}</View>
+   </Pressable>
+   <Pressable accessibilityRole="button" accessibilityLabel={`Edit ${item.name}`} onPress={()=>onEdit(item)} style={{flex:1,minWidth:0,minHeight:44,paddingVertical:4,flexDirection:'row',flexWrap:'wrap',alignItems:'center',alignContent:'center',columnGap:8}}>
+    <Text style={{color:item.complete?c.muted:c.text,fontFamily:fonts.uiMedium,fontSize:rem(0.8),textDecorationLine:item.complete?'line-through':'none'}}>{item.name}</Text>
+    {item.quantity?<Text style={{color:c.muted,fontFamily:fonts.ui,fontSize:rem(0.72)}}>{item.quantity}</Text>:null}
+   </Pressable>
+   <Pressable accessibilityRole="button" accessibilityLabel={`Edit ${item.name}`} onPress={()=>onEdit(item)} style={{width:36,height:44,alignItems:'center',justifyContent:'center'}}><Icon name="edit" size={16} color={c.muted}/></Pressable>
+   <Pressable accessibilityRole="button" accessibilityLabel={`Remove ${item.name}`} onPress={()=>onRemove(item)} style={{width:36,height:44,alignItems:'center',justifyContent:'center'}}><Icon name="trash" size={16} color={c.muted}/></Pressable>
+  </View>)}
+  <View style={{marginTop:8,gap:8}}>{open?<><Field label="Item name" value={draft} onChangeText={setDraft} placeholder="What do you need?" autoFocus maxLength={120} returnKeyType="done" blurOnSubmit={false} onSubmitEditing={submit}/><View style={{flexDirection:'row',gap:8}}><Button compact label="Add" disabled={!draft.trim()} onPress={submit}/><Button compact kind="ghost" label="Cancel" onPress={()=>{setOpen(false);setDraft('');}}/></View></>:<View style={{alignItems:'flex-start'}}><Button compact kind="ghost" label="+ Add item" accessibilityLabel={`Add item to ${section.name}`} onPress={()=>setOpen(true)}/></View>}</View></>}
+ </View>;
 }
