@@ -52,9 +52,9 @@ export function AtlasBand({ art, kicker, title, line, stats, children }: { art: 
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
       <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><BandArt kind={art} /></View>
       <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-        <Text style={{ fontFamily: fonts.uiSemibold, fontSize: 11.5, letterSpacing: 1.6, textTransform: 'uppercase', color: mixColor(c.primary, 0.7, c.text) }}>{kicker}</Text>
-        <Text style={{ fontFamily: fonts.editorialItalic, fontSize: 27, lineHeight: 29, color: c.text }}>{title}</Text>
-        {line ? <Text style={{ fontFamily: fonts.editorial, fontSize: 15, lineHeight: 21, color: c.muted }}>{line}</Text> : null}
+        <Text style={{ fontFamily: fonts.ui, fontSize: 11.52, lineHeight: 17.28, letterSpacing: 1.61, color: mixColor(c.primary, 0.7, c.text) }}>{kicker}</Text>
+        <Text style={{ fontFamily: fonts.editorialItalic, fontSize: art === 'dna' ? 22.4 : 25.6, lineHeight: art === 'dna' ? 28 : 32, color: c.cardInk }}>{title}</Text>
+        {line ? <Text style={{ fontFamily: fonts.editorial, fontSize: 15.2, lineHeight: 22.8, color: c.cardMuted }}>{line}</Text> : null}
         {children}
       </View>
     </View>
