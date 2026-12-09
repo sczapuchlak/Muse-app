@@ -20,6 +20,7 @@ import { supabase } from '@native/lib/supabase';
 import { useBooks } from '@native/features/books/shared';
 import { BucketPhoto } from '../../BucketList';
 import { CoverArt, accents, coverInk } from '../../CoverArt';
+import { solidTag, solidTone } from '@native/features/mindspace/MindspaceArchive';
 import { C, useCompass } from '../store';
 import { CategoryChips, SearchPill, Wash, shortDate } from '../parts';
 import { useAddPhotos } from '@native/features/private-images/useAddPhotos';
@@ -48,7 +49,8 @@ export function Label({ children, color }: { children: React.ReactNode; color?: 
 /** .muse-compass-subhead */
 export function Subhead({ children, count }: { children: React.ReactNode; count?: number }) {
   const { theme } = useTheme();
-  return <Text style={{ fontFamily: fonts.display, fontSize: 19, lineHeight: 23, color: theme.c.text }}>{children}{count !== undefined ? <Text style={{ fontFamily: fonts.uiSemibold, fontSize: 13, color: theme.c.muted }}>  {count}</Text> : null}</Text>;
+  // .muse-compass-subhead: upright Fraunces, 1.15rem.
+  return <Text style={{ fontFamily: fonts.editorial, fontSize: 18.4, lineHeight: 27.6, color: theme.c.text }}>{children}{count !== undefined ? <Text style={{ fontFamily: fonts.uiSemibold, fontSize: 13, color: theme.c.muted }}>  {count}</Text> : null}</Text>;
 }
 export function Quiet({ children, center }: { children: React.ReactNode; center?: boolean }) {
   const { theme } = useTheme();
@@ -298,6 +300,15 @@ export function LabeledInput({ label, optional, value, onChange, multiline, rows
   </View>;
 }
 /** Horizontal scroll for chips. */
+/** A `.muse-chip-row>button` filter: an opaque solid tag (app/solid-tags.css) whose tone rotates by position; pressed = primary 62% with a ring. */
+export function SolidChip({ label, count, on, index, onPress }: { label: string; count?: number; on: boolean; index: number; onPress: () => void }) {
+  const { theme } = useTheme();
+  return <Pressable accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={count !== undefined ? `${label}, ${count}` : label} onPress={() => { tap(); onPress(); }}
+    style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 34, paddingVertical: 4, paddingHorizontal: 12, borderRadius: 999, borderWidth: on ? 2 : 1, ...solidTag(theme, on ? theme.c.primary : solidTone(theme, index), on), opacity: pressed ? 0.85 : 1 })}>
+    <Text style={{ fontFamily: fonts.uiMedium, fontSize: 12.8, lineHeight: 15.36, color: theme.c.text }}>{label}</Text>
+    {count !== undefined ? <Text style={{ fontFamily: fonts.uiMedium, fontSize: 11.2, color: theme.c.muted, fontVariant: ['tabular-nums'] }}>{count}</Text> : null}
+  </Pressable>;
+}
 export function Scroll({ children }: { children: React.ReactNode }) {
   return <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 6, paddingRight: 4 }}>{children}</ScrollView>;
 }

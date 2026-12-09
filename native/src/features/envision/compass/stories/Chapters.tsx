@@ -17,7 +17,7 @@ import { CoverArt } from '../../CoverArt';
 import { useTone } from '../../atlas/parts';
 import { SearchPill, plural } from '../parts';
 import { St, modulesOf, useStories } from './store';
-import { Btn, CoverPanel, CoverWords, LabeledInput, Panel, Quiet, Scroll, Subhead, TileGrid, accentOf, usePhone } from './parts';
+import { SolidChip, Btn, CoverPanel, CoverWords, LabeledInput, Panel, Quiet, Scroll, Subhead, TileGrid, accentOf, usePhone } from './parts';
 
 const filters: (ChapterStatus | 'all')[] = ['all', 'current', 'upcoming', 'completed', 'undated', 'archived'];
 type Sort = 'recent' | 'oldest' | 'alpha';
@@ -43,14 +43,13 @@ export function Chapters({ today, onOpen }: { today: string; onOpen: (id: string
         <Subhead>Every chapter</Subhead>
         <View style={{ flexDirection: 'row', gap: 6 }}><Btn label="Start with a word" onPress={() => setCreating('word')} /><Btn primary icon="plus" label="New chapter" onPress={() => setCreating('name')} /></View>
       </View>
-      <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-        <SearchPill label="Search chapters" value={query} onChange={setQuery} placeholder="Search names, words, meanings" />
-        <MenuButton label="Sort chapters" trigger={sort === 'recent' ? 'Most recent' : sort === 'oldest' ? 'Oldest first' : 'A–Z'} value={sort} options={[{ id: 'recent', label: 'Most recent' }, { id: 'oldest', label: 'Oldest first' }, { id: 'alpha', label: 'A–Z' }]} onSelect={setSort} />
+      {/* .muse-compass-toolbar on a phone: the search across the row, the sort chip beneath it. */}
+      <View style={{ gap: 8, alignItems: 'flex-start' }}>
+        <View style={{ alignSelf: 'stretch', flexDirection: 'row' }}><SearchPill label="Search chapters" value={query} onChange={setQuery} placeholder="Search names, words, meanings" /></View>
+        <MenuButton small height={34} label="Sort chapters" trigger={sort === 'recent' ? 'Most recent' : sort === 'oldest' ? 'Oldest first' : 'A–Z'} value={sort} options={[{ id: 'recent', label: 'Most recent' }, { id: 'oldest', label: 'Oldest first' }, { id: 'alpha', label: 'A–Z' }]} onSelect={setSort} />
       </View>
-      <Scroll>{filters.map((f) => { const n = f === 'all' ? withStatus.filter((x) => x.s !== 'archived').length : withStatus.filter((x) => x.s === f).length;
-        return f === 'all' || n > 0 || filter === f ? <MuseButton key={f} height={32} selected={filter === f} onPress={() => setFilter(f)} accessibilityLabel={`${f === 'all' ? 'All' : statusLabels[f]}, ${n}`}>
-          <Text style={{ fontFamily: fonts.uiMedium, fontSize: 13, color: filter === f ? theme.c.selectedText : theme.c.text }}>{f === 'all' ? 'All' : statusLabels[f]} <Text style={{ fontSize: 11.5, color: theme.c.muted, fontVariant: ['tabular-nums'] }}>{n}</Text></Text>
-        </MuseButton> : null; })}</Scroll>
+      <Scroll>{(() => { const count = (f: typeof filters[number]) => f === 'all' ? withStatus.filter((x) => x.s !== 'archived').length : withStatus.filter((x) => x.s === f).length;
+        return filters.filter((f) => f === 'all' || count(f) > 0 || filter === f).map((f, i) => <SolidChip key={f} index={i} on={filter === f} onPress={() => setFilter(f)} label={f === 'all' ? 'All' : statusLabels[f]} count={count(f)} />); })()}</Scroll>
       {shelf.length ? <TileGrid items={shelf} min={170} gap={12} itemKey={(c) => c.id} render={(c) => <Volume c={c} today={today} onOpen={() => onOpen(c.id)} />} />
         : <Quiet>No chapters match.</Quiet>}
     </Panel> : null}

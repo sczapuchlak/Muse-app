@@ -14,6 +14,7 @@ import { useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
 import { useTone } from '../atlas/parts';
 import type { LifeAreaLite } from './store';
+import { solidTag, solidTone } from '@native/features/mindspace/MindspaceArchive';
 
 /** --compass-ink / --compass-ink-b for a collection: its chart tone and the next. */
 export function useCompassInk() {
@@ -88,9 +89,13 @@ export function ChipRow({ children }: { children: React.ReactNode }) {
 }
 /** Chips for picking one collection. */
 export function CategoryChips({ value, onChange }: { value: Category; onChange: (c: Category) => void }) {
-  return <ChipRow>{categories.map((c) => <MuseButton key={c} height={36} selected={value === c} onPress={() => onChange(c)} accessibilityLabel={categoryInfo[c].title}>
-    <CategoryMark category={c} size="xs" /><Text style={{ fontFamily: fonts.uiMedium, fontSize: 13 }}>{categoryInfo[c].title.replace('My ', '')}</Text>
-  </MuseButton>)}</ChipRow>;
+  const { theme } = useTheme();
+  // .muse-chip-row>* in app/solid-tags.css: opaque tags whose tone rotates by position; the pressed one is primary at 62% with a ring.
+  return <ChipRow>{categories.map((c, i) => { const on = value === c, tone = on ? theme.c.primary : solidTone(theme, i);
+    return <Pressable key={c} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={categoryInfo[c].title} onPress={() => { tap(); onChange(c); }}
+      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 7, minHeight: 34, paddingVertical: 4, paddingHorizontal: 12, borderRadius: 999, borderWidth: on ? 2 : 1, ...solidTag(theme, tone, on), opacity: pressed ? 0.85 : 1 })}>
+      <CategoryMark category={c} size="xs" /><Text style={{ fontFamily: fonts.uiMedium, fontSize: 12.8, lineHeight: 15.36, color: theme.c.text }}>{categoryInfo[c].title.replace('My ', '')}</Text>
+    </Pressable>; })}</ChipRow>;
 }
 const Opt = () => { const { theme } = useTheme(); return <Text style={{ fontSize: 12, color: theme.c.muted }}> · optional</Text>; };
 function Label({ children }: { children: React.ReactNode }) { const { theme } = useTheme(); return <Text style={{ fontSize: 14, color: theme.c.text }}>{children}</Text>; }
@@ -155,7 +160,7 @@ export function DiscoveryFields({ draft, set, areas, areaIds, setAreaIds, lockCa
           onChangeText={(title) => set({ title: title.replace(/\n/g, '') })} blurOnSubmit={!!onSubmit} returnKeyType={onSubmit ? 'done' : 'default'} onSubmitEditing={onSubmit}
           style={[area(theme, true, compact ? 48 : 58), { fontSize: 17 }]} />
       </View>
-      {!expanded ? <Pressable accessibilityRole="button" onPress={() => setExpanded(true)} style={{ flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', minHeight: 30 }}><Icon name="plus" size={14} color={theme.c.link} /><Text style={{ fontFamily: fonts.uiSemibold, fontSize: 13, color: theme.c.link }}>Add meaning, details, tags</Text></Pressable> : <>
+      {!expanded ? <Pressable accessibilityRole="button" onPress={() => setExpanded(true)} style={{ flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', minHeight: 44, paddingHorizontal: 8 }}><Icon name="plus" size={14} color={theme.c.link} /><Text style={{ fontFamily: fonts.ui, fontSize: 13.12, lineHeight: 19.68, color: theme.c.link, textDecorationLine: 'underline' }}>Add meaning, details, tags</Text></Pressable> : <>
         <View style={{ gap: 5 }}><Label>{info.meaning}<Opt /></Label><TextInput accessibilityLabel={info.meaning} multiline maxLength={LIMITS.meaning} value={draft.meaning} onChangeText={(meaning) => set({ meaning })} style={[area(theme), { minHeight: 76 }]} /></View>
         {info.stances ? <Choices label="Where it sits for me" options={info.stances} value={draft.details.stance} onChange={(v) => setDetail('stance', v)} /> : null}
         {info.kinds ? <Choices label={info.kinds.label} options={info.kinds.options} value={draft.details[info.kinds.key]} onChange={(v) => setDetail(info.kinds!.key, v)} /> : null}
@@ -195,9 +200,9 @@ export function QuickAdd({ initial = 'values', areas, onSave, saving, compact = 
       {heading}
       <DiscoveryFields key={key} draft={draft} set={set} areas={areas} areaIds={areaIds} setAreaIds={setAreaIds} lockCategory={lockCategory} statementRef={statement} compact={compact} onSubmit={() => void submit()} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-        <Text accessibilityLiveRegion="polite" style={{ flex: 1, minWidth: 150, fontSize: 13, lineHeight: 19, color: theme.c.muted }}>{saved ? <>Added <Text style={{ fontFamily: fonts.uiSemibold, color: theme.c.text }}>{saved}</Text> to {categoryInfo[draft.category].title}.</> : 'Press Return to add. Everything but the words is optional.'}</Text>
-        <MuseButton primary height={38} disabled={!draft.title.trim() || saving} onPress={() => void submit()} accessibilityLabel="Add discovery">
-          <Icon name="sparkle" size={15} color={theme.c.onAccent} /><Text style={{ fontFamily: fonts.uiMedium, fontSize: 13, color: theme.c.onAccent }}>Add discovery</Text>
+        <Text accessibilityLiveRegion="polite" style={{ width: '100%', fontSize: 13.76, lineHeight: 20.64, color: theme.c.muted }}>{saved ? <>Added <Text style={{ fontFamily: fonts.uiSemibold, color: theme.c.text }}>{saved}</Text> to {categoryInfo[draft.category].title}.</> : 'Press Return to add. Everything but the words is optional.'}</Text>
+        <MuseButton primary disabled={!draft.title.trim() || saving} onPress={() => void submit()} accessibilityLabel="Add discovery">
+          <Icon name="sparkle" size={15} color={theme.c.onAccent} /><Text style={{ fontFamily: fonts.uiMedium, fontSize: 12.8, color: theme.c.onAccent }}>Add discovery</Text>
         </MuseButton>
       </View>
     </View>
@@ -222,10 +227,28 @@ export function QuietBox({ children }: { children: React.ReactNode }) {
   return <View style={{ padding: 18, borderRadius: 18, borderWidth: 1, borderStyle: 'dashed', borderColor: theme.c.border, backgroundColor: theme.c.surfaceSubtle }}><Text style={{ textAlign: 'center', fontSize: 14, lineHeight: 20, color: theme.c.muted }}>{children}</Text></View>;
 }
 /** .muse-kicker: the shared eyebrow (--dl-kicker). */
-export function Kicker({ children }: { children: React.ReactNode }) {
-  return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>{typeof children === 'string' ? <Text variant="eyebrow">{children}</Text> : children}</View>;
+/** design-language.css .muse-kicker: .72rem 600, .14em, in --dl-kicker (the secondary accent). Six themes deepen it:
+ * oklch(from var(--dl-kicker) min(l,.46) max(c,.12) h). */
+const deepKickerThemes = new Set(['iridescent', 'solstice', 'issya-bday', 'bubblegum-baby', 'nightbloom', 'all-american-girl']);
+export function kickerInk(theme: ReturnType<typeof useTheme>['theme']) {
+  const c = theme.c.secondary;
+  const m = c.match(/^#([0-9a-f]{6})$/i);
+  if (!deepKickerThemes.has(theme.id) || !m) return c;
+  const n = parseInt(m[1]!, 16), lin = (v: number) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+  const [r, g, b] = [lin((n >> 16) & 255), lin((n >> 8) & 255), lin(n & 255)];
+  const l_ = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), m_ = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), s_ = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  const L = 0.2104542553 * l_ + 0.793617785 * m_ - 0.0040720468 * s_, A = 1.9779984951 * l_ - 2.428592205 * m_ + 0.4505937099 * s_, B = 0.0259040371 * l_ + 0.7827717662 * m_ - 0.808675766 * s_;
+  const h = Math.atan2(B, A), C = Math.max(Math.hypot(A, B), 0.12), L2 = Math.min(L, 0.46), a2 = C * Math.cos(h), b2 = C * Math.sin(h);
+  const l3 = (L2 + 0.3963377774 * a2 + 0.2158037573 * b2) ** 3, m3 = (L2 - 0.1055613458 * a2 - 0.0638541728 * b2) ** 3, s3 = (L2 - 0.0894841775 * a2 - 1.291485548 * b2) ** 3;
+  const g8 = (v: number) => Math.round(255 * Math.min(1, Math.max(0, v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055)));
+  return `rgb(${g8(4.0767416621 * l3 - 3.3077115913 * m3 + 0.2309699292 * s3)},${g8(-1.2684380046 * l3 + 2.6097574011 * m3 - 0.3413193965 * s3)},${g8(-0.0041960863 * l3 - 0.7034186147 * m3 + 1.707614701 * s3)})`;
 }
-export function KickerText({ children }: { children: React.ReactNode }) { return <Text variant="eyebrow" style={{ flexShrink: 1 }}>{children}</Text>; }
+const kickerStyle = { fontFamily: fonts.uiSemibold, fontSize: 11.52, lineHeight: 18.43, letterSpacing: 1.61, textTransform: 'uppercase' as const };
+export function Kicker({ children }: { children: React.ReactNode }) {
+  const { theme } = useTheme();
+  return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>{typeof children === 'string' ? <Text style={[kickerStyle, { color: kickerInk(theme) }]}>{children}</Text> : children}</View>;
+}
+export function KickerText({ children }: { children: React.ReactNode }) { const { theme } = useTheme(); return <Text style={[kickerStyle, { flexShrink: 1, color: kickerInk(theme) }]}>{children}</Text>; }
 
 /** The ruled writing paper (.muse-compass-reflect textarea): editorial text over faint lines every 1.65em. */
 export function LinedInput({ value, onChange, placeholder, label, minLines = 5, maxLength, autoFocus }: { value: string; onChange: (v: string) => void; placeholder?: string; label: string; minLines?: number; maxLength?: number; autoFocus?: boolean }) {

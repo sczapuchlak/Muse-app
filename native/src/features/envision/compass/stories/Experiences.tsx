@@ -7,14 +7,14 @@ import { Text } from '@native/components/Text';
 import { Icon } from '@native/components/Icon';
 import { DateField } from '@native/components/DateField';
 import { tap } from '@native/components/Controls';
-import { MuseButton, mixColor } from '@native/components/MusePrimitives';
+import { ChoiceMenu, MuseButton, mixColor } from '@native/components/MusePrimitives';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
 import { MenuButton } from '@native/features/books/Library';
 import { BucketPhoto } from '../../BucketList';
 import { CoverArt } from '../../CoverArt';
 import { useCompass } from '../store';
-import { SearchPill, plural } from '../parts';
+import { Kicker, SearchPill, plural } from '../parts';
 import { TextLink } from '../Reflections';
 import { St, useStories } from './store';
 import { BackPill, Btn, CoverPanel, CoverPicker, CoverWords, ExperienceTile, LabeledInput, Panel, PickerChip, PickerSheet, Quiet, Subhead, TileGrid, usePhone } from './parts';
@@ -50,16 +50,17 @@ export function Experiences({ today, collectionId, initialArea = null, onOpen, o
   const capture = <View style={{ gap: 8, padding: 10, borderRadius: 16, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceSubtle }}>
     <TextInput accessibilityLabel="What happened?" maxLength={200} value={title} onChangeText={setTitle} onSubmitEditing={() => void quickAdd()} returnKeyType="done" placeholder={collection ? `Add to ${collection.name}…` : 'What happened? A title is enough.'} placeholderTextColor={mixColor(theme.c.muted, 0.65)}
       style={{ minHeight: 44, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceControl, color: theme.c.text, fontFamily: fonts.editorial, fontSize: 16.5 }} />
-    <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8 }}>
-      <View style={{ flex: 1 }}><DateField label="When" optional value={date || undefined} onChange={(d) => setDate(d ?? '')} /></View>
-      <MuseButton primary height={42} disabled={!title.trim() || s.saving} onPress={() => void quickAdd()} accessibilityLabel="Keep it"><Icon name="sparkle" size={15} color={theme.c.onAccent} /><Text style={{ fontFamily: fonts.uiMedium, fontSize: 13.5, color: theme.c.onAccent }}>Keep it</Text></MuseButton>
+    {/* .muse-stories-capture: the date beside Keep it (44px), its label read aloud only. */}
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+      <View style={{ flex: 1, minHeight: 45, justifyContent: 'center', paddingHorizontal: 8, borderRadius: 12, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceControl }}><DateField hideLabel label="When" value={date || undefined} onChange={(d) => setDate(d ?? '')} /></View>
+      <MuseButton primary height={44} disabled={!title.trim() || s.saving} onPress={() => void quickAdd()} accessibilityLabel="Keep it"><Icon name="sparkle" size={15} color={theme.c.onAccent} /><Text style={{ fontFamily: fonts.uiMedium, fontSize: 12.8, color: theme.c.onAccent }}>Keep it</Text></MuseButton>
     </View>
     {added ? <Text accessibilityLiveRegion="polite" style={{ fontSize: 13, lineHeight: 19, color: theme.c.muted }}>Kept “{added.title}”. <Text accessibilityRole="button" onPress={() => onOpen(added.id)} style={{ color: theme.c.link, fontFamily: fonts.uiSemibold }}>Add words, materials and more</Text></Text> : null}
   </View>;
   const recent = sortExperiences(s.experiences.filter((e) => !e.archivedAt), 'recent').slice(0, 3);
   const heroWash = `radial-gradient(70% 100% at 100% 0%, ${mixColor(theme.c.chart3, 0.16)}, transparent 60%), radial-gradient(60% 80% at 0% 100%, ${mixColor(theme.c.chart5, 0.1)}, transparent 60%)`;
   const heroCopy = <View style={{ flex: phone ? undefined : 1.2, gap: 10 }}>
-    <Text variant="eyebrow">My Experiences</Text>
+    <Kicker>My Experiences</Kicker>
     <Text style={{ fontFamily: fonts.display, fontSize: 30, lineHeight: 32, color: theme.c.text }}>The moments that shape my story</Text>
     <Text style={{ fontSize: 14.5, lineHeight: 22, color: theme.c.muted }}>A conversation, a workshop, a gathering, a first time, an ordinary afternoon worth keeping. Each is one record, wherever it appears.</Text>
     {capture}
@@ -89,11 +90,14 @@ export function Experiences({ today, collectionId, initialArea = null, onOpen, o
       </View> : null}
 
       <Subhead count={list.length}>{collection ? 'In this collection' : 'Every experience'}</Subhead>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
-        <View style={{ flexGrow: 1, flexBasis: 220, flexDirection: 'row' }}><SearchPill label="Search experiences" value={query} onChange={setQuery} placeholder="Search titles, places, people, tags" count={query ? list.length : undefined} /></View>
-        <View style={{ flexDirection: 'row', gap: 6 }}>
-          <MuseButton height={38} selected={filterCount > 0} onPress={() => setFiltering(true)} accessibilityLabel="Filter experiences"><Icon name="filter" size={14} color={filterCount ? theme.c.selectedText : theme.c.text} /><Text style={{ fontFamily: fonts.uiSemibold, fontSize: 13, color: filterCount ? theme.c.selectedText : theme.c.text }}>{filterCount ? `Filter · ${filterCount}` : 'Filter'}</Text></MuseButton>
-          {collection?.sort !== 'manual' ? <MenuButton label="Sort" trigger={sorts.find((x) => x.id === sort)!.label} value={sort} options={sorts} onSelect={setSort} /> : null}
+      {/* .muse-compass-toolbar on a phone: search across the row, then the Filter and Sort chips (MuseChoiceMenu variant="chip"). */}
+      <View style={{ gap: 8 }}>
+        <View style={{ flexDirection: 'row' }}><SearchPill label="Search experiences" value={query} onChange={setQuery} placeholder="Search titles, places, people, tags" count={query ? list.length : undefined} /></View>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          <MuseButton selected={filterCount > 0} onPress={() => setFiltering(true)} accessibilityLabel="Filter experiences" style={{ borderRadius: 999, backgroundColor: theme.c.surfaceControl }}>
+            <Text style={{ fontFamily: fonts.uiMedium, fontSize: 11.68, color: filterCount ? theme.c.selectedText : theme.c.text }}>{filterCount ? `Filter · ${filterCount}` : 'Filter'}</Text><Icon name="chevron" size={14} color={theme.c.muted} />
+          </MuseButton>
+          {collection?.sort !== 'manual' ? <ChoiceMenu chip label="Sort experiences" value={sort} options={sorts} onSelect={setSort} /> : null}
           {s.experiences.some((e) => e.archivedAt) || archived ? <MuseButton height={38} selected={archived} onPress={() => setArchived((a) => !a)} accessibilityLabel={archived ? 'Back to current' : 'Archived'}><Icon name="archive" size={14} color={archived ? theme.c.selectedText : theme.c.text} /><Text style={{ fontFamily: fonts.uiSemibold, fontSize: 13, color: archived ? theme.c.selectedText : theme.c.text }}>{archived ? 'Back to current' : 'Archived'}</Text></MuseButton> : null}
         </View>
       </View>

@@ -53,7 +53,10 @@ export function InnerCompass({ today, stories, initial }: { today: string; stori
   return (
     <View style={{ gap: 14 }}>
       <View style={{ gap: 8 }}>
-        <MuseSegmented label="Inner Compass views" value={realm} onChange={setRealm} options={realms.map(x=>({id:x.value,label:x.label}))} />
+        {/* .muse-compass-realms[data-scroll]: one row that scrolls sideways on a phone, never a wrapped second row. */}
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ paddingRight: 24 }}>
+          <View style={{ flexDirection: 'row' }}><MuseSegmented label="Inner Compass views" value={realm} onChange={setRealm} options={realms.map(x=>({id:x.value,label:x.label}))} /></View>
+        </ScrollView>
         {realm === 'world' ? <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 2, paddingRight: 24 }}>
           {compassSpaces.map((x) => { const on = space === x.id; return (
             <Pressable key={x.id} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => { tap(); setSpace(x.id); setCategory('all'); setOpenId(null); }} style={{ minHeight: 34, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 999 }}>

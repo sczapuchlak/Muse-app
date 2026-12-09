@@ -18,7 +18,9 @@ const presets: Record<Cover['preset'], { accent: string; ink: string; stars: num
   nocturne: { accent: '#d8b45a', ink: '#fdf8ee', stars: 0.75,
     bg: () => 'radial-gradient(120% 90% at 80% 0%, #3b2d7a, transparent 60%), linear-gradient(170deg, #0f1433, #1b1745 55%, #2a1c4f)',
     layers: (a) => [`radial-gradient(60% 45% at 78% 22%, ${mixColor(a, 0.35)}, transparent 70%)`,
-      'radial-gradient(1px 1px at 12% 30%, #ffffff 50%, transparent 51%), radial-gradient(1.2px 1.2px at 36% 62%, #ffffff 50%, transparent 51%), radial-gradient(1px 1px at 62% 48%, #ffffff 50%, transparent 51%), radial-gradient(1.4px 1.4px at 88% 80%, #ffffff 50%, transparent 51%), radial-gradient(1px 1px at 24% 86%, #ffffff 50%, transparent 51%)'] },
+      'radial-gradient(1px 1px at 12% 30%, #ffffff 50%, transparent 51%), radial-gradient(1.2px 1.2px at 36% 62%, #ffffff 50%, transparent 51%), radial-gradient(1px 1px at 62% 48%, #ffffff 50%, transparent 51%), radial-gradient(1.4px 1.4px at 88% 80%, #ffffff 50%, transparent 51%), radial-gradient(1px 1px at 24% 86%, #ffffff 50%, transparent 51%)',
+      // Stories.css [data-l="3"]: the gold moon ring.
+      `radial-gradient(circle at 82% 22%, transparent 0%, transparent 9%, ${mixColor(a, 0.8, '#ffffff')} 9.3%, ${mixColor(a, 0.8, '#ffffff')} 10.4%, transparent 10.8%)`] },
   aurora: { accent: '#7ef0c2', ink: '#fdf8ee', stars: 0.35,
     bg: () => 'linear-gradient(180deg, #071a26, #0d2a3a 60%, #132238)',
     layers: (a) => [`radial-gradient(70% 30% at 30% 30%, ${mixColor(a, 0.6)}, transparent 70%)`, 'radial-gradient(60% 26% at 70% 45%, rgba(176,124,255,0.55), transparent 70%)',
