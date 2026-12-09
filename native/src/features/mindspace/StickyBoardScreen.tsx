@@ -9,7 +9,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {useBoardLayout} from './useBoardLayout';
 import {arrange,moveCard,duplicateCard,cardSizes,type CardSize} from '@/lib/mindspace-board';
 import {DraggableList,moved} from '@native/components/DraggableList';
-import {FilterPill,MindspaceArchive,SearchPlus} from './MindspaceArchive';
+import {FilterPill,MindspaceArchive,SearchPlus,solidTag} from './MindspaceArchive';
+import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { PrivatePhoto, pickPrivatePhoto } from './media';
 import { ChoiceMenu, MuseButton } from '@native/components/MusePrimitives';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -19,7 +20,7 @@ import { noteAccents } from '@/lib/mindspace';
 import { Screen, Sheet } from '@native/components/Screen';
 import { Card } from '@native/components/Surfaces';
 import { Text } from '@native/components/Text';
-import { Button, Check, Chip, Field, IconButton } from '@native/components/Controls';
+import { Button, Check, Chip, Field, IconButton, tap } from '@native/components/Controls';
 import { DateField } from '@native/components/DateField';
 import { Empty, ErrorState, Loading, SaveStatus } from '@native/components/Feedback';
 import { stores, useModule, refresh } from '@native/data/stores';
@@ -52,22 +53,25 @@ export function StickyBoardScreen() {
     <Screen title="Mindspace" back toolbar={<MindspaceNav current="board"/>} actions={<SaveStatus view={view} />} onRefresh={() => refresh(store)}>
       {view.error ? <ErrorState message={view.error} onRetry={() => store.retry()} onDiscard={view.conflict ? () => void store.discard() : undefined} /> : null}
       {/* Constellations.tsx: one archive container — the Sticky Board hero, search with + beside it, the filter row, the tools, then the board */}
-      <MindspaceArchive kicker="Sticky Board" title="Everything on your mind">
+      <MindspaceArchive kicker="Sticky Board" title="Everything on your mind" wash={theme.c.warm ?? theme.c.chart4}>
       <SearchPlus label="Search Sticky Board" placeholder="Search your thoughts..." value={filter.query} onChangeText={(query) => setFilter({ ...filter, query })} plusLabel="New card" onPlus={create} />
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingVertical: 2 }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, padding: 4 }} style={{ marginHorizontal: -4 }}>
         <FilterPill label="All thoughts" on={!filter.tagIds.length && filter.kind === 'all' && !filter.reminders && !filter.pinned} onPress={() => setFilter({ ...filter, tagIds: [], kind: 'all', reminders: false, pinned: false })} />
-        <FilterPill label="Checklists" on={filter.kind === 'checklist'} onPress={() => setFilter({ ...filter, kind: filter.kind === 'checklist' ? 'all' : 'checklist' })} />
-        <FilterPill label="Reminders" on={filter.reminders} onPress={() => setFilter({ ...filter, reminders: !filter.reminders })} />
-        {view.state.tags.map((t) => { const on = filter.tagIds.includes(t.id); return <FilterPill key={t.id} label={`#${t.name}`} on={on} onPress={() => setFilter({ ...filter, tagIds: on ? filter.tagIds.filter((x) => x !== t.id) : [...filter.tagIds, t.id] })} />; })}
-        <FilterPill dashed label="+ Add Tag" onPress={() => setSettings(true)} />
-        <FilterPill dashed label="Edit Tags" onPress={() => setSettings(true)} />
+        <FilterPill index={1} label="Checklists" on={filter.kind === 'checklist'} onPress={() => setFilter({ ...filter, kind: filter.kind === 'checklist' ? 'all' : 'checklist' })} />
+        <FilterPill index={2} label="Reminders" on={filter.reminders} onPress={() => setFilter({ ...filter, reminders: !filter.reminders })} />
+        {view.state.tags.map((t) => { const on = filter.tagIds.includes(t.id); return <FilterPill key={t.id} tone={accentColor(theme, tagColor(t))} label={`#${t.name}`} on={on} onPress={() => setFilter({ ...filter, tagIds: on ? filter.tagIds.filter((x) => x !== t.id) : [...filter.tagIds, t.id] })} />; })}
+        <FilterPill dashed index={3 + view.state.tags.length} label="+ Add Tag" onPress={() => setSettings(true)} />
+        <FilterPill dashed index={4 + view.state.tags.length} label="Edit Tags" onPress={() => setSettings(true)} />
       </ScrollView>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}>
-        <Text style={{ flex: 1, minWidth: 90, fontFamily: fonts.ui, fontSize: 12.5, color: theme.c.muted }}>{!view.loaded ? 'Loading Sticky Board…' : `${cards.length} ${cards.length === 1 ? 'thought' : 'thoughts'}`}</Text>
-        <ChoiceMenu chip label="View options" value={filter.layout} options={[{id:'masonry',label:'Board'},{id:'compact',label:'Compact'},{id:'list',label:'List'},{id:'date',label:'Group by date'},{id:'tag',label:'Group by tag'}]} onSelect={mode=>setFilter({...filter,layout:mode})}/>
-        <ChoiceMenu chip label="Sort cards" value={filter.sort} options={[{id:'newest',label:'Newest created'},{id:'oldest',label:'Oldest created'},{id:'updated',label:'Recently updated'},{id:'pinned',label:'Pinned first'},{id:'custom',label:'Your arrangement'}]} onSelect={sort=>setFilter({...filter,sort})}/>
-        <ChoiceMenu chip icon="filter" label="Card type" value={filter.kind} options={[{id:'all',label:'All types'},{id:'text',label:'Text'},{id:'checklist',label:'Checklists'},{id:'image',label:'Photos'}]} onSelect={kind=>setFilter({...filter,kind})}/>
-        <IconButton icon="settings" label="Board settings" onPress={()=>setSettings(true)}/>
+      {/* .muse-constellation-tools on a phone: the count on its own line, then View · Sort · filters · settings in one row */}
+      <View style={{ gap: 8 }}>
+        <Text style={{ fontFamily: fonts.ui, fontSize: 11.5, lineHeight: 17.3, color: theme.c.muted }}>{!view.loaded ? 'Loading Sticky Board…' : `${cards.length} ${cards.length === 1 ? 'thought' : 'thoughts'}`}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+          <ChoiceMenu variant="tool" style={{ flex: 1 }} label="View options" value={filter.layout} options={[{id:'masonry',label:'Board'},{id:'compact',label:'Compact'},{id:'list',label:'List'},{id:'date',label:'Group by date'},{id:'tag',label:'Group by tag'}]} onSelect={mode=>setFilter({...filter,layout:mode})}/>
+          <ChoiceMenu variant="tool" style={{ flex: 1.1 }} label="Sort cards" value={filter.sort} options={[{id:'newest',label:'Newest created'},{id:'oldest',label:'Oldest created'},{id:'updated',label:'Recently updated'},{id:'pinned',label:'Pinned first'},{id:'custom',label:'Your arrangement'}]} onSelect={sort=>setFilter({...filter,sort})}/>
+          <ChoiceMenu variant="ghost" icon="filter" label="More card filters" value={filter.kind} options={[{id:'all',label:'All types'},{id:'text',label:'Text'},{id:'checklist',label:'Checklists'},{id:'image',label:'Photos'}]} onSelect={kind=>setFilter({...filter,kind})}/>
+          <Pressable accessibilityRole="button" accessibilityLabel="Board settings" onPress={()=>{tap();setSettings(true);}} style={({pressed})=>({width:36,height:34,borderRadius:10,alignItems:'center',justifyContent:'center',backgroundColor:pressed?theme.c.washSecondary:'transparent'})}><Icon name="settings" size={16} color={theme.c.muted}/></Pressable>
+        </View>
       </View>
       {view.loaded && !cards.length ? <Card><Empty icon="pin" title="A clear board" detail="Little notes, lists and reminders." action={{ label: 'New card', onPress: create }} /></Card> : null}
       {layout.error?<ErrorState message={layout.error} onRetry={layout.retry}/>:null}
@@ -81,27 +85,38 @@ export function StickyBoardScreen() {
   );
 }
 
+/** Constellations.css .muse-thought-card: glass (surface 90%) with a 6px band (tone → 45% toward secondary) across the top and the tone
+ * washing in from the top-left corner (26%, gone by 64%); Jakarta 650 title, 74% ink body, solid #tags, a small date. */
 function BoardTile({card,store,onOpen,showDates,compactText,size,paints}:{card:BoardCard;store:BStore;onOpen:()=>void;showDates:boolean;compactText:boolean;size:CardSize;paints:Record<string,Paint>}) {
   const { theme } = useTheme();
+  const c=theme.c;
+  const [box,setBox]=useState({w:0,h:0});
   const tag=primaryTag(store.getSnapshot().state,card);
-  const tint = card.accent ? accentColor(theme,card.accent) : tag?accentColor(theme,tagColor(tag)):null;
-  const paint=tag?paints[tag.id]:undefined,colors=spacePaint(theme,card.accent??(tag?tagColor(tag):'primary'),paint);
+  const tone = card.accent ? accentColor(theme,card.accent) : tag?accentColor(theme,tagColor(tag)):c.primary;
+  const paint=tag?paints[tag.id]:undefined,band=paint?spacePaint(theme,card.accent??(tag?tagColor(tag):'primary'),paint):[tone,mixColor(tone,.55,c.secondary)] as const;
   const due = reminderStatus(card.reminder, new Date());
+  const doneCount=card.items.filter(i=>i.complete).length;
+  const toggle=(id:string)=>store.dispatch({ type: 'card/update', id: card.id, patch: { items: card.items.map((x) => (x.id === id ? { ...x, complete: !x.complete } : x)), updatedAt: new Date().toISOString() } });
   return (
-    <Pressable accessibilityRole="button" onPress={onOpen} accessibilityLabel={card.title || card.text.slice(0, 40) || 'Card'} style={{padding:14,paddingTop:20,borderRadius:18,borderWidth:1,borderColor:mixColor(tint??theme.c.text,.42,theme.c.border),backgroundColor:theme.c.surface,overflow:'hidden',shadowColor:tint??theme.c.primary,shadowOpacity:.12,shadowRadius:12}}><LinearGradient colors={colors} start={{x:0,y:0}} end={{x:1,y:0}} style={{position:'absolute',top:0,left:0,right:0,height:6}}/><LinearGradient colors={[withAlpha(tint??theme.c.text,.26),'transparent']} start={{x:0,y:0}} end={{x:.7,y:.9}} style={{position:'absolute',inset:0}}/>
-      <View style={{ gap: 6 }}>
-        <View style={{flexDirection:'row',justifyContent:'flex-end',gap:12}}><Icon name="more" size={16}/><Icon name="pin" size={16} color={card.pinned?tint??undefined:undefined}/></View>
-        {card.title ? <Text variant="heading" numberOfLines={2}>{card.pinned ? '📌 ' : ''}{card.title}</Text> : null}
-        {card.text ? <Text variant="meta" tone="muted" numberOfLines={compactText?3:size==='tall'||size==='large'?14:6}>{card.text}</Text> : null}
-        {card.items.slice(0, 6).map((it) => (
-          <View key={it.id} style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
-            <Check size={16} checked={it.complete} label={it.text} onPress={() => store.dispatch({ type: 'card/update', id: card.id, patch: { items: card.items.map((x) => (x.id === it.id ? { ...x, complete: !x.complete } : x)), updatedAt: new Date().toISOString() } })} />
-            <Text variant="meta" numberOfLines={1} style={{ flex: 1, textDecorationLine: it.complete ? 'line-through' : 'none' }}>{it.text}</Text>
-          </View>
-        ))}
-        {card.images[0]?<PrivatePhoto path={card.images[0].thumbnailPath} alt={card.images[0].alt} height={110}/>:null}
-        <View style={{flexDirection:'row',alignItems:'center',gap:8,flexWrap:'wrap'}}>{store.getSnapshot().state.tags.filter(t=>card.tagIds.includes(t.id)).map(t=><View key={t.id} style={{paddingVertical:3,paddingHorizontal:9,borderRadius:99,backgroundColor:withAlpha(accentColor(theme,tagColor(t)),.2)}}><Text variant="meta" color={accentColor(theme,tagColor(t))}>#{t.name}</Text></View>)}{showDates?<Text variant="meta" tone="muted" style={{flex:1,textAlign:'right'}}>{new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric'}).format(new Date(card.updatedAt))}</Text>:null}</View>
-        {card.reminder ? <Text variant="meta" tone={due === 'due' || due === 'today' ? 'urgency' : 'muted'}>⏰ {card.reminder.date}{card.reminder.time ? ` ${card.reminder.time}` : ''}</Text> : null}
+    <Pressable accessibilityRole="button" onPress={onOpen} accessibilityLabel={card.title || card.text.slice(0, 40) || 'Card'} onLayout={e=>setBox({w:e.nativeEvent.layout.width,h:e.nativeEvent.layout.height})}
+      style={{paddingTop:20,paddingHorizontal:16,paddingBottom:12,borderRadius:18,borderWidth:1,borderColor:withAlpha(mixColor(tone,.6,'rgb(161,140,162)'),.6),backgroundColor:withAlpha(c.surface,.9),overflow:'hidden',shadowColor:'#000',shadowOpacity:.18,shadowRadius:8,shadowOffset:{width:0,height:6}}}>
+      {box.w?<Svg pointerEvents="none" style={{position:'absolute',top:0,left:0}} width={box.w} height={box.h}><Defs><RadialGradient id={`tw${card.id}`} cx={0} cy={0} fx={0} fy={0} r={box.w*1.4} rx={box.w*1.4} ry={box.h} gradientUnits="userSpaceOnUse"><Stop offset="0" stopColor={tone} stopOpacity={.26}/><Stop offset=".64" stopColor={tone} stopOpacity={0}/></RadialGradient></Defs><Rect x={0} y={0} width={box.w} height={box.h} fill={`url(#tw${card.id})`}/></Svg>:null}
+      <LinearGradient colors={band as unknown as [string,string,...string[]]} start={{x:0,y:0}} end={{x:1,y:0}} style={{position:'absolute',top:0,left:0,right:0,height:6}}/>
+      {/* .muse-thought-actions: more + pin, top right */}
+      <View style={{position:'absolute',top:8,right:6,flexDirection:'row',alignItems:'center'}}><View style={{width:36,height:26,alignItems:'center',justifyContent:'center'}}><Icon name="more" size={15} color={c.muted}/></View><View style={{width:30,height:26,alignItems:'center',justifyContent:'center'}}><Icon name="pin" size={15} color={card.pinned?tone:c.muted}/></View></View>
+      <View>
+        {card.title ? <Text numberOfLines={2} style={{fontFamily:fonts.uiBold,fontSize:16,lineHeight:20.8,color:c.text,paddingRight:56}}>{card.title}</Text> : null}
+        {card.text ? <Text numberOfLines={compactText?3:size==='tall'||size==='large'?14:6} style={{marginTop:card.title?5:0,fontFamily:fonts.ui,fontSize:13.8,lineHeight:20.6,color:withAlpha(c.text,.74),paddingRight:card.title?0:56}}>{card.text}</Text> : null}
+        {card.items.length?<Text style={{marginTop:14,fontFamily:fonts.uiBold,fontSize:10.6,lineHeight:15.8,color:mixColor(tone,.6,c.text)}}>{doneCount} of {card.items.length} done</Text>:null}
+        {card.items.length?<View style={{marginTop:6,gap:6}}>{card.items.slice(0, 6).map((it) => (
+          <Pressable key={it.id} accessibilityRole="checkbox" accessibilityState={{checked:it.complete}} accessibilityLabel={it.text} onPress={()=>{tap();toggle(it.id);}} style={{ flexDirection: 'row', gap: 10, alignItems: 'center', minHeight:22 }}>
+            <View style={{width:18,height:18,borderRadius:9,borderWidth:it.complete?0:1.5,borderColor:withAlpha(c.muted,.6),backgroundColor:it.complete?tone:'transparent',alignItems:'center',justifyContent:'center'}}>{it.complete?<Icon name="check" size={11} color="#fff" strokeWidth={3}/>:null}</View>
+            <Text numberOfLines={1} style={{ flex: 1, fontFamily:fonts.ui,fontSize:13.8,lineHeight:18.6,color:c.muted, textDecorationLine: it.complete ? 'line-through' : 'none' }}>{it.text}</Text>
+          </Pressable>
+        ))}</View>:null}
+        {card.images[0]?<View style={{marginTop:10}}><PrivatePhoto path={card.images[0].thumbnailPath} alt={card.images[0].alt} height={110}/></View>:null}
+        {card.reminder ? <Text style={{marginTop:10,fontFamily:fonts.ui,fontSize:11.8,color:due === 'due' || due === 'today' ? c.urgency : c.muted}}>⏰ {card.reminder.date}{card.reminder.time ? ` ${card.reminder.time}` : ''}</Text> : null}
+        <View style={{marginTop:14,flexDirection:'row',alignItems:'center',gap:6,flexWrap:'wrap'}}>{store.getSnapshot().state.tags.filter(t=>card.tagIds.includes(t.id)).map(t=><View key={t.id} style={{paddingVertical:2,paddingHorizontal:9,borderRadius:99,backgroundColor:solidTag(theme,accentColor(theme,tagColor(t))).backgroundColor}}><Text style={{fontFamily:fonts.uiSemibold,fontSize:11.2,lineHeight:16.8,color:c.text}}>#{t.name}</Text></View>)}{showDates?<Text style={{flex:1,textAlign:'right',fontFamily:fonts.uiSemibold,fontSize:10.6,color:c.muted}}>{new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric'}).format(new Date(card.createdAt))}</Text>:null}</View>
       </View>
     </Pressable>
   );

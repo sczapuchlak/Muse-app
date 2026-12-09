@@ -78,7 +78,7 @@ export function MuseButton({ label, children, onPress, selected, primary, disabl
  * MuseChoiceMenu: the trigger reads "value ⌄" across the full cell (planning-control background); choosing opens the
  * same glass list of options, the selected one checked.
  */
-export function ChoiceMenu<T extends string>({ label, value, options, onSelect, style, chip, icon }: { label: string; value: T; options: readonly { id: T; label: string }[]; onSelect: (id: T) => void; style?: StyleProp<ViewStyle>; /** MuseChoiceMenu variant="chip": a pill on the control surface, smaller type */ chip?: boolean; /** the icon before the value (MuseChoiceMenu `icon`) */ icon?: string }) {
+export function ChoiceMenu<T extends string>({ label, value, options, onSelect, style, chip, icon, variant }: { label: string; value: T; options: readonly { id: T; label: string }[]; onSelect: (id: T) => void; style?: StyleProp<ViewStyle>; /** MuseChoiceMenu variant="chip": a pill on the control surface, smaller type */ chip?: boolean; /** the icon before the value (MuseChoiceMenu `icon`) */ icon?: string; /** MuseChoiceMenu variant="icon": a 40px square-ish button showing only the icon (Spaces sort); "tool": the 34px default trigger in a tool row (Sticky Board) */ variant?: 'icon' | 'ghost' | 'tool' }) {
   const { theme } = useTheme();
   const c = theme.c;
   const window=useWindowDimensions(),insets=useSafeAreaInsets();
@@ -89,12 +89,24 @@ export function ChoiceMenu<T extends string>({ label, value, options, onSelect, 
   const menuWidth=Math.min(Math.max(anchor?.w??200,200),window.width-24),below=anchor?window.height-insets.bottom-10-anchor.y-anchor.h-6:0,above=anchor?anchor.y-insets.top-10:0,menuHeight=Math.min(360,Math.max(44,Math.max(below,above)),options.length*(TOUCH+2)+12),menuTop=anchor?(below>=menuHeight?anchor.y+anchor.h+6:Math.max(insets.top+8,anchor.y-menuHeight-6)):0;
   return (
     <View ref={ref} style={style}>
-      <MuseButton accessibilityLabel={`${label}: ${current}`} selected={open} align="space-between" onPress={() => ref.current?.measureInWindow((x, y, w, h) => { setAnchor({ x, y, w, h }); setOpen(true); })}
+      {variant === 'icon' || variant === 'ghost' ? (
+        <Pressable accessibilityRole="button" accessibilityLabel={`${label}: ${current}`} accessibilityState={{ expanded: open }} onPress={() => { tap(); ref.current?.measureInWindow((x, y, w, h) => { setAnchor({ x, y, w, h }); setOpen(true); }); }}
+          style={({ pressed }) => variant === 'ghost' ? { width: 36, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed || open ? c.washSecondary : 'transparent' }
+            : { width: 40, height: 40, borderRadius: 10, borderWidth: 1, borderColor: open ? c.selectedBorder : c.border, backgroundColor: pressed ? c.washSecondary : 'rgba(255,255,255,.58)', alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name={icon ?? 'sort'} size={16} color={variant === 'ghost' ? c.muted : c.text} />
+        </Pressable>
+      ) : variant === 'tool' ? (
+        <Pressable accessibilityRole="button" accessibilityLabel={`${label}: ${current}`} accessibilityState={{ expanded: open }} onPress={() => { tap(); ref.current?.measureInWindow((x, y, w, h) => { setAnchor({ x, y, w, h }); setOpen(true); }); }}
+          style={({ pressed }) => ({ height: 34, paddingVertical: 5, paddingHorizontal: 9, borderRadius: 10, borderWidth: 1, borderColor: open ? c.selectedBorder : c.border, backgroundColor: pressed ? c.washSecondary : 'rgba(255,255,255,.58)', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 })}>
+          <Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: fonts.uiMedium, fontSize: 12, color: c.text }}>{current}</Text>
+          <Icon name="chevron" size={13} color={c.text} />
+        </Pressable>
+      ) : <MuseButton accessibilityLabel={`${label}: ${current}`} selected={open} align="space-between" onPress={() => ref.current?.measureInWindow((x, y, w, h) => { setAnchor({ x, y, w, h }); setOpen(true); })}
         style={chip ? { borderRadius: 999, backgroundColor: c.surfaceControl } : undefined}>
         {icon ? <Icon name={icon} size={14} color={open ? c.selectedText : c.text} /> : null}
         <Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: fonts.uiMedium, fontSize: chip ? rem(0.73) : rem(0.8), color: open ? c.selectedText : c.text }}>{current}</Text>
         <View style={{ transform: [{ rotate: open ? '180deg' : '0deg' }] }}><Icon name="chevron" size={14} color={c.muted} /></View>
-      </MuseButton>
+      </MuseButton>}
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
         <Pressable style={{ flex: 1 }} onPress={() => setOpen(false)} accessibilityLabel="Close menu">
           {open && anchor ? (
