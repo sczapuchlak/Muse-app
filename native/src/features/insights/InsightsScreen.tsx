@@ -11,6 +11,7 @@ import {validDate} from '@/lib/dates';
 import {Screen,Sheet} from '@native/components/Screen';
 import {LinearGradient} from 'expo-linear-gradient';
 import {Text} from '@native/components/Text';
+import {EntryCarousel} from '@native/components/EntryCarousel';
 import {ChoiceMenu,MuseButton,mixColor,GradientText} from '@native/components/MusePrimitives';
 import {MuseSegmented} from '@native/components/MuseSegmented';
 import {Segmented,Progress} from '@native/components/Controls';
@@ -41,7 +42,7 @@ export function InsightsScreen(){
  const checkIns=useMemo(()=>emotionalRecords(snapshot.days),[snapshot.days]),g=useMemo(()=>dailyGlance(snapshot.days,checkIns,emotionCatalog,range),[snapshot.days,checkIns,range]),water=waterGlance(wellness.state.water,range,wellness.state.waterSettings?.unit??'oz'),movement=movementGlance(wellness.state.activities,wellness.state.types,range),rate=movementRate(movement.sessions,range,today),byCategory=movementByCategory(wellness.state.activities,wellness.state.types,range),reading=books.records?readingGlance(books.records.books,books.records.sessions,range):null,nightstand=books.records?currentlyReading(books.records.books,books.records.sessions):[],months=period==='year'?yearByMonth(range,snapshot.days,checkIns,emotionCatalog,wellness.state.water,water[0]?.unit,wellness.state.activities):[],steps=extras.steps?summarizeSteps(extras.steps):null;
  const key=`${range.start}/${range.end}`,error=snapshot.rangeErrors[key],loaded=!!snapshot.ranges[key],colors={red:theme.c.moodRed,yellow:theme.c.moodYellow,blue:theme.c.moodBlue,green:theme.c.moodGreen},best=g.rating.best.slice(0,period==='week'?3:period==='month'?4:6);
  const openDay=(d:string)=>setInspect(d);
- const moments=<InsightCard title="Little moments" icon="sparkle">{extras.error?<><Text variant="body" tone="urgency">{extras.error}</Text><MuseButton label="Retry moments" onPress={extras.retry}/></>:!extras.memories?<Empty>Loading…</Empty>:!extras.memories.length?<Empty emoji="✨">No little moments this {period} yet. Add one in Day Pulse on Daily Edit.</Empty>:<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:12}}>{extras.memories.map(m=><Pressable key={m.id} accessibilityRole="button" onPress={()=>setInspect(m.date)} style={{width:230,gap:7,paddingVertical:8}}><Text variant="label">{m.emoji??''} {monthDay(m.date)}</Text><Text variant="body">{m.body}</Text></Pressable>)}</ScrollView>}</InsightCard>;
+ const moments=<InsightCard title="Little moments" icon="sparkle" note={extras.memories?.length?`${plural(extras.memories.length,'memory','memories')} this ${period}. One a day, from Day Pulse.`:undefined}>{extras.error?<><Text variant="body" tone="urgency">{extras.error}</Text><MuseButton label="Retry moments" onPress={extras.retry}/></>:!extras.memories?<Empty>Loading…</Empty>:!extras.memories.length?<Empty emoji="✨">No little moments this {period} yet. Add one in Day Pulse on Daily Edit.</Empty>:<EntryCarousel items={extras.memories} label="Little moments" minWidth={220} itemKey={m=>m.id} describe={m=>monthDay(m.date)} render={m=><MomentCard memory={m} onOpen={()=>setInspect(m.date)}/>}/>}</InsightCard>;
  const rating=<InsightCard title="Overall Day" icon="mood" note={g.rating.days?`Average of ${plural(g.rating.days,'rated day')}; unrated days are left out.`:undefined}><RatingBody daily={g}/></InsightCard>;
  const priorities=<InsightCard title="Priorities" icon="favorite" note={g.priorities.unknown?`${plural(g.priorities.unknown,'priority','priorities')} with no recorded outcome aren’t counted as open or done.`:undefined}><PrioritiesBody summary={g.priorities}/></InsightCard>;
  const hydration=<InsightCard title="Water" icon="water" note={water[0]?`Average of ${plural(water[0].days,'logged day')}; days without a log are left out.${water.length>1?' Different units are kept apart.':''}`:undefined}><WaterBody water={water} loaded={wellness.loaded} error={!!wellness.error}/></InsightCard>;
@@ -70,10 +71,10 @@ export function InsightsScreen(){
  */
 function InsightsToolbar({title,period,onPeriod,onPrev,onNext,onToday,onPick}:{title:string;period:GlancePeriod;onPeriod:(p:GlancePeriod)=>void;onPrev:()=>void;onNext:()=>void;onToday:()=>void;onPick:()=>void}){
  const {theme}=useTheme(),c=theme.c;
- const navButton=(label:string,onPress:()=>void,a11y?:string)=><Pressable key={label} accessibilityRole="button" accessibilityLabel={a11y} onPress={onPress} style={({pressed})=>({minHeight:38,paddingVertical:8,paddingHorizontal:12,borderRadius:10,borderWidth:1,borderColor:c.border,backgroundColor:pressed?c.washSecondary:'rgba(255,255,255,.32)',alignItems:'center',justifyContent:'center'})}><Text style={{fontFamily:fonts.uiMedium,fontSize:12.8,lineHeight:15.36,color:c.cardInk}}>{label}</Text></Pressable>;
+ const navButton=(label:string,onPress:()=>void,a11y?:string,grow?:boolean)=><Pressable key={label} accessibilityRole="button" accessibilityLabel={a11y} onPress={onPress} style={({pressed})=>({...(grow?{flex:1}:null),minHeight:38,paddingVertical:8,paddingHorizontal:grow?6:10,borderRadius:10,borderWidth:1,borderColor:c.border,backgroundColor:pressed?c.washSecondary:'rgba(255,255,255,.32)',alignItems:'center',justifyContent:'center'})}><Text style={{fontFamily:fonts.uiMedium,fontSize:12.8,lineHeight:15.36,color:c.cardInk}}>{label}</Text></Pressable>;
  return <View style={{gap:12,marginBottom:4}}>
   <Pressable accessibilityRole="button" accessibilityLabel={`${title}. Choose a day`} onPress={onPick} style={{alignSelf:'flex-start',borderRadius:8}}><Text style={{fontFamily:fonts.editorialItalic,fontSize:22.4,lineHeight:33.6,color:c.cardInk}}>{title}</Text></Pressable>
-  <View style={{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:10}}>
+  <View style={{flexDirection:'row',alignItems:'center',gap:8}}>
    <View accessibilityRole="tablist" accessibilityLabel="Period" style={{flexDirection:'row',gap:3,padding:3,borderRadius:999,borderWidth:1,borderColor:c.border,backgroundColor:c.surface}}>
     {([['week','Week'],['month','Month'],['year','Year']] as const).map(([id,label])=>{const on=period===id,text=<Text style={{fontFamily:on?fonts.uiSemibold:fonts.uiMedium,fontSize:13.12,lineHeight:15.74,color:on?c.selectedText:c.cardMuted}}>{label}</Text>;
      return <Pressable key={id} accessibilityRole="tab" accessibilityState={{selected:on}} onPress={()=>onPeriod(id)} style={{minHeight:36}}>
@@ -81,7 +82,24 @@ function InsightsToolbar({title,period,onPeriod,onPrev,onNext,onToday,onPick}:{t
        :<View style={{minHeight:36,paddingVertical:6,paddingHorizontal:14,borderRadius:999,borderWidth:1,borderColor:'transparent',alignItems:'center',justifyContent:'center'}}>{text}</View>}
      </Pressable>;})}
    </View>
-   <View style={{flexDirection:'row',gap:6}}>{navButton('‹',onPrev,`Previous ${period}`)}{navButton('Today',onToday)}{navButton('›',onNext,`Next ${period}`)}</View>
+   {/* Her call (Dec 9): ‹ Today › takes the rest of the row */}
+   <View style={{flex:1,minWidth:0,flexDirection:'row',gap:5}}>{navButton('‹',onPrev,`Previous ${period}`)}{navButton('Today',onToday,undefined,true)}{navButton('›',onNext,`Next ${period}`)}</View>
   </View>
  </View>;
+}
+
+/** GlanceSections.tsx MomentCard + GlanceGlow.css .muse-moment-card: a 6px gradient stripe, the day in small caps,
+ * the emoji, the memory in italic serif clamped to four lines with Read all. */
+function MomentCard({memory:m,onOpen}:{memory:{id:string;date:string;body:string;emoji?:string|null};onOpen:()=>void}){
+  const {theme}=useTheme(),c=theme.c,[open,setOpen]=useState(false),long=m.body.length>140;
+  const day=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',timeZone:'UTC'}).format(new Date(`${m.date}T12:00:00Z`)),wd=new Intl.DateTimeFormat('en-US',{weekday:'short',timeZone:'UTC'}).format(new Date(`${m.date}T12:00:00Z`));
+  return <View style={{flex:1,flexDirection:'row',gap:12,padding:12,borderRadius:16,borderWidth:1,borderColor:c.border,backgroundColor:c.surfaceSubtle}}>
+    <LinearGradient colors={[c.primary,c.pop??c.secondary]} style={{width:6,borderRadius:999}}/>
+    <View style={{flex:1,minWidth:0,gap:4}}>
+      <Pressable accessibilityRole="button" accessibilityLabel={`Open ${day}`} onPress={onOpen}><Text style={{fontFamily:fonts.uiBold,fontSize:11.5,letterSpacing:0.92,textTransform:'uppercase',color:c.muted}}>{day} · {wd}</Text></Pressable>
+      {m.emoji?<Text style={{fontSize:19.2,lineHeight:22}}>{m.emoji}</Text>:null}
+      <Text numberOfLines={open?undefined:4} style={{fontFamily:fonts.editorialItalic,fontSize:15.7,lineHeight:22,color:c.text}}>{m.body}</Text>
+      {long?<Pressable accessibilityRole="button" accessibilityState={{expanded:open}} onPress={()=>setOpen(!open)}><Text style={{fontFamily:fonts.uiSemibold,fontSize:12.2,color:c.primary,textDecorationLine:'underline'}}>{open?'Show less':'Read all'}</Text></Pressable>:null}
+    </View>
+  </View>;
 }
