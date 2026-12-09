@@ -18,7 +18,9 @@ import { Button, Chip, Field, Segmented } from '@native/components/Controls';
 import { MuseDrawer } from '@native/components/MuseDrawer';
 import { DateField, TimeField } from '@native/components/DateField';
 import { useCelebrate } from '@native/components/NativeCelebrations';
-import { MuseButton, rem } from '@native/components/MusePrimitives';
+import { MuseButton, mixColor, rem } from '@native/components/MusePrimitives';
+import { LinearGradient } from 'expo-linear-gradient';
+import { withAlpha as withA } from '@native/theme/ink';
 import { fonts } from '@native/theme/tokens';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { supabase } from '@native/lib/supabase';
@@ -245,22 +247,34 @@ export function SittingChoice({ books, sessions, goals, today, busy, heading, on
   const estimate = mode === 'timed' && valid ? new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(new Date(now + target * 60000)) : null;
   const tile = (selected: boolean) => ({ minHeight: 52, borderRadius: 12, borderWidth: 1, borderColor: selected ? c.selectedBorder : c.border, backgroundColor: selected ? c.washPrimary : c.surfaceControl, alignItems: 'center' as const, justifyContent: 'center' as const, flexBasis: '22%' as const, flexGrow: 1 });
   return (
-    <View accessibilityLabel="Choose a reading sitting" style={{ gap: 10, padding: 12, borderRadius: 16, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceSubtle }}>
+    <LinearGradient accessibilityLabel="Choose a reading sitting" colors={[withA(mixColor(c.primary, 0.3, '#ffffff'), 0.4), 'rgba(255,255,255,.32)']} start={{ x: 0.07, y: 0.24 }} end={{ x: 0.93, y: 0.76 }} style={{ gap: 10, padding: 12, borderRadius: 16, borderWidth: 1, borderColor: c.border, boxShadow: 'inset 0 1px 0 rgba(255,255,255,.85)' }}>
       {heading ? <Text style={{ fontFamily: fonts.editorial, fontSize: rem(1.28), lineHeight: rem(1.28) * 1.2, color: c.text }}>{heading}</Text> : null}
-      <Segmented value={mode} onChange={(m) => { setMode(m); setNow(Date.now()); }} options={[{ value: 'open', label: 'Open sitting' }, { value: 'timed', label: 'Timed sitting' }]} />
+      {/* .muse-book-sitting-modes: a pill with the chosen mode outlined in the selected ink over the edge gradient */}
+      <View accessibilityRole="tablist" style={{ flexDirection: 'row', gap: 4, padding: 3, borderRadius: 999, borderWidth: 1, borderColor: c.border, backgroundColor: 'rgba(251,250,245,.9)' }}>
+        {([['open', 'Open sitting'], ['timed', 'Timed sitting']] as const).map(([m, label]) => {
+          const on = mode === m;
+          const text = <Text numberOfLines={1} style={{ fontFamily: on ? fonts.uiSemibold : fonts.ui, fontSize: 13.12, color: on ? c.selectedText : c.cardMuted }}>{label}</Text>;
+          return (
+            <Pressable key={m} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => { setMode(m); setNow(Date.now()); }} style={{ flex: 1, minHeight: 38 }}>
+              {on ? <LinearGradient colors={[withA(c.edge1, 0.22), withA(c.edge2, 0.24), withA(c.edge3, 0.2)]} locations={[0, 0.55, 1]} start={{ x: 0.05, y: 0.29 }} end={{ x: 0.95, y: 0.71 }} style={{ flex: 1, minHeight: 38, borderRadius: 999, borderWidth: 1, borderColor: c.selectedBorder, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 }}>{text}</LinearGradient>
+                : <View style={{ flex: 1, minHeight: 38, borderRadius: 999, borderWidth: 1, borderColor: 'transparent', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 }}>{text}</View>}
+            </Pressable>
+          );
+        })}
+      </View>
       {mode === 'timed' ? (
         <View accessibilityLabel="Target reading duration" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
           {presets.map((m) => <Pressable key={m} accessibilityRole="button" accessibilityState={{ selected: duration === m }} accessibilityLabel={`${m} minutes`} onPress={() => { setDuration(m); setNow(Date.now()); }} style={tile(duration === m)}><Text style={{ fontFamily: fonts.editorial, fontSize: rem(1.1), lineHeight: rem(1.1) * 1.2, color: c.text }}>{m}</Text><Text style={{ fontFamily: fonts.ui, fontSize: rem(0.7), color: c.muted }}>min</Text></Pressable>)}
           <View style={[tile(duration === 0), { flexBasis: '47%', paddingHorizontal: 8 }]}><Text style={{ fontFamily: fonts.ui, fontSize: rem(0.7), color: c.muted }}>Custom</Text><TextInput accessibilityLabel="Custom duration in minutes" keyboardType="number-pad" placeholder="min" placeholderTextColor={c.muted} value={custom} onFocus={() => setDuration(0)} onChangeText={(x) => { setDuration(0); setCustom(x.replace(/\D/g, '').slice(0, 3)); setNow(Date.now()); }} style={{ width: '100%', textAlign: 'center', fontFamily: fonts.editorial, fontSize: rem(1.1), color: c.text, paddingVertical: 2 }} /></View>
         </View>
       ) : null}
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 8, rowGap: 2, paddingTop: 10, borderTopWidth: 1, borderColor: c.border }}>
-        <Text style={{ fontFamily: fonts.editorial, fontSize: rem(0.86), color: c.text }}>{Math.floor(todayMinutes)} min read{daily ? ` · ${daily.target} min goal` : ''}</Text>
-        <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.76), color: c.muted }}>{daily ? remaining === 0 ? 'Daily goal reached ✦' : mode === 'timed' && valid && target >= remaining ? 'This sitting could complete your daily goal.' : `${remaining} min to your daily goal.` : 'No daily goal set. Every page still counts.'}</Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 8, rowGap: 2, paddingTop: 13, borderTopWidth: 1, borderColor: c.border }}>
+        <Text style={{ fontFamily: fonts.editorialBold, fontSize: rem(0.86), lineHeight: rem(0.86) * 1.5, color: c.cardInk }}>{Math.floor(todayMinutes)} min read{daily ? ` · ${daily.target} min goal` : ''}</Text>
+        <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.76), lineHeight: rem(0.76) * 1.5, color: c.cardMuted }}>{daily ? remaining === 0 ? 'Daily goal reached ✦' : mode === 'timed' && valid && target >= remaining ? 'This sitting could complete your daily goal.' : `${remaining} min to your daily goal.` : 'No daily goal set. Every page still counts.'}</Text>
       </View>
       {estimate ? <Text variant="eyebrow" tone="muted">{target} min target · around {estimate}</Text> : null}
-      <MuseButton primary height={50} disabled={busy || (mode === 'timed' && !valid)} label={busy ? 'Starting…' : `Begin ${mode === 'timed' ? `${valid ? target : ''} min` : 'reading'}`} onPress={() => onStart(mode === 'timed' ? target : undefined)} style={{ borderRadius: 999 }} />
+      <MuseButton primary height={50} disabled={busy || (mode === 'timed' && !valid)} label={busy ? 'Starting…' : `Begin ${mode === 'timed' ? `${valid ? target : ''} min` : 'reading'}`} onPress={() => onStart(mode === 'timed' ? target : undefined)} style={{ borderRadius: 999, boxShadow: `0 10px 24px ${withA(c.primary, 0.28)}` }} textStyle={{ fontFamily: fonts.ui, fontSize: 16 }} />
       {mode === 'timed' ? <Pressable accessibilityRole="switch" accessibilityState={{ checked: haptics }} onPress={() => setHaptics(!haptics)} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 36 }}><View style={{ width: 18, height: 18, borderRadius: 5, borderWidth: 1, borderColor: haptics ? c.success : c.border, backgroundColor: haptics ? c.success : c.surfaceControl, alignItems: 'center', justifyContent: 'center' }}>{haptics ? <Text style={{ color: c.onAccent, fontSize: 12, lineHeight: 14 }}>✓</Text> : null}</View><Text style={{ fontFamily: fonts.ui, fontSize: rem(0.74), color: c.text }}>Gentle haptic when you reach your target</Text></Pressable> : null}
-    </View>
+    </LinearGradient>
   );
 }

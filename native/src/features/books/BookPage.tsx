@@ -16,7 +16,8 @@ import { Card, Divider } from '@native/components/Surfaces';
 import { Text } from '@native/components/Text';
 import { Icon } from '@native/components/Icon';
 import { Button, Field, Segmented, tap } from '@native/components/Controls';
-import { ChoiceMenu, MuseButton } from '@native/components/MusePrimitives';
+import { ChoiceMenu, MuseButton, mixColor } from '@native/components/MusePrimitives';
+import { LinearGradient } from 'expo-linear-gradient';
 import { SubTabs } from '@native/components/SubTabs';
 import { MuseDrawer } from '@native/components/MuseDrawer';
 import { FinishBook } from './FinishBook';
@@ -174,51 +175,67 @@ export function BookPage() {
 
   return (
     <Screen title="Books" back refreshing={busy} onRefresh={() => { reload(); void loadCollections(true); }}>
-      {/* Hero */}
-      <View style={{ flexDirection: 'row', gap: 14 }}>
-        <View style={{ shadowColor: '#000', shadowOpacity: 0.45, shadowRadius: 12, shadowOffset: { width: 3, height: 10 } }}><LibCover book={book} width={112} /></View>
-        <View style={{ flex: 1, gap: 5, minWidth: 0 }}>
+      {/* Hero (.muse-book-page-hero, phone grid: cover column 34%, identity bottom-aligned beside it) */}
+      <View style={{ flexDirection: 'row', gap: 14, alignItems: 'flex-end' }}>
+        <View style={{ paddingTop: 2, paddingRight: 8, paddingBottom: 10, shadowColor: '#000', shadowOpacity: 0.45, shadowRadius: 12, shadowOffset: { width: 3, height: 10 } }}><LibCover book={book} width={112} /></View>
+        <View style={{ flex: 1, gap: 7, minWidth: 0, paddingBottom: 6 }}>
           {primary ? (
             <Pressable accessibilityRole="button" onPress={() => { if (seriesKey) openSeries(seriesKey); }} style={{ flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', paddingHorizontal: 9, paddingVertical: 3, borderRadius: 99, backgroundColor: withAlpha(theme.c.primary, 0.14) }}>
               <Icon name="series" size={13} color={theme.c.selectedText} /><Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: fonts.uiSemibold, fontSize: 11.5, color: theme.c.selectedText }}>{positionText} {positionText === 'Part of' ? '' : '·'} {primary.series.title}</Text>
             </Pressable>
           ) : null}
-          <Text variant="title" style={{ fontSize: 21, lineHeight: 25 }}>{book.title}</Text>
-          <Text style={{ fontFamily: fonts.ui, fontSize: 14, color: theme.c.muted }}>{book.author ? <>by <Text style={{ fontFamily: fonts.uiSemibold, color: theme.c.text }}>{book.author}</Text></> : 'Author not recorded'}</Text>
-          {facts.length ? <Text style={{ fontFamily: fonts.uiMedium, fontSize: 12, color: theme.c.muted }}>{facts.join('  ·  ')}</Text> : null}
+          <Text style={{ fontFamily: fonts.editorialTitle, fontSize: 28.86, lineHeight: 31.17, letterSpacing: -0.72, color: theme.c.cardInk }}>{book.title}</Text>
+          <Text style={{ fontFamily: fonts.ui, fontSize: 14.72, lineHeight: 22.08, color: theme.c.cardMuted }}>{book.author ? <>by <Text style={{ fontFamily: fonts.uiSemibold, color: theme.c.cardInk }}>{book.author}</Text></> : 'Author not recorded'}</Text>
+          {facts.length ? <Text style={{ fontFamily: fonts.ui, fontSize: 12.48, lineHeight: 18.72, color: theme.c.cardMuted }}>{facts.map((f, i) => <Text key={f}>{i ? <Text style={{ opacity: 0.6 }}>{'  ·  '}</Text> : null}{f}</Text>)}</Text> : null}
           {genres.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>{genres.map((g) => <BookChip key={g} label={g} />)}</View> : null}
         </View>
       </View>
-      <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
-        <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <StatusDot status={book.status} size={12} />
-          <ChoiceMenu label="Reading status" value={book.status} options={BOOK_STATUS_ORDER.map((s) => ({ id: s, label: BOOK_STATUS_LABEL[s] }))} onSelect={move} style={{ flex: 1 }} />
+      {/* .muse-book-page-controls: status pill (flex 1 1 auto), ghost Edit, square More — wraps on a phone like Production */}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginTop: -10 }}>
+        {/* .muse-book-page-status .muse-choice-trigger, drawn here; the shared ChoiceMenu sits on top (transparent) and owns the menu. */}
+        <View style={{ flexGrow: 1, flexBasis: 220 }}>
+          <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ minHeight: 42, paddingVertical: 8, paddingLeft: 16, paddingRight: 12, borderRadius: 999, borderWidth: 1, borderColor: mixColor((book.status === 'finished' ? theme.c.success : book.status === 'planned' ? theme.c.secondary : theme.c.primary), book.status === 'planned' ? 0.45 : book.status === 'finished' ? 0.55 : 0.45, theme.c.border), backgroundColor: mixColor((book.status === 'finished' ? theme.c.success : book.status === 'planned' ? theme.c.secondary : theme.c.primary), book.status === 'planned' ? 0.13 : 0.16, theme.c.surfaceControl), flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 1 }}>
+              <StatusDot status={book.status} size={14} />
+              <Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: fonts.uiSemibold, fontSize: 14, color: theme.c.cardInk }}>{BOOK_STATUS_LABEL[book.status]}</Text>
+            </View>
+            <Icon name="chevron" size={14} color={theme.c.cardMuted} />
+          </View>
+          <ChoiceMenu label="Reading status" value={book.status} options={BOOK_STATUS_ORDER.map((s) => ({ id: s, label: BOOK_STATUS_LABEL[s] }))} onSelect={move} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, opacity: 0.011, overflow: 'hidden' }} />
         </View>
-        <MuseButton onPress={() => setEditing(true)} style={{ paddingHorizontal: 12 }} accessibilityLabel="Edit"><View style={{ flexDirection: 'row', gap: 5, alignItems: 'center' }}><Icon name="edit" size={15} /><Text variant="label">Edit</Text></View></MuseButton>
-        <MuseButton onPress={more} style={{ width: 44 }} accessibilityLabel="More for this book"><Icon name="more" size={18} /></MuseButton>
+        <Pressable accessibilityRole="button" accessibilityLabel="Edit" onPress={() => setEditing(true)} style={({ pressed }) => ({ minHeight: 40, paddingVertical: 8, paddingHorizontal: 12, borderRadius: 10, flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: pressed ? theme.c.washSecondary : 'transparent' })}>
+          <Icon name="edit" size={15} color={theme.c.cardInk} /><Text style={{ fontFamily: fonts.ui, fontSize: 14, color: theme.c.cardInk }}>Edit</Text>
+        </Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="More for this book" onPress={more} style={({ pressed }) => ({ width: 34, height: 36, borderRadius: 10, borderWidth: 1, borderColor: theme.c.border, backgroundColor: pressed ? theme.c.washSecondary : 'rgba(255,255,255,.55)', alignItems: 'center', justifyContent: 'center', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.85)' })}>
+          <Icon name="more" size={16} color={theme.c.cardInk} />
+        </Pressable>
       </View>
       {book.archivedAt ? <Text variant="meta" tone="muted">Archived · kept in your statistics. <Text variant="meta" tone="link" onPress={() => archive(true)}>Restore to library</Text></Text> : null}
       {error ? <Text variant="meta" color={theme.c.moodRed} accessibilityLiveRegion="assertive">{error}</Text> : null}
       {message ? <Text variant="meta" tone="muted" accessibilityLiveRegion="polite">{message}</Text> : null}
 
-      {/* Your reading */}
+      {/* Your reading (.muse-book-panel) */}
       <Card>
-        <View style={{ gap: 6 }}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <Text variant="eyebrow" tone="muted">Your reading</Text>
-            {reads.length ? <Text variant="meta" tone="muted">{reads.length === 1 ? 'Read once' : `Read ${reads.length} times`}</Text> : null}
+        <View style={{ gap: 14 }}>
+          <View style={{ gap: 8 }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 10 }}>
+              <Text style={{ fontFamily: fonts.ui, fontSize: 11.52, lineHeight: 17.28, color: theme.c.cardMuted }}>Your reading</Text>
+              {reads.length ? <Text style={{ fontFamily: fonts.ui, fontSize: 11.52, lineHeight: 17.28, color: theme.c.cardMuted }}>{reads.length === 1 ? 'Read once' : `Read ${reads.length} times`}</Text> : null}
+            </View>
+            {/* A row, not nested Text: a large numeral inside small text is clipped to the small line height on iPhone. */}
+            <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 6 }}>
+              <Text style={{ fontFamily: fonts.editorialNumeric, fontSize: 41.6, lineHeight: 44, letterSpacing: -1.46, color: theme.c.cardInk, textShadowColor: withAlpha(theme.c.primary, 0.28), textShadowRadius: 22, textShadowOffset: { width: 0, height: 2 } }}>{position}</Text>
+              <Text style={{ fontFamily: fonts.ui, fontSize: 14.4, lineHeight: 21.6, color: theme.c.cardMuted, marginBottom: 3 }}>/ {book.totalPages ?? '?'} pages</Text>
+              {percent !== null ? <Text style={{ marginLeft: 'auto', marginBottom: 1, paddingVertical: 3, paddingHorizontal: 10, borderRadius: 999, overflow: 'hidden', backgroundColor: withAlpha(theme.c.primary, 0.14), fontFamily: fonts.uiSemibold, fontSize: 14.4, lineHeight: 21.6, color: theme.c.cardInk }}>{percent}%</Text> : null}
+            </View>
+            <View accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: percent ?? 0 }} style={{ height: 14, borderRadius: 999, backgroundColor: theme.c.washPrimary, overflow: 'hidden', boxShadow: `inset 0 0 0 1px ${theme.c.aquaEdge}, inset 0 2px 4px rgba(0,0,0,.08)` }}>
+              {percent ? <LinearGradient colors={[theme.c.water1, theme.c.water2, theme.c.waterHighlight, theme.c.water3]} locations={[0, 0.45, 0.65, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ width: `${percent}%`, height: 14, borderRadius: 999, boxShadow: `0 0 14px ${theme.c.waterGlow}, inset 0 2px 0 rgba(255,255,255,.4), inset 0 -4px 6px rgba(0,0,0,.1)` }} /> : null}
+            </View>
+            <Text style={{ fontFamily: fonts.ui, fontSize: 12.48, lineHeight: 18.72, color: theme.c.cardMuted }}>
+              {book.status === 'finished' && book.finishedOn ? `Finished ${longDate(book.finishedOn)}` : book.startedOn ? `Started ${longDate(book.startedOn)}` : book.status === 'planned' ? 'Not started yet' : 'Start date not recorded'}
+              {!book.totalPages ? <Text variant="meta" tone="link" onPress={() => setEditing(true)}> · Add page count</Text> : null}
+            </Text>
           </View>
-          {/* A row, not nested Text: a 24pt numeral inside 14pt text is clipped to the small line height on iPhone. */}
-          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
-            <Text style={{ fontFamily: fonts.editorialNumeric, fontSize: 24, lineHeight: 30, color: theme.c.text }}>{position}</Text>
-            <Text style={{ fontFamily: fonts.ui, fontSize: 14, lineHeight: 20, color: theme.c.muted }}>/ {book.totalPages ?? '?'} pages</Text>
-            {percent !== null ? <Text style={{ marginLeft: 10, fontFamily: fonts.editorialItalic, fontSize: 14, lineHeight: 20, color: theme.c.text }}>{percent}%</Text> : null}
-          </View>
-          <View accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: percent ?? 0 }} style={{ height: 6, borderRadius: 3, backgroundColor: ink.fill, overflow: 'hidden' }}><View style={{ width: `${percent ?? 0}%`, height: 6, backgroundColor: STATUS_COLOR.reading.tone }} /></View>
-          <Text variant="meta" tone="muted">
-            {book.status === 'finished' && book.finishedOn ? `Finished ${longDate(book.finishedOn)}` : book.startedOn ? `Started ${longDate(book.startedOn)}` : book.status === 'planned' ? 'Not started yet' : 'Start date not recorded'}
-            {!book.totalPages ? <Text variant="meta" tone="link" onPress={() => setEditing(true)}> · Add page count</Text> : null}
-          </Text>
           {active ? <ReadingTimerCard books={books} sessions={sessions} onBooks={reload} /> : null}
           {elsewhere ? (
             <View style={{ gap: 4, padding: 10, borderRadius: 12, backgroundColor: ink.fill }}>
@@ -229,77 +246,33 @@ export function BookPage() {
           ) : null}
           {!timer && timerView.loaded ? <SittingChoice books={books} sessions={sessions} goals={records.goals} today={today} heading={finished ? 'Read it again?' : undefined} busy={busy} onStart={(m) => void run(() => startTimer(book, sessions, today, profile.timeZone, reload, m))} /> : null}
           {!timerView.loaded ? <Text variant="meta" tone="muted">Checking for an open sitting…</Text> : null}
-          <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
-            <Button compact kind="secondary" icon="plus" label="Log reading" onPress={() => setLogging(true)} />
-            <Button compact kind="secondary" icon="edit" label="Write a thought" onPress={() => setTab('journal')} />
+          {/* .muse-book-panel-actions: ghost buttons. Production's "Share progress" opens the Share book Story composer, which native doesn't have yet. */}
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            {([['plus', 'Log reading', () => setLogging(true)], ['edit', 'Write a thought', () => setTab('journal')]] as const).map(([icon, label, onPress]) => (
+              <Pressable key={label} accessibilityRole="button" onPress={onPress} style={({ pressed }) => ({ flex: 1, minHeight: 40, paddingVertical: 8, paddingHorizontal: 12, borderRadius: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, backgroundColor: pressed ? theme.c.washSecondary : 'transparent' })}>
+                <Icon name={icon} size={15} color={theme.c.cardInk} /><Text style={{ fontFamily: fonts.ui, fontSize: 13.44, color: theme.c.cardInk }}>{label}</Text>
+              </Pressable>
+            ))}
           </View>
         </View>
       </Card>
 
-      {/* Your time with this book */}
+      {/* About + series (Production places it before the tabs) */}
       <Card>
-        <View style={{ gap: 10 }}>
-          <SubTabs value={tab} onChange={setTab} tabs={[{ id: 'sessions', label: `Sittings${own.length ? ` · ${own.length}` : ''}` }, { id: 'journal', label: 'Journal' }, { id: 'reads', label: `Reads${reads.length ? ` · ${reads.length}` : ''}` }, { id: 'details', label: 'Details' }]} />
-          {tab === 'sessions' ? (own.length === 0 ? (
-            <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
-              <Icon name="openbook" size={26} prismatic />
-              <View style={{ flex: 1, gap: 4 }}><Text variant="heading">Your sittings will gather here.</Text><Text variant="meta" tone="muted">Every session keeps its pages, minutes and a note, so you can see how this book unfolded.</Text>
-                <Button compact kind="secondary" icon="plus" label="Log a past sitting" onPress={() => setLogging(true)} style={{ alignSelf: 'flex-start' }} /></View>
-            </View>
-          ) : (
-            <View style={{ gap: 4 }}>
-              <Text variant="meta" tone="muted"><Text style={{ fontFamily: fonts.uiBold, color: theme.c.text }}>{own.length}</Text> {own.length === 1 ? 'sitting' : 'sittings'}{stats.seconds ? <> · <Text style={{ fontFamily: fonts.uiBold, color: theme.c.text }}>{duration(stats.seconds)}</Text></> : null} · <Text style={{ fontFamily: fonts.uiBold, color: theme.c.text }}>{stats.pages}</Text> pages</Text>
-              {own.map((s, i) => {
-                const secs = activeSeconds(s.activeSegments);
-                const d = new Date(`${s.date}T12:00:00Z`);
-                return (
-                  <View key={s.id}>{i ? <Divider /> : null}
-                    <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start', paddingVertical: 6 }}>
-                      <View style={{ width: 38, alignItems: 'center' }}><Text variant="eyebrow" tone="muted">{new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'UTC' }).format(d)}</Text><Text style={{ fontFamily: fonts.editorialNumeric, fontSize: 20, lineHeight: 22, color: theme.c.text }}>{d.getUTCDate()}</Text></View>
-                      <View style={{ flex: 1, gap: 3 }}>
-                        <Text style={{ fontFamily: fonts.ui, fontSize: 13.5, color: theme.c.muted }}>
-                          <Text style={{ fontFamily: fonts.uiBold, color: theme.c.text }}>{s.pages} {s.pages === 1 ? 'page' : 'pages'}</Text>{'  '}{secs ? duration(secs) : 'time not recorded'}
-                          {s.startingPage !== undefined && s.endingPage !== undefined ? `  p. ${s.startingPage}–${s.endingPage}` : ''}{s.manual ? '  · logged' : ''}{s.reread ? '  · reread' : ''}
-                        </Text>
-                        {s.notes ? <Text variant="quote" style={{ fontSize: 14, lineHeight: 20, paddingLeft: 8, borderLeftWidth: 2, borderLeftColor: theme.c.primary }}>{s.notes}</Text> : null}
-                      </View>
-                      <Pressable accessibilityRole="button" accessibilityLabel={`Sitting on ${longDate(s.date)}: edit or delete`} hitSlop={8} onPress={() => sittingMenu(s)} style={{ width: 36, height: 32, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 18, color: theme.c.muted }}>⋯</Text></Pressable>
-                    </View>
-                  </View>
-                );
-              })}
-            </View>
-          )) : null}
-          {tab === 'journal' ? <BookJournal book={book} sessions={sessions} today={today} userId={profile.id} /> : null}
-          {tab === 'reads' ? (
-            <View style={{ gap: 10 }}>
-              <ReadHistory book={book} sessions={sessions} today={today} onEditSession={setEditSession}
-                onSaveFavorite={(readId, favorite) => run(() => write(book, withReadFavorite(book, readId, favorite), 'read-favorite'), favorite ? 'Added to your reading-log favourites.' : 'Removed from your reading-log favourites.')}
-                onSaveEmojis={(readId, emojis) => run(() => write(book, withReadEmojis(book, readId, emojis), 'read-emojis'), 'Emojis saved for that read.')} />
-              <Button compact kind="secondary" icon="plus" label="Add a past read" onPress={() => setFinishing('past')} style={{ alignSelf: 'flex-start' }} />
-              <Text variant="eyebrow" tone="muted">Read it before? Record when, with just the dates or the sessions you have.</Text>
-            </View>
-          ) : null}
-          {tab === 'details' ? (
-            <View style={{ gap: 6 }}>
-              {([['Published', book.publishedDate ? longDate(book.publishedDate) : 'Not listed'], ['Publisher', book.publisher || 'Not listed'], ['Format', book.format ? formatLabel[book.format] : 'Not recorded'], ['Pages', book.totalPages ? String(book.totalPages) : 'Not recorded'], ['ISBN', book.isbn || 'Not listed'], ['Added', longDate(book.createdAt.slice(0, 10))]] as const).map(([k, v]) => (
-                <View key={k} style={{ flexDirection: 'row', gap: 10 }}><Text variant="meta" tone="muted" style={{ width: 84 }}>{k}</Text><Text variant="body" style={{ flex: 1 }}>{v}</Text></View>
-              ))}
-              <Text variant="eyebrow" tone="muted">{book.metadataSource ? `Catalog details from ${book.metadataSource.provider === 'google-books' ? 'Google Books' : book.metadataSource.provider === 'open-library' ? 'Open Library' : 'Hardcover'}${book.metadataSource.hardcoverId && book.metadataSource.provider !== 'hardcover' ? ' and Hardcover' : ''}. Everything stays editable.` : 'Entered by you. Everything stays editable.'}</Text>
-              <Button compact kind="secondary" label="Edit details" onPress={() => setEditing(true)} style={{ alignSelf: 'flex-start' }} />
-            </View>
-          ) : null}
-        </View>
-      </Card>
-
-      {/* About + series */}
-      <Card>
-        <View style={{ gap: 8 }}>
-          <Text variant="section">About this book</Text>
+        <LinearGradient colors={[mixColor(theme.c.secondary, 0.09), 'rgba(0,0,0,0)']} locations={[0, 0.6]} start={{ x: 0.18, y: 0.12 }} end={{ x: 0.82, y: 0.88 }} style={{ gap: 12, padding: 18, borderRadius: 20, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceSubtle }}>
+          <Text style={{ fontFamily: fonts.editorial, fontSize: 20.8, lineHeight: 31.2, color: theme.c.cardInk }}>About this book</Text>
           {synopsis ? <>
-            <Text variant="reading" numberOfLines={longSynopsis && !aboutOpen ? 7 : undefined}>{synopsis.split(/\n{2,}|\n/).join('\n\n')}</Text>
+            <Text variant="reading" numberOfLines={longSynopsis && !aboutOpen ? 7 : undefined} style={{ fontSize: 16.96, lineHeight: 29.2 }}>{synopsis.split(/\n{2,}|\n/).join('\n\n')}</Text>
             {longSynopsis ? <Text variant="label" tone="link" onPress={() => setAboutOpen(!aboutOpen)}>{aboutOpen ? 'Show less' : 'Read more'}</Text> : null}
-          </> : <Text variant="meta" tone="muted">No synopsis is available from the catalog for this edition. <Text variant="meta" tone="link" onPress={() => setEditing(true)}>Add your own</Text></Text>}
+          </> : (
+            <View style={{ gap: 10, paddingVertical: 14, paddingHorizontal: 16, borderRadius: 14, borderWidth: 1, borderStyle: 'dashed', borderColor: theme.c.border }}>
+              <Text style={{ fontSize: 17.6, lineHeight: 22, color: theme.c.primary }}>✦</Text>
+              <Text style={{ fontFamily: fonts.ui, fontSize: 14.72, lineHeight: 22.08, color: theme.c.cardMuted }}>No synopsis is available from the catalog for this edition.</Text>
+              <Pressable accessibilityRole="button" onPress={() => setEditing(true)} style={{ alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 }}><Text style={{ fontFamily: fonts.ui, fontSize: 14.72, color: theme.c.link, textDecorationLine: 'underline' }}>Add your own</Text></Pressable>
+            </View>
+          )}
+        </LinearGradient>
+        <View style={{ gap: 8 }}>
           {primary && shelf ? (
             <View style={{ gap: 8, marginTop: 6 }}>
               <Text variant="eyebrow" tone="muted">{positionText ? `${positionText} in the series${isPrimary ? '' : ' · additional work'}` : 'The series'}</Text>
@@ -324,6 +297,86 @@ export function BookPage() {
                 })}
               </ScrollView>
               {shelf.next && shelf.next.book?.id !== book.id ? <Text variant="meta" tone="muted">Next in order: <Text style={{ fontFamily: fonts.uiSemibold, color: theme.c.text }}>{shelf.next.title}</Text>{!shelf.next.book ? ' · not on your shelf yet' : ''}</Text> : null}
+            </View>
+          ) : null}
+        </View>
+      </Card>
+
+      {/* Your time with this book */}
+      <Card>
+        <View style={{ gap: 14 }}>
+          {/* .muse-book-page-tabs-wrap .muse-book-page-tabs (phone: full width, equal buttons) */}
+          <View accessibilityRole="tablist" style={{ flexDirection: 'row', gap: 4, padding: 5, borderRadius: 999, borderWidth: 1, borderColor: theme.c.border, backgroundColor: mixColor(theme.c.surfaceControl, 0.8) }}>
+            {([['sessions', `Sittings${own.length ? ` · ${own.length}` : ''}`], ['journal', 'Journal'], ['reads', `Reads${reads.length ? ` · ${reads.length}` : ''}`], ['details', 'Details']] as const).map(([id, label]) => {
+              const on = tab === id;
+              const body = <Text numberOfLines={1} style={{ fontFamily: fonts.uiSemibold, fontSize: 13.44, color: on ? theme.c.cardInk : theme.c.cardMuted }}>{label}</Text>;
+              return (
+                <Pressable key={id} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => setTab(id)} style={{ flexGrow: 1, flexShrink: 1, minHeight: 38, borderRadius: 999, boxShadow: on ? `inset 0 0 0 1px ${theme.c.selectedBorder}, 0 6px 16px ${mixColor(theme.c.primary, 0.18)}` : undefined }}>
+                  {on ? <LinearGradient colors={[mixColor(theme.c.primary, 0.22, '#ffffff'), mixColor(theme.c.secondary, 0.18, '#ffffff')]} start={{ x: 0.15, y: 0.15 }} end={{ x: 0.85, y: 0.85 }} style={{ flex: 1, minHeight: 38, borderRadius: 999, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: theme.c.selectedBorder }}>{body}</LinearGradient>
+                    : <View style={{ flex: 1, minHeight: 38, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center' }}>{body}</View>}
+                </Pressable>
+              );
+            })}
+          </View>
+          {tab === 'sessions' ? (own.length === 0 ? (
+            <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
+              <Icon name="openbook" size={26} prismatic />
+              <View style={{ flex: 1, gap: 4 }}><Text variant="heading">Your sittings will gather here.</Text><Text variant="meta" tone="muted">Every session keeps its pages, minutes and a note, so you can see how this book unfolded.</Text>
+                <Button compact kind="secondary" icon="plus" label="Log a past sitting" onPress={() => setLogging(true)} style={{ alignSelf: 'flex-start' }} /></View>
+            </View>
+          ) : (
+            <View style={{ gap: 14 }}>
+              <Text style={{ fontFamily: fonts.ui, fontSize: 13.76, lineHeight: 20.64, color: theme.c.cardMuted }}><Text style={{ fontFamily: fonts.uiBold, color: theme.c.cardInk }}>{own.length}</Text> {own.length === 1 ? 'sitting' : 'sittings'}{stats.seconds ? <> · <Text style={{ fontFamily: fonts.uiBold, color: theme.c.cardInk }}>{duration(stats.seconds)}</Text></> : null} · <Text style={{ fontFamily: fonts.uiBold, color: theme.c.cardInk }}>{stats.pages}</Text> pages</Text>
+              <View style={{ gap: 8 }}>
+              {own.map((s) => {
+                const secs = activeSeconds(s.activeSegments);
+                const d = new Date(`${s.date}T12:00:00Z`);
+                const dot = <Text style={{ color: theme.c.border, marginRight: 10 }}>·</Text>;
+                const bits = [secs ? duration(secs) : null, s.startingPage !== undefined && s.endingPage !== undefined ? `p. ${s.startingPage}–${s.endingPage}` : null];
+                const dateTile = (
+                  <View style={{ alignItems: 'center' }}>
+                    <Text style={{ fontFamily: fonts.uiBold, fontSize: 9.92, lineHeight: 14.88, letterSpacing: 1.19, color: theme.c.cardMuted }}>{new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'UTC' }).format(d).toUpperCase()}</Text>
+                    <Text style={{ fontFamily: fonts.editorialNumeric, fontSize: 23.2, lineHeight: 24, color: theme.c.cardInk }}>{d.getUTCDate()}</Text>
+                  </View>
+                );
+                return (
+                  <View key={s.id} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10, paddingTop: 12, paddingRight: 12, paddingBottom: 12, paddingLeft: 10, borderRadius: 16, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceSubtle }}>
+                    {s.manual
+                      ? <View style={{ width: 44, height: 50, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: mixColor(theme.c.surfaceControl, 0.8), boxShadow: `inset 0 0 0 1px ${mixColor(theme.c.primary, 0.22)}` }}>{dateTile}</View>
+                      : <LinearGradient colors={[mixColor(theme.c.inkPrimary, 0.22), mixColor(theme.c.primary, 0.16)]} start={{ x: 0.33, y: 0.03 }} end={{ x: 0.67, y: 0.97 }} style={{ width: 44, height: 50, borderRadius: 12, alignItems: 'center', justifyContent: 'center', boxShadow: `inset 0 0 0 1px ${mixColor(theme.c.primary, 0.22)}` }}>{dateTile}</LinearGradient>}
+                    <View style={{ flex: 1, gap: 6, minWidth: 0 }}>
+                      <View accessibilityLabel={`${longDate(s.date)}: ${s.pages} pages`} style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 10, rowGap: 4 }}>
+                        <Text style={{ fontFamily: fonts.editorialNumeric, fontSize: 17.92, lineHeight: 26.88, color: theme.c.cardInk }}>{s.pages} {s.pages === 1 ? 'page' : 'pages'}</Text>
+                        {bits.map((t, i) => (t ? <Text key={i} style={{ fontFamily: secs || i ? fonts.ui : fonts.editorialItalic, fontSize: 14.08, lineHeight: 21.12, color: theme.c.cardMuted }}>{i && bits[0] ? dot : null}{t}</Text> : i === 0 ? <Text key={i} style={{ fontFamily: fonts.editorialItalic, fontSize: 14.08, lineHeight: 21.12, color: theme.c.cardMuted }}>time not recorded</Text> : null))}
+                        {s.manual ? <Text style={{ paddingVertical: 1, paddingHorizontal: 8, borderRadius: 999, overflow: 'hidden', backgroundColor: mixColor(theme.c.secondary, 0.16), fontFamily: fonts.ui, fontSize: 10.88, lineHeight: 16.32, letterSpacing: 0.65, color: theme.c.cardInk }}>LOGGED</Text> : null}
+                        {s.reread ? <Text style={{ paddingVertical: 1, paddingHorizontal: 8, borderRadius: 999, overflow: 'hidden', backgroundColor: mixColor(theme.c.secondary, 0.16), fontFamily: fonts.ui, fontSize: 10.88, lineHeight: 16.32, letterSpacing: 0.65, color: theme.c.cardInk }}>REREAD</Text> : null}
+                      </View>
+                      {s.notes ? <Text style={{ paddingVertical: 2, paddingLeft: 12, borderLeftWidth: 2, borderLeftColor: mixColor(theme.c.primary, 0.5), fontFamily: fonts.editorialItalic, fontSize: 15.2, lineHeight: 22.8, color: theme.c.cardInk }}>{s.notes}</Text> : null}
+                    </View>
+                    <Pressable accessibilityRole="button" accessibilityLabel={`Sitting on ${longDate(s.date)}: edit or delete`} hitSlop={6} onPress={() => sittingMenu(s)} style={({ pressed }) => ({ width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? theme.c.washSecondary : theme.c.surfaceControl })}><Text style={{ fontFamily: fonts.ui, fontSize: 17.6, lineHeight: 20, color: theme.c.cardInk }}>⋯</Text></Pressable>
+                  </View>
+                );
+              })}
+              </View>
+            </View>
+          )) : null}
+          {tab === 'journal' ? <BookJournal book={book} sessions={sessions} today={today} userId={profile.id} /> : null}
+          {tab === 'reads' ? (
+            <View style={{ gap: 10 }}>
+              <ReadHistory book={book} sessions={sessions} today={today} onEditSession={setEditSession}
+                onSaveFavorite={(readId, favorite) => run(() => write(book, withReadFavorite(book, readId, favorite), 'read-favorite'), favorite ? 'Added to your reading-log favourites.' : 'Removed from your reading-log favourites.')}
+                onSaveEmojis={(readId, emojis) => run(() => write(book, withReadEmojis(book, readId, emojis), 'read-emojis'), 'Emojis saved for that read.')} />
+              <Button compact kind="secondary" icon="plus" label="Add a past read" onPress={() => setFinishing('past')} style={{ alignSelf: 'flex-start' }} />
+              <Text variant="eyebrow" tone="muted">Read it before? Record when, with just the dates or the sessions you have.</Text>
+            </View>
+          ) : null}
+          {tab === 'details' ? (
+            <View style={{ gap: 6 }}>
+              {([['Published', book.publishedDate ? longDate(book.publishedDate) : 'Not listed'], ['Publisher', book.publisher || 'Not listed'], ['Format', book.format ? formatLabel[book.format] : 'Not recorded'], ['Pages', book.totalPages ? String(book.totalPages) : 'Not recorded'], ['ISBN', book.isbn || 'Not listed'], ['Added', longDate(book.createdAt.slice(0, 10))]] as const).map(([k, v]) => (
+                <View key={k} style={{ flexDirection: 'row', gap: 10 }}><Text variant="meta" tone="muted" style={{ width: 84 }}>{k}</Text><Text variant="body" style={{ flex: 1 }}>{v}</Text></View>
+              ))}
+              <Text variant="eyebrow" tone="muted">{book.metadataSource ? `Catalog details from ${book.metadataSource.provider === 'google-books' ? 'Google Books' : book.metadataSource.provider === 'open-library' ? 'Open Library' : 'Hardcover'}${book.metadataSource.hardcoverId && book.metadataSource.provider !== 'hardcover' ? ' and Hardcover' : ''}. Everything stays editable.` : 'Entered by you. Everything stays editable.'}</Text>
+              <Button compact kind="secondary" label="Edit details" onPress={() => setEditing(true)} style={{ alignSelf: 'flex-start' }} />
             </View>
           ) : null}
         </View>
