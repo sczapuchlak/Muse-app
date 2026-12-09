@@ -79,7 +79,7 @@ export function ReadingAtlas({ records, today, reload }: { records: WhimsyRecord
       {section === 'dna' ? <ReadingDNA books={records.books} sessions={records.sessions} range={periodRange(period, today)} label={period === 'all' ? 'all time' : PERIODS[period].toLowerCase()} today={today} series={collections.records.series} seriesMembers={collections.records.seriesMembers} media={collections.records.media} onOpenBook={openBook} /> : null}
       {section === 'overview' ? <>
         <AtlasOverview records={records} today={today} reload={reload} period={period} />
-      </> : section === 'streak' ? <AtlasStreaks sessions={records.sessions} today={today} /> : section === 'dna' || section === 'patterns' ? null : section === 'year' ? <YearInReview books={records.books} sessions={records.sessions} today={today} onOpenBook={openBook} /> : section === 'books' ? (() => {
+      </> : section === 'streak' ? <AtlasStreaks sessions={records.sessions} goals={records.goals} today={today} onSaved={reload} /> : section === 'dna' || section === 'patterns' ? null : section === 'year' ? <YearInReview books={records.books} sessions={records.sessions} today={today} onOpenBook={openBook} /> : section === 'books' ? (() => {
         const summary = periodSummary(records.books, records.sessions, period, today), done = summary.completions;
         return <BooksMilestones books={records.books} sessions={records.sessions} range={periodRange(period, today)} label={period === 'all' ? 'all time' : PERIODS[period].toLowerCase()} today={today} onOpenBook={openBook}
           byYear={<BooksByYear years={completedBookSeries(records.books, 'year').slice(-10)} />}
