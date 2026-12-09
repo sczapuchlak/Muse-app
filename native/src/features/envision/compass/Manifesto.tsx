@@ -282,7 +282,7 @@ function ManifestoEditor({ onDone }: { onDone: () => void }) {
       <View style={{ gap: 8 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: s.error ? theme.c.urgency : dirty || s.saving ? theme.c.warm : theme.c.success ?? theme.c.primary }} /><Text accessibilityLiveRegion="polite" style={{ fontSize: 13, color: s.error ? theme.c.urgency : theme.c.muted }}>{status}</Text></View>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
-          <TextInput accessibilityLabel="A note for this version" maxLength={300} value={note} placeholder="A note for this version (optional)" placeholderTextColor={mixColor(theme.c.muted, 0.65)} onChangeText={setNote} style={{ flexGrow: 1, flexBasis: 200, minHeight: 38, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceControl, color: theme.c.text, fontSize: 15 }} />
+          <TextInput accessibilityLabel="A note for this version" maxLength={300} value={note} placeholder="A note for this version (optional)" placeholderTextColor={mixColor(theme.c.muted, 0.65)} onChangeText={setNote} style={{ fontFamily: fonts.ui, flexGrow: 1, flexBasis: 200, minHeight: 38, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceControl, color: theme.c.text, fontSize: 15 }} />
           <MuseButton label={kept ? 'Kept ✓' : 'Keep this version'} height={38} disabled={!hasWords(blocks) || s.saving} onPress={() => void keepVersion()} />
           <MuseButton label="Done" primary height={38} onPress={() => void finish()} />
         </View>

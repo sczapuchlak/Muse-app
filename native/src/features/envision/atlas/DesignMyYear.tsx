@@ -179,7 +179,7 @@ function Carry({ year }: { year: number }) {
 function Field({ value, onChange, onBlur, placeholder, rows = 2, max, label }: { value: string; onChange: (v: string) => void; onBlur?: () => void; placeholder?: string; rows?: number; max: number; label?: string }) {
   const { theme } = useTheme();
   return <TextInput accessibilityLabel={label} multiline={rows > 1} maxLength={max} value={value} onChangeText={onChange} onBlur={onBlur} placeholder={placeholder} placeholderTextColor={theme.c.muted}
-    style={{ minHeight: rows > 1 ? 22 * rows + 20 : 42, padding: 10, borderRadius: 12, borderWidth: 1, borderColor: theme.c.border, backgroundColor: mixColor(theme.c.surfaceControl, 0.85), color: theme.c.text, fontSize: 15, textAlignVertical: 'top' }} />;
+    style={{ fontFamily: fonts.ui, minHeight: rows > 1 ? 22 * rows + 20 : 42, padding: 10, borderRadius: 12, borderWidth: 1, borderColor: theme.c.border, backgroundColor: mixColor(theme.c.surfaceControl, 0.85), color: theme.c.text, fontSize: 15, textAlignVertical: 'top' }} />;
 }
 
 function Chapter({ area, index, year, today, created }: { area: LifeArea; index: number; year: number; today: string; created: Set<string> }) {
@@ -247,7 +247,7 @@ function RitualItem({ a, year, markA, markB, fresh, onTakeOut }: { a: Aspiration
   const choose = (next: Tracking) => void A.save({ ...a, ...trackingPatch(next, a) });
   async function saveTarget() { const n = Number(target); if (!(n > 0)) return; await A.save({ ...a, progressKind: a.progressKind === 'connected' ? 'connected' : 'numeric', target: n, unit: unit.trim() || null }); }
   async function addSteps() { const lines = steps.split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 20); if (!lines.length) return; if (await A.save({ ...a, progressKind: 'milestones', milestones: [...a.milestones, ...lines.map((title) => ({ id: crypto.randomUUID(), title: title.slice(0, 120) }))] })) setSteps(''); }
-  const small = (v: string, set: (x: string) => void, ph: string, w?: number, numeric?: boolean) => <TextInput value={v} onChangeText={set} placeholder={ph} placeholderTextColor={theme.c.muted} keyboardType={numeric ? 'decimal-pad' : 'default'} style={{ width: w, flex: w ? undefined : 1, minHeight: 40, paddingHorizontal: 10, borderRadius: 12, borderWidth: 1, borderColor: theme.c.border, backgroundColor: mixColor(theme.c.surfaceControl, 0.85), color: theme.c.text }} />;
+  const small = (v: string, set: (x: string) => void, ph: string, w?: number, numeric?: boolean) => <TextInput value={v} onChangeText={set} placeholder={ph} placeholderTextColor={theme.c.muted} keyboardType={numeric ? 'decimal-pad' : 'default'} style={{ fontFamily: fonts.ui, width: w, flex: w ? undefined : 1, minHeight: 40, paddingHorizontal: 10, borderRadius: 12, borderWidth: 1, borderColor: theme.c.border, backgroundColor: mixColor(theme.c.surfaceControl, 0.85), color: theme.c.text }} />;
   return (
     <View style={{ gap: 8, padding: 10, borderRadius: 14, borderWidth: 1, borderColor: theme.c.border, backgroundColor: mixColor(theme.c.surfaceRaised, 0.75) }}>
       <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>

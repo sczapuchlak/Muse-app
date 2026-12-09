@@ -71,7 +71,7 @@ export function ChapterPage({ c, today, onBack, onOpenChapter, onOpenExperience 
           <View style={{ flexGrow: 1, flexBasis: 240, flexDirection: 'row', gap: 6 }}>
             <TextInput accessibilityLabel="New experience" maxLength={200} value={quick} onChangeText={setQuick} placeholder="A new experience…" placeholderTextColor={mixColor(theme.c.muted, 0.65)}
               onSubmitEditing={async () => { if (!quick.trim()) return; const e = await St.createExperience({ ...blankExperience(), title: quick.trim(), happenedOn: today }, { chapterId: c.id }); if (e) setQuick(''); }}
-              style={{ flex: 1, minHeight: 38, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceControl, color: theme.c.text, fontSize: 15 }} />
+              style={{ fontFamily: fonts.ui, flex: 1, minHeight: 38, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceControl, color: theme.c.text, fontSize: 15 }} />
             <MuseButton label="Add" height={38} disabled={!quick.trim()} onPress={async () => { const e = await St.createExperience({ ...blankExperience(), title: quick.trim(), happenedOn: today }, { chapterId: c.id }); if (e) setQuick(''); }} />
           </View>
           {unlinkedExps.length ? <PickerChip label="＋ Link an existing experience" title="Link an experience" options={unlinkedExps.map((e) => ({ id: e.id, label: e.happenedOn ? `${e.title} · ${e.happenedOn}` : e.title }))} onSelect={(id) => void St.linkChapter(c.id, id)} /> : null}

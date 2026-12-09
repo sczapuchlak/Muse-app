@@ -577,7 +577,7 @@ function NoteInput({ area, rating, onSave }: { area: LifeArea; rating: LifeRatin
   const { theme } = useTheme();
   const [v, setV] = useState(rating.note);
   return <TextInput accessibilityLabel={`Note for ${area.label}`} maxLength={500} placeholder="A note (optional)" placeholderTextColor={theme.c.muted} value={v} onChangeText={setV} onBlur={() => { if (v !== rating.note) onSave(v); }}
-    style={{ minHeight: 32, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceControl ?? theme.c.surfaceSubtle, fontSize: 13, color: theme.c.text }} />;
+    style={{ fontFamily: fonts.ui, minHeight: 32, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceControl ?? theme.c.surfaceSubtle, fontSize: 13, color: theme.c.text }} />;
 }
 const baseSwatches = ['#2ec4b6', '#4d96ff', '#7cb518', '#f4a259', '#ffd166', '#e85d75', '#8050cf', '#f45cad', '#8d6e63', '#c77dff'];
 function AreaEditor({ area, onSave }: { area: LifeArea; onSave: (a: LifeArea) => void }) {

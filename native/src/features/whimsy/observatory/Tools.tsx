@@ -37,7 +37,7 @@ export function Field({ label, value, onChange, placeholder, numeric, max }: { l
   const { theme } = useTheme();
   const c = theme.c;
   return <View style={{ flexGrow: 1, flexBasis: '45%', gap: 5 }}><FieldLabel>{label}</FieldLabel><TextInput accessibilityLabel={label} value={value} onChangeText={onChange} placeholder={placeholder} placeholderTextColor={c.muted} maxLength={max} keyboardType={numeric ? 'numbers-and-punctuation' : 'default'} autoCapitalize="none" autoCorrect={false}
-    style={{ height: 42, paddingHorizontal: 11, borderRadius: 10, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceControl ?? c.surfaceSubtle, fontSize: 15, color: c.text }} /></View>;
+    style={{ fontFamily: fonts.ui, height: 42, paddingHorizontal: 11, borderRadius: 10, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceControl ?? c.surfaceSubtle, fontSize: 15, color: c.text }} /></View>;
 }
 export function MenuField({ label, value, onPress }: { label: string; value: string; onPress: () => void }) {
   const { theme } = useTheme();
@@ -113,7 +113,7 @@ function ChartRings({ one, two, oneLabel, twoLabel, center }: { one: NatalChart;
       {(two ? [226, 187, 140] : [226, 179]).map((r) => <Circle key={r} cx={250} cy={250} r={r} fill="none" stroke={c.border} strokeWidth={2} />)}
       {zodiacSigns.map((s, i) => { const p = point(i * 30 + 15, 244); return <SvgText key={s} x={p.x} y={p.y + 6} textAnchor="middle" fontSize={18} fill={c.text}>{signInfo[s].glyph}</SvgText>; })}
       {two ? <>{ring(one, 188, 211, c.primary)}{ring(two, 139, 164, c.secondary)}</> : ring(one, 180, 205, c.primary)}
-      {center ? <SvgText x={250} y={256} textAnchor="middle" fontSize={18} fill={c.muted}>{center}</SvgText> : null}
+      {center ? <SvgText x={250} y={256} textAnchor="middle" fontSize={18} fontFamily={fonts.ui} fill={c.muted}>{center}</SvgText> : null}
     </Svg>}
     {two && <View style={{ flexDirection: 'row', gap: 20 }}>{[[oneLabel, c.primary], [twoLabel, c.secondary]].map(([l, col]) => <View key={l} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><View style={{ width: 13, height: 13, borderRadius: 7, backgroundColor: col }} /><Text style={{ fontSize: 13.5, color: c.text }}>{l}</Text></View>)}</View>}
   </View>;

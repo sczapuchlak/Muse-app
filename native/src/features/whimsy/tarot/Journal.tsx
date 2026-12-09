@@ -182,7 +182,7 @@ function SavedReading({ reading: r, extras, onClose, busy, setBusy, onError, ret
   }
   const h4 = (t: string) => <Text style={{ marginTop: 6, fontFamily: fonts.editorial, fontSize: 19, color: c.text }}>{t}</Text>;
   const input = (label: string, v: string, set: (s: string) => void, multi = true) => <View style={{ gap: 5 }}><Text style={{ fontSize: 13.5, color: c.text }}>{label}</Text>
-    <TextInput accessibilityLabel={label} multiline={multi} value={v} maxLength={10000} onChangeText={set} style={{ minHeight: multi ? 90 : 40, padding: 10, borderRadius: 10, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceControl ?? c.surfaceSubtle, fontSize: 15, color: c.text, textAlignVertical: 'top' }} /></View>;
+    <TextInput accessibilityLabel={label} multiline={multi} value={v} maxLength={10000} onChangeText={set} style={{ fontFamily: fonts.ui, minHeight: multi ? 90 : 40, padding: 10, borderRadius: 10, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceControl ?? c.surfaceSubtle, fontSize: 15, color: c.text, textAlignVertical: 'top' }} /></View>;
   return <Sheet visible title="Saved reading" onClose={onClose}>
     <View style={{ gap: 12 }}>
       <ShareToStream kind="tarot-reading" id={r.id} category="tarot" />

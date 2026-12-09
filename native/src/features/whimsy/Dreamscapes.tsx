@@ -86,7 +86,7 @@ export function DreamsScreen() {
   }
   const inline = (label: string, value: string, set: (v: string) => void, placeholder: string, max: number, submit: string, onSubmit: () => void, cancel: () => void) => <View style={{ gap: 8 }}>
     <Text style={{ fontSize: 13.5, color: c.text }}>{label}</Text>
-    <TextInput accessibilityLabel={label} value={value} onChangeText={set} maxLength={max} placeholder={placeholder} placeholderTextColor={c.muted} style={{ minHeight: 40, paddingHorizontal: 11, borderRadius: 10, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceControl ?? c.surfaceSubtle, fontSize: 15, color: c.text }} />
+    <TextInput accessibilityLabel={label} value={value} onChangeText={set} maxLength={max} placeholder={placeholder} placeholderTextColor={c.muted} style={{ fontFamily: fonts.ui, minHeight: 40, paddingHorizontal: 11, borderRadius: 10, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceControl ?? c.surfaceSubtle, fontSize: 15, color: c.text }} />
     <View style={{ flexDirection: 'row', gap: 8 }}><MuseButton height={38} label={submit} disabled={busy || !value.trim() || !d.extrasReady} onPress={onSubmit} style={{ paddingHorizontal: 13 }} /><MuseButton height={38} label="Cancel" onPress={cancel} style={{ paddingHorizontal: 13 }} /></View>
   </View>;
 
@@ -186,7 +186,7 @@ function Editor({ draft, setDraft, isEdit, symbols, series, error, busy, ready, 
   const toggle = (list: string[], v: string) => list.includes(v) ? list.filter((x) => x !== v) : [...list, v];
   const field = (label: string, value: string, set: (v: string) => void, o: { placeholder?: string; max?: number; multi?: boolean; hint?: string } = {}) => <View style={{ gap: 5 }}>
     <Text style={{ fontSize: 13.5, color: c.text }}>{label}{o.hint ? <Text style={{ fontSize: 11.5, color: c.muted }}>  {o.hint}</Text> : null}</Text>
-    <TextInput accessibilityLabel={label} value={value} onChangeText={set} maxLength={o.max} multiline={o.multi} placeholder={o.placeholder} placeholderTextColor={c.muted} style={{ minHeight: o.multi ? 80 : 40, paddingHorizontal: 11, paddingVertical: o.multi ? 9 : 0, borderRadius: 10, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceControl ?? c.surfaceSubtle, fontSize: 15, color: c.text, textAlignVertical: o.multi ? 'top' : 'center' }} /></View>;
+    <TextInput accessibilityLabel={label} value={value} onChangeText={set} maxLength={o.max} multiline={o.multi} placeholder={o.placeholder} placeholderTextColor={c.muted} style={{ fontFamily: fonts.ui, minHeight: o.multi ? 80 : 40, paddingHorizontal: 11, paddingVertical: o.multi ? 9 : 0, borderRadius: 10, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceControl ?? c.surfaceSubtle, fontSize: 15, color: c.text, textAlignVertical: o.multi ? 'top' : 'center' }} /></View>;
   const sq = symbolSearch.trim().toLowerCase(), pool = sq ? symbols.filter((s) => [s.name, ...s.aliases].join(' ').toLowerCase().includes(sq)) : symbols.filter((s) => s.provider !== 'heartyearning' || draft.symbolIds.includes(s.id)), shown = pool.slice(0, 40);
   const label = (t: string) => <Text style={{ fontFamily: fonts.uiSemibold, fontSize: 11.5, letterSpacing: 0.8, textTransform: 'uppercase', color: c.muted }}>{t}</Text>;
   return <Sheet visible title={isEdit ? 'Edit dream' : 'Capture a dream'} onClose={onClose} onDone={onSave} doneLabel={busy ? 'Saving…' : 'Save dream'} doneDisabled={busy || !draft.text.trim() || !ready}>

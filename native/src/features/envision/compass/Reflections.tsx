@@ -46,7 +46,7 @@ export function ReflectionComposer({ today, about, existing, onDone }: { today: 
       <ChipRow>
         {feelings.map((f) => <MuseButton key={f} label={f} height={32} selected={feeling === f} onPress={() => setFeeling(feeling === f ? '' : f)} />)}
         <TextInput accessibilityLabel="Or your own word" maxLength={LIMITS.feeling} placeholder="or your word" placeholderTextColor={mixColor(theme.c.muted, 0.65)} value={feelings.includes(feeling) ? '' : feeling} onChangeText={setFeeling}
-          style={{ width: 120, height: 32, paddingHorizontal: 10, borderRadius: 999, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceControl, color: theme.c.text, fontSize: 14 }} />
+          style={{ fontFamily: fonts.ui, width: 120, height: 32, paddingHorizontal: 10, borderRadius: 999, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceControl, color: theme.c.text, fontSize: 14 }} />
       </ChipRow>
       {owner ? <ImagesInput images={pics} max={6} label="Add photos" onChange={setPics} /> : null}
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>

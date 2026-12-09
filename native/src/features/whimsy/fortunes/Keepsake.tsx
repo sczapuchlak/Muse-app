@@ -91,7 +91,7 @@ export function Keepsake({ item, kind, content, busy, onReopen, onRemove, onSave
       {editing ? <View style={{ gap: 8 }}>
         <Text style={{ fontFamily: fonts.uiSemibold, fontSize: 13.5, color: c.text }}>Private note</Text>
         <TextInput accessibilityLabel="Private note" autoFocus multiline value={draft} maxLength={2000} editable={!busy} onChangeText={setDraft}
-          style={{ minHeight: 90, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceControl, color: c.text, fontSize: 15, textAlignVertical: 'top' }} />
+          style={{ fontFamily: fonts.ui, minHeight: 90, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceControl, color: c.text, fontSize: 15, textAlignVertical: 'top' }} />
         <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
           <GhostButton label="Save note" disabled={busy} onPress={() => void onSaveNote(draft).then((ok) => { if (ok) setEditing(false); })} />
           <TextButton label="Cancel" disabled={busy} onPress={() => setEditing(false)} />

@@ -389,7 +389,7 @@ function AtlasToolbar({ lens, years, onLens, search, onSearch, status, onStatus,
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 7, height: 38, paddingHorizontal: 11, borderRadius: 999, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceControl }}>
           <Icon name="search" size={15} color={ink.muted} />
-          <TextInput accessibilityLabel="Search aspirations" value={search} placeholder="Search aspirations" placeholderTextColor={ink.muted} onChangeText={onSearch} style={{ flex: 1, fontSize: 14, color: ink.text }} clearButtonMode="while-editing" />
+          <TextInput accessibilityLabel="Search aspirations" value={search} placeholder="Search aspirations" placeholderTextColor={ink.muted} onChangeText={onSearch} style={{ fontFamily: fonts.ui, flex: 1, fontSize: 14, color: ink.text }} clearButtonMode="while-editing" />
         </View>
         <MenuButton label="Filter aspirations" trigger={filterLabel} icon="filter" value={`s:${status}`} options={filterOptions} onSelect={(id) => { const [k, v] = id.split(':'); if (k === 's') onStatus(v as StatusFilter); else onQuarter(Number(v) || null); }} />
       </View>
@@ -552,7 +552,7 @@ function InlineForm({ placeholder, button, onSubmit, busy, keyboard, multiline, 
   return (
     <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
       <TextInput accessibilityLabel={label} value={v} onChangeText={setV} placeholder={placeholder} placeholderTextColor={theme.c.muted} keyboardType={keyboard} multiline={multiline} onSubmitEditing={submit}
-        style={{ flex: 1, minHeight: 38, paddingHorizontal: 10, paddingVertical: 7, borderRadius: 10, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceControl, color: theme.c.text, fontSize: 14 }} />
+        style={{ fontFamily: fonts.ui, flex: 1, minHeight: 38, paddingHorizontal: 10, paddingVertical: 7, borderRadius: 10, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceControl, color: theme.c.text, fontSize: 14 }} />
       <MuseButton label={button} height={38} disabled={busy || !v.trim()} onPress={submit} />
     </View>
   );
@@ -640,7 +640,7 @@ function QuickAdd({ label, onAdd, busy, mark, tone }: { label: string; onAdd: (t
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 52, paddingLeft: 12, paddingRight: 8, borderRadius: 16, borderWidth: 1.5, borderStyle: 'dashed', borderColor: mixColor(mark, 0.4, theme.c.border) }}>
       <PlusDisc tone={tone} />
-      <TextInput accessibilityLabel={`Add an aspiration to ${label}`} maxLength={120} value={title} placeholder={`Add to ${label}…`} placeholderTextColor={theme.c.muted} onChangeText={setTitle} onSubmitEditing={submit} returnKeyType="done" style={{ flex: 1, minHeight: 38, fontSize: 15, color: theme.c.text }} />
+      <TextInput accessibilityLabel={`Add an aspiration to ${label}`} maxLength={120} value={title} placeholder={`Add to ${label}…`} placeholderTextColor={theme.c.muted} onChangeText={setTitle} onSubmitEditing={submit} returnKeyType="done" style={{ fontFamily: fonts.ui, flex: 1, minHeight: 38, fontSize: 15, color: theme.c.text }} />
       {title.trim() ? <MuseButton label="Add" height={34} disabled={busy} onPress={submit} /> : null}
     </View>
   );

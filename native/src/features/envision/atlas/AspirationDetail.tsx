@@ -60,7 +60,7 @@ function Inline({ value, onChange, placeholder, button, onSubmit, disabled, labe
   return (
     <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
       <TextInput accessibilityLabel={label} value={value} onChangeText={onChange} placeholder={placeholder} placeholderTextColor={theme.c.muted} onSubmitEditing={onSubmit} keyboardType={keyboard}
-        style={{ flex: 1, minHeight: 40, paddingHorizontal: 10, borderRadius: 10, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceControl, color: theme.c.text, fontSize: 14 }} />
+        style={{ fontFamily: fonts.ui, flex: 1, minHeight: 40, paddingHorizontal: 10, borderRadius: 10, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceControl, color: theme.c.text, fontSize: 14 }} />
       <MuseButton label={button} height={40} disabled={disabled} onPress={onSubmit} />
     </View>
   );

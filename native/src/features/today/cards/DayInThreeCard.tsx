@@ -57,7 +57,7 @@ export function DayInThreeCard({ date }: { date: string }) {
         </View>
         <TextInput autoFocus value={typed} accessibilityLabel="Choose emojis from your keyboard" placeholder="Tap emojis on your keyboard" placeholderTextColor={c.muted}
           onChangeText={(t) => { const added = graphemes(t).slice(graphemes(typed).length); let next = draft; for (const e of added) { next = changeEmojiDraft(next, e, replace); } setDraft(next); setReplace(null); setTyped(t); }}
-          style={{ minHeight: 44, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: c.divider, backgroundColor: c.surfaceSubtle, color: c.text, fontSize: 20, textAlign: 'center' }} />
+          style={{ fontFamily: fonts.ui, minHeight: 44, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: c.divider, backgroundColor: c.surfaceSubtle, color: c.text, fontSize: 20, textAlign: 'center' }} />
         <Text center variant="meta" tone="muted">Up to three. Choosing one again removes it; tap a tile first to replace it.</Text>
       </Sheet>
     </DailyCard>

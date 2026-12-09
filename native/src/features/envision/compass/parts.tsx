@@ -110,7 +110,7 @@ export function TagInput({ tags, onChange }: { tags: string[]; onChange: (t: str
         <TextInput accessibilityLabel="Tags" value={draft} maxLength={LIMITS.tag * 3} placeholder={tags.length ? '' : 'growth, family, work…'} placeholderTextColor={mixColor(theme.c.muted, 0.65)} onBlur={commit} onSubmitEditing={commit} blurOnSubmit={false}
           onChangeText={(v) => { if (v.endsWith(',')) { setDraft(v.slice(0, -1)); setTimeout(commit, 0); } else setDraft(v); }}
           onKeyPress={(e) => { if (e.nativeEvent.key === 'Backspace' && !draft && tags.length) onChange(tags.slice(0, -1)); }}
-          style={{ flexGrow: 1, flexBasis: 120, minHeight: 30, paddingHorizontal: 4, fontSize: 15, color: theme.c.text, fontStyle: draft ? 'normal' : 'italic' }} />
+          style={{ fontFamily: fonts.ui, flexGrow: 1, flexBasis: 120, minHeight: 30, paddingHorizontal: 4, fontSize: 15, color: theme.c.text, fontStyle: draft ? 'normal' : 'italic' }} />
       </View>
     </View>
   );
@@ -211,7 +211,7 @@ export function SearchPill({ label, value, onChange, placeholder, count }: { lab
   return (
     <View style={{ flexGrow: 1, flexShrink: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 7, height: 38, paddingHorizontal: 11, borderRadius: 999, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceControl }}>
       <Icon name="search" size={15} color={theme.c.muted} />
-      <TextInput accessibilityLabel={label} value={value} placeholder={placeholder} placeholderTextColor={theme.c.muted} onChangeText={onChange} clearButtonMode="while-editing" style={{ flex: 1, fontSize: 14, color: theme.c.text }} />
+      <TextInput accessibilityLabel={label} value={value} placeholder={placeholder} placeholderTextColor={theme.c.muted} onChangeText={onChange} clearButtonMode="while-editing" style={{ fontFamily: fonts.ui, flex: 1, fontSize: 14, color: theme.c.text }} />
       {count !== undefined ? <Text style={{ fontSize: 12, color: theme.c.muted, fontVariant: ['tabular-nums'] }}>{count}</Text> : null}
     </View>
   );

@@ -33,7 +33,7 @@ export function EmojiButton({ value, onChange, label, size = 'small' }: { value:
       {value ? <Pressable accessibilityRole="button" accessibilityLabel={`Clear ${label.toLowerCase()}`} onPress={() => { tap(); onChange(null); }} hitSlop={6} style={{ minWidth: 22, minHeight: 32, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: theme.c.muted, fontSize: 16 }}>×</Text></Pressable> : null}
       <Sheet visible={open} title={label} onClose={() => setOpen(false)} doneLabel="Done" doneDisabled={!draft} onDone={() => { if (draft) onChange(draft); setOpen(false); }}>
         <TextInput autoFocus value={draft} onChangeText={(t) => setDraft(lastGrapheme(t))} placeholder="🙂" placeholderTextColor={theme.c.muted} accessibilityLabel={label}
-          style={{ alignSelf: 'center', width: 120, height: 96, textAlign: 'center', fontSize: 56, borderRadius: 24, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceControl, color: theme.c.text }} />
+          style={{ fontFamily: fonts.ui, alignSelf: 'center', width: 120, height: 96, textAlign: 'center', fontSize: 56, borderRadius: 24, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceControl, color: theme.c.text }} />
         <Text center variant="meta" tone="muted">Choose an emoji from your keyboard.</Text>
       </Sheet>
     </View>

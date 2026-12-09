@@ -25,7 +25,7 @@ const Opt = () => { const { theme } = useTheme(); return <Text style={{ fontSize
 function FieldLabel({ children, optional = true }: { children: React.ReactNode; optional?: boolean }) { const { theme } = useTheme(); return <Text style={{ fontSize: 14, color: theme.c.text }}>{children}{optional ? <Opt /> : null}</Text>; }
 const useInput = (ink?: string) => {
   const { theme } = useTheme();
-  return { minHeight: 42, paddingHorizontal: 12, paddingVertical: 9, borderRadius: 12, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceControl, color: theme.c.text, fontSize: 16, lineHeight: 23, textAlignVertical: 'top' as const, ...(ink ? {} : {}) };
+  return { fontFamily: fonts.ui, minHeight: 42, paddingHorizontal: 12, paddingVertical: 9, borderRadius: 12, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceControl, color: theme.c.text, fontSize: 16, lineHeight: 23, textAlignVertical: 'top' as const, ...(ink ? {} : {}) };
 };
 
 /** A private photo at its own proportions (never cropped), for the viewer and for symbols. */
@@ -142,7 +142,7 @@ export function RichView({ value, ink }: { value: Value; ink: string }) {
   const inline = (nodes: Node[] = []) => nodes.map((n, i) => {
     if (n.type === 'hardBreak') return '\n';
     const m = new Set((n.marks ?? []).map((x) => x.type)), href = n.marks?.find((x) => x.type === 'link')?.attrs?.href as string | undefined;
-    return <Text key={i} onPress={href ? () => void Linking.openURL(href) : undefined} style={{ ...(m.has('bold') ? { fontWeight: '700' as const } : {}), ...(m.has('italic') ? { fontStyle: 'italic' as const } : {}), ...(m.has('strike') ? { textDecorationLine: 'line-through' as const } : href || m.has('underline') ? { textDecorationLine: 'underline' as const, textDecorationColor: ink } : {}), ...(m.has('code') ? { backgroundColor: theme.c.surfaceControl } : {}) }}>{n.text}</Text>;
+    return <Text key={i} onPress={href ? () => void Linking.openURL(href) : undefined} style={{ ...(m.has('bold') ? { fontFamily: fonts.uiBold } : {}), ...(m.has('italic') ? { fontStyle: 'italic' as const } : {}), ...(m.has('strike') ? { textDecorationLine: 'line-through' as const } : href || m.has('underline') ? { textDecorationLine: 'underline' as const, textDecorationColor: ink } : {}), ...(m.has('code') ? { backgroundColor: theme.c.surfaceControl } : {}) }}>{n.text}</Text>;
   });
   const block = (n: Node, i: number, depth = 0): React.ReactNode => {
     const body = { fontSize: 15, lineHeight: 25, color: theme.c.text };

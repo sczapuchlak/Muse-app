@@ -38,7 +38,7 @@ export function NatalWheel({ chart, selected, selectedSign, onSelect, onSelectSi
       return <G key={p.body} onPress={() => onSelect(p.body)} opacity={dim ? 0.55 : 1} accessibilityLabel={`${p.body}, ${p.possibleSigns.join(' or ')}, ${p.degree.toFixed(1)} degrees${p.uncertain ? ', time-sensitive' : ''}`}>
         <Line x1={t.x} y1={t.y} x2={l.x} y2={l.y} stroke={muted} /><Circle cx={l.x} cy={l.y} r={22} fill={lit ? mixColor(c.primary, 0.2, control) : control} stroke={lit ? c.primary : muted} strokeWidth={lit ? 3 : 1} />
         <SvgText x={l.x} y={l.y + 8} textAnchor="middle" fontSize={23} fill={c.text}>{planetGlyphs[p.body]}</SvgText></G>; })}
-    {chart.ascendant && ['ASC', 'MC'].map((label, i) => { const lon = i ? chart.midheaven! : chart.ascendant!.longitude, p = point(lon, 263); return <G key={label}><SvgText x={p.x} y={p.y + 4} textAnchor="middle" fontSize={11} fontWeight="700" fill={control} stroke={control} strokeWidth={3}>{label}</SvgText><SvgText x={p.x} y={p.y + 4} textAnchor="middle" fontSize={11} fontWeight="700" fill={c.text}>{label}</SvgText></G>; })}
+    {chart.ascendant && ['ASC', 'MC'].map((label, i) => { const lon = i ? chart.midheaven! : chart.ascendant!.longitude, p = point(lon, 263); return <G key={label}><SvgText x={p.x} y={p.y + 4} textAnchor="middle" fontSize={11} fontFamily={fonts.uiBold} fill={control} stroke={control} strokeWidth={3}>{label}</SvgText><SvgText x={p.x} y={p.y + 4} textAnchor="middle" fontSize={11} fontFamily={fonts.uiBold} fill={c.text}>{label}</SvgText></G>; })}
   </Svg>;
 }
 

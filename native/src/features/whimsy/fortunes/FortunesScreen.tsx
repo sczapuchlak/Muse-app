@@ -118,7 +118,7 @@ export function FortunesScreen() {
       {stage === 'oracle' ? <View style={{ gap: 6 }}>
         <Text style={{ fontFamily: fonts.uiSemibold, fontSize: 13.5, color: c.text }}>Your question <Text style={{ fontFamily: fonts.ui, fontSize: 12, color: c.muted }}>optional</Text></Text>
         <TextInput accessibilityLabel="Your question" value={question} maxLength={500} onChangeText={setQuestion} placeholder="What would you like to ask?" placeholderTextColor={c.muted}
-          style={{ minHeight: 42, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceControl, color: c.text, fontSize: 15 }} />
+          style={{ fontFamily: fonts.ui, minHeight: 42, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceControl, color: c.text, fontSize: 15 }} />
       </View> : null}
       {stage === 'curiosity' ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
         <View style={{ flexBasis: '100%' }}><SearchPill label="Search curiosities" value={curiositySearch} onChange={(v) => { setCuriositySearch(v); setCuriosityLimit(curiosityBatchSize); }} placeholder="A fact, category, or tag" /></View>

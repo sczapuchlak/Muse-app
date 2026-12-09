@@ -250,7 +250,7 @@ function PersonalMeaning({ cardId }: { cardId: string }) {
     finally { setBusy(false); }
   }
   const area = (label: string, v: string, set: (s: string) => void) => <View style={{ gap: 6 }}><Text style={{ fontSize: 13.5, color: c.text }}>{label}</Text>
-    <TextInput accessibilityLabel={label} multiline value={v} maxLength={10000} onChangeText={(t) => { set(t); setSaved(false); }} style={{ minHeight: 85, padding: 10, borderRadius: 10, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceControl ?? c.surfaceSubtle, fontSize: 15, color: c.text, textAlignVertical: 'top' }} /></View>;
+    <TextInput accessibilityLabel={label} multiline value={v} maxLength={10000} onChangeText={(t) => { set(t); setSaved(false); }} style={{ fontFamily: fonts.ui, minHeight: 85, padding: 10, borderRadius: 10, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceControl ?? c.surfaceSubtle, fontSize: 15, color: c.text, textAlignVertical: 'top' }} /></View>;
   return <View style={{ marginTop: 10, paddingVertical: 12, paddingHorizontal: 15, borderRadius: 13, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceSubtle, gap: 12 }}>
     <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={() => setOpen(!open)}><Text style={{ fontFamily: fonts.editorialItalic, fontSize: 17, color: c.text }}>{personal?.meaning || personal?.notes ? 'Revisit your interpretation' : 'Write your own interpretation'} <Text style={{ color: c.primary }}>✦</Text></Text></Pressable>
     {open && <View style={{ gap: 12 }}>

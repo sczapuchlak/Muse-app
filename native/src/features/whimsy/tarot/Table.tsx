@@ -366,7 +366,7 @@ function MetaField({ label, hint, value, max, onChange, placeholder }: { label: 
   const { theme } = useTheme();
   const c = theme.c;
   return <View style={{ flex: 1, gap: 4 }}><Text style={{ fontFamily: fonts.uiSemibold, fontSize: 12.5, color: c.text }}>{label} <Text style={{ fontSize: 11, color: c.muted }}>{hint}</Text></Text>
-    <TextInput accessibilityLabel={label} value={value} maxLength={max} onChangeText={onChange} placeholder={placeholder} placeholderTextColor={c.muted} style={{ minHeight: 40, paddingHorizontal: 11, borderRadius: 12, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceControl ?? c.surfaceSubtle, fontSize: 14, color: c.text }} /></View>;
+    <TextInput accessibilityLabel={label} value={value} maxLength={max} onChangeText={onChange} placeholder={placeholder} placeholderTextColor={c.muted} style={{ fontFamily: fonts.ui, minHeight: 40, paddingHorizontal: 11, borderRadius: 12, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceControl ?? c.surfaceSubtle, fontSize: 14, color: c.text }} /></View>;
 }
 /** .muse-idesk-page: writing on faint ruled lines (1.9em), no box. */
 function RuledPage({ value, onChange, inputRef }: { value: string; onChange: (v: string) => void; inputRef: React.RefObject<React.ComponentRef<typeof TextInput> | null> }) {

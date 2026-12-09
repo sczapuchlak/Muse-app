@@ -244,7 +244,7 @@ function QuickAdd({ list, entries, busy, onAdd }: { list: List; entries: BucketE
       {list.showNumbers ? <Text style={{ minWidth: 26, textAlign: 'right', fontSize: 13.5, fontVariant: ['tabular-nums'], color: ink.muted }}>{nextNumber(entries)}.</Text> : null}
       <View style={{ width: 30, alignItems: 'center', opacity: 0.5 }}><Heart /></View>
       <TextInput accessibilityLabel="Add a dream" maxLength={200} value={draft} placeholder="Add a dream…" placeholderTextColor={ink.muted} onChangeText={setDraft} onSubmitEditing={submit} returnKeyType="done"
-        style={{ flex: 1, fontSize: 15, color: ink.text, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: withAlpha(theme.c.divider, 0.7) }} />
+        style={{ fontFamily: fonts.ui, flex: 1, fontSize: 15, color: ink.text, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: withAlpha(theme.c.divider, 0.7) }} />
       <MuseButton accessibilityLabel="Add dream" disabled={!draft.trim() || busy} height={36} style={{ width: 40, paddingHorizontal: 0 }} onPress={submit}><Icon name="plus" size={15} color={theme.c.text} /></MuseButton>
     </View>
   );
@@ -432,7 +432,7 @@ export function BucketList({ today }: { today: string }) {
         <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6, height: 40, paddingHorizontal: 10, borderRadius: 999, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceControl }}>
           <Icon name="search" size={15} color={ink.muted} />
           <TextInput accessibilityLabel="Search your bucket list" placeholder="Search dreams, #tags, places…" placeholderTextColor={ink.muted} value={filter.query} onChangeText={(query) => setFilter((f) => ({ ...f, query }))}
-            style={{ flex: 1, fontSize: 14, color: ink.text }} returnKeyType="search" clearButtonMode="while-editing" />
+            style={{ fontFamily: fonts.ui, flex: 1, fontSize: 14, color: ink.text }} returnKeyType="search" clearButtonMode="while-editing" />
         </View>
         <Button compact icon="plus" label="Add dream" onPress={() => setModal({ kind: 'edit', entry: blankEntry(nextNumber(entries), nextPosition(entries)) })} />
       </View>

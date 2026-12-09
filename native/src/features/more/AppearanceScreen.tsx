@@ -8,7 +8,7 @@ import { CssGradient } from '@native/components/CssGradient';
 import { tap } from '@native/components/Controls';
 import { useTheme, themeList } from '@native/theme/ThemeProvider';
 import { withAlpha } from '@native/theme/ink';
-import { radius } from '@native/theme/tokens';
+import { radius, fonts } from '@native/theme/tokens';
 
 /**
  * Appearance, as Muse Web's theme grid (components/AppearanceChoices.tsx + AppearanceSettings.css): a gradient-edged
@@ -28,7 +28,7 @@ export function AppearanceScreen() {
               <Card pad={8} style={on ? { shadowColor: theme.c.selectedBorder, shadowOpacity: 0.5, shadowRadius: 6 } : undefined}>
                 <View style={{ gap: 6, borderRadius: radius.md, backgroundColor: on ? withAlpha(theme.c.selectedBorder, 0.1) : 'transparent' }}>
                   <CssGradient css={t.preview} radius={10} style={{ height: 64, width: '100%', borderWidth: 1, borderColor: withAlpha('#ffffff', 0.35) }} />
-                  <Text variant="label" tone="card" style={{ fontWeight: '700', paddingRight: 14 }} numberOfLines={1}>{t.name}</Text>
+                  <Text variant="label" tone="card" style={{ fontFamily: fonts.uiBold, paddingRight: 14 }} numberOfLines={1}>{t.name}</Text>
                   <Text variant="meta" tone="cardMuted" numberOfLines={3} style={{ fontSize: 11, lineHeight: 14, minHeight: 42 }}>{t.subtitle}</Text>
                   {on ? <View style={{ position: 'absolute', right: 2, bottom: 2 }}><Icon name="check" size={16} color={theme.c.info} strokeWidth={2.2} /></View> : null}
                 </View>

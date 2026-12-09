@@ -87,7 +87,7 @@ export function WordGarden({ kind, onClose }: { kind: 'values' | 'character'; on
         {!shown.length ? <Text style={quiet}>No word in the library matches. Add it as your own below.</Text> : null}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <Text style={{ fontSize: 13.5, color: theme.c.text }}>A word that isn’t here</Text>
-          <TextInput accessibilityLabel="A word that isn’t here" maxLength={60} value={own} onChangeText={setOwn} onSubmitEditing={addOwn} placeholder="Your own word" placeholderTextColor={mixColor(theme.c.muted, 0.65)} style={{ flex: 1, minHeight: 40, paddingHorizontal: 10, borderRadius: 12, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceControl, color: theme.c.text, fontSize: 15 }} />
+          <TextInput accessibilityLabel="A word that isn’t here" maxLength={60} value={own} onChangeText={setOwn} onSubmitEditing={addOwn} placeholder="Your own word" placeholderTextColor={mixColor(theme.c.muted, 0.65)} style={{ fontFamily: fonts.ui, flex: 1, minHeight: 40, paddingHorizontal: 10, borderRadius: 12, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceControl, color: theme.c.text, fontSize: 15 }} />
           <MuseButton label="Add" height={40} disabled={!own.trim()} onPress={addOwn} />
         </View>
       </>
@@ -106,7 +106,7 @@ export function WordGarden({ kind, onClose }: { kind: 'values' | 'character'; on
           <View key={p.word} style={{ gap: 5 }}>
             <Text style={{ fontSize: 14, color: theme.c.text }}><Text style={{ fontFamily: fonts.editorial, fontSize: 16 }}>{p.word}</Text> means, to me…</Text>
             <TextInput accessibilityLabel={`${p.word} means, to me`} multiline maxLength={4000} value={p.meaning} placeholder={p.gloss === 'Your own word' ? '' : p.gloss} placeholderTextColor={mixColor(theme.c.muted, 0.65)} onChangeText={(meaning) => patch(p.word, { meaning })}
-              style={{ minHeight: 64, paddingHorizontal: 12, paddingVertical: 9, borderRadius: 12, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceControl, color: theme.c.text, fontSize: 16, lineHeight: 23, textAlignVertical: 'top' }} />
+              style={{ fontFamily: fonts.ui, minHeight: 64, paddingHorizontal: 12, paddingVertical: 9, borderRadius: 12, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceControl, color: theme.c.text, fontSize: 16, lineHeight: 23, textAlignVertical: 'top' }} />
           </View>
         ))}</View>
       </>}

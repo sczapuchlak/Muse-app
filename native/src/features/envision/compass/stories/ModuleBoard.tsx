@@ -345,7 +345,7 @@ function Pair({ content, sources, editing, onChange, onSaveDiscovery, ink }: { c
       {items.map((it) => <View key={it.id} style={{ gap: 6 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
           <TextInput accessibilityLabel={`${label}: entry`} maxLength={300} value={typeof it.text === 'string' ? it.text : ''} onChangeText={(v) => onChange({ ...content, [key]: items.map((x) => (x.id === it.id ? { ...x, text: v } : x)) })}
-            style={{ flex: 1, minHeight: 40, paddingHorizontal: 10, borderRadius: 10, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceControl, color: theme.c.text, fontSize: 15, fontStyle: key === 'releasing' ? 'italic' : 'normal' }} />
+            style={{ fontFamily: fonts.ui, flex: 1, minHeight: 40, paddingHorizontal: 10, borderRadius: 10, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceControl, color: theme.c.text, fontSize: 15, fontStyle: key === 'releasing' ? 'italic' : 'normal' }} />
           <XButton label="Remove entry" onPress={() => onChange({ ...content, [key]: items.filter((x) => x.id !== it.id) })} />
         </View>
         <Pressable accessibilityRole="button" onPress={() => setMore(more === it.id ? null : it.id)}><Text style={{ fontSize: 12, color: theme.c.muted }}>{more === it.id ? '▾ More' : '▸ More'}</Text></Pressable>

@@ -120,7 +120,7 @@ export function DreamSymbolScreen() {
         {symbol.question ? <Text style={{ fontFamily: fonts.editorial, fontSize: 18, lineHeight: 26, color: c.muted }}>{symbol.question}</Text> : null}
         <Text style={{ fontSize: 13.5, color: c.text }}>Your own meaning</Text>
         <TextInput accessibilityLabel="Your own meaning" multiline value={meaning} maxLength={10000} onChangeText={(t) => { setDraft(t); setSaved(false); }} placeholder="What does this symbol mean in your dreams?" placeholderTextColor={c.muted}
-          style={{ minHeight: 100, padding: 10, borderRadius: 10, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceControl ?? c.surfaceSubtle, fontSize: 15, color: c.text, textAlignVertical: 'top' }} />
+          style={{ fontFamily: fonts.ui, minHeight: 100, padding: 10, borderRadius: 10, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceControl ?? c.surfaceSubtle, fontSize: 15, color: c.text, textAlignVertical: 'top' }} />
         <MuseButton primary height={40} label={saving ? 'Saving…' : 'Save my meaning'} disabled={!extrasReady || saving || meaning === (personal?.meaning ?? '')} onPress={() => void save()} style={{ alignSelf: 'flex-start', paddingHorizontal: 14 }} />
         {saved ? <Text accessibilityRole="alert" style={{ fontSize: 13.5, color: c.muted }}>Your meaning was saved.</Text> : null}
         {error ? <Text accessibilityRole="alert" style={{ fontSize: 13.5, color: c.text }}>{error}</Text> : null}

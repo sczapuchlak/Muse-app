@@ -188,7 +188,7 @@ function EvolveForm({ d, today, onDone }: { d: Discovery; today: string; onDone:
   const info = categoryInfo[d.category];
   const [title, setTitle] = useState(d.title), [meaning, setMeaning] = useState(d.meaning), [reason, setReason] = useState(''), [reflection, setReflection] = useState(''), [on, setOn] = useState(today);
   const same = title.trim() === d.title.trim() && meaning.trim() === d.meaning.trim();
-  const input = { borderRadius: 12, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceControl, color: theme.c.text, paddingHorizontal: 12, paddingVertical: 9, fontSize: 16, lineHeight: 23, textAlignVertical: 'top' as const };
+  const input = { fontFamily: fonts.ui, borderRadius: 12, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceControl, color: theme.c.text, paddingHorizontal: 12, paddingVertical: 9, fontSize: 16, lineHeight: 23, textAlignVertical: 'top' as const };
   const L = ({ children }: { children: React.ReactNode }) => <Text style={{ fontSize: 14, color: theme.c.text }}>{children}</Text>;
   return (
     <View style={{ gap: 14 }}>

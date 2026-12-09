@@ -113,7 +113,7 @@ export function DreamDecoder(p: Props) {
     <View style={{ gap: 18, padding: 16, borderRadius: 18, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceSubtle }}>
       <View style={{ gap: 8 }}>{h4('Your reflection')}
         <TextInput accessibilityLabel="Your reflection on this dream" multiline value={p.reflection} maxLength={10000} onChangeText={p.setReflection} placeholder="What feels meaningful to you?" placeholderTextColor={c.muted}
-          style={{ minHeight: 130, padding: 11, borderRadius: 12, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceControl ?? c.surface, fontSize: 15, lineHeight: 22, color: c.text, textAlignVertical: 'top' }} />
+          style={{ fontFamily: fonts.ui, minHeight: 130, padding: 11, borderRadius: 12, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceControl ?? c.surface, fontSize: 15, lineHeight: 22, color: c.text, textAlignVertical: 'top' }} />
         <MuseButton primary height={40} label="Save reflection" disabled={p.busy || p.reflection.trim() === dream.interpretation.trim()} onPress={p.onSaveReflection} style={{ alignSelf: 'flex-start', paddingHorizontal: 14 }} />
       </View>
       <View style={{ gap: 6 }}>{h4('Questions to sit with')}{['What part of this dream stayed with you?', 'Did anything feel familiar?', 'What might these symbols mean to you?', 'What feeling followed you into the day?'].map((q) => <Text key={q} style={{ fontFamily: fonts.editorialItalic, fontSize: 15.5, lineHeight: 22, color: c.text }}>•  {q}</Text>)}</View>

@@ -64,8 +64,8 @@ export function DreamAtlas({ dreams, series, seriesOf, symbolName, onSymbol, tod
             <Circle cx={n.x} cy={n.y} r={n.r + 9} fill="transparent" stroke={on ? c.text : 'transparent'} strokeDasharray="2 4" />
             <Circle cx={n.x} cy={n.y} r={n.r * 1.9} fill={tone} opacity={on ? 0.34 : 0.16} />
             <Polygon fill={tone} points={Array.from({ length: 8 }, (_, k) => { const a = Math.PI / 4 * k - Math.PI / 2, rr = k % 2 ? n.r * .42 : n.r * 1.5; return `${(n.x + rr * Math.cos(a)).toFixed(1)},${(n.y + rr * Math.sin(a)).toFixed(1)}`; }).join(' ')} />
-            <SvgText x={n.x} y={n.y + n.r + 13} textAnchor="middle" fontSize={12} fill={c.text}>{symbolName(n.id)}</SvgText>
-            <SvgText x={n.x} y={n.y + n.r + 24} textAnchor="middle" fontSize={10} fill={c.muted}>{n.count}</SvgText>
+            <SvgText x={n.x} y={n.y + n.r + 13} textAnchor="middle" fontSize={12} fontFamily={fonts.ui} fill={c.text}>{symbolName(n.id)}</SvgText>
+            <SvgText x={n.x} y={n.y + n.r + 24} textAnchor="middle" fontSize={10} fontFamily={fonts.ui} fill={c.muted}>{n.count}</SvgText>
           </G>; })}
       </Svg> : <Quiet>No familiar visitors just yet. Some symbols take their time returning.</Quiet>,
       `radial-gradient(circle at 50% 45%, ${mixColor(ink.chart(5), 0.16)}, transparent 72%), radial-gradient(circle at 85% 10%, ${mixColor(ink.chart(6), 0.12)}, transparent 60%)`)}
