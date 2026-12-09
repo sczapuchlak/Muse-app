@@ -3617,15 +3617,15 @@
         "updated_at": "2026-12-07T12:00:00Z",
         "title": "Sample · A softer season",
         "subtitle": "",
-        "word": "",
+        "word": "Bloom",
         "meaning": "",
         "starts_on": null,
         "ends_on": null,
         "cover": {
           "preset": "dawn"
         },
-        "is_primary": false,
-        "show_on_daily": false,
+        "is_primary": true,
+        "show_on_daily": true,
         "closing": {},
         "closed_at": null,
         "archived_at": null,
@@ -6736,6 +6736,24 @@
         "experience": "bookshelf",
         "enabled": true,
         "featuredBookId": "sample-book-1"
+      },
+      {
+        "id": "sample-dreams-widget",
+        "userId": "preview",
+        "revision": 1,
+        "createdAt": "2026-12-07T12:00:00Z",
+        "updatedAt": "2026-12-07T12:00:00Z",
+        "experience": "dreamscapes",
+        "enabled": true
+      },
+      {
+        "id": "sample-fortunes-widget",
+        "userId": "preview",
+        "revision": 1,
+        "createdAt": "2026-12-07T12:00:00Z",
+        "updatedAt": "2026-12-07T12:00:00Z",
+        "experience": "fortunes",
+        "enabled": true
       }
     ]
   }

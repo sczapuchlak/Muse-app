@@ -61,7 +61,7 @@ export function ChapterCard() {
   const c = theme.c;
   const [view, setView] = useState<Chapter>(null);
   useEffect(() => {
-    if (PREVIEW) return;
+    // supabase() is the isolated local adapter in sample mode, so the same query reads the sample Chapter.
     let live = true;
     (async () => {
       const client = supabase();

@@ -11,10 +11,11 @@ import { tap } from '@native/components/Controls';
 import { MuseButton, MuseStar, mixColor, rem } from '@native/components/MusePrimitives';
 import { useProfile } from '@native/data/session';
 import { PREVIEW } from '@native/data/preview';
-import { supabase, webOrigin } from '@native/lib/supabase';
+import { supabase } from '@native/lib/supabase';
 import { useTheme, type MuseTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
 import { openModule } from '@native/navigation/openModule';
+import { requestForecast } from '@native/features/whimsy/observatory/data';
 import { CardDescription, CardHeading, DailyCard, GhostButton, chartOf } from '../DailyCard';
 import { DailyArt } from '../DailyArt';
 
@@ -88,11 +89,10 @@ export function CosmicForecastCard({ date, today }: { date: string; today: strin
     if (!prefs.sign || date !== today) return;
     let live = true; setResult(null);
     (async () => {
+      // The same request Astrology makes (Muse's forecast route with the account's bearer token); sample mode answers
+      // locally there and never contacts a server.
       try {
-        const token = PREVIEW ? '' : (await supabase().auth.getSession()).data.session?.access_token ?? '';
-        const params = new URLSearchParams({ sign: prefs.sign!, date: today, timeZone: profile.timeZone, category: 'overview', period: 'daily', language: 'en' });
-        const r = await fetch(`${webOrigin}/api/astrology/forecast?${params}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
-        const json = await r.json() as HoroscopeResult;
+        const json = await requestForecast({ sign: prefs.sign!, date: today, timeZone: profile.timeZone, category: 'overview', period: 'daily', language: 'en' });
         if (live) setResult(json);
       } catch { if (live) setResult({ status: 'error', code: 'provider', message: 'The forecast could not load. Please try again.' } as HoroscopeResult); }
     })();

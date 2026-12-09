@@ -19,6 +19,7 @@ import { LittleRitualsCard } from './cards/LittleRitualsCard';
 import { WaterCard } from './cards/WaterCard';
 import { MovementCard } from './cards/MovementCard';
 import { GoalsGlanceCard } from './cards/GoalsGlanceCard';
+import { MealsCard } from './cards/MealsCard';
 import { MoodCard } from './cards/MoodCard';
 import { DayPulseCard } from './cards/DayPulseCard';
 import { DayInThreeCard } from './cards/DayInThreeCard';
@@ -56,6 +57,7 @@ export function DailyEditScreen() {
     water: <WaterCard date={date} />,
     movement: <MovementCard date={date} />,
     goals: <GoalsGlanceCard date={date} today={sel.today} />,
+    meals: <MealsCard date={date} />,
     mood: <MoodCard date={date} />,
     pulse: <DayPulseCard date={date} />,
     dayInThree: <DayInThreeCard date={date} />,
