@@ -68,6 +68,18 @@ export function createSampleBackend(mode:'populated'|'empty'=sampleMode==='empty
   const replay=(id:unknown,hash:string,run:()=>Result):Result=>{const key=String(id),old=receipts.get(key);if(old)return old.hash===hash?{data:clone(old.result),error:null}:{data:null,error:{code:'22023',message:'Command reused'}};const r=run();if(!r.error)receipts.set(key,{hash,result:clone(r.data)});return r;};
   const conflict=(message:string):Result=>({data:null,error:{code:'40001',message}});
   const putTimer=(expected:number,payload:Row|null):Result=>{const rev=Number(timer?.revision??0);if(expected!==rev)return conflict('Reading timer changed elsewhere');if(payload===null){if(!timer)return conflict('Reading timer changed elsewhere');timer=null;return {data:{revision:rev+1,deleted:true},error:null};}timer={...clone(payload),revision:rev+1,updatedAt:new Date().toISOString()};return {data:{revision:rev+1,deleted:false},error:null};};
+  // save_book_reading (lib/whimsy/reading-timer saveBookReading): a book write plus its new sessions (and, when a sitting
+  // ends, the timer) in one revision-checked command, replayed by command id. Local to this sample only.
+  if(name==='save_book_reading')return replay(args.p_command_id??JSON.stringify(args.p_sessions),JSON.stringify(['saveBookReading',args.p_book_id,args.p_book,args.p_sessions]),()=>{
+   const bookId=args.p_book_id,record=args.p_book as Row|null,old=(whimsy.books??[]).find(b=>b.id===bookId);
+   if(record&&Number(args.p_expected_revision??0)!==Number(old?.revision??0))return conflict('This book changed elsewhere. Reload before saving.');
+   const timerArg=args.p_timer as {expectedRevision:number}|undefined;
+   if(timerArg){const r=putTimer(Number(timerArg.expectedRevision),null);if(r.error)return r;}
+   const now=new Date().toISOString();let book:Row|null=null;
+   if(record){const revision=Number(old?.revision??0)+1;whimsy.books=(whimsy.books??[]).filter(b=>b.id!==bookId);whimsy.books.push({...old,...clone(record),userId:'preview',revision,createdAt:old?.createdAt??now,updatedAt:now});book={sourceId:bookId,revision};}
+   const list=((args.p_sessions as {record:Row}[])??[]).map(c=>{const rec=clone(c.record);whimsy.sessions=(whimsy.sessions??[]).filter(x=>x.id!==rec.id);whimsy.sessions.push({...rec,userId:'preview',revision:1,createdAt:now,updatedAt:now});return {sourceId:rec.id};});
+   return {data:{bookId,book,sessions:list},error:null};
+  });
   if(name==='add_reading_plan_books')return {data:clone(addPlanBooks(args.p_kind,args.p_period,(args.p_book_ids as unknown[])??[])),error:null};
   if(name==='reorder_reading_plan'){const listed=(args.p_book_ids as unknown[])??[],rows=planRows(args.p_kind,args.p_period),rest=rows.filter(e=>!listed.includes(e.book_id)).sort((a,b)=>Number(a.position)-Number(b.position));
    for(const e of rows){const i=listed.indexOf(e.book_id);e.position=i>=0?i:listed.length+rest.indexOf(e);}return {data:null,error:null};}

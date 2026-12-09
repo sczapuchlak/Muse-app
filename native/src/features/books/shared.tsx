@@ -1,6 +1,6 @@
 // Shared Books pieces (data cache, covers, logging), split out of BooksScreen to break import cycles.
 import React, { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
-import { AppState, FlatList, Image, View } from 'react-native';
+import { AppState, FlatList, Image, Pressable, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { readWhimsy, type WhimsyRecords } from '@/lib/whimsy/persistence';
@@ -17,8 +17,11 @@ import { webOrigin } from '@native/lib/supabase';
 import { IconButton } from '@native/components/Controls';
 import { Screen, Section } from '@native/components/Screen';
 import { MuseDrawer } from '@native/components/MuseDrawer';
+import { LogSessionsSheet } from './SessionRows';
 import { Card, Divider } from '@native/components/Surfaces';
 import { Text } from '@native/components/Text';
+import { Icon } from '@native/components/Icon';
+import { useTheme } from '@native/theme/ThemeProvider';
 import { Button, Chip, Field, Progress, Row, Segmented } from '@native/components/Controls';
 import { DateField } from '@native/components/DateField';
 import { Empty, ErrorState, Loading } from '@native/components/Feedback';
@@ -67,6 +70,7 @@ export function Cover({ book, size = 48 }: { book: Book; size?: number }) {
 
 
 export function LogSheet({ visible, book, sessions, onClose }: { visible: boolean; book: Book; sessions: readonly ReadingSession[]; onClose: () => void }) {
+  const { theme } = useTheme();
   const profile = useProfile();
   const today = useToday();
   const [date, setDate] = useState(today);
@@ -74,6 +78,7 @@ export function LogSheet({ visible, book, sessions, onClose }: { visible: boolea
   const [minutes, setMinutes] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [several, setSeveral] = useState(false);
   const start = book.currentPage ?? book.startingPage ?? 0;
   async function save() {
     const own = sessions.filter((s) => s.bookId === book.id && !s.reread);
@@ -88,17 +93,19 @@ export function LogSheet({ visible, book, sessions, onClose }: { visible: boolea
     } catch (e) { setError(e instanceof Error ? e.message : 'Not saved. Nothing was changed.'); }
     finally { setBusy(false); }
   }
+  if (visible && several) return <LogSessionsSheet book={book} sessions={sessions} onSaved={() => loadBooks(true)} onClose={() => { setSeveral(false); onClose(); }} />;
   return (
-    <MuseDrawer visible={visible} title="Log reading" onClose={onClose} onDone={save} doneDisabled={busy || (!endPage.trim() && !minutes.trim())}>
-      <Text variant="meta" tone="muted">Starting from page {start}{book.totalPages ? ` of ${book.totalPages}` : ''}.</Text>
+    <MuseDrawer visible={visible} title="Log reading" onClose={onClose} onDone={save} doneLabel={busy ? 'Saving…' : 'Save session'} doneDisabled={busy || (!endPage.trim() && !minutes.trim())}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+        <Text variant="meta" tone="muted">Starting from page {start}{book.totalPages ? ` of ${book.totalPages}` : ''}.</Text>
+        <Pressable accessibilityRole="button" onPress={() => setSeveral(true)} hitSlop={6} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><Icon name="plus" size={14} color={theme.c.primary} /><Text variant="meta" color={theme.c.primary}>Log several sessions at once</Text></Pressable>
+      </View>
       <DateField label="Day" value={date} onChange={(d) => d && setDate(d)} />
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <View style={{ flex: 1 }}><Field label="Reached page" keyboardType="number-pad" value={endPage} onChangeText={(t) => setEndPage(t.replace(/\D/g, ''))} /></View>
         <View style={{ flex: 1 }}><Field label="Minutes" keyboardType="number-pad" value={minutes} onChangeText={(t) => setMinutes(t.replace(/\D/g, ''))} /></View>
       </View>
       {error ? <Text variant="meta" tone="urgency">{error}</Text> : null}
-      <Button label="Save session" onPress={save} busy={busy} />
-      <View style={{ height: radius.sm }} />
     </MuseDrawer>
   );
 }
