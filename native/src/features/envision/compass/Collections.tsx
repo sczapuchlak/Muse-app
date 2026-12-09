@@ -67,17 +67,17 @@ export function Collections({ category, onCategory, onOpen, onGarden }: { catego
 
         <View style={{ gap: 8 }}>
           <DreamSearch label={`Search ${info ? info.title.replace('My ', '').toLowerCase() : 'discoveries'}`} value={query} onChange={(v) => { setQuery(v); setShown(PAGE); }} placeholder="Search words, meanings, tags" count={query ? list.length : undefined} />
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            <MenuButton chip label="Filter" trigger={filterCount ? `Filter · ${filterCount}` : 'Filter'} value={'' as string} options={filterOptions}
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <MenuButton chip style={{ flex: 1 }} label="Filter" trigger={filterCount ? `Filter · ${filterCount}` : 'Filter'} value={'' as string} options={filterOptions}
               onSelect={(id) => { setShown(PAGE); if (id === 'clear') reset(); else if (id === 'fav') setFavorites((f) => !f); else if (id.startsWith('t:')) setTag((t) => (t === id.slice(2) ? null : id.slice(2))); else setStance((x) => (x === id.slice(2) ? null : id.slice(2))); }} />
-            <MenuButton chip label="Sort" trigger={sorts.find((x) => x.id === sort)!.label} value={sort} options={sorts} onSelect={setSort} />
+            <MenuButton chip style={{ flex: 1 }} label="Sort" trigger={sorts.find((x) => x.id === sort)!.label} value={sort} options={sorts} onSelect={setSort} />
             {archivedCount > 0 || archived === 'only' ? <MuseButton height={38} selected={archived === 'only'} onPress={() => { setArchived((a) => (a === 'only' ? 'hide' : 'only')); setShown(PAGE); }} accessibilityLabel="Archived"><Icon name="archive" size={14} color={theme.c.text} /><Text style={{ fontFamily: fonts.uiMedium, fontSize: 13 }}>{archived === 'only' ? 'Back to current' : `Archived · ${archivedCount}`}</Text></MuseButton> : null}
           </View>
         </View>
 
         {list.length === 0 ? <Empty info={info} filtered={!!(query || filterCount || archived === 'only')} onAdd={() => setAdding(true)} onGarden={category === 'values' || category === 'character' ? () => onGarden(category) : undefined} ink={info ? inkOf(info.id).ink : theme.c.secondary} />
           : philosophy ? <Commonplace list={list.slice(0, shown)} onOpen={onOpen} />
-          : <View style={{ gap: 10 }}>{list.slice(0, shown).map((d) => <DiscoveryCard key={d.id} d={d} showCategory={category === 'all'} connections={relatedIds(s.links, d.id).length} onOpen={() => onOpen(d.id)} onFavorite={() => void C.save({ ...d, favorite: !d.favorite })} />)}</View>}
+          : <View style={{ gap: 10 }}>{/* Her call (Dec 9): two per row, like Explorations */}{(() => { const shownList = list.slice(0, shown), rows: Discovery[][] = []; for (let i = 0; i < shownList.length; i += 2) rows.push(shownList.slice(i, i + 2)); return rows.map((row) => <View key={row[0]!.id} style={{ flexDirection: 'row', gap: 10, alignItems: 'stretch' }}>{row.map((d) => <View key={d.id} style={{ flex: 1, minWidth: 0 }}><DiscoveryCard d={d} showCategory={category === 'all'} connections={relatedIds(s.links, d.id).length} onOpen={() => onOpen(d.id)} onFavorite={() => void C.save({ ...d, favorite: !d.favorite })} minHeight={150} /></View>)}{row.length === 1 ? <View style={{ flex: 1 }} /> : null}</View>); })()}</View>}
         {list.length > shown ? <MuseButton label={`Show more · ${list.length - shown} left`} height={38} style={{ alignSelf: 'center' }} onPress={() => setShown((n) => n + PAGE)} /> : null}
         {list.length > 0 ? <Text accessibilityLiveRegion="polite" style={{ textAlign: 'right', fontSize: 13, color: theme.c.muted }}>{plural(list.length, archived === 'only' ? 'archived discovery' : 'discovery', archived === 'only' ? 'archived discoveries' : 'discoveries')}</Text> : null}
       </View>

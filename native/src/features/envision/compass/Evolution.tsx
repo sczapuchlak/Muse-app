@@ -69,13 +69,14 @@ export function Evolution({ onOpen, onEvolve }: { onOpen: (id: string) => void; 
 
       <Card pad={14}>
         <View style={{ gap: 16 }}>
-          <View style={{ gap: 10 }}>
-            <Text style={{ fontFamily: fonts.editorial, fontSize: 18, color: theme.c.text }}>The timeline</Text>
-            <MuseSegmented label="Timeline" value={show} onChange={setShow} options={[{ id: 'all', label: 'Everything' }, { id: 'evolved', label: `Evolutions · ${s.versions.length}` }] as const} />
+          {/* Production: the Everything / Evolutions switch sits across from the title */}
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+            <Text style={{ flexShrink: 0, fontFamily: fonts.editorial, fontSize: 18, color: theme.c.text }}>The timeline</Text>
+            <View style={{ flexShrink: 1, minWidth: 0 }}><MuseSegmented label="Timeline" value={show} onChange={setShow} options={[{ id: 'all', label: 'Everything' }, { id: 'evolved', label: `Evolutions · ${s.versions.length}` }] as const} /></View>
           </View>
           {!events.length ? <QuietBox>{show === 'evolved' ? 'When a belief, a value or a principle changes for you, use Record evolution on it. The earlier words will be kept here.' : 'Your history begins with your first discovery.'}</QuietBox>
-            : months.map(([k, list]) => (
-              <View key={k} style={{ gap: 10 }}>
+            : months.map(([k, list], mi) => (
+              <View key={k} style={{ gap: 10, ...(mi ? { marginTop: 10, paddingTop: 18, borderTopWidth: 1, borderColor: mixColor(theme.c.text, 0.08) } : null) }}>
                 <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 10 }}><Text style={{ fontFamily: fonts.display, fontSize: 21, color: theme.c.text }}>{monthLabel(k)}</Text><Text style={{ fontFamily: fonts.uiSemibold, fontSize: 12, color: theme.c.muted }}>{plural(list.length, 'moment')}</Text></View>
                 <View style={{ paddingLeft: 28, gap: 12 }}>
                   <View style={{ position: 'absolute', left: 9, top: 4, bottom: 4, width: 1, backgroundColor: mixColor(theme.c.text, 0.13) }} />
@@ -85,7 +86,7 @@ export function Evolution({ onOpen, onEvolve }: { onOpen: (id: string) => void; 
                       {added ? (
                         <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 12, rowGap: 2, paddingVertical: 6, paddingHorizontal: 12 }}>
                           <Meta e={e} />
-                          {e.d ? <Pressable accessibilityRole="button" onPress={() => onOpen(e.d!.id)}><Text style={words}>{e.label}{e.d.archivedAt ? <Text style={{ fontSize: 13, color: theme.c.muted }}> · archived</Text> : null}</Text></Pressable> : <Text style={words}>{e.label}</Text>}
+                          {e.d ? <Pressable accessibilityRole="button" style={{ width: '100%' }} onPress={() => onOpen(e.d!.id)}><Text style={words}>{e.label}{e.d.archivedAt ? <Text style={{ fontSize: 13, color: theme.c.muted }}> · archived</Text> : null}</Text></Pressable> : <Text style={[words, { width: '100%' }]}>{e.label}</Text>}
                         </View>
                       ) : (
                         <View style={{ borderRadius: 14, overflow: 'hidden' }}>

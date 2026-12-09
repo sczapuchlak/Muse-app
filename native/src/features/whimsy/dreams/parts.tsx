@@ -133,7 +133,7 @@ export function DreamSearch({ label, value, onChange, placeholder, count, noun }
   const c = theme.c;
   return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, height: 46, paddingHorizontal: 12, borderRadius: 14, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceSubtle }}>
     <Icon name="search" size={17} color={c.muted} />
-    <TextInput accessibilityLabel={label} value={value} placeholder={placeholder} placeholderTextColor={c.muted} onChangeText={onChange} clearButtonMode="while-editing" style={{ flex: 1, minWidth: 0, height: 44, fontFamily: fonts.ui, fontSize: 14, color: c.text }} />
+    <TextInput accessibilityLabel={label} value={value} placeholder={placeholder} placeholderTextColor={c.muted} onChangeText={onChange} clearButtonMode="while-editing" style={{ flex: 1, minWidth: 0, alignSelf: 'stretch', paddingVertical: 0, fontFamily: fonts.ui, fontSize: 14, color: c.text }} />
     {count !== undefined ? <Text style={{ fontSize: 11.84, lineHeight: 17.76, color: c.muted, fontVariant: ['tabular-nums'] }}>{count} {noun ? (count === 1 ? noun[0] : noun[1]) : ''}</Text> : null}
   </View>;
 }

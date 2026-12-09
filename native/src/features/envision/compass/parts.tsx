@@ -214,9 +214,9 @@ export { Field };
 export function SearchPill({ label, value, onChange, placeholder, count }: { label: string; value: string; onChange: (v: string) => void; placeholder: string; count?: number }) {
   const { theme } = useTheme();
   return (
-    <View style={{ flexGrow: 1, flexShrink: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 7, height: 38, paddingHorizontal: 11, borderRadius: 999, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceControl }}>
+    <View style={{ flexGrow: 1, flexShrink: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 7, height: 40, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceControl }}>
       <Icon name="search" size={15} color={theme.c.muted} />
-      <TextInput accessibilityLabel={label} value={value} placeholder={placeholder} placeholderTextColor={theme.c.muted} onChangeText={onChange} clearButtonMode="while-editing" style={{ fontFamily: fonts.ui, flex: 1, fontSize: 14, color: theme.c.text }} />
+      <TextInput accessibilityLabel={label} value={value} placeholder={placeholder} placeholderTextColor={theme.c.muted} onChangeText={onChange} clearButtonMode="while-editing" style={{ fontFamily: fonts.ui, flex: 1, minWidth: 0, alignSelf: 'stretch', paddingVertical: 0, fontSize: 14, color: theme.c.text }} />
       {count !== undefined ? <Text style={{ fontSize: 12, color: theme.c.muted, fontVariant: ['tabular-nums'] }}>{count}</Text> : null}
     </View>
   );

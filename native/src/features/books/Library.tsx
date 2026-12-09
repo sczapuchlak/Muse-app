@@ -221,7 +221,7 @@ export function MenuButton<T extends string>({ label, trigger, value, options, o
   return (
     <View ref={ref} style={style}>
       {chip ? <Pressable accessibilityRole="button" accessibilityLabel={`${label}: ${options.find((o) => o.id === value)?.label ?? trigger}`} accessibilityState={{ expanded: open }} onPress={() => ref.current?.measureInWindow((x, y, w, h) => { setAnchor({ x, y, w, h }); setOpen(true); })}
-        style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 8, height: 36, paddingHorizontal: 10, borderRadius: 999, borderWidth: 1, borderColor: open ? c.selectedBorder : c.border, backgroundColor: mixColor('#ffffff', pressed ? 0.75 : 0.55) })}>
+        style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, height: 36, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: open ? c.selectedBorder : c.border, backgroundColor: mixColor('#ffffff', pressed ? 0.75 : 0.55) })}>
         {icon ? <Icon name={icon} size={13} color={c.text} /> : null}
         <Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: fonts.uiMedium, fontSize: 11.68, color: c.text }}>{trigger}</Text>
         <View style={{ transform: [{ rotate: open ? '180deg' : '0deg' }] }}><Icon name="chevron" size={12} color={c.text} /></View>
