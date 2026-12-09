@@ -34,6 +34,13 @@ import { IconButton, Chip } from '@native/components/Controls';
 import { GoalSheet, SessionSheet } from './BooksEditors';
 import type { ReadingSession } from '@/lib/whimsy/models';
 import { ReadingDNA } from './atlas/ReadingDNA';
+import { CoverCalendar } from './atlas/calendar';
+import { ChallengeCard } from './atlas/challenge';
+import { ActivityBars, BooksAMonth, ChartCarousel, RatingsByMonth } from './atlas/charts';
+import { ReadingByPeriod, SessionHistory } from './atlas/history';
+import { duration, monthLabel, shortMonth } from './atlas/kit';
+import { activitySeries } from '@/lib/whimsy/reading-stats';
+import { dateLabel } from '@/lib/dates';
 import { Patterns } from './atlas/Patterns';
 import { useCollections } from './Library';
 import { ChoiceMenu } from '@native/components/MusePrimitives';
@@ -109,102 +116,51 @@ function AtlasToolbar({ section, setSection, period, setPeriod }: { section: (ty
 
 /** Overview, in the web's order: band of stats, cover calendar (or week bars), challenge + your goals, Top rated, Favorites, Vibes, the day's sessions. */
 function AtlasOverview({ records, today, reload, period }: { records: WhimsyRecords; today: string; reload: () => void; period: ReadingPeriod }) {
-  const { theme } = useTheme();
   const { books, sessions, goals } = records;
   const summary = periodSummary(books, sessions, period, today);
   const range_ = periodRange(period, today);
   const label = period === 'all' ? 'all time' : PERIODS[period].toLowerCase();
   const c = summary.completions;
   const streakNow = streakDetail(sessions, today);
-  const activeGoals = goals.filter((g) => goalWindow(g, today).end >= today);
-  const range: Range = period === 'year' || period === 'all' ? 'year' : period === 'week' ? '30' : 'month';
   const [month, setMonth] = useState(today.slice(0, 7));
-  const [day, setDay] = useState(today);
   const [logBook, setLogBook] = useState<Book | null>(null);
   const [editing, setEditing] = useState<ReadingSession | null>(null);
   const [goalSheet, setGoalSheet] = useState(false);
-  const byDay = useMemo(() => { try { return readingByDay(sessions); } catch { return []; } }, [sessions]);
-  const [start, end] = range === 'month' ? [`${month}-01`, shiftDate(`${shiftDate(`${month}-28`, 7).slice(0, 7)}-01`, -1)] : range === 'year' ? [`${month.slice(0, 4)}-01-01`, `${month.slice(0, 4)}-12-31`] : [shiftDate(today, -29), today];
-  const inRange = byDay.filter((d) => d.date >= start && d.date <= end);
-  const done = completionEvents(books).filter((e) => e.completion.finishedOn >= start && e.completion.finishedOn <= end);
-  const year = month.slice(0, 4), ch = challengeFor(goals, year), chP = ch ? challengeProgress(ch, books, year, today) : null;
-  const daySessions = sessions.filter((s) => s.date === day);
-  const coverFor = (d: string) => { const s = sessions.filter((x) => x.date === d).sort((a, b) => sessionSeconds(b) - sessionSeconds(a))[0]; return s ? books.find((b) => b.id === s.bookId) : undefined; };
-  const finishedOn = (d: string) => done.some((e) => e.completion.finishedOn === d) || completionEvents(books).some((e) => e.completion.finishedOn === d);
-  const stat = (label: string, value: string) => <View style={{ flex: 1, alignItems: 'center' }}><Text variant="numeric">{value}</Text><Text variant="meta" tone="muted">{label}</Text></View>;
+  const [goalInitial, setGoalInitial] = useState<'year' | 'ideas'>('ideas');
+  const daily = useMemo(() => { try { return readingByDay(sessions); } catch { return []; } }, [sessions]);
+  const weekly = activitySeries(sessions, 'week', 12, today), monthly = activitySeries(sessions, 'month', 12, today);
+  const periodDays = range_ ? Array.from({ length: Math.min(62, (Date.parse(`${range_.end}T00:00:00Z`) - Date.parse(`${range_.start}T00:00:00Z`)) / 86400000 + 1) }, (_, i) => { const date = shiftDate(range_.start, i), d = daily.find((x) => x.date === date); return { date, seconds: d?.seconds ?? 0, pages: d?.pages ?? 0 }; }) : [];
+  const weekItems = weekly.map((w) => ({ key: w.start, label: `${dateLabel(w.start)} – ${dateLabel(shiftDate(w.start, 6))}`, short: new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${w.start}T12:00:00Z`)), value: w.seconds, text: duration(w.seconds) }));
+  const yearMonths = Array.from({ length: 12 }, (_, i) => `${today.slice(0, 4)}-${String(i + 1).padStart(2, '0')}`);
   return (
     <View style={{ gap: 10 }}>
       <AtlasBand art="overview" kicker={`Your reading · ${label}`} title={c.count ? `${c.count} ${c.count === 1 ? 'book' : 'books'} finished` : 'A reading life, taking shape'}
         line={summary.sessions ? `${summary.sessions} sittings${summary.averageSessionSeconds !== null ? ` · about ${atlasCompact(summary.averageSessionSeconds)} each` : ''}${summary.pace.pagesPerHour !== null && summary.pace.sessions >= 2 ? ` · ${Math.round(summary.pace.pagesPerHour)} pages an hour` : ''}${c.rereads ? ` · ${c.rereads} reread${c.rereads === 1 ? '' : 's'}` : ''}` : undefined}
         stats={[{ icon: 'timer', value: atlasCompact(summary.seconds), label: 'Reading time' }, { icon: 'book', value: summary.sessions ? atlasNum(summary.pages) : '—', label: 'Pages' }, { icon: 'calendar', value: summary.readingDays ? String(summary.readingDays) : '—', label: 'Reading days' }, { icon: 'flame', value: atlasDays(streakNow.current), label: 'Streak' }]} />
       <OverviewHighlights books={books} sessions={sessions} range={range_} label={label} today={today} />
-      {range !== '30' ? <DateStepper label={range === 'month' ? monthTitle(month) : year} isToday={month === today.slice(0, 7)}
-        onPrev={() => setMonth(range === 'month' ? shiftDate(`${month}-01`, -1).slice(0, 7) : `${Number(year) - 1}${month.slice(4)}`)}
-        onNext={() => setMonth(range === 'month' ? shiftDate(`${month}-28`, 7).slice(0, 7) : `${Number(year) + 1}${month.slice(4)}`)} onToday={() => setMonth(today.slice(0, 7))} /> : null}
-      {range === 'month' ? (
-        <Card pad={6}>
-          <View style={{ flexDirection: 'row' }}>{['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => <Text key={i} variant="meta" tone="muted" center style={{ flex: 1 }}>{d}</Text>)}</View>
-          {monthGrid(`${month}-01`).map((w, wi) => (
-            <View key={wi} style={{ flexDirection: 'row', gap: 3, marginTop: 3 }}>
-              {w.map((d, i) => {
-                if (!d) return <View key={i} style={{ flex: 1, aspectRatio: 0.7 }} />;
-                const b = coverFor(d), on = d === day;
-                return (
-                  <Pressable key={d} accessibilityLabel={`${longDate(d)}${b ? `, read ${b.title}` : ''}`} onPress={() => setDay(d)}
-                    style={{ flex: 1, aspectRatio: 0.7, borderRadius: 6, overflow: 'hidden', borderWidth: on ? 2 : 0.5, borderColor: on ? theme.c.focus : withAlpha(theme.c.cardMuted, 0.25), backgroundColor: withAlpha(theme.c.cardMuted, 0.06), alignItems: 'center', justifyContent: 'center' }}>
-                    {b?.coverUrl ? <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}><Cover book={b} size={60} /></View> : b ? <View style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, backgroundColor: withAlpha(theme.c.cardIcon2, 0.35) }} /> : null}
-                    <Text variant="meta" style={{ fontSize: 10, fontFamily: d === today ? fonts.uiBold : fonts.uiMedium, color: b?.coverUrl ? '#fff' : theme.c.cardInk, textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: b?.coverUrl ? 3 : 0 }}>{Number(d.slice(8))}{finishedOn(d) ? '★' : ''}</Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-          ))}
-        </Card>
+      {period === 'week' ? (
+        <ActivityBars unit="time" title="Reading time by day" sub="This week, Monday to Sunday" note="Pages stay on the session date" items={periodDays.map((d) => ({ key: d.date, label: dateLabel(d.date), short: new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'UTC' }).format(new Date(`${d.date}T12:00:00Z`)), value: d.seconds, text: `${duration(d.seconds)} · ${d.pages} pages` }))} />
       ) : (
-        <Card>
-          <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 2, height: 52 }} accessibilityLabel="Minutes read per day">
-            {(range === '30' ? Array.from({ length: 30 }, (_, i) => shiftDate(today, i - 29)) : Array.from({ length: 12 }, (_, i) => `${year}-${String(i + 1).padStart(2, '0')}`)).map((k) => {
-              const secs = range === '30' ? byDay.find((d) => d.date === k)?.seconds ?? 0 : byDay.filter((d) => d.date.startsWith(k)).reduce((n, d) => n + d.seconds, 0);
-              const max = Math.max(60, ...(range === '30' ? inRange.map((d) => d.seconds) : Array.from({ length: 12 }, (_, i) => byDay.filter((d) => d.date.startsWith(`${year}-${String(i + 1).padStart(2, '0')}`)).reduce((n, d) => n + d.seconds, 0))));
-              return <Pressable key={k} style={{ flex: 1, height: Math.max(2, (secs / max) * 50), borderRadius: 2, backgroundColor: secs ? theme.c.cardIcon1 : withAlpha(theme.c.cardMuted, 0.15) }} onPress={() => { if (range === 'year') setMonth(k); else setDay(k); }} />;
-            })}
-          </View>
-        </Card>
+        <CoverCalendar books={books} sessions={sessions} month={month} setMonth={setMonth} today={today} onOpenBook={openBook} lockView={period === 'month' ? 'month' : period === 'year' ? 'year' : undefined} />
       )}
-      <Card>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 }}><IconTile name="calendar" size={22} tone={5} /><Text variant="section" style={{ flex: 1 }}>{longDate(day)}</Text></View>
-        {daySessions.map((s) => { const b = books.find((x) => x.id === s.bookId); return (
-          <Pressable key={s.id} onPress={() => setEditing(s)} onLongPress={() => b && router.push({ pathname: '/books/[id]', params: { id: b.id } })} style={{ flexDirection: 'row', gap: 10, alignItems: 'center', paddingVertical: 4 }}>
-            {b ? <Cover book={b} size={30} /> : null}
-            <View style={{ flex: 1 }}><Text variant="label" numberOfLines={1}>{b?.title ?? 'A book'}</Text><Text variant="meta" tone="muted">{Math.round(sessionSeconds(s) / 60)} min{s.pages ? ` · ${s.pages} pages` : ''}{s.startingPage !== undefined && s.endingPage !== undefined ? ` · p. ${s.startingPage}–${s.endingPage}` : ''}{s.reread ? ' · reread' : ''}</Text></View>
-          </Pressable>); })}
-        {!daySessions.length ? <Text variant="meta" tone="muted">No reading recorded this day.</Text> : <Text variant="meta" tone="muted">Tap a session to edit or delete it; press and hold to open the book.</Text>}
-      </Card>
-      {done.length ? (
-        <Card>
-          <Text variant="section">Finished {range === 'year' ? `in ${year}` : range === 'month' ? `in ${monthTitle(month)}` : 'in the last 30 days'}</Text>
-          {done.map((e) => <Pressable key={`${e.book.id}-${e.completion.id}`} onPress={() => router.push({ pathname: '/books/[id]', params: { id: e.book.id } })} style={{ flexDirection: 'row', gap: 10, alignItems: 'center', paddingVertical: 4 }}><Cover book={e.book} size={30} /><Text variant="label" style={{ flex: 1 }} numberOfLines={1}>{e.book.title}</Text><Text variant="meta" tone="muted">{monthDay(e.completion.finishedOn)}{e.completion.rating ? ` · ${e.completion.rating}★` : ''}</Text></Pressable>)}
-        </Card>
-      ) : null}
-      <Card>
-        <Pressable onPress={() => setGoalSheet(true)}><Text variant="section">{year} reading challenge  <Text variant="meta" tone="link">Edit</Text></Text></Pressable>
-        {chP ? <><GoalBar done={chP.done} target={chP.target} /><Text variant="meta" tone="muted">{chP.reached ? 'Reached — beautifully done.' : `${chP.remaining} to go`}</Text></> : <Text variant="meta" tone="muted">No challenge set for {year}.</Text>}
-      </Card>
+      <ChallengeCard books={books} sessions={sessions} goals={goals} today={today} onOpenBook={openBook}
+        onEditChallenge={() => { setGoalInitial('year'); setGoalSheet(true); }} onAddGoal={() => { setGoalInitial('ideas'); setGoalSheet(true); }}
+        onRemoveGoal={(g) => void deleteWhimsyRecord(supabase(), 'goals', g.id, g.revision, crypto.randomUUID()).then(reload)} />
       <SessionSheet session={editing} onClose={() => setEditing(null)} onSaved={reload} />
-      <GoalSheet visible={goalSheet} goals={goals} today={today} onClose={() => setGoalSheet(false)} onSaved={reload} />
-      <Card>
-        <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 4 }}><Text variant="section" style={{ flex: 1 }}>Your goals</Text><IconButton icon="plus" filled size={15} label="Add a goal" onPress={() => setGoalSheet(true)} /></View>
-        {activeGoals.map((g) => { const done = Math.round(goalProgress(g, books, sessions, today)); const w = goalWindow(g, today); return (
-          <View key={g.id} style={{ gap: 3, paddingVertical: 4 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}><Text variant="label" style={{ flex: 1 }}>{g.target} {g.unit} · {({ day: 'a day', week: 'a week', month: 'a month', year: 'a year' } as Record<string, string>)[g.period]}</Text><Text variant="meta" tone="muted">{monthDay(w.start)} – {monthDay(w.end)}</Text>
-              <IconButton icon="close" size={12} label="Remove goal" onPress={() => void deleteWhimsyRecord(supabase(), 'goals', g.id, g.revision, crypto.randomUUID()).then(reload)} /></View>
-            <GoalBar done={done} target={g.target} unit={g.unit} />
-          </View>); })}
-        {!activeGoals.length ? <Text variant="meta" tone="muted">No goals running. Add one to see it here.</Text> : null}
-      </Card>
+      <GoalSheet visible={goalSheet} goals={goals} today={today} initial={goalInitial} onClose={() => setGoalSheet(false)} onSaved={reload} />
       <TopRated books={books} range={range_} label={label} onOpenBook={openBook} />
       <Favorites books={books} range={range_} label={label} onOpenBook={openBook} />
       <EmojiBoard books={books} range={range_} label={label} title="Vibes" top={4} restSize={6} restCols={6} />
+      <ChartCarousel>{(w) => [
+        <ActivityBars key="time" width={w} unit="time" variant="area" title="Reading time" sub="by week · last 12 weeks" note="Monday-to-Sunday weeks" items={weekItems.map((x, i) => ({ ...x, short: i % 3 === 0 ? x.short : '' }))} />,
+        period === 'month'
+          ? <ActivityBars key="pages" width={w} title="Pages read" sub="by day · this month" note="Each bar is a day" items={periodDays.map((d) => ({ key: d.date, label: dateLabel(d.date), short: Number(d.date.slice(-2)) % 5 === 1 ? String(Number(d.date.slice(-2))) : '', value: d.pages, text: `${d.pages} pages` }))} />
+          : <ActivityBars key="pages" width={w} title="Pages read" sub={period === 'year' ? `by month · ${today.slice(0, 4)}` : 'by month · last 12 months'} note="Pages stay on the session date" items={(period === 'year' ? yearMonths.map((m) => { const pg = monthly.find((x) => x.start.startsWith(m))?.pages ?? 0; return { key: m, label: monthLabel(m), short: shortMonth(m), value: pg, text: `${pg} pages` }; }) : monthly.map((m) => ({ key: m.start, label: monthLabel(m.start.slice(0, 7)), short: shortMonth(m.start), value: m.pages, text: `${m.pages} pages` }))).map((x, i) => ({ ...x, short: i % 2 === 0 ? x.short : '' }))} />,
+        <RatingsByMonth key="ratings" width={w} books={books} today={today} />,
+        <BooksAMonth key="bam" width={w} books={books} year={today.slice(0, 4)} onOpenBook={openBook} />,
+      ]}</ChartCarousel>
+      <ReadingByPeriod sessions={sessions} />
+      <SessionHistory sessions={sessions} books={books} onEdit={setEditing} onDelete={setEditing} />
       {logBook ? <LogSheet visible book={logBook} sessions={sessions} onClose={() => { setLogBook(null); reload(); }} /> : null}
     </View>
   );

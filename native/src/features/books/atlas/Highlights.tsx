@@ -1,4 +1,5 @@
 import React from 'react';
+import { CalCover } from './calendar';
 import { View } from 'react-native';
 import Svg, { Circle, Line, Path } from 'react-native-svg';
 import type { Book, ReadingSession } from '@/lib/whimsy/models';
@@ -11,7 +12,7 @@ import { CssGradient } from '@native/components/CssGradient';
 import { mixColor } from '@native/components/MusePrimitives';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
-import { BookCover, coverShadow, compactTime, num, paletteAt, plural } from './kit';
+import { compactTime, num, paletteAt, plural } from './kit';
 
 const isPersona = (p: Persona | { needed: number }): p is Persona => 'title' in p;
 const monthName = (month: string) => new Intl.DateTimeFormat('en-US', { month: 'long', timeZone: 'UTC' }).format(new Date(`${month}-01T12:00:00Z`));
@@ -116,22 +117,26 @@ export function OverviewHighlights({ books, sessions, range, label, today }: { b
 
       <Col glyph="♕" title="Book superlatives">
         {!groups.length ? <Text style={{ fontSize: 13.5, color: c.muted }}>Finish a book with its page count and these fill in.</Text> : <View style={{ gap: 12 }}>
-          <View style={{ flexDirection: one ? 'column' : 'row', gap: 12 }}>
-            {shown.map((g) => <View key={g.book.id} style={one ? { flexDirection: 'row', gap: 12, alignItems: 'flex-start' } : { flex: 1, minWidth: 0, gap: 6 }}>
-              <View style={[{ alignSelf: 'flex-start', borderRadius: 6 }, coverShadow]}><BookCover book={g.book} width={one ? 92 : shown.length === 3 ? 90 : 100} radius={5} /></View>
+          <View style={{ flexDirection: one ? 'column' : 'row', gap: 14 }}>
+            {shown.map((g) => <View key={g.book.id} style={one ? { flexDirection: 'row', gap: 14, alignItems: 'flex-start' } : { flex: 1, minWidth: 0, gap: 6 }}>
+              {/* .muse-hl3-cover: 2/3, radius 4 8 8 4, 3px 8px 18px -4px rgba(0,0,0,.55) */}
+              <View style={{ width: one ? 88 : '100%', aspectRatio: 2 / 3, borderTopLeftRadius: 4, borderBottomLeftRadius: 4, borderTopRightRadius: 8, borderBottomRightRadius: 8, overflow: 'hidden', backgroundColor: c.surfaceControl, boxShadow: '3px 8px 18px -4px rgba(0,0,0,0.55)' }}><CalCover book={g.book} top /></View>
               <View style={{ flex: one ? 1 : undefined, minWidth: 0, gap: 2 }}>
-                <Text numberOfLines={2} style={{ fontFamily: fonts.editorialItalic, fontSize: 15, lineHeight: 18, color: c.text }}>{g.book.title}</Text>
-                {g.book.author ? <Text numberOfLines={1} style={{ fontSize: 11.5, color: c.muted }}>by {g.book.author}</Text> : null}
-                <View style={{ gap: 5, marginTop: 4 }}>{g.marks.map((m) => <View key={m.label} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 6 }}>
-                  <View style={{ marginTop: 1 }}><Icon name={m.icon} size={14} color={c.primary} /></View>
-                  <Text style={{ flex: 1, fontSize: 11.5, lineHeight: 15.5, color: c.muted }}>{m.label}{'\n'}<Text style={{ fontFamily: fonts.uiSemibold, color: c.text }}>{m.value}</Text></Text>
+                <Text numberOfLines={2} style={{ fontFamily: fonts.editorialBoldItalic, fontSize: 15.68, lineHeight: 18.8, color: c.cardInk }}>{g.book.title}</Text>
+                {g.book.author ? <Text style={{ fontFamily: fonts.ui, fontSize: 12.16, lineHeight: 18.24, color: c.cardMuted }}>by {g.book.author}</Text> : null}
+                <View style={{ gap: 6, marginTop: 4 }}>{g.marks.map((m) => <View key={m.label} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }}>
+                  <View style={{ width: 15, height: 15, marginTop: 1 }}><Icon name={m.icon} size={15} color={c.primary} /></View>
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <Text style={{ fontFamily: fonts.ui, fontSize: 12.48, lineHeight: 16.85, color: c.pop }}>{m.label}</Text>
+                    <Text style={{ fontFamily: fonts.uiSemibold, fontSize: 12.48, lineHeight: 16.85, color: c.cardInk }}>{m.value}</Text>
+                  </View>
                 </View>)}</View>
               </View>
             </View>)}
           </View>
           {groups.length > 3 ? <View style={{ gap: 6 }}>{groups.slice(3).flatMap((g) => g.marks.map((m) => <View key={g.book.id + m.label} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <Icon name={m.icon} size={15} color={c.primary} />
-            <Text numberOfLines={1} style={{ flex: 1, fontSize: 12.5, color: c.muted }}>{m.label} · <Text style={{ fontFamily: fonts.uiSemibold, color: c.text }}>{g.book.title}</Text> · {m.value}</Text>
+            <Text numberOfLines={1} style={{ flex: 1, fontFamily: fonts.ui, fontSize: 12.8, lineHeight: 19.2, color: c.cardMuted }}>{m.label} · <Text style={{ fontFamily: fonts.uiSemibold, color: c.cardInk }}>{g.book.title}</Text> · {m.value}</Text>
           </View>))}</View> : null}
         </View>}
       </Col>
