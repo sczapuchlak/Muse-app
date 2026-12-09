@@ -408,6 +408,30 @@
         }
       ],
       "sha256": "64a7fac045e04dec0c7c9a4140f7bfc43755f8c10b998bb060f32786eb30a272"
+    },
+    {
+      "family": "MuseFrauncesBoldItalic",
+      "sourceFamily": "Fraunces",
+      "style": "Italic",
+      "weight": 700,
+      "SOFT": 100,
+      "WONK": 0,
+      "opsz": 15.68,
+      "sources": [
+        {
+          "file": "67ff7386ca3ee52c-s.p.3slq8sz4zhb1g.woff2",
+          "sha256": "f6cb5ecfce80bdb07f44a1a330e7258d0c7618eb6b0a8043b7ba2afe19fcbfa8"
+        },
+        {
+          "file": "113ff28cf9b2d953-s.421v1u00lnp2a.woff2",
+          "sha256": "6e929bb741281c850e883e874c7c91d620227e01b70a424fd62617e018f87d0f"
+        },
+        {
+          "file": "acc2f8c5bbec793d-s.1t_e7nl3ovll-.woff2",
+          "sha256": "d7a49baf574c46db65f5a1754a578506c5643b3f40090e423bbfff843c1a0470"
+        }
+      ],
+      "sha256": "cffd96a39fed1e25457fd5c3d87a57623505b8ce9ff4a899d334fd46cb188d42"
     }
   ]
 }

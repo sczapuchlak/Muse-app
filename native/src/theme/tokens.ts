@@ -16,6 +16,8 @@ export const fonts = {
   reading: 'MuseFrauncesReading',
   editorialSubheading: 'MuseFrauncesSubheading',
   editorialBold: 'MuseFrauncesBold',
+  /** Fraunces italic 700 (opsz 15.68): Atlas superlative titles */
+  editorialBoldItalic: 'MuseFrauncesBoldItalic',
   uiExtraBold: 'MuseJakartaExtraBold',
   editorialStat: 'MuseFrauncesStat',
   uiHeading: 'MuseJakartaHeading',

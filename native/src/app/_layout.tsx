@@ -84,6 +84,7 @@ export default function RootLayout() {
     Fraunces_500Medium_Italic: require('../../assets/fonts/MuseFrauncesDisplay.ttf'),
     Fraunces_600SemiBold: require('../../assets/fonts/MuseFrauncesSemibold.ttf'),
     MuseFrauncesBold: require('../../assets/fonts/MuseFrauncesBold.ttf'),
+    MuseFrauncesBoldItalic: require('../../assets/fonts/MuseFrauncesBoldItalic.ttf'),
     MuseJakartaExtraBold: require('../../assets/fonts/MuseJakartaExtraBold.ttf'),
     MuseFrauncesSubheading: require('../../assets/fonts/MuseFrauncesSubheading.ttf'),
     MuseFrauncesStat: require('../../assets/fonts/MuseFrauncesStat.ttf'),
