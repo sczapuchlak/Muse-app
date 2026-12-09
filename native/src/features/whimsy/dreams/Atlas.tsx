@@ -43,10 +43,8 @@ export function DreamAtlas({ dreams, series, seriesOf, symbolName, onSymbol, tod
     {children}</RingPanel>;
   const h5 = (t: string) => <Text style={{ marginTop: 4, fontFamily: fonts.uiBold, fontSize: 11.52, lineHeight: 17.28, letterSpacing: 0.9, textTransform: 'uppercase', color: c.muted }}>{t}</Text>;
   return <View style={{ gap: 14 }}>
-    <View style={{ gap: 4 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><IconTile name="map" size={40} glyph={20} tone={5} /><Text style={{ flex: 1, fontFamily: fonts.editorialItalic, fontSize: 26, lineHeight: 30, color: c.text }}>The map of your dreaming mind</Text></View>
-      <Text style={{ fontSize: 14, lineHeight: 20, color: c.muted }}>Only dreams you chose to record appear here. Select any pattern to read the dreams behind it.</Text>
-    </View>
+    {/* Her call (Dec 9): just the one line, no 'map of your dreaming mind' heading */}
+    <Text style={{ fontSize: 13, lineHeight: 19, color: c.muted }}>Select any pattern to read the dreams behind it.</Text>
     <View accessibilityLabel="Your dreaming at a glance" style={{ gap: 8 }}>
       <StatTile icon="crescent" tone={5} value={counts.total} label={counts.total === 1 ? 'Dream' : 'Dreams'} note={`across ${counts.months.length} ${counts.months.length === 1 ? 'month' : 'months'}`} />
       <StatTile icon="eye" tone={1} value={counts.lucid} label="Lucid" note={counts.total ? `${Math.round(100 * counts.lucid / counts.total)}% of dreams` : undefined} />

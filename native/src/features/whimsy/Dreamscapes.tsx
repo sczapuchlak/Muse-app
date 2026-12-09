@@ -91,11 +91,8 @@ export function DreamsScreen() {
   </View>;
 
   return <Screen title="Dreamscapes" subtitle="Capture a dream, explore its symbols, and notice the stories that return." back onRefresh={() => void d.retry()}
+    actions={<MuseButton height={40} accessibilityLabel="Dreamscapes display settings" onPress={() => setDisplay(true)} style={{ width: 40, paddingHorizontal: 0 }}><Icon name="settings" size={17} color={c.text} /></MuseButton>}
     toolbar={<ModuleNav ns="dreams" value={tab} onChange={setTab} tabs={[{ id: 'diary', label: 'Dream Diary', icon: 'journal' }, { id: 'decoder', label: 'Dream Decoder', icon: 'key' }, { id: 'encyclopedia', label: 'Symbol Encyclopedia', icon: 'book' }, { id: 'atlas', label: 'Dream Atlas', icon: 'map' }]} />}>
-    <View style={{ flexDirection: 'row', gap: 8, justifyContent: 'flex-end' }}>
-      <MuseButton height={38} accessibilityLabel="Dreamscapes display settings" onPress={() => setDisplay(true)} style={{ paddingHorizontal: 12 }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Icon name="settings" size={16} color={c.text} /><Text style={{ fontFamily: fonts.uiMedium, fontSize: 13.5, color: c.text }}>Display</Text></View></MuseButton>
-      <MuseButton height={38} label="+ Capture a Dream" onPress={() => { setTab('diary'); beginEdit(); }} style={{ paddingHorizontal: 13 }} />
-    </View>
     {(d.recordsError || d.extrasError || (error && !draft)) ? <View accessibilityRole="alert" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, padding: 12, borderRadius: 14, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceSubtle }}>
       <Text style={{ flex: 1, fontSize: 14, color: c.text }}>{d.recordsError || error || d.extrasError}</Text><Pressable accessibilityRole="button" onPress={() => { void d.retry(); void reloadDreamExtras(); }}><Text style={{ fontSize: 14, color: c.primary }}>Reload</Text></Pressable></View> : null}
     {(busy || !d.loaded || !d.extrasReady) ? <Text style={{ fontFamily: fonts.uiSemibold, fontSize: 11.5, letterSpacing: 0.8, textTransform: 'uppercase', color: c.muted }}>{busy ? 'Saving…' : 'Loading private Dreamscapes records…'}</Text> : null}

@@ -10,7 +10,7 @@ import { MuseButton, mixColor } from '@native/components/MusePrimitives';
 import { CssGradient } from '@native/components/CssGradient';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
-import { InviteCard, JournalHeroCopy, JournalPanel, Twinkles } from '../JournalKit';
+import { InviteCard, JournalHeroCopy, JournalPanel, RingPanel, Twinkles } from '../JournalKit';
 import { DreamChip, DreamTypeBadge, Quiet, categoryGlyph, dreamTypes, emotionName, symbolGlyph, useDreamInk } from './parts';
 
 type Props = { dream: DreamEntry | undefined; dreams: DreamEntry[]; symbols: DreamSymbol[]; meanings: DreamMeaning[]; symbolCounts: Map<string, number>; onSymbol: (id: string, dreamId: string) => void; onChoose: () => void; onEdit: (d: DreamEntry) => void; onOpen: (d: DreamEntry) => void; onDecode: (d: DreamEntry) => void; reflection: string; setReflection: (v: string) => void; onSaveReflection: () => void; busy: boolean };
@@ -26,7 +26,7 @@ export function DreamDecoder(p: Props) {
   // journals.css hides .muse-journal-art below a 640px content width; only the Diary keeps its art on phones (her ask).
   const wide = useWindowDimensions().width >= 700;
   if (!p.dream) {
-    const recent = [...p.dreams].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3), withSymbols = p.dreams.filter((d) => d.symbolIds.length > 0).length, met = new Set(p.dreams.flatMap((d) => d.symbolIds)).size;
+    const recent = [...p.dreams].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4), withSymbols = p.dreams.filter((d) => d.symbolIds.length > 0).length, met = new Set(p.dreams.flatMap((d) => d.symbolIds)).size;
     return <View style={{ gap: 16 }}>
       <JournalPanel glow={[ink.chart(6), ink.chart(5)]}>
         <JournalHeroCopy kicker="The Interpretation Studio" title={p.dreams.length ? 'Choose a dream. Let’s see what followed you out of sleep.' : 'Capture a dream in the Diary first, then bring it here to explore.'}
@@ -38,18 +38,19 @@ export function DreamDecoder(p: Props) {
       {recent.length > 0 && <JournalPanel pad={14}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
           <Text style={{ fontFamily: fonts.editorialItalic, fontSize: 22.4, lineHeight: 33.6, color: c.text }}>Your latest dreams</Text>
-          {p.dreams.length > 3 && <MuseButton height={36} label="Choose another dream" onPress={p.onChoose} style={{ paddingHorizontal: 12 }} />}
+          {p.dreams.length > 4 && <MuseButton height={36} label="Choose another dream" onPress={p.onChoose} style={{ paddingHorizontal: 12 }} />}
         </View>
-        <View style={{ gap: 12 }}>{recent.map((d) => <Pressable key={d.id} accessibilityRole="button" onPress={() => p.onDecode(d)} style={({ pressed }) => ({ minHeight: 170, gap: 4, paddingVertical: 12, paddingHorizontal: 16, borderRadius: 20, borderWidth: 1, borderColor: pressed ? mixColor(ink.chart(6), 0.6, c.border) : c.border, backgroundColor: mixColor('#ffffff', 0.47), overflow: 'hidden' })}>
+        {/* Her call (Dec 9): two per row with the theme's gradient ring, not Production's single phone column. */}
+        <View style={{ gap: 10 }}>{[0, 2].filter((i) => recent[i]).map((i) => <View key={i} style={{ flexDirection: 'row', gap: 10 }}>{[recent[i], recent[i + 1]].map((d, k) => !d ? <View key={k} style={{ flex: 1 }} /> : <View key={d.id} style={{ flex: 1, minWidth: 0 }}><RingPanel radius={20} bg={c.surface}><Pressable accessibilityRole="button" onPress={() => p.onDecode(d)} style={({ pressed }) => ({ minHeight: 170, gap: 4, paddingVertical: 12, paddingHorizontal: 12, backgroundColor: pressed ? mixColor(ink.chart(6), 0.08, c.surface) : 'transparent' })}>
           {/* .muse-decoder-dream: radial-gradient(100% 80% at 100% 0%, chart-6 18%, transparent 65%) over white 47% */}
           <CssGradient css={`radial-gradient(100% 80% at 100% 0%, ${mixColor(ink.chart(6), 0.18)}, transparent 65%)`} style={{ position: 'absolute', inset: 0 }} />
           <Text style={{ fontSize: 11.52, lineHeight: 17.28, color: c.muted }}>{dateLabel(d.date)}</Text>
-          <Text style={{ fontFamily: fonts.editorial, fontSize: 17.92, lineHeight: 21.5, color: c.text }}>{dreamDisplayTitle(d)}</Text>
-          <View accessibilityLabel={`${d.symbolIds.length} symbols`} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, minHeight: 30, alignItems: 'center' }}>{d.symbolIds.slice(0, 5).map((id) => <View key={id} style={{ width: 30, height: 30, borderRadius: 10, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: mixColor(ink.chart(6), 0.35), backgroundColor: mixColor(ink.chart(6), 0.18) }}><Text style={{ fontSize: 15.2 }}>{symbolGlyph(p.symbols.find((s) => s.id === id))}</Text></View>)}
+          <Text numberOfLines={3} style={{ fontFamily: fonts.editorial, fontSize: 16.5, lineHeight: 20.5, color: c.text }}>{dreamDisplayTitle(d)}</Text>
+          <View accessibilityLabel={`${d.symbolIds.length} symbols`} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, minHeight: 30, alignItems: 'center' }}>{d.symbolIds.slice(0, 4).map((id) => <View key={id} style={{ width: 30, height: 30, borderRadius: 10, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: mixColor(ink.chart(6), 0.35), backgroundColor: mixColor(ink.chart(6), 0.18) }}><Text style={{ fontSize: 15.2 }}>{symbolGlyph(p.symbols.find((s) => s.id === id))}</Text></View>)}
             {!d.symbolIds.length && <Text style={{ fontStyle: 'italic', fontSize: 12.8, lineHeight: 19.2, color: c.muted }}>No symbols yet</Text>}</View>
-          <Text style={{ marginTop: 4, fontFamily: fonts.uiSemibold, fontSize: 13.44, lineHeight: 20.16, color: mixColor(ink.chart(6), 0.75, c.text) }}>Decode this dream →</Text>
-        </Pressable>)}</View>
-        {recent.length < 3 && <InviteCard title="Decode any dream" note="Every dream in your Diary can come into the studio." cta="Choose" ink={ink.chart(6)} art={<KeyArt />} onPress={p.onChoose} />}
+          <Text style={{ marginTop: 'auto', paddingTop: 4, fontFamily: fonts.uiSemibold, fontSize: 13.44, lineHeight: 20.16, color: mixColor(ink.chart(6), 0.75, c.text) }}>Decode this dream →</Text>
+        </Pressable></RingPanel></View>)}</View>)}</View>
+        {recent.length < 2 && <InviteCard title="Decode any dream" note="Every dream in your Diary can come into the studio." cta="Choose" ink={ink.chart(6)} art={<KeyArt />} onPress={p.onChoose} />}
       </JournalPanel>}
     </View>;
   }
