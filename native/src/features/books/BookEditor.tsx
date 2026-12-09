@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Alert, View } from 'react-native';
 import { router } from 'expo-router';
 import type { Book } from '@/lib/whimsy/models';
@@ -10,6 +10,7 @@ import { bookMetadataFields } from '@/lib/whimsy/books';
 import { fullBookRecord } from '@/lib/books/finish';
 import { acceptableRating } from '@/lib/books/completion';
 import { BOOK_STATUS_ORDER, BOOK_STATUS_SHORT } from '@/lib/books/status';
+import { metadataSource, type BookCandidate } from '@/lib/books/metadata';
 import { MuseDrawer } from '@native/components/MuseDrawer';
 import { Text } from '@native/components/Text';
 import { Button, Chip, Field, Segmented } from '@native/components/Controls';
@@ -26,17 +27,39 @@ const num = (v: string) => (v.trim() ? Number(v) : undefined);
  * read), catalog details kept via bookMetadataFields, revision-checked and idempotent per attempt.
  */
 export function BookEditor({ book, visible, onClose, onSaved }: { book: Book | null; visible: boolean; onClose: () => void; onSaved: () => void }) {
+  return (
+    <MuseDrawer visible={visible} title={book ? 'Edit book' : 'Add a book'} onClose={onClose}>
+      {visible ? <BookForm book={book} onClose={onClose} onSaved={onSaved} /> : null}
+    </MuseDrawer>
+  );
+}
+
+/** The editor's fields. From Books search, `candidate` fills them (and follows a newly chosen edition wherever the reader has not typed). */
+export function BookForm({ book, candidate, initialStatus, onClose, onSaved }: { book: Book | null; candidate?: BookCandidate | null; initialStatus?: Book['status']; onClose: () => void; onSaved: () => void }) {
   const today = useToday();
   const [f, setF] = useState<Form | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [commandId, setCommandId] = useState('');
+  const imported = useRef<Partial<Form>>({});
+  const fromCandidate = (k: BookCandidate): Partial<Form> => ({ title: k.title, author: k.authors.join(', '), totalPages: k.pageCount ? String(k.pageCount) : '', ...(k.format ? { format: k.format } : {}) });
   useEffect(() => {
-    if (!visible) return;
     setError(''); setCommandId(crypto.randomUUID());
-    setF({ title: book?.title ?? '', author: book?.author ?? '', totalPages: book?.totalPages ? String(book.totalPages) : '', currentPage: String(book?.currentPage ?? 0), format: book?.format ?? 'physical', status: book?.status ?? 'planned',
-      startedOn: book?.startedOn ?? (book ? '' : today), finishedOn: book?.finishedOn ?? '', rating: book?.rating ? String(book.rating) : '', review: book?.finalThoughts ?? '' });
-  }, [visible, book?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+    const status = book?.status ?? initialStatus ?? 'planned';
+    const base: Form = { title: book?.title ?? '', author: book?.author ?? '', totalPages: book?.totalPages ? String(book.totalPages) : '', currentPage: String(book?.currentPage ?? 0), format: book?.format ?? 'physical', status,
+      startedOn: book?.startedOn ?? (book || status !== 'planned' ? '' : today), finishedOn: book?.finishedOn ?? (!book && status === 'finished' ? today : ''), rating: book?.rating ? String(book.rating) : '', review: book?.finalThoughts ?? '' };
+    const next = !book && candidate ? fromCandidate(candidate) : {};
+    imported.current = next;
+    setF({ ...base, ...next });
+  }, [book?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  // A different edition: replace only what the last import put there and the reader has not changed since.
+  useEffect(() => {
+    if (book || !candidate || !f) return;
+    const next = fromCandidate(candidate), prev = imported.current, patch: Partial<Form> = {};
+    for (const k of Object.keys(next) as (keyof Form)[]) if (f[k] === (prev[k] ?? (k === 'format' ? 'physical' : '')) && next[k] !== undefined) (patch as Record<string, unknown>)[k] = next[k];
+    imported.current = next;
+    if (Object.keys(patch).length) setF({ ...f, ...patch });
+  }, [candidate?.key]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!f) return null;
   const set = (p: Partial<Form>) => setF({ ...f, ...p });
   async function save() {
@@ -52,10 +75,10 @@ export function BookEditor({ book, visible, onClose, onSaved }: { book: Book | n
       const id = book?.id ?? crypto.randomUUID(), revision = book?.revision ?? 0, nowIso = new Date().toISOString();
       const readFields = editorReadFields(book ?? undefined, { status: f.status, startedOn: f.startedOn, finishedOn: f.finishedOn, reads: book ? bookCompletions(book) : [], rating, review: f.review, unassigned: {} }, { id, revision }, today);
       const record = {
-        id, title, author: f.author.trim(), genre: book?.genre ?? '', coverUrl: book?.coverUrl ?? '', format: f.format, ...(totalPages ? { totalPages } : {}), startingPage: book?.startingPage ?? 0, currentPage,
+        id, title, author: f.author.trim(), genre: book?.genre ?? candidate?.genres.join(', ') ?? '', coverUrl: book?.coverUrl ?? candidate?.coverUrl ?? '', format: f.format, ...(totalPages ? { totalPages } : {}), startingPage: book?.startingPage ?? 0, currentPage,
         positionUpdatedAt: book?.currentPage === currentPage ? book?.positionUpdatedAt ?? nowIso : nowIso, positionDate: book?.currentPage === currentPage ? book?.positionDate ?? today : today,
         ...readFields, ...(book?.archivedAt ? { archivedAt: book.archivedAt } : {}), ...(book?.favorite ? { favorite: true } : {}), reviewEmojis: book?.reviewEmojis ?? [],
-        ...(book ? bookMetadataFields(book) : {}), ...(f.review.trim() && !readFields.completions?.length ? { finalThoughts: f.review.trim() } : {}),
+        ...(book ? bookMetadataFields(book) : candidate ? { ...((candidate.isbn13 ?? candidate.isbn10) ? { isbn: candidate.isbn13 ?? candidate.isbn10 } : {}), ...(candidate.publisher ? { publisher: candidate.publisher } : {}), ...(candidate.publishedDate ? { publishedDate: candidate.publishedDate } : {}), ...(candidate.description ? { description: candidate.description } : {}), metadataSource: metadataSource(candidate) } : {}), ...(f.review.trim() && !readFields.completions?.length ? { finalThoughts: f.review.trim() } : {}),
       };
       await saveWhimsyRecord(supabase(), 'books', { record: record as never, expectedRevision: revision, commandId });
       onSaved(); onClose();
@@ -68,8 +91,8 @@ export function BookEditor({ book, visible, onClose, onSaved }: { book: Book | n
     catch (e) { setError(e instanceof Error ? e.message : 'Not saved.'); }
   }
   return (
-    <MuseDrawer visible={visible} title={book ? 'Edit book' : 'Add a book'} onClose={onClose} onDone={save} doneDisabled={busy || !f.title.trim()}>
-      <Field label="Title" value={f.title} onChangeText={(title) => set({ title })} maxLength={300} autoFocus={!book} />
+    <>
+      <Field label="Title" value={f.title} onChangeText={(title) => set({ title })} maxLength={300} autoFocus={!book && !candidate} />
       <Field label="Author" value={f.author} onChangeText={(author) => set({ author })} maxLength={300} />
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <View style={{ flex: 1 }}><Field label="Pages" keyboardType="number-pad" value={f.totalPages} onChangeText={(t) => set({ totalPages: t.replace(/\D/g, '') })} /></View>
@@ -87,7 +110,6 @@ export function BookEditor({ book, visible, onClose, onSaved }: { book: Book | n
       <Button label={book ? 'Save' : 'Add to library'} onPress={save} busy={busy} />
       {book ? <Button kind="secondary" label={book.archivedAt ? 'Restore to library' : 'Archive'} onPress={archive} /> : null}
       {book ? <Button kind="danger" icon="trash" label="Delete book and its sessions" onPress={() => Alert.alert('Delete this book?', 'Its reading sessions are deleted too. Archive keeps everything.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: () => { void deleteBookWithSessions(supabase(), book.id, book.revision, crypto.randomUUID()).then(() => { onSaved(); onClose(); router.back(); }).catch((e) => setError(e instanceof Error ? e.message : 'Not deleted.')); } }])} /> : null}
-      <Text variant="meta" tone="muted">Catalog search, covers, series and rereads: Muse Web.</Text>
-    </MuseDrawer>
+    </>
   );
 }

@@ -9,6 +9,7 @@ import { completionEvents, sessionSeconds } from '@/lib/whimsy/reading-stats';
 import { validateRows } from '@/lib/books/completion';
 import { saveReadingPlan } from '@/lib/books/finish';
 import { BookEditor } from './BookEditor';
+import { AddBookSheet } from './BookSearch';
 import { BooksDashboard } from './BooksDashboard';
 import { ReadingPlan } from './ReadingPlan';
 import { ReadingAtlas } from './ReadingAtlas';
@@ -51,7 +52,7 @@ export function BooksScreen() {
       {records && tab === 'plan' ? <ReadingPlan records={records} today={today} onAtlas={() => setTab('atlas')} /> : null}
       {records && tab === 'atlas' ? <ReadingAtlas records={records} today={today} reload={() => void loadBooks(true)} /> : null}
       {records && tab === 'library' ? <Library records={records} today={today} onAdd={() => setAdding(true)} /> : null}
-      <BookEditor book={null} visible={adding} onClose={() => setAdding(false)} onSaved={() => void loadBooks(true)} />
+      <AddBookSheet visible={adding} books={records?.books ?? []} onClose={() => setAdding(false)} />
       <BooksSettingsSheet visible={settings} onClose={() => setSettings(false)} records={records} reload={() => void loadBooks(true)} />
     </Screen>
   );
