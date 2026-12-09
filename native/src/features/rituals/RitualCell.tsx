@@ -87,8 +87,8 @@ export function RitualWeekCell({ ritual, date, today, accent, size = 44, view, o
           <LinearGradient colors={[c.progress1, c.progress2, c.progress3]} locations={[0, 0.48, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: 'absolute', inset: 0 }} />
           <Svg width={size} height={size} style={{ position: 'absolute' }}>
             <Defs>
-              <RadialGradient id={`s${id}`} cx="50%" cy="55%" rx="71%" ry="78%"><Stop offset="0" stopColor={c.completionShadow} /><Stop offset="0.88" stopColor={c.completionShadow} stopOpacity={0} /></RadialGradient>
-              <RadialGradient id={`h${id}`} cx="27%" cy="16%" rx="103%" ry="119%"><Stop offset="0" stopColor={c.completionHighlight} /><Stop offset="0.47" stopColor={c.completionHighlight} stopOpacity={0} /></RadialGradient>
+              <RadialGradient id={`s${id}`} cx="50%" cy="55%" r="75%" rx="71%" ry="78%"><Stop offset="0" stopColor={c.completionShadow} /><Stop offset="0.88" stopColor={c.completionShadow} stopOpacity={0} /></RadialGradient>
+              <RadialGradient id={`h${id}`} cx="27%" cy="16%" r="111%" rx="103%" ry="119%"><Stop offset="0" stopColor={c.completionHighlight} /><Stop offset="0.47" stopColor={c.completionHighlight} stopOpacity={0} /></RadialGradient>
             </Defs>
             <Rect width={size} height={size} fill={`url(#s${id})`} /><Rect width={size} height={size} fill={`url(#h${id})`} />
           </Svg>

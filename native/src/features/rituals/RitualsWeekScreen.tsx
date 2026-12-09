@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Defs, LinearGradient as SvgGradient, Path, Polyline, Stop } from 'react-native-svg';
 import { dateLabel, weekDates } from '@/lib/dates';
@@ -128,7 +128,7 @@ function WeekGlance({ view, week, date, today, archived, onDate }: { view: RView
   const W = 72, H = 58;
   return (
     <LinearGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{ borderRadius: webRadius.card, padding: 1 }}>
-    <View accessibilityLabel="The week at a glance" style={{ padding: 14, borderRadius: webRadius.card - 1, backgroundColor: c.planningContainer, gap: 10 }}>
+    <View accessibilityLabel="The week at a glance" style={{ padding: 14, paddingBottom: 18, borderRadius: webRadius.card - 1, backgroundColor: c.planningContainer, gap: 10 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <View style={{ width: W, height: H }} importantForAccessibility="no-hide-descendants">
           <Svg width={W} height={H} viewBox="0 0 100 100" preserveAspectRatio="none" style={{ position: 'absolute' }}>
@@ -136,7 +136,7 @@ function WeekGlance({ view, week, date, today, archived, onDate }: { view: RView
             {lit > 1 ? <Polyline points={SKY.slice(0, lit).map(([x, y]) => `${x},${y}`).join(' ')} fill="none" stroke={mixColor(a, 0.7)} strokeWidth={1.6} /> : null}
           </Svg>
           {SKY.map(([x, y, s], i) => { const on = i < lit; const col = !on ? mixColor(c.text, 0.3) : i % 3 === 2 ? b : i % 3 === 0 && i ? cc : a; const sz = s * 0.72; return (
-            <View key={i} style={{ position: 'absolute', left: (x / 100) * W - sz * 0.3, top: (y / 100) * H - sz / 2, shadowColor: col, shadowOpacity: on ? 0.75 : 0, shadowRadius: 5 }}>
+            <View key={i} style={{ position: 'absolute', left: (x / 100) * W - sz * 0.3, top: (y / 100) * H - sz / 2, ...(!on ? null : Platform.OS === 'web' ? { filter: `drop-shadow(0 0 5px ${mixColor(col, 0.75)})` } as object : { shadowColor: col, shadowOpacity: 0.75, shadowRadius: 5 }) }}>
               <Svg width={sz * 0.6} height={sz} viewBox="0 0 24 40"><Path d={MUSE_STAR_PATH} fill={col} /></Svg>
             </View>); })}
         </View>
@@ -146,32 +146,54 @@ function WeekGlance({ view, week, date, today, archived, onDate }: { view: RView
           <Text style={{ fontFamily: fonts.uiSemibold, fontSize: rem(0.66), letterSpacing: rem(0.66) * 0.16, textTransform: 'uppercase', color: c.muted }}>{goals.done} of {goals.total} daily rituals completed</Text>
         </View>
       </View>
-      {/* the seven days are the day picker, joined by a line (solid when both days have progress) */}
-      <View accessibilityLabel="Days of this week" style={{ flexDirection: 'row', paddingTop: 10, borderTopWidth: 1, borderTopColor: c.divider }}>
-        {goals.days.map((d, i) => {
+      {/* The seven days are the day picker. RitualsWeek.css joins neighbouring nodes with a thread drawn BEHIND them
+          (::before, z-index -1): a 2px chart-1 → chart-3 gradient when both days have progress, otherwise a 1.5px
+          dashed line. The threads are their own layer under the row, laid out with the same columns, so a thread
+          never crosses a circle. */}
+      <View accessibilityLabel="Days of this week" style={{ paddingTop: 10, borderTopWidth: 1, borderTopColor: c.divider }}>
+        <View pointerEvents="none" importantForAccessibility="no-hide-descendants" style={{ position: 'absolute', left: 0, right: 0, top: 10, flexDirection: 'row' }}>
+          {goals.days.map((d, i) => {
+            const prev = goals.days[i - 1], lineDone = !!prev && prev.done > 0 && d.done > 0;
+            return (
+              <View key={d.date} style={{ flex: 1, alignItems: 'center', gap: 3, paddingTop: 6, paddingBottom: 8, borderWidth: 1, borderColor: 'transparent', opacity: 1 }}>
+                <DayHead date={d.date} today={false} hidden />
+                <View style={{ width: '100%', height: 26, marginTop: 5 }}>
+                  {i > 0 ? (
+                    <Svg pointerEvents="none" width="100%" height={2} style={{ position: 'absolute', top: 12, right: '50%' }} viewBox="0 0 100 2" preserveAspectRatio="none">
+                      <Defs><SvgGradient id={`rgl${i}`} gradientUnits="userSpaceOnUse" x1="0" y1="1" x2="100" y2="1"><Stop offset="0" stopColor={b} /><Stop offset="1" stopColor={a} /></SvgGradient></Defs>
+                      <Path d="M0 1H100" fill="none" stroke={lineDone ? `url(#rgl${i})` : mixColor(c.text, 0.28)} strokeWidth={lineDone ? 2 : 1.5} strokeDasharray={lineDone ? undefined : '3 4'} />
+                    </Svg>
+                  ) : null}
+                </View>
+              </View>
+            );
+          })}
+        </View>
+        <View style={{ flexDirection: 'row' }}>
+        {goals.days.map((d) => {
           const kind = d.future ? 'future' : !d.total ? 'rest' : d.done === d.total ? 'perfect' : d.done ? 'some' : 'none';
-          const prev = goals.days[i - 1], lineDone = !!prev && prev.done > 0 && d.done > 0;
           const selected = d.date === date, isToday = d.date === today;
           const node = kind === 'future' && !isToday ? 14 : kind === 'rest' ? 10 : 26;
           const label = `${dateLabel(d.date)}: ${d.future ? 'upcoming' : !d.total ? 'no scheduled daily rituals' : `${d.done} of ${d.total} daily rituals complete${kind === 'perfect' ? ', every one' : ''}`}`;
+          // Today (unless perfect) carries the small Muse star inside its node, whatever its progress.
+          const star = isToday && kind !== 'perfect' ? <View style={{ zIndex: 1 }}><MuseStar size={13} color="aqua" /></View> : null;
           return (
             <View key={d.date} style={{ flex: 1, alignItems: 'center' }}>
-
               <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected }} onPress={() => { tap(); onDate(d.date); }}
                 style={{ alignItems: 'center', gap: 3, width: '100%', paddingTop: 6, paddingBottom: 8, borderRadius: 16, borderWidth: 1, borderColor: selected ? mixColor(c.primary, 0.55) : 'transparent', backgroundColor: selected ? mixColor(c.primary, 0.14) : 'transparent' }}>
-                <Text style={{ fontFamily: fonts.uiSemibold, fontSize: rem(0.66), letterSpacing: rem(0.66) * 0.1, textTransform: 'uppercase', color: isToday ? mixColor(c.primary, 0.7, c.text) : c.muted }}>{fmt(d.date, { weekday: 'short' })}</Text>
-                <Text style={{ fontFamily: fonts.uiSemibold, fontSize: rem(0.95), color: isToday ? mixColor(c.primary, 0.7, c.text) : c.text }}>{Number(d.date.slice(8))}</Text>
+                <DayHead date={d.date} today={isToday} />
                 <View style={{ width: '100%', height: 26, marginTop: 5, alignItems: 'center', justifyContent: 'center' }}>
-                  {i > 0 ? <View pointerEvents="none" accessibilityLabel={`Progress thread to ${d.date}`} style={{ position: 'absolute', top: 12, right: '50%', width: '100%', height: 2 }}>
-                    <Svg width="100%" height={2} viewBox="0 0 100 2" preserveAspectRatio="none"><Path d="M0 1H100" fill="none" stroke={lineDone ? b : mixColor(c.text, 0.28)} strokeWidth={lineDone ? 2 : 1.5} strokeDasharray={lineDone ? undefined : '3 4'} /></Svg>
-                  </View> : null}
                   {kind === 'perfect' ? (
-                    <LinearGradient colors={[a, b]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', shadowColor: a, shadowOpacity: 0.8, shadowRadius: 7 }}><Icon name="check" size={13} color={c.onAccent} strokeWidth={2.4} /></LinearGradient>
+                    <LinearGradient colors={[a, b]} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }} style={{ width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', boxShadow: `0 0 14px -2px ${mixColor(a, 0.8)}` }}><Icon name="check" size={13} color={c.onAccent} strokeWidth={2.4} /></LinearGradient>
                   ) : kind === 'some' ? (
-                    <Svg width={26} height={26} viewBox="0 0 26 26"><Path d={arc(d.done / d.total)} fill={a} /><Path d={arc(1)} fill={mixColor(c.text, 0.18)} opacity={0} /><Path d="M13 4a9 9 0 1 1 0 18a9 9 0 1 1 0-18Z" fill={c.background} /></Svg>
+                    // conic progress in chart-3 over the remaining track (foreground 18%), with the page-coloured centre.
+                    <View style={{ width: 26, height: 26, alignItems: 'center', justifyContent: 'center' }}>
+                      <Svg width={26} height={26} viewBox="0 0 26 26" style={{ position: 'absolute' }}><Path d={arc(1)} fill={mixColor(c.text, 0.18)} /><Path d={arc(d.done / d.total)} fill={a} /><Path d="M13 4a9 9 0 1 1 0 18a9 9 0 1 1 0-18Z" fill={c.background} /></Svg>
+                      {star}
+                    </View>
                   ) : (
                     <View style={{ width: node, height: node, borderRadius: node / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: kind === 'rest' ? mixColor(c.text, 0.22) : kind === 'future' && !isToday ? mixColor(c.text, 0.06, c.background) : c.background, borderWidth: kind === 'rest' ? 0 : kind === 'future' && !isToday ? 1.5 : 2, borderColor: mixColor(c.text, kind === 'future' ? 0.3 : 0.4) }}>
-                      {isToday ? <MuseStar size={13} color="aqua" /> : null}
+                      {star}
                     </View>
                   )}
                 </View>
@@ -179,6 +201,7 @@ function WeekGlance({ view, week, date, today, archived, onDate }: { view: RView
             </View>
           );
         })}
+        </View>
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'baseline', columnGap: 10, flexWrap: 'wrap', paddingTop: 10, borderTopWidth: 1, borderTopColor: c.divider }}>
         <Text style={{ fontFamily: fonts.editorial, fontSize: rem(1.5), lineHeight: rem(1.5), color: c.text, fontVariant: ['tabular-nums'] }}>{pct}%</Text>
@@ -191,6 +214,17 @@ function WeekGlance({ view, week, date, today, archived, onDate }: { view: RView
     </LinearGradient>
   );
 }
+/** .muse-rglance-dow + date: identical metrics in the thread layer (hidden) and the day buttons. */
+function DayHead({ date, today, hidden }: { date: string; today: boolean; hidden?: boolean }) {
+  const { theme } = useTheme();
+  const c = theme.c;
+  const ink = today ? mixColor(c.primary, 0.7, c.text) : undefined;
+  return <>
+    <Text style={{ opacity: hidden ? 0 : 1, fontFamily: fonts.uiSemibold, fontSize: rem(0.66), letterSpacing: rem(0.66) * 0.1, textTransform: 'uppercase', color: ink ?? c.muted }}>{fmt(date, { weekday: 'short' })}</Text>
+    <Text style={{ opacity: hidden ? 0 : 1, fontFamily: fonts.uiSemibold, fontSize: rem(0.95), color: ink ?? c.text }}>{Number(date.slice(8))}</Text>
+  </>;
+}
+
 /** A filled pie slice from 12 o'clock, for the conic progress node. */
 function arc(f: number) {
   if (f >= 1) return 'M13 0a13 13 0 1 1 0 26a13 13 0 1 1 0-26Z';

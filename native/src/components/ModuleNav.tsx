@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
+import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { Text } from './Text';
 import { IconTile } from './Icon';
 import { navArt } from '@/lib/design/nav-glyphs';
@@ -9,6 +9,7 @@ import { AuraLine } from './Surfaces';
 import { tap } from './Controls';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { withAlpha } from '@native/theme/ink';
+import { mixColor } from './MusePrimitives';
 import { useEqualTabs } from './useEqualTabs';
 import { fonts } from '@native/theme/tokens';
 
@@ -27,9 +28,13 @@ export function ModuleNav<T extends string>({ value, tabs, onChange, ns, ids, fi
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: fill ? 0 : 4, flexGrow: fill ? 1 : undefined }} accessibilityRole="tablist">
         {tabs.map((t, i) => {
           const on = t.id === value;
+          const art = ns ? navArt(ns, ids?.[t.id] ?? t.id) : null;
+          const tone = (art?.tone ?? (i % 8) + 1) as MuseTone;
+          // NavMark navInk: the tab's own ink is chart-<tone>, its second ink chart-<tone+1>.
+          const chart = c as unknown as Record<string, string>, ink = chart[`chart${tone}`] ?? c.primary, inkB = chart[`chart${(tone % 8) + 1}`] ?? c.secondary;
           const inner = (
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: fill ? 'center' : undefined, gap: fill ? 4 : 8, paddingLeft: fill ? 1.5 : 6, paddingRight: fill ? 1.5 : 10, paddingVertical: 4 }}>
-              {(() => { const art = ns ? navArt(ns, ids?.[t.id] ?? t.id) : null; return <IconTile name={art?.icon ?? t.icon} size={28} tone={(art?.tone ?? (i % 8) + 1) as MuseTone} />; })()}
+              <IconTile name={art?.icon ?? t.icon} size={28} tone={tone} />
               <View style={{ alignItems: 'center', gap: 3 }}>
                 <Text onLayout={fit.labelLayout(t)} style={{ fontFamily: on ? fonts.uiSemibold : fonts.uiMedium, fontSize: 14.5, color: on ? c.text : withAlpha(c.text, 0.82) }}>{t.label}</Text>
                 <View style={{ height: 2 }}>{on ? <AuraLine width={26} height={2.5} /> : null}</View>
@@ -38,8 +43,23 @@ export function ModuleNav<T extends string>({ value, tabs, onChange, ns, ids, fi
           );
           return (
             <Pressable key={t.id} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => { if (!on) { tap(); onChange(t.id); } }}
-              style={({ pressed }) => ({ minHeight: 44, flex: fill ? 1 : undefined, justifyContent: 'center', borderRadius: 18, borderWidth: 1.5, borderColor: on ? c.selectedBorder : 'transparent', overflow: 'hidden', opacity: pressed ? 0.7 : 1 })}>
-              {on && theme.selected ? <LinearGradient colors={theme.selected.colors} locations={theme.selected.locations} start={theme.selected.start} end={theme.selected.end}>{inner}</LinearGradient> : inner}
+              style={({ pressed }) => ({ minHeight: 44, flex: fill ? 1 : undefined, justifyContent: 'center', borderRadius: 18, borderWidth: 1.5, borderColor: on ? mixColor(ink, 0.7) : 'transparent', opacity: pressed ? 0.7 : 1,
+                ...(on ? { boxShadow: `0 10px 22px -14px ${ink}, 0 0 0 1px ${mixColor(ink, 0.35)}` } : null) })}>
+              {/* design-language.css current tab: two radial washes in the tab's inks (28% from the top-left corner,
+                  18% of the second ink from the bottom-right, both fading by 65%) over the control surface. */}
+              {on ? (
+                <View pointerEvents="none" style={{ position: 'absolute', inset: 0, borderRadius: 16.5, overflow: 'hidden', backgroundColor: mixColor(c.surfaceControl, 0.9) }}>
+                  {/* r is the browser's radius (SVG has no rx/ry there); iOS uses rx/ry. */}
+                  <Svg width="100%" height="100%">
+                    <Defs>
+                      <RadialGradient id={`na${t.id}`} cx="0%" cy="0%" r="130%" rx="120%" ry="140%"><Stop offset="0" stopColor={ink} stopOpacity={0.28} /><Stop offset="0.65" stopColor={ink} stopOpacity={0} /></RadialGradient>
+                      <RadialGradient id={`nb${t.id}`} cx="100%" cy="100%" r="110%" rx="100%" ry="120%"><Stop offset="0" stopColor={inkB} stopOpacity={0.18} /><Stop offset="0.65" stopColor={inkB} stopOpacity={0} /></RadialGradient>
+                    </Defs>
+                    <Rect width="100%" height="100%" fill={`url(#na${t.id})`} /><Rect width="100%" height="100%" fill={`url(#nb${t.id})`} />
+                  </Svg>
+                </View>
+              ) : null}
+              {inner}
             </Pressable>
           );
         })}
