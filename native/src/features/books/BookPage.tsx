@@ -208,9 +208,12 @@ export function BookPage() {
             <Text variant="eyebrow" tone="muted">Your reading</Text>
             {reads.length ? <Text variant="meta" tone="muted">{reads.length === 1 ? 'Read once' : `Read ${reads.length} times`}</Text> : null}
           </View>
-          <Text style={{ fontFamily: fonts.ui, fontSize: 14, color: theme.c.muted }}>
-            <Text style={{ fontFamily: fonts.editorialNumeric, fontSize: 24, color: theme.c.text }}>{position}</Text> / {book.totalPages ?? '?'} pages{percent !== null ? <Text style={{ fontFamily: fonts.editorialItalic, color: theme.c.text }}>   {percent}%</Text> : null}
-          </Text>
+          {/* A row, not nested Text: a 24pt numeral inside 14pt text is clipped to the small line height on iPhone. */}
+          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
+            <Text style={{ fontFamily: fonts.editorialNumeric, fontSize: 24, lineHeight: 30, color: theme.c.text }}>{position}</Text>
+            <Text style={{ fontFamily: fonts.ui, fontSize: 14, lineHeight: 20, color: theme.c.muted }}>/ {book.totalPages ?? '?'} pages</Text>
+            {percent !== null ? <Text style={{ marginLeft: 10, fontFamily: fonts.editorialItalic, fontSize: 14, lineHeight: 20, color: theme.c.text }}>{percent}%</Text> : null}
+          </View>
           <View accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: percent ?? 0 }} style={{ height: 6, borderRadius: 3, backgroundColor: ink.fill, overflow: 'hidden' }}><View style={{ width: `${percent ?? 0}%`, height: 6, backgroundColor: STATUS_COLOR.reading.tone }} /></View>
           <Text variant="meta" tone="muted">
             {book.status === 'finished' && book.finishedOn ? `Finished ${longDate(book.finishedOn)}` : book.startedOn ? `Started ${longDate(book.startedOn)}` : book.status === 'planned' ? 'Not started yet' : 'Start date not recorded'}
