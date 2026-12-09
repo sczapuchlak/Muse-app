@@ -1,5 +1,5 @@
 import React, { memo, useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
-import { Dimensions, Image, Modal, Pressable, Switch, View, useWindowDimensions } from 'react-native';
+import { Dimensions, Image, Modal, Pressable, Switch, TextInput, View, useWindowDimensions } from 'react-native';
 import { router } from 'expo-router';
 import type { Book, ReadingSession } from '@/lib/whimsy/models';
 import type { WhimsyRecords } from '@/lib/whimsy/persistence';
@@ -83,42 +83,63 @@ const sortLabel: Record<string, string> = { recent: 'Recently updated', oldest: 
 const densityChoices: [LibraryDensity, string][] = [['compact', 'Compact'], ['comfortable', 'Comfortable'], ['showcase', 'Showcase'], ['list', 'List']];
 const NO_SESSIONS: ReadingSession[] = [];
 
-/** BookCover: the cover image, or the ✦ + title placeholder. 2:3, 4/9/9/4 corners (a book's spine side). */
-export function LibCover({ book, width, tone }: { book: { title: string; coverUrl?: string | null }; width: number; /** Reading Plan: the blank cover takes the status colour (--seg 35% into the control surface, 160deg) */ tone?: string }) {
+/** BookCover (Bookshelf.css .muse-book-cover): the cover image, or the placeholder — 150deg control surface into 32% accent,
+ * a secondary glow top-left, the ✦ in the accent at the top and the title at the bottom. 2:3, 4/9/9/4 corners (a book's spine side). */
+export function LibCover({ book, width, tone, radius }: { book: { title: string; coverUrl?: string | null }; width: number; /** Reading Plan: the blank cover takes the status colour (--seg 35% into the control surface, 160deg) */ tone?: string; /** Library gallery: 12 all round */ radius?: number }) {
   const { theme } = useTheme();
+  const c = theme.c;
   const [failed, setFailed] = useState(false);
   const h = width * 1.5;
-  const r = { borderTopLeftRadius: 4, borderBottomLeftRadius: 4, borderTopRightRadius: 9, borderBottomRightRadius: 9 };
-  return book.coverUrl && !failed ? <Image source={{ uri: book.coverUrl }} onError={() => setFailed(true)} style={{ width, height: h, ...r }} accessibilityIgnoresInvertColors />
-    : tone ? <LinearGradient colors={[mixColor(tone, 0.35, theme.c.surfaceControl), theme.c.surfaceControl]} start={{ x: 0.33, y: 0 }} end={{ x: 0.67, y: 1 }} style={{ width, height: h, ...r, alignItems: 'center', justifyContent: 'center', padding: 8 }}>
+  const r = radius !== undefined ? { borderRadius: radius } : { borderTopLeftRadius: 4, borderBottomLeftRadius: 4, borderTopRightRadius: 9, borderBottomRightRadius: 9 };
+  if (book.coverUrl && !failed) return <Image source={{ uri: book.coverUrl }} onError={() => setFailed(true)} resizeMode="cover" style={{ width, height: h, ...r }} accessibilityIgnoresInvertColors />;
+  if (tone) return (
+    <LinearGradient colors={[mixColor(tone, 0.35, c.surfaceControl), c.surfaceControl]} start={{ x: 0.33, y: 0 }} end={{ x: 0.67, y: 1 }} style={{ width, height: h, ...r, alignItems: 'center', justifyContent: 'center', padding: 8 }}>
       <Text numberOfLines={5} center style={{ fontFamily: fonts.editorial, fontSize: Math.min(12.8, Math.max(9, width / 6)), lineHeight: Math.min(15.5, Math.max(11, width / 5)), color: theme.c.text }}>{book.title}</Text>
     </LinearGradient>
-    : <View style={{ width, height: h, ...r, backgroundColor: withAlpha(theme.c.primary, 0.18), borderWidth: 1, borderColor: theme.c.border, alignItems: 'center', justifyContent: 'center', padding: 6, gap: 4 }}>
-      <Text color={theme.c.muted} style={{ fontSize: 14 }}>✦</Text>
-      <Text numberOfLines={4} center style={{ fontFamily: fonts.editorial, fontSize: Math.max(9, width / 10), lineHeight: Math.max(11, width / 8), color: theme.c.text }}>{book.title}</Text>
-    </View>;
+  );
+  const tiny = width < 48;
+  const pad = tiny ? 4 : Math.min(10, width / 7);
+  const fs = Math.min(15.7, Math.max(9, width / 5.8));
+  return (
+    <LinearGradient colors={[c.surfaceControl, mixColor(c.primary, 0.32, c.surface)]} start={{ x: 0.25, y: 0 }} end={{ x: 0.75, y: 1 }}
+      style={{ width, height: h, ...r, overflow: 'hidden', borderWidth: 1, borderColor: withAlpha(c.primary, 0.35), padding: pad, justifyContent: tiny ? 'center' : 'space-between', alignItems: tiny ? 'center' : 'flex-start' }}>
+      <Text style={{ fontSize: tiny ? Math.max(12, width / 2.2) : Math.min(25.6, width / 2.7), lineHeight: tiny ? Math.max(14, width / 1.9) : Math.min(32, width / 2.2), color: c.primary }}>✦</Text>
+      {tiny ? null : <Text numberOfLines={5} style={{ fontFamily: fonts.editorialSemibold, fontSize: fs, lineHeight: fs * 1.15, color: c.cardInk ?? c.text }}>{book.title}</Text>}
+    </LinearGradient>
+  );
 }
 
-/** Library V2 tile: the cover is the card; status badge top-right, favourite top-left, title + author beneath. */
+/** Library.css gallery tile: a card (170deg accent wash, hairline, 18 corners) holding the rounded cover with its glass status
+ * badge, then the title (Fraunces 1rem, two lines) and the author. */
 const LibraryTile = memo(function LibraryTile({ item, width, onOpen, selected }: { item: CanonicalItem; width: number; onOpen: (i: CanonicalItem) => void; selected?: boolean }) {
   const { theme } = useTheme();
+  const c = theme.c;
+  const ink = c.cardInk ?? c.text;
   const t = toneOf(item.status);
-  const small = width < 120;
-  const b = small ? 20 : 24;
+  const done = t === 'finished';
+  const coverW = width - 22;
+  const hasCover = !!item.book?.coverUrl;
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={`${item.title}${item.creator ? `, ${item.creator}` : ''}, ${BOOK_STATUS_LABEL[t]}${item.favorite ? ', favorite' : ''}`} accessibilityState={selected === undefined ? undefined : { selected }}
-      onPress={() => { tap(); onOpen(item); }} style={({ pressed }) => ({ width, gap: 3, transform: [{ translateY: pressed ? -3 : 0 }] })}>
-      <View style={{ marginBottom: 4, borderTopLeftRadius: 4, borderBottomLeftRadius: 4, borderTopRightRadius: 9, borderBottomRightRadius: 9, shadowColor: selected ? theme.c.selectedBorder : '#000', shadowOpacity: selected ? 0.8 : 0.45, shadowRadius: selected ? 10 : 9, shadowOffset: { width: 3, height: 8 },
-        borderWidth: selected ? 3 : 0, borderColor: theme.c.selectedBorder }}>
-        {item.book ? <LibCover book={item.book} width={width - (selected ? 6 : 0)} /> : null}
-        <View accessibilityElementsHidden style={{ position: 'absolute', top: small ? 4 : 6, right: small ? 4 : 6, width: b, height: b, borderRadius: b / 2, backgroundColor: STATUS_COLOR[t].tone, borderWidth: 2, borderColor: 'rgba(18,12,31,.85)', alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name={STATUS_ICON[t]} size={small ? 10 : 12} color={STATUS_COLOR[t].ink} strokeWidth={2.6} />
+      onPress={() => { tap(); onOpen(item); }} style={({ pressed }) => ({ width, borderRadius: 18, borderWidth: 1, borderColor: withAlpha(ink, 0.09), overflow: 'hidden', transform: [{ translateY: pressed ? -3 : 0 }] })}>
+      {hasCover ? (
+        <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: withAlpha(ink, 0.04) }}>
+          <Image source={{ uri: item.book!.coverUrl! }} blurRadius={28} resizeMode="cover" style={{ position: 'absolute', top: -20, left: -20, right: -20, bottom: -20, opacity: 0.72 }} />
         </View>
-        {item.favorite ? <View accessibilityElementsHidden style={{ position: 'absolute', top: small ? 4 : 6, left: small ? 4 : 6, width: small ? 18 : 22, height: small ? 18 : 22, borderRadius: 11, backgroundColor: theme.c.pop, alignItems: 'center', justifyContent: 'center' }}><Icon name="favorite" size={small ? 10 : 11} color="#fff" fill="#fff" /></View> : null}
-        {selected !== undefined ? <View style={{ position: 'absolute', bottom: 6, right: 6, width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: '#fff', backgroundColor: selected ? theme.c.selectedBorder : 'rgba(0,0,0,.35)', alignItems: 'center', justifyContent: 'center' }}>{selected ? <Icon name="check" size={13} color="#fff" strokeWidth={2.6} /> : null}</View> : null}
+      ) : <LinearGradient colors={[withAlpha(c.primary, 0.16), withAlpha(c.secondary, 0.08)]} start={{ x: 0.41, y: 0 }} end={{ x: 0.59, y: 1 }} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />}
+      <View style={{ paddingTop: 10, paddingHorizontal: 10, paddingBottom: 12, gap: 4 }}>
+        <View style={{ marginBottom: 6, borderRadius: 12, shadowColor: selected ? c.primary : '#000', shadowOpacity: selected ? 0.8 : 0.5, shadowRadius: selected ? 10 : 9, shadowOffset: { width: 0, height: 9 },
+          borderWidth: selected ? 3 : 0, borderColor: c.primary }}>
+          {item.book ? <LibCover book={item.book} width={coverW - (selected ? 6 : 0)} radius={12} /> : null}
+          <View accessibilityElementsHidden style={{ position: 'absolute', top: 7, right: 7, width: 26, height: 26, borderRadius: 13, backgroundColor: done ? STATUS_COLOR[t].tone : 'rgba(16,10,32,.62)', borderWidth: done ? 0 : 1.5, borderColor: withAlpha(STATUS_COLOR[t].tone, 0.75), alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.4, shadowRadius: 5, shadowOffset: { width: 0, height: 3 } }}>
+            <Icon name={STATUS_ICON[t]} size={10} color={done ? STATUS_COLOR[t].ink : STATUS_COLOR[t].tone} strokeWidth={2.6} />
+          </View>
+          {item.favorite ? <View accessibilityElementsHidden style={{ position: 'absolute', top: 7, right: 38, width: 26, height: 26, borderRadius: 13, backgroundColor: c.pop, alignItems: 'center', justifyContent: 'center' }}><Icon name="favorite" size={12} color="#fff" fill="#fff" /></View> : null}
+          {selected !== undefined ? <View style={{ position: 'absolute', bottom: 6, right: 6, width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: '#fff', backgroundColor: selected ? c.primary : 'rgba(0,0,0,.35)', alignItems: 'center', justifyContent: 'center' }}>{selected ? <Icon name="check" size={13} color="#fff" strokeWidth={2.6} /> : null}</View> : null}
+        </View>
+        <Text numberOfLines={2} style={{ marginTop: 2, fontFamily: fonts.editorialSemibold, fontSize: 16, lineHeight: 18.9, color: ink }}>{shortTitle(item.title)}</Text>
+        {item.creator ? <Text numberOfLines={1} style={{ fontFamily: fonts.ui, fontSize: 12.8, lineHeight: 19, color: c.cardMuted ?? c.muted }}>{item.creator}</Text> : null}
       </View>
-      <Text numberOfLines={2} style={{ fontFamily: fonts.editorial, fontSize: small ? 13.5 : 15.5, lineHeight: small ? 16 : 18, color: theme.c.text }}>{shortTitle(item.title)}</Text>
-      {item.creator ? <Text numberOfLines={1} style={{ fontFamily: fonts.ui, fontSize: small ? 11 : 12.5, color: theme.c.muted }}>{item.creator}</Text> : null}
     </Pressable>
   );
 });
@@ -139,26 +160,49 @@ const LibraryRow = memo(function LibraryRow({ item, sessions, onOpen, selected }
   const percent = book?.totalPages && position !== null ? Math.min(100, Math.round((100 * position) / book.totalPages)) : null;
   const finishedOn = book?.completions?.at(-1)?.finishedOn ?? book?.finishedOn;
   const date: [string, string] = t === 'finished' && finishedOn ? ['Finished', finishedOn] : t === 'reading' && book?.startedOn ? ['Started', book.startedOn] : ['Added', item.createdAt];
+  const c = theme.c;
+  const cink = c.cardInk;
+  const water = [c.water1, c.water2, c.waterHighlight, c.water3] as const;
   return (
     <Pressable accessibilityRole="button" accessibilityState={selected === undefined ? undefined : { selected }} onPress={() => { tap(); onOpen(item); }}
-      style={({ pressed }) => ({ flexDirection: 'row', gap: 10, alignItems: 'center', paddingVertical: 8, paddingHorizontal: 4, borderRadius: 12, backgroundColor: pressed || selected ? withAlpha(theme.c.selectedBorder, 0.1) : 'transparent' })}>
-      <View>{book ? <LibCover book={book} width={34} /> : null}{selected !== undefined ? <View style={{ position: 'absolute', top: -4, left: -4, width: 18, height: 18, borderRadius: 9, borderWidth: 1.5, borderColor: '#fff', backgroundColor: selected ? theme.c.selectedBorder : 'rgba(0,0,0,.35)', alignItems: 'center', justifyContent: 'center' }}>{selected ? <Icon name="check" size={11} color="#fff" strokeWidth={2.6} /> : null}</View> : null}</View>
-      <View style={{ flex: 1, gap: 3, minWidth: 0 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
-          <Text numberOfLines={1} style={{ flex: 1, fontFamily: fonts.editorial, fontSize: 15, color: theme.c.text }}>{item.title}</Text>
-          <Text style={{ fontFamily: fonts.uiMedium, fontSize: 11, color: theme.c.muted, fontVariant: ['tabular-nums'] }}>{shortDate(date[1])}</Text>
+      style={({ pressed }) => ({ paddingTop: 8, paddingBottom: 8, paddingLeft: 10, paddingRight: 16, gap: 8, borderRadius: 16, borderWidth: 1, borderColor: selected ? c.primary : withAlpha(cink, 0.1), backgroundColor: withAlpha(cink, pressed || selected ? 0.07 : 0.04) })}>
+      {/* .muse-lib-row-book: 38px cover + title/author */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+        <View style={{ borderRadius: 4, shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 5, shadowOffset: { width: 2, height: 4 } }}>
+          {book ? <LibCover book={book} width={38} radius={4} /> : null}
+          {selected !== undefined ? <View style={{ position: 'absolute', top: -4, left: -4, width: 18, height: 18, borderRadius: 9, borderWidth: 1.5, borderColor: '#fff', backgroundColor: selected ? c.primary : 'rgba(0,0,0,.35)', alignItems: 'center', justifyContent: 'center' }}>{selected ? <Icon name="check" size={11} color="#fff" strokeWidth={2.6} /> : null}</View> : null}
         </View>
-        {item.creator ? <Text numberOfLines={1} style={{ fontFamily: fonts.ui, fontSize: 12, color: theme.c.muted }}>{item.creator}</Text> : null}
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 2, paddingLeft: 6, paddingRight: 9, borderRadius: 99, backgroundColor: withAlpha(STATUS_COLOR[t].tone, 0.22), borderWidth: 1, borderColor: withAlpha(STATUS_COLOR[t].tone, 0.6) }}>
-            <Icon name={STATUS_ICON[t]} size={11} color={STATUS_COLOR[t].tone} strokeWidth={2.4} /><Text style={{ fontFamily: fonts.uiBold, fontSize: 11, color: ink.text }}>{BOOK_STATUS_LABEL[t]}</Text>
-          </View>
-          {item.favorite ? <Icon name="favorite" size={12} color={theme.c.pop} /> : null}
-          {item.rating ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}><RatingStars value={item.rating} /><Text style={{ fontFamily: fonts.uiSemibold, fontSize: 11, color: theme.c.muted }}>{item.rating.toFixed(1)}</Text></View> : null}
-          {percent !== null ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><View style={{ width: 44, height: 5, borderRadius: 3, backgroundColor: ink.fill, overflow: 'hidden' }}><View style={{ width: `${Math.max(percent, 3)}%`, height: 5, backgroundColor: STATUS_COLOR.reading.tone }} /></View><Text style={{ fontFamily: fonts.uiSemibold, fontSize: 11, color: theme.c.muted, fontVariant: ['tabular-nums'] }}>{percent}%</Text></View> : null}
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text numberOfLines={1} style={{ fontFamily: fonts.editorialSemibold, fontSize: 16, lineHeight: 24, color: cink }}>{item.title}</Text>
+          {item.creator ? <Text numberOfLines={1} style={{ fontFamily: fonts.ui, fontSize: 12.8, lineHeight: 19, color: c.cardMuted }}>{item.creator}</Text> : null}
         </View>
       </View>
-      <Icon name="chevron" size={14} color={theme.c.muted} />
+      {/* status pill · rating */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 3, paddingLeft: 7, paddingRight: 11, borderRadius: 99, backgroundColor: withAlpha(STATUS_COLOR[t].tone, 0.22), borderWidth: 1, borderColor: withAlpha(STATUS_COLOR[t].tone, 0.6) }}>
+            <Icon name={STATUS_ICON[t]} size={12} color={STATUS_COLOR[t].tone} strokeWidth={2.4} /><Text style={{ fontFamily: fonts.uiBold, fontSize: 11.8, lineHeight: 17.8, color: cink }}>{BOOK_STATUS_LABEL[t]}</Text>
+          </View>
+          {item.favorite ? <Icon name="favorite" size={13} color={c.pop} fill={c.pop} /> : null}
+        </View>
+        {item.rating ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><RatingStars value={item.rating} size={12} /><Text style={{ fontFamily: fonts.uiSemibold, fontSize: 12, color: c.cardMuted }}>{item.rating.toFixed(1)}</Text></View>
+          : <Text style={{ fontFamily: fonts.ui, fontSize: 12.8, color: c.cardMuted }}>Not rated</Text>}
+      </View>
+      {/* progress · date */}
+      <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12 }}>
+        {percent !== null && book?.totalPages ? (
+          <View style={{ flex: 1, gap: 4 }}>
+            <View style={{ height: 7, borderRadius: 99, backgroundColor: withAlpha(cink, 0.1), overflow: 'hidden' }}>
+              <LinearGradient colors={water} locations={[0, 0.45, 0.65, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ width: `${Math.max(percent, 3)}%`, height: 7, borderRadius: 99 }} />
+            </View>
+            <Text style={{ fontFamily: fonts.uiSemibold, fontSize: 12.2, lineHeight: 18, color: c.cardMuted, fontVariant: ['tabular-nums'] }}>{percent}% ({position}/{book.totalPages})</Text>
+          </View>
+        ) : <View style={{ flex: 1 }} />}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }} accessibilityLabel={`${date[0]} ${shortDate(date[1])}`}>
+          <Icon name="calendar" size={13} color={cink} />
+          <Text style={{ fontFamily: fonts.uiSemibold, fontSize: 12.8, lineHeight: 19, color: cink, fontVariant: ['tabular-nums'] }}>{shortDate(date[1])}</Text>
+        </View>
+      </View>
     </Pressable>
   );
 });
@@ -168,7 +212,7 @@ const LibraryRow = memo(function LibraryRow({ item, sessions, onOpen, selected }
  * MuseChoiceMenu with the web's own `valueLabel` trigger (e.g. "Sort", "24"): the same glass option list as the
  * native ChoiceMenu, the selected option checked, anchored under its trigger.
  */
-export function MenuButton<T extends string>({ label, trigger, value, options, onSelect, icon, height = 38, style, small }: { label: string; trigger: string; value: T; options: readonly { id: T; label: string }[]; onSelect: (id: T) => void; icon?: IconName; height?: number; style?: object; /** three to a row on iPhone: tighter padding and type */ small?: boolean }) {
+export function MenuButton<T extends string>({ label, trigger, value, options, onSelect, icon, height = 38, style, small, pill }: { label: string; trigger: string; value: T; options: readonly { id: T; label: string }[]; onSelect: (id: T) => void; icon?: IconName; height?: number; style?: object; /** three to a row on iPhone: tighter padding and type */ small?: boolean; /** Library toolbar: the .muse-lib-sort pill */ pill?: boolean }) {
   const { theme } = useTheme();
   const c = theme.c;
   const [open, setOpen] = useState(false);
@@ -176,13 +220,13 @@ export function MenuButton<T extends string>({ label, trigger, value, options, o
   const ref = React.useRef<React.ComponentRef<typeof View>>(null);
   return (
     <View ref={ref} style={style}>
-      <MuseButton accessibilityLabel={`${label}: ${options.find((o) => o.id === value)?.label ?? trigger}`} selected={open} height={height} style={{ paddingHorizontal: small ? 2 : 10 }} onPress={() => ref.current?.measureInWindow((x, y, w, h) => { setAnchor({ x, y, w, h }); setOpen(true); })}>
+      {pill ? <LibPill label={trigger} chevron on={open} accessibilityLabel={`${label}: ${options.find((o) => o.id === value)?.label ?? trigger}`} onPress={() => ref.current?.measureInWindow((x, y, w, h) => { setAnchor({ x, y, w, h }); setOpen(true); })} /> : <MuseButton accessibilityLabel={`${label}: ${options.find((o) => o.id === value)?.label ?? trigger}`} selected={open} height={height} style={{ paddingHorizontal: small ? 2 : 10 }} onPress={() => ref.current?.measureInWindow((x, y, w, h) => { setAnchor({ x, y, w, h }); setOpen(true); })}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: small ? 3 : 5, flexShrink: 1, minWidth: 0 }}>
           {icon ? <Icon name={icon} size={15} color={open ? c.selectedText : c.text} /> : null}
           <Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: fonts.uiSemibold, fontSize: small ? 12 : 13, color: open ? c.selectedText : c.text }}>{trigger}</Text>
           <View style={{ transform: [{ rotate: open ? '180deg' : '0deg' }] }}><Icon name="chevron" size={13} color={c.muted} /></View>
         </View>
-      </MuseButton>
+      </MuseButton>}
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
         <Pressable style={{ flex: 1 }} onPress={() => setOpen(false)} accessibilityLabel="Close menu">
           {anchor ? (
@@ -240,15 +284,22 @@ function Pager({ total, page, size, noun, onPage, onSize, top }: { total: number
 
 /** A Library tool button (.muse-lib-tool, ghost) with an optional count badge. */
 function Tool({ icon, label, onPress, count, on }: { icon: IconName; label: string; onPress: () => void; count?: number; on?: boolean }) {
+  return <LibPill icon={icon} label={label} on={on} onPress={onPress} count={count} />;
+}
+
+/** Library.css .muse-lib-tool / .muse-lib-sort chip: a 40px pill, 5% ink fill, 12% ink hairline, 13px semibold. */
+function LibPill({ icon, label, onPress, count, on, chevron, accessibilityLabel }: { icon?: IconName; label: string; onPress: () => void; count?: number; on?: boolean; chevron?: boolean; accessibilityLabel?: string }) {
   const { theme } = useTheme();
+  const c = theme.c;
+  const ink = c.cardInk;
   return (
-    <MuseButton selected={on} onPress={onPress} height={38} accessibilityLabel={label} style={{ paddingHorizontal: 10 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-        <Icon name={icon} size={15} color={on ? theme.c.selectedText : theme.c.text} />
-        <Text style={{ fontFamily: fonts.uiSemibold, fontSize: 13, color: on ? theme.c.selectedText : theme.c.text }}>{label}</Text>
-        {count ? <View style={{ minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: theme.c.selectedBorder, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontFamily: fonts.uiBold, fontSize: 11, color: '#fff' }}>{count}</Text></View> : null}
-      </View>
-    </MuseButton>
+    <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label} accessibilityState={{ selected: !!on }} onPress={() => { tap(); onPress(); }}
+      style={({ pressed }) => ({ height: 40, paddingHorizontal: 10, borderRadius: 99, flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: on ? c.primary : withAlpha(ink, 0.12), backgroundColor: withAlpha(on ? c.primary : ink, pressed || on ? 0.1 : 0.05) })}>
+      {icon ? <Icon name={icon} size={15} color={on ? c.primary : ink} /> : null}
+      <Text numberOfLines={1} style={{ fontFamily: fonts.uiSemibold, fontSize: 13.1, color: on ? c.primary : ink }}>{label}</Text>
+      {count ? <View style={{ minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: c.primary, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontFamily: fonts.uiBold, fontSize: 11, color: '#fff' }}>{count}</Text></View> : null}
+      {chevron ? <Icon name="chevron" size={12} color={c.cardMuted} /> : null}
+    </Pressable>
   );
 }
 
@@ -337,29 +388,39 @@ export function Library({ records, today, onAdd }: { records: WhimsyRecords; tod
   const listView = prefs.density === 'list';
   const cols = prefs.density === 'compact' ? 3 : 2;
   const gap = cols === 3 ? 12 : 16;
-  const tileW = Math.floor((screen - layout.gutter * 2 - gap * (cols - 1)) / cols);
+  const tileW = Math.floor((screen - layout.gutter * 2 - 26 - gap * (cols - 1)) / cols);
   const pager = (top: boolean) => <Pager top={top} total={filtered.length} page={page} size={size} noun="books" onPage={setPage} onSize={(s) => { setPage(Math.floor(((page - 1) * size) / s) + 1); setSize(s); }} />;
   const bookCount = items.length;
   const favoriteCount = items.filter((i) => i.favorite).length;
   return (
-    <View style={{ gap: 10 }}>
-      {/* .muse-lib-toolbar */}
-      <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-        <View style={{ flex: 1 }}><Field placeholder="Search your library…" accessibilityLabel="Search your library" value={search} onChangeText={setSearch} clearButtonMode="while-editing" returnKeyType="search" /></View>
-        <Button compact icon="plus" label="Add" accessibilityLabel="Add a book" onPress={onAdd} />
-      </View>
-      <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
-        <Tool icon="filter" label="Filters" count={activeCount} on={filtersOpen} onPress={() => setFiltersOpen(true)} />
-        <MenuButton label="Collection sort" icon="sort" trigger="Sort" value={sort} options={Object.entries(sortLabel).map(([id, label]) => ({ id, label }))} onSelect={setSort} />
-        <View style={{ flex: 1 }} />
-        <View accessibilityRole="radiogroup" accessibilityLabel="Library view" style={{ flexDirection: 'row', borderRadius: 10, borderWidth: 1, borderColor: ink.line, overflow: 'hidden' }}>
-          {([['grid', !listView, () => setDensity(lastGallery), 'Gallery'], ['list', listView, () => setDensity('list'), 'List']] as const).map(([icon, on, press, label]) => (
-            <Pressable key={icon} accessibilityRole="radio" accessibilityLabel={label} accessibilityState={{ selected: on }} onPress={() => { tap(); press(); }} style={{ width: 38, height: 36, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? withAlpha(theme.c.selectedBorder, 0.16) : 'transparent' }}>
-              {icon === 'grid' ? <GridGlyph color={on ? theme.c.selectedText : theme.c.muted} /> : <Icon name="list" size={17} color={on ? theme.c.selectedText : theme.c.muted} />}
-            </Pressable>
-          ))}
+    <View style={{ borderRadius: 22, overflow: 'hidden', shadowColor: 'rgb(10,4,30)', shadowOpacity: 0.35, shadowRadius: 22, shadowOffset: { width: 0, height: 16 } }}>
+    <LinearGradient colors={[withAlpha(theme.c.surface, 0.87), withAlpha(theme.c.surface, 0.81)]} style={{ borderRadius: 22, borderWidth: 1, borderColor: withAlpha(theme.c.cardInk, 0.08), padding: 12, gap: 16 }}>
+      {/* .muse-lib-toolbar: search + round add, then Filters · Sort · view · Select; a hairline beneath */}
+      <View style={{ gap: 10, paddingBottom: 14, borderBottomWidth: 1, borderBottomColor: withAlpha(theme.c.cardInk, 0.12) }}>
+        <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
+          <View style={{ flex: 1, height: 44, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, borderRadius: 99, borderWidth: 1, borderColor: withAlpha(theme.c.cardInk, 0.12), backgroundColor: withAlpha(theme.c.surface, 0.9) }}>
+            <Icon name="search" size={16} color={theme.c.cardMuted} />
+            <TextInput placeholder="Search your library…" accessibilityLabel="Search your library" value={search} onChangeText={setSearch} clearButtonMode="while-editing" returnKeyType="search" placeholderTextColor={theme.c.cardMuted}
+              style={{ flex: 1, height: 42, fontFamily: fonts.ui, fontSize: 14, color: theme.c.cardInk, outlineStyle: 'none' } as object} />
+          </View>
+          <Pressable accessibilityRole="button" accessibilityLabel="Add a book" onPress={() => { tap(); onAdd(); }} style={({ pressed }) => ({ width: 44, height: 44, borderRadius: 22, backgroundColor: theme.c.action, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.85 : 1 })}>
+            <Icon name="plus" size={17} color={theme.c.onAccent} strokeWidth={2.4} />
+          </Pressable>
         </View>
-        <Tool icon="check" label={selecting ? 'Done' : 'Select'} on={selecting} onPress={() => { if (selecting) { setSelecting(false); setSelectedIds([]); } else setSelecting(true); }} />
+        <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
+          <Tool icon="filter" label="Filters" count={activeCount} on={filtersOpen} onPress={() => setFiltersOpen(true)} />
+          <MenuButton pill label="Collection sort" trigger="Sort" value={sort} options={Object.entries(sortLabel).map(([id, label]) => ({ id, label }))} onSelect={setSort} />
+          <View accessibilityRole="radiogroup" accessibilityLabel="Library view" style={{ flexDirection: 'row', gap: 2, padding: 3, height: 40, borderRadius: 99, borderWidth: 1, borderColor: withAlpha(theme.c.cardInk, 0.12), backgroundColor: withAlpha(theme.c.cardInk, 0.05) }}>
+            {([['grid', !listView, () => setDensity(lastGallery), 'Gallery'], ['list', listView, () => setDensity('list'), 'List']] as const).map(([icon, on, press, label]) => (
+              <Pressable key={icon} accessibilityRole="radio" accessibilityLabel={label} accessibilityState={{ selected: on }} onPress={() => { tap(); press(); }} style={{ width: 34, height: 32, borderRadius: 16, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
+                {on ? <LinearGradient colors={[theme.c.primary, theme.c.secondary]} start={{ x: 0, y: 0.2 }} end={{ x: 1, y: 0.8 }} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} /> : null}
+                {icon === 'grid' ? <GridGlyph color={on ? '#fff' : theme.c.cardInk} /> : <View><Icon name="list" size={17} color={on ? '#fff' : theme.c.cardInk} /></View>}
+              </Pressable>
+            ))}
+          </View>
+          <View style={{ flex: 1 }} />
+          <Tool icon="check" label={selecting ? 'Done' : 'Select'} on={selecting} onPress={() => { if (selecting) { setSelecting(false); setSelectedIds([]); } else setSelecting(true); }} />
+        </View>
       </View>
       {chips.length ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, alignItems: 'center' }} accessibilityLabel="Active filters">
@@ -393,8 +454,8 @@ export function Library({ records, today, onAdd }: { records: WhimsyRecords; tod
           : (
             <View style={{ gap: 12 }}>
               {pager(true)}
-              {listView ? <View>{pageSlice.map((item) => <LibraryRow key={item.id} item={item} sessions={records.sessions ?? NO_SESSIONS} onOpen={open} selected={selecting ? selectedIds.includes(item.id) : undefined} />)}</View>
-                : <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: gap, rowGap: cols === 3 ? 18 : 22 }}>{pageSlice.map((item) => <LibraryTile key={item.id} item={item} width={tileW} onOpen={open} selected={selecting ? selectedIds.includes(item.id) : undefined} />)}</View>}
+              {listView ? <View style={{ gap: 8 }}>{pageSlice.map((item) => <LibraryRow key={item.id} item={item} sessions={records.sessions ?? NO_SESSIONS} onOpen={open} selected={selecting ? selectedIds.includes(item.id) : undefined} />)}</View>
+                : <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: gap, rowGap: 16 }}>{pageSlice.map((item) => <LibraryTile key={item.id} item={item} width={tileW} onOpen={open} selected={selecting ? selectedIds.includes(item.id) : undefined} />)}</View>}
               {pager(false)}
             </View>
           )}
@@ -429,6 +490,7 @@ export function Library({ records, today, onAdd }: { records: WhimsyRecords; tod
       </MuseDrawer>
 
       <AddToPlanSheet visible={planOpen} books={items.filter((i) => selectedIds.includes(i.id)).map((i) => ({ id: i.id, title: i.title }))} today={today} onClose={() => { setPlanOpen(false); setSelecting(false); setSelectedIds([]); }} />
+    </LinearGradient>
     </View>
   );
 }

@@ -309,15 +309,15 @@ export function ReadingPlan({ records, today, onAtlas }: { records: WhimsyRecord
   const name = kind === 'month' ? monthName(period) : period;
 
   const addBtn = (
-    <Pressable accessibilityRole="button" onPress={() => { tap(); setAddOpen(true); }} style={({ pressed }) => ({ flex: 1, minHeight: 42, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 18, borderRadius: 999, backgroundColor: c.action, opacity: pressed ? 0.85 : 1 })}>
-      <Icon name="plus" size={14} color={c.onAccent} /><Text style={{ fontFamily: fonts.uiSemibold, fontSize: rem(0.86), color: c.onAccent }}>Add books</Text>
+    <Pressable accessibilityRole="button" onPress={() => { tap(); setAddOpen(true); }} style={({ pressed }) => ({ flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0, minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 12, borderRadius: 999, backgroundColor: c.action, opacity: pressed ? 0.85 : 1 })}>
+      <Icon name="plus" size={14} color={c.onAccent} /><Text numberOfLines={1} style={{ fontFamily: fonts.uiBold, fontSize: rem(0.86), color: c.onAccent }}>Add books</Text>
     </Pressable>
   );
   const spinBtn = (
-    <Pressable accessibilityRole="button" onPress={() => { tap(); setSpinOpen(true); }} style={({ pressed }) => ({ flex: 1, minHeight: 42, borderRadius: 999, overflow: 'hidden', opacity: pressed ? 0.9 : 1 })}>
-      <LinearGradient colors={[mixColor(c.primary, 0.8, '#1b0f2e'), mixColor(c.secondary, 0.75, '#1b0f2e')]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.6 }} style={{ flex: 1, minHeight: 42, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, paddingLeft: 12, paddingRight: 18 }}>
+    <Pressable accessibilityRole="button" onPress={() => { tap(); setSpinOpen(true); }} style={({ pressed }) => ({ flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0, minHeight: 44, borderRadius: 999, overflow: 'hidden', opacity: pressed ? 0.9 : 1 })}>
+      <LinearGradient colors={[mixColor(c.primary, 0.8, '#1b0f2e'), mixColor(c.secondary, 0.75, '#1b0f2e')]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.6 }} style={{ flex: 1, minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 12 }}>
         <View style={{ width: 26, height: 26 }}>{[-20, 0, 20].map((r) => <View key={r} style={{ position: 'absolute', left: 7, top: 2, width: 12, height: 20, borderRadius: 3, borderWidth: 1.5, borderColor: 'rgba(255,255,255,.9)', backgroundColor: 'rgba(255,255,255,.18)', transform: [{ rotate: `${r}deg` }] }} />)}</View>
-        <Text style={{ fontFamily: fonts.uiBold, fontSize: rem(0.9), color: '#fff' }}>Spin to add</Text>
+        <Text numberOfLines={1} style={{ fontFamily: fonts.uiBold, fontSize: rem(0.86), color: '#fff' }}>Spin to add</Text>
       </LinearGradient>
     </Pressable>
   );
@@ -422,6 +422,7 @@ export function ReadingPlan({ records, today, onAtlas }: { records: WhimsyRecord
               <Text style={{ fontFamily: on ? fonts.uiSemibold : fonts.uiMedium, fontSize: rem(0.84), color: on ? c.selectedText : c.text }}>{k === 'month' ? 'Month' : 'Year'}</Text>
             </Pressable>); })}
         </View>
+        {/* Stephanie (Dec 8): Spin to add and Add books share the row equally */}
         <View style={{ flexDirection: 'row', gap: 8 }}>{spinBtn}{addBtn}</View>
       </Glass>
 
