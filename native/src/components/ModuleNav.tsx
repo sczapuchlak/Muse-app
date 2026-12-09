@@ -5,7 +5,8 @@ import { Text } from './Text';
 import { IconTile } from './Icon';
 import { navArt } from '@/lib/design/nav-glyphs';
 import type { MuseTone } from '@native/theme/mark';
-import { AuraLine } from './Surfaces';
+import { CssGradient } from './CssGradient';
+import { mixColor } from './MusePrimitives';
 import { tap } from './Controls';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { withAlpha } from '@native/theme/ink';
@@ -19,27 +20,28 @@ import { fonts } from '@native/theme/tokens';
  */
 export function ModuleNav<T extends string>({ value, tabs, onChange, ns, ids, fill: forceFill }: { value: T; tabs: readonly { id: T; label: string; icon: string }[]; onChange: (id: T) => void; /** lib/design/nav-glyphs namespace, e.g. 'books' */ ns?: string; /** native tab id → web nav id where they differ */ ids?: Partial<Record<T, string>>; /** Equal-width sections when a short bar fits on iPhone. */ fill?: boolean }) {
   const { theme } = useTheme();
-  const c = theme.c;
+  const c = theme.c, text = theme.id === 'astral' ? c.cardInk : c.text;
   const fit = useEqualTabs(tabs, 38, 0, 8);
   const fill = forceFill ?? fit.equal;
   return (
-    <View onLayout={fit.onLayout} style={{ borderRadius: 22, borderWidth: 1, borderColor: c.border, backgroundColor: withAlpha(c.surface, theme.dark ? 0.72 : 0.82), padding: 3 }}>
+    <View onLayout={fit.onLayout} style={{ borderRadius: 22, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, padding: 3 }}>
+      <CssGradient css={`linear-gradient(180deg,${mixColor(text,.05)},transparent),${c.surface}`} style={{position:'absolute',inset:0,borderRadius:21}} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: fill ? 0 : 4, flexGrow: fill ? 1 : undefined }} accessibilityRole="tablist">
         {tabs.map((t, i) => {
-          const on = t.id === value;
+          const on = t.id === value, art = ns ? navArt(ns, ids?.[t.id] ?? t.id) : null, tone = art?.tone ?? (i % 8) + 1, chart = (n:number)=>(c as unknown as Record<string,string>)[`chart${n}`], a=chart(tone), b=chart(tone%8+1);
           const inner = (
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: fill ? 'center' : undefined, gap: fill ? 4 : 8, paddingLeft: fill ? 1.5 : 6, paddingRight: fill ? 1.5 : 10, paddingVertical: 4 }}>
-              {(() => { const art = ns ? navArt(ns, ids?.[t.id] ?? t.id) : null; return <IconTile name={art?.icon ?? t.icon} size={28} tone={(art?.tone ?? (i % 8) + 1) as MuseTone} />; })()}
-              <View style={{ alignItems: 'center', gap: 3 }}>
-                <Text onLayout={fit.labelLayout(t)} style={{ fontFamily: on ? fonts.uiSemibold : fonts.uiMedium, fontSize: 14.5, color: on ? c.text : withAlpha(c.text, 0.82) }}>{t.label}</Text>
-                <View style={{ height: 2 }}>{on ? <AuraLine width={26} height={2.5} /> : null}</View>
+              <IconTile name={art?.icon ?? t.icon} size={28} tone={tone as MuseTone} />
+              <View style={{ position:'relative', alignItems: 'center', paddingBottom:6, paddingTop:1 }}>
+                <Text onLayout={fit.labelLayout(t)} style={{ fontFamily: on ? fonts.uiSemibold : fonts.uiMedium, fontSize: 14.5, color: on ? text : withAlpha(text, 0.82) }}>{t.label}</Text>
+                {on ? <LinearGradient colors={[a,b]} start={{x:0,y:0}} end={{x:1,y:0}} style={{position:'absolute',left:'50%',marginLeft:-14,bottom:0,width:28,height:3,borderRadius:3,boxShadow:`0px 0px 8px ${a}`}} /> : null}
               </View>
             </View>
           );
           return (
-            <Pressable key={t.id} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => { if (!on) { tap(); onChange(t.id); } }}
-              style={({ pressed }) => ({ minHeight: 44, flex: fill ? 1 : undefined, justifyContent: 'center', borderRadius: 18, borderWidth: 1.5, borderColor: on ? c.selectedBorder : 'transparent', overflow: 'hidden', opacity: pressed ? 0.7 : 1 })}>
-              {on && theme.selected ? <LinearGradient colors={theme.selected.colors} locations={theme.selected.locations} start={theme.selected.start} end={theme.selected.end}>{inner}</LinearGradient> : inner}
+            <Pressable key={t.id} accessibilityRole="tab" accessibilityLabel={t.label} accessibilityState={{ selected: on }} aria-selected={on} onPress={() => { if (!on) { tap(); onChange(t.id); } }}
+              style={({ pressed }) => ({ minHeight: 44, flex: fill ? 1 : undefined, justifyContent: 'center', borderRadius: 18, borderWidth: 1.5, borderColor: on ? mixColor(a,.7) : 'transparent', boxShadow:on?`0px 10px 22px -14px ${a}, 0px 0px 0px 1px ${mixColor(a,.35)}`:undefined, overflow: 'hidden', opacity: pressed ? 0.7 : 1 })}>
+              {on ? <CssGradient css={`radial-gradient(120% 140% at 0% 0%,${mixColor(a,.28)},transparent 65%),radial-gradient(100% 120% at 100% 100%,${mixColor(b,.18)},transparent 65%),${mixColor(c.surfaceControl,.9)}`} style={{position:'absolute',inset:0,borderRadius:16.5}} /> : null}{inner}
             </Pressable>
           );
         })}
