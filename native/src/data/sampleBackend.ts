@@ -36,6 +36,8 @@ export function createSampleBackend(mode:'populated'|'empty'=sampleMode==='empty
   };return q;
  }
  async function rpc(name:string,args:Row={}):Promise<Result>{
+  if(name==='search_journal'){const query=String(args.p_query??'').trim().toLowerCase();const rows=(tables.journal_conversations??[]).flatMap(c=>{const messages=(tables.journal_messages??[]).filter(m=>m.conversation_id===c.id).map(m=>String(m.body??'')),text=[c.title,c.summary,...messages].join(' '),index=text.toLowerCase().indexOf(query);return query&&index>=0?[{conversation_id:c.id,rank:1,snippet:text.slice(Math.max(0,index-40),index+140)}]:[];});return {data:rows.slice(0,Math.min(120,Number(args.p_limit??120))),error:null};}
+  if(name==='redate_journal_entry'){const c=(tables.journal_conversations??[]).find(c=>c.id===args.p_id);if(!c||Number(c.revision)!==Number(args.p_expected_revision))return {data:null,error:{code:'40001',message:'This sample changed. Reload before saving.'}};c.local_date=args.p_local_date;for(const m of tables.journal_messages??[])if(m.conversation_id===c.id)m.local_date=args.p_local_date;if(args.p_started_at)c.started_at=args.p_started_at;c.revision=Number(c.revision)+1;return {data:[clone(c)],error:null};}
   if(name==='read_whimsy_page')return {data:{rows:clone(whimsy[String(args.p_kind)]??[]),next:null},error:null};
   if(name==='read_whimsy')return {data:clone(whimsy),error:null};
   if(name==='read_whimsy_record')return {data:clone((whimsy[String(args.p_kind)]??[]).find(r=>r.id===args.p_id)??null),error:null};

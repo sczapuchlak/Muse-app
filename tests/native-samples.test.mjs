@@ -55,3 +55,14 @@ test('local Journal messages update canonical history counts and preserve the sa
  const done=await P.completeConversation(c,'preview',current,false);assert.equal(done.status,'completed');
  const messages=await P.loadMessages(c,'preview',entry.id);assert.equal(messages.messages[0].body,'These are five sample words.');
 });
+test('local guided drafts preserve question snapshots and redate without changing message timestamps',async()=>{
+ const P=load('lib/journal/persistence'),M=load('lib/journal/model'),c=createSampleBackend('empty');
+ const guide=await P.saveGuide(c,'preview',{id:'sample-guide-check',name:'Sample · Questions',description:'',icon:'',intro:'',mode:'steps',companion:false,questions:[{id:'q1',text:'Original question?',optional:false}],version:1,archivedAt:null,revision:1,createdAt:''},true,false);
+ const entry=await P.createConversation(c,'preview',{id:'sample-guided-check',journalId:'sample-journal',companion:null,mode:'open',localDate:'2026-12-07',timeZone:'America/Los_Angeles',status:'draft',guide:{id:guide.id,snapshot:M.snapshotOf(guide),state:{answers:{q1:'Sample answer'}}}});
+ await P.saveGuide(c,'preview',{...guide,questions:[{id:'q1',text:'Changed later?',optional:false}]},false,true);
+ await P.saveGuideState(c,'preview',entry.id,{answers:{q1:'Sample answer retained'},step:0});
+ const recovered=await P.refreshConversation(c,'preview',entry.id);assert.equal(recovered.guideSnapshot.questions[0].text,'Original question?');assert.equal(recovered.guideState.answers.q1,'Sample answer retained');
+ const message=await P.addMessage(c,'preview',{id:'sample-guided-message',conversationId:entry.id,body:'Sample answer retained',localDate:entry.localDate,guideQuestionId:'q1',guideQuestion:'Original question?'});
+ const fresh=await P.refreshConversation(c,'preview',entry.id);await P.redateConversation(c,fresh,'2026-12-06','2026-12-06T18:00:00Z');
+ const moved=await P.loadMessages(c,'preview',entry.id);assert.equal(moved.messages[0].localDate,'2026-12-06');assert.equal(moved.messages[0].createdAt,message.createdAt);assert.equal(moved.messages[0].guideQuestion,'Original question?');
+});

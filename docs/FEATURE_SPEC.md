@@ -1396,3 +1396,7 @@ A conversational journal with companions you write yourself, memory you control,
 ### Expo sample view and Production parity — December 7, 2026
 
 Implemented in native development: a local populated/empty/account dataset switch, broad example records across the currently implemented screens, and source-derived typography/control/card corrections. Production commit `464d6e77` is the verified visual baseline. Existing Web-only/native feature gaps remain; sample fixtures do not establish functionality or visual acceptance. See [native handoff](MUSE_NATIVE_HANDOFF.md#production-parity-correction--december-7-latest-instruction). No hosted seed, migration or deployment.
+
+### Native Journal source-parity implementation — December 8, 2026
+
+The genuine React Native branch now ports the original History Week/All/Highlights/Drafts archive and Week/Month/Year Insights, source star artwork/statistic type, saved report sections and availability rules, editorial conversation with historical companion names, and guided prompt editing/writing with immutable question snapshots and recoverable answers. It uses the existing Journal persistence functions and record owners; no schema or ownership change. Local sample mode exercises these flows without server writes. Remaining native-only gaps and device acceptance are listed in [Codex native handoff](MUSE_CODEX_NATIVE_HANDOFF.md#journal-source-parity-checkpoint--december-8-2026); implementation checks do not establish full visual approval.

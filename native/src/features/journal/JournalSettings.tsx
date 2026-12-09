@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Alert, Pressable, Switch, View } from 'react-native';
 import * as P from '@/lib/journal/persistence';
 import type { JournalState } from '@/lib/journal/persistence';
-import { entryTitle, isListed, memoryKindLabel, memoryKinds, memoryOverlap, normalizeMemory, tagKindLabel, tagKindSingular, tagLabel, type Companion, type Journal, type Memory, type MemoryKind, type MemoryScope, type Preferences, type Tag, type TagKind } from '@/lib/journal/model';
+import { entryTitle, isListed, memoryKindLabel, memoryKinds, memoryOverlap, normalizeMemory, tagKindLabel, tagKindSingular, tagLabel, type Companion, type Journal,type Guide, type Memory, type MemoryKind, type MemoryScope, type Preferences, type Tag, type TagKind } from '@/lib/journal/model';
 import { companionPresets, covers, journalIcons, journalPresets, suggestedGlobalPreferences } from '@/lib/journal/presets';
 import { formatUsd } from '@/lib/journal/pricing';
 import type { AiStatus } from '@/lib/journal/ai-client';
@@ -47,6 +47,7 @@ const rememberNotToSuggest = async (conversationId: string, body: string) => {
 export const J = {
   savePrefs: (p: Preferences) => run(async () => { const saved = await P.savePreferences(c(), uid(), p); patchJournal((s) => ({ ...s, prefs: saved })); return saved; }),
   saveJournal: (j: Journal) => run(async () => { const saved = await P.saveJournal(c(), uid(), j); patchJournal((s) => ({ ...s, journals: s.journals.some((x) => x.id === saved.id) ? s.journals.map((x) => (x.id === saved.id ? saved : x)) : [...s.journals, saved] })); return saved; }),
+  saveGuide: (g:Guide,isNew:boolean) => run(async()=>{const saved=await P.saveGuide(c(),uid(),g,isNew,!isNew);patchJournal(s=>({...s,guides:[...s.guides.filter(x=>x.id!==saved.id),saved]}));return saved;}),
   deleteJournal: (id: string, moveTo: string | null, deleteEntries: boolean) => run(async () => { await P.deleteJournal(c(), id, moveTo, deleteEntries); await loadJournalCache(true); return true; }),
   saveCompanion: (x: Companion) => run(async () => { const saved = await P.saveCompanion(c(), uid(), x); patchJournal((s) => ({ ...s, companions: s.companions.some((y) => y.id === saved.id) ? s.companions.map((y) => (y.id === saved.id ? saved : y)) : [...s.companions, saved] })); return saved; }),
   deleteCompanion: (id: string) => run(async () => { await P.deleteCompanion(c(), uid(), id); patchJournal((s) => ({ ...s, companions: s.companions.filter((x) => x.id !== id), journals: s.journals.map((j) => (j.defaultCompanionId === id ? { ...j, defaultCompanionId: null } : j)) })); return true; }),
@@ -507,11 +508,17 @@ export function JournalEditor({ state, journal, onClose }: { state: JournalState
   const set = (p: Partial<Journal>) => setD((x) => ({ ...x, ...p }));
   const others = state.journals.filter((x) => x.id !== journal.id);
   const entries = state.conversations.filter((x) => x.journalId === journal.id).length;
-  const guide = state.guides.find((g) => g.id === journal.defaultGuideId) ?? null;
-  const save = async () => { if (await J.saveJournal(d)) onClose(); };
+  const originalGuide=state.guides.find(g=>g.id===journal.defaultGuideId)??null;
+  const [guide,setGuide]=useState<Guide>(()=>originalGuide??{id:newId(),name:journal.name,description:'',icon:'',intro:'',mode:'steps',companion:false,questions:[{id:newId(),text:'',optional:false}],version:1,archivedAt:null,revision:1,createdAt:''});
+  const setG=(p:Partial<Guide>)=>setGuide(g=>({...g,...p}));
+  const save = async () => {
+    let next=d;
+    if(d.guided){const saved=await J.saveGuide({...guide,name:d.name},!state.guides.some(g=>g.id===guide.id));if(!saved)return;setGuide(saved);next={...d,defaultGuideId:saved.id};}
+    if(await J.saveJournal(next))onClose();
+  };
   const chart = (t: number) => (theme.c as Record<string, string>)[`chart${t}`] ?? theme.c.primary;
   return (
-    <Sheet visible title={journal.revision ? `Edit ${journal.name}` : 'New journal'} onClose={onClose} doneLabel="Save" doneDisabled={!d.name.trim() || s.saving} onDone={() => void save()}>
+    <Sheet visible title={journal.revision ? `Edit ${journal.name}` : 'New journal'} onClose={onClose} doneLabel="Save" doneDisabled={!d.name.trim() || s.saving || d.guided&&!guide.questions.some(q=>q.text.trim())} onDone={() => void save()}>
       <Field label="Name" value={d.name} maxLength={80} onChangeText={(v) => set({ name: v })} placeholder="Spanish practice" autoFocus={!journal.revision} />
       <Field multiline label="What it’s for" value={d.description} maxLength={600} onChangeText={(v) => set({ description: v })} placeholder="Practising conversational Spanish about my day" />
       <View style={{ gap: 4 }}>
@@ -536,7 +543,15 @@ export function JournalEditor({ state, journal, onClose }: { state: JournalState
         <Field multiline label="Morning intention, in this journal" value={d.morningInstructions} onChangeText={(v) => set({ morningInstructions: v })} placeholder="Ask what one thing would make today feel good." />
         <Field multiline label="Evening reflection, in this journal" value={d.eveningInstructions} onChangeText={(v) => set({ eveningInstructions: v })} placeholder="Ask about one conversation from today worth unpacking." />
       </> : null}
-      <Toggle value={d.guided} onChange={(v) => set({ guided: v && !!guide })} label="Guided prompts" detail={guide ? `New entries start with ${guide.questions.filter((q) => q.text.trim()).length} questions from this journal’s guide.` : 'Write this journal’s guided questions in Muse on the web; they then switch on here.'} />
+      <Toggle value={d.guided} onChange={v=>set({guided:v})} label="Use guided prompts" detail="New entries in this journal start with your questions, one at a time or all together. Your companion stays the same." />
+      {d.guided?<View style={{gap:12}}>
+        {guide.questions.map((q,i)=><View key={q.id} style={{gap:6}}><Field multiline label={`Question ${i+1}`} value={q.text} maxLength={500} placeholder="Ask yourself something" onChangeText={text=>setG({questions:guide.questions.map(x=>x.id===q.id?{...x,text}:x)})}/><Toggle label={`Question ${i+1} optional`} value={q.optional} onChange={optional=>setG({questions:guide.questions.map(x=>x.id===q.id?{...x,optional}:x)})}/><View style={{flexDirection:'row',gap:4,flexWrap:'wrap'}}>{[-1,1].map(by=><Button key={by} compact kind="ghost" label={`Move question ${i+1} ${by<0?'up':'down'}`} disabled={i+by<0||i+by>=guide.questions.length} onPress={()=>{const list=[...guide.questions];[list[i],list[i+by]]=[list[i+by],list[i]];setG({questions:list});}}/>)}<Button compact kind="ghost" label={`Duplicate question ${i+1}`} disabled={guide.questions.length>=30} onPress={()=>setG({questions:[...guide.questions.slice(0,i+1),{...q,id:newId()},...guide.questions.slice(i+1)]})}/><Button compact kind="ghost" label={`Delete question ${i+1}`} disabled={guide.questions.length===1} onPress={()=>setG({questions:guide.questions.filter(x=>x.id!==q.id)})}/></View></View>)}
+        <Button compact kind="secondary" label="Add a question" disabled={guide.questions.length>=30} onPress={()=>setG({questions:[...guide.questions,{id:newId(),text:'',optional:false}]})}/>
+        <Text variant="meta" tone="muted">Show the questions</Text><Segmented value={guide.mode} options={[{value:'steps',label:'One at a time'},{value:'all',label:'All together'}]} onChange={mode=>setG({mode})}/>
+        <Field multiline label="Opening note (optional)" value={guide.intro} maxLength={2000} onChangeText={intro=>setG({intro})}/>
+        <Toggle value={guide.companion} onChange={companion=>setG({companion})} label="Let my companion talk about an answer when I ask (it never replies on its own)"/>
+        <Note>Changes apply to new entries. Entries you’ve already written keep the questions they were written with.</Note>
+      </View>:null}
       <ErrorLine />
       {journal.revision > 0 ? (
         <View style={{ flexDirection: 'row', gap: 6 }}>
