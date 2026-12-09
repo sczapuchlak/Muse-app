@@ -24,21 +24,22 @@ import { JournalEditor, JournalManager, JournalSettingsSheet, blankJournal } fro
 import { CompanionStudio } from './CompanionStudio';
 import type {JournalPhoto} from './media';
 import { JournalBlankPage } from './BlankPage';
+import { useActiveEntry } from './entryBridge';
 
 export const journalTabs = [{ id: 'today', label: 'Journal' }, { id: 'history', label: 'History' }, { id: 'insights', label: 'Insights' }] as const;
 export type JournalTab = (typeof journalTabs)[number]['id'];
 
 /** A compact dropdown trigger: label + chevron, truncates, selected-state gradient edge from the theme. */
-function Drop({ label, value, icon, tone, onPress, flex }: { label: string; value: string; /** JournalToolbar Menu: the journal's / companion's MuseMark */ icon: string; tone: number; onPress: () => void; flex: number }) {
+function Drop({ label, value, icon, tone, onPress, flex, compact }: { compact?: boolean; label: string; value: string; /** JournalToolbar Menu: the journal's / companion's MuseMark */ icon: string; tone: number; onPress: () => void; flex: number }) {
   const { theme } = useTheme();
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={`${label}: ${value}`} onPress={() => { tap(); onPress(); }}
-      style={({ pressed }) => ({ flex, minWidth: 0, height: 40, borderRadius: radius.md, borderWidth: 1, borderColor: theme.c.border, backgroundColor: withAlpha(theme.c.surface, 0.9), flexDirection: 'row', alignItems: 'center', paddingLeft: 7, paddingRight: 10, gap: 7, opacity: pressed ? 0.7 : 1 })}>
+      style={({ pressed }) => ({ ...(compact ? { width: 62 } : { flex, minWidth: 0 }), height: 40, borderRadius: radius.md, borderWidth: 1, borderColor: theme.c.border, backgroundColor: withAlpha(theme.c.surface, 0.9), flexDirection: 'row', alignItems: 'center', paddingLeft: 7, paddingRight: 10, gap: 7, opacity: pressed ? 0.7 : 1 })}>
       <IconTile name={icon} tone={(((tone - 1) % 8) + 8) % 8 + 1 as MuseTone} size={24} />
-      <View style={{ flex: 1, minWidth: 0 }}>
+      {compact ? null : <View style={{ flex: 1, minWidth: 0 }}>
         <Text variant="meta" tone="muted" style={{ fontSize: 9.5 }} numberOfLines={1}>{label}</Text>
         <Text variant="label" numberOfLines={1} ellipsizeMode="tail" style={{ fontFamily: fonts.uiSemibold, fontSize: 13 }}>{value}</Text>
-      </View>
+      </View>}
       <Icon name="chevron" size={14} />
     </Pressable>
   );
@@ -64,7 +65,7 @@ export function JournalHeader({ state, tab, setTab, journalId, setJournalId,onNe
   const [studio, setStudio] = useState<string | null>(null);
   const [error, setError] = useState('');
   const journal = state ? (state.journals.find((j) => j.id === journalId) ?? primaryJournal(state)) : null;
-  const companion = state ? defaultCompanionFor(state, journal) : null;
+  const entry = useActiveEntry(), companion = entry ? entry.companion : state ? defaultCompanionFor(state, journal) : null;
   async function setDefaultCompanion(id: string) {
     if (!journal) return; setSheet(null);
     try { const saved = await saveJournal(supabase(), profile.id, { ...journal, defaultCompanionId: id }); patchJournal((s) => ({ ...s, journals: s.journals.map((x) => (x.id === saved.id ? saved : x)) })); }
@@ -78,10 +79,11 @@ export function JournalHeader({ state, tab, setTab, journalId, setJournalId,onNe
     <View style={{ gap: 8 }}>
       <ModuleNav ns="journal" value={tab} onChange={setTab} tabs={journalTabs.map((t) => ({ ...t, icon: t.id === 'today' ? 'quill' : t.id === 'history' ? 'openbook' : 'bars' }))} />
       <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
-        <Drop label="Journal" value={journal?.name ?? '—'} icon={journal?.icon ?? 'journal'} tone={journal?.tone ?? 5} flex={1} onPress={() => setSheet('journal')} />
+        <Drop label="Journal" value={journal?.name ?? '—'} icon={journal?.icon ?? 'journal'} tone={journal?.tone ?? 5} flex={entry?.details ? 0 : 1} compact={!!entry?.details} onPress={() => setSheet('journal')} />
         <Drop label="Companion" value={companion?.name ?? 'None'} icon={companion?.icon ?? 'sparkle'} tone={companion?.tone ?? 6} flex={1} onPress={() => setSheet('companion')} />
         <Square icon="plus" label="New entry" onPress={() => onNew?onNew(journal?.id):router.push({ pathname: '/journal/[id]', params: { id: 'new', ...(journal ? { journal: journal.id } : {}) } })} />
         <Square icon="gear" label="Journal settings" onPress={() => setSheet('settings')} />
+        {entry?.details ? <Square icon="more" label="This entry" onPress={entry.details} /> : null}
       </View>
       {error ? <Text variant="meta" tone="urgency">{error}</Text> : null}
       {state ? <>
@@ -93,8 +95,8 @@ export function JournalHeader({ state, tab, setTab, journalId, setJournalId,onNe
           <Row title="Manage journals & companions" leading={<Icon name="notes" size={16} />} onPress={() => setSheet('manager')} />
         </Sheet>
         <Sheet visible={sheet === 'companion'} title="Companion" onClose={() => setSheet(null)}>
-          <Text variant="meta" tone="muted">The companion {journal?.name ?? 'this journal'} starts new entries with.</Text>
-          {activeCompanions(state).map((c, i) => <View key={c.id}>{i ? <Divider /> : null}<Row title={c.name} leading={<IconTile name={c.icon || 'sparkle'} tone={((c.tone - 1) % 8 + 8) % 8 + 1 as MuseTone} size={24} />} detail={c.description || undefined} trailing={c.id === companion?.id ? <Icon name="check" size={18} /> : null} onPress={() => void setDefaultCompanion(c.id)} /></View>)}
+          <Text variant="meta" tone="muted">{entry ? 'Replies from now on use the companion you choose. Earlier replies keep their words.' : `The companion ${journal?.name ?? 'this journal'} starts new entries with.`}</Text>
+          {activeCompanions(state).map((c, i) => <View key={c.id}>{i ? <Divider /> : null}<Row title={c.name} leading={<IconTile name={c.icon || 'sparkle'} tone={((c.tone - 1) % 8 + 8) % 8 + 1 as MuseTone} size={24} />} detail={c.description || undefined} trailing={c.id === companion?.id ? <Icon name="check" size={18} /> : null} onPress={() => { if (entry) { setSheet(null); entry.choose(c); } else void setDefaultCompanion(c.id); }} /></View>)}
           <Divider />
           {companion ? <Row title={`Customize & test ${companion.name}`} leading={<Icon name="edit" size={16} />} onPress={() => { setSheet(null); setStudio(companion.id); }} /> : null}
           <Row title="New companion" leading={<Icon name="plus" size={16} />} onPress={() => { setSheet(null); setStudio('new'); }} />

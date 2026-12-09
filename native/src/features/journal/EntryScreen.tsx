@@ -1,10 +1,14 @@
-import {JournalComposer} from './JournalComposer';
+import {JournalDock,JournalWriter} from './JournalComposer';
+import {setActiveEntry} from './entryBridge';
+import {formatDay} from '@/components/journal/format';
+import {DateField,TimeField} from '@native/components/DateField';
+import {localReadingInstant} from '@/lib/whimsy/books';
 import {PREVIEW} from '@native/data/previewMode';
 import React, { useEffect, useRef, useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { addMessage, completeConversation, createConversation, deleteConversation, loadMessages, refreshConversation, saveDraft, updateMeta,companionVersion,saveGuideState,correctMessage,addBookmark,addMessageImages } from '@/lib/journal/persistence';
+import { redateConversation, addMessage, completeConversation, createConversation, deleteConversation, loadMessages, refreshConversation, saveDraft, updateMeta,companionVersion,saveGuideState,correctMessage,addBookmark,addMessageImages } from '@/lib/journal/persistence';
 import { entryTitle, tagKinds, tagKindSingular, tagLabel, type Conversation, type Message, type Mode, type TagKind,type CompanionVersion, type GuideState,type GuideQuestion,type Correction,type MessageImage,MAX_MESSAGE_IMAGES,anchorHighlight,snapshotOf } from '@/lib/journal/model';
 import type { AiStatus } from '@/lib/journal/ai-client';
 import { Atmosphere, Divider } from '@native/components/Surfaces';
@@ -73,7 +77,7 @@ export function EntryScreen({initial,initialPhotos,embedded=false,onClose,onFilt
   const guideTimer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
   const guideWrites=useRef<Promise<void>>(Promise.resolve());
   const [nextCompanionId, setNextCompanionId] = useState<string | null>(null);
-  const companion: Companion | null = !state ? null : conv ? state.companions.find((c) => c.id === conv.companionId) ?? (conv.status==='draft'&&!conv.messageCount?defaultCompanionFor(state,journal):null) : activeCompanions(state).find((c) => c.id === nextCompanionId) ?? defaultCompanionFor(state, journal);
+  const companion: Companion | null = !state ? null : conv ? state.companions.find((c) => c.id === conv.companionId) ?? (!conv.companionId&&conv.status!=='completed'?defaultCompanionFor(state,journal):null) : activeCompanions(state).find((c) => c.id === nextCompanionId) ?? defaultCompanionFor(state, journal);
   const [messages, setMessages] = useState<DisplayMessage[]>([]);
   const [corrections,setCorrections]=useState<Correction[]>([]);
   const celebrate=useCelebrate();
@@ -97,7 +101,8 @@ export function EntryScreen({initial,initialPhotos,embedded=false,onClose,onFilt
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<{ text: string; retry?: Pending } | null>(null);
   const [note, setNote] = useState('');
-  const [sheet, setSheet] = useState<null | 'companion' | 'details'>(null);
+  const [sheet, setSheet] = useState<null | 'companion' | 'details' | 'date'>(null);
+  const [dDate,setDDate]=useState(''),[dTime,setDTime]=useState(''),writer=useRef<React.ComponentRef<typeof TextInput>>(null),[dictation,setDictation]=useState(false);
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const messageViews=useRef<Record<string,React.ComponentRef<typeof View>|null>>({}),scrollOffset=useRef(0),focused=useRef(''),highlightView=useRef<React.ComponentRef<typeof View>|null>(null);
   function focusRequested(){const mark=state?.bookmarks.find(b=>b.id===params.highlight),id=params.message??mark?.messageId;const message=messages.find(m=>m.id===id),anchored=mark&&message?anchorHighlight(message.body,mark):null,target=anchored?highlightView.current:messageViews.current[id??''];if(!id||focused.current===id||!target)return;requestAnimationFrame(()=>{scroll.current?.measureInWindow((_x,top)=>{target.measureInWindow((_mx,y,_w,h)=>{if(h>0&&scroll.current){focused.current=id;scroll.current.scrollTo({y:Math.max(0,scrollOffset.current+y-top-12),animated:false});}});});});}
@@ -138,7 +143,7 @@ export function EntryScreen({initial,initialPhotos,embedded=false,onClose,onFilt
       const mode: Mode = h < 12 ? 'morning' : h >= 18 ? 'evening' : 'open';
       const localDate = params.date && /^\d{4}-\d{2}-\d{2}$/.test(params.date) && params.date <= today ? params.date : today;
       try {
-        const c = await createConversation(supabase(), profile.id, { id: crypto.randomUUID(), journalId: journal.id, companion: aiEnabled ? companion : null, mode, localDate, timeZone: profile.timeZone, status,continues:pendingReference&&state?.conversations.some(x=>x.id===pendingReference)?(()=>{const source=state.conversations.find(x=>x.id===pendingReference)!;return {id:source.id,title:entryTitle(source),date:source.localDate};})():null,guide:guideSource?{id:guideSource.id,snapshot:snapshotOf(guideSource),state:guideRef.current}:null });
+        const c = await createConversation(supabase(), profile.id, { id: crypto.randomUUID(), journalId: journal.id, companion: ai&&!ai.unavailable&&!aiEnabled ? null : companion, mode, localDate, timeZone: profile.timeZone, status,continues:pendingReference&&state?.conversations.some(x=>x.id===pendingReference)?(()=>{const source=state.conversations.find(x=>x.id===pendingReference)!;return {id:source.id,title:entryTitle(source),date:source.localDate};})():null,guide:guideSource?{id:guideSource.id,snapshot:snapshotOf(guideSource),state:guideRef.current}:null });
         putConversation(c); setConvId(c.id); return c;
       } catch (e) { setError({ text: e instanceof Error ? e.message : 'The entry could not start.' }); creating.current = null; return null; }
     })();
@@ -191,7 +196,7 @@ export function EntryScreen({initial,initialPhotos,embedded=false,onClose,onFilt
       const availability=ai&&!ai.unavailable?ai:await aiStatus();setAi(availability);
       const canReply=reply&&availability.enabled&&!!companion;
       let c=await ensureEntry('active',availability.enabled);if(!c)return false;
-      if(canReply&&companion&&!c.companionId&&c.status==='draft'&&!c.messageCount)c=await switchCompanion(c,companion);
+      if(canReply&&companion&&!c.companionId)c=await switchCompanion(c,companion);
       const body=words||(photos.length===1?'[1 photo]':`[${photos.length} photos]`),signature=JSON.stringify([c.id,body,photos.map(p=>p.key)]);
       if(sendAttempt.current?.signature!==signature)sendAttempt.current={signature,id:crypto.randomUUID()};
       const uploaded=await Promise.all(photos.map((p,i)=>uploadJournalPhoto(p,profile.id,c.id,i)));
@@ -274,6 +279,9 @@ export function EntryScreen({initial,initialPhotos,embedded=false,onClose,onFilt
     else setNextCompanionId(c.id);
   }
 
+  const bridgeChoose=useRef(chooseCompanion);bridgeChoose.current=chooseCompanion;
+  useEffect(()=>{if(!embedded||!open){setActiveEntry(null);return;}setActiveEntry({companion,choose:c=>void bridgeChoose.current(c),details:conv?()=>setSheet('details'):undefined});},[embedded,open,companion,conv?.id]);// eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(()=>()=>setActiveEntry(null),[]);
   if (!state) return <View style={{ flex: 1 }}><Atmosphere /><Loading /></View>;
   if (params.id !== 'new' && !conv && loaded) return <View style={{ flex: 1, paddingTop: insets.top }}><Atmosphere /><Empty icon="journal" title="This entry is gone" action={{ label: 'Back', onPress: goBack }} /></View>;
   const lastUser = [...messages].reverse().find((m) => m.role === 'user');
@@ -281,7 +289,7 @@ export function EntryScreen({initial,initialPhotos,embedded=false,onClose,onFilt
   return (
     <View accessibilityLabel="Journal conversation" style={{ flex: 1,paddingBottom:embedded?88:0 }}>
       {!embedded?<Atmosphere />:null}
-      <View style={{ paddingTop: embedded?2:insets.top + 2, paddingHorizontal: 8, flexDirection: 'row', alignItems: 'center', gap: 2, borderBottomWidth: 0.5, borderColor: theme.c.divider }}>
+      {embedded&&open?null:<View style={{ paddingTop: embedded?2:insets.top + 2, paddingHorizontal: 8, flexDirection: 'row', alignItems: 'center', gap: 2, borderBottomWidth: 0.5, borderColor: theme.c.divider }}>
         <View style={{ transform: [{ rotate: '90deg' }] }}><IconButton icon="chevron" label="Back" color={theme.c.navText} onPress={goBack} /></View>
         <View style={{ flex: 1, paddingVertical: 4 }}>
           <Text variant="heading" numberOfLines={1} style={{ fontFamily: fonts.display, fontSize: 18 }}>{conv ? entryTitle(conv) : 'New entry'}</Text>
@@ -295,18 +303,21 @@ export function EntryScreen({initial,initialPhotos,embedded=false,onClose,onFilt
           </Pressable>
         ) : null}
         {conv ? <IconButton icon="info" label="Entry details" onPress={() => setSheet('details')} /> : null}
-      </View>
+      </View>}
       {!open?<View style={{paddingHorizontal:layout.gutter,paddingVertical:8}}><MuseSegmented label="Saved Journal entry" value={entryTab} options={[{id:'conversation',label:'Conversation'},{id:'analysis',label:'Analysis'}]} onChange={setEntryTab}/></View>:null}
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}><DailyCard fill tone={journal?.tone??5} style={{marginHorizontal:layout.gutter,marginBottom:8}}>
         <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 0, paddingVertical: 12, gap: 24 }}
           onScroll={event=>{scrollOffset.current=event.nativeEvent.contentOffset.y;}} scrollEventThrottle={16} keyboardDismissMode="interactive" keyboardShouldPersistTaps="handled" onContentSizeChange={() => {if(open)scroll.current?.scrollToEnd({ animated: false });}}>
           <EntryContext conversation={conv} pendingId={pendingReference} sourceName={provenance.source} error={provenance.error} onOpen={openEntry} onContinue={continueEntry} onDrop={()=>{if(conv)void updateMeta(supabase(),profile.id,{...conv,continuesId:null,continuesTitle:'',continuesDate:null}).then(putConversation).catch(e=>setError({text:e instanceof Error?e.message:'The reference could not be removed.'}));else setPendingReference(null);}}/>
           {!open&&entryTab==='analysis'&&conv?<EntryAnalysis conversation={conv} ai={!!ai?.enabled} onFilter={onFilter}/>:<>
+          {open&&(messages.length||stream!==null)?<Pressable accessibilityRole="button" accessibilityLabel="Change date & time" hitSlop={6} onPress={()=>{if(!conv)return;setDDate(conv.localDate);setDTime(clock24(conv.startedAt,conv.timeZone));setSheet('date');}} style={{alignSelf:'center',flexDirection:'row',alignItems:'center',gap:6,marginTop:6}}>
+            <Text variant="eyebrow" tone="muted">{formatDay(conv?.localDate??today)}{conv?` · ${clock12(conv.startedAt,conv.timeZone)}`:''}</Text><View style={{opacity:.55}}><Icon name="edit" size={12} color={theme.c.muted}/></View>
+          </Pressable>:null}
           {!loaded ? <Loading /> : null}
           {guide&&open?<GuidedEntry guide={guide} state={guideState} onState={updateGuide} messages={messages} timeZone={profile.timeZone} bookmarks={state.bookmarks} journalTone={journal?.tone??5} who={companion?{name:companion.name,icon:companion.icon,tone:companion.tone}:null} canTalk={!!guide.companion&&aiOn} busy={sending||stream!==null} onTalk={(q,t)=>void talkAbout(q,t)} onFinish={()=>setConfirmFinish(true)}/>:null}
           {(guide&&open?[]:messages).map(m=>{const v=m.companionVersionId?versions[m.companionVersionId]:null,c=state.companions.find(c=>c.id===(v?.companionId??conv?.companionId));return <View key={m.rowKey??m.id} ref={view=>{messageViews.current[m.id]=view;}} onLayout={focusRequested}><JournalMessage message={m} focusHighlightId={params.highlight} onFocusTarget={view=>{highlightView.current=view;if(view)focusRequested();}} hideTime={provenance.timeUnknown} onHighlight={!open?highlightSelection:undefined} onReattach={open&&!guide?reattach:undefined} onActions={!open?openMessageActions:undefined} timeZone={profile.timeZone} bookmarks={state.bookmarks} journalTone={journal?.tone??5} who={m.role==='assistant'?{name:v?.name||conv?.companionName||c?.name||'Companion',icon:c?.icon??'sparkle',tone:c?.tone??5}:null}/></View>;})}
           {!open&&corrections.length?<View style={{gap:10}}><Button compact kind="ghost" label={`Original wording of ${corrections.length} corrected ${corrections.length===1?'message':'messages'}`} onPress={()=>setShowOriginals(!showOriginals)}/>{showOriginals?corrections.map(x=><View key={x.id} style={{gap:6,paddingLeft:14,borderLeftWidth:2,borderColor:theme.c.border}}><Text variant="meta" tone="muted">Before {new Date(x.correctedAt).toLocaleString('en-US',{timeZone:profile.timeZone})}</Text><Text selectable variant="quote">{x.previousBody}</Text></View>):null}</View>:null}
-          {stream === '' ? <Text accessibilityLiveRegion="polite" tone="muted">{short(companion)} is thinking…</Text> : stream !== null ? <JournalMessage key={streamKey.current} message={{id:streamKey.current,conversationId:convId??'',role:'assistant',body:stream||'…',createdAt:streamStarted.current,localDate:today,replyTo:null,companionVersionId:conv?.companionVersionId??null,model:null,correctedAt:null}} timeZone={profile.timeZone} bookmarks={state.bookmarks} journalTone={journal?.tone??5} who={{name:companion?.name??'Companion',icon:companion?.icon??'sparkle',tone:companion?.tone??5}} live/> : null}
+          {stream === '' ? <View accessibilityLiveRegion="polite" style={{flexDirection:'row',alignItems:'center',gap:10}}><Icon name="sparkle" size={14} color={theme.c.primary}/><Text style={{fontFamily:fonts.editorial,fontStyle:'italic',fontSize:13.8,color:theme.c.muted}}>{companion?.name??'Your companion'} is thinking…</Text></View> : stream !== null ? <JournalMessage key={streamKey.current} message={{id:streamKey.current,conversationId:convId??'',role:'assistant',body:stream||'…',createdAt:streamStarted.current,localDate:today,replyTo:null,companionVersionId:conv?.companionVersionId??null,model:null,correctedAt:null}} timeZone={profile.timeZone} bookmarks={state.bookmarks} journalTone={journal?.tone??5} who={{name:companion?.name??'Companion',icon:companion?.icon??'sparkle',tone:companion?.tone??5}} live/> : null}
           {loaded && !guide && !messages.length && stream === null ? <Text variant="quote" tone="muted" center style={{ marginTop: 30 }}>{aiOn ? `${short(companion)} is listening.` : 'This page is just for you.'}</Text> : null}
           {note ? <Text variant="meta" tone="muted" center>{note}</Text> : null}
           {error ? (
@@ -319,25 +330,34 @@ export function EntryScreen({initial,initialPhotos,embedded=false,onClose,onFilt
           {!guide&&open&&ai?.enabled&&!companion?<MuseButton label="Choose a companion" onPress={()=>setSheet('companion')}/>:null}
           {!guide && unanswered && !error ? <Button compact kind="ghost" label={`Ask ${short(companion)} to reply`} onPress={() => conv && lastUser && void ask(conv.id, { kind: 'reply', messageId: lastUser.id })} /> : null}
           {!open&&conv?<EntryPhotos conversation={conv}/>:null}
+          {open&&!guide?<View style={{gap:8}}>
+            {photos.length?<ScrollView horizontal accessibilityLabel="Photos to send" contentContainerStyle={{gap:8,paddingVertical:2}}>{photos.map(p=><View key={p.key} style={{width:72,height:72,borderRadius:12,overflow:'hidden',borderWidth:1,borderColor:theme.c.border}}><PrivatePhoto path={p.thumbnailUri} alt="Photo to send" height={72}/><Pressable accessibilityRole="button" accessibilityLabel="Remove this photo" onPress={()=>setPhotos(list=>list.filter(x=>x.key!==p.key))} style={{position:'absolute',right:4,top:4,width:24,height:24,borderRadius:12,backgroundColor:'rgba(0,0,0,.62)',alignItems:'center',justifyContent:'center'}}><Text style={{color:'#fff',fontSize:16,lineHeight:18}}>×</Text></Pressable></View>)}</ScrollView>:null}
+            <JournalWriter ref={writer} value={text} onChange={t=>{setDictation(false);typing(t);}} label="Write or dictate" tone={journal?.tone??5} disabled={!loaded}
+              placeholder={messages.length?'Keep going… (type or dictate)':(conv?.mode??'open')==='morning'?'How are you starting the day?':(conv?.mode??'open')==='evening'?'How was today?':'What’s on your mind? Type or dictate…'}/>
+          </View>:null}
           </>}
         </ScrollView>
         {open && !guide ? (
-          <View style={{ paddingHorizontal: 0, paddingTop: 4, paddingBottom: 4, gap: 4 }}>
-            {photos.length?<ScrollView horizontal accessibilityLabel="Photos to send" contentContainerStyle={{gap:8,paddingVertical:4}}>{photos.map(p=><View key={p.key} style={{width:64,height:64,borderRadius:12,overflow:'hidden',borderWidth:1,borderColor:theme.c.border}}><PrivatePhoto path={p.thumbnailUri} alt="Photo to send" height={64}/><View style={{position:'absolute',right:0,top:0,backgroundColor:'rgba(0,0,0,.62)',borderRadius:999}}><IconButton icon="close" label="Remove this photo" color="#fff" onPress={()=>setPhotos(list=>list.filter(x=>x.key!==p.key))}/></View></View>)}</ScrollView>:null}
-            <JournalComposer value={text} onChange={typing} label="Your words" placeholder={messages.length?'Keep going… (type or dictate)':'What’s on your mind? Type or dictate…'} onSend={()=>void send()} onPhotos={()=>void addPhotos()} photoCount={photos.length} busy={sending||stream!==null} photoBusy={picking} onFinish={conv&&messages.some(m=>m.role==='user')?()=>setConfirmFinish(true):undefined} status={stream!==null?`${short(companion)} is thinking…`:sending?'Saving…':ai?.unavailable??undefined}/>
-
+          <View style={{ borderTopWidth: 1, borderColor: withAlpha(theme.c.text, 0.12), paddingTop: 10, marginTop: 4, gap: 10 }}>
+            {confirmFinish?<RingFinish><Text style={{fontFamily:fonts.editorial,fontStyle:'italic',fontSize:20.8,color:theme.c.text,marginBottom:4}}>Finish this entry?</Text><Text style={{fontSize:16,lineHeight:24,color:theme.c.text}}>It’s saved already. Finishing closes the conversation{ai?.enabled&&state.prefs.analysisAuto?' and writes a short analysis you can edit':''}, then gives you a fresh page.</Text>
+              <View style={{flexDirection:'row',gap:8,marginTop:10}}><MuseButton label="Keep talking" height={44} disabled={sending} onPress={()=>setConfirmFinish(false)}/><MuseButton primary label="Finish & save" height={44} disabled={sending||picking||stream!==null} onPress={()=>void finish()}/></View>
+              {error?<Text tone="urgency">{error.text}</Text>:null}</RingFinish>:null}
+            <JournalDock onSend={()=>void send()} onPhotos={()=>void addPhotos()} onMic={()=>{writer.current?.focus();setDictation(true);}} photoCount={photos.length} busy={sending||stream!==null} photoBusy={picking}
+              canSend={!!text.trim()||photos.length>0} sendLabel={messages.some(m=>m.role==='user')?(aiOn?'Go deeper':'Add to entry'):'Send'}
+              secondary={conv&&messages.some(m=>m.role==='user')?{label:'Finish entry',disabled:sending||stream!==null||confirmFinish,onPress:()=>setConfirmFinish(true)}:undefined}
+              hint={dictation?'Use the microphone on your keyboard to dictate.':ai?.unavailable??undefined}/>
+            {ai?.enabled&&ai.allowance?.warning?<Text variant="meta" tone="muted">{ai.allowance.exhausted?'This month’s AI budget is used up, so replies are paused. Writing still saves.':`You’ve used $${ai.allowance.spentMonth.toFixed(2)} of this month’s $${ai.allowance.monthlyLimit.toFixed(2)} AI budget.`}</Text>:null}
           </View>
         ) : null}
       </DailyCard></KeyboardAvoidingView>
-      <Sheet visible={confirmFinish} title="Finish this entry" onClose={()=>{if(!sending)setConfirmFinish(false);}}>
-        <Text><Text style={{fontFamily:fonts.uiBold}}>Finish this entry?</Text> It’s saved already. Finishing closes the conversation{ai?.enabled&&state.prefs.analysisAuto?' and writes a short analysis you can edit':''}, then gives you a fresh page.</Text>
-        <View style={{flexDirection:'row',gap:8}}><MuseButton label="Keep talking" disabled={sending} onPress={()=>setConfirmFinish(false)}/><MuseButton primary label="Finish & save" disabled={sending||picking||stream!==null} onPress={()=>void finish()}/></View>
-        {error?<Text tone="urgency">{error.text}</Text>:null}
-      </Sheet>
       {messageAction?<Sheet visible={true} title={messageAction?.view==='correct'?'Correct a dictation slip':messageAction?.view==='highlight'?'Highlight a passage':messageAction?.view==='discover'?'Save as an Inner World discovery':'Message options'} onClose={()=>{if(!actionBusy)setMessageAction(null);}} doneLabel={discoveryDone?'Done':messageAction?.view==='discover'?'Save discovery':messageAction?.view==='correct'?'Save correction':messageAction?.view==='highlight'?'Save highlight':'Done'} onDone={()=>{if(messageAction?.view==='menu'||discoveryDone)setMessageAction(null);else void saveMessageAction();}} doneDisabled={actionBusy||!discoveryDone&&(messageAction?.view==='discover'?!discoveryTitle.trim():messageAction?.view!=='menu'&&(!actionText.trim()||messageAction?.view==='correct'&&actionText.trim()===messageAction.message.body))}>
         {discoveryDone?<><Text>Saved to {categoryInfo[discoveryCategory].title} in Inner Compass, with a link back to this entry.</Text><Button label="Open Inner Compass" onPress={()=>{setMessageAction(null);router.push({pathname:'/envision',params:{view:'inner-compass'}});}}/></>:messageAction?.view==='discover'?<><ChoiceMenu label="Collection" value={discoveryCategory} options={categories.map(id=>({id,label:categoryInfo[id].title}))} onSelect={setDiscoveryCategory}/><Field label={categoryInfo[discoveryCategory].statement} value={discoveryTitle} onChangeText={setDiscoveryTitle} maxLength={300} placeholder={categoryInfo[discoveryCategory].statementPlaceholder}/><Field label={categoryInfo[discoveryCategory].meaning} multiline value={actionText} onChangeText={setActionText} maxLength={4000}/></>:messageAction?.view==='menu'?<><Row title="Highlight…" onPress={()=>setMessageAction(a=>a?{...a,view:'highlight'}:null)}/>{messageAction.message.role==='user'?<Row title="Correct a dictation slip" onPress={()=>{setActionText(messageAction.message.body);setMessageAction(a=>a?{...a,view:'correct'}:null);}}/>:null}{messageAction.message.role==='user'?<Row title="Save as an Inner World discovery" onPress={()=>setMessageAction(a=>a?{...a,view:'discover'}:null)}/>:null}</>:messageAction?.view==='correct'?<><Text tone="muted">Fix what dictation got wrong. Muse keeps your original wording with the entry, and the companion’s replies stay as they were.</Text><Field multiline label="Corrected message" value={actionText} maxLength={100000} onChangeText={setActionText} style={{minHeight:200}}/></>:<><Text tone="muted">Trim it to the words you want to keep.</Text><Field multiline label="The passage" value={actionText} maxLength={4000} onChangeText={setActionText}/><Field multiline label="Why it matters (optional)" value={actionNote} maxLength={2000} onChangeText={setActionNote} placeholder="A note for future you"/></>}
         {actionError?<Text accessibilityRole="alert" tone="urgency">{actionError}</Text>:null}
       </Sheet>:null}
+      <Sheet visible={sheet==='date'} title="Change date & time" onClose={()=>setSheet(null)} doneLabel="Save" doneDisabled={sending||!dDate||dDate>today} onDone={()=>{if(!conv)return;void redateConversation(supabase(),conv,dDate,dTime?localReadingInstant(dDate,dTime,conv.timeZone):null).then(c=>{putConversation(c);setSheet(null);}).catch(e=>setError({text:e instanceof Error?e.message:'The entry could not be moved.'}));}}>
+        <DateField label="Entry date" value={dDate} onChange={d=>d&&setDDate(d)}/><TimeField label="Entry time" value={dTime} onChange={t=>setDTime(t??'')}/>
+        <Text tone="muted">The entry, its streak day and its place in History move to this day. Your words keep the time you actually wrote them.</Text>
+      </Sheet>
       <Sheet visible={sheet === 'companion'} title="Companion" onClose={() => setSheet(null)}>
         {activeCompanions(state).map((c, i) => (
           <View key={c.id}>{i ? <Divider /> : null}
@@ -381,3 +401,8 @@ function DetailsSheet({ visible, conv, onClose, onError,onDeleted }: { visible: 
     </Sheet>
   );
 }
+
+const clock12=(iso:string,timeZone:string)=>{try{return new Intl.DateTimeFormat('en-US',{timeZone,hour:'numeric',minute:'2-digit'}).format(new Date(iso));}catch{return '';}};
+const clock24=(iso:string,timeZone:string)=>{try{return new Intl.DateTimeFormat('en-GB',{timeZone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(iso));}catch{return '';}};
+/** `.mj-live-compose .mj-finish`: the journal's gradient ring around a floating card. */
+function RingFinish({children}:{children:React.ReactNode}){const {theme}=useTheme();return <View accessibilityLabel="Finish this entry" style={{borderRadius:18,padding:1,backgroundColor:theme.c.primary,shadowColor:theme.c.primary,shadowOpacity:.35,shadowRadius:22,shadowOffset:{width:0,height:12}}}><View style={{borderRadius:17,paddingVertical:18,paddingHorizontal:20,backgroundColor:theme.c.surface}}>{children}</View></View>;}
