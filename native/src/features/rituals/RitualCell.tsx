@@ -75,16 +75,18 @@ export function RitualWeekCell({ ritual, date, today, accent, size = 44, view, o
       onPress={() => { if (ritual.type === 'checkbox') { if (cell.status !== 'complete') success(); else tap(); record(null, true); } else { tap(); onEdit(ritual, date); } }}
       style={{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', opacity: cell.status === 'upcoming' ? 0.65 : 1,
         borderWidth: cell.status === 'partial' ? 0 : 1, borderStyle: dashed ? 'dashed' : 'solid',
-        borderColor: complete ? c.edge : cell.status === 'logged' ? c.selectedBorder : c.planningTaskBorder,
+        borderColor: complete ? edge : cell.status === 'logged' ? c.selectedBorder : c.planningTaskBorder,
         backgroundColor: complete || cell.status === 'partial' || dashed ? 'transparent' : cell.status === 'missed' ? c.surfaceSubtle : c.surfaceControl,
         // Rituals.css complete: the outer glow is 0 0 10px var(--wash-purple) (a CSS box-shadow, not a square RN shadow).
         ...(complete ? { boxShadow: `0 0 10px ${c.washSecondary}` } : null) }}>
       {complete ? (
-        // --completion-gradient (135deg, progress start → middle 48% → end), under the two radial layers exactly as
-        // Rituals.css stacks them: a soft shadow at 50% 55% fading by 88% and a highlight at 27% 16% fading by 47%
-        // (CSS ellipses size to the farthest corner, hence the radii). Inset edge light and under-shadow sit on top.
+        // Inside a ritual group (Rituals.css :is(.muse-ritual-group,.muse-little-group)) --completion-gradient is the
+        // group's accent: 140deg from accent 65% mixed with secondary to the accent, edged in the accent. Over it the
+        // two radial layers exactly as Rituals.css stacks them: a soft shadow at 50% 55% fading by 88% and a highlight
+        // at 27% 16% fading by 47% (CSS ellipses size to the farthest corner, hence the radii); inset edge light and
+        // under-shadow on top.
         <View style={{ position: 'absolute', inset: 0, borderRadius: size / 2, overflow: 'hidden' }}>
-          <LinearGradient colors={[c.progress1, c.progress2, c.progress3]} locations={[0, 0.48, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: 'absolute', inset: 0 }} />
+          <LinearGradient colors={[mixColor(edge, 0.65, c.secondary), edge]} start={{ x: 0.18, y: 0 }} end={{ x: 0.82, y: 1 }} style={{ position: 'absolute', inset: 0 }} />
           <Svg width={size} height={size} style={{ position: 'absolute' }}>
             <Defs>
               <RadialGradient id={`s${id}`} cx="50%" cy="55%" r="75%" rx="71%" ry="78%"><Stop offset="0" stopColor={c.completionShadow} /><Stop offset="0.88" stopColor={c.completionShadow} stopOpacity={0} /></RadialGradient>
@@ -97,7 +99,7 @@ export function RitualWeekCell({ ritual, date, today, accent, size = 44, view, o
       ) : null}
       <View style={{ zIndex: 1, alignItems: 'center', justifyContent: 'center' }}>{inner}</View>
       {complete && ritual.type !== 'checkbox' && ritual.type !== 'category' ? (
-        <View style={{ position: 'absolute', zIndex: 2, top: -2, right: -2, width: 17, height: 17, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: c.completionBadge, borderWidth: 1, borderColor: c.edge, boxShadow: `0 1px 3px ${c.completionShadow}` }}><Icon name="check" size={11} color={c.completionCheck} strokeWidth={2.4} /></View>
+        <View style={{ position: 'absolute', zIndex: 2, top: -2, right: -2, width: 17, height: 17, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: c.completionBadge, borderWidth: 1, borderColor: edge, boxShadow: `0 1px 3px ${c.completionShadow}` }}><Icon name="check" size={11} color={c.completionCheck} strokeWidth={2.4} /></View>
       ) : null}
     </SparkPressable>
   );
