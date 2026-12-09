@@ -34,10 +34,10 @@ export function FortuneObject({ kind, revealed, animating, charge = 0, disabled,
   const range = (inputRange: number[], outputRange: (number | string)[]) => p.interpolate({ inputRange, outputRange: outputRange as never });
 
   const defs = <Defs>
-    <LinearGradient id="fo-gold" x1="0" y1="0" x2=".8" y2="1"><Stop offset="0" stopColor="#fff0bb" /><Stop offset=".36" stopColor="#edbd65" /><Stop offset=".72" stopColor="#c47a30" /><Stop offset="1" stopColor="#754018" /></LinearGradient>
+    <LinearGradient id="fo-gold" x1="0" y1="0" x2=".8" y2="1"><Stop offset="0" stopColor="#fff0bb" /><Stop offset="0.36" stopColor="#edbd65" /><Stop offset="0.72" stopColor="#c47a30" /><Stop offset="1" stopColor="#754018" /></LinearGradient>
     <LinearGradient id="fo-paper" x1="0" y1="0" x2=".3" y2="1"><Stop offset="0" stopColor="#fff8e3" /><Stop offset="1" stopColor="#e7cf9c" /></LinearGradient>
-    <RadialGradient id="fo-orb" cx=".32" cy=".24" r=".8"><Stop offset="0" stopColor="#fff" stopOpacity={0.8} /><Stop offset=".15" stopColor={c.secondary} stopOpacity={0.65} /><Stop offset=".5" stopColor={c.primary} stopOpacity={0.3} /><Stop offset=".82" stopColor={c.secondary} stopOpacity={0.55} /><Stop offset="1" stopColor="#080e20" stopOpacity={0.95} /></RadialGradient>
-    <LinearGradient id="fo-wood" x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor={c.secondary} stopOpacity={0.34} /><Stop offset=".5" stopColor={c.surfaceRaised} /><Stop offset="1" stopColor={c.primary} stopOpacity={0.32} /></LinearGradient>
+    <RadialGradient id="fo-orb" cx=".32" cy=".24" r=".8"><Stop offset="0" stopColor="#fff" stopOpacity={0.8} /><Stop offset="0.15" stopColor={c.secondary} stopOpacity={0.65} /><Stop offset="0.5" stopColor={c.primary} stopOpacity={0.3} /><Stop offset="0.82" stopColor={c.secondary} stopOpacity={0.55} /><Stop offset="1" stopColor="#080e20" stopOpacity={0.95} /></RadialGradient>
+    <LinearGradient id="fo-wood" x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor={c.secondary} stopOpacity={0.34} /><Stop offset="0.5" stopColor={c.surfaceRaised} /><Stop offset="1" stopColor={c.primary} stopOpacity={0.32} /></LinearGradient>
   </Defs>;
   const svg = (children: React.ReactNode) => <Svg width={width} height={H} viewBox={VB}>{defs}{children}</Svg>;
   const layer = ({ origin, children, style }: Layer, key: string) => <Animated.View key={key} pointerEvents="none" style={[{ position: 'absolute', left: 0, top: 0, width, height: H, transformOrigin: `${origin[0] / 3}% ${origin[1] / 2.2}%` } as never, style]}>{svg(children)}</Animated.View>;

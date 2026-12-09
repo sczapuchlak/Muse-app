@@ -22,7 +22,7 @@ export function SpaceScene({ kind, seed,colors,height=110 }: { kind: string; see
   const id = useId().replace(/:/g, ""), h = hash(seed), sunX = 70 + (h % 260), sunY = 30 + (h >> 4) % 14, p = (h >> 8) % 2;
   return <Svg width="100%" height={height} viewBox="0 0 400 120" preserveAspectRatio="xMidYMid slice" pointerEvents="none">
     <Defs>
-      <LinearGradient id={`${id}-sky`} x1="0" y1="0" x2="0.35" y2="1"><Stop offset="0" stopColor={mixColor(a,.7,"#ffffff")} /><Stop offset=".55" stopColor={mixColor(a,.55,b)} /><Stop offset="1" stopColor={b} /></LinearGradient>
+      <LinearGradient id={`${id}-sky`} x1="0" y1="0" x2="0.35" y2="1"><Stop offset="0" stopColor={mixColor(a,.7,"#ffffff")} /><Stop offset="0.55" stopColor={mixColor(a,.55,b)} /><Stop offset="1" stopColor={b} /></LinearGradient>
       <RadialGradient id={`${id}-glow`}><Stop offset="0" stopColor="#ffffff" stopOpacity={.55} /><Stop offset="1" stopColor="#ffffff" stopOpacity={0} /></RadialGradient>
     </Defs>
     <Rect width="400" height="120" fill={`url(#${id}-sky)`} />

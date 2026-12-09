@@ -28,7 +28,7 @@ const accents:[number,number,number][]=[[40,96,3.2],[180,96,3.2],[40,H-96,3.2],[
 const sky=Array.from({length:95},(_,i)=>{const r=(n:number)=>{const v=Math.sin((i+1)*n)*43758.5453;return v-Math.floor(v);};return {x:f(16+r(12.9898)*(W-32)),y:f(16+r(78.233)*(H-32)),r:f(.35+r(37.719)*1.05),o:f(.35+r(94.673)*.65)};});
 const corners:[number,number][]=[[1,1],[-1,1],[1,-1],[-1,-1]];
 function Phases({y,line}:{y:number;line:string}){
- return <>{[-36,-18,0,18,36].map((dx,j)=>{const x=cx+dx,r=j===2?6.5:j===1||j===3?5:3.8;if(j===2)return <Circle key={j} cx={x} cy={y} r={r} fill={line}/>;const sweep=j<2?1:0,inner=f(r*(j===1||j===3?.35:.95));return <G key={j}><Circle cx={x} cy={y} r={r} fill="none" stroke={line} strokeWidth=".8"/><Path d={`M${x} ${y-r}A${r} ${r} 0 0 ${sweep} ${x} ${y+r}A${inner} ${r} 0 0 ${1-sweep} ${x} ${y-r}Z`} fill={line}/></G>;})}</>;
+ return <>{[-36,-18,0,18,36].map((dx,j)=>{const x=cx+dx,r=j===2?6.5:j===1||j===3?5:3.8;if(j===2)return <Circle key={j} cx={x} cy={y} r={r} fill={line}/>;const sweep=j<2?1:0,inner=f(r*(j===1||j===3?.35:.95));return <G key={j}><Circle cx={x} cy={y} r={r} fill="none" stroke={line} strokeWidth="0.8"/><Path d={`M${x} ${y-r}A${r} ${r} 0 0 ${sweep} ${x} ${y+r}A${inner} ${r} 0 0 ${1-sweep} ${x} ${y-r}Z`} fill={line}/></G>;})}</>;
 }
 
 /** Decorative by default; pass `label` where the card back is the only content of a control. */
@@ -37,36 +37,36 @@ export function TarotCardBack({style='midnight',label,width=110,height=187}:{sty
  const starry=finish==='starry'||finish==='hologram';
  return <Svg viewBox={`0 0 ${W} ${H}`} accessibilityLabel={label} accessibilityElementsHidden={!label} width={width} height={height} preserveAspectRatio="xMidYMid slice">
   <Defs>
-   <LinearGradient id={`bg${id}`} x1="0" y1="0" x2="1" y2="1"><Stop stopColor={p.bg[0]}/><Stop offset=".5" stopColor={p.bg[1]}/><Stop offset="1" stopColor={p.bg[2]}/></LinearGradient>
-   <RadialGradient id={`gw${id}`}><Stop stopColor={p.glow} stopOpacity=".55"/><Stop offset=".55" stopColor={p.glow} stopOpacity=".16"/><Stop offset="1" stopColor={p.glow} stopOpacity="0"/></RadialGradient>
-   <LinearGradient id={`ln${id}`} x1="0" y1="0" x2="1" y2="1"><Stop stopColor={p.line[0]}/><Stop offset=".45" stopColor={p.line[1]}/><Stop offset="1" stopColor={p.line[2]}/></LinearGradient>
-   <LinearGradient id={`fl${id}`} x1="0" y1="0" x2="1" y2="1"><Stop stopColor={p.foil[0]}/><Stop offset=".5" stopColor={p.foil[1]}/><Stop offset="1" stopColor={p.foil[2]}/></LinearGradient>
-   <LinearGradient id={`hg${id}`} x1="0" y1="0" x2="1" y2="1"><Stop stopColor="#7ef0ff"/><Stop offset=".2" stopColor="#b79bff"/><Stop offset=".4" stopColor="#ff9fd6"/><Stop offset=".6" stopColor="#ffe98a"/><Stop offset=".8" stopColor="#8dffc7"/><Stop offset="1" stopColor="#7ecbff"/></LinearGradient>
-   <LinearGradient id={`sh${id}`} x1="0" y1="0" x2="1" y2="0"><Stop stopColor="#fff" stopOpacity="0"/><Stop offset=".5" stopColor="#fff" stopOpacity=".7"/><Stop offset="1" stopColor="#fff" stopOpacity="0"/></LinearGradient>
-   <RadialGradient id={`mw${id}`}><Stop stopColor={p.foil[1]} stopOpacity=".5"/><Stop offset="1" stopColor={p.foil[1]} stopOpacity="0"/></RadialGradient>
-   <Pattern id={`lt${id}`} width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><Path d="M0 0h14M0 0v14" stroke={p.lattice} strokeOpacity=".13" strokeWidth=".7" fill="none"/><Circle cx="7" cy="7" r=".7" fill={p.line[1]} fillOpacity=".35"/></Pattern>
+   <LinearGradient id={`bg${id}`} x1="0" y1="0" x2="1" y2="1"><Stop stopColor={p.bg[0]}/><Stop offset="0.5" stopColor={p.bg[1]}/><Stop offset="1" stopColor={p.bg[2]}/></LinearGradient>
+   <RadialGradient id={`gw${id}`}><Stop stopColor={p.glow} stopOpacity="0.55"/><Stop offset="0.55" stopColor={p.glow} stopOpacity="0.16"/><Stop offset="1" stopColor={p.glow} stopOpacity="0"/></RadialGradient>
+   <LinearGradient id={`ln${id}`} x1="0" y1="0" x2="1" y2="1"><Stop stopColor={p.line[0]}/><Stop offset="0.45" stopColor={p.line[1]}/><Stop offset="1" stopColor={p.line[2]}/></LinearGradient>
+   <LinearGradient id={`fl${id}`} x1="0" y1="0" x2="1" y2="1"><Stop stopColor={p.foil[0]}/><Stop offset="0.5" stopColor={p.foil[1]}/><Stop offset="1" stopColor={p.foil[2]}/></LinearGradient>
+   <LinearGradient id={`hg${id}`} x1="0" y1="0" x2="1" y2="1"><Stop stopColor="#7ef0ff"/><Stop offset="0.2" stopColor="#b79bff"/><Stop offset="0.4" stopColor="#ff9fd6"/><Stop offset="0.6" stopColor="#ffe98a"/><Stop offset="0.8" stopColor="#8dffc7"/><Stop offset="1" stopColor="#7ecbff"/></LinearGradient>
+   <LinearGradient id={`sh${id}`} x1="0" y1="0" x2="1" y2="0"><Stop stopColor="#fff" stopOpacity="0"/><Stop offset="0.5" stopColor="#fff" stopOpacity="0.7"/><Stop offset="1" stopColor="#fff" stopOpacity="0"/></LinearGradient>
+   <RadialGradient id={`mw${id}`}><Stop stopColor={p.foil[1]} stopOpacity="0.5"/><Stop offset="1" stopColor={p.foil[1]} stopOpacity="0"/></RadialGradient>
+   <Pattern id={`lt${id}`} width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><Path d="M0 0h14M0 0v14" stroke={p.lattice} strokeOpacity="0.13" strokeWidth="0.7" fill="none"/><Circle cx="7" cy="7" r=".7" fill={p.line[1]} fillOpacity="0.35"/></Pattern>
    <ClipPath id={`cp${id}`}><Rect width={W} height={H} rx="12"/></ClipPath>
   </Defs>
   <G clipPath={u('cp')}>
    <Rect width={W} height={H} fill={u('bg')}/>
-   {finish==='hologram'&&<Rect width={W} height={H} fill={u('hg')} opacity=".62"/>}
+   {finish==='hologram'&&<Rect width={W} height={H} fill={u('hg')} opacity="0.62"/>}
    {starry?<><Ellipse cx={cx} cy={cy} rx="170" ry="46" fill={u('mw')} transform={`rotate(-58 ${cx} ${cy})`}/>{sky.map((s,i)=><Circle key={i} cx={s.x} cy={s.y} r={s.r} fill={finish==='hologram'?p.line[i%3]:'#fff'} fillOpacity={s.o}/>)}</>:<Rect x="13" y="13" width={W-26} height={H-26} rx="7" fill={u('lt')}/>}
    <Ellipse cx={cx} cy={cy} rx="105" ry="150" fill={u('gw')}/>
    <Rect x="6.5" y="6.5" width={W-13} height={H-13} rx="9" fill="none" stroke={line} strokeWidth="1.4"/>
-   <Rect x="12.5" y="12.5" width={W-25} height={H-25} rx="6" fill="none" stroke={line} strokeOpacity=".55" strokeWidth=".7"/>
-   {corners.map(([sx,sy])=>{const x0=sx===1?13:W-13,y0=sy===1?13:H-13,sw=sx*sy===1?1:0;return <G key={`${sx}${sy}`}><Path d={`M${x0+sx*30} ${y0}A30 30 0 0 ${sw} ${x0} ${y0+sy*30}`} fill="none" stroke={line} strokeWidth=".9"/><Path d={`M${x0+sx*20} ${y0}A20 20 0 0 ${sw} ${x0} ${y0+sy*20}`} fill="none" stroke={line} strokeOpacity=".6" strokeWidth=".6"/><Polygon points={star(x0+sx*11,y0+sy*11,5.5)} fill={line}/></G>;})}
-   <Path d={rays} stroke={line} strokeWidth=".8" strokeOpacity=".8" strokeLinecap="round"/>
-   <Circle cx={cx} cy={cy} r="80" fill="none" stroke={line} strokeWidth=".8"/>
-   <Circle cx={cx} cy={cy} r="84" fill="none" stroke={line} strokeOpacity=".5" strokeWidth=".5" strokeDasharray="1.5 4"/>
-   <Circle cx={cx} cy={cy} r="47" fill={p.core} fillOpacity=".55" stroke={foil} strokeWidth="1"/>
-   <Circle cx={cx} cy={cy} r="42" fill="none" stroke={foil} strokeOpacity=".5" strokeWidth=".5"/>
+   <Rect x="12.5" y="12.5" width={W-25} height={H-25} rx="6" fill="none" stroke={line} strokeOpacity="0.55" strokeWidth="0.7"/>
+   {corners.map(([sx,sy])=>{const x0=sx===1?13:W-13,y0=sy===1?13:H-13,sw=sx*sy===1?1:0;return <G key={`${sx}${sy}`}><Path d={`M${x0+sx*30} ${y0}A30 30 0 0 ${sw} ${x0} ${y0+sy*30}`} fill="none" stroke={line} strokeWidth="0.9"/><Path d={`M${x0+sx*20} ${y0}A20 20 0 0 ${sw} ${x0} ${y0+sy*20}`} fill="none" stroke={line} strokeOpacity="0.6" strokeWidth="0.6"/><Polygon points={star(x0+sx*11,y0+sy*11,5.5)} fill={line}/></G>;})}
+   <Path d={rays} stroke={line} strokeWidth="0.8" strokeOpacity="0.8" strokeLinecap="round"/>
+   <Circle cx={cx} cy={cy} r="80" fill="none" stroke={line} strokeWidth="0.8"/>
+   <Circle cx={cx} cy={cy} r="84" fill="none" stroke={line} strokeOpacity="0.5" strokeWidth="0.5" strokeDasharray="1.5 4"/>
+   <Circle cx={cx} cy={cy} r="47" fill={p.core} fillOpacity="0.55" stroke={foil} strokeWidth="1"/>
+   <Circle cx={cx} cy={cy} r="42" fill="none" stroke={foil} strokeOpacity="0.5" strokeWidth="0.5"/>
    {ringDots.map((d,i)=><Circle key={i} cx={d.x} cy={d.y} r={d.r} fill={line}/>)}
-   <Polygon points={star4(24,24,4.5,Math.PI/4)} fill={foil} fillOpacity=".6"/>
+   <Polygon points={star4(24,24,4.5,Math.PI/4)} fill={foil} fillOpacity="0.6"/>
    <Polygon points={star4(38,30,5.5)} fill={line}/>
    <Circle cx={cx} cy={cy} r="4.2" fill={finish==='hologram'?'#fff':p.line[0]}/>
    <Phases y={58} line={line}/><Phases y={H-58} line={line}/>
-   {accents.map(([x,y,r],i)=><Polygon key={i} points={star(x,y,r,.3)} fill={p.line[0]} fillOpacity=".9"/>)}
-   {[30,H-30].map(y=><G key={y}><Path d={`M${cx-22} ${y}H${cx-7}M${cx+7} ${y}H${cx+22}`} stroke={line} strokeWidth=".8" strokeLinecap="round"/><Path d={`M${cx} ${y-4.5}L${cx+4.5} ${y}L${cx} ${y+4.5}L${cx-4.5} ${y}Z`} fill={line}/></G>)}
+   {accents.map(([x,y,r],i)=><Polygon key={i} points={star(x,y,r,.3)} fill={p.line[0]} fillOpacity="0.9"/>)}
+   {[30,H-30].map(y=><G key={y}><Path d={`M${cx-22} ${y}H${cx-7}M${cx+7} ${y}H${cx+22}`} stroke={line} strokeWidth="0.8" strokeLinecap="round"/><Path d={`M${cx} ${y-4.5}L${cx+4.5} ${y}L${cx} ${y+4.5}L${cx-4.5} ${y}Z`} fill={line}/></G>)}
    <Rect x={-W} y={-40} width={W*.7} height={H+80} fill={u('sh')} transform="skewX(-18)"/>
   </G>
  </Svg>;
