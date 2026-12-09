@@ -110,7 +110,7 @@ function AmountSheet({ mode, unit, initial, onApply, onClose }: { mode: 'add' | 
   useEffect(() => { if (mode) { setValue(mode === 'add' ? '' : String(initial)); setError(''); } }, [mode, initial]);
   const submit = () => { const n = Number(value); if (value === '' || !Number.isFinite(n) || n < 0) { setError('Enter an amount.'); return; } const e = onApply(n); if (e) setError(e); };
   return (
-    <Sheet visible={!!mode} title={mode === 'goal' ? 'Daily water goal' : mode === 'edit' ? 'Today’s water total' : 'Add water'} onClose={onClose} onDone={submit} doneLabel="Save">
+    <Sheet popover visible={!!mode} title={mode === 'goal' ? 'Daily water goal' : mode === 'edit' ? 'Today’s water total' : 'Add water'} onClose={onClose} onDone={submit} doneLabel="Save">
       <Text variant="meta" tone="muted">{mode === 'goal' ? `Goal (${unit})` : mode === 'edit' ? `Total (${unit})` : `Amount (${unit})`}</Text>
       <TextInput autoFocus keyboardType="decimal-pad" value={value} onChangeText={setValue} onSubmitEditing={submit} style={field(theme.c)} />
       {error ? <Text accessibilityRole="alert" variant="meta" tone="urgency">{error}</Text> : null}
@@ -130,7 +130,7 @@ function ManageSheet({ visible, goal, quickAdds, unit, onSave, onClose }: { visi
     onSave(g, next);
   };
   return (
-    <Sheet visible={visible} title="Manage water" onClose={onClose} onDone={save} doneLabel="Save">
+    <Sheet popover visible={visible} title="Manage water" onClose={onClose} onDone={save} doneLabel="Save">
       <Text variant="meta" tone="muted">Daily goal ({unit})</Text>
       <TextInput keyboardType="decimal-pad" value={target} onChangeText={setTarget} style={field(theme.c)} />
       <Text variant="meta" tone="muted">Quick-add amounts ({unit})</Text>

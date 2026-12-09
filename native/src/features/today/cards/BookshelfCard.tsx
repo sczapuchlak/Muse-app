@@ -124,7 +124,7 @@ export function BookshelfCard({ date }: { date: string }) {
           <GhostButton label={`${book ? 'Open book' : 'Open Bookshelf'} →`} onPress={() => (book ? open(book.id) : router.push('/books'))} />
         </View>
       ) : null}
-      <Sheet visible={picker} title="Choose featured book" onClose={() => setPicker(false)}>
+      <Sheet popover visible={picker} title="Choose featured book" onClose={() => setPicker(false)}>
         <Text style={{ fontFamily: fonts.uiSemibold, fontSize: rem(0.8), color: c.text }}>Feature a current read</Text>
         {reading.length ? reading.map((b) => <MuseButton key={b.id} label={b.title} selected={book?.id === b.id} disabled={busy} align="space-between" onPress={() => void choose(b.id)} />) : <Text variant="meta" tone="muted">No Currently Reading books yet.</Text>}
       </Sheet>

@@ -9,6 +9,7 @@ import { IconButton, tap } from './Controls';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { StarCluster } from './StarCluster';
 import { MuseModal } from './MuseModal';
+import { GlassPopover } from './GlassPopover';
 import { pageMantra } from '@/lib/page-header';
 import { fonts } from '@native/theme/tokens';
 import { layout, space } from '@native/theme/tokens';
@@ -104,7 +105,8 @@ export function Section({ title, detail, action, children, gap = layout.rowGap }
 
 /** Production's dialogs (MuseModal) on a phone: a floating glass card with the title, a × close, and, with `onDone`,
  * the Cancel / primary footer. Not a full page. */
-export function Sheet({ visible, title, onClose, onDone, doneLabel = 'Save', doneDisabled, children, scrollEnabled = true, size }: { visible: boolean; title: string; onClose: () => void; onDone?: () => void; doneLabel?: string; doneDisabled?: boolean; children: React.ReactNode; scrollEnabled?: boolean; size?: 'auto' | 'tall' }) {
+export function Sheet({ visible, title, onClose, onDone, doneLabel = 'Save', doneDisabled, children, scrollEnabled = true, size, popover }: { visible: boolean; title: string; onClose: () => void; onDone?: () => void; doneLabel?: string; doneDisabled?: boolean; children: React.ReactNode; scrollEnabled?: boolean; size?: 'auto' | 'tall'; /** Production opens this as a GlassPopover by its trigger, not a modal */ popover?: boolean | 'bare' }) {
+  if (popover) return <GlassPopover visible={visible} title={title} bare={popover === 'bare'} onClose={onClose} onDone={onDone} doneLabel={doneLabel} doneDisabled={doneDisabled} scrollEnabled={scrollEnabled}>{children}</GlassPopover>;
   return <MuseModal visible={visible} title={title} onClose={onClose} onDone={onDone} doneLabel={doneLabel} doneDisabled={doneDisabled} scrollEnabled={scrollEnabled} size={size}>{children}</MuseModal>;
 }
 

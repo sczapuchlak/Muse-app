@@ -67,7 +67,7 @@ export function RoutinesScreen() {
           {s.sessions.length>0?<Practice sessions={s.sessions} today={today}/>:null}
         </>
       ) : null}
-      <Sheet visible={making} title="Create" onClose={()=>setMaking(false)}><CreateChoices onCreate={create}/></Sheet>
+      <Sheet popover visible={making} title="Create" onClose={()=>setMaking(false)}><CreateChoices onCreate={create}/></Sheet>
     </Screen>
   );
 }
@@ -228,7 +228,7 @@ function PomodoroFields({value,onChange}:{value:typeof defaultPomodoro;onChange:
 }
 function TemplatePicker({templates,onPick,disabled}:{templates:Step[];onPick:(s:Step)=>void;disabled:boolean}) {
  const [open,setOpen]=useState(false), [query,setQuery]=useState('');
- return <><Button compact kind="secondary" label="My steps" disabled={disabled} onPress={()=>setOpen(true)}/><Sheet visible={open} title="My steps" onClose={()=>setOpen(false)}><Field accessibilityLabel="Search My steps" placeholder="Search steps…" value={query} onChangeText={setQuery}/>{templates.filter(t=>t.name.toLowerCase().includes(query.toLowerCase())).map(t=><Row key={t.id} title={t.name} detail={stepDetail(t)} onPress={()=>{onPick(t);setOpen(false);}} trailing={<IconButton icon="trash" label={`Remove template ${t.name}`} onPress={()=>Alert.alert('Remove this saved step?','Steps already in routines and history stay.',[{text:'Cancel',style:'cancel'},{text:'Remove',style:'destructive',onPress:()=>void deleteTemplate(t.id)}])}/>}/>)}{!templates.length?<Text variant="meta" tone="muted">Save a step from its editor to reuse it here.</Text>:null}</Sheet></>;
+ return <><Button compact kind="secondary" label="My steps" disabled={disabled} onPress={()=>setOpen(true)}/><Sheet popover visible={open} title="My steps" onClose={()=>setOpen(false)}><Field accessibilityLabel="Search My steps" placeholder="Search steps…" value={query} onChangeText={setQuery}/>{templates.filter(t=>t.name.toLowerCase().includes(query.toLowerCase())).map(t=><Row key={t.id} title={t.name} detail={stepDetail(t)} onPress={()=>{onPick(t);setOpen(false);}} trailing={<IconButton icon="trash" label={`Remove template ${t.name}`} onPress={()=>Alert.alert('Remove this saved step?','Steps already in routines and history stay.',[{text:'Cancel',style:'cancel'},{text:'Remove',style:'destructive',onPress:()=>void deleteTemplate(t.id)}])}/>}/>)}{!templates.length?<Text variant="meta" tone="muted">Save a step from its editor to reuse it here.</Text>:null}</Sheet></>;
 }
 
 /** Read-only routine home: saved definition, original steps and this routine's own practice snapshots. */
@@ -258,11 +258,11 @@ function RoutineColours({ paint, seed, onChange }: { paint: Routine['paint']; se
       <Text style={{ flex: 1, fontFamily: fonts.uiMedium, fontSize: 15, color: c.text }}>Colours</Text>
       <Text style={{ fontFamily: fonts.ui, fontSize: 13, color: c.muted }}>{paint ? paint.kind === 'gradient' ? 'Gradient' : 'Solid' : 'Theme'}</Text>
     </Pressable>
-    <MuseDrawer visible={open} title="Colours" onClose={() => setOpen(false)} cancelLabel="Done">
+    <Sheet popover visible={open} title="Colours" onClose={() => setOpen(false)}>
       <View style={{ gap: 12 }}>
         <MuseButton label="Theme" selected={!paint} onPress={() => onChange(null)} />
         <PaintPicker label="Border and accents" value={paint ?? { kind: 'solid', color: 'primary' }} onChange={(p) => onChange(p)} />
       </View>
-    </MuseDrawer>
+    </Sheet>
   </>;
 }

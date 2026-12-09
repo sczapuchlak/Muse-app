@@ -11,7 +11,7 @@ export function NoteTags({noteId,onClose}:{noteId?:string;onClose:()=>void}){
  const [v,store]=useModule(stores.notes),[editing,setEditing]=useState<NoteTag|'new'|null>(null),[raw,setRaw]=useState('');
  const linked=new Set(v.state.links.filter(l=>l.noteId===noteId).map(l=>l.tagId)),path=normalizeTagPath(raw),problem=editing&&editing!=='new'?tagRenameError(v.state,editing.id,raw):!path?'Enter a tag name.':v.state.tags.some(t=>t.path===path)?'That tag path already exists.':'';
  const dispatch=store.dispatch,ready=v.loaded&&!v.error;
- return <Sheet visible title={noteId?'Note tags':'Manage tags'} onClose={onClose}>
+ return <Sheet popover visible title={noteId?'Note tags':'Manage tags'} onClose={onClose}>
   {v.state.tags.slice().sort((a,b)=>a.path.localeCompare(b.path)).map(t=><View key={t.id} style={{gap:5}}><View style={{flexDirection:'row',gap:7,alignItems:'center'}}><MuseButton label={`#${t.path}`} selected={noteId?linked.has(t.id):t.pinned} style={{flex:1}} disabled={!ready} onPress={()=>noteId?dispatch({type:'tag/toggle',noteId,tagId:t.id}):dispatch({type:'tag/pin',id:t.id})}/><MuseButton label="Edit" accessibilityLabel={`Edit tag ${t.path}`} onPress={()=>{setEditing(t);setRaw(t.path);}}/><MuseButton label="Delete" accessibilityLabel={`Delete tag ${t.path}`} disabled={!ready} onPress={()=>Alert.alert('Delete tag branch?',`#${t.path} and nested tags will be removed. Your notes stay intact.`,[{text:'Keep',style:'cancel'},{text:'Delete',style:'destructive',onPress:()=>dispatch({type:'tag/delete',id:t.id})}])}/></View></View>)}
   {!v.state.tags.length?<Text variant="body" tone="muted">No tags yet.</Text>:null}
   <MuseButton label="+ New tag" disabled={!ready} onPress={()=>{setEditing('new');setRaw('');}}/>

@@ -7,6 +7,7 @@ import {mixColor} from '@native/components/MusePrimitives';
 import {MindspaceNav} from './MindspaceNav';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {useBoardLayout} from './useBoardLayout';
+import { PaintPicker } from '@native/features/futurelog/marks';
 import {arrange,moveCard,duplicateCard,cardSizes,type CardSize} from '@/lib/mindspace-board';
 import {DraggableList,moved} from '@native/components/DraggableList';
 import {FilterPill,MindspaceArchive,SearchPlus,solidTag} from './MindspaceArchive';
@@ -38,11 +39,12 @@ export function StickyBoardScreen() {
   const { theme } = useTheme();
   const [view, store] = useModule(stores.board);
   const phone=useWindowDimensions().width<=420;
-  const layout=useBoardLayout(),[settings,setSettings]=useState(false),[dragging,setDragging]=useState(false),[editTag,setEditTag]=useState<string|null>(null),[tagName,setTagName]=useState('');
+  const layout=useBoardLayout(),[settings,setSettings]=useState(false),[dragging,setDragging]=useState(false);
   const [filter, setFilter] = useState<BoardFilter>(defaultBoardFilter);
   const [preferencesReady,setPreferencesReady]=useState(false);
   useEffect(()=>{let live=true;void AsyncStorage.getItem('muse.constellations.layout').then(raw=>{if(live){setFilter(f=>({...f,...boardPreferences(raw)}));setPreferencesReady(true);}}).catch(()=>setPreferencesReady(true));return()=>{live=false;};},[]);
   useEffect(()=>{if(preferencesReady)void AsyncStorage.setItem('muse.constellations.layout',JSON.stringify({sort:filter.sort,layout:filter.layout})).catch(()=>{});},[preferencesReady,filter.sort,filter.layout]);
+  const [addTag,setAddTag]=useState(false),[editTags,setEditTags]=useState(false),[confirmReset,setConfirmReset]=useState(false);
   const [editing, setEditing] = useState<BoardCard | null>(null),[creating,setCreating]=useState(false),[removing,setRemoving]=useState<BoardCard|null>(null);
   const filtered=useMemo(()=>boardCards(view.state,filter),[view.state,filter]);
   const cards=filter.sort==='custom'?arrange(filtered,layout.layout.order):filtered;
@@ -78,8 +80,8 @@ export function StickyBoardScreen() {
         <FilterPill index={1} label="Checklists" on={filter.kind === 'checklist'} onPress={() => setFilter({ ...filter, kind: filter.kind === 'checklist' ? 'all' : 'checklist' })} />
         <FilterPill index={2} label="Reminders" on={filter.reminders} onPress={() => setFilter({ ...filter, reminders: !filter.reminders })} />
         {view.state.tags.map((t) => { const on = filter.tagIds.includes(t.id); return <FilterPill key={t.id} tone={accentColor(theme, tagColor(t))} label={`#${t.name}`} on={on} onPress={() => setFilter({ ...filter, tagIds: on ? filter.tagIds.filter((x) => x !== t.id) : [...filter.tagIds, t.id] })} />; })}
-        <FilterPill dashed index={3 + view.state.tags.length} label="+ Add Tag" onPress={() => setSettings(true)} />
-        <FilterPill dashed index={4 + view.state.tags.length} label="Edit Tags" onPress={() => setSettings(true)} />
+        <FilterPill dashed index={3 + view.state.tags.length} label="+ Add Tag" onPress={() => setAddTag(true)} />
+        <FilterPill dashed index={4 + view.state.tags.length} label="Edit Tags" onPress={() => setEditTags(true)} />
       </ScrollView>
       {/* .muse-constellation-tools on a phone: the count on its own line, then View · Sort · filters · settings in one row */}
       <View style={{ gap: 8 }}>
@@ -99,7 +101,17 @@ export function StickyBoardScreen() {
       </MindspaceArchive>
       <CardSheet card={editing ? (creating ? editing : view.state.cards.find((c) => c.id === editing.id) ?? null) : null} isNew={creating} store={store} onClose={() => { setEditing(null); setCreating(false); }} />
       <DeleteCard card={removing} store={store} onClose={()=>setRemoving(null)}/>
-      <Sheet visible={settings} title="Board settings" onClose={()=>setSettings(false)} scrollEnabled={!dragging}><MuseButton label="Show dates" selected={layout.layout.settings.showDates} disabled={!layout.ready||layout.busy} onPress={()=>void layout.save({...layout.layout,settings:{...layout.layout.settings,showDates:!layout.layout.settings.showDates}})}/><MuseButton label="Compact text" selected={layout.layout.settings.compactText} disabled={!layout.ready||layout.busy} onPress={()=>void layout.save({...layout.layout,settings:{...layout.layout.settings,compactText:!layout.layout.settings.compactText}})}/><Text variant="label">Tags</Text>{view.state.tags.map(t=><View key={t.id} style={{gap:6}}><View style={{flexDirection:'row',gap:7,alignItems:'center'}}><Text variant="body" style={{flex:1}}>#{t.name}</Text><MuseButton label={`Edit #${t.name}`} onPress={()=>{setEditTag(t.id);setTagName(t.name);}}/><MuseButton label={`Delete #${t.name}`} onPress={()=>Alert.alert('Delete tag?','Your cards stay intact.',[{text:'Keep',style:'cancel'},{text:'Delete',style:'destructive',onPress:()=>store.dispatch({type:'tag/delete',id:t.id})}])}/></View>{editTag===t.id?<><Field label="Tag name" value={tagName} onChangeText={setTagName}/><View style={{flexDirection:'row',gap:6,flexWrap:'wrap'}}>{noteAccents.map(color=><Chip key={color} label={color} selected={t.color===color} onPress={()=>store.dispatch({type:'tag/save',tag:{...t,color}})}/>)}</View><MuseButton label="Save board tag" disabled={!hashtag(tagName)||view.state.tags.some(x=>x.id!==t.id&&x.name===hashtag(tagName))} onPress={()=>{store.dispatch({type:'tag/save',tag:{...t,name:hashtag(tagName)}});setEditTag(null);}}/></>:null}</View>)}<Text variant="label">Your arrangement</Text><DraggableList items={cards} keyOf={c=>c.id} render={c=><Text variant="body">{c.title||c.text.slice(0,50)||'Card'}</Text>} onDragging={setDragging} onMove={(from,to)=>{if(!layout.ready||layout.busy)return;setFilter({...filter,sort:'custom'});void layout.save({...layout.layout,order:[...moved(cards,from,to).map(c=>c.id),...layout.layout.order.filter(id=>!cards.some(c=>c.id===id))]});}}/><MuseButton label="Reset arrangement" disabled={!layout.ready||layout.busy} onPress={()=>Alert.alert('Reset arrangement?','Your cards and their content stay intact.',[{text:'Keep',style:'cancel'},{text:'Reset',onPress:()=>void layout.save({...layout.layout,order:[],sizes:{},phoneWide:[]})}])}/></Sheet>
+      {/* Constellations.tsx #constellation-board-settings */}
+      <Sheet popover visible={settings} title="Board settings" scrollEnabled={!dragging} onClose={()=>{setSettings(false);setConfirmReset(false);}}>
+        <CheckRow label="Show dates on cards" on={layout.layout.settings.showDates} disabled={!layout.ready} onPress={()=>void layout.save({...layout.layout,settings:{...layout.layout.settings,showDates:!layout.layout.settings.showDates}})}/>
+        <CheckRow label="Compact text" on={layout.layout.settings.compactText} disabled={!layout.ready} onPress={()=>void layout.save({...layout.layout,settings:{...layout.layout.settings,compactText:!layout.layout.settings.compactText}})}/>
+        <Text variant="meta" tone="muted">Drag cards below to arrange them, or use Move earlier/later. Choose a size in a card’s menu to make it wide or tall.</Text>
+        <DraggableList items={cards} keyOf={c=>c.id} render={c=><Text variant="body" numberOfLines={1}>{c.title||c.text.slice(0,50)||'Card'}</Text>} onDragging={setDragging} onMove={(from,to)=>{if(!layout.ready||layout.busy)return;setFilter({...filter,sort:'custom'});void layout.save({...layout.layout,order:[...moved(cards,from,to).map(c=>c.id),...layout.layout.order.filter(id=>!cards.some(c=>c.id===id))]});}}/>
+        {confirmReset?<View style={{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:12}}><Text variant="meta" tone="muted">Forget your arrangement and sizes? Cards stay.</Text><TextButton label="Keep" onPress={()=>setConfirmReset(false)}/><TextButton label="Reset" onPress={()=>{void layout.save({...layout.layout,order:[],sizes:{}});setConfirmReset(false);}}/></View>
+          :<MuseButton label="Reset arrangement…" disabled={!layout.layout.order.length&&!Object.keys(layout.layout.sizes).length} onPress={()=>setConfirmReset(true)}/>}
+      </Sheet>
+      <AddTagPopover visible={addTag} store={store} onClose={()=>setAddTag(false)}/>
+      <EditTagsPopover visible={editTags} store={store} layout={layout} onClose={()=>setEditTags(false)}/>
     </Screen>
   );
 }
@@ -205,5 +217,59 @@ function DeleteCard({card,store,onClose}:{card:BoardCard|null;store:BStore;onClo
   return <Sheet visible={!!card} title="Delete this card?" onClose={onClose}>
     <Text variant="body" tone="muted">This permanently deletes this Sticky Board card. Your Notes are unaffected.</Text>
     <View style={{flexDirection:'row',justifyContent:'flex-end',gap:8}}><MuseButton label="Keep card" onPress={onClose} style={{paddingHorizontal:18}}/><MuseButton label="Delete card" onPress={()=>{if(card)store.dispatch({type:'card/delete',id:card.id});onClose();}} style={{paddingHorizontal:18}}/></View>
+  </Sheet>;
+}
+
+/** .muse-check-row: an 18px accent checkbox beside .92rem text. */
+function CheckRow({label,on,onPress,disabled}:{label:string;on:boolean;onPress:()=>void;disabled?:boolean}){
+  const {theme}=useTheme(),c=theme.c;
+  return <Pressable accessibilityRole="checkbox" accessibilityState={{checked:on,disabled}} disabled={disabled} onPress={()=>{tap();onPress();}} style={{flexDirection:'row',alignItems:'center',gap:10,minHeight:32,opacity:disabled?.5:1}}>
+    <View style={{width:18,height:18,borderRadius:4,borderWidth:on?0:1.5,borderColor:c.muted,backgroundColor:on?c.primary:'transparent',alignItems:'center',justifyContent:'center'}}>{on?<Icon name="check" size={12} color="#fff" strokeWidth={3}/>:null}</View>
+    <Text style={{flex:1,fontFamily:fonts.ui,fontSize:14.7,lineHeight:21.3,color:c.text}}>{label}</Text>
+  </Pressable>;
+}
+function TextButton({label,onPress,disabled}:{label:string;onPress:()=>void;disabled?:boolean}){
+  const {theme}=useTheme(),c=theme.c;
+  return <Pressable accessibilityRole="button" disabled={disabled} hitSlop={6} onPress={()=>{tap();onPress();}} style={{minHeight:32,justifyContent:'center',opacity:disabled?.5:1}}><Text style={{fontFamily:fonts.uiSemibold,fontSize:13.6,color:c.link??c.primary}}>{label}</Text></Pressable>;
+}
+/** ColorSwatches: the note accents as 28px dots. */
+function Swatches({value,onSelect,label}:{value:string;onSelect:(a:typeof noteAccents[number])=>void;label:string}){
+  const {theme}=useTheme(),c=theme.c;
+  return <View accessibilityLabel={label} style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>{noteAccents.map(a=><Pressable key={a} accessibilityRole="button" accessibilityLabel={a} accessibilityState={{selected:value===a}} onPress={()=>{tap();onSelect(a);}} style={{width:28,height:28,borderRadius:14,backgroundColor:accentColor(theme,a),borderWidth:value===a?2:1,borderColor:value===a?c.text:withAlpha(c.text,.15)}}/>)}</View>;
+}
+function TagChip({name,tone}:{name:string;tone:string}){
+  const {theme}=useTheme();
+  return <View style={{alignSelf:'flex-start',paddingVertical:4,paddingHorizontal:11,borderRadius:999,backgroundColor:solidTag(theme,tone).backgroundColor}}><Text style={{fontFamily:fonts.uiSemibold,fontSize:12.5,color:theme.c.text}}>#{name}</Text></View>;
+}
+/** Constellations.tsx #constellation-add-tag: Name with a # prefix, colour swatches, a preview, Cancel / Create tag. */
+function AddTagPopover({visible,store,onClose}:{visible:boolean;store:BStore;onClose:()=>void}){
+  const {theme}=useTheme();
+  const [view]=useModule(stores.board);
+  const [draft,setDraft]=useState(''),[color,setColor]=useState<typeof noteAccents[number]>('primary'),[error,setError]=useState('');
+  const name=hashtag(draft);
+  const create=()=>{if(!name||view.state.tags.some(t=>t.name===name)){setError(name?'That hashtag already exists.':'Enter a hashtag with letters or numbers.');return;}store.dispatch({type:'tag/save',tag:{id:crypto.randomUUID(),name,color}});setDraft('');setError('');onClose();};
+  return <Sheet popover visible={visible} title="Create hashtag" onClose={()=>{setError('');onClose();}} onDone={create} doneLabel="Create tag" doneDisabled={!view.loaded}>
+    <Field label="Name" accessibilityLabel="Hashtag name" placeholder="#ideas" autoCapitalize="none" maxLength={40} value={draft?`#${draft}`:''} onChangeText={t=>setDraft(t.replace(/^#+/,''))} onSubmitEditing={create}/>
+    <Swatches label="Hashtag color" value={color} onSelect={setColor}/>
+    <View style={{flexDirection:'row',alignItems:'center',gap:8}}><Text variant="meta" tone="muted">Preview</Text><TagChip name={name||'ideas'} tone={accentColor(theme,color)}/></View>
+    {error?<Text variant="meta" tone="urgency">{error}</Text>:null}
+  </Sheet>;
+}
+/** Constellations.tsx #constellation-edit-tags: each tag with its card count, Rename, colour, a custom paint, Delete tag…. */
+function EditTagsPopover({visible,store,layout,onClose}:{visible:boolean;store:BStore;layout:ReturnType<typeof useBoardLayout>;onClose:()=>void}){
+  const {theme}=useTheme(),c=theme.c;
+  const [view]=useModule(stores.board);
+  const [renames,setRenames]=useState<Record<string,string>>({}),[pending,setPending]=useState<string|null>(null),[paintOpen,setPaintOpen]=useState<string|null>(null),[error,setError]=useState('');
+  return <Sheet popover visible={visible} title="Edit Tags" onClose={()=>{setError('');setPending(null);onClose();}}>
+    {!view.state.tags.length?<Text variant="meta" tone="muted">No hashtags yet. Add one beside the board filters.</Text>:null}
+    {view.state.tags.map((tag,i)=><View key={tag.id} style={{gap:8,paddingTop:i?12:0,borderTopWidth:i?1:0,borderColor:c.divider}}>
+      <View style={{flexDirection:'row',alignItems:'baseline',justifyContent:'space-between'}}><Text style={{fontFamily:fonts.uiSemibold,fontSize:14.5,color:c.text}}>#{tag.name}</Text><Text variant="meta" tone="muted">{view.state.cards.filter(x=>x.tagIds.includes(tag.id)).length} cards</Text></View>
+      <View style={{flexDirection:'row',alignItems:'center',gap:10}}><View style={{flex:1}}><Field accessibilityLabel={`Rename ${tag.name}`} autoCapitalize="none" maxLength={40} value={renames[tag.id]??tag.name} onChangeText={t=>setRenames(r=>({...r,[tag.id]:t}))}/></View><TextButton label="Rename" onPress={()=>{const name=hashtag(renames[tag.id]??tag.name);if(!name||view.state.tags.some(t=>t.id!==tag.id&&t.name===name)){setError('Use a unique hashtag.');return;}store.dispatch({type:'tag/save',tag:{...tag,name}});setRenames(r=>{const n={...r};delete n[tag.id];return n;});setError('');}}/></View>
+      <Swatches label={`Color for ${tag.name}`} value={tagColor(tag)} onSelect={color=>{store.dispatch({type:'tag/save',tag:{...tag,color}});const tagPaints={...layout.layout.tagPaints};delete tagPaints[tag.id];void layout.save({...layout.layout,tagPaints});}}/>
+      <TextButton label={`${paintOpen===tag.id?'▾':'▸'} Custom color or gradient`} onPress={()=>setPaintOpen(p=>p===tag.id?null:tag.id)}/>
+      {paintOpen===tag.id?<View style={{gap:8}}><MuseButton label="Theme color" selected={!layout.layout.tagPaints[tag.id]} onPress={()=>{const tagPaints={...layout.layout.tagPaints};delete tagPaints[tag.id];void layout.save({...layout.layout,tagPaints});}}/><PaintPicker label={`Custom color for ${tag.name}`} value={layout.layout.tagPaints[tag.id]??{kind:'solid',color:tagColor(tag)}} onChange={paint=>void layout.save({...layout.layout,tagPaints:{...layout.layout.tagPaints,[tag.id]:paint}})}/></View>:null}
+      {pending===tag.id?<View style={{flexDirection:'row',alignItems:'center',gap:12}}><Text variant="meta" tone="muted">Cards stay.</Text><TextButton label="Cancel" onPress={()=>setPending(null)}/><TextButton label="Remove tag" onPress={()=>{store.dispatch({type:'tag/delete',id:tag.id});setPending(null);}}/></View>:<TextButton label="Delete tag…" onPress={()=>setPending(tag.id)}/>}
+    </View>)}
+    {error?<Text variant="meta" tone="urgency">{error}</Text>:null}
   </Sheet>;
 }

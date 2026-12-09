@@ -161,14 +161,14 @@ export function ReadingTable({ extras, date, timeZone, busy, setBusy, onError, o
       </View>}
     </View>
 
-    <Sheet visible={spreadOpen} title="Choose a reading" onClose={() => setSpreadOpen(false)}>
+    <Sheet popover visible={spreadOpen} title="Choose a reading" onClose={() => setSpreadOpen(false)}>
       <View style={{ gap: 8 }}>{tarotSpreads.map((s) => { const on = s.id === d.spreadId;
         return <Pressable key={s.id} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => requestSpread(s.id)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 14, borderWidth: 1, borderColor: on ? c.selectedBorder ?? c.primary : c.border, backgroundColor: on ? mixColor(c.primary, 0.1, c.surfaceSubtle) : c.surfaceSubtle }}>
           <View style={{ flexDirection: 'row', gap: 3, width: 56, justifyContent: 'center' }}>{s.positions.map((_, k) => <View key={k} style={{ width: 9, height: 15, borderRadius: 2, borderWidth: 1, borderColor: mixColor(t.a, 0.7), backgroundColor: mixColor(t.a, 0.18) }} />)}</View>
           <View style={{ flex: 1, gap: 2 }}><Text style={{ fontFamily: fonts.uiBold, fontSize: 14.5, color: c.text }}>{s.name} · {plural(s.positions.length)}</Text><Text style={{ fontSize: 12.5, lineHeight: 17, color: c.muted }}>{s.description}</Text></View>
         </Pressable>; })}</View>
     </Sheet>
-    <Sheet visible={optionsOpen} title="Reading options" onClose={() => setOptionsOpen(false)}>
+    <Sheet popover visible={optionsOpen} title="Reading options" onClose={() => setOptionsOpen(false)}>
       <View style={{ gap: 6 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <View style={{ flex: 1, gap: 2 }}><Text style={{ fontFamily: fonts.uiBold, fontSize: 14.5, color: c.text }}>Include reversed cards</Text><Text style={{ fontSize: 12.5, lineHeight: 17, color: c.muted }}>Allow cards to appear upside down, adding another layer of interpretation. Future draws only.</Text></View>

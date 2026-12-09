@@ -80,7 +80,7 @@ export function ScheduleCard({ date, priorityTaskIds }: { date: string; priority
         {!preview.tasks.length ? <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.72), color: c.muted }}>No tasks planned.</Text> : null}
         {preview.hiddenTasks > 0 ? more('task', preview.tasks.length) : null}
       </View>
-      <Sheet visible={!!googleEvent} title="Google Calendar event" onClose={() => setGoogleEvent(null)} onDone={() => setGoogleEvent(null)} doneLabel="Done">
+      <Sheet popover visible={!!googleEvent} title="Google Calendar event" onClose={() => setGoogleEvent(null)} onDone={() => setGoogleEvent(null)} doneLabel="Done">
         {googleEvent ? <>
           <Text style={{ fontFamily: fonts.editorial, fontSize: rem(1.2), color: c.text }}>{googleEvent.title}</Text>
           <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.88), color: c.muted }}>{googleEvent.allDay ? 'All day' : `${googleEvent.time}${googleEvent.endTime ? ` – ${clockLabel(googleEvent.endTime)}` : ''}`}{googleEvent.calendarName ? ` · ${googleEvent.calendarName}` : ''}{googleEvent.status === 'tentative' ? ' · Tentative' : ''}</Text>
@@ -142,7 +142,7 @@ function PlanEntrySheet({ kind, date, workspaceId, onAdd, onClose }: { kind: 'ta
     else onAdd({ id, kind: 'event', title: title.trim(), date, dateTime: `${date}T${time ?? '00:00'}`, time: time ? clockLabel(time) : 'All day', ...(time ? {} : { allDay: true }), ...(time && end && end > time ? { endTime: end } : {}), ...(location.trim() ? { location: location.trim() } : {}), status: 'confirmed' });
   };
   return (
-    <Sheet visible={!!kind} title={kind === 'event' ? 'Add event' : 'Add task'} onClose={onClose} onDone={save} doneLabel="Add" doneDisabled={!valid}>
+    <Sheet popover visible={!!kind} title={kind === 'event' ? 'Add event' : 'Add task'} onClose={onClose} onDone={save} doneLabel="Add" doneDisabled={!valid}>
       <Field label="Title" value={title} onChangeText={setTitle} maxLength={160} autoFocus returnKeyType="done" onSubmitEditing={save} />
       <TimeField label={kind === 'event' ? 'Starts (leave empty for all day)' : 'Time'} value={time} onChange={setTime} />
       {kind === 'event' && time ? <TimeField label="Ends" value={end} onChange={setEnd} /> : null}

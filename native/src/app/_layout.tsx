@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { recordTouch } from '@native/components/touchAnchor';
 import { useFonts } from 'expo-font';
 
 import { ThemeProvider, useTheme } from '@native/theme/ThemeProvider';
@@ -101,7 +102,7 @@ export default function RootLayout() {
   if (WEB_RENDERER) return <SafeAreaProvider><WebShell /></SafeAreaProvider>;
   if (!loaded && !error) return null;
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
+    <GestureHandlerRootView style={{ flex: 1 }} onStartShouldSetResponderCapture={recordTouch}>
       <SafeAreaProvider>
         <ThemeProvider>
           <NativeShell />

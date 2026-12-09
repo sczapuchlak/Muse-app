@@ -109,7 +109,7 @@ export function MovementCard({ date }: { date: string }) {
         ) : <Text style={{ marginTop: 8, fontFamily: fonts.ui, fontSize: rem(0.72), color: c.muted }}>Nothing yet. Plan something, then mark how it went; only Completed counts.</Text>}
       </View>
       <View style={{ marginTop: 16, paddingTop: 16, borderTopWidth: 1, borderTopColor: c.border }}><StepsArea key={date} date={date} /></View>
-      <Sheet visible={panel === 'plan'} title="Plan movement" onClose={() => setPanel(null)} onDone={() => setPanel(null)} doneLabel="Done">
+      <Sheet popover visible={panel === 'plan'} title="Plan movement" onClose={() => setPanel(null)} onDone={() => setPanel(null)} doneLabel="Done">
         {[...quick, ...others].map((t) => { const on = day.typeIds.includes(t.id); return (
           <Pressable key={t.id} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => toggleDay(t.id, !quickIds.includes(t.id))} style={{ minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, borderRadius: webRadius.control, borderWidth: 1, borderColor: on ? c.selectedBorder : 'transparent' }}>
             <Text style={{ flex: 1, fontFamily: fonts.ui, fontSize: rem(0.92), color: c.text }}>{t.name}</Text>{on ? <Icon name="check" size={15} color={c.selectedText} /> : null}

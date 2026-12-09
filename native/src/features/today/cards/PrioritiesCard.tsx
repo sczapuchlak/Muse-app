@@ -154,7 +154,7 @@ function LinkSheet({ priority, linkedIds, onClose, onLink, onComplete, busy }: {
   const results = view.state.tasks.filter((t) => t.title.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
   const disabled = busy || !view.loaded || view.pending;
   return (
-    <Sheet visible={!!priority} title="Link a Planner task" onClose={onClose} onDone={onClose} doneLabel="Done">
+    <Sheet popover visible={!!priority} title="Link a Planner task" onClose={onClose} onDone={onClose} doneLabel="Done">
       <Text variant="meta" tone="muted">Planner keeps the details. This priority stays on its date.</Text>
       {task ? <View style={{ gap: 8 }}><Text variant="meta" tone="muted">Linked: {task.title} · {task.complete ? 'currently complete' : 'currently open'}</Text><MuseButton label={task.complete ? 'Reopen linked task' : 'Complete linked task'} disabled={disabled} onPress={() => onComplete(!task.complete)} /></View> : null}
       <TextInput accessibilityLabel="Search Planner tasks to link" value={query} onChangeText={(v) => { setQuery(v); setLimit(20); }} placeholder="Search your Planner tasks…" placeholderTextColor={c.muted}

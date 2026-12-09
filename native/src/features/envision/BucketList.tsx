@@ -490,7 +490,7 @@ export function BucketList({ today }: { today: string }) {
         )}
       </>}
 
-      <Sheet visible={filtersOpen} title="Bucket List filters" onClose={() => setFiltersOpen(false)} doneLabel="Done" onDone={() => setFiltersOpen(false)}>
+      <Sheet popover visible={filtersOpen} title="Bucket List filters" onClose={() => setFiltersOpen(false)} doneLabel="Done" onDone={() => setFiltersOpen(false)}>
         <Text variant="label">Status</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{(Object.keys(statusLabels) as BucketStatus[]).map((x) => <Chip key={x} label={statusLabels[x]} selected={filter.statuses.includes(x)} onPress={() => setFilter((f) => ({ ...f, statuses: toggle(f.statuses, x) }))} />)}</View>
         {categories.length ? <><Text variant="label">Category</Text><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{categories.map((c) => <Chip key={c} label={c} selected={filter.categories.includes(c)} onPress={() => setFilter((f) => ({ ...f, categories: toggle(f.categories, c) }))} />)}</View></> : null}
