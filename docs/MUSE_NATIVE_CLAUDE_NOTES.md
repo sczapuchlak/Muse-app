@@ -177,3 +177,23 @@ Worktree `Muse-native-functional`. Nothing pushed, merged or deployed; no hosted
 **Verified:** native typecheck; 27 native unit tests; 8 sample tests; iOS/Hermes export (12 MB hbc); local browser checks at 390px with populated samples (Bookshelf round-trip, Meals/Dreams/Chapter present, Mood influence create/select, screenshots of each changed surface; orb and tab compared with the web CSS rendered in Chrome). **Not verified:** a physical iPhone, her own account/theme, and Production side-by-side screenshots of the Rituals page in her theme.
 
 **Not started from the functional brief:** Books Dashboard/Library/Reading Plan/Atlas functional gaps, reading timers and saved settings, Mindspace Spaces card appearance/templates/ordering, Routines paint/runner/sound/Quiet, account/settings actions.
+
+
+## Stephanie's running list (Dec 8, from her phone review)
+
+- [x] Rituals: "…" opens a small dropdown like Production, not a full sheet.
+- [x] Rituals: checked-off state still looks chrome; use Production's gradient.
+- [x] Rituals: group/edit screens have an unreadable tie-dye background; match Production's editors (easy to read and edit).
+- [x] Rituals: everything behind "…" (settings, groups, edit screens) matches Production.
+- [x] Insights: Week/Month/Year and the date picker on one line, as before.
+- [x] Insights: subtitle "What grew while you weren't watching?" in the small font under the title.
+- [x] All pages: enough top padding; the sample-data bar must not crowd the header.
+- [ ] Books: Reading Plan, book search, log several sessions, daily goal card — matching Production exactly.
+- Answered: Insights and Meals are React Native components, not web views.
+
+**Done for the running list (Dec 8):**
+- Rituals ⋯ (toolbar and each ritual row) and the period picker are small anchored dropdowns (`components/OverflowMenu.tsx`, the twin of MuseOverflowMenu: 230-wide glass popover, `.popover-choice` rows, destructive rows confirm inline). Row menu = RitualLifecycle: Move up/down, Move to a group, Pause/Resume/Archive/Restore from today, Delete permanently… (centered confirm with Archive instead).
+- Ritual groups, ritual editor and entry editor open in `components/MuseDrawer.tsx` (the MuseDrawer twin: floating surface, title + ×, divider, no atmosphere) with Production's form pieces (`features/rituals/formParts.tsx`: .choice-button pills, muted legends, .small-label, inputs on --surface-control). Group editor = Production's GroupEditor: name, icon browser (search, categories, 76px tiles), Appearance (accent swatches + hex, collapsible Banner gradient builder with stops, angles, third color, theme mixes).
+- Checked-off orbs keep the group-accent gradient but drop the dark radial shading that read as chrome (Stephanie's call; the CSS still lists those layers).
+- Insights: the daily Insights mantra (lib/mantras) under the title; Week/Month/Year and the iOS compact date picker on one row, the ‹ period › stepper below. The compact picker is iOS-only, so the browser preview shows the row without it.
+- **Shared change for Codex:** `components/Screen.tsx` header top padding is now `max(insets.top + 2, 14)` so headers never touch the Expo sample/account bar (no effect when a real safe-area inset exists). `OverflowMenu`/`MuseDrawer` are new shared components; reuse rather than re-create.

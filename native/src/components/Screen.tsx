@@ -39,7 +39,7 @@ export function Screen({ title, eyebrow, back, actions, toolbar, children, refre
   const insets = useSafeAreaInsets();
   const { theme } = useTheme();
   const header = (
-    <View style={{ paddingTop: insets.top + 2, paddingHorizontal: layout.gutter, paddingBottom: toolbar ? space.xs + 2 : 2, gap: space.xs + 2 }}>
+    <View style={{ paddingTop: Math.max(insets.top + 2, 14), paddingHorizontal: layout.gutter, paddingBottom: toolbar ? space.xs + 2 : 2, gap: space.xs + 2 }}>
       {bare ? null : <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: 36 }}>
         {back ? (
           <Pressable accessibilityRole="button" accessibilityLabel="Back" hitSlop={12} onPress={() => { tap(); if (router.canGoBack()) router.back(); else router.replace('/'); }} style={{ marginLeft: -6, transform: [{ rotate: '90deg' }] }}>

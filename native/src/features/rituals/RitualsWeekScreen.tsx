@@ -6,7 +6,7 @@ import { dateLabel, weekDates } from '@/lib/dates';
 import { flexible, rhythmLabel, ritualCell, ritualOpportunity, ritualStreak, weekDailyGoals, weeklyDays, weeklyValue, type RitualDefinition, type RitualGroupDefinition } from '@/lib/rituals';
 import { relativePeriod, shiftPeriod, type TrackerPeriod } from '@/lib/ritual-tracker';
 import { connectionLabel } from '@/lib/ritual-connections';
-import { Screen, Sheet } from '@native/components/Screen';
+import { Screen } from '@native/components/Screen';
 import { ModuleNav } from '@native/components/ModuleNav';
 import { Text } from '@native/components/Text';
 import { Icon, IconTile } from '@native/components/Icon';
@@ -25,7 +25,8 @@ import { RitualEntryEditor, RitualWeekCell } from './RitualCell';
 import { RitualEditor } from './RitualsScreen';
 import { RitualTracker } from './RitualTracker';
 import { DraggableList, moved } from '@native/components/DraggableList';
-import { RitualActions, RitualGroupManager } from './RitualManagement';
+import { RitualGroupManager, RitualLifecycle } from './RitualManagement';
+import { OverflowMenu } from '@native/components/OverflowMenu';
 import { useRitualView } from './useRitualView';
 
 type RView = ReturnType<ReturnType<typeof stores.rituals>['getSnapshot']>;
@@ -56,13 +57,10 @@ export function RitualsWeekScreen() {
   const [reordering, setReordering] = useState(false);
   const [editing, setEditing] = useState<RitualDefinition | 'new' | null>(null);
   const [entry, setEntry] = useState<RitualDefinition | null>(null);
-  const [menu, setMenu] = useState(false);
   const [period,setPeriod] = useState<TrackerPeriod>('week');
-  const [periodOpen,setPeriodOpen] = useState(false);
   const [habitId,setHabitId] = useState('');
   const [groupManager,setGroupManager] = useState(false);
   const [newGroup,setNewGroup] = useState<string|undefined>();
-  const [actions,setActions] = useState<RitualDefinition|null>(null);
   const date = sel.date, today = sel.today, week = weekDates(date);
   const round = (dir: -1 | 1) => (
     <Pressable accessibilityRole="button" accessibilityLabel={`${dir < 0 ? 'Previous' : 'Next'} ${period}`} onPress={() => { tap(); sel.set(shiftPeriod(period, date, dir)); }}
@@ -75,11 +73,17 @@ export function RitualsWeekScreen() {
       {/* .muse-rituals-toolbar (phone): ‹ period › then ⋯ and + */}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         {round(-1)}
-        <MuseButton accessibilityLabel="Period" align="space-between" style={{ flex: 1 }} onPress={() => setPeriodOpen(true)}>
-          <Text style={{ fontFamily: fonts.uiMedium, fontSize: rem(0.8), color: c.text }}>{relativePeriod(period, date, today)}</Text><Icon name="chevron" size={14} color={c.text} />
-        </MuseButton>
+        {/* MuseChoiceMenu "Period": This week / This month / This year, each returning to now */}
+        <View style={{ flex: 1 }}>
+          <OverflowMenu label="Period" width={220} actions={([['week', 'This week'], ['month', 'This month'], ['year', 'This year']] as const).map(([id, label]) => ({ id, label, onSelect: () => { setPeriod(id); sel.goToday(); } }))} trigger={(open, isOpen) => (
+            <MuseButton accessibilityLabel={`Period: ${relativePeriod(period, date, today)}`} selected={isOpen} align="space-between" onPress={open}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 1 }}><Icon name="calendar" size={14} color={isOpen ? c.selectedText : c.text} /><Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: fonts.uiMedium, fontSize: rem(0.8), color: isOpen ? c.selectedText : c.text }}>{relativePeriod(period, date, today)}</Text></View>
+              <View style={{ transform: [{ rotate: isOpen ? '180deg' : '0deg' }] }}><Icon name="chevron" size={14} color={c.muted} /></View>
+            </MuseButton>
+          )} />
+        </View>
         {round(1)}
-        <MuseButton accessibilityLabel="More Rituals actions" style={{ width: TOUCH }} onPress={() => setMenu(true)}><Icon name="more" size={16} color={c.text} /></MuseButton>
+        <OverflowMenu label="Rituals" actions={[{ id: 'archived', label: archived ? 'Back to tracking' : 'View archived', onSelect: () => setArchived((a) => !a) }, { id: 'reorder', label: reordering ? 'Finish reordering' : 'Reorder rituals', onSelect: () => setReordering(!reordering) }, { id: 'groups', label: 'Manage groups', onSelect: () => setGroupManager(true) }]} />
         <MuseButton accessibilityLabel="Add ritual" primary style={{ width: TOUCH }} onPress={() => {setNewGroup(undefined);setEditing('new');}}><Icon name="plus" size={16} color={c.onAccent} /></MuseButton>
       </View>
       {issues.length ? <Text variant="meta" tone="muted">{[...new Set(issues)].join(' · ')}</Text> : null}
@@ -90,7 +94,7 @@ export function RitualsWeekScreen() {
         <>
           {period === 'week' ? <>
           <WeekGlance view={view} week={week} date={date} today={today} archived={archived} onDate={sel.set} />
-          {state.groups.map((g) => <GroupCard key={g.id} group={g} reordering={reordering} view={view} week={week} date={date} today={today} archived={archived} onActions={setActions} onEdit={setEditing} onEntry={setEntry} onAdd={() => {setNewGroup(g.id);setEditing('new');}} onToggle={() => store.dispatch({ type: 'group/toggle', id: g.id })} />)}
+          {state.groups.map((g) => <GroupCard key={g.id} group={g} reordering={reordering} view={view} week={week} date={date} today={today} archived={archived} store={store} onEdit={setEditing} onEntry={setEntry} onAdd={() => {setNewGroup(g.id);setEditing('new');}} onToggle={() => store.dispatch({ type: 'group/toggle', id: g.id })} />)}
           </> : <RitualTracker state={state} period={period} date={date} today={today} rituals={state.rituals.filter(r => archived ? r.status === 'archived' : r.status !== 'archived')} habitId={habitId} onHabit={setHabitId} onDate={sel.set} onMonth={d=>{sel.set(d);setPeriod('month');}} onEntry={(r,d)=>{sel.set(d);setEntry(r);}} onEdit={setEditing} />}
           <View accessibilityLabel="Week status legend" style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 12, rowGap: 4 }}>
             {([['Complete', 'complete'], ['Partial progress', 'partial'], ['× Explicitly missed'], ['○ Not logged / unknown'], ['Upcoming', 'upcoming'], ['— Not scheduled']] as [string, string?][]).map(([t, k]) => (
@@ -101,17 +105,7 @@ export function RitualsWeekScreen() {
           </View>
         </>
       ) : null}
-      <Sheet visible={periodOpen} title="Rituals period" onClose={()=>setPeriodOpen(false)}>
-        {(['week','month','year'] as const).map(p=><MuseButton key={p} label={p[0]!.toUpperCase()+p.slice(1)} selected={period===p} onPress={()=>{setPeriod(p);setPeriodOpen(false);}}/>)}
-        <MuseButton label="Back to now" onPress={()=>{sel.goToday();setPeriodOpen(false);}}/>
-      </Sheet>
-      <Sheet visible={menu} title="Rituals" onClose={() => setMenu(false)}>
-        <MuseButton label={archived ? 'Back to tracking' : 'View archived'} onPress={() => { setArchived((a) => !a); setMenu(false); }} />
-        <MuseButton label={reordering ? 'Finish reordering' : 'Reorder rituals'} onPress={() => { setReordering(!reordering); setMenu(false); }} />
-        <MuseButton label="Manage groups" onPress={() => { setMenu(false); setGroupManager(true); }} />
-      </Sheet>
       <RitualGroupManager visible={groupManager} view={view} store={store} onClose={()=>setGroupManager(false)}/>
-      <RitualActions key={actions?.id??'none'} ritual={actions} view={view} store={store} today={today} onClose={()=>setActions(null)} onEdit={setEditing}/>
       <RitualEditor sources={sources} defaultGroup={newGroup} value={editing} view={view} store={store} today={today} onClose={() => setEditing(null)} />
       <RitualEntryEditor ritual={entry} date={date} today={today} onClose={() => setEntry(null)} />
     </Screen>
@@ -242,7 +236,7 @@ function groupColors(theme: ReturnType<typeof useTheme>['theme'], g: RitualGroup
 }
 
 /** RitualGroup (.muse-rg) at phone width: rows show name and rhythm with only the selected day's cell. */
-function GroupCard({ group, reordering, view, week, date, today, archived, onActions, onEdit, onEntry, onAdd, onToggle }: { group: RitualGroupDefinition; reordering: boolean; view: RView; week: string[]; date: string; today: string; archived: boolean; onActions: (r: RitualDefinition)=>void; onEdit: (r: RitualDefinition) => void; onEntry: (r: RitualDefinition) => void; onAdd: () => void; onToggle: () => void }) {
+function GroupCard({ group, reordering, view, week, date, today, archived, store, onEdit, onEntry, onAdd, onToggle }: { group: RitualGroupDefinition; reordering: boolean; view: RView; week: string[]; date: string; today: string; archived: boolean; store: ReturnType<typeof stores.rituals>; onEdit: (r: RitualDefinition) => void; onEntry: (r: RitualDefinition) => void; onAdd: () => void; onToggle: () => void }) {
   const { theme } = useTheme();
   const c = theme.c;
   const state = view.state;
@@ -274,7 +268,7 @@ function GroupCard({ group, reordering, view, week, date, today, archived, onAct
                           <Text style={{ fontFamily: fonts.uiSemibold, fontSize: rem(0.7), color: c.muted, fontVariant: ['tabular-nums'] }}>{streak.count}</Text>
                         </View>
                       ) : null}
-                      <Pressable accessibilityRole="button" accessibilityLabel={`Actions for ${r.name}`} onPress={() => onActions(r)} style={{ minWidth: TOUCH, minHeight: TOUCH, justifyContent: 'center', alignItems: 'center' }}><Icon name="more" size={16} color={c.muted} /></Pressable>
+                      <RitualLifecycle ritual={r} view={view} store={store} today={today} />
                     </View>
                     <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 10, rowGap: 2 }}>
                       <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.8), lineHeight: rem(0.8) * 1.3, color: c.muted }}>{r.connection?.followGoal ? `Your water goal · ${rhythmLabel(r)}` : r.type === 'checkbox' ? rhythmLabel(r) : `${r.goal} ${r.unit}${r.type === 'weekly-target' ? ' / week' : ' · ' + rhythmLabel(r)}`}</Text>

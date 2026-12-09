@@ -8,7 +8,7 @@ import { entryFor, ritualCell, type RitualDefinition } from '@/lib/rituals';
 import { Text } from '@native/components/Text';
 import { Icon } from '@native/components/Icon';
 import { success, tap } from '@native/components/Controls';
-import { Sheet } from '@native/components/Screen';
+import { MuseDrawer } from '@native/components/MuseDrawer';
 import { MuseButton, MuseStar, TOUCH, mixColor, rem, webRadius } from '@native/components/MusePrimitives';
 import { stores, useModule } from '@native/data/stores';
 import { useTheme } from '@native/theme/ThemeProvider';
@@ -67,7 +67,7 @@ export function RitualWeekCell({ ritual, date, today, accent, size = 44, view, o
     : complete ? (
     ritual.type === 'category' ? <View style={{ width: size * 0.6, height: size * 0.6, borderRadius: 99, backgroundColor: category?.color ?? edge, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: '#fff', fontFamily: fonts.uiBold, fontSize: rem(0.72) }}>{category?.label.slice(0, 1)}</Text></View>
       : ritual.type === 'checkbox' ? <Icon name="check" size={Math.min(19, Math.round(size * 0.54))} color={c.completionInk} strokeWidth={2.2} />
-        : <Text style={{ fontFamily: fonts.uiBold, fontSize: rem(0.85) * (size / 44), color: c.completionInk, textShadowColor: c.completionShadow, textShadowRadius: 2, textShadowOffset: { width: 0, height: 1 } }}>{orbValue(cell.value!)}</Text>
+        : <Text style={{ fontFamily: fonts.uiBold, fontSize: rem(0.85) * (size / 44), color: c.completionInk, textShadowColor: 'rgba(0,0,0,0.25)', textShadowRadius: 2, textShadowOffset: { width: 0, height: 1 } }}>{orbValue(cell.value!)}</Text>
   ) : cell.status === 'partial' ? (
     <ProgressRing value={cell.value!} goal={ritual.goal} size={size} color={accent}><Text style={{ fontFamily: fonts.uiSemibold, fontSize: rem(0.72) * Math.min(1, size / 44), color: c.text }}>{orbValue(cell.value!)}</Text><Text style={{ fontFamily: fonts.ui, fontSize: rem(0.55), color: c.text }}>{ritual.type === 'duration' ? 'm' : ritual.unit.length <= 3 ? ritual.unit : ''}</Text></ProgressRing>
   ) : cell.status === 'upcoming' ? <MuseStar size={15} />
@@ -97,14 +97,9 @@ export function RitualWeekCell({ ritual, date, today, accent, size = 44, view, o
         // under-shadow on top.
         <View style={{ position: 'absolute', inset: 0, borderRadius: size / 2, overflow: 'hidden' }}>
           <LinearGradient colors={[mixColor(edge, 0.65, c.secondary), edge]} start={{ x: 0.18, y: 0 }} end={{ x: 0.82, y: 1 }} style={{ position: 'absolute', inset: 0 }} />
-          <Svg width={size} height={size} style={{ position: 'absolute' }}>
-            <Defs>
-              <RadialGradient id={`s${id}`} cx="50%" cy="55%" r="75%" rx="71%" ry="78%"><Stop offset="0" stopColor={c.completionShadow} /><Stop offset="0.88" stopColor={c.completionShadow} stopOpacity={0} /></RadialGradient>
-              <RadialGradient id={`h${id}`} cx="27%" cy="16%" r="111%" rx="103%" ry="119%"><Stop offset="0" stopColor={c.completionHighlight} /><Stop offset="0.47" stopColor={c.completionHighlight} stopOpacity={0} /></RadialGradient>
-            </Defs>
-            <Rect width={size} height={size} fill={`url(#s${id})`} /><Rect width={size} height={size} fill={`url(#h${id})`} />
-          </Svg>
-          <View pointerEvents="none" style={{ position: 'absolute', inset: 0, borderRadius: size / 2, boxShadow: `inset 0 1px 2px ${c.edge}, inset 0 -2px 4px ${c.completionShadow}` }} />
+          {/* Stephanie, Dec 8: the checked-off orb is the gradient itself — no dark metallic shading over it. Only a
+              soft glass highlight at the top left, as the web's highlight layer. */}
+          <LinearGradient pointerEvents="none" colors={['rgba(255,255,255,0.28)', 'rgba(255,255,255,0)']} start={{ x: 0.2, y: 0 }} end={{ x: 0.55, y: 0.6 }} style={{ position: 'absolute', inset: 0 }} />
         </View>
       ) : null}
       <View style={{ zIndex: 1, alignItems: 'center', justifyContent: 'center' }}>{inner}</View>
@@ -137,7 +132,7 @@ export function RitualEntryEditor({ ritual, date, today, onClose }: { ritual: Ri
   if (ritual.type === 'category') {
     const chosen = entryFor(view.state, ritual.id, date)?.category ?? null;
     return (
-      <Sheet visible title={ritual.name} onClose={onClose}>
+      <MuseDrawer visible title={ritual.name} onClose={onClose}>
         {small(`${dateLabel(date)} · what was it?`)}
         <View accessibilityLabel="Category" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {(ritual.categories ?? []).map((cat) => (
@@ -147,24 +142,24 @@ export function RitualEntryEditor({ ritual, date, today, onClose }: { ritual: Ri
           ))}
         </View>
         {actions(null)}
-      </Sheet>
+      </MuseDrawer>
     );
   }
   const checkbox = ritual.type === 'checkbox';
   const valid = amount !== '' && Number.isFinite(Number(amount)) && Number(amount) >= 0 && (ritual.type !== 'weekly-target' || Number.isInteger(Number(amount)));
   return (
-    <Sheet visible title={ritual.name} onClose={onClose}>
+    <MuseDrawer visible title={ritual.name} onClose={onClose}>
       {small(dateLabel(date))}
       {!checkbox ? (
         <View style={{ gap: 8 }}>
           <Text style={{ fontFamily: fonts.uiMedium, fontSize: rem(0.8), color: c.text }}>{ritual.type === 'duration' ? 'Minutes' : ritual.type === 'weekly-target' ? 'Sessions on this day' : `Quantity (${ritual.unit})`}</Text>
           <TextInput autoFocus keyboardType="decimal-pad" value={amount} onChangeText={setAmount} placeholder={String(ritual.goal)} placeholderTextColor={c.muted}
-            style={{ minHeight: TOUCH, paddingHorizontal: 12, borderRadius: webRadius.control, borderWidth: 1, borderColor: c.divider, backgroundColor: c.surfaceSubtle, color: c.text, fontFamily: fonts.ui, fontSize: rem(1) }} />
+            style={{ minHeight: TOUCH, paddingHorizontal: 12, borderRadius: webRadius.control, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceControl, color: c.text, fontFamily: fonts.ui, fontSize: 16 }} />
         </View>
       ) : null}
       {small(checkbox ? 'Choose what happened. Leaving this unlogged keeps it unknown.' : `${ritual.goal} ${ritual.unit} ${ritual.type === 'weekly-target' ? 'for the week' : 'goal'}. Values below the goal stay partial. Saving zero explicitly records not done.`)}
-      {actions(checkbox ? <MuseButton label="Complete" selected onPress={() => apply(1)} /> : <MuseButton label="Save progress" selected disabled={!ok || !valid} onPress={() => apply(Number(amount))} />)}
+      {actions(checkbox ? <MuseButton label="Complete" primary onPress={() => apply(1)} /> : <MuseButton label="Save progress" primary disabled={!ok || !valid} onPress={() => apply(Number(amount))} />)}
       {ritual.type === 'weekly-target' ? small('The success condition belongs to the week. A day without a session does not fail the weekly goal.') : null}
-    </Sheet>
+    </MuseDrawer>
   );
 }
