@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Image, Pressable, ScrollView, View } from 'react-native';
+import { mixColor } from '@native/components/MusePrimitives';
 import { router } from 'expo-router';
 import type { Book, ReadingSession } from '@/lib/whimsy/models';
 import type { WhimsyRecords } from '@/lib/whimsy/persistence';
@@ -155,6 +156,138 @@ function AlsoReading({ books, onSeeAll }: { books: Book[]; onSeeAll: () => void 
   );
 }
 
+/** .muse-dv3-meter: an 8px track (foreground 10%) and the theme's progress gradient with a soft glow; no knob. */
+function Meter({ value }: { value: number }) {
+  const { theme } = useTheme();
+  const v = Math.max(0, Math.min(1, Number.isFinite(value) ? value : 0)), c = theme.c;
+  return (
+    <View style={{ height: 8, borderRadius: 4, overflow: 'hidden', backgroundColor: withAlpha(c.cardInk, 0.1) }}>
+      {v > 0 ? <ExpoGradient colors={[c.progress1, c.progress2, c.progress3]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ width: `${Math.max(v * 100, 3)}%`, height: 8, borderRadius: 4 }} /> : null}
+    </View>
+  );
+}
+/** .muse-dv3-thumb: a 30×45 cover; a book without a cover is a plain control-surface block (no title text). */
+function Thumb({ book, w = 30 }: { book?: Book; w?: number }) {
+  const { theme } = useTheme();
+  return (
+    <View style={{ width: w, height: w * 1.5, borderTopLeftRadius: 2, borderBottomLeftRadius: 2, borderTopRightRadius: 4, borderBottomRightRadius: 4, overflow: 'hidden', backgroundColor: theme.c.surfaceControl, shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 3, shadowOffset: { width: 1, height: 2 } }}>
+      {book?.coverUrl ? <Image source={{ uri: book.coverUrl }} style={{ width: '100%', height: '100%' }} /> : null}
+    </View>
+  );
+}
+/** .muse-dv3-goal-icon: 32px, radius 12, the accent at 14% behind an accent glyph. */
+function GoalIcon({ icon }: { icon: string }) {
+  const { theme } = useTheme();
+  return <View style={{ width: 32, height: 32, borderRadius: 12, backgroundColor: withAlpha(theme.c.primary, 0.14), alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={17} color={theme.c.primary} /></View>;
+}
+/** .muse-dv3-head: a 26px mark and the 1.35rem editorial title. */
+function DashHead({ icon, tone, title, onPress, children }: { icon: string; tone: MuseTone; title: string; onPress?: () => void; children?: React.ReactNode }) {
+  const { theme } = useTheme();
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10, minHeight: 32 }}>
+      <Pressable onPress={onPress} disabled={!onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><IconTile name={icon} size={26} tone={tone} /><Text style={{ fontFamily: fonts.editorial, fontSize: 21.6, lineHeight: 24, color: theme.c.cardInk }}>{title}</Text></Pressable>
+      {children}
+    </View>
+  );
+}
+type YearP = { done: number; target: number; percent: number; reads: { readId: string; bookId: string; title: string; coverUrl?: string | null }[] };
+type MonthP = { done: number; target: number; percent: number; source: string };
+/** HomeV3 GoalsCompact on a phone: three rows divided by hairlines; Today is a tinted box once a daily goal exists. */
+function GoalsCompact({ year, month, yearP, monthP, daily, onNewGoal, onAddGoal, onSetDaily, onPlan }: { onAddGoal: () => void; year: string; month: string; yearP: YearP | null; monthP: MonthP; daily: { minutes: number; target: number } | null; onNewGoal: (v: 'year' | 'month' | 'daily') => void; onSetDaily: () => void; onPlan: () => void }) {
+  const { theme } = useTheme();
+  const c = theme.c, name = monthLong(month);
+  const copy = (title: string, sub?: string) => <View style={{ flex: 1, minWidth: 0, gap: 1 }}><Text numberOfLines={1} style={{ fontFamily: fonts.uiSemibold, fontSize: 15.2, color: c.cardInk }}>{title}</Text>{sub ? <Text style={{ fontFamily: fonts.ui, fontSize: 12.5, color: c.cardMuted }}>{sub}</Text> : null}</View>;
+  const pct = (n: number) => <Text style={{ width: 40, textAlign: 'right', fontFamily: fonts.uiBold, fontSize: 13.8, color: c.cardInk, fontVariant: ['tabular-nums'] }}>{n}%</Text>;
+  const empty = (text: string) => <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><Icon name="plus" size={13} color={c.primary} /><Text style={{ fontFamily: fonts.uiSemibold, fontSize: 13.1, color: c.primary }}>{text}</Text></View>;
+  const rule = { borderTopWidth: 1, borderTopColor: withAlpha(c.cardInk, 0.1) };
+  const row = { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 12 };
+  const reads = yearP ? [...yearP.reads].reverse() : [];
+  return (
+    <Card>
+      <DashHead icon="target" tone={1} title="Goals" onPress={onPlan}>
+        <Pressable accessibilityRole="button" onPress={onAddGoal} style={{ marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', gap: 5, height: 32, paddingHorizontal: 13, borderRadius: 999, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceControl }}><Icon name="plus" size={13} /><Text style={{ fontFamily: fonts.ui, fontSize: 14, color: c.cardInk }}>Add goal</Text></Pressable>
+      </DashHead>
+      {yearP ? (
+        <View style={{ paddingVertical: 10, paddingHorizontal: 4, gap: 8 }}>
+          <View style={row}><GoalIcon icon="book" />{copy(`${year} reading goal`, `${yearP.done} of ${yearP.target} books`)}{pct(yearP.percent)}</View>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityLabel={`${yearP.done} of ${yearP.target} books finished in ${year}`} contentContainerStyle={{ gap: 6, paddingTop: 2, paddingBottom: 6 }}>
+            {Array.from({ length: Math.min(Math.max(yearP.target, yearP.done), 60) }, (_, i) => { const r = reads[i]; return r
+              ? <Pressable key={r.readId} accessibilityLabel={r.title} onPress={() => open(r.bookId)}><Thumb book={{ title: r.title, coverUrl: r.coverUrl } as Book} /></Pressable>
+              : <View key={`slot${i}`} style={{ width: 30, height: 45, borderTopLeftRadius: 3, borderBottomLeftRadius: 3, borderTopRightRadius: 5, borderBottomRightRadius: 5, borderWidth: 1.2, borderStyle: 'dashed', borderColor: withAlpha(c.cardInk, 0.26), alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontFamily: fonts.ui, fontSize: 9.9, color: c.cardMuted }}>{i + 1}</Text></View>; })}
+          </ScrollView>
+        </View>
+      ) : (
+        <Pressable onPress={() => onNewGoal('year')} style={[row, { paddingVertical: 10, paddingHorizontal: 4 }]}><GoalIcon icon="book" />{copy(`${year} reading goal`, 'Not set yet')}{empty('Set a goal')}</Pressable>
+      )}
+      {monthP.source !== 'none' ? (
+        <Pressable onPress={onPlan} style={[rule, { paddingVertical: 10, paddingHorizontal: 4, gap: 6 }]}>
+          <View style={row}><GoalIcon icon="calendar" />{copy(name, `${monthP.done} of ${monthP.target} books${monthP.source === 'plan' ? ' · from your plan' : ''}`)}{pct(monthP.percent)}</View>
+          <View style={{ marginLeft: 44 }}><Meter value={monthP.percent / 100} /></View>
+        </Pressable>
+      ) : (
+        <Pressable onPress={() => onNewGoal('month')} style={[row, rule, { paddingVertical: 10, paddingHorizontal: 4 }]}><GoalIcon icon="calendar" />{copy(name, 'Nothing planned yet')}{empty('Plan or set a goal')}</Pressable>
+      )}
+      {daily ? (
+        <Pressable accessibilityRole="button" accessibilityLabel={`Today: ${daily.minutes} of ${daily.target} minutes. Change the daily goal`} onPress={onSetDaily}
+          style={{ marginTop: 6, gap: 6, paddingVertical: 10, paddingLeft: 10, paddingRight: 14, borderRadius: 16, borderWidth: 1, borderColor: mixColor(c.primary, 0.35, c.border), backgroundColor: withAlpha(c.primary, 0.06) }}>
+          <View style={row}>
+            <GoalIcon icon="timer" />{copy('Today')}
+            <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 3 }}><GradientCount n={daily.minutes} /><Text style={{ fontFamily: fonts.ui, fontSize: 13.4, color: c.cardMuted }}>/ {daily.target} min{daily.minutes >= daily.target ? ' ✦' : ''}</Text></View>
+          </View>
+          <View style={{ marginLeft: 44 }}><Meter value={daily.minutes / daily.target} /></View>
+        </Pressable>
+      ) : (
+        <Pressable accessibilityRole="button" accessibilityLabel="Set a daily goal" onPress={onSetDaily} style={[row, rule, { paddingVertical: 10, paddingHorizontal: 4 }]}><GoalIcon icon="timer" />{copy('Today', 'No daily goal')}{empty('Daily goal')}</Pressable>
+      )}
+    </Card>
+  );
+}
+type UpItem = ReturnType<typeof upNextQueue>[number];
+/** HomeV3 UpNextCompact on a phone: four 2:3 covers a page (gap 8), a tag on each, the title only (12.8px). */
+function UpNextCompact({ items, month, onPlan, onSpin }: { items: UpItem[]; month: string; onPlan: () => void; onSpin: () => void }) {
+  const { theme } = useTheme();
+  const c = theme.c;
+  const [at, setAt] = useState(0);
+  const pages = Math.max(1, Math.ceil(items.length / 4)), page = Math.min(at, pages - 1), shown = items.slice(page * 4, page * 4 + 4);
+  const pager = (dir: -1 | 1) => { const off = dir < 0 ? page === 0 : page >= pages - 1; return <Pressable key={dir} accessibilityLabel={dir < 0 ? 'Previous books' : 'Next books'} disabled={off} onPress={() => setAt(page + dir)} style={{ width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceControl, opacity: off ? 0.35 : 1 }}><View style={{ transform: [{ rotate: dir < 0 ? '90deg' : '-90deg' }] }}><Icon name="chevron" size={15} /></View></Pressable>; };
+  const corner = { borderTopLeftRadius: 4, borderBottomLeftRadius: 4, borderTopRightRadius: 9, borderBottomRightRadius: 9 };
+  const tag = (label: string, first: boolean) => first
+    ? <ExpoGradient colors={[c.pop, c.secondary]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: 'absolute', top: 7, left: 7, paddingHorizontal: 8, paddingVertical: 1, borderRadius: 999 }}><Text style={{ fontFamily: fonts.uiExtraBold, fontSize: 9.6, letterSpacing: 0.8, color: '#fff' }}>{label.toUpperCase()}</Text></ExpoGradient>
+    : <View style={{ position: 'absolute', top: 7, left: 7, paddingHorizontal: 8, paddingVertical: 1, borderRadius: 999, backgroundColor: 'rgba(18,12,31,0.72)' }}><Text style={{ fontFamily: fonts.uiExtraBold, fontSize: 9.6, letterSpacing: 0.8, color: '#fff' }}>{label.toUpperCase()}</Text></View>;
+  return (
+    <Card>
+      <DashHead icon="sparkle" tone={2} title="Up next" onPress={onPlan}>
+        <Pressable onPress={onSpin} style={{ borderRadius: 999, overflow: 'hidden', shadowColor: c.primary, shadowOpacity: 0.45, shadowRadius: 8 }}>
+          <ExpoGradient colors={[c.primary, c.secondary]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, height: 32 }}>
+            <Icon name="sparkle" size={13} color={inkOn(c.primary)} /><Text style={{ fontFamily: fonts.ui, fontSize: 13.1, color: inkOn(c.primary) }}>Spin a book</Text>
+          </ExpoGradient>
+        </Pressable>
+        {pages > 1 ? <View style={{ marginLeft: 'auto', flexDirection: 'row', gap: 6 }}>{pager(-1)}{pager(1)}</View> : null}
+      </DashHead>
+      {items.length ? (
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          {shown.map((i, n) => { const m = monthInk(c, i.kind === 'month' ? i.period : month).m; return (
+            <Pressable key={i.book.id} accessibilityLabel={`${page * 4 + n + 1}. ${i.book.title}`} onPress={() => open(i.book.id)} style={{ flex: 1, gap: 3 }}>
+              <View style={[corner, { aspectRatio: 2 / 3, marginBottom: 6, overflow: 'hidden', shadowColor: '#000', shadowOpacity: 0.5, shadowRadius: 9, shadowOffset: { width: 3, height: 8 } }]}>
+                {i.book.coverUrl ? <Image source={{ uri: i.book.coverUrl }} style={{ width: '100%', height: '100%' }} />
+                  : <ExpoGradient colors={[mixColor(m, 0.32, c.surfaceControl), c.surfaceControl]} start={{ x: 0.33, y: 0 }} end={{ x: 0.67, y: 1 }} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 8 }}><Text center numberOfLines={4} style={{ fontFamily: fonts.editorial, fontSize: 11.8, color: c.cardInk }}>{i.book.title}</Text></ExpoGradient>}
+                {tag(page === 0 && n === 0 ? 'Next' : i.kind === 'month' ? monthShort(i.period) : 'Anytime', page === 0 && n === 0)}
+              </View>
+              <Text numberOfLines={1} style={{ fontFamily: fonts.editorial, fontSize: 12.8, lineHeight: 15, color: c.cardInk }}>{i.book.title}</Text>
+            </Pressable>); })}
+          {Array.from({ length: 4 - shown.length }, (_, n) => (
+            <Pressable key={`room${n}`} accessibilityLabel={n === 0 ? 'Plan a book' : undefined} onPress={onPlan} style={{ flex: 1, gap: 3 }}>
+              <View style={[corner, { aspectRatio: 2 / 3, marginBottom: 6, borderWidth: 1.5, borderStyle: 'dashed', borderColor: withAlpha(c.cardInk, 0.24), backgroundColor: withAlpha(c.primary, 0.05), alignItems: 'center', justifyContent: 'center' }]}><Icon name="plus" size={18} color={c.cardMuted} /></View>
+              {n === 0 ? <Text numberOfLines={1} style={{ fontFamily: fonts.editorial, fontSize: 12.8, lineHeight: 15, color: c.cardMuted }}>Plan a book</Text> : null}
+            </Pressable>))}
+        </View>
+      ) : (
+        <Pressable onPress={onPlan} style={{ paddingVertical: 12, paddingHorizontal: 14, borderWidth: 1.5, borderStyle: 'dashed', borderColor: withAlpha(c.cardInk, 0.2), borderRadius: 14 }}><Text style={{ fontFamily: fonts.ui, fontSize: 13.8, color: c.cardMuted }}>Plan {monthLong(month)} and your next reads line up here.</Text></Pressable>
+      )}
+    </Card>
+  );
+}
+
 const spanOf = (seconds: number) => { if (seconds < 60) return seconds ? 'under a minute' : ''; const m = Math.round(seconds / 60), h = Math.floor(m / 60); return h ? `${h}h ${String(m % 60).padStart(2, '0')}m` : `${m} min`; };
 type Activity = { key: string; date: string; book?: Book; kind: 'session' | 'finished'; line: string; note?: string };
 /** Recent activity (components/whimsy/goals/HomeV3.tsx): sittings and finished books, newest first, six rows a page
@@ -173,29 +306,29 @@ function RecentActivity({ books, sessions }: { books: Book[]; sessions: ReadingS
   const PER = 6, pages = Math.max(1, Math.ceil(all.length / PER)), page = Math.min(at, pages - 1);
   const pagerBtn = (dir: -1 | 1) => { const off = dir < 0 ? page === 0 : page >= pages - 1; return (
     <Pressable accessibilityLabel={dir < 0 ? 'Previous activity' : 'Next activity'} disabled={off} onPress={() => setAt(page + dir)}
-      style={{ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: withAlpha(c.cardMuted, 0.3), opacity: off ? 0.4 : 1 }}>
+      style={{ width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceControl, opacity: off ? 0.35 : 1 }}>
       <View style={{ transform: [{ rotate: dir < 0 ? '90deg' : '-90deg' }] }}><Icon name="chevron" size={15} /></View>
     </Pressable>); };
   return (
     <Card>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-        <IconTile name="clock" size={30} tone={3} />
-        <Text style={{ flex: 1, fontFamily: fonts.editorial, fontSize: 22, color: c.cardInk }}>Recent activity</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 }}>
+        <IconTile name="clock" size={26} tone={3} />
+        <Text style={{ flex: 1, fontFamily: fonts.editorial, fontSize: 21.6, color: c.cardInk }}>Recent activity</Text>
         {pages > 1 ? <View style={{ flexDirection: 'row', gap: 6 }}>{pagerBtn(-1)}{pagerBtn(1)}</View> : null}
       </View>
       {all.length ? all.slice(page * PER, page * PER + PER).map((a) => (
-        <View key={a.key} style={{ marginBottom: 7, paddingVertical: 6, paddingLeft: 6, paddingRight: 10, borderRadius: 14, borderWidth: 1, borderColor: withAlpha(c.cardMuted, 0.22), backgroundColor: withAlpha(c.cardInk, 0.04) }}>
+        <View key={a.key} style={{ marginBottom: 8, paddingVertical: 6, paddingLeft: 6, paddingRight: 10, borderRadius: 14, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceSubtle }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <Pressable onPress={() => a.book && open(a.book.id)} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-              {a.book ? <View style={{ borderRadius: 3, overflow: 'hidden', shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 3, shadowOffset: { width: 1, height: 2 } }}><Cover book={a.book} size={30} /></View> : <View style={{ width: 30, height: 45 }} />}
+              <Thumb book={a.book} />
               <View style={{ flex: 1, gap: 2 }}>
-                <Text style={{ fontFamily: fonts.editorial, fontSize: 15.5, color: c.cardInk }} numberOfLines={1}>{a.book?.title ?? 'A book'}</Text>
+                <Text style={{ fontFamily: fonts.editorial, fontSize: 15.2, color: c.cardInk }} numberOfLines={1}>{a.book?.title ?? 'A book'}</Text>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
                   {a.kind === 'finished' ? <View style={{ width: 15, height: 15, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: '#ffa23d' }}><Icon name="check" size={10} strokeWidth={3} color="#3f1d00" /></View> : null}
-                  <Text variant="meta" tone="muted" numberOfLines={1} style={{ flexShrink: 1 }}>{a.line}</Text>
+                  <Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: fonts.ui, fontSize: 11.8, color: c.cardMuted }}>{a.line}</Text>
                 </View>
               </View>
-              <Text variant="label" tone="muted" style={{ fontVariant: ['tabular-nums'] }}>{monthDay(a.date)}</Text>
+              <Text style={{ fontFamily: fonts.ui, fontSize: 11.8, color: c.cardMuted, fontVariant: ['tabular-nums'] }}>{monthDay(a.date)}</Text>
             </Pressable>
             {a.note ? <Pressable accessibilityState={{ expanded: openNote === a.key }} onPress={() => setOpenNote(openNote === a.key ? null : a.key)} style={{ paddingHorizontal: 9, paddingVertical: 3, borderRadius: 999, borderWidth: 1, borderColor: withAlpha(c.cardMuted, 0.3), backgroundColor: withAlpha(c.cardInk, 0.06) }}><Text variant="meta">Note</Text></Pressable> : null}
           </View>
@@ -252,14 +385,14 @@ export function BooksDashboard({ records, today, reload, onTab }: { records: Whi
   const [nextRead, setNextRead] = useState(false);
   const [spun] = useState<string | null>(null);
   const [roulette, setRoulette] = useState(false);
-  const [goalSheet, setGoalSheet] = useState<null | 'year' | 'month' | 'daily'>(null);
+  const [goalSheet, setGoalSheet] = useState<null | 'ideas' | 'year' | 'month' | 'daily'>(null);
   const [dailyOpen, setDailyOpen] = useState(false);
   const timer = useReadingTimer();
   const { timeZone } = useProfile();
   const live = books.filter((b) => !b.archivedAt);
   const streak = useMemo(() => streakDetail(sessions, today), [sessions, today]);
   const celebrate = streakCelebration(streak, today);
-  const upNext = upNextQueue(plans.entries, live, today, 8);
+  const upNext = upNextQueue(plans.entries, live, today, 12);
   const year = today.slice(0, 4), month = periodOf('month', today);
   const challenge = challengeFor(goals, year);
   const yearP = challenge ? challengeProgress(challenge, books, year, today) : null;
@@ -278,46 +411,9 @@ export function BooksDashboard({ records, today, reload, onTab }: { records: Whi
       {/* 1 · Reading streak — the web's ReadingStreak panel */}
       <StreakPanel detail={streak} celebrate={celebrate} onPress={() => onTab('atlas')} />
 
-      {/* 3 · Goals — the web's Goals card: one row per goal, the year's cover shelf, the month's gradient bar, Today nested */}
-      <Card>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-          <IconTile name="target" size={30} tone={1} />
-          <Text style={{ flex: 1, fontFamily: fonts.editorial, fontSize: 22, color: theme.c.cardInk }}>Goals</Text>
-          <Pressable onPress={() => setGoalSheet('year')} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, height: 32, borderRadius: 16, backgroundColor: withAlpha(theme.c.cardInk, 0.08) }}><Icon name="plus" size={14} /><Text variant="label">Add goal</Text></Pressable>
-        </View>
-        {yearP ? (
-          <Pressable onPress={() => setGoalSheet('year')}>
-            <GoalRow icon="journal" title={`${year} reading goal`} sub={`${yearP.done} of ${yearP.target} books`} pct={Math.round((yearP.done / Math.max(1, yearP.target)) * 100)} />
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingTop: 8, paddingLeft: 2 }}>
-              {yearP.reads.map((r) => books.find((b) => b.id === r.bookId)).filter((b): b is Book => !!b).map((b, i) => <Pressable key={`${b.id}-${i}`} onPress={() => open(b.id)}><Cover book={b} size={34} /></Pressable>)}
-              {Array.from({ length: Math.max(0, Math.min(3, yearP.target - yearP.done)) }, (_, i) => <View key={i} style={{ width: 34, height: 51, borderRadius: 4, borderWidth: 1, borderStyle: 'dashed', borderColor: withAlpha(theme.c.cardMuted, 0.5), alignItems: 'center', justifyContent: 'center' }}><Text variant="meta" tone="muted">{yearP.done + i + 1}</Text></View>)}
-            </ScrollView>
-          </Pressable>
-        ) : <Pressable onPress={() => setGoalSheet('year')}><GoalRow icon="journal" title={`${year} reading goal`} sub="Set a challenge for the year" pct={null} /></Pressable>}
-        <View style={{ height: 1, backgroundColor: withAlpha(theme.c.cardMuted, 0.18), marginVertical: 10 }} />
-        <Pressable onPress={() => setGoalSheet('month')}>
-          <GoalRow icon="calendar" title={monthLong(month)} sub={monthP.target ? `${monthP.done} of ${monthP.target} books` : 'Plan or set a goal for the month'} pct={monthP.target ? Math.round((monthP.done / monthP.target) * 100) : null} />
-          {monthP.target ? <View style={{ marginLeft: 46, marginTop: 6 }}><GlowBar value={monthP.done / monthP.target} /></View> : null}
-        </Pressable>
-        {/* .muse-dv3-today: Today's minutes against today's target; tapping opens Daily reading goal */}
-        <Pressable accessibilityRole="button" accessibilityLabel={dailyGoal && dailyTarget ? `Today: ${todayMinutes} of ${dailyTarget} minutes. Change the daily goal` : 'Set a daily goal'} onPress={() => setDailyOpen(true)}
-          style={{ marginTop: 10, gap: 6, paddingVertical: 10, paddingLeft: 10, paddingRight: 14, borderRadius: 16, borderWidth: 1, borderColor: withAlpha(theme.c.primary, 0.35), backgroundColor: withAlpha(theme.c.primary, 0.06) }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <IconSquare icon="timer" />
-            <View style={{ flex: 1, minWidth: 0 }}>
-              <Text style={{ fontFamily: fonts.uiSemibold, fontSize: 15, color: theme.c.cardInk }}>Today</Text>
-              {dailyGoal && dailyTarget ? null : <Text variant="meta" tone="muted">No daily goal</Text>}
-            </View>
-            {dailyGoal && dailyTarget ? (
-              <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
-                <GradientCount n={todayMinutes} />
-                <Text style={{ fontFamily: fonts.ui, fontSize: 13.5, color: theme.c.cardMuted }}>/ {dailyTarget} min{todayMinutes >= dailyTarget ? ' ✦' : ''}</Text>
-              </View>
-            ) : <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><Icon name="plus" size={13} color={theme.c.primary} /><Text style={{ fontFamily: fonts.uiSemibold, fontSize: 13, color: theme.c.primary }}>Daily goal</Text></View>}
-          </View>
-          {dailyGoal && dailyTarget ? <View style={{ marginLeft: 48 }}><GlowBar value={todayMinutes / dailyTarget} /></View> : null}
-        </Pressable>
-      </Card>
+      {/* 3 · Goals — HomeV3 GoalsCompact (DashV3.css, phone): the year with its covers, the month, Today */}
+      <GoalsCompact year={year} month={month} yearP={yearP} monthP={monthP} daily={dailyGoal && dailyTarget ? { minutes: todayMinutes, target: dailyTarget } : null}
+        onNewGoal={(v) => setGoalSheet(v)} onAddGoal={() => setGoalSheet('ideas')} onSetDaily={() => setDailyOpen(true)} onPlan={() => onTab('plan')} />
 
       {/* 4 · Currently reading — the web's Reading Desk: the current read featured, the rest below */}
       <Card>
@@ -339,34 +435,8 @@ export function BooksDashboard({ records, today, reload, onTab }: { records: Whi
         ) : null}
       </Card>
 
-      {/* Up next — the web's shelf: four slots, NEXT badge, dashed "Plan a book" slots, glowing Spin a book pill */}
-      <Card>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 }}>
-          <IconTile name="sparkle" size={30} tone={2} />
-          <Pressable onPress={() => onTab('plan')}><Text style={{ fontFamily: fonts.editorial, fontSize: 22, color: theme.c.cardInk }}>Up next</Text></Pressable>
-          <Pressable onPress={() => setRoulette(true)} style={{ borderRadius: 18, overflow: 'hidden', shadowColor: theme.c.primary, shadowOpacity: 0.55, shadowRadius: 8 }}>
-            <ExpoGradient colors={[theme.c.primary, theme.c.secondary]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, height: 32 }}>
-              <Icon name="sparkle" size={13} color={inkOn(theme.c.primary)} /><Text style={{ fontFamily: fonts.ui, fontSize: 13.12, color: inkOn(theme.c.primary) }}>Spin a book</Text>
-            </ExpoGradient>
-          </Pressable>
-        </View>
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          {Array.from({ length: 4 }, (_, n) => upNext[n]).map((item, n) => item ? (
-            <Pressable key={item.book.id} onPress={() => open(item.book.id)} style={{ flex: 1, gap: 4 }}>
-              <View style={{ aspectRatio: 0.66, borderRadius: 6, overflow: 'hidden', backgroundColor: withAlpha(theme.c.cardMuted, 0.12) }}>
-                <Cover book={item.book} size={120} />
-                {n === 0 ? <View style={{ position: 'absolute', top: 6, left: 6, paddingHorizontal: 7, paddingVertical: 1, borderRadius: 8, backgroundColor: theme.c.pop }}><Text style={{ fontFamily: fonts.uiBold, fontSize: 10, letterSpacing: 0.8, color: '#fff' }}>NEXT</Text></View> : null}
-              </View>
-              <Text style={{ fontFamily: fonts.editorial, fontSize: 13.5, color: theme.c.cardInk }} numberOfLines={1}>{item.book.title}</Text>
-            </Pressable>
-          ) : (
-            <Pressable key={`open${n}`} onPress={() => onTab('plan')} style={{ flex: 1, gap: 4 }} accessibilityLabel="Plan a book">
-              <View style={{ aspectRatio: 0.66, borderRadius: 6, borderWidth: 1.5, borderStyle: 'dashed', borderColor: withAlpha(theme.c.cardMuted, 0.45), backgroundColor:withAlpha(monthInk(theme.c,month).m,.12),alignItems: 'center', justifyContent: 'center' }}><Icon name="plus" size={18} color={theme.c.cardMuted} /></View>
-              <Text style={{ fontFamily: fonts.editorial, fontSize: 13.5, color: theme.c.cardMuted }} numberOfLines={1}>{n === upNext.length ? 'Plan a book' : ' '}</Text>
-            </Pressable>
-          ))}
-        </View>
-      </Card>
+      {/* Up next — HomeV3 UpNextCompact: four places a page, month-tinted blank covers, Next / month tags, dashed Plan a book */}
+      <UpNextCompact items={upNext} month={month} onPlan={() => onTab('plan')} onSpin={() => setRoulette(true)} />
 
       {/* Your last 30 days — header with the range pill, stat tiles, then the daily bars */}
       <Last30Panel books={books} sessions={sessions} today={today} onExplore={()=>onTab('atlas')}/>
@@ -377,7 +447,7 @@ export function BooksDashboard({ records, today, reload, onTab }: { records: Whi
       {logBook ? <LogSheet visible book={logBook} sessions={sessions} onClose={() => { setLogBook(null); reload(); }} /> : null}
       <Roulette visible={roulette} books={books} plans={plans.entries} today={today} taken={new Set(planned.map((b) => b.id))} hint={`Spin to add a book to ${monthLong(month)}. Nothing is saved until you keep it.`} keepLabel={`Add to ${monthLong(month)}`}
         onKeep={(id) => { setRoulette(false); void addToPlan(supabase(), 'month', month, [id]).then(() => plans.reload()); }} onClose={() => setRoulette(false)} />
-      <GoalSheet visible={!!goalSheet} goals={goals} today={today} initial={goalSheet ?? 'year'} onClose={() => setGoalSheet(null)} onSaved={reload} />
+      <GoalSheet visible={!!goalSheet} goals={goals} today={today} initial={goalSheet ?? 'ideas'} onClose={() => setGoalSheet(null)} onSaved={reload} />
       {dailyOpen ? <DailyGoalSheet goals={goals} today={today} onClose={() => setDailyOpen(false)} onSaved={reload} /> : null}
       <BookEditor book={moveBook} visible={!!moveBook} onClose={() => setMoveBook(null)} onSaved={reload} />
       <MuseDrawer visible={nextRead} title="Choose your next read" onClose={() => setNextRead(false)}>

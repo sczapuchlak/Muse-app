@@ -13,10 +13,37 @@ import { fonts } from '@native/theme/tokens';
  * words), a header with the title at 1rem/600 and a close ×, a divider, then the content with a 16px gutter. With
  * `onDone`, the drawer ends in the web's .modal-actions footer: Cancel and the primary action.
  */
-export function MuseDrawer({ visible, title, onClose, children, onDone, doneLabel = 'Save', doneDisabled, scrollEnabled = true, cancelLabel = 'Cancel', footer, extraAction }: { visible: boolean; title: string; onClose: () => void; children: React.ReactNode; onDone?: () => void; doneLabel?: string; doneDisabled?: boolean; scrollEnabled?: boolean; cancelLabel?: string; /** shown above the footer buttons (a summary or a problem) */ footer?: React.ReactNode; /** a secondary button between Cancel and the primary action */ extraAction?: { label: string; onPress: () => void } }) {
+export function MuseDrawer({ visible, title, onClose, children, onDone, doneLabel = 'Save', doneDisabled, scrollEnabled = true, cancelLabel = 'Cancel', footer, extraAction, compact }: { visible: boolean; title: string; onClose: () => void; children: React.ReactNode; onDone?: () => void; doneLabel?: string; doneDisabled?: boolean; scrollEnabled?: boolean; cancelLabel?: string; /** shown above the footer buttons (a summary or a problem) */ footer?: React.ReactNode; /** a secondary button between Cancel and the primary action */ extraAction?: { label: string; onPress: () => void }; /** a bottom panel sized to its content (short choices), not a full page */ compact?: boolean }) {
   const { theme } = useTheme();
   const c = theme.c;
   const insets = useSafeAreaInsets();
+  if (compact) return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <Pressable accessibilityLabel={`Close ${title}`} onPress={onClose} style={{ flex: 1, backgroundColor: 'rgba(12,10,24,0.32)' }} />
+        <View style={{ maxHeight: '85%', backgroundColor: c.surfaceRaised, borderTopLeftRadius: 22, borderTopRightRadius: 22, borderWidth: 1, borderBottomWidth: 0, borderColor: c.border, overflow: 'hidden', paddingBottom: onDone ? 0 : insets.bottom }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingHorizontal: 16, paddingTop: 10, paddingBottom: 12, borderBottomWidth: 1, borderColor: c.divider }}>
+            <Text accessibilityRole="header" numberOfLines={1} style={{ flex: 1, fontFamily: fonts.uiSemibold, fontSize: rem(1), color: c.text }}>{title}</Text>
+            <Pressable accessibilityRole="button" accessibilityLabel={`Close ${title}`} hitSlop={6} onPress={() => { tap(); onClose(); }}
+              style={({ pressed }) => ({ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: webRadius.control, borderWidth: 1, borderColor: pressed ? c.border : 'transparent', backgroundColor: pressed ? c.washSecondary : 'transparent' })}>
+              <Icon name="close" size={18} color={c.muted} />
+            </Pressable>
+          </View>
+          <ScrollView bounces={false} scrollEnabled={scrollEnabled} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, paddingBottom: onDone ? 16 : 20, gap: 12 }}>{children}</ScrollView>
+            {onDone ? (
+              <View style={{ gap: 10, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12 + insets.bottom, borderTopWidth: 1, borderColor: c.divider }}>
+                {footer}
+                <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 8 }}>
+                  <MuseButton label={cancelLabel} onPress={onClose} style={{ paddingHorizontal: 18, flexGrow: footer ? 1 : 0 }} />
+                  {extraAction ? <MuseButton label={extraAction.label} onPress={extraAction.onPress} style={{ paddingHorizontal: 18, flexGrow: footer ? 1 : 0 }} /> : null}
+                  <MuseButton label={doneLabel} primary disabled={doneDisabled} onPress={onDone} style={{ paddingHorizontal: 18, flexGrow: footer ? 1 : 0 }} />
+                </View>
+              </View>
+            ) : null}
+        </View>
+      </KeyboardAvoidingView>
+    </Modal>
+  );
   return (
     <Modal visible={visible} animationType="slide" presentationStyle={Platform.OS === 'ios' ? 'pageSheet' : undefined} onRequestClose={onClose}>
       <View style={{ flex: 1, backgroundColor: c.background }}>

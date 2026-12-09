@@ -39,7 +39,7 @@ export function StreakPanel({ detail, celebrate, onPress }: { detail: StreakDeta
   const { theme } = useTheme();
   const c = theme.c;
   const label = `Reading streak: ${detail.current} ${detail.current === 1 ? 'day' : 'days'}${detail.readToday ? '' : ', read today to keep it going'}. Personal best ${detail.longest} days.`;
-  const countText = String(detail.current), w = 6 + countText.length * 19;
+  const countText = String(detail.current), w = 4 + countText.length * 16;
   return (
     <ExpoGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{ borderRadius: 20, padding: 1 }}>
     <Pressable accessibilityRole="link" accessibilityLabel={label} onPress={onPress}
@@ -50,26 +50,26 @@ export function StreakPanel({ detail, celebrate, onPress }: { detail: StreakDeta
       </Svg>
       {/* One row on the phone (web screenshot 2026-12-07): flame, gradient count, DAY STREAK, the week of hearts
           (sparkle above each read day, today in a dashed ring), chevron. */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, paddingVertical: 8, gap: 6 }}>
-        <Text style={{ fontSize: 15 }}>🔥</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 6, gap: 6 }}>
+        <Text style={{ fontSize: 13 }}>🔥</Text>
         {/* ReadingStreak.css .muse-streak-count strong: Fraunces (weight 620), 1.8rem on a phone, -.03em tracking */}
-        <Svg width={w} height={34}>
+        <Svg width={w} height={28}>
           <Defs><LinearGradient id="sc" x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor={c.primary} /><Stop offset="0.6" stopColor={c.secondary} /><Stop offset="1" stopColor={c.pop} /></LinearGradient></Defs>
-          <SvgText x={0} y={27} fill="url(#sc)" fontFamily={fonts.editorialNumeric} fontSize={29} letterSpacing={-0.9}>{countText}</SvgText>
+          <SvgText x={0} y={23} fill="url(#sc)" fontFamily={fonts.editorialNumeric} fontSize={25} letterSpacing={-0.8}>{countText}</SvgText>
         </Svg>
-        <Text style={{ fontFamily: fonts.uiMedium, fontSize: 10.5, letterSpacing: 0.7, color: c.muted }}>{celebrate ? `✦ ${celebrate}-DAY STREAK!` : detail.current === 1 ? 'DAY STREAK' : 'DAY STREAK'}</Text>
+        <Text style={{ fontFamily: fonts.uiMedium, fontSize: 9.6, letterSpacing: 0.7, color: c.muted }}>{celebrate ? `✦ ${celebrate}-DAY STREAK!` : detail.current === 1 ? 'DAY STREAK' : 'DAY STREAK'}</Text>
         <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'space-between', marginLeft: 4 }}>
           {detail.week.map((d) => (
             <View key={d.date} style={{ alignItems: 'center' }}>
-              <View style={{ height: 9 }}>{d.read ? <Svg width={9} height={9} viewBox="0 0 24 24"><Path d="M12 0C13 9 15 11 24 12C15 13 13 15 12 24C11 15 9 13 0 12C9 11 11 9 12 0Z" fill="#e8dcc0" /></Svg> : null}</View>
-              <View style={{ width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', borderWidth: d.today ? 2 : 0, borderColor: c.pop }}>
-                <Heart filled={d.read} today={d.today && !d.read} size={d.today ? 17 : 22} />
+              <View style={{ height: 7 }}>{d.read ? <Svg width={7} height={7} viewBox="0 0 24 24"><Path d="M12 0C13 9 15 11 24 12C15 13 13 15 12 24C11 15 9 13 0 12C9 11 11 9 12 0Z" fill="#e8dcc0" /></Svg> : null}</View>
+              <View style={{ width: 23, height: 23, borderRadius: 12, alignItems: 'center', justifyContent: 'center', borderWidth: d.today ? 2 : 0, borderColor: c.pop }}>
+                <Heart filled={d.read} today={d.today && !d.read} size={d.today ? 15 : 18} />
               </View>
-              <Text style={{ fontSize: 9.5, letterSpacing: 0.6, fontFamily: fonts.uiSemibold, color: d.today ? c.text : c.muted }}>{new Intl.DateTimeFormat('en-US', { weekday: 'narrow', timeZone: 'UTC' }).format(new Date(`${d.date}T12:00:00Z`))}</Text>
+              <Text style={{ fontSize: 8.5, lineHeight: 10, letterSpacing: 0.6, fontFamily: fonts.uiSemibold, color: d.today ? c.text : c.muted }}>{new Intl.DateTimeFormat('en-US', { weekday: 'narrow', timeZone: 'UTC' }).format(new Date(`${d.date}T12:00:00Z`))}</Text>
             </View>
           ))}
         </View>
-        <Text style={{ fontSize: 18, lineHeight: 20, color: c.muted }}>›</Text>
+        <Text style={{ fontSize: 16, lineHeight: 18, color: c.muted }}>›</Text>
       </View>
     </Pressable>
     </ExpoGradient>

@@ -43,7 +43,9 @@ export function IconTile({ name, size = 30, glyph, tone = 1, pair }: { name: Ico
   const colors = markColors(pair?.[0] ?? chart[`chart${tone}`] ?? theme.c.icon1, pair?.[1] ?? chart[`chart${(tone % 8) + 1}`] ?? theme.c.icon2);
   return (
     <View style={{ width: size, height: size, borderRadius: size * 0.32, shadowColor: colors[1], shadowOpacity: 0.75, shadowRadius: 6, shadowOffset: { width: 0, height: 4 } }}>
-      <LinearGradient colors={colors} locations={MARK_LOCATIONS} start={MARK_START} end={MARK_END} style={{ flex: 1, borderRadius: size * 0.32, alignItems: 'center', justifyContent: 'center', borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(255,255,255,0.4)' }}>
+      <LinearGradient colors={colors} locations={MARK_LOCATIONS} start={MARK_START} end={MARK_END} style={{ flex: 1, borderRadius: size * 0.32, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
+        {/* The top highlight sits inside: a top-only border on iOS drops the rounded clip and shows square corners. */}
+        <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: size * 0.22, right: size * 0.22, height: StyleSheet.hairlineWidth, backgroundColor: 'rgba(255,255,255,0.4)' }} />
         <Icon name={name} glyph size={glyph ?? Math.round(size * 0.55)} color="#ffffff" strokeWidth={2} />
       </LinearGradient>
     </View>
