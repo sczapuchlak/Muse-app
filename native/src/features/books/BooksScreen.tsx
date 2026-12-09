@@ -18,7 +18,7 @@ import { moduleTabs } from '@native/navigation/moduleTabs';
 import { Linking } from 'react-native';
 import { webOrigin } from '@native/lib/supabase';
 import { IconButton } from '@native/components/Controls';
-import { Screen, Section, Sheet } from '@native/components/Screen';
+import { Screen, Section } from '@native/components/Screen';
 import { Card, Divider } from '@native/components/Surfaces';
 import { Text } from '@native/components/Text';
 import { Button, Chip, Field, Progress, Row, Segmented } from '@native/components/Controls';
@@ -48,7 +48,7 @@ export function BooksScreen() {
       {error ? <ErrorState message={error} onRetry={() => void loadBooks(true)} /> : null}
       {!records && loading ? <Loading label="Loading your books…" /> : null}
       {records && tab === 'home' ? <BooksDashboard records={records} today={today} reload={() => void loadBooks(true)} onTab={(t) => setTab(t === 'library' ? 'library' : t)} /> : null}
-      {records && tab === 'plan' ? <ReadingPlan records={records} today={today} /> : null}
+      {records && tab === 'plan' ? <ReadingPlan records={records} today={today} onAtlas={() => setTab('atlas')} /> : null}
       {records && tab === 'atlas' ? <ReadingAtlas records={records} today={today} reload={() => void loadBooks(true)} /> : null}
       {records && tab === 'library' ? <Library records={records} today={today} onAdd={() => setAdding(true)} /> : null}
       <BookEditor book={null} visible={adding} onClose={() => setAdding(false)} onSaved={() => void loadBooks(true)} />

@@ -15,7 +15,7 @@ import { fullBookRecord } from '@/lib/books/finish';
 import { Card } from '@native/components/Surfaces';
 import { Text } from '@native/components/Text';
 import { Button, Chip, Field, Segmented } from '@native/components/Controls';
-import { Sheet } from '@native/components/Screen';
+import { MuseDrawer } from '@native/components/MuseDrawer';
 import { DateField, TimeField } from '@native/components/DateField';
 import { useCelebrate } from '@native/components/NativeCelebrations';
 import { MuseButton, rem } from '@native/components/MusePrimitives';
@@ -168,7 +168,7 @@ export function ReadingTimerCard({ books, sessions, onBooks }: { books: Book[]; 
       {v.error ? <Text variant="meta" tone="urgency">{v.error}</Text> : null}
       {note ? <Text variant="meta" tone="muted">{note}</Text> : null}
       {recovery ? <TimerRecovery key={`${recovery.stretch.start}:${recovery.stretch.open}`} stretch={recovery.stretch} timeZone={t.timeZone} bookTitle={book?.title ?? 'this book'} busy={v.busy} onClose={() => setRecovery(null)} onResolve={(r) => { const reason = recovery.reason; void resolveStretch(recovery.stretch, r, reason).then((out) => { if (!out) return; if ('next' in out && out.next) setRecovery({ reason: 'finish', stretch: out.next }); else { setRecovery(null); if ('message' in out && out.message) setNote(out.message); } }); }} /> : null}
-      <Sheet visible={ending && !!book} title="A little more of the story explored" onClose={() => undefined} onDone={() => book && void saveSitting(book, sessions, mode, Number(value || 0), notes, onBooks)} doneLabel="Save" doneDisabled={v.busy || (!value && t.phase !== 'saving')}>
+      <MuseDrawer visible={ending && !!book} title="A little more of the story explored" onClose={() => undefined} onDone={() => book && void saveSitting(book, sessions, mode, Number(value || 0), notes, onBooks)} doneLabel="Save" doneDisabled={v.busy || (!value && t.phase !== 'saving')}>
         <Text variant="meta" tone="muted">{clock.label} · started on page {t.startingPage ?? 0}</Text>
         {t.phase !== 'saving' ? <>
           <Segmented value={mode} onChange={setMode} options={[{ value: 'position', label: 'I’m on page' }, { value: 'pages', label: 'Pages read' }]} />
@@ -178,7 +178,7 @@ export function ReadingTimerCard({ books, sessions, onBooks }: { books: Book[]; 
         </> : <Text variant="body">Saving your session… tap Save to try again if it stalled.</Text>}
         <Button label="Save session" busy={v.busy} onPress={() => book && void saveSitting(book, sessions, mode, Number(value || 0), notes, onBooks)} />
         <Button kind="ghost" label="Keep reading" onPress={() => void resumeTimer()} disabled={t.phase === 'saving'} />
-      </Sheet>
+      </MuseDrawer>
     </Card>
   );
 }
@@ -212,7 +212,7 @@ function TimerRecovery({ stretch, timeZone, bookTitle, busy, onResolve, onClose 
     const end = Date.parse(localReadingInstant(stopAt.date, stopAt.time, timeZone)); if (end <= startMs) throw Error('Choose a time after the stretch began.'); if (end > endMs) throw Error('Choose a time before the timer stopped.'); return new Date(end).toISOString();
   }
   return (
-    <Sheet visible title="Were you reading the whole time?" onClose={onClose}>
+    <MuseDrawer visible title="Were you reading the whole time?" onClose={onClose}>
       <Text variant="body">Your timer for <Text style={{ fontFamily: fonts.uiSemibold }}>{bookTitle}</Text> has been {stretch.open ? 'running' : 'recorded'} for <Text style={{ fontFamily: fonts.uiSemibold }}>{hoursLabel(stretch.seconds)}</Text> without a pause, since {stretchClock(stretch.start, timeZone)}.</Text>
       <Text variant="meta" tone="muted">Long reads are welcome. If the timer kept going after you stopped, correct this stretch; earlier reading in this session stays as it is.</Text>
       {error ? <Text variant="meta" tone="urgency">{error}</Text> : null}
@@ -223,7 +223,7 @@ function TimerRecovery({ stretch, timeZone, bookTitle, busy, onResolve, onClose 
         : <Field label="Minutes of reading in this stretch" keyboardType="number-pad" value={minutes} onChangeText={(x) => setMinutes(x.replace(/\D/g, ''))} />}
       <Button kind="secondary" label="Save correction" busy={busy} onPress={() => { try { setError(''); onResolve({ kind: 'end', end: correctedEnd() }); } catch (e) { setError(e instanceof Error ? e.message : 'Check the time.'); } }} />
       <Button kind="ghost" label="Discard this stretch only" disabled={busy} onPress={() => onResolve({ kind: 'discard' })} />
-    </Sheet>
+    </MuseDrawer>
   );
 }
 

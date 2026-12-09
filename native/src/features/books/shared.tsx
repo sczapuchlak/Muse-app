@@ -15,7 +15,8 @@ import { moduleTabs } from '@native/navigation/moduleTabs';
 import { Linking } from 'react-native';
 import { webOrigin } from '@native/lib/supabase';
 import { IconButton } from '@native/components/Controls';
-import { Screen, Section, Sheet } from '@native/components/Screen';
+import { Screen, Section } from '@native/components/Screen';
+import { MuseDrawer } from '@native/components/MuseDrawer';
 import { Card, Divider } from '@native/components/Surfaces';
 import { Text } from '@native/components/Text';
 import { Button, Chip, Field, Progress, Row, Segmented } from '@native/components/Controls';
@@ -88,7 +89,7 @@ export function LogSheet({ visible, book, sessions, onClose }: { visible: boolea
     finally { setBusy(false); }
   }
   return (
-    <Sheet visible={visible} title="Log reading" onClose={onClose} onDone={save} doneDisabled={busy || (!endPage.trim() && !minutes.trim())}>
+    <MuseDrawer visible={visible} title="Log reading" onClose={onClose} onDone={save} doneDisabled={busy || (!endPage.trim() && !minutes.trim())}>
       <Text variant="meta" tone="muted">Starting from page {start}{book.totalPages ? ` of ${book.totalPages}` : ''}.</Text>
       <DateField label="Day" value={date} onChange={(d) => d && setDate(d)} />
       <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -98,6 +99,6 @@ export function LogSheet({ visible, book, sessions, onClose }: { visible: boolea
       {error ? <Text variant="meta" tone="urgency">{error}</Text> : null}
       <Button label="Save session" onPress={save} busy={busy} />
       <View style={{ height: radius.sm }} />
-    </Sheet>
+    </MuseDrawer>
   );
 }

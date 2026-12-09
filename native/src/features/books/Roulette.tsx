@@ -5,7 +5,7 @@ import type { Book } from '@/lib/whimsy/models';
 import type { PlanEntry } from '@/lib/books/reading-plans';
 import { buildPools, emptyReason, pickRandom, poolFor, reelFor, SOURCES, type SourceId } from '@/lib/books/up-next';
 import { PLAN_STATUS_LABEL } from '@/lib/books/reading-plans';
-import { Sheet } from '@native/components/Screen';
+import { MuseDrawer } from '@native/components/MuseDrawer';
 import { Text } from '@native/components/Text';
 import { Button } from '@native/components/Controls';
 import { useTheme } from '@native/theme/ThemeProvider';
@@ -60,7 +60,7 @@ export function Roulette({ visible, books, plans, today, taken, at, hint, keepLa
   const rotY = flip.interpolate({ inputRange: [0, 0.5, 1], outputRange: ['180deg', '90deg', '0deg'] });
   const sourceButtons = SOURCES.map((s) => ({ ...s, count: poolFor(pools, s.id).length }));
   return (
-    <Sheet visible={visible} title="Spin for a book" onClose={onClose}>
+    <MuseDrawer visible={visible} title="Spin for a book" onClose={onClose}>
       <Text variant="meta" tone="muted">{hint}</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
         {sourceButtons.map((s) => (
@@ -107,6 +107,6 @@ export function Roulette({ visible, books, plans, today, taken, at, hint, keepLa
           </View>
         </>
       )}
-    </Sheet>
+    </MuseDrawer>
   );
 }

@@ -18,7 +18,7 @@ import { Icon } from '@native/components/Icon';
 import { Button, Field, Segmented, tap } from '@native/components/Controls';
 import { ChoiceMenu, MuseButton } from '@native/components/MusePrimitives';
 import { SubTabs } from '@native/components/SubTabs';
-import { Sheet } from '@native/components/Screen';
+import { MuseDrawer } from '@native/components/MuseDrawer';
 import { DateField } from '@native/components/DateField';
 import { Empty, Loading } from '@native/components/Feedback';
 import { useToday } from '@native/data/hooks';
@@ -480,7 +480,7 @@ function FinishSheet({ book, sessions, today, timeZone, target, onClose, onSaved
     } catch (e) { setError(e instanceof Error ? e.message : 'That read didn’t save.'); } finally { setBusy(false); }
   }
   return (
-    <Sheet visible title={target === 'current' ? 'Finish book' : 'Add a past read'} onClose={onClose} doneLabel={busy ? 'Saving…' : 'Save as Finished'} doneDisabled={busy} onDone={() => void save()}>
+    <MuseDrawer visible title={target === 'current' ? 'Finish book' : 'Add a past read'} onClose={onClose} doneLabel={busy ? 'Saving…' : 'Save as Finished'} doneDisabled={busy} onDone={() => void save()}>
       <Text variant="section" numberOfLines={2}>{book.title}</Text>
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <View style={{ flex: 1 }}><DateField label="Started" optional emptyLabel="Not recorded" value={startedOn || undefined} onChange={(v) => setStartedOn(v ?? '')} /></View>
@@ -502,6 +502,6 @@ function FinishSheet({ book, sessions, today, timeZone, target, onClose, onSaved
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><Text variant="body" style={{ flex: 1 }}>Add to my reading-log favourites</Text><Switch value={favorite} onValueChange={setFavorite} trackColor={{ true: theme.c.selectedBorder }} /></View>
       <Field multiline label="Final thoughts" value={review} onChangeText={setReview} placeholder="What will you remember about it?" />
       {error ? <Text variant="meta" color={theme.c.moodRed}>{error}</Text> : null}
-    </Sheet>
+    </MuseDrawer>
   );
 }

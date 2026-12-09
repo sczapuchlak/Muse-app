@@ -4,7 +4,7 @@ import type { ReadingGoal, ReadingSession } from '@/lib/whimsy/models';
 import { saveWhimsyRecord, deleteWhimsyRecord } from '@/lib/whimsy/persistence';
 import { challengeFor } from '@/lib/whimsy/reading-challenge';
 import { activeDailyGoal, withTarget, DAILY_PRESETS } from '@/lib/whimsy/daily-goal';
-import { Sheet } from '@native/components/Screen';
+import { MuseDrawer } from '@native/components/MuseDrawer';
 import { Text } from '@native/components/Text';
 import { Button, Chip, Field, Segmented } from '@native/components/Controls';
 import { supabase } from '@native/lib/supabase';
@@ -37,14 +37,14 @@ export function GoalSheet({ visible, goals, today, initial = 'year', onClose, on
     catch (e) { setError(e instanceof Error ? e.message : 'The goal could not be saved.'); }
   }
   return (
-    <Sheet visible={visible} title="Reading goal" onClose={onClose} onDone={save}>
+    <MuseDrawer visible={visible} title="Reading goal" onClose={onClose}>
       <Segmented value={kind} onChange={setKind} options={[{ value: 'year', label: `${year} challenge` }, { value: 'month', label: 'This month' }, { value: 'daily', label: 'Daily' }]} />
       <Field label={kind === 'daily' ? 'Minutes a day' : 'Books'} keyboardType="number-pad" value={target} onChangeText={(t) => setTarget(t.replace(/\D/g, ''))} />
       {kind === 'daily' ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{DAILY_PRESETS.map((p) => <Chip key={p} label={`${p} min`} selected={Number(target) === p} onPress={() => setTarget(String(p))} />)}</View> : null}
       {error ? <Text variant="meta" tone="urgency">{error}</Text> : null}
       <Button label={existing ? 'Save goal' : 'Set goal'} onPress={save} />
       {existing ? <Button kind="danger" label="Remove goal" onPress={() => Alert.alert('Remove this goal?', undefined, [{ text: 'Cancel', style: 'cancel' }, { text: 'Remove', style: 'destructive', onPress: () => void deleteWhimsyRecord(supabase(), 'goals', existing.id, existing.revision, crypto.randomUUID()).then(() => { onSaved(); onClose(); }).catch(() => setError('Not removed.')) }])} /> : null}
-    </Sheet>
+    </MuseDrawer>
   );
 }
 
@@ -72,7 +72,7 @@ export function SessionSheet({ session, onClose, onSaved }: { session: ReadingSe
     catch (e) { setError(e instanceof Error ? e.message : 'The session could not be saved.'); }
   }
   return (
-    <Sheet visible title="Reading session" onClose={onClose} onDone={save}>
+    <MuseDrawer visible title="Reading session" onClose={onClose} onDone={save}>
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <View style={{ flex: 1 }}><Field label="From page" keyboardType="number-pad" value={f.start} onChangeText={(t) => setF({ ...f, start: t.replace(/\D/g, '') })} /></View>
         <View style={{ flex: 1 }}><Field label="To page" keyboardType="number-pad" value={f.end} onChangeText={(t) => setF({ ...f, end: t.replace(/\D/g, '') })} /></View>
@@ -83,6 +83,6 @@ export function SessionSheet({ session, onClose, onSaved }: { session: ReadingSe
       {error ? <Text variant="meta" tone="urgency">{error}</Text> : null}
       <Button label="Save session" onPress={save} />
       <Button kind="danger" label="Delete session" onPress={() => Alert.alert('Delete this session?', 'Its minutes and pages leave your history.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: () => void deleteWhimsyRecord(supabase(), 'sessions', session.id, (session as ReadingSession & { revision: number }).revision, crypto.randomUUID()).then(() => { onSaved(); onClose(); }).catch(() => setError('Not deleted.')) }])} />
-    </Sheet>
+    </MuseDrawer>
   );
 }

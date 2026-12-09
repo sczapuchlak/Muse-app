@@ -8,7 +8,7 @@ import { MuseButton, TOUCH, rem, webRadius } from './MusePrimitives';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
 
-export type OverflowAction = { id: string; label: string; onSelect: () => void; destructive?: boolean; disabled?: boolean };
+export type OverflowAction = { id: string; label: string; onSelect: () => void; destructive?: boolean; disabled?: boolean; icon?: string };
 
 /**
  * components/MuseOverflowMenu.tsx: a ⋯ trigger that opens a small glass popover (230 wide, aligned to the trigger's
@@ -32,7 +32,10 @@ export function OverflowMenu({ label, actions, trigger, width = 230 }: { label: 
   const choice = (a: OverflowAction, onPress: () => void, labelText = a.label) => (
     <Pressable key={a.id} accessibilityRole="menuitem" disabled={a.disabled} onPress={onPress}
       style={({ pressed }) => ({ minHeight: TOUCH, justifyContent: 'center', paddingVertical: 8, paddingHorizontal: 12, borderRadius: webRadius.control, borderWidth: 1, borderColor: pressed ? c.border : 'transparent', backgroundColor: pressed ? c.washSecondary : c.surfaceSubtle, opacity: a.disabled ? 0.5 : 1 })}>
-      <Text style={{ fontFamily: fonts.uiMedium, fontSize: rem(0.82), color: a.destructive ? c.urgency : c.text }}>{labelText}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        {a.icon ? <Icon name={a.icon} size={15} color={a.destructive ? c.urgency : c.text} /> : null}
+        <Text style={{ flexShrink: 1, fontFamily: fonts.uiMedium, fontSize: rem(0.82), color: a.destructive ? c.urgency : c.text }}>{labelText}</Text>
+      </View>
     </Pressable>
   );
   return (

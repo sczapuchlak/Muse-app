@@ -4,15 +4,16 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from './Text';
 import { Icon } from './Icon';
 import { tap } from './Controls';
-import { rem, webRadius } from './MusePrimitives';
+import { MuseButton, rem, webRadius } from './MusePrimitives';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
 
 /**
  * components/MuseDrawer.tsx on a phone: one calm full-width sheet on the floating surface (no atmosphere behind the
- * words), a header with the title at 1rem/600 and a close ×, a divider, then the content with a 16px gutter.
+ * words), a header with the title at 1rem/600 and a close ×, a divider, then the content with a 16px gutter. With
+ * `onDone`, the drawer ends in the web's .modal-actions footer: Cancel and the primary action.
  */
-export function MuseDrawer({ visible, title, onClose, children }: { visible: boolean; title: string; onClose: () => void; children: React.ReactNode }) {
+export function MuseDrawer({ visible, title, onClose, children, onDone, doneLabel = 'Save', doneDisabled, scrollEnabled = true }: { visible: boolean; title: string; onClose: () => void; children: React.ReactNode; onDone?: () => void; doneLabel?: string; doneDisabled?: boolean; scrollEnabled?: boolean }) {
   const { theme } = useTheme();
   const c = theme.c;
   const insets = useSafeAreaInsets();
@@ -28,7 +29,13 @@ export function MuseDrawer({ visible, title, onClose, children }: { visible: boo
             </Pressable>
           </View>
           <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-            <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, paddingBottom: 32 + insets.bottom, gap: 12 }}>{children}</ScrollView>
+            <ScrollView scrollEnabled={scrollEnabled} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, paddingBottom: onDone ? 20 : 32 + insets.bottom, gap: 12 }}>{children}</ScrollView>
+            {onDone ? (
+              <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 8, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12 + insets.bottom, borderTopWidth: 1, borderColor: c.divider }}>
+                <MuseButton label="Cancel" onPress={onClose} style={{ paddingHorizontal: 18 }} />
+                <MuseButton label={doneLabel} primary disabled={doneDisabled} onPress={onDone} style={{ paddingHorizontal: 18 }} />
+              </View>
+            ) : null}
           </KeyboardAvoidingView>
         </View>
       </View>

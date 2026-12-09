@@ -3,7 +3,7 @@ import { Pressable, View } from 'react-native';
 import { periodLabel, plansForBook, periodOf, shiftPeriod, shortPeriodLabel, type PlanKind } from '@/lib/books/reading-plans';
 import type { Book } from '@/lib/whimsy/models';
 import { addToPlan } from '@/lib/books/reading-plans';
-import { Sheet } from '@native/components/Screen';
+import { MuseDrawer } from '@native/components/MuseDrawer';
 import { Text } from '@native/components/Text';
 import { Segmented, tap } from '@native/components/Controls';
 import { useTheme } from '@native/theme/ThemeProvider';
@@ -30,7 +30,7 @@ export function PlacePicker({ visible, title, kind: initialKind, lockKind, start
   const list = kind === 'month' ? months : years;
   const now = kind === 'month' ? today.slice(0, 7) : today.slice(0, 4);
   return (
-    <Sheet visible={visible} title={title} onClose={onClose} doneLabel="Done" onDone={onClose}>
+    <MuseDrawer visible={visible} title={title} onClose={onClose}>
       {!lockKind ? <Segmented value={kind} options={[{ value: 'month', label: 'Monthly' }, { value: 'year', label: 'Yearly' }]} onChange={(k) => { setKind(k); setAnchor(today.slice(0, 4)); }} /> : null}
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <Arrow label={kind === 'month' ? 'Previous year' : 'Earlier years'} glyph="‹" onPress={() => setAnchor(kind === 'month' ? shiftPeriod('year', anchor.slice(0, 4), -1) : shiftPeriod('year', anchor, -6))} />
@@ -54,7 +54,7 @@ export function PlacePicker({ visible, title, kind: initialKind, lockKind, start
       </View>
       {footer ? <Text variant="meta" tone="muted" accessibilityLiveRegion="polite">{footer}</Text> : null}
       <Text variant="eyebrow" tone="muted">Plans never change a book’s reading status or history.</Text>
-    </Sheet>
+    </MuseDrawer>
   );
 }
 

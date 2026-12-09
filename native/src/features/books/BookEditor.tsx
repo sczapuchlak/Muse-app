@@ -10,7 +10,7 @@ import { bookMetadataFields } from '@/lib/whimsy/books';
 import { fullBookRecord } from '@/lib/books/finish';
 import { acceptableRating } from '@/lib/books/completion';
 import { BOOK_STATUS_ORDER, BOOK_STATUS_SHORT } from '@/lib/books/status';
-import { Sheet } from '@native/components/Screen';
+import { MuseDrawer } from '@native/components/MuseDrawer';
 import { Text } from '@native/components/Text';
 import { Button, Chip, Field, Segmented } from '@native/components/Controls';
 import { DateField } from '@native/components/DateField';
@@ -68,7 +68,7 @@ export function BookEditor({ book, visible, onClose, onSaved }: { book: Book | n
     catch (e) { setError(e instanceof Error ? e.message : 'Not saved.'); }
   }
   return (
-    <Sheet visible={visible} title={book ? 'Edit book' : 'Add a book'} onClose={onClose} onDone={save} doneDisabled={busy || !f.title.trim()}>
+    <MuseDrawer visible={visible} title={book ? 'Edit book' : 'Add a book'} onClose={onClose} onDone={save} doneDisabled={busy || !f.title.trim()}>
       <Field label="Title" value={f.title} onChangeText={(title) => set({ title })} maxLength={300} autoFocus={!book} />
       <Field label="Author" value={f.author} onChangeText={(author) => set({ author })} maxLength={300} />
       <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -88,6 +88,6 @@ export function BookEditor({ book, visible, onClose, onSaved }: { book: Book | n
       {book ? <Button kind="secondary" label={book.archivedAt ? 'Restore to library' : 'Archive'} onPress={archive} /> : null}
       {book ? <Button kind="danger" icon="trash" label="Delete book and its sessions" onPress={() => Alert.alert('Delete this book?', 'Its reading sessions are deleted too. Archive keeps everything.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: () => { void deleteBookWithSessions(supabase(), book.id, book.revision, crypto.randomUUID()).then(() => { onSaved(); onClose(); router.back(); }).catch((e) => setError(e instanceof Error ? e.message : 'Not deleted.')); } }])} /> : null}
       <Text variant="meta" tone="muted">Catalog search, covers, series and rereads: Muse Web.</Text>
-    </Sheet>
+    </MuseDrawer>
   );
 }

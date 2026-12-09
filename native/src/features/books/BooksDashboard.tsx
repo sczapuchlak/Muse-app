@@ -19,7 +19,7 @@ import { Card } from '@native/components/Surfaces';
 import { Text } from '@native/components/Text';
 import { Button, Chip, IconButton } from '@native/components/Controls';
 import { Icon, IconTile } from '@native/components/Icon';
-import { Sheet } from '@native/components/Screen';
+import { MuseDrawer } from '@native/components/MuseDrawer';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { withAlpha, useInk } from '@native/theme/ink';
 import { fonts, radius } from '@native/theme/tokens';
@@ -368,7 +368,7 @@ export function BooksDashboard({ records, today, reload, onTab }: { records: Whi
         onKeep={(id) => { setRoulette(false); void addToPlan(supabase(), 'month', month, [id]).then(() => plans.reload()); }} onClose={() => setRoulette(false)} />
       <GoalSheet visible={!!goalSheet} goals={goals} today={today} initial={goalSheet ?? 'year'} onClose={() => setGoalSheet(null)} onSaved={reload} />
       <BookEditor book={moveBook} visible={!!moveBook} onClose={() => setMoveBook(null)} onSaved={reload} />
-      <Sheet visible={nextRead} title="Choose your next read" onClose={() => setNextRead(false)}>
+      <MuseDrawer visible={nextRead} title="Choose your next read" onClose={() => setNextRead(false)}>
         <Text variant="meta" tone="muted">Move a book from To Be Read to Currently Reading. Its notes, progress and sessions stay with the same book.</Text>
         {live.filter((b) => b.status === 'planned').map((b) => (
           <View key={b.id} style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
@@ -377,7 +377,7 @@ export function BooksDashboard({ records, today, reload, onTab }: { records: Whi
             <IconButton icon="play" filled label={`Start ${b.title}`} onPress={() => { setNextRead(false); setMoveBook(b); }} />
           </View>
         ))}
-      </Sheet>
+      </MuseDrawer>
     </View>
   );
 }
