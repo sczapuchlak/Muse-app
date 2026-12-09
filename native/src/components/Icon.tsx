@@ -39,8 +39,10 @@ export function Icon({ name, size = 20, color, strokeWidth = 1.6, fill, prismati
 /** `pair` overrides the tone's two inks, as a page's --mark-a/--mark-b do (e.g. a ritual group's own gradient). */
 export function IconTile({ name, size = 30, glyph, tone = 1, pair }: { name: IconName; size?: number; glyph?: number; tone?: MuseTone; pair?: readonly [string, string] }) {
   const { theme } = useTheme();
+  const ink = useInk();
   const chart = theme.c as unknown as Record<string, string>;
-  const colors = markColors(pair?.[0] ?? chart[`chart${tone}`] ?? theme.c.icon1, pair?.[1] ?? chart[`chart${(tone % 8) + 1}`] ?? theme.c.icon2);
+  const palette = ink.inCard && theme.id==='astral' ? 'cardChart' : 'chart';
+  const colors = markColors(pair?.[0] ?? chart[`${palette}${tone}`] ?? theme.c.icon1, pair?.[1] ?? chart[`${palette}${(tone % 8) + 1}`] ?? theme.c.icon2);
   return (
     <View style={{ width: size, height: size, borderRadius: size * 0.32, shadowColor: colors[1], shadowOpacity: 0.75, shadowRadius: 6, shadowOffset: { width: 0, height: 4 } }}>
       <LinearGradient colors={colors} locations={MARK_LOCATIONS} start={MARK_START} end={MARK_END} style={{ flex: 1, borderRadius: size * 0.32, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>

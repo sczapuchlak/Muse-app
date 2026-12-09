@@ -1,3 +1,4 @@
+import {JournalComposer} from './JournalComposer';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Polygon, Stop } from 'react-native-svg';
@@ -126,16 +127,9 @@ export function JournalBlankPage({ state, today, journalId, onHistory, minHeight
         <View style={{ marginTop: 6 }}><WeekConstellation days={weekDays(weekStart(today))} written={days} today={today} /></View>
       </View>
       <View style={{ flex: 1 }} />
-      <TextInput value={text} onChangeText={setText} multiline accessibilityLabel="Write or dictate" placeholder="What’s on your mind? Type or dictate…" placeholderTextColor={mixColor(c.muted, 0.85)}
-        selectionColor={accent} style={{ minHeight: 56, paddingVertical: 6, paddingLeft: 14, paddingRight: 0, borderLeftWidth: 2, borderColor: mixColor(accent, 0.3, 'transparent'), fontFamily: fonts.ui, fontSize: 16, lineHeight: 26, color: c.text, textAlignVertical: 'top' }} />
       {photoError?<Text tone="urgency">{photoError}</Text>:null}
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between',alignItems:'center' }}>
-        {onWrite?<IconButton icon="photo" label="Add photos (0 of 7)" disabled={photoBusy} onPress={()=>void addPhotos()}/>:<View/>}
-        <MuseButton primary height={42} accessibilityLabel="Send" disabled={!text.trim()||photoBusy} onPress={send}>
-          <Text style={{ fontFamily: fonts.uiMedium, fontSize: 14, color: c.onAccent }}>Send</Text>
-          <Icon name="arrow" size={15} color={c.onAccent} />
-        </MuseButton>
-      </View>
+      <JournalComposer value={text} onChange={setText} label="Write or dictate" placeholder="What’s on your mind? Type or dictate…" onSend={send} onPhotos={()=>void addPhotos()} photoBusy={photoBusy}/>
+
     </View>
     <Sheet visible={picking} title="Write for another day" onClose={() => setPicking(false)} onDone={() => { setForDay(pick === today ? null : pick); setPicking(false); }} doneLabel="Save">
       <Text variant="meta" tone="muted">This entry will be saved on the day you choose: its place in History and its streak day.</Text>

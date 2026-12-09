@@ -1,21 +1,30 @@
 import { fonts } from '@native/theme/tokens';
 import React from 'react';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 import type { MoneyState, MoneyAction } from '@/lib/money';
+import { EntryCarousel } from '@native/components/EntryCarousel';
 import { Text } from '@native/components/Text';
 import { IconTile, Icon } from '@native/components/Icon';
 import { IconButton } from '@native/components/Controls';
-import { MuseButton } from '@native/components/MusePrimitives';
+import { CssGradient } from '@native/components/CssGradient';
+import { useMoneyCardTheme } from './useMoneyCardTheme';
+import { MuseButton, mixColor } from '@native/components/MusePrimitives';
 import { DailyCard } from '@native/features/today/DailyCard';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { accentColor } from '@native/theme/accent';
 import { MoneyPanel } from './MoneyOverview';
 import type { MoneyEditing } from './MoneyManage';
 export function MoneyCategories({state,onOpen,dispatch}:{state:MoneyState;onOpen:(r:MoneyEditing)=>void;dispatch:(a:MoneyAction)=>void}) {
- const {theme}=useTheme();return <View style={{gap:10}}><View style={{flexDirection:'row',alignItems:'center',gap:8}}><IconTile name="pie" size={32} tone={5}/><View style={{flex:1}}><Text style={{fontFamily:fonts.uiSemibold,fontSize:16}}>Categories</Text><Text variant="meta" tone="muted">What money is for: spending and each paycheck’s plan. Tags say why.</Text></View><MuseButton label="+ New" accessibilityLabel="New category" primary onPress={()=>onOpen({kind:'category',r:{id:crypto.randomUUID(),name:'',accent:'primary',archived:false,subcategories:[]}})}/></View>
-  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:10}}>{state.categories.map(c=><View key={c.id} style={{width:250,opacity:c.archived ? 0.6 : 1}}><DailyCard tone={5}><View style={{gap:10}}><View style={{flexDirection:'row',alignItems:'center',gap:8}}><View style={{width:8,height:8,borderRadius:4,backgroundColor:accentColor(theme,c.accent)}}/>{c.icon?<Icon name={c.icon} size={20} color={accentColor(theme,c.accent)}/>:null}<Text variant="heading" style={{flex:1}}>{c.name}</Text><IconButton icon="edit" label={`Edit ${c.name}`} onPress={()=>onOpen({kind:'category',r:c})}/></View><View style={{flexDirection:'row',flexWrap:'wrap',gap:6}}>{c.subcategories.length?c.subcategories.map(s=><Text key={s.id} variant="meta" tone="muted">{s.name}</Text>):<Text variant="meta" tone="muted">No subcategories yet</Text>}</View><MuseButton label={c.archived?'Restore archived category':'Archive category'} onPress={()=>dispatch({type:'archive',collection:'categories',id:c.id,archived:!c.archived})}/></View></DailyCard></View>)}</ScrollView>
+ const {theme}=useTheme();return <View style={{gap:10}}><View style={{flexDirection:'row',alignItems:'center',gap:8}}><IconTile name="pie" size={32} tone={5}/><View style={{flex:1}}><Text style={{fontFamily:fonts.editorialItalic,fontSize:24}}>Categories</Text><Text variant="meta" tone="muted">What money is for: your spending, and how each paycheck is planned. Tags say why.</Text></View><MuseButton label="+ New category" accessibilityLabel="New category" primary onPress={()=>onOpen({kind:'category',r:{id:crypto.randomUUID(),name:'',accent:'primary',archived:false,subcategories:[]}})}/></View>
+  <EntryCarousel items={state.categories} label="Categories" minWidth={240} itemKey={c=>c.id} describe={c=>c.name} render={c=><CategoryCard category={c} onEdit={()=>onOpen({kind:'category',r:c})} onArchive={()=>dispatch({type:'archive',collection:'categories',id:c.id,archived:!c.archived})}/>}/>
+
   <MoneyPanel title="Tags" icon="key" tone={8} action={<MuseButton label="+ Tag" onPress={()=>onOpen({kind:'tag',r:{id:crypto.randomUUID(),name:'',archived:false}})}/>}>
    {state.tags.map(t=><View key={t.id} style={{flexDirection:'row',gap:8,alignItems:'center'}}><MuseButton label={`#${t.name}${t.archived?' · archived':''}`} style={{flex:1}} onPress={()=>onOpen({kind:'tag',r:t})}/><MuseButton label={t.archived?'Restore':'Archive'} onPress={()=>dispatch({type:'archive',collection:'tags',id:t.id,archived:!t.archived})}/></View>)}
   </MoneyPanel>
  </View>;
+}
+
+function CategoryCard({category:c,onEdit,onArchive}:{category:MoneyState['categories'][number];onEdit:()=>void;onArchive:()=>void}) {
+ const {theme}=useMoneyCardTheme(),a=accentColor(theme,c.accent);
+ return <View style={{opacity:c.archived?.62:1}}><DailyCard sky={false}><CssGradient css={`radial-gradient(90% 80% at 0% 0%,${mixColor(a,.16)},transparent 70%)`} style={{position:'absolute',left:0,right:0,top:0,bottom:0}}/><View style={{height:4,position:'absolute',left:0,right:0,top:0,backgroundColor:a}}/><View style={{gap:10}}><View style={{flexDirection:'row',alignItems:'center',gap:10}}><CssGradient css={`linear-gradient(135deg,${mixColor(a,.85,'#000000')},${a})`} style={{width:34,height:34,borderRadius:11,alignItems:'center',justifyContent:'center'}}><View style={{zIndex:1}}>{c.icon?<Icon name={c.icon} size={17} color="white"/>:<Text color="white" style={{fontFamily:fonts.editorialBold,fontSize:19.2}}>{c.name.slice(0,1).toUpperCase()}</Text>}</View></CssGradient><Text style={{flex:1,fontFamily:fonts.editorialSemibold,fontSize:19.2,color:theme.c.text}}>{c.name}</Text><IconButton icon="edit" label={`Edit ${c.name}`} onPress={onEdit}/></View><View style={{flexDirection:'row',flexWrap:'wrap',gap:6}}>{c.subcategories.length?c.subcategories.map(s=><Text key={s.id} color={theme.c.text} style={{fontSize:12.16,paddingVertical:3,paddingHorizontal:10,borderRadius:999,borderWidth:1,borderColor:mixColor(a,.3),backgroundColor:mixColor(a,.14)}}>{s.name}</Text>):<Text variant="meta" tone="muted">No subcategories yet</Text>}</View><MuseButton label={c.archived?'Restore archived category':'Archive category'} onPress={onArchive}/></View></DailyCard></View>;
 }

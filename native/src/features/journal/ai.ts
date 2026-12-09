@@ -1,3 +1,4 @@
+import {PREVIEW} from '@native/data/previewMode';
 import { fetch } from 'expo/fetch';
 import type { AiStatus } from '@/lib/journal/ai-client';
 import { accessToken, webOrigin } from '@native/lib/supabase';
@@ -15,9 +16,10 @@ async function headers(json = false): Promise<Record<string, string>> {
   return { Authorization: `Bearer ${token}`, ...(json ? { 'Content-Type': 'application/json' } : {}) };
 }
 
-export async function aiStatus(): Promise<AiStatus> {
-  try { const r = await fetch(url(), { headers: await headers() }); if (!r.ok) return off; return (await r.json()) as AiStatus; }
-  catch { return off; }
+export async function aiStatus(): Promise<AiStatus&{unavailable?:string}> {
+  if(PREVIEW)return off;
+  try { const r = await fetch(url(), { headers: await headers() }); if (!r.ok) return {...off,unavailable:r.status===401?'Sign in again to reconnect your companion.':'Companion settings could not load. Retry the connection.'}; return (await r.json()) as AiStatus; }
+  catch { return {...off,unavailable:'Muse could not reach your companion settings. Retry the connection.'}; }
 }
 
 /** Streams one generation (newline-delimited JSON); resolves with the closing event. */

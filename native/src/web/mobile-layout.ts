@@ -20,6 +20,10 @@ export const mobileLayoutStyles = `
   .muse-app-shell .muse-app-main { padding-bottom: calc(var(--muse-native-nav-height) + 6px); }
 
   /* The day grows to the nav, and keeps growing naturally when it contains more tasks. */
+  /* Once navigation lives on the week strip, remove the redundant date row and its grid track. */
+  ${page} .muse-planner-bar:has(.muse-agenda-nav[data-native-week-controls]) .muse-toolbar-period { display: none; }
+  ${page} .muse-planner-bar:has(.muse-agenda-nav[data-native-week-controls]) .muse-agenda-tools > :is(.muse-choice-menu,.muse-agenda-icon),
+  ${page} .muse-planner-bar:has(.muse-agenda-nav[data-native-week-controls]) .muse-toolbar-secondary > * { grid-row: 1; }
   ${page} .muse-planner-layout .muse-day-drop { height: auto !important; min-height: var(--muse-native-panel-height, 360px) !important; }
   ${page} .muse-planner-layout .muse-day-content { flex: 1 0 auto; overflow: visible; }
   ${page} .muse-planner-day-heading { padding-bottom: 8px; margin-bottom: 8px; }
@@ -80,16 +84,19 @@ export const mobileLayoutStyles = `
   ${page} .muse-lifeatlas-empty .text-button { text-decoration: underline; text-underline-offset: 3px; }
 
   /* Keep the cosmic profile beside the title, with its original zodiac mark and theme treatment. */
-  ${page}.muse-observatory > .muse-header-layout { padding-right: 62px; position: relative; margin-bottom: 0; }
-  ${page}.muse-observatory .muse-header-title-row { display: block; }
-  ${page}.muse-observatory .muse-header-title-row h1 { display: inline; }
-  ${page}.muse-observatory .muse-header-title-row > .muse-header-signature { display: inline-flex; vertical-align: middle; margin-left: 6px; padding-top: 0; }
+  ${page}.muse-observatory > .muse-header-layout { position: relative; margin-bottom: 0; }
+  ${page}.muse-observatory .muse-header-identity { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+  ${page}.muse-observatory .muse-header-title-row { display: contents; }
+  ${page}.muse-observatory .muse-header-title-row h1 { order: 0; flex: 0 0 100%; padding-right: 62px; }
+  ${page}.muse-observatory .muse-header-title-row > .muse-header-signature { order: 2; flex: 0 0 auto; margin: 0; padding: 0; }
+  ${page}.muse-observatory .muse-header-identity > .muse-mantra { order: 1; flex: 0 1 auto; margin: 0; max-width: calc(100% - 72px); }
   ${page}.muse-observatory .muse-native-cosmic-profile { display: flex; flex-direction: column; align-items: center; justify-content: center; position: absolute; top: 0; right: 0; box-sizing: border-box; width: 54px; min-height: 60px; padding: 5px 3px; gap: 3px; border-radius: 14px; }
   ${page}.muse-observatory .muse-native-cosmic-profile .muse-zodiac-tile { width: 28px; height: 28px; flex: 0 0 28px; }
   ${page}.muse-observatory .muse-native-cosmic-profile .muse-native-profile-label { font-size: 11px; line-height: 14px; white-space: nowrap; letter-spacing: 0; }
   ${page}.muse-observatory .muse-whimsy-experience-header { margin: 0; padding: 0; }
   ${page}.muse-observatory .muse-whimsy-experience-side { gap: 0; justify-items: start; }
-  ${page}.muse-observatory .muse-whimsy-experience-context { text-align: left; margin: 0; }
+  ${page}.muse-observatory .muse-whimsy-experience-context { display: none; }
+  ${page}.muse-observatory .muse-whimsy-experience-header:has(.muse-whimsy-experience-actions > [data-native-relocated-source]) { display: none; }
   ${page}.muse-observatory .muse-whimsy-experience-actions:has(> [data-native-relocated-source]) { display: none; }
   ${page} [data-native-relocated-source] { display: none !important; }
 }

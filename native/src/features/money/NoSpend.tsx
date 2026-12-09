@@ -7,7 +7,7 @@ import { Sheet } from '@native/components/Screen';
 import { MuseButton, MuseStar, mixColor } from '@native/components/MusePrimitives';
 import { Chip, Field, IconButton } from '@native/components/Controls';
 import { Text } from '@native/components/Text';
-import { useTheme } from '@native/theme/ThemeProvider';
+import {useMoneyCardTheme as useTheme} from './useMoneyCardTheme';
 import { useProfile } from '@native/data/session';
 import { PREVIEW } from '@native/data/preview';
 import { supabase } from '@native/lib/supabase';
