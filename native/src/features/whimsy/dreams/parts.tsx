@@ -1,11 +1,13 @@
 import React from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, TextInput, View } from 'react-native';
 import { emotionCatalog } from '@/lib/emotions';
 import { dateLabel, shiftDate, weekDates } from '@/lib/dates';
 import type { DreamEntry } from '@/lib/whimsy/models';
 import { dreamTypeMeta, pageWindow, type DreamSymbol, type Page } from '@/lib/whimsy/dreams';
 import { Text } from '@native/components/Text';
 import { mixColor } from '@native/components/MusePrimitives';
+import { Icon, type IconName } from '@native/components/Icon';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
 
@@ -39,7 +41,8 @@ export function DreamTypeBadge({ type, bare }: { type: string; bare?: boolean })
 /** .muse-dream-chip */
 export function DreamChip({ label }: { label: string }) {
   const { theme } = useTheme();
-  return <View style={{ paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceControl ?? theme.c.surfaceSubtle }}><Text style={{ fontSize: 12.5, color: theme.c.text }}>{label}</Text></View>;
+  // .muse-dreamscapes .muse-dream-chip: 2px 9px, .74rem, no border, primary 9% into the control surface.
+  return <View style={{ paddingHorizontal: 9, paddingVertical: 2, borderRadius: 999, borderWidth: 1, borderColor: 'transparent', backgroundColor: mixColor(theme.c.primary, 0.09, theme.c.surfaceControl ?? theme.c.surfaceSubtle) }}><Text style={{ fontSize: 11.84, lineHeight: 17.76, color: theme.c.text }}>{label}</Text></View>;
 }
 /** .muse-dream-artifact: a symbol link with its glyph (and an optional count). */
 export function Artifact({ glyph, label, count, onPress }: { glyph: string; label: string; count?: number; onPress: () => void }) {
@@ -71,7 +74,7 @@ export function Quiet({ children }: { children: React.ReactNode }) {
 export function DreamPager({ page, onPage, label }: { page: Page<unknown>; onPage: (n: number) => void; label: string }) {
   const { theme } = useTheme();
   const c = theme.c;
-  if (page.pages <= 1) return page.total ? <Text style={{ textAlign: 'right', fontFamily: fonts.uiSemibold, fontSize: 11.5, letterSpacing: 0.8, textTransform: 'uppercase', color: c.muted }}>{page.total} shown</Text> : null;
+  if (page.pages <= 1) return page.total ? <Text style={{ textAlign: 'right', fontSize: 11.52, lineHeight: 17.28, color: c.muted }}>{page.total} shown</Text> : null;
   const btn = (key: string, text: string, n: number, opts: { disabled?: boolean; current?: boolean; a11y: string }) => <Pressable key={key} accessibilityRole="button" accessibilityLabel={opts.a11y} accessibilityState={{ disabled: opts.disabled, selected: opts.current }} disabled={opts.disabled} onPress={() => onPage(n)}
     style={{ minWidth: 36, height: 36, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center', borderRadius: 10, borderWidth: 1, borderColor: opts.current ? c.selectedBorder ?? c.primary : c.border, backgroundColor: opts.current ? mixColor(c.primary, 0.14, c.surfaceSubtle) : c.surfaceSubtle, opacity: opts.disabled ? 0.35 : 1 }}>
     <Text style={{ fontFamily: opts.current ? fonts.uiBold : fonts.ui, fontSize: 13.5, color: c.text }}>{text}</Text></Pressable>;
@@ -107,5 +110,30 @@ export function DreamCalendar({ month, setMonth, dreams, selected, today, onDate
           style={{ minHeight: 42, alignItems: 'center', justifyContent: 'center', borderRadius: 10, borderWidth: 1, borderColor: on ? c.selectedBorder ?? c.primary : isToday ? mixColor(c.primary, 0.5, c.border) : c.border, backgroundColor: on ? mixColor(c.primary, 0.14, c.surfaceSubtle) : n ? mixColor(c.secondary, 0.06 * Math.min(n, 3), c.surfaceSubtle) : c.surfaceSubtle, opacity: date.slice(0, 7) !== month ? 0.45 : 1 }}>
           <Text style={{ fontSize: 13.5, color: c.text, fontVariant: ['tabular-nums'] }}>{Number(date.slice(8))}</Text>{n > 0 ? <Text style={{ fontSize: 10, lineHeight: 10, color: c.secondary }}>{'•'.repeat(Math.min(n, 3))}</Text> : null}</Pressable></View>; })}
     </View>
+  </View>;
+}
+
+/** .muse-segmented.muse-dream-segmented: a pill group (pad 3, radius 999) of 36pt pills with a 14pt icon; the pressed
+ * pill takes the theme's selected gradient, selected border and selected text at weight 600. 44pt tall overall. */
+export function DreamSegmented<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: readonly { id: T; label: string; icon: IconName }[]; onChange: (v: T) => void }) {
+  const { theme } = useTheme();
+  const c = theme.c;
+  return <View accessibilityRole="tablist" accessibilityLabel={label} style={{ flexDirection: 'row', alignSelf: 'flex-start', gap: 3, padding: 3, borderWidth: 1, borderColor: c.border, borderRadius: 999, backgroundColor: c.surfaceSubtle }}>
+    {options.map((o) => { const on = o.id === value; return <Pressable key={o.id} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => onChange(o.id)}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 36, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: on ? c.selectedBorder : 'transparent', overflow: 'hidden' }}>
+      {on && theme.selected ? <LinearGradient {...theme.selected} style={{ position: 'absolute', inset: 0 }} /> : null}
+      <Icon name={o.icon} size={14} color={on ? c.selectedText : c.muted} />
+      <Text numberOfLines={1} style={{ fontFamily: on ? fonts.uiSemibold : fonts.ui, fontSize: 14, lineHeight: 21, color: on ? c.selectedText : c.muted }}>{o.label}</Text></Pressable>; })}
+  </View>;
+}
+
+/** MuseSearch with the .muse-dream-search modifier: 46pt, radius 14, a 17pt glass, and a live "1 dream" count. */
+export function DreamSearch({ label, value, onChange, placeholder, count, noun }: { label: string; value: string; onChange: (v: string) => void; placeholder: string; count?: number; noun?: [string, string] }) {
+  const { theme } = useTheme();
+  const c = theme.c;
+  return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, height: 46, paddingHorizontal: 12, borderRadius: 14, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceSubtle }}>
+    <Icon name="search" size={17} color={c.muted} />
+    <TextInput accessibilityLabel={label} value={value} placeholder={placeholder} placeholderTextColor={c.muted} onChangeText={onChange} clearButtonMode="while-editing" style={{ flex: 1, minWidth: 0, height: 44, fontFamily: fonts.ui, fontSize: 14, color: c.text }} />
+    {count !== undefined ? <Text style={{ fontSize: 11.84, lineHeight: 17.76, color: c.muted, fontVariant: ['tabular-nums'] }}>{count} {noun ? (count === 1 ? noun[0] : noun[1]) : ''}</Text> : null}
   </View>;
 }

@@ -71,7 +71,7 @@ export function CosmicJournal({ entries, onNew, onOpen }: { entries: CosmicJourn
         <MuseButton primary height={42} label={entries.length ? 'New reflection' : 'Write the first reflection'} onPress={onNew} style={{ alignSelf: 'flex-start', paddingHorizontal: 16 }} />
       </View>
     </JournalPanel>
-    <JournalPanel>
+    <JournalPanel pad={14}>
       <SearchPill label="Search reflections" value={query} onChange={setQuery} placeholder="Search your reflections…" />
       <View style={{ flexDirection: 'row', gap: 8 }}>{menuBtn(typeLabels[type] ?? 'All reflections', () => setMenu('type'))}{menuBtn(sort === 'recent' ? 'Newest date first' : 'Oldest date first', () => setMenu('sort'))}</View>
       <Small>{filtered.length} {filtered.length === 1 ? 'reflection' : 'reflections'}</Small>

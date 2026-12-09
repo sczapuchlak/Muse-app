@@ -52,7 +52,7 @@ export function ReadingJournal({ readings: all, extras, today, initialReading, o
       <JournalArt top={top} />
     </JournalPanel>
 
-    <JournalPanel>
+    <JournalPanel pad={14}>
       <View style={{ gap: 10 }}>
         <SearchPill label="Search readings" value={search} onChange={setSearch} placeholder="Search question or reflection…" />
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 8, columnGap: 12 }}>

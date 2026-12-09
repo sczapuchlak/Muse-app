@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Linking, Pressable, TextInput, View } from 'react-native';
+import { Animated, Easing, Linking, Pressable, TextInput, View, useWindowDimensions } from 'react-native';
 import Svg, { Circle, G, Path } from 'react-native-svg';
 import type { DreamEntry } from '@/lib/whimsy/models';
 import type { DreamMeaning } from '@/lib/whimsy/dream-persistence';
@@ -23,6 +23,8 @@ export function DreamDecoder(p: Props) {
   const { theme } = useTheme();
   const c = theme.c, ink = useDreamInk();
   const [chosen, setChosen] = useState<{ dream: string; symbol: string } | null>(null);
+  // journals.css hides .muse-journal-art below a 640px content width; only the Diary keeps its art on phones (her ask).
+  const wide = useWindowDimensions().width >= 700;
   if (!p.dream) {
     const recent = [...p.dreams].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3), withSymbols = p.dreams.filter((d) => d.symbolIds.length > 0).length, met = new Set(p.dreams.flatMap((d) => d.symbolIds)).size;
     return <View style={{ gap: 16 }}>
@@ -31,20 +33,22 @@ export function DreamDecoder(p: Props) {
           body="The Decoder sets your own details beside each symbol’s possible meanings. It offers reflection, never prediction."
           stats={p.dreams.length ? [{ label: 'Dreams', value: String(p.dreams.length) }, { label: 'With symbols', value: String(withSymbols) }, { label: 'Symbols met', value: String(met) }] : undefined}
           action={p.dreams.length ? 'Choose a dream' : undefined} onAction={p.onChoose} />
-        <DecoderScene />
+        {wide ? <DecoderScene /> : null}
       </JournalPanel>
-      {recent.length > 0 && <JournalPanel>
+      {recent.length > 0 && <JournalPanel pad={14}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
-          <Text style={{ fontFamily: fonts.editorialItalic, fontSize: 22, color: c.text }}>Your latest dreams</Text>
+          <Text style={{ fontFamily: fonts.editorialItalic, fontSize: 22.4, lineHeight: 33.6, color: c.text }}>Your latest dreams</Text>
           {p.dreams.length > 3 && <MuseButton height={36} label="Choose another dream" onPress={p.onChoose} style={{ paddingHorizontal: 12 }} />}
         </View>
-        {recent.map((d) => <Pressable key={d.id} accessibilityRole="button" onPress={() => p.onDecode(d)} style={({ pressed }) => ({ gap: 6, padding: 14, borderRadius: 16, borderWidth: 1, borderColor: pressed ? c.selectedBorder ?? c.primary : c.border, backgroundColor: c.surfaceSubtle })}>
-          <Text style={{ fontFamily: fonts.uiSemibold, fontSize: 11, letterSpacing: 0.8, textTransform: 'uppercase', color: c.muted }}>{dateLabel(d.date)}</Text>
-          <Text style={{ fontFamily: fonts.editorial, fontSize: 18, lineHeight: 23, color: c.text }}>{dreamDisplayTitle(d)}</Text>
-          <View accessibilityLabel={`${d.symbolIds.length} symbols`} style={{ flexDirection: 'row', gap: 6 }}>{d.symbolIds.slice(0, 5).map((id) => <Text key={id} style={{ fontSize: 16, color: c.secondary }}>{symbolGlyph(p.symbols.find((s) => s.id === id))}</Text>)}
-            {!d.symbolIds.length && <Text style={{ fontStyle: 'italic', fontSize: 13, color: c.muted }}>No symbols yet</Text>}</View>
-          <Text style={{ fontFamily: fonts.uiSemibold, fontSize: 13, color: c.primary }}>Decode this dream →</Text>
-        </Pressable>)}
+        <View style={{ gap: 12 }}>{recent.map((d) => <Pressable key={d.id} accessibilityRole="button" onPress={() => p.onDecode(d)} style={({ pressed }) => ({ minHeight: 170, gap: 4, paddingVertical: 12, paddingHorizontal: 16, borderRadius: 20, borderWidth: 1, borderColor: pressed ? mixColor(ink.chart(6), 0.6, c.border) : c.border, backgroundColor: mixColor('#ffffff', 0.47), overflow: 'hidden' })}>
+          {/* .muse-decoder-dream: radial-gradient(100% 80% at 100% 0%, chart-6 18%, transparent 65%) over white 47% */}
+          <CssGradient css={`radial-gradient(100% 80% at 100% 0%, ${mixColor(ink.chart(6), 0.18)}, transparent 65%)`} style={{ position: 'absolute', inset: 0 }} />
+          <Text style={{ fontSize: 11.52, lineHeight: 17.28, color: c.muted }}>{dateLabel(d.date)}</Text>
+          <Text style={{ fontFamily: fonts.editorial, fontSize: 17.92, lineHeight: 21.5, color: c.text }}>{dreamDisplayTitle(d)}</Text>
+          <View accessibilityLabel={`${d.symbolIds.length} symbols`} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, minHeight: 30, alignItems: 'center' }}>{d.symbolIds.slice(0, 5).map((id) => <View key={id} style={{ width: 30, height: 30, borderRadius: 10, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: mixColor(ink.chart(6), 0.35), backgroundColor: mixColor(ink.chart(6), 0.18) }}><Text style={{ fontSize: 15.2 }}>{symbolGlyph(p.symbols.find((s) => s.id === id))}</Text></View>)}
+            {!d.symbolIds.length && <Text style={{ fontStyle: 'italic', fontSize: 12.8, lineHeight: 19.2, color: c.muted }}>No symbols yet</Text>}</View>
+          <Text style={{ marginTop: 4, fontFamily: fonts.uiSemibold, fontSize: 13.44, lineHeight: 20.16, color: mixColor(ink.chart(6), 0.75, c.text) }}>Decode this dream →</Text>
+        </Pressable>)}</View>
         {recent.length < 3 && <InviteCard title="Decode any dream" note="Every dream in your Diary can come into the studio." cta="Choose" ink={ink.chart(6)} art={<KeyArt />} onPress={p.onChoose} />}
       </JournalPanel>}
     </View>;
