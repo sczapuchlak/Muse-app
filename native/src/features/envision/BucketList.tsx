@@ -424,9 +424,12 @@ export function BucketList({ today }: { today: string }) {
   return (
     <Card pad={12}><View style={{ gap: 12 }}>
       {/* .muse-bucket-titlebar: title, then the gentle summary (wraps below it on a phone). */}
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 12 }}>
-        <Text style={{ fontFamily: fonts.editorialItalic, fontSize: 27.2, lineHeight: 40.8, color: ink.text }}>{list.title}</Text>
-        <Text accessibilityLiveRegion="polite" style={{ marginTop: 12, fontSize: 13.44, lineHeight: 20.16, color: ink.muted }}>{stats.total} {stats.total === 1 ? 'dream' : 'dreams'} · {stats.completed} done{stats.inProgress ? ` · ${stats.inProgress} in progress` : ''} · {list.horizonStart}–{list.horizonEnd}</Text>
+      <View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+          <Text style={{ flexShrink: 1, fontFamily: fonts.editorialItalic, fontSize: 27.2, lineHeight: 40.8, color: ink.text }}>{list.title}</Text>
+  <MuseButton accessibilityLabel="List settings and year colors" height={38} style={{ width: 38 }} onPress={() => setModal({ kind: 'settings' })}><View style={{ marginHorizontal: -12 }}><Icon name="settings" size={16} color={theme.c.text} /></View></MuseButton>
+        </View>
+        <Text accessibilityLiveRegion="polite" style={{ marginTop: 2, fontSize: 13.44, lineHeight: 20.16, color: ink.muted }}>{stats.total} {stats.total === 1 ? 'dream' : 'dreams'} · {stats.completed} done{stats.inProgress ? ` · ${stats.inProgress} in progress` : ''} · {list.horizonStart}–{list.horizonEnd}</Text>
       </View>
       {/* .muse-bucket-key: tap a year to show what was done that year. */}
       <View accessibilityLabel="Year color key. Choose a year to show what was done that year" style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', rowGap: 6, columnGap: 4, paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: theme.c.divider }}>
@@ -442,7 +445,6 @@ export function BucketList({ today }: { today: string }) {
             </Pressable>
           );
         })}
-        <MuseButton accessibilityLabel="List settings and year colors" height={38} style={{ width: 38 }} onPress={() => setModal({ kind: 'settings' })}><View style={{ marginHorizontal: -12 }}><Icon name="settings" size={16} color={theme.c.text} /></View></MuseButton>
       </View>
       {/* .muse-bucket-tools: search + a square Add, then Sort / View / Filters on one row; 44px controls on a phone. */}
       <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
