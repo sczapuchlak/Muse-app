@@ -27,7 +27,8 @@ const typeLabels: Record<string, string> = { '': 'All reflections', reflection: 
 function JournalArt() {
   const { theme } = useTheme();
   const c = theme.c, a = chart(theme, 5), b = chart(theme, 3);
-  return <Svg width={220} height={170} viewBox="0 0 260 200">
+  // Half size on a phone (Stephanie, Dec 9): the hero keeps its words in view.
+  return <Svg width={110} height={85} viewBox="0 0 260 200">
     <Path d="M24 150C70 90 120 70 196 42" fill="none" stroke={mixColor(c.text, 0.24)} strokeWidth={0.9} strokeDasharray="2 4" />
     {[[24, 150, 2], [96, 86, 1.6], [150, 60, 2.2]].map(([x, y, r], i) => <Circle key={i} cx={x} cy={y} r={r} fill={c.secondary} />)}
     <Path d="M212 22a26 26 0 1 0 22 40a22 22 0 1 1-22-40Z" fill="#fbf1cf" />

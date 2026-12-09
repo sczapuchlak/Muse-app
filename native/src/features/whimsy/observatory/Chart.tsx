@@ -7,6 +7,7 @@ import { wheelLabels } from '@/lib/astrology/wheel';
 import type { NatalAspect, NatalChart, Placement, PlanetId } from '@/lib/astrology/models';
 import { Text } from '@native/components/Text';
 import { CssGradient } from '@native/components/CssGradient';
+import { LinearGradient } from 'expo-linear-gradient';
 import { MuseButton, mixColor } from '@native/components/MusePrimitives';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
@@ -49,10 +50,13 @@ const signs = (list: ZodiacSign[]) => list.map((s) => `${signInfo[s].glyph} ${zo
 function BigThree({ chart, onPlanet, onLibrary }: { chart: NatalChart; onPlanet: (b: PlanetId) => void; onLibrary: (id: string) => void }) {
   const { theme } = useTheme();
   const c = theme.c;
-  const row = (key: string, label: string, value: string, note: string, onPress: () => void) => <Pressable key={key} accessibilityRole="button" onPress={onPress} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1, borderColor: pressed ? c.primary : c.border, backgroundColor: c.surface })}>
-    <Text style={{ minWidth: 70, fontFamily: fonts.uiBold, fontSize: 10.5, letterSpacing: 1.3, textTransform: 'uppercase', color: c.muted }}>{label}</Text>
-    <View style={{ flex: 1, gap: 2 }}><Text style={{ fontFamily: fonts.editorial, fontSize: 18, lineHeight: 22, color: c.text }}>{value}</Text><Text style={{ fontSize: 13, color: c.muted }}>{note}</Text></View>
-  </Pressable>;
+  // .muse-cosmic-tile in the chart hero: the theme's glass card with Muse's thin gradient ring (surfaces.css ::after, .8).
+  const row = (key: string, label: string, value: string, note: string, onPress: () => void) => <LinearGradient key={key} colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{ borderRadius: 14, padding: 1 }}>
+    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', columnGap: 12, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 13, backgroundColor: pressed ? mixColor(c.primary, 0.08, c.surface) : c.surface })}>
+      <Text style={{ width: 70, fontFamily: fonts.uiBold, fontSize: 10.56, lineHeight: 12.67, letterSpacing: 1.27, textTransform: 'uppercase', color: c.muted }}>{label}</Text>
+      <View style={{ flex: 1, gap: 2 }}><Text style={{ fontFamily: fonts.editorial, fontSize: 17.92, lineHeight: 21.5, color: c.text }}>{value}</Text><Text style={{ fontSize: 13.12, lineHeight: 19.68, color: c.muted }}>{note}</Text></View>
+    </Pressable>
+  </LinearGradient>;
   return <View style={{ gap: 8 }}>
     {(['Sun', 'Moon'] as const).map((b) => { const p = chart.placements.find((x) => x.body === b)!; return row(b, `${planetGlyphs[b]} ${b}`, signs(p.possibleSigns), b === 'Sun' ? 'Identity and self-expression.' : 'Emotions and inner needs.', () => onPlanet(b)); })}
     {row('rising', '↗ Rising', chart.ascendant ? signs(chart.ascendant.possibleSigns) : 'Time needed', 'How you meet the world.', () => onLibrary('concept-ascendant'))}
