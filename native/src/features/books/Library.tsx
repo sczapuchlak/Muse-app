@@ -14,7 +14,8 @@ import { defaultCollectionsPreferences, readCollectionsPreferences, saveCollecti
 import { Text } from '@native/components/Text';
 import { Icon, type IconName } from '@native/components/Icon';
 import { Button, Field, tap } from '@native/components/Controls';
-import { ChoiceMenu, MuseButton } from '@native/components/MusePrimitives';
+import { ChoiceMenu, MuseButton, mixColor } from '@native/components/MusePrimitives';
+import { LinearGradient } from 'expo-linear-gradient';
 import { MuseDrawer } from '@native/components/MuseDrawer';
 import { DateField } from '@native/components/DateField';
 import { Empty } from '@native/components/Feedback';
@@ -83,12 +84,15 @@ const densityChoices: [LibraryDensity, string][] = [['compact', 'Compact'], ['co
 const NO_SESSIONS: ReadingSession[] = [];
 
 /** BookCover: the cover image, or the ✦ + title placeholder. 2:3, 4/9/9/4 corners (a book's spine side). */
-export function LibCover({ book, width }: { book: { title: string; coverUrl?: string | null }; width: number }) {
+export function LibCover({ book, width, tone }: { book: { title: string; coverUrl?: string | null }; width: number; /** Reading Plan: the blank cover takes the status colour (--seg 35% into the control surface, 160deg) */ tone?: string }) {
   const { theme } = useTheme();
   const [failed, setFailed] = useState(false);
   const h = width * 1.5;
   const r = { borderTopLeftRadius: 4, borderBottomLeftRadius: 4, borderTopRightRadius: 9, borderBottomRightRadius: 9 };
   return book.coverUrl && !failed ? <Image source={{ uri: book.coverUrl }} onError={() => setFailed(true)} style={{ width, height: h, ...r }} accessibilityIgnoresInvertColors />
+    : tone ? <LinearGradient colors={[mixColor(tone, 0.35, theme.c.surfaceControl), theme.c.surfaceControl]} start={{ x: 0.33, y: 0 }} end={{ x: 0.67, y: 1 }} style={{ width, height: h, ...r, alignItems: 'center', justifyContent: 'center', padding: 8 }}>
+      <Text numberOfLines={5} center style={{ fontFamily: fonts.editorial, fontSize: Math.min(12.8, Math.max(9, width / 6)), lineHeight: Math.min(15.5, Math.max(11, width / 5)), color: theme.c.text }}>{book.title}</Text>
+    </LinearGradient>
     : <View style={{ width, height: h, ...r, backgroundColor: withAlpha(theme.c.primary, 0.18), borderWidth: 1, borderColor: theme.c.border, alignItems: 'center', justifyContent: 'center', padding: 6, gap: 4 }}>
       <Text color={theme.c.muted} style={{ fontSize: 14 }}>✦</Text>
       <Text numberOfLines={4} center style={{ fontFamily: fonts.editorial, fontSize: Math.max(9, width / 10), lineHeight: Math.max(11, width / 8), color: theme.c.text }}>{book.title}</Text>

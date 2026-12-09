@@ -8,7 +8,7 @@ import { Icon } from './Icon';
  * heights; the list measures them. No extra native dependency, so it runs in Expo Go.
  * Accessibility: each row also gets "Move up" / "Move down" actions for VoiceOver.
  */
-export function DraggableList<T>({ items, keyOf, render, onMove, onDragging }: { items: T[]; keyOf: (t: T) => string; render: (t: T, i: number) => React.ReactNode; onMove: (from: number, to: number) => void; /** lets a scrolling parent pause while a row is held */ onDragging?: (active: boolean) => void }) {
+export function DraggableList<T>({ items, keyOf, render, onMove, onDragging, handleInRow }: { items: T[]; keyOf: (t: T) => string; render: (t: T, i: number, handle?: React.ReactNode) => React.ReactNode; /** the row places the drag handle itself (render's third argument) instead of it trailing the row */ handleInRow?: boolean; onMove: (from: number, to: number) => void; /** lets a scrolling parent pause while a row is held */ onDragging?: (active: boolean) => void }) {
   const heights = useRef<number[]>([]);
   const [drag, setDrag] = useState<{ from: number; to: number } | null>(null);
   const dy = useRef(new Animated.Value(0)).current;
@@ -57,10 +57,11 @@ export function DraggableList<T>({ items, keyOf, render, onMove, onDragging }: {
             style={{ flexDirection: 'row', alignItems: 'center', zIndex: dragging ? 10 : 0, opacity: dragging ? 0.92 : 1, transform: [{ translateY: dragging ? dy : shift }, { scale: dragging ? 1.02 : 1 }] }}
             accessibilityActions={[{ name: 'moveUp', label: 'Move up' }, { name: 'moveDown', label: 'Move down' }]}
             onAccessibilityAction={(e) => { if (e.nativeEvent.actionName === 'moveUp' && i > 0) onMove(i, i - 1); if (e.nativeEvent.actionName === 'moveDown' && i < items.length - 1) onMove(i, i + 1); }}>
+            {handleInRow ? <View style={{ flex: 1 }}>{render(item, i, <View {...responder(i).panHandlers} hitSlop={8} accessibilityLabel="Drag to reorder" style={{ width: 22, height: 34, alignItems: 'center', justifyContent: 'center' }}><Icon name="grip" size={14} strokeWidth={2} /></View>)}</View> : <>
             <View style={{ flex: 1 }}>{render(item, i)}</View>
             <View {...responder(i).panHandlers} hitSlop={8} accessibilityLabel="Drag to reorder" style={{ width: 36, height: 44, alignItems: 'center', justifyContent: 'center' }}>
               <Icon name="grip" size={18} strokeWidth={2.4} />
-            </View>
+            </View></>}
           </Animated.View>
         );
       })}
