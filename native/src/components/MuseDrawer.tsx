@@ -13,7 +13,7 @@ import { fonts } from '@native/theme/tokens';
  * words), a header with the title at 1rem/600 and a close ×, a divider, then the content with a 16px gutter. With
  * `onDone`, the drawer ends in the web's .modal-actions footer: Cancel and the primary action.
  */
-export function MuseDrawer({ visible, title, onClose, children, onDone, doneLabel = 'Save', doneDisabled, scrollEnabled = true }: { visible: boolean; title: string; onClose: () => void; children: React.ReactNode; onDone?: () => void; doneLabel?: string; doneDisabled?: boolean; scrollEnabled?: boolean }) {
+export function MuseDrawer({ visible, title, onClose, children, onDone, doneLabel = 'Save', doneDisabled, scrollEnabled = true, cancelLabel = 'Cancel', footer, extraAction }: { visible: boolean; title: string; onClose: () => void; children: React.ReactNode; onDone?: () => void; doneLabel?: string; doneDisabled?: boolean; scrollEnabled?: boolean; cancelLabel?: string; /** shown above the footer buttons (a summary or a problem) */ footer?: React.ReactNode; /** a secondary button between Cancel and the primary action */ extraAction?: { label: string; onPress: () => void } }) {
   const { theme } = useTheme();
   const c = theme.c;
   const insets = useSafeAreaInsets();
@@ -31,9 +31,13 @@ export function MuseDrawer({ visible, title, onClose, children, onDone, doneLabe
           <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
             <ScrollView scrollEnabled={scrollEnabled} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, paddingBottom: onDone ? 20 : 32 + insets.bottom, gap: 12 }}>{children}</ScrollView>
             {onDone ? (
-              <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 8, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12 + insets.bottom, borderTopWidth: 1, borderColor: c.divider }}>
-                <MuseButton label="Cancel" onPress={onClose} style={{ paddingHorizontal: 18 }} />
-                <MuseButton label={doneLabel} primary disabled={doneDisabled} onPress={onDone} style={{ paddingHorizontal: 18 }} />
+              <View style={{ gap: 10, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12 + insets.bottom, borderTopWidth: 1, borderColor: c.divider }}>
+                {footer}
+                <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 8 }}>
+                  <MuseButton label={cancelLabel} onPress={onClose} style={{ paddingHorizontal: 18, flexGrow: footer ? 1 : 0 }} />
+                  {extraAction ? <MuseButton label={extraAction.label} onPress={extraAction.onPress} style={{ paddingHorizontal: 18, flexGrow: footer ? 1 : 0 }} /> : null}
+                  <MuseButton label={doneLabel} primary disabled={doneDisabled} onPress={onDone} style={{ paddingHorizontal: 18, flexGrow: footer ? 1 : 0 }} />
+                </View>
               </View>
             ) : null}
           </KeyboardAvoidingView>

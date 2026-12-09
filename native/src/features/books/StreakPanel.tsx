@@ -12,7 +12,7 @@ import { fonts } from '@native/theme/tokens';
 const HEART = 'M12 20.5s-7.5-4.5-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.7-7.5 10.2-7.5 10.2z';
 
 /** StreakHeart: theme-gradient fill (pop → primary → secondary) with a white highlight; outline when unread; today dashed. */
-function Heart({ filled, today, size = 24 }: { filled: boolean; today: boolean; size?: number }) {
+export function Heart({ filled, today = false, size = 24 }: { filled: boolean; today?: boolean; size?: number }) {
   const { theme } = useTheme();
   const pop = useRef(new Animated.Value(today && filled ? 0.6 : 1)).current;
   useEffect(() => {

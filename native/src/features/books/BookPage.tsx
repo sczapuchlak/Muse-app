@@ -19,6 +19,7 @@ import { Button, Field, Segmented, tap } from '@native/components/Controls';
 import { ChoiceMenu, MuseButton } from '@native/components/MusePrimitives';
 import { SubTabs } from '@native/components/SubTabs';
 import { MuseDrawer } from '@native/components/MuseDrawer';
+import { FinishBook } from './FinishBook';
 import { DateField } from '@native/components/DateField';
 import { Empty, Loading } from '@native/components/Feedback';
 import { useToday } from '@native/data/hooks';
@@ -450,58 +451,13 @@ function BookJournal({ book, sessions, today, userId }: { book: Book; sessions: 
   );
 }
 
-/**
- * FinishBook (dates-only form): finish the read in progress ('current', from the status menu) or add an earlier read
- * ('past'), with start/finish dates, half-star rating, up to three emojis, favourite and final thoughts. Saves through
- * the web's saveReadingPlan. Adding sittings inside the finish sheet stays on the Log reading sheet.
- */
+/** Finish book / Add a past read: the shared Finish Book sheet, saved through the web's saveReadingPlan. */
 function FinishSheet({ book, sessions, today, timeZone, target, onClose, onSaved }: { book: Book; sessions: ReadingSession[]; today: string; timeZone: string; target: 'current' | 'past'; onClose: () => void; onSaved: (text: string) => void }) {
-  const { theme } = useTheme();
-  const firstRead = target === 'current' && !bookCompletions(book).length;
-  const [startedOn, setStartedOn] = useState(target === 'current' ? book.startedOn ?? '' : '');
-  const [finishedOn, setFinishedOn] = useState(target === 'current' ? today : '');
-  const [rating, setRating] = useState<number>(firstRead ? book.rating ?? 0 : 0);
-  const [emojis, setEmojis] = useState(firstRead ? (book.reviewEmojis ?? []).join('') : '');
-  const [favorite, setFavorite] = useState(false);
-  const [review, setReview] = useState(firstRead ? book.finalThoughts ?? '' : '');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const commandKey = useMemo(() => crypto.randomUUID(), []);
-  async function save() {
-    if (busy) return;
-    if (!finishedOn) { setError('Choose the day you finished it.'); return; }
-    if (startedOn && startedOn > finishedOn) { setError('The start date must be on or before the finish date.'); return; }
-    setBusy(true); setError('');
-    try {
-      const list = [...new Intl.Segmenter('en', { granularity: 'grapheme' }).segment(emojis.replace(/\s/g, ''))].map((x) => x.segment).slice(0, 3);
-      await saveReadingPlan(supabase(), { book, plan: { target, startedOn: startedOn || undefined, finishedOn, opinion: { ...(rating ? { rating } : {}), ...(review.trim() ? { review: review.trim() } : {}), reviewEmojis: list, ...(favorite ? { favorite: true } : {}) }, rows: [] }, sessions, timeZone, today });
-      void commandKey;
-      onSaved(target === 'current' ? `Finished “${book.title}”.` : `Added a past read of “${book.title}”.`);
-    } catch (e) { setError(e instanceof Error ? e.message : 'That read didn’t save.'); } finally { setBusy(false); }
-  }
-  return (
-    <MuseDrawer visible title={target === 'current' ? 'Finish book' : 'Add a past read'} onClose={onClose} doneLabel={busy ? 'Saving…' : 'Save as Finished'} doneDisabled={busy} onDone={() => void save()}>
-      <Text variant="section" numberOfLines={2}>{book.title}</Text>
-      <View style={{ flexDirection: 'row', gap: 8 }}>
-        <View style={{ flex: 1 }}><DateField label="Started" optional emptyLabel="Not recorded" value={startedOn || undefined} onChange={(v) => setStartedOn(v ?? '')} /></View>
-        <View style={{ flex: 1 }}><DateField label="Finished" value={finishedOn || today} onChange={(v) => setFinishedOn(v ?? '')} /></View>
-      </View>
-      <View style={{ gap: 4 }}>
-        <Text variant="meta" tone="muted">Rating</Text>
-        <View style={{ flexDirection: 'row', gap: 2, alignItems: 'center' }}>
-          {[1, 2, 3, 4, 5].map((n) => (
-            <View key={n} style={{ flexDirection: 'row' }}>
-              <Pressable accessibilityLabel={`${n - 0.5} stars`} onPress={() => { tap(); setRating(rating === n - 0.5 ? 0 : n - 0.5); }} style={{ width: 18, height: 40, justifyContent: 'center', overflow: 'hidden' }}><Text style={{ fontSize: 34, lineHeight: 40, color: rating >= n - 0.5 ? theme.c.pop : withAlpha(theme.c.muted, 0.35) }}>★</Text></Pressable>
-              <Pressable accessibilityLabel={`${n} stars`} onPress={() => { tap(); setRating(rating === n ? 0 : n); }} style={{ width: 18, height: 40, justifyContent: 'center', overflow: 'hidden', alignItems: 'flex-end' }}><Text style={{ fontSize: 34, lineHeight: 40, color: rating >= n ? theme.c.pop : withAlpha(theme.c.muted, 0.35) }}>★</Text></Pressable>
-            </View>
-          ))}
-          <Text variant="meta" tone="muted" style={{ marginLeft: 8 }}>{rating ? `${rating.toFixed(1)} / 5` : 'Not rated'}</Text>
-        </View>
-      </View>
-      <Field label="Emojis (up to 3)" value={emojis} onChangeText={setEmojis} placeholder="✨📚💜" />
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><Text variant="body" style={{ flex: 1 }}>Add to my reading-log favourites</Text><Switch value={favorite} onValueChange={setFavorite} trackColor={{ true: theme.c.selectedBorder }} /></View>
-      <Field multiline label="Final thoughts" value={review} onChangeText={setReview} placeholder="What will you remember about it?" />
-      {error ? <Text variant="meta" color={theme.c.moodRed}>{error}</Text> : null}
-    </MuseDrawer>
-  );
+  const [busy, setBusy] = useState(false), [error, setError] = useState('');
+  return <FinishBook book={book} today={today} timeZone={timeZone} busy={busy} error={error} context={target === 'past' ? 'past-read' : 'shelf'} sessions={sessions} onClose={onClose}
+    onSave={({ plan }) => { if (busy) return; setBusy(true); setError('');
+      void saveReadingPlan(supabase(), { book, plan, sessions, timeZone, today })
+        .then(() => onSaved(plan.target === 'current' ? `Finished “${book.title}”.` : `Added a past read of “${book.title}”.`))
+        .catch((e: unknown) => { const m = (e as { message?: unknown } | null)?.message; setError(typeof m === 'string' && m ? m : 'That read didn’t save. Nothing was changed.'); })
+        .finally(() => setBusy(false)); }} />;
 }

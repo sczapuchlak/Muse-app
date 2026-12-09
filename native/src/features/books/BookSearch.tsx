@@ -2,9 +2,10 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Image, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import type { Book } from '@/lib/whimsy/models';
+import type { Book, ReadingSession } from '@/lib/whimsy/models';
 import { sameEdition, withEdition, type BookCandidate } from '@/lib/books/metadata';
-import { addDiscoveredBook, distinctEditions, existingLibraryBook, type QuickStatus } from '@/lib/books/add-book';
+import { addDiscoveredBook, discoveredBookDraft, distinctEditions, existingLibraryBook, type QuickStatus } from '@/lib/books/add-book';
+import { saveReadingPlan } from '@/lib/books/finish';
 import type { BookLookup, BookSeriesHit } from '@/lib/books/series-discovery';
 import { MuseDrawer } from '@native/components/MuseDrawer';
 import { Text } from '@native/components/Text';
@@ -20,6 +21,7 @@ import { useToday } from '@native/data/hooks';
 import { loadCollections, useCollections } from './Library';
 import { loadBooks } from './shared';
 import { BookForm } from './BookEditor';
+import { FinishBook } from './FinishBook';
 import { sampleBookLookup } from './sampleCatalog';
 
 const MIN_QUERY = 3, DEBOUNCE_MS = 350;
@@ -90,7 +92,9 @@ type Stage = { kind: 'search' } | { kind: 'edition'; pick: EditionPick } | { kin
  * asks when the choice matters), or "Add with details…" to pick an edition and finish the form. Read (already read)
  * opens the details form set to Finished. Nothing saves until one of those is chosen.
  */
-export function AddBookSheet({ visible, books, onClose }: { visible: boolean; books: Book[]; onClose: () => void }) {
+type Finishing = { book: Book; isNew: boolean; draft: ReturnType<typeof discoveredBookDraft> | null; args: Parameters<typeof addDiscoveredBook>[1] };
+
+export function AddBookSheet({ visible, books, sessions = [], onClose }: { visible: boolean; books: Book[]; sessions?: readonly ReadingSession[]; onClose: () => void }) {
   const { theme } = useTheme();
   const c = theme.c;
   const profile = useProfile();
@@ -101,6 +105,7 @@ export function AddBookSheet({ visible, books, onClose }: { visible: boolean; bo
   const [stage, setStage] = useState<Stage>({ kind: 'search' });
   const [toast, setToast] = useState<{ book: Book; existing: boolean } | null>(null);
   const [chipVersion, setChipVersion] = useState(0);
+  const [finishing, setFinishing] = useState<Finishing | null>(null), [finishBusy, setFinishBusy] = useState(false), [finishError, setFinishError] = useState('');
   const debounce = useRef<ReturnType<typeof setTimeout> | null>(null), abort = useRef<AbortController | null>(null), edAbort = useRef<AbortController | null>(null);
   const live = books.filter((b) => !b.archivedAt);
   useEffect(() => () => { if (debounce.current) clearTimeout(debounce.current); abort.current?.abort(); edAbort.current?.abort(); }, []);
@@ -142,12 +147,32 @@ export function AddBookSheet({ visible, books, onClose }: { visible: boolean; bo
     await Promise.all([loadBooks(true), loadCollections(true)]);
     setToast({ book: result.book, existing: result.existing });
   }
+  /** Already read: the edition chosen, the book drafted (or found on the shelf), waiting for Finish Book. Nothing is saved yet. */
+  function startFinishing(chosen: BookCandidate, lookup: BookLookup | null) {
+    const args = { candidate: chosen, status: 'finished' as const, lookup };
+    const draft = discoveredBookDraft({ today, books }, args);
+    setFinishError('');
+    setFinishing('existing' in draft ? { book: draft.existing, isNew: false, draft: null, args } : { book: draft.draft, isNew: true, draft, args });
+  }
+  /** Finish Book's single save: the new book with its finished read (or the shelf book's read) in one write. */
+  async function saveFinished(state: Finishing, plan: Parameters<typeof saveReadingPlan>[1]['plan']) {
+    if (finishBusy) return; setFinishBusy(true); setFinishError('');
+    try {
+      let book = state.book, existing = !state.isNew;
+      if (state.isNew && state.draft) { const r = await addDiscoveredBook({ client: supabase(), userId: profile.id, today, books, records: collections.records }, { ...state.args, finish: { plan, sessions, timeZone: profile.timeZone, draft: state.draft } }); book = r.book; existing = r.existing; }
+      else await saveReadingPlan(supabase(), { book, plan, sessions, timeZone: profile.timeZone, today });
+      await Promise.all([loadBooks(true), loadCollections(true)]);
+      setFinishing(null); setStage({ kind: 'search' }); setToast({ book, existing });
+    } catch (e) { const m = (e as { message?: unknown } | null)?.message; setFinishError(typeof m === 'string' && m ? m : 'That book could not be saved. Nothing was changed.'); }
+    finally { setFinishBusy(false); }
+  }
   /** Quick Add (useQuickAdd.start): owned books are never duplicated; editions are asked about only when they differ. */
   async function quick(book: BookCandidate, status: QuickStatus) {
     if (pending) return;
     const owned = existingLibraryBook(live, book);
-    if (owned && status !== 'finished') { setToast({ book: owned, existing: true }); return; }
-    if (status === 'finished') { review(book, 'finished'); return; }
+    // Already read for a book on the shelf finishes (or adds a past read to) that same book: never a duplicate.
+    if (owned && status === 'finished') { setFinishError(''); setFinishing({ book: owned, isNew: false, draft: null, args: { candidate: null, status: 'finished', lookup: null } }); return; }
+    if (owned) { setToast({ book: owned, existing: true }); return; }
     setPending(book.key); setError('');
     try {
       const [eds, lookup] = await Promise.all([
@@ -157,14 +182,15 @@ export function AddBookSheet({ visible, books, onClose }: { visible: boolean; bo
       const described = !book.description && eds.description ? { ...book, description: eds.description } : book;
       const choices = distinctEditions(described, eds.editions ?? []);
       if (choices.length > 1) { setStage({ kind: 'edition', pick: { candidate: described, editions: choices, status, lookup } }); return; }
-      const match = (eds.editions ?? []).find((e) => sameEdition(described, e));
-      await finalize(match ? withEdition(described, match) : described, status, lookup);
+      const match = (eds.editions ?? []).find((e) => sameEdition(described, e)), chosen = match ? withEdition(described, match) : described;
+      if (status === 'finished') { startFinishing(chosen, lookup); return; }
+      await finalize(chosen, status, lookup);
     } catch (e) { setError(e instanceof Error ? e.message : 'That book could not be added. Nothing was changed.'); }
     finally { setPending(null); }
   }
   async function chooseEdition(pick: EditionPick, edition: BookCandidate, status: QuickStatus) {
     const chosen = sameEdition(pick.candidate, edition) ? pick.candidate : withEdition(pick.candidate, edition);
-    if (status === 'finished') { review(chosen, 'finished'); return; }
+    if (status === 'finished') { setStage({ kind: 'search' }); startFinishing(chosen, pick.lookup); return; }
     setStage({ kind: 'search' }); setPending(pick.candidate.key); setError('');
     try { await finalize(chosen, status, pick.lookup); } catch (e) { setError(e instanceof Error ? e.message : 'That book could not be added. Nothing was changed.'); } finally { setPending(null); }
   }
@@ -179,6 +205,9 @@ export function AddBookSheet({ visible, books, onClose }: { visible: boolean; bo
   );
   const close = () => { setQuery(''); setSearch({ status: 'idle', results: [], attribution: [] }); onClose(); };
 
+  if (visible && finishing) return <FinishBook key={finishing.book.id} book={finishing.book} today={today} timeZone={profile.timeZone} busy={finishBusy} error={finishError}
+    context={finishing.isNew ? 'add' : finishing.book.status === 'finished' ? 'past-read' : 'add'} sessions={sessions}
+    onSave={({ plan }) => void saveFinished(finishing, plan)} onClose={() => { setFinishing(null); setFinishError(''); }} />;
   const title = stage.kind === 'edition' ? 'Which edition?' : 'Add a book';
   return (
     <MuseDrawer visible={visible} title={title} onClose={stage.kind === 'search' ? close : () => setStage({ kind: 'search' })}>

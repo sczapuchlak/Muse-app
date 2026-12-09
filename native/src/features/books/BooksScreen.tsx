@@ -52,7 +52,7 @@ export function BooksScreen() {
       {records && tab === 'plan' ? <ReadingPlan records={records} today={today} onAtlas={() => setTab('atlas')} /> : null}
       {records && tab === 'atlas' ? <ReadingAtlas records={records} today={today} reload={() => void loadBooks(true)} /> : null}
       {records && tab === 'library' ? <Library records={records} today={today} onAdd={() => setAdding(true)} /> : null}
-      <AddBookSheet visible={adding} books={records?.books ?? []} onClose={() => setAdding(false)} />
+      <AddBookSheet visible={adding} books={records?.books ?? []} sessions={records?.sessions ?? []} onClose={() => setAdding(false)} />
       <BooksSettingsSheet visible={settings} onClose={() => setSettings(false)} records={records} reload={() => void loadBooks(true)} />
     </Screen>
   );

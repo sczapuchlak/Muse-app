@@ -17,7 +17,7 @@ import { webOrigin } from '@native/lib/supabase';
 import { IconButton } from '@native/components/Controls';
 import { Screen, Section } from '@native/components/Screen';
 import { MuseDrawer } from '@native/components/MuseDrawer';
-import { LogSessionsSheet } from './SessionRows';
+import { FinishBook } from './FinishBook';
 import { Card, Divider } from '@native/components/Surfaces';
 import { Text } from '@native/components/Text';
 import { Icon } from '@native/components/Icon';
@@ -93,7 +93,10 @@ export function LogSheet({ visible, book, sessions, onClose }: { visible: boolea
     } catch (e) { setError(e instanceof Error ? e.message : 'Not saved. Nothing was changed.'); }
     finally { setBusy(false); }
   }
-  if (visible && several) return <LogSessionsSheet book={book} sessions={sessions} onSaved={() => loadBooks(true)} onClose={() => { setSeveral(false); onClose(); }} />;
+  if (visible && several) return <FinishBook book={book} today={today} timeZone={profile.timeZone} busy={busy} error={error} context="log" sessions={sessions} onClose={() => { setSeveral(false); setError(''); onClose(); }}
+    onSave={({ plan }) => { if (busy) return; setBusy(true); setError('');
+      void saveReadingPlan(supabase(), { book, plan, sessions, timeZone: profile.timeZone, today }).then(() => loadBooks(true)).then(() => { setSeveral(false); onClose(); })
+        .catch((e: unknown) => { const m = (e as { message?: unknown } | null)?.message; setError(typeof m === 'string' && m ? m : 'Those sessions didn’t save. Nothing was changed.'); }).finally(() => setBusy(false)); }} />;
   return (
     <MuseDrawer visible={visible} title="Log reading" onClose={onClose} onDone={save} doneLabel={busy ? 'Saving…' : 'Save session'} doneDisabled={busy || (!endPage.trim() && !minutes.trim())}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
