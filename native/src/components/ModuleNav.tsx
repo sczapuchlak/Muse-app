@@ -48,9 +48,15 @@ export function ModuleNav<T extends string>({ value, tabs, onChange, ns, ids, fi
               {/* design-language.css current tab: two radial washes in the tab's inks (28% from the top-left corner,
                   18% of the second ink from the bottom-right, both fading by 65%) over the control surface. */}
               {on ? (
-                <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 16.5, overflow: 'hidden', backgroundColor: mixColor(c.surfaceControl, 0.9) }}>
+                <View pointerEvents="none" style={{ position: 'absolute', inset: 0, borderRadius: 16.5, overflow: 'hidden', backgroundColor: mixColor(c.surfaceControl, 0.9) }}>
                   {/* r is the browser's radius (SVG has no rx/ry there); iOS uses rx/ry. */}
-                  <NavWash id={t.id} ink={ink} inkB={inkB} />
+                  <Svg width="100%" height="100%">
+                    <Defs>
+                      <RadialGradient id={`na${t.id}`} cx="0%" cy="0%" r="130%" rx="120%" ry="140%"><Stop offset="0" stopColor={ink} stopOpacity={0.28} /><Stop offset="0.65" stopColor={ink} stopOpacity={0} /></RadialGradient>
+                      <RadialGradient id={`nb${t.id}`} cx="100%" cy="100%" r="110%" rx="100%" ry="120%"><Stop offset="0" stopColor={inkB} stopOpacity={0.18} /><Stop offset="0.65" stopColor={inkB} stopOpacity={0} /></RadialGradient>
+                    </Defs>
+                    <Rect width="100%" height="100%" fill={`url(#na${t.id})`} /><Rect width="100%" height="100%" fill={`url(#nb${t.id})`} />
+                  </Svg>
                 </View>
               ) : null}
               {inner}
@@ -58,25 +64,6 @@ export function ModuleNav<T extends string>({ value, tabs, onChange, ns, ids, fi
           );
         })}
       </ScrollView>
-    </View>
-  );
-}
-
-/** The current tab's two radial washes, drawn at the pill's measured size: an SVG sized "100%" can lay out before the pill
- * on iPhone and leave the colour short of the pill's far end. */
-function NavWash({ id, ink, inkB }: { id: string; ink: string; inkB: string }) {
-  const [box, setBox] = React.useState({ w: 0, h: 0 });
-  return (
-    <View style={{ flex: 1 }} onLayout={(e) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
-      {box.w ? (
-        <Svg width={box.w} height={box.h}>
-          <Defs>
-            <RadialGradient id={`na${id}`} cx={0} cy={0} fx={0} fy={0} r={box.w * 1.2} rx={box.w * 1.2} ry={box.h * 1.4} gradientUnits="userSpaceOnUse"><Stop offset="0" stopColor={ink} stopOpacity={0.28} /><Stop offset="0.65" stopColor={ink} stopOpacity={0} /></RadialGradient>
-            <RadialGradient id={`nb${id}`} cx={box.w} cy={box.h} fx={box.w} fy={box.h} r={box.w} rx={box.w} ry={box.h * 1.2} gradientUnits="userSpaceOnUse"><Stop offset="0" stopColor={inkB} stopOpacity={0.18} /><Stop offset="0.65" stopColor={inkB} stopOpacity={0} /></RadialGradient>
-          </Defs>
-          <Rect x={0} y={0} width={box.w} height={box.h} fill={`url(#na${id})`} /><Rect x={0} y={0} width={box.w} height={box.h} fill={`url(#nb${id})`} />
-        </Svg>
-      ) : null}
     </View>
   );
 }
