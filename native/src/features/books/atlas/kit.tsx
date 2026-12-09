@@ -138,5 +138,6 @@ export const coverShadow: ViewStyle = Platform.OS === 'web' ? ({ filter: 'drop-s
 export function BookCover({ book, width, radius = 4 }: { book: Pick<Book, 'title' | 'coverUrl'> | undefined; width: number; radius?: number }) {
   const { theme } = useTheme();
   return book?.coverUrl ? <Image source={{ uri: book.coverUrl }} style={{ width, height: width * 1.5, borderRadius: radius }} accessibilityIgnoresInvertColors />
-    : <View style={{ width, height: width * 1.5, borderRadius: radius, backgroundColor: theme.c.surfaceControl, alignItems: 'center', justifyContent: 'center', padding: 2 }}><Text numberOfLines={3} style={{ fontSize: Math.max(6, width / 7), textAlign: 'center', color: theme.c.text }}>{book?.title?.slice(0, 22) ?? 'Book'}</Text></View>;
+    // A blank cover as Production lays it out: the title in Fraunces at 0.62rem, at the top, 4px in.
+    : <View style={{ width, height: width * 1.5, borderRadius: radius, backgroundColor: theme.c.surfaceControl, alignItems: 'center', justifyContent: 'flex-start', padding: 4, overflow: 'hidden' }}><Text numberOfLines={4} style={{ fontFamily: fonts.editorial, fontSize: width < 40 ? 7 : 9.92, lineHeight: width < 40 ? 7.7 : 10.91, textAlign: 'center', color: theme.c.cardInk }}>{book?.title?.slice(0, 22) ?? 'Book'}</Text></View>;
 }

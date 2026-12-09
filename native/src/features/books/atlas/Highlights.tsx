@@ -79,10 +79,10 @@ export function OverviewHighlights({ books, sessions, range, label, today }: { b
   const small = (t: string) => <Text style={{ fontSize: 11.5, color: c.muted }}>{t}</Text>;
   return <Card>
     <View style={{ gap: 14, padding: 4 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingBottom: 11, borderBottomWidth: 1, borderColor: mixColor(c.text, 0.1, 'transparent') }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingBottom: 12, borderBottomWidth: 1, borderColor: mixColor(c.text, 0.1, 'transparent') }}>
         <Text style={{ fontSize: 21, color: c.pop ?? '#ffc36b' }}>✦</Text>
-        <Text style={{ flex: 1, fontFamily: fonts.editorial, fontSize: 23, color: c.text }}>Highlights</Text>
-        <Text style={{ fontSize: 12, color: c.muted }}>{label}</Text>
+        <Text style={{ flex: 1, fontFamily: fonts.editorialItalic, fontSize: 22.4, lineHeight: 28, color: c.text }}>Highlights</Text>
+        <Text style={{ fontSize: 11.52, lineHeight: 17.28, color: c.muted }}>{label}</Text>
       </View>
 
       <Col glyph="✦" title="Reader portrait" first>

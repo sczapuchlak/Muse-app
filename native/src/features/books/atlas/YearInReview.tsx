@@ -56,28 +56,29 @@ export function YearInReview({ books, sessions, today, onOpenBook }: { books: Bo
   </Pressable>;
   return <View style={{ gap: 12 }}>
     {/* .muse-yir2-hero: two soft glows (primary from the top-left, secondary from the bottom-right) on glass. */}
-    <View style={{ overflow: 'hidden', borderRadius: 24, borderWidth: 1, borderColor: c.border, padding: 16, gap: 16, backgroundColor: c.surface }}>
+    <View style={{ overflow: 'hidden', borderRadius: 26, borderWidth: 1, borderColor: c.border, padding: 16, gap: 22, backgroundColor: c.surface }}>
       <CssGradient css={`radial-gradient(60% 140% at 0% 0%, ${mixColor(c.primary, 0.24, 'transparent')}, transparent 65%), radial-gradient(50% 120% at 100% 100%, ${mixColor(c.secondary, 0.18, 'transparent')}, transparent 60%)`} style={{ position: 'absolute', inset: 0 }} />
       <View style={{ gap: 4 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Text style={{ color: pop, fontSize: 16 }}>✦</Text><Text style={{ fontFamily: fonts.editorialItalic, fontSize: 17, color: c.text }}>{progress ? 'Your year so far' : 'Your year in reading'}</Text></View>
-        <GradientText colors={[pop, c.secondary]} angle={120} fontFamily={fonts.editorial} fontSize={56} height={58} letterSpacing={-1.6}>{year}</GradientText>
-        <Text style={{ fontFamily: fonts.editorialItalic, fontSize: 14, lineHeight: 19, color: c.muted }}>{n.reads ? `${progress ? 'So far: ' : ''}${plural(n.reads, 'book')}, ${num(n.pages)} pages and ${n.seconds ? compactTime(n.seconds) : 'no timed reading'} across ${plural(n.readingDays, 'reading day')}.` : `${num(n.pages)} pages across ${plural(n.readingDays, 'reading day')}; no finished books ${progress ? 'yet' : 'that year'}.`}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Text style={{ color: pop, fontSize: 16 }}>✦</Text><Text style={{ fontFamily: fonts.editorialItalic, fontSize: 17.6, lineHeight: 26.4, color: c.text }}>{progress ? 'Your year so far' : 'Your year in reading'}</Text></View>
+        <GradientText colors={[pop, c.primary, c.secondary]} angle={120} fontFamily={fonts.editorialItalic} fontSize={22.4} height={28}>{year}</GradientText>
+        <Text style={{ fontFamily: fonts.editorialItalic, fontSize: 14.4, lineHeight: 21.6, color: c.muted }}>{n.reads ? `${progress ? 'So far: ' : ''}${plural(n.reads, 'book')}, ${num(n.pages)} pages and ${n.seconds ? compactTime(n.seconds) : 'no timed reading'} across ${plural(n.readingDays, 'reading day')}.` : `${num(n.pages)} pages across ${plural(n.readingDays, 'reading day')}; no finished books ${progress ? 'yet' : 'that year'}.`}</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 }}>
-          <ChoiceMenu label="Year" value={year} options={years.map((y) => ({ id: y, label: y }))} onSelect={setChosen} style={{ minWidth: 96 }} />
+          <ChoiceMenu label="Year" value={year} options={years.map((y) => ({ id: y, label: y }))} onSelect={setChosen} style={{ minWidth: 87 }} />
           {covers.length ? <MuseButton accessibilityLabel={`See all ${year} books`} onPress={() => setAllBooks(true)} style={{ backgroundColor: 'transparent' }}>
             <Icon name="book" size={14} color={c.text} /><Text style={{ fontFamily: fonts.uiMedium, fontSize: 13, color: c.text }}>See all {year} books</Text>
           </MuseButton> : null}
         </View>
       </View>
+      {/* .muse-yir2-covers: the last four, 66px each, 12px apart, rounded 4/8/8/4 with a long soft shadow */}
       <View accessibilityLabel={`Books finished in ${year}`} style={{ flexDirection: 'row', gap: 12 }}>
-        {covers.length ? covers.slice(-4).reverse().map((e, i) => <Pressable key={`${e.book.id}-${i}`} accessibilityRole="button" accessibilityLabel={e.book.title} onPress={() => open(e.book.id)} style={[{ flex: 1, borderRadius: 6 }, coverShadow]}>
-          <View style={{ width: '100%', aspectRatio: 2 / 3, borderRadius: 6, overflow: 'hidden' }}><BookCoverFill book={e.book} /></View>
-        </Pressable>).concat(Array.from({ length: Math.max(0, 4 - Math.min(4, covers.length)) }, (_, i) => <View key={`pad${i}`} style={{ flex: 1 }} />))
-          : Array.from({ length: 4 }, (_, i) => <View key={i} style={{ flex: 1, aspectRatio: 2 / 3, borderRadius: 6, borderWidth: 1.5, borderStyle: 'dashed', borderColor: mixColor(c.text, 0.24, 'transparent') }} />)}
+        {covers.length ? covers.slice(-4).reverse().map((e, i) => <Pressable key={`${e.book.id}-${i}`} accessibilityRole="button" accessibilityLabel={e.book.title} onPress={() => open(e.book.id)} style={{ width: 66, borderTopLeftRadius: 4, borderBottomLeftRadius: 4, borderTopRightRadius: 8, borderBottomRightRadius: 8, overflow: 'hidden', boxShadow: '3px 8px 18px -4px rgba(0,0,0,.55)' }}>
+          <BookCover book={e.book} width={66} radius={0} />
+        </Pressable>)
+          : Array.from({ length: 4 }, (_, i) => <View key={i} style={{ width: 66, height: 99, borderRadius: 6, borderWidth: 1.5, borderStyle: 'dashed', borderColor: mixColor(c.text, 0.24, 'transparent') }} />)}
       </View>
       <View style={{ gap: 8 }}>
         {([['book', String(n.reads), n.reads === 1 ? 'finished read' : 'finished reads'], ['series', num(n.pages), 'pages'], ['timer', compactTime(n.seconds), 'reading time'], ['calendar', String(n.readingDays), 'reading days']] as const).map(([ic, v, l]) =>
-          <View key={l} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><Icon name={ic} size={18} color={c.primary} /><Text style={{ fontFamily: fonts.editorial, fontSize: 21, color: c.text }}>{v}</Text><Text style={{ fontSize: 13.5, color: c.muted }}>{l}</Text></View>)}
+          <View key={l} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 34 }}><Icon name={ic} size={18} color={c.primary} /><Text style={{ fontFamily: fonts.editorialNumeric, fontSize: 22.4, lineHeight: 33.6, color: c.text }}>{v}</Text><Text style={{ fontSize: 13.76, lineHeight: 20.64, color: c.muted }}>{l}</Text></View>)}
       </View>
       <View accessibilityRole="image" accessibilityLabel={`Books finished each month of ${year}`} style={{ flexDirection: 'row', gap: 6, height: 100, alignItems: 'flex-end' }}>
         {r.months.map((m) => { const on = m.finished > 0, h = on ? Math.max(14, Math.round((100 * m.finished) / maxFinished)) : 6;
