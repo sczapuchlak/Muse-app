@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from './Text';
 import { Icon } from './Icon';
 import { tap } from './Controls';
+import { Backdrop } from './Backdrop';
 import { MuseButton, rem, webRadius } from './MusePrimitives';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
@@ -20,7 +21,7 @@ export function MuseDrawer({ visible, title, onClose, children, onDone, doneLabe
   if (compact) return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <Pressable accessibilityLabel={`Close ${title}`} onPress={onClose} style={{ flex: 1, backgroundColor: 'rgba(12,10,24,0.32)' }} />
+        <View style={{ flex: 1 }}><Backdrop label={`Close ${title}`} onPress={onClose} amount={0.45} /></View>
         <View style={{ maxHeight: '85%', backgroundColor: c.surfaceRaised, borderTopLeftRadius: 22, borderTopRightRadius: 22, borderWidth: 1, borderBottomWidth: 0, borderColor: c.border, overflow: 'hidden', paddingBottom: onDone ? 0 : insets.bottom }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingHorizontal: 16, paddingTop: 10, paddingBottom: 12, borderBottomWidth: 1, borderColor: c.divider }}>
             <Text accessibilityRole="header" numberOfLines={1} style={{ flex: 1, fontFamily: fonts.uiSemibold, fontSize: rem(1), color: c.text }}>{title}</Text>

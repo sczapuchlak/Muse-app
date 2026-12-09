@@ -5,6 +5,7 @@ import { Text } from './Text';
 import { Icon } from './Icon';
 import { tap } from './Controls';
 import { recordTouch } from './touchAnchor';
+import { Backdrop } from './Backdrop';
 import { MuseButton, rem, webRadius } from './MusePrimitives';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { withAlpha } from '@native/theme/ink';
@@ -28,7 +29,7 @@ export function MuseModal({ visible, title, onClose, children, onDone, doneLabel
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={{ flex: 1, paddingTop: insets.top + 12, paddingBottom: tall ? 8 + insets.bottom : insets.bottom + 12, paddingHorizontal: 8, justifyContent: tall ? 'flex-end' : 'center' }}>
-          <Pressable accessibilityLabel={`Close ${title ?? 'dialog'}`} onPress={onClose} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: withAlpha(c.background, 0.4) }} />
+          <Backdrop label={`Close ${title ?? 'dialog'}`} onPress={onClose} />
           <View accessibilityViewIsModal onStartShouldSetResponderCapture={recordTouch} style={{ width: '100%', maxHeight: tall ? undefined : maxHeight, height: tall ? Math.min(win.height * 0.9, maxHeight) : undefined, padding: 16, borderRadius: webRadius.card, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceRaised, shadowColor: '#000', shadowOpacity: theme.dark ? 0.45 : 0.18, shadowRadius: 24, shadowOffset: { width: 0, height: 12 }, elevation: 10 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 16, marginBottom: 16 }}>
               {title ? <Text accessibilityRole="header" numberOfLines={2} style={{ flex: 1, minWidth: 0, fontFamily: fonts.uiSemibold, fontSize: rem(1.05), color: c.text }}>{title}</Text> : null}
