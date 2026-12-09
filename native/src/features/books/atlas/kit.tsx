@@ -37,9 +37,12 @@ export function AtlasMark({ title, size = 24 }: { title: string; size?: number }
 export function Panel({ title, mark, right, children, gap = 12 }: { title: string; /** the web's AtlasMark title, when it differs from the heading */ mark?: string; right?: React.ReactNode; children: React.ReactNode; gap?: number }) {
   const { theme } = useTheme();
   return <Card><View style={{ gap }}>
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-      <AtlasMark title={mark ?? title} />
-      <Text style={{ flex: 1, fontFamily: fonts.editorial, fontSize: 19, lineHeight: 23, color: theme.c.text }} numberOfLines={1}>{title}</Text>
+    {/* .muse-books-panel-head: flex-wrap, space-between — what sits on the right drops under the title when both don't fit */}
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9, flexShrink: 1 }}>
+        <AtlasMark title={mark ?? title} />
+        <Text style={{ flexShrink: 1, fontFamily: fonts.editorial, fontSize: 18.24, lineHeight: 21, color: theme.c.text }}>{title}</Text>
+      </View>
       {right}
     </View>
     {children}

@@ -25,14 +25,14 @@ const ICONS: Record<string, string> = { 'Longest book finished': 'book', 'Shorte
  */
 export function Insight({ label, value, detail, empty, index }: { label: string; value?: React.ReactNode; detail?: string | false | null; empty: string; index: number }) {
   const { theme } = useTheme(), c = theme.c, ink = PALETTE[index % 8]!;
-  return <View style={{ minHeight: 108, overflow: 'hidden', borderRadius: 12, borderWidth: 1, borderTopWidth: 3, borderColor: mixColor(ink, 0.55), borderTopColor: ink, paddingVertical: 14, paddingHorizontal: 16, gap: 6, backgroundColor: c.surfaceSubtle }}>
+  return <View style={{ minHeight: 108, overflow: 'hidden', borderRadius: 18, borderWidth: 1, borderTopWidth: 3, borderColor: mixColor(ink, 0.55), borderTopColor: ink, paddingVertical: 14, paddingHorizontal: 16, gap: 6, backgroundColor: c.surfaceSubtle }}>
     <CssGradient css={`linear-gradient(170deg, ${mixColor(ink, 0.1)}, transparent 60%)`} style={{ position: 'absolute', inset: 0 }} />
     <CssGradient css={`radial-gradient(closest-side, ${mixColor(ink, 0.42)}, transparent)`} style={{ position: 'absolute', right: -28, top: -28, width: 96, height: 96, borderRadius: 48 }} />
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
       <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: ink, borderWidth: 2, borderColor: '#120c1f', alignItems: 'center', justifyContent: 'center', shadowColor: '#ffffff', shadowOpacity: 0.5, shadowRadius: 0.5 }}><Icon name={ICONS[label] ?? 'sparkle'} size={15} color="#1a1226" strokeWidth={2.4} /></View>
-      <Text numberOfLines={1} style={{ flex: 1, fontFamily: fonts.uiBold, fontSize: 10.5, letterSpacing: 1, textTransform: 'uppercase', color: mixColor(ink, 0.85, c.text) }}>{label}</Text>
+      <Text style={{ flex: 1, fontFamily: fonts.uiBold, fontSize: 10.5, letterSpacing: 1, textTransform: 'uppercase', color: mixColor(ink, 0.85, c.text) }}>{label}</Text>
     </View>
-    {value ? <>{typeof value === 'string' ? <Text numberOfLines={2} style={{ marginTop: 4, fontFamily: fonts.editorial, fontSize: 22, lineHeight: 25, color: c.text }}>{value}</Text> : value}{detail ? <Text style={{ fontSize: 12.8, color: c.muted }}>{detail}</Text> : null}</>
+    {value ? <>{typeof value === 'string' ? <Text numberOfLines={2} style={{ marginTop: 4, fontFamily: fonts.editorialBold, fontSize: 22.4, lineHeight: 25.76, color: c.text }}>{value}</Text> : value}{detail ? <Text style={{ fontSize: 12.8, color: c.muted }}>{detail}</Text> : null}</>
       : <Text style={{ fontFamily: fonts.editorial, fontSize: 14.5, color: c.muted }}>{empty}</Text>}
   </View>;
 }
