@@ -17,6 +17,8 @@ export function Icon({ name, size = 20, color, strokeWidth = 1.6, fill, prismati
   const ink = useInk();
   const { theme } = useTheme();
   const gid = React.useId().replace(/[^a-z0-9]/gi, '');
+  // Her call (Dec 9): one settings icon everywhere, the gear (Production mixes a gear and a sliders glyph).
+  if (name === 'settings') name = 'gear' as IconName;
   const fromGlyph = !!glyph && !!glyphShapes[name];
   const shapes = (fromGlyph ? glyphShapes[name] : iconShapes[name] ?? glyphShapes[name]) ?? iconShapes.sparkle ?? [];
   const stroke = prismatic ? `url(#p${gid})` : color ?? ink.icon;

@@ -46,10 +46,8 @@ export function DreamAtlas({ dreams, series, seriesOf, symbolName, onSymbol, tod
     {/* Her call (Dec 9): just the one line, no 'map of your dreaming mind' heading */}
     <Text style={{ fontSize: 13, lineHeight: 19, color: c.muted }}>Select any pattern to read the dreams behind it.</Text>
     <View accessibilityLabel="Your dreaming at a glance" style={{ gap: 8 }}>
-      <StatTile icon="crescent" tone={5} value={counts.total} label={counts.total === 1 ? 'Dream' : 'Dreams'} note={`across ${counts.months.length} ${counts.months.length === 1 ? 'month' : 'months'}`} />
-      <StatTile icon="eye" tone={1} value={counts.lucid} label="Lucid" note={counts.total ? `${Math.round(100 * counts.lucid / counts.total)}% of dreams` : undefined} />
-      <StatTile icon="constellation" tone={3} value={counts.symbols.filter(([, n]) => n > 1).length} label="Returning symbols" note={counts.symbols[0] ? `most often ${symbolName(counts.symbols[0][0])}` : undefined} />
-      <StatTile icon="repeat" tone={7} value={series.length} label="Series" note="stories you linked" />
+      <View style={{ flexDirection: 'row', gap: 8 }}><View style={{ flex: 1, minWidth: 0 }}><StatTile icon="crescent" tone={5} value={counts.total} label={counts.total === 1 ? 'Dream' : 'Dreams'} note={`across ${counts.months.length} ${counts.months.length === 1 ? 'month' : 'months'}`} /></View><View style={{ flex: 1, minWidth: 0 }}><StatTile icon="eye" tone={1} value={counts.lucid} label="Lucid" note={counts.total ? `${Math.round(100 * counts.lucid / counts.total)}% of dreams` : undefined} /></View></View>
+      <View style={{ flexDirection: 'row', gap: 8 }}><View style={{ flex: 1, minWidth: 0 }}><StatTile icon="constellation" tone={3} value={counts.symbols.filter(([, n]) => n > 1).length} label="Returning symbols" note={counts.symbols[0] ? `most often ${symbolName(counts.symbols[0][0])}` : undefined} /></View><View style={{ flex: 1, minWidth: 0 }}><StatTile icon="repeat" tone={7} value={series.length} label="Series" note="stories you linked" /></View></View>
     </View>
     {dreams.length < 5 && <Quiet>A few more nights of dreaming will help the patterns emerge.</Quiet>}
 

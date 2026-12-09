@@ -13,7 +13,7 @@ import { openMenu } from '@native/features/envision/compass/stories/parts';
 import { MenuButton } from '@native/features/books/Library';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
-import { JournalHeroCopy, JournalPanel, RingPanel, Twinkles } from '../JournalKit';
+import { InviteCard, JournalHeroCopy, JournalPanel, RingPanel, Twinkles } from '../JournalKit';
 import { Artifact, DreamCalendar, DreamChip, DreamPager, DreamSearch, DreamSegmented, DreamTypeBadge, Intensity, PillToggle, Quiet, dreamTypes, emotionName, monthTitle, shortDate, symbolGlyph, useDreamInk } from './parts';
 
 const PAGE = 12;
@@ -75,6 +75,7 @@ export function DreamDiary(p: Props) {
             <CssGradient css={`linear-gradient(90deg, ${mixColor(ink.chart(6), 0.55)}, transparent 70%)`} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 1 }} />
           </View>
           {group.dreams.map((entry) => <DreamCard key={entry.id} entry={entry} series={p.seriesName(entry.id)} symbolName={symbolName} symbols={p.symbols} onSymbol={p.onSymbol} onOpen={p.onOpen} onEdit={p.onEdit} onDelete={p.onDelete} onDecode={p.onDecode} />)}
+          {gi === 0 && view === 'timeline' && <InviteCard title="Capture a dream" note="Even a fragment is worth keeping: a place, a face, a feeling." cta="Capture" ink={ink.chart(6)} art={<DreamcatcherArt />} onPress={p.onCapture} />}
         </View>; })}</View>}
     {(view === 'timeline' || !!date) && <DreamPager page={page} onPage={setPageNo} label="Dream pages" />}
   </JournalPanel></View>;
