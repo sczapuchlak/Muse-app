@@ -1,3 +1,9 @@
+import { Pressable } from 'react-native';
+import { fonts } from '@native/theme/tokens';
+import { useInks } from './Runner';
+import { PaintPicker } from '@native/features/futurelog/marks';
+import { MuseDrawer } from '@native/components/MuseDrawer';
+import { LinearGradient } from 'expo-linear-gradient';
 import { RoutineConnections } from './Connections';
 import { ChoiceMenu } from '@native/components/MusePrimitives';
 import { useEditorDraft } from './useEditorDraft';
@@ -143,6 +149,7 @@ export function RoutineEditor() {
             <View style={{ flex: 1 }}><Field accessibilityLabel="Routine name" label="Name" value={draft.name} onChangeText={(name) => set({ name })} maxLength={LIMITS.name} placeholder="Morning stretch" autoFocus={!existing} /></View>
           </View>
           <Field label="About (optional)" value={draft.description ?? ''} onChangeText={(t) => set({ description: t || null })} maxLength={LIMITS.description} />
+          <RoutineColours paint={draft.paint} seed={draft.id} onChange={(paint) => set({ paint })} />
           {!existing ? <Segmented value={draft.kind} onChange={(kind) => set({ kind })} options={[{ value: 'sequence', label: 'Steps' }, { value: 'activity', label: 'Just a timer' }]} /> : null}
           {draft.kind === 'activity' ? (
             <View style={{ gap: 8 }}>
@@ -237,4 +244,25 @@ export function RoutineDetail() {
   <Section title="Practice history"><SessionHistory sessions={sessions} today={today}/></Section>
   {s.error?<ErrorState message={s.error}/>:null}
  </Screen>;
+}
+
+/** The editor's Colours swatch (RoutineEditor .muse-rt-swatch + MusePaintPicker "Border and accents", Theme by default). */
+function RoutineColours({ paint, seed, onChange }: { paint: Routine['paint']; seed: string; onChange: (p: Routine['paint']) => void }) {
+  const { theme } = useTheme();
+  const c = theme.c;
+  const inks = useInks(paint, seed);
+  const [open, setOpen] = React.useState(false);
+  return <>
+    <Pressable accessibilityRole="button" accessibilityLabel="Colours" onPress={() => setOpen(true)} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 }}>
+      <View style={{ width: 30, height: 30, borderRadius: 15, overflow: 'hidden', borderWidth: 1, borderColor: c.border }}><LinearGradient colors={inks} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ flex: 1 }} /></View>
+      <Text style={{ flex: 1, fontFamily: fonts.uiMedium, fontSize: 15, color: c.text }}>Colours</Text>
+      <Text style={{ fontFamily: fonts.ui, fontSize: 13, color: c.muted }}>{paint ? paint.kind === 'gradient' ? 'Gradient' : 'Solid' : 'Theme'}</Text>
+    </Pressable>
+    <MuseDrawer visible={open} title="Colours" onClose={() => setOpen(false)} cancelLabel="Done">
+      <View style={{ gap: 12 }}>
+        <MuseButton label="Theme" selected={!paint} onPress={() => onChange(null)} />
+        <PaintPicker label="Border and accents" value={paint ?? { kind: 'solid', color: 'primary' }} onChange={(p) => onChange(p)} />
+      </View>
+    </MuseDrawer>
+  </>;
 }
