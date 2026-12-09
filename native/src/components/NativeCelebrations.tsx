@@ -24,9 +24,12 @@ export function NativeCelebrations({ children }: { children: React.ReactNode }) 
   const enabled = !reduced && magic !== 'quiet';
   useEffect(() => { let live=true; void AccessibilityInfo.isReduceMotionEnabled().then(v => { if(live)setReduced(v); }); const sub=AccessibilityInfo.addEventListener('reduceMotionChanged',setReduced); return()=>{live=false;sub.remove();}; },[]);
   useEffect(() => { const read=()=>{void AsyncStorage.getItem('muse.magic').then(v=>setMagic(v ?? 'magical')).catch(()=>undefined);};read();const sub=AppState.addEventListener('change',s=>{if(s==='active')read();});return()=>sub.remove(); },[]);
-  useEffect(() => { seen.current.clear(); queue.current=null; current.current=null;setActive(null); },[id]);
+  // Shown moments are remembered on this device per account, so a moment never repeats on the next launch (her Dec 9
+  // report: Envision greeted her with the same aspiration celebration every time it opened).
+  const loaded=useRef(false), storeKey=`muse.celebrated.${id}`;
+  useEffect(() => { seen.current.clear(); loaded.current=false; queue.current=null; current.current=null;setActive(null); let live=true; void AsyncStorage.getItem(storeKey).then(raw=>{if(!live)return;try{for(const k of JSON.parse(raw??'[]') as string[])seen.current.add(k);}catch{/* start fresh */}loaded.current=true;}).catch(()=>{loaded.current=true;}); return()=>{live=false;}; },[id,storeKey]);
   const dismiss=useCallback(()=>{const next=queue.current;queue.current=null;current.current=next;setActive(next);},[]);
-  const celebrate=useCallback((m:Moment)=>{if(seen.current.has(m.key))return false;seen.current.add(m.key);AccessibilityInfo.announceForAccessibility(m.message);if(current.current)queue.current=m;else{current.current=m;setActive(m);}return true;},[]);
+  const celebrate=useCallback((m:Moment)=>{if(!loaded.current||seen.current.has(m.key))return false;seen.current.add(m.key);void AsyncStorage.setItem(storeKey,JSON.stringify([...seen.current].slice(-500))).catch(()=>undefined);AccessibilityInfo.announceForAccessibility(m.message);if(current.current)queue.current=m;else{current.current=m;setActive(m);}return true;},[storeKey]);
   useEffect(()=>{if(!active)return;const t=setTimeout(dismiss,Math.round(motion.milestone*(magic==='extra'?1.2:1)));return()=>clearTimeout(t);},[active,dismiss,magic]);
   return <Feedback.Provider value={{ enabled,celebrate }}>{children}{active ? <View pointerEvents="box-none" style={{ position:'absolute',left:12,right:12,bottom:bar+10,alignItems:'center',zIndex:100 }}>
     <View accessibilityLiveRegion="polite" style={{ width:'100%',maxWidth:340,padding:14,paddingTop:20,borderRadius:24,borderWidth:1,borderColor:achievement.gold,backgroundColor:c.surfaceRaised,alignItems:'center',gap:6 }}>
