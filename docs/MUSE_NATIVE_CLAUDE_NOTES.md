@@ -197,3 +197,12 @@ Worktree `Muse-native-functional`. Nothing pushed, merged or deployed; no hosted
 - Checked-off orbs keep the group-accent gradient but drop the dark radial shading that read as chrome (Stephanie's call; the CSS still lists those layers).
 - Insights: the daily Insights mantra (lib/mantras) under the title; Week/Month/Year and the iOS compact date picker on one row, the ‹ period › stepper below. The compact picker is iOS-only, so the browser preview shows the row without it.
 - **Shared change for Codex:** `components/Screen.tsx` header top padding is now `max(insets.top + 2, 14)` so headers never touch the Expo sample/account bar (no effect when a real safe-area inset exists). `OverflowMenu`/`MuseDrawer` are new shared components; reuse rather than re-create.
+
+## Books functional pass (Dec 8, after the running list)
+
+- **Reading Plan** (`801ed1a`): the web's `ReadingPlans` (variant full) on a phone — header, Your reading intentions, the year side cards, month lineup (gallery / drag list), Other months, year view by month; Add books, Spin to add, Start reading, Move/Copy/Remove/reorder through the same plan RPCs. Sample mode seeds plans locally.
+- **Books dialogs** moved off the atmosphere `Sheet` onto `MuseDrawer` (solid surface). `MuseDrawer` gained an optional Cancel/primary footer (`onDone`, `doneLabel`, `doneDisabled`, `scrollEnabled`).
+- **Book search** (`e47237c`): Add a book = `BookSearch` + Quick Add + Which edition? + Add with details (edition row). Account mode calls the web's `/api/books/*` with the bearer token; sample mode uses `features/books/sampleCatalog.ts` (no hosted calls). Not ported: the Series tab and opening a series (native has no series page yet). Already read from Quick Add opens the details form set to Finished (the web opens Finish Book).
+- **Log several sessions** (`565637a`): `SessionRows` + `LogSessionsSheet` (FinishBook's log context) from Log reading. Not ported: "I finished the book with these sessions" toggle inside that sheet.
+- **Daily goal**: the Dashboard's Today row follows `.muse-dv3-today` (gradient count, ✦ when met, empty "No daily goal · + Daily goal") and opens `DailyGoalSheet` (the web's DailyGoalModal: presets, custom, Remove). Reading Plan's Daily reading opens it too.
+- **Shared change for Codex:** `components/DateField.tsx` has an optional `hideLabel` (caller draws its own label; default unchanged). The date itself is Apple's compact picker, which uses the system font on iPhone.

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, View } from 'react-native';
+import { Alert, Pressable, TextInput, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import type { ReadingGoal, ReadingSession } from '@/lib/whimsy/models';
 import { saveWhimsyRecord, deleteWhimsyRecord } from '@/lib/whimsy/persistence';
 import { challengeFor } from '@/lib/whimsy/reading-challenge';
@@ -8,6 +9,9 @@ import { MuseDrawer } from '@native/components/MuseDrawer';
 import { Text } from '@native/components/Text';
 import { Button, Chip, Field, Segmented } from '@native/components/Controls';
 import { supabase } from '@native/lib/supabase';
+import { GradientText, MuseButton, rem } from '@native/components/MusePrimitives';
+import { useTheme } from '@native/theme/ThemeProvider';
+import { fonts } from '@native/theme/tokens';
 
 type Kind = 'year' | 'month' | 'daily';
 const monthEnd = (m: string) => { const [y, mo] = m.split('-').map(Number); return new Date(Date.UTC(y!, mo!, 0)).toISOString().slice(0, 10); };
@@ -85,4 +89,66 @@ export function SessionSheet({ session, onClose, onSaved }: { session: ReadingSe
       <Button kind="danger" label="Delete session" onPress={() => Alert.alert('Delete this session?', 'Its minutes and pages leave your history.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: () => void deleteWhimsyRecord(supabase(), 'sessions', session.id, (session as ReadingSession & { revision: number }).revision, crypto.randomUUID()).then(() => { onSaved(); onClose(); }).catch(() => setError('Not deleted.')) }])} />
     </MuseDrawer>
   );
+}
+
+/**
+ * DailyGoalModal (components/whimsy/DailyGoalCard.tsx): Daily reading goal — six preset tiles or any whole number of
+ * minutes, saved with withTarget so past days keep the target they were judged on; Remove daily goal when one exists.
+ */
+export function DailyGoalSheet({ goals, today, onClose, onSaved }: { goals: ReadingGoal[]; today: string; onClose: () => void; onSaved: () => void }) {
+  const { theme } = useTheme();
+  const c = theme.c;
+  const existing = activeDailyGoal(goals), current = existing ? existing.target : null;
+  const [value, setValue] = useState<number | null>(current ?? 20);
+  const [custom, setCustom] = useState(current && !(DAILY_PRESETS as readonly number[]).includes(current) ? String(current) : '');
+  const [problem, setProblem] = useState(''), [busy, setBusy] = useState(false);
+  const customNumber = custom.trim() === '' ? null : Number(custom);
+  async function save() {
+    const n = customNumber ?? value;
+    if (!n || !Number.isFinite(n) || n < 1 || n > 720 || !Number.isInteger(n)) { setProblem('Choose a whole number of minutes from 1 to 720.'); return; }
+    if (busy) return; setBusy(true); setProblem('');
+    try {
+      const record = { id: existing?.id ?? crypto.randomUUID(), period: 'day' as const, start: existing?.start ?? today, end: existing?.end ?? today, unit: 'minutes' as const, recurs: true, ...withTarget(existing, n, today) };
+      await saveWhimsyRecord(supabase(), 'goals', { record: record as never, expectedRevision: existing?.revision ?? 0, commandId: crypto.randomUUID() });
+      onSaved(); onClose();
+    } catch (e) { const m = (e as { message?: unknown } | null)?.message; setProblem(typeof m === 'string' && m ? m : 'The goal could not be saved.'); }
+    finally { setBusy(false); }
+  }
+  async function remove() {
+    if (!existing || busy) return; setBusy(true);
+    try { await deleteWhimsyRecord(supabase(), 'goals', existing.id, existing.revision, crypto.randomUUID()); onSaved(); onClose(); }
+    catch (e) { const m = (e as { message?: unknown } | null)?.message; setProblem(typeof m === 'string' && m ? m : 'The goal could not be removed.'); }
+    finally { setBusy(false); }
+  }
+  return (
+    <MuseDrawer visible title="Daily reading goal" onClose={onClose}>
+      <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.86), lineHeight: rem(0.86) * 1.45, color: c.muted }}>How many minutes would feel good most days? Time comes from your saved sessions. Past days keep the goal they had.</Text>
+      <View accessibilityLabel="Minutes per day" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        {DAILY_PRESETS.map((n) => { const on = customNumber === null && value === n; return (
+          <Pressable key={n} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={`${n} minutes`} onPress={() => { setValue(n); setCustom(''); setProblem(''); }}
+            style={({ pressed }) => ({ flexBasis: '31%', flexGrow: 1, minHeight: 58, alignItems: 'center', justifyContent: 'center', borderRadius: 16, overflow: 'hidden', borderWidth: 1, borderColor: on ? c.selectedBorder : c.border, backgroundColor: pressed ? c.washSecondary : c.surfaceSubtle })}>
+            {on && theme.selected ? <LinearGradient colors={theme.selected.colors} locations={theme.selected.locations} start={theme.selected.start} end={theme.selected.end} style={{ position: 'absolute', inset: 0 }} /> : null}
+            <Text style={{ fontFamily: fonts.editorialSemibold, fontSize: rem(1.4), lineHeight: rem(1.4), color: on ? c.selectedText : c.text, fontVariant: ['tabular-nums'] }}>{n}</Text>
+            <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.68), color: c.muted }}>min</Text>
+          </Pressable>); })}
+      </View>
+      <View style={{ gap: 6 }}>
+        <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.84), color: c.text }}>Or a custom number</Text>
+        <TextInput accessibilityLabel="Or a custom number" keyboardType="number-pad" value={custom} placeholder="e.g. 25" placeholderTextColor={c.muted} maxLength={3} onChangeText={(t) => { setCustom(t.replace(/\D/g, '')); setProblem(''); }}
+          style={{ minHeight: 44, paddingHorizontal: 14, borderRadius: 12, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceControl, color: c.text, fontFamily: fonts.ui, fontSize: 16 }} />
+      </View>
+      {problem ? <Text accessibilityRole="alert" style={{ fontFamily: fonts.ui, fontSize: rem(0.84), color: c.urgency }}>{problem}</Text> : null}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+        <MuseButton label={busy ? 'Saving…' : current ? 'Save goal' : 'Start this goal'} primary disabled={busy} style={{ paddingHorizontal: 18 }} onPress={() => void save()} />
+        <MuseButton label="Cancel" style={{ paddingHorizontal: 18 }} onPress={onClose} />
+        {existing ? <Pressable accessibilityRole="button" disabled={busy} onPress={() => void remove()} style={{ paddingHorizontal: 6, minHeight: 44, justifyContent: 'center' }}><Text style={{ fontFamily: fonts.uiSemibold, fontSize: rem(0.84), color: c.primary }}>Remove daily goal</Text></Pressable> : null}
+      </View>
+    </MuseDrawer>
+  );
+}
+
+/** .muse-dv3-today-count b: today's minutes in the editorial gradient numeral. */
+export function GradientCount({ n, size = 1.4 }: { n: number; size?: number }) {
+  const { theme: { c } } = useTheme();
+  return <GradientText colors={[c.pop, c.primary, c.secondary]} fontFamily={fonts.editorialSemibold} fontSize={rem(size)} height={rem(size) * 1.15}>{String(n)}</GradientText>;
 }

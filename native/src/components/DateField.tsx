@@ -12,13 +12,13 @@ const fromIso = (iso: string) => { const [y, m, d] = iso.split('-').map(Number);
 const label = (iso: string) => new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${iso}T12:00:00Z`));
 
 /** A local calendar date (YYYY-MM-DD), optional. Uses the iOS compact date picker. */
-export function DateField({ label: title, value, onChange, optional, emptyLabel = 'No date' }: { label: string; value?: string; onChange: (v: string | undefined) => void; optional?: boolean; emptyLabel?: string }) {
+export function DateField({ label: title, value, onChange, optional, emptyLabel = 'No date', hideLabel }: { label: string; value?: string; onChange: (v: string | undefined) => void; optional?: boolean; emptyLabel?: string; /** the caller draws its own label (title still names the control) */ hideLabel?: boolean }) {
   const ink = useInk();
   const { theme } = useTheme();
   const [open, setOpen] = useState(false);
   return (
-    <View style={{ gap: 4 }}>
-      <Text variant="meta" tone="muted">{title}</Text>
+    <View style={{ gap: 4 }} accessibilityLabel={hideLabel ? title : undefined}>
+      {hideLabel ? null : <Text variant="meta" tone="muted">{title}</Text>}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
         {value ? (
           <DateTimePicker value={fromIso(value)} mode="date" display="compact" accentColor={theme.c.focus} themeVariant={theme.dark && !ink.inCard ? 'dark' : 'light'} onChange={(_, d) => { if (d) onChange(toIso(d)); }} />

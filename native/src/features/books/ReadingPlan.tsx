@@ -28,7 +28,7 @@ import { useProfile } from '@native/data/session';
 import { SeasonMotif, monthInk } from './PlanArt';
 import { Roulette } from './Roulette';
 import { PlacePicker } from './PlacePicker';
-import { GoalSheet } from './BooksEditors';
+import { DailyGoalSheet, GoalSheet } from './BooksEditors';
 import { LibCover, STATUS_COLOR, STATUS_ICON } from './Library';
 import { loadBooks } from './shared';
 import { startTimer, useReadingTimer } from './ReadingTimer';
@@ -230,6 +230,7 @@ export function ReadingPlan({ records, today, onAtlas }: { records: WhimsyRecord
   const [place, setPlace] = useState<(Place & { bookId: string; mode: 'move' | 'copy' }) | null>(null), [note, setNote] = useState('');
   const [goalSheet, setGoalSheet] = useState<null | 'year' | 'month' | 'daily'>(null);
   const [view, setView] = useState<'grid' | 'list'>('grid');
+  const [dailyOpen, setDailyOpen] = useState(false);
   const [yearTarget, setYearTarget] = useState<string | null>(null);
   const [gridW, setGridW] = useState(0);
   const [readsPage, setReadsPage] = useState(0);
@@ -415,7 +416,7 @@ export function ReadingPlan({ records, today, onAtlas }: { records: WhimsyRecord
             kind === 'month' ? (monthGoal && mp ? <>{fraction(mp.done, `/ ${mp.target}`)}<GoalMeter done={mp.done} target={mp.target} label={`${mp.percent}%`} /></> : setGoal('Set a goal'))
               : (yp ? <>{fraction(yp.done, `/ ${yp.target}`)}<GoalMeter done={yp.done} target={yp.target} label={`${yp.percent}%`} /></> : setGoal('Set a goal')),
             () => setGoalSheet(kind === 'month' ? 'month' : 'year'), true)}
-          {intentItem('timer', 'Daily reading', dailyTarget !== null ? <>{fraction(dailyTarget, 'min')}<Text style={{ fontFamily: fonts.ui, fontSize: rem(0.74), color: c.muted }}>{Math.floor(daily.minutesToday)} min today{daily.metToday ? ' ✦' : ''}</Text></> : setGoal('Set a daily goal'), () => setGoalSheet('daily'))}
+          {intentItem('timer', 'Daily reading', dailyTarget !== null ? <>{fraction(dailyTarget, 'min')}<Text style={{ fontFamily: fonts.ui, fontSize: rem(0.74), color: c.muted }}>{Math.floor(daily.minutesToday)} min today{daily.metToday ? ' ✦' : ''}</Text></> : setGoal('Set a daily goal'), () => setDailyOpen(true))}
           {intentItem('check', kind === 'month' ? 'Plan progress' : 'Year plan progress', <>{fraction(planDone, `/ ${all.length} read`)}<GoalMeter done={planDone} target={Math.max(1, all.length)} label={`${planPct}%`} /></>)}
         </View>
         <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.72), lineHeight: rem(0.72) * 1.45, color: c.muted }}>{kind === 'month' ? `Every book you finish in ${name} counts toward its goal, planned or not; plan progress counts only the books planned here.` : `Every book you finish in ${period} counts toward the year's goal; plan progress counts only planned books.`}</Text>
@@ -518,6 +519,7 @@ export function ReadingPlan({ records, today, onAtlas }: { records: WhimsyRecord
           if (mode === 'copy') void plans.add(k, p, [id]).then(finish);
           else if (k === from.kind) void plans.move(k, from.period, p, id).then(finish);
           else void plans.add(k, p, [id]).then((ok) => ok ? plans.remove(from.kind, from.period, id) : false).then(finish); }} onClose={() => setPlace(null)} /> : null}
+      {dailyOpen ? <DailyGoalSheet goals={goals} today={today} onClose={() => setDailyOpen(false)} onSaved={reload} /> : null}
       <GoalSheet visible={!!goalSheet} goals={goals} today={today} initial={goalSheet ?? 'year'} onClose={() => setGoalSheet(null)} onSaved={reload} />
     </View>
   );

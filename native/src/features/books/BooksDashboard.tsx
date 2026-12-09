@@ -30,7 +30,7 @@ import { Cover, LogSheet } from './shared';
 import { LinearGradient as ExpoGradient } from 'expo-linear-gradient';
 import { BookEditor } from './BookEditor';
 import { monthInk } from './PlanArt';
-import { GoalSheet } from './BooksEditors';
+import { DailyGoalSheet, GoalSheet, GradientCount } from './BooksEditors';
 import { ReadingTimerCard, startTimer, useReadingTimer } from './ReadingTimer';
 import { useProfile } from '@native/data/session';
 import { activeDailyGoal, targetOn } from '@/lib/whimsy/daily-goal';
@@ -253,6 +253,7 @@ export function BooksDashboard({ records, today, reload, onTab }: { records: Whi
   const [spun] = useState<string | null>(null);
   const [roulette, setRoulette] = useState(false);
   const [goalSheet, setGoalSheet] = useState<null | 'year' | 'month' | 'daily'>(null);
+  const [dailyOpen, setDailyOpen] = useState(false);
   const timer = useReadingTimer();
   const { timeZone } = useProfile();
   const live = books.filter((b) => !b.archivedAt);
@@ -298,13 +299,23 @@ export function BooksDashboard({ records, today, reload, onTab }: { records: Whi
           <GoalRow icon="calendar" title={monthLong(month)} sub={monthP.target ? `${monthP.done} of ${monthP.target} books` : 'Plan or set a goal for the month'} pct={monthP.target ? Math.round((monthP.done / monthP.target) * 100) : null} />
           {monthP.target ? <View style={{ marginLeft: 46, marginTop: 6 }}><GlowBar value={monthP.done / monthP.target} /></View> : null}
         </Pressable>
-        <Pressable onPress={() => setGoalSheet('daily')} style={{ marginTop: 10, padding: 10, borderRadius: 16, borderWidth: 1, borderColor: withAlpha(theme.c.selectedBorder, 0.6), backgroundColor: withAlpha(theme.c.selectedBorder, 0.07) }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        {/* .muse-dv3-today: Today's minutes against today's target; tapping opens Daily reading goal */}
+        <Pressable accessibilityRole="button" accessibilityLabel={dailyGoal && dailyTarget ? `Today: ${todayMinutes} of ${dailyTarget} minutes. Change the daily goal` : 'Set a daily goal'} onPress={() => setDailyOpen(true)}
+          style={{ marginTop: 10, gap: 6, paddingVertical: 10, paddingLeft: 10, paddingRight: 14, borderRadius: 16, borderWidth: 1, borderColor: withAlpha(theme.c.primary, 0.35), backgroundColor: withAlpha(theme.c.primary, 0.06) }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <IconSquare icon="timer" />
-            <Text style={{ flex: 1, fontFamily: fonts.uiSemibold, fontSize: 16, color: theme.c.cardInk }}>Today</Text>
-            {dailyGoal && dailyTarget ? <Text><Text style={{ fontFamily: fonts.editorialNumeric, fontSize: 30, lineHeight: 38, color: theme.c.cardIcon3 }}>{todayMinutes}</Text><Text variant="label" tone="muted"> / {dailyTarget} min</Text></Text> : <Text variant="meta" tone="link">Set a daily goal</Text>}
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={{ fontFamily: fonts.uiSemibold, fontSize: 15, color: theme.c.cardInk }}>Today</Text>
+              {dailyGoal && dailyTarget ? null : <Text variant="meta" tone="muted">No daily goal</Text>}
+            </View>
+            {dailyGoal && dailyTarget ? (
+              <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
+                <GradientCount n={todayMinutes} />
+                <Text style={{ fontFamily: fonts.ui, fontSize: 13.5, color: theme.c.cardMuted }}>/ {dailyTarget} min{todayMinutes >= dailyTarget ? ' ✦' : ''}</Text>
+              </View>
+            ) : <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><Icon name="plus" size={13} color={theme.c.primary} /><Text style={{ fontFamily: fonts.uiSemibold, fontSize: 13, color: theme.c.primary }}>Daily goal</Text></View>}
           </View>
-          {dailyGoal && dailyTarget ? <View style={{ marginTop: 8 }}><GlowBar value={todayMinutes / dailyTarget} /></View> : null}
+          {dailyGoal && dailyTarget ? <View style={{ marginLeft: 48 }}><GlowBar value={todayMinutes / dailyTarget} /></View> : null}
         </Pressable>
       </Card>
 
@@ -367,6 +378,7 @@ export function BooksDashboard({ records, today, reload, onTab }: { records: Whi
       <Roulette visible={roulette} books={books} plans={plans.entries} today={today} taken={new Set(planned.map((b) => b.id))} hint={`Spin to add a book to ${monthLong(month)}. Nothing is saved until you keep it.`} keepLabel={`Add to ${monthLong(month)}`}
         onKeep={(id) => { setRoulette(false); void addToPlan(supabase(), 'month', month, [id]).then(() => plans.reload()); }} onClose={() => setRoulette(false)} />
       <GoalSheet visible={!!goalSheet} goals={goals} today={today} initial={goalSheet ?? 'year'} onClose={() => setGoalSheet(null)} onSaved={reload} />
+      {dailyOpen ? <DailyGoalSheet goals={goals} today={today} onClose={() => setDailyOpen(false)} onSaved={reload} /> : null}
       <BookEditor book={moveBook} visible={!!moveBook} onClose={() => setMoveBook(null)} onSaved={reload} />
       <MuseDrawer visible={nextRead} title="Choose your next read" onClose={() => setNextRead(false)}>
         <Text variant="meta" tone="muted">Move a book from To Be Read to Currently Reading. Its notes, progress and sessions stay with the same book.</Text>

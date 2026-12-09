@@ -62,7 +62,7 @@ export function SessionRows({ rows, onChange, parsed, issues, showAll, touched, 
             <View key={row.key} style={{ gap: 8, padding: 10, borderRadius: 12, borderWidth: 1, borderColor: invalid ? mixColor(c.secondary, 0.45) : c.border, backgroundColor: c.surfaceSubtle }}>
               <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8 }}>
                 <View style={{ flex: 1, gap: 3 }}>
-                  <DateField label="Date" optional emptyLabel="Choose a day" value={row.date || undefined} onChange={(d) => { set(row.key, { date: d ?? '' }); onTouch(row.key); }} />
+                  {label('Date')}<DateField label={`Session ${index + 1} date`} hideLabel optional emptyLabel="Choose a day" value={row.date || undefined} onChange={(d) => { set(row.key, { date: d ?? '' }); onTouch(row.key); }} />
                   {err(row.key, 'date')}
                 </View>
                 <OverflowMenu label={`Session ${index + 1}: more actions`} width={200} actions={[
@@ -97,7 +97,7 @@ export function SessionRows({ rows, onChange, parsed, issues, showAll, touched, 
         <View style={{ gap: 8, padding: 12, borderRadius: 14, borderWidth: 1, borderStyle: 'dashed', borderColor: c.border, backgroundColor: c.surfaceSubtle }}>
           <Text style={{ fontFamily: fonts.uiMedium, fontSize: rem(0.84), color: c.text }}>Paste from a spreadsheet or another app <Text style={{ fontFamily: fonts.ui, color: c.muted }}>one session per line</Text></Text>
           <TextInput multiline accessibilityLabel="Rows to paste" value={pasteText} onChangeText={setPasteText} placeholder={'2025-06-01\t0\t60\t45\nJune 2, 2025\t60\t145\t70\n6/4/2025, 250'} placeholderTextColor={mixColor(c.muted, 0.75)}
-            style={{ minHeight: 96, padding: 10, borderRadius: webRadius.control, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceControl, color: c.text, fontFamily: 'Menlo', fontSize: rem(0.82), textAlignVertical: 'top' }} />
+            style={{ minHeight: 96, padding: 10, borderRadius: webRadius.control, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceControl, color: c.text, fontFamily: fonts.ui, fontSize: 16, textAlignVertical: 'top' }} />
           <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.74), color: c.muted }}>Date, starting page, ending page, minutes, note, separated by tabs or commas. A date with one number is the page you reached.</Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <MuseButton label="Add these rows" height={40} style={{ paddingHorizontal: 16 }} onPress={() => { if (insertPasted(pasteText)) { setPasteText(''); setPasting(false); } }} />
