@@ -60,7 +60,7 @@ function Square({ icon, label, onPress }: { icon: string; label: string; onPress
  */
 export function JournalHeader({ state, tab, setTab, journalId, setJournalId,onNew }: { state: JournalState | null; tab: JournalTab; setTab: (t: JournalTab) => void; journalId: string; setJournalId: (id: string) => void;onNew?:(journal?:string)=>void }) {
   const profile = useProfile();
-  const [sheet, setSheet] = useState<null | 'journal' | 'companion' | 'settings' | 'manager'>(null);
+  const [sheet, setSheet] = useState<null | 'journal' | 'companion' | 'settings' | 'manager' | 'gear'>(null);
   const [editingJournal, setEditingJournal] = useState<Journal | null>(null);
   const [studio, setStudio] = useState<string | null>(null);
   const [error, setError] = useState('');
@@ -79,11 +79,10 @@ export function JournalHeader({ state, tab, setTab, journalId, setJournalId,onNe
     <View style={{ gap: 8 }}>
       <ModuleNav ns="journal" value={tab} onChange={setTab} tabs={journalTabs.map((t) => ({ ...t, icon: t.id === 'today' ? 'quill' : t.id === 'history' ? 'openbook' : 'bars' }))} />
       <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
-        <Drop label="Journal" value={journal?.name ?? '—'} icon={journal?.icon ?? 'journal'} tone={journal?.tone ?? 5} flex={entry?.details ? 0 : 1} compact={!!entry?.details} onPress={() => setSheet('journal')} />
+        <Drop label="Journal" value={journal?.name ?? '—'} icon={journal?.icon ?? 'journal'} tone={journal?.tone ?? 5} flex={1} onPress={() => setSheet('journal')} />
         <Drop label="Companion" value={companion?.name ?? 'None'} icon={companion?.icon ?? 'sparkle'} tone={companion?.tone ?? 6} flex={1} onPress={() => setSheet('companion')} />
         <Square icon="plus" label="New entry" onPress={() => onNew?onNew(journal?.id):router.push({ pathname: '/journal/[id]', params: { id: 'new', ...(journal ? { journal: journal.id } : {}) } })} />
-        <Square icon="gear" label="Journal settings" onPress={() => setSheet('settings')} />
-        {entry?.details ? <Square icon="more" label="This entry" onPress={entry.details} /> : null}
+        <Square icon="gear" label={entry?.details ? 'This entry and Journal settings' : 'Journal settings'} onPress={() => setSheet(entry?.details ? 'gear' : 'settings')} />
       </View>
       {error ? <Text variant="meta" tone="urgency">{error}</Text> : null}
       {state ? <>
@@ -100,6 +99,12 @@ export function JournalHeader({ state, tab, setTab, journalId, setJournalId,onNe
           <Divider />
           {companion ? <Row title={`Customize & test ${companion.name}`} leading={<Icon name="edit" size={16} />} onPress={() => { setSheet(null); setStudio(companion.id); }} /> : null}
           <Row title="New companion" leading={<Icon name="plus" size={16} />} onPress={() => { setSheet(null); setStudio('new'); }} />
+        </Sheet>
+        <Sheet popover visible={sheet === 'gear'} title="This entry" onClose={() => setSheet(null)}>
+          {entry?.redate ? <Row title="Change date & time" leading={<Icon name="calendar" size={16} />} onPress={() => { setSheet(null); entry.redate!(); }} /> : null}
+          {entry?.details ? <Row title="Summary, tags & favorite" leading={<Icon name="notes" size={16} />} onPress={() => { setSheet(null); entry.details!(); }} /> : null}
+          <Divider />
+          <Row title="Journal settings" leading={<Icon name="gear" size={16} />} onPress={() => setSheet('settings')} />
         </Sheet>
         <JournalSettingsSheet visible={sheet === 'settings'} state={state} onClose={() => setSheet(null)} />
         <JournalManager visible={sheet === 'manager'} state={state} onClose={() => setSheet(null)} onStudio={(id) => { setSheet(null); setStudio(id); }} />

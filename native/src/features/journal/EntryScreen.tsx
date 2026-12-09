@@ -1,4 +1,5 @@
 import {JournalDock,JournalWriter} from './JournalComposer';
+import {BlankHead} from './BlankPage';
 import {setActiveEntry} from './entryBridge';
 import {formatDay} from '@/components/journal/format';
 import {DateField,TimeField} from '@native/components/DateField';
@@ -280,7 +281,7 @@ export function EntryScreen({initial,initialPhotos,embedded=false,onClose,onFilt
   }
 
   const bridgeChoose=useRef(chooseCompanion);bridgeChoose.current=chooseCompanion;
-  useEffect(()=>{if(!embedded||!open){setActiveEntry(null);return;}setActiveEntry({companion,choose:c=>void bridgeChoose.current(c),details:conv?()=>setSheet('details'):undefined});},[embedded,open,companion,conv?.id]);// eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(()=>{if(!embedded||!open){setActiveEntry(null);return;}setActiveEntry({companion,choose:c=>void bridgeChoose.current(c),details:conv?()=>setSheet('details'):undefined,redate:conv?()=>{setDDate(conv.localDate);setDTime(clock24(conv.startedAt,conv.timeZone));setSheet('date');}:undefined});},[embedded,open,companion,conv?.id]);// eslint-disable-line react-hooks/exhaustive-deps
   useEffect(()=>()=>setActiveEntry(null),[]);
   if (!state) return <View style={{ flex: 1 }}><Atmosphere /><Loading /></View>;
   if (params.id !== 'new' && !conv && loaded) return <View style={{ flex: 1, paddingTop: insets.top }}><Atmosphere /><Empty icon="journal" title="This entry is gone" action={{ label: 'Back', onPress: goBack }} /></View>;
@@ -318,7 +319,7 @@ export function EntryScreen({initial,initialPhotos,embedded=false,onClose,onFilt
           {(guide&&open?[]:messages).map(m=>{const v=m.companionVersionId?versions[m.companionVersionId]:null,c=state.companions.find(c=>c.id===(v?.companionId??conv?.companionId));return <View key={m.rowKey??m.id} ref={view=>{messageViews.current[m.id]=view;}} onLayout={focusRequested}><JournalMessage message={m} focusHighlightId={params.highlight} onFocusTarget={view=>{highlightView.current=view;if(view)focusRequested();}} hideTime={provenance.timeUnknown} onHighlight={!open?highlightSelection:undefined} onReattach={open&&!guide?reattach:undefined} onActions={!open?openMessageActions:undefined} timeZone={profile.timeZone} bookmarks={state.bookmarks} journalTone={journal?.tone??5} who={m.role==='assistant'?{name:v?.name||conv?.companionName||c?.name||'Companion',icon:c?.icon??'sparkle',tone:c?.tone??5}:null}/></View>;})}
           {!open&&corrections.length?<View style={{gap:10}}><Button compact kind="ghost" label={`Original wording of ${corrections.length} corrected ${corrections.length===1?'message':'messages'}`} onPress={()=>setShowOriginals(!showOriginals)}/>{showOriginals?corrections.map(x=><View key={x.id} style={{gap:6,paddingLeft:14,borderLeftWidth:2,borderColor:theme.c.border}}><Text variant="meta" tone="muted">Before {new Date(x.correctedAt).toLocaleString('en-US',{timeZone:profile.timeZone})}</Text><Text selectable variant="quote">{x.previousBody}</Text></View>):null}</View>:null}
           {stream === '' ? <View accessibilityLiveRegion="polite" style={{flexDirection:'row',alignItems:'center',gap:10}}><Icon name="sparkle" size={14} color={theme.c.primary}/><Text style={{fontFamily:fonts.editorial,fontStyle:'italic',fontSize:13.8,color:theme.c.muted}}>{companion?.name??'Your companion'} is thinking…</Text></View> : stream !== null ? <JournalMessage key={streamKey.current} message={{id:streamKey.current,conversationId:convId??'',role:'assistant',body:stream||'…',createdAt:streamStarted.current,localDate:today,replyTo:null,companionVersionId:conv?.companionVersionId??null,model:null,correctedAt:null}} timeZone={profile.timeZone} bookmarks={state.bookmarks} journalTone={journal?.tone??5} who={{name:companion?.name??'Companion',icon:companion?.icon??'sparkle',tone:companion?.tone??5}} live/> : null}
-          {loaded && !guide && !messages.length && stream === null ? <Text variant="quote" tone="muted" center style={{ marginTop: 30 }}>{aiOn ? `${short(companion)} is listening.` : 'This page is just for you.'}</Text> : null}
+          {loaded && open && !guide && !messages.length && stream === null && state ? <BlankHead state={state} today={today} journalId={journal?.id ?? ''} forDay={conv && conv.localDate !== today ? conv.localDate : null} onPickDay={() => { if (!conv) return; setDDate(conv.localDate); setDTime(clock24(conv.startedAt, conv.timeZone)); setSheet('date'); }} onHistory={() => router.push({ pathname: '/journal', params: { view: 'history' } })} /> : null}
           {note ? <Text variant="meta" tone="muted" center>{note}</Text> : null}
           {error ? (
             <View style={{ gap: 6, alignItems: 'center' }}>

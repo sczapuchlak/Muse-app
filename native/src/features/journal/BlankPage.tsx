@@ -109,9 +109,34 @@ export function JournalBlankPage({ state, today, journalId, onHistory, minHeight
   };
   return <Card>
     <View style={{ gap: 14, minHeight: Math.max(0, minHeight - 2 - 2 * layout.cardPad) }}>
+      <BlankHead state={state} today={today} journalId={journalId} forDay={forDay} onPickDay={() => { setPick(forDay ?? today); setPicking(true); }} onHistory={onHistory} />
+      <View style={{ flex: 1 }} />
+      {photoError?<Text tone="urgency">{photoError}</Text>:null}
+      <JournalComposer value={text} onChange={setText} label="Write or dictate" placeholder="What’s on your mind? Type or dictate…" onSend={send} onPhotos={()=>void addPhotos()} photoBusy={photoBusy}/>
+
+    </View>
+    <Sheet visible={picking} title="Write for another day" onClose={() => setPicking(false)} onDone={() => { setForDay(pick === today ? null : pick); setPicking(false); }} doneLabel="Save">
+      <Text variant="meta" tone="muted">This entry will be saved on the day you choose: its place in History and its streak day.</Text>
+      <DateStepper label={formatDay(pick)} isToday={pick === today} onPrev={() => setPick(addDays(pick, -1))} onNext={() => pick < today && setPick(addDays(pick, 1))} onToday={() => setPick(today)} />
+    </Sheet>
+  </Card>;
+}
+
+/** Workspace.tsx BlankHead: the day, the streak, a greeting, yesterday's line, On This Day and this week. Production shows it
+ *  above the composer whenever the page has no messages yet, drafts included. */
+export function BlankHead({ state, today, journalId, forDay, onPickDay, onHistory }: { state: JournalState; today: string; journalId: string; forDay: string | null; onPickDay: () => void; onHistory: () => void }) {
+  const { theme } = useTheme(), c = theme.c;
+  const journal = state.journals.find((x) => x.id === journalId) ?? primaryJournal(state);
+  const tone = journal?.tone ?? 1, accent = chartOf(c as unknown as Record<string, string>, tone);
+  const listed = useMemo(() => state.conversations.filter(isListed), [state.conversations]);
+  const days = useMemo(() => new Set(listed.map((x) => x.localDate)), [listed]);
+  const yesterday = listed.find((x) => x.localDate === addDays(today, -1) && x.title);
+  const past = state.prefs.onThisDay ? onThisDay(state.conversations, today) : [];
+  const run = streak(days, today);
+  return (
       <View style={{ gap: 4, paddingBottom: 10, borderBottomWidth: 1, borderColor: mixColor(c.border, 0.8) }}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', columnGap: 14, rowGap: 4 }}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Write for another day" hitSlop={6} onPress={() => { setPick(forDay ?? today); setPicking(true); }} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Write for another day" hitSlop={6} onPress={onPickDay} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
             <Text variant="eyebrow" tone="muted">{forDay && forDay !== today ? `For ${formatDay(forDay)}` : formatDay(today)}</Text>
             <View style={{ opacity: 0.55 }}><Icon name="edit" size={12} color={c.muted} /></View>
           </Pressable>
@@ -126,14 +151,5 @@ export function JournalBlankPage({ state, today, journalId, onHistory, minHeight
         {past.length ? <OnThisDay memories={past} today={today} accent={accent} onHistory={onHistory} /> : null}
         <View style={{ marginTop: 6 }}><WeekConstellation days={weekDays(weekStart(today))} written={days} today={today} /></View>
       </View>
-      <View style={{ flex: 1 }} />
-      {photoError?<Text tone="urgency">{photoError}</Text>:null}
-      <JournalComposer value={text} onChange={setText} label="Write or dictate" placeholder="What’s on your mind? Type or dictate…" onSend={send} onPhotos={()=>void addPhotos()} photoBusy={photoBusy}/>
-
-    </View>
-    <Sheet visible={picking} title="Write for another day" onClose={() => setPicking(false)} onDone={() => { setForDay(pick === today ? null : pick); setPicking(false); }} doneLabel="Save">
-      <Text variant="meta" tone="muted">This entry will be saved on the day you choose: its place in History and its streak day.</Text>
-      <DateStepper label={formatDay(pick)} isToday={pick === today} onPrev={() => setPick(addDays(pick, -1))} onNext={() => pick < today && setPick(addDays(pick, 1))} onToday={() => setPick(today)} />
-    </Sheet>
-  </Card>;
+  );
 }
