@@ -44,7 +44,7 @@ export function TarotCardBack({style='midnight',label,width=110,height=187}:{sty
    <LinearGradient id={`hg${id}`} x1="0" y1="0" x2="1" y2="1"><Stop stopColor="#7ef0ff"/><Stop offset="0.2" stopColor="#b79bff"/><Stop offset="0.4" stopColor="#ff9fd6"/><Stop offset="0.6" stopColor="#ffe98a"/><Stop offset="0.8" stopColor="#8dffc7"/><Stop offset="1" stopColor="#7ecbff"/></LinearGradient>
    <LinearGradient id={`sh${id}`} x1="0" y1="0" x2="1" y2="0"><Stop stopColor="#fff" stopOpacity="0"/><Stop offset="0.5" stopColor="#fff" stopOpacity="0.7"/><Stop offset="1" stopColor="#fff" stopOpacity="0"/></LinearGradient>
    <RadialGradient id={`mw${id}`}><Stop stopColor={p.foil[1]} stopOpacity="0.5"/><Stop offset="1" stopColor={p.foil[1]} stopOpacity="0"/></RadialGradient>
-   <Pattern id={`lt${id}`} width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><Path d="M0 0h14M0 0v14" stroke={p.lattice} strokeOpacity="0.13" strokeWidth="0.7" fill="none"/><Circle cx="7" cy="7" r=".7" fill={p.line[1]} fillOpacity="0.35"/></Pattern>
+   <Pattern id={`lt${id}`} width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><Path d="M0 0h14M0 0v14" stroke={p.lattice} strokeOpacity="0.13" strokeWidth="0.7" fill="none"/><Circle cx="7" cy="7" r="0.7" fill={p.line[1]} fillOpacity="0.35"/></Pattern>
    <ClipPath id={`cp${id}`}><Rect width={W} height={H} rx="12"/></ClipPath>
   </Defs>
   <G clipPath={u('cp')}>

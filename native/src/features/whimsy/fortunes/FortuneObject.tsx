@@ -36,7 +36,7 @@ export function FortuneObject({ kind, revealed, animating, charge = 0, disabled,
   const defs = <Defs>
     <LinearGradient id="fo-gold" x1="0" y1="0" x2=".8" y2="1"><Stop offset="0" stopColor="#fff0bb" /><Stop offset="0.36" stopColor="#edbd65" /><Stop offset="0.72" stopColor="#c47a30" /><Stop offset="1" stopColor="#754018" /></LinearGradient>
     <LinearGradient id="fo-paper" x1="0" y1="0" x2=".3" y2="1"><Stop offset="0" stopColor="#fff8e3" /><Stop offset="1" stopColor="#e7cf9c" /></LinearGradient>
-    <RadialGradient id="fo-orb" cx=".32" cy=".24" r=".8"><Stop offset="0" stopColor="#fff" stopOpacity={0.8} /><Stop offset="0.15" stopColor={c.secondary} stopOpacity={0.65} /><Stop offset="0.5" stopColor={c.primary} stopOpacity={0.3} /><Stop offset="0.82" stopColor={c.secondary} stopOpacity={0.55} /><Stop offset="1" stopColor="#080e20" stopOpacity={0.95} /></RadialGradient>
+    <RadialGradient id="fo-orb" cx="0.32" cy="0.24" r="0.8"><Stop offset="0" stopColor="#fff" stopOpacity={0.8} /><Stop offset="0.15" stopColor={c.secondary} stopOpacity={0.65} /><Stop offset="0.5" stopColor={c.primary} stopOpacity={0.3} /><Stop offset="0.82" stopColor={c.secondary} stopOpacity={0.55} /><Stop offset="1" stopColor="#080e20" stopOpacity={0.95} /></RadialGradient>
     <LinearGradient id="fo-wood" x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor={c.secondary} stopOpacity={0.34} /><Stop offset="0.5" stopColor={c.surfaceRaised} /><Stop offset="1" stopColor={c.primary} stopOpacity={0.32} /></LinearGradient>
   </Defs>;
   const svg = (children: React.ReactNode) => <Svg width={width} height={H} viewBox={VB}>{defs}{children}</Svg>;
