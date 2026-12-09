@@ -27,6 +27,6 @@ export function sampleBookLookup(path: string, body: Record<string, unknown>): u
     return { results, attribution: ['Muse samples'] };
   }
   if (path === '/api/books/editions') return { editions: EDITIONS[String(body.workKey ?? '')] ?? [] };
-  if (path === '/api/books/series') return body.action === 'chips' ? { chips: {} } : null;
+  if (path === '/api/books/series') return body.action === 'chips' ? { chips: {} } : body.action === 'search' ? { results: [], bookSeries: [] } : null;
   return {};
 }

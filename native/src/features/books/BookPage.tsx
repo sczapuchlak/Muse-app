@@ -20,6 +20,7 @@ import { ChoiceMenu, MuseButton } from '@native/components/MusePrimitives';
 import { SubTabs } from '@native/components/SubTabs';
 import { MuseDrawer } from '@native/components/MuseDrawer';
 import { FinishBook } from './FinishBook';
+import { openSeries } from './SeriesPage';
 import { DateField } from '@native/components/DateField';
 import { Empty, Loading } from '@native/components/Feedback';
 import { useToday } from '@native/data/hooks';
@@ -168,7 +169,8 @@ export function BookPage() {
     if (Platform.OS === 'ios') ActionSheetIOS.showActionSheetWithOptions({ title: `Sitting on ${label}`, options: ['Edit sitting', 'Delete', 'Cancel'], cancelButtonIndex: 2, destructiveButtonIndex: 1 }, (i) => { if (i === 0) setEditSession(s); if (i === 1) deleteSession(s); });
     else Alert.alert(`Sitting on ${label}`, undefined, [{ text: 'Edit sitting', onPress: () => setEditSession(s) }, { text: 'Delete', style: 'destructive', onPress: () => deleteSession(s) }, { text: 'Cancel', style: 'cancel' }]);
   }
-  const openEntry = (entry: ShelfEntry) => { if (entry.book && entry.book.id !== book.id) router.push({ pathname: '/books/[id]', params: { id: entry.book.id } }); };
+  const seriesKey = primary?.series.id ?? null;
+  const openEntry = (entry: ShelfEntry) => { if (entry.book && entry.book.id !== book.id) router.push({ pathname: '/books/[id]', params: { id: entry.book.id } }); else if (!entry.book && seriesKey) openSeries(seriesKey); };
 
   return (
     <Screen title="Books" back refreshing={busy} onRefresh={() => { reload(); void loadCollections(true); }}>
@@ -177,7 +179,7 @@ export function BookPage() {
         <View style={{ shadowColor: '#000', shadowOpacity: 0.45, shadowRadius: 12, shadowOffset: { width: 3, height: 10 } }}><LibCover book={book} width={112} /></View>
         <View style={{ flex: 1, gap: 5, minWidth: 0 }}>
           {primary ? (
-            <Pressable accessibilityRole="button" onPress={() => { /* series pages: see notes */ }} style={{ flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', paddingHorizontal: 9, paddingVertical: 3, borderRadius: 99, backgroundColor: withAlpha(theme.c.primary, 0.14) }}>
+            <Pressable accessibilityRole="button" onPress={() => { if (seriesKey) openSeries(seriesKey); }} style={{ flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', paddingHorizontal: 9, paddingVertical: 3, borderRadius: 99, backgroundColor: withAlpha(theme.c.primary, 0.14) }}>
               <Icon name="series" size={13} color={theme.c.selectedText} /><Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: fonts.uiSemibold, fontSize: 11.5, color: theme.c.selectedText }}>{positionText} {positionText === 'Part of' ? '' : '·'} {primary.series.title}</Text>
             </Pressable>
           ) : null}
@@ -298,7 +300,7 @@ export function BookPage() {
           {primary && shelf ? (
             <View style={{ gap: 8, marginTop: 6 }}>
               <Text variant="eyebrow" tone="muted">{positionText ? `${positionText} in the series${isPrimary ? '' : ' · additional work'}` : 'The series'}</Text>
-              <Text variant="section">{primary.series.title}</Text>
+              <Text variant="section" onPress={() => openSeries(primary.series.id)}>{primary.series.title} <Text variant="label" tone="link">→</Text></Text>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>
                 {shelf.primaryCount > 0 ? <BookChip tone="accent" label={`${shelf.primaryCount} primary ${shelf.primaryCount === 1 ? 'book' : 'books'}`} /> : null}
                 {shelf.additional.length ? <BookChip label={`+${shelf.additional.length} additional ${shelf.additional.length === 1 ? 'work' : 'works'}`} /> : null}
@@ -309,7 +311,7 @@ export function BookPage() {
                 {strip.map((entry) => {
                   const here = entry.book?.id === book.id;
                   return (
-                    <Pressable key={entry.key} disabled={here || !entry.book} onPress={() => openEntry(entry)} accessibilityLabel={`${entry.positionLabel ? `${entry.positionLabel} ` : ''}${entry.title}, ${here ? 'this book' : shelfStateLabel[entry.state]}`} style={{ width: 62, gap: 3, opacity: entry.book ? 1 : 0.55 }}>
+                    <Pressable key={entry.key} disabled={here} onPress={() => openEntry(entry)} accessibilityLabel={`${entry.positionLabel ? `${entry.positionLabel} ` : ''}${entry.title}, ${here ? 'this book' : shelfStateLabel[entry.state]}`} style={{ width: 62, gap: 3, opacity: entry.book ? 1 : 0.55 }}>
                       <View style={{ borderWidth: here ? 2 : 0, borderColor: theme.c.selectedBorder, borderRadius: 9 }}><LibCover book={{ title: entry.title, coverUrl: entry.coverUrl }} width={here ? 58 : 62} /></View>
                       {entry.positionLabel ? <Text style={{ position: 'absolute', top: 3, left: 3, fontFamily: fonts.uiBold, fontSize: 10, color: '#fff', backgroundColor: 'rgba(0,0,0,.55)', paddingHorizontal: 4, borderRadius: 6, overflow: 'hidden' }}>{entry.positionLabel}</Text> : null}
                       {entry.state === 'read' ? <View style={{ position: 'absolute', top: 3, right: 3, width: 18, height: 18, borderRadius: 9, backgroundColor: STATUS_COLOR.finished.tone, alignItems: 'center', justifyContent: 'center' }}><Icon name="check" size={11} color={STATUS_COLOR.finished.ink} strokeWidth={2.6} /></View> : null}

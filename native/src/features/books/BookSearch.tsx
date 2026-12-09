@@ -6,7 +6,8 @@ import type { Book, ReadingSession } from '@/lib/whimsy/models';
 import { sameEdition, withEdition, type BookCandidate } from '@/lib/books/metadata';
 import { addDiscoveredBook, discoveredBookDraft, distinctEditions, existingLibraryBook, type QuickStatus } from '@/lib/books/add-book';
 import { saveReadingPlan } from '@/lib/books/finish';
-import type { BookLookup, BookSeriesHit } from '@/lib/books/series-discovery';
+import type { BookLookup, BookSeriesHit, SeriesHit } from '@/lib/books/series-discovery';
+import { bookSeriesPrimary } from '@/lib/collections/models';
 import { MuseDrawer } from '@native/components/MuseDrawer';
 import { Text } from '@native/components/Text';
 import { Icon } from '@native/components/Icon';
@@ -23,6 +24,9 @@ import { loadBooks } from './shared';
 import { BookForm } from './BookEditor';
 import { FinishBook } from './FinishBook';
 import { sampleBookLookup } from './sampleCatalog';
+import { openSeries } from './SeriesPage';
+import { savedSeriesFor } from '@/lib/books/series-save';
+import { catalogSeriesKey } from '@/lib/books/return-nav';
 
 const MIN_QUERY = 3, DEBOUNCE_MS = 350;
 const quickStatusLabel: Record<QuickStatus, string> = { planned: 'To Be Read', reading: 'Currently Reading', finished: 'Already read' };
@@ -105,6 +109,8 @@ export function AddBookSheet({ visible, books, sessions = [], onClose }: { visib
   const [stage, setStage] = useState<Stage>({ kind: 'search' });
   const [toast, setToast] = useState<{ book: Book; existing: boolean } | null>(null);
   const [chipVersion, setChipVersion] = useState(0);
+  const [tab, setTab] = useState<'books' | 'series'>('books');
+  const [seriesSearch, setSeriesSearch] = useState<{ term: string; results: SeriesHit[]; loading: boolean }>({ term: '', results: [], loading: false });
   const [finishing, setFinishing] = useState<Finishing | null>(null), [finishBusy, setFinishBusy] = useState(false), [finishError, setFinishError] = useState('');
   const debounce = useRef<ReturnType<typeof setTimeout> | null>(null), abort = useRef<AbortController | null>(null), edAbort = useRef<AbortController | null>(null);
   const live = books.filter((b) => !b.archivedAt);
@@ -118,6 +124,18 @@ export function AddBookSheet({ visible, books, sessions = [], onClose }: { visib
     return () => ctl.abort();
   }, [search]);
 
+  // useSeriesSearch: one debounced series-name search per term (the Series tab).
+  useEffect(() => {
+    const t = query.trim(); if (t.length < MIN_QUERY) return;
+    const ctl = new AbortController();
+    const timer = setTimeout(() => {
+      setSeriesSearch({ term: t, results: [], loading: true });
+      post<{ results?: SeriesHit[] }>('/api/books/series', { action: 'search', query: t }, ctl.signal)
+        .then((d) => { if (!ctl.signal.aborted) setSeriesSearch({ term: t, results: Array.isArray(d?.results) ? d.results : [], loading: false }); })
+        .catch(() => { if (!ctl.signal.aborted) setSeriesSearch({ term: t, results: [], loading: false }); });
+    }, DEBOUNCE_MS);
+    return () => { clearTimeout(timer); ctl.abort(); };
+  }, [query]);
   function changeQuery(value: string) {
     setQuery(value); setExpanded(null); if (debounce.current) clearTimeout(debounce.current); abort.current?.abort();
     const term = value.trim(); if (term.length < MIN_QUERY) { setSearch({ status: 'idle', results: [], attribution: [] }); return; }
@@ -198,10 +216,27 @@ export function AddBookSheet({ visible, books, sessions = [], onClose }: { visib
   const term = query.trim(), ready = term.length >= MIN_QUERY;
   const status = search.status === 'loading' ? 'Searching…' : search.status === 'error' ? search.message ?? 'Book search is unavailable right now.' : search.status === 'done' ? (search.results.length ? '' : 'No books match yet. Try the author, a shorter title, or an ISBN.') : term && !ready ? 'Keep typing…' : '';
   const ownedSeries = (book: Book) => collections.records.seriesMembers.filter((m) => m.book_id === book.id && !m.hidden).map((m) => ({ m, s: collections.records.series.find((x) => x.id === m.series_id) })).filter((x) => x.s && x.s.kind === 'book');
-  const badge = (key: string, label: string) => (
-    <View key={key} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', minHeight: 30, paddingHorizontal: 11, paddingVertical: 4, borderRadius: 999, borderWidth: 1, borderColor: mixColor(c.primary, 0.42, c.border), backgroundColor: mixColor(c.primary, 0.12, c.surfaceControl) }}>
+  const badge = (key: string, label: string, seriesKey: string) => (
+    <Pressable key={key} accessibilityRole="button" accessibilityLabel={`Open the series: ${label}`} onPress={() => { tap(); close(); openSeries(seriesKey); }} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', minHeight: 30, paddingHorizontal: 11, paddingVertical: 4, borderRadius: 999, borderWidth: 1, borderColor: mixColor(c.primary, 0.42, c.border), backgroundColor: mixColor(c.primary, 0.12, c.surfaceControl) }}>
       <Icon name="series" size={13} color={c.primary} /><Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: fonts.uiSemibold, fontSize: rem(0.75), color: c.text }}>{label}</Text>
-    </View>
+    </Pressable>
+  );
+  const savedSeriesRows = ready ? collections.records.series.filter((x) => x.kind === 'book' && x.title.toLowerCase().includes(term.toLowerCase())) : [];
+  const catalogRows = (seriesSearch.term === term ? seriesSearch.results : []).filter((h) => !savedSeriesRows.some((x) => x.catalog_source === h.source && x.catalog_id === h.id));
+  const seriesCount = savedSeriesRows.length + catalogRows.length;
+  /** .muse-series-results row: a fan of up to three covers, the name, author and counts. */
+  const seriesRow = (key: string, title: string, by: string, detail: string, covers: string[], onPress: () => void) => (
+    <Pressable key={key} accessibilityRole="button" accessibilityLabel={`Open the series ${title}`} onPress={() => { tap(); onPress(); }} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 10, borderRadius: 16, borderWidth: 1, borderColor: c.border, backgroundColor: pressed ? mixColor(c.primary, 0.08, c.surfaceRaised) : c.surfaceRaised })}>
+      <View style={{ width: 64, height: 60 }}>
+        {(covers.length ? covers.slice(0, 3) : ['']).map((u, i) => <View key={i} style={{ position: 'absolute', left: i * 12, top: i * 2, transform: [{ rotate: `${(i - 1) * 5}deg` }], zIndex: 3 - i }}><Thumb src={u || undefined} title={title} w={38} /></View>)}
+      </View>
+      <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+        <Highlight text={title} query={term} style={{ fontFamily: fonts.editorialSemibold, fontSize: rem(1), color: c.text }} />
+        <Text numberOfLines={1} style={{ fontFamily: fonts.ui, fontSize: rem(0.8), color: c.muted }}>{by}</Text>
+        {detail ? <Text numberOfLines={2} style={{ fontFamily: fonts.ui, fontSize: rem(0.72), color: c.muted }}>{detail}</Text> : null}
+      </View>
+      <Icon name="arrow" size={16} color={c.muted} />
+    </Pressable>
   );
   const close = () => { setQuery(''); setSearch({ status: 'idle', results: [], attribution: [] }); onClose(); };
 
@@ -254,20 +289,44 @@ export function AddBookSheet({ visible, books, sessions = [], onClose }: { visib
               <TextInput accessibilityLabel="Search books" value={query} onChangeText={changeQuery} placeholder="Title, author, or ISBN" placeholderTextColor={c.muted} autoFocus autoCorrect={false} returnKeyType="search" style={{ flex: 1, minHeight: 48, color: c.text, fontFamily: fonts.ui, fontSize: 16 }} />
               {query ? <Pressable accessibilityRole="button" accessibilityLabel="Clear search" onPress={() => changeQuery('')} style={{ width: 36, height: 36, alignItems: 'center', justifyContent: 'center' }}><Icon name="close" size={16} color={c.muted} /></Pressable> : null}
             </View>
+            {ready ? <View accessibilityRole="tablist" style={{ flexDirection: 'row', gap: 4, padding: 4, borderRadius: 999, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceControl }}>
+              {(['books', 'series'] as const).map((id) => {
+                const on = tab === id, n = id === 'books' ? (search.status === 'done' ? String(search.results.length) : search.status === 'loading' ? '…' : '') : (seriesSearch.loading && !seriesCount ? '…' : seriesCount ? String(seriesCount) : '');
+                return (
+                  <Pressable key={id} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => { tap(); setTab(id); }} style={{ flex: 1, minHeight: 38, borderRadius: 999, overflow: 'hidden', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderWidth: on ? 1 : 0, borderColor: c.selectedBorder }}>
+                    {on && theme.selected ? <LinearGradient colors={theme.selected.colors} locations={theme.selected.locations} start={theme.selected.start} end={theme.selected.end} style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0 }} /> : null}
+                    <Text style={{ fontFamily: fonts.uiSemibold, fontSize: rem(0.84), color: on ? c.selectedText : c.text }}>{id === 'books' ? 'Books' : 'Series'}</Text>
+                    {n ? <Text style={{ fontFamily: fonts.uiSemibold, fontSize: rem(0.72), color: on ? c.selectedText : c.muted }}>{n}</Text> : null}
+                  </Pressable>
+                );
+              })}
+            </View> : null}
+            {ready && tab === 'series' ? (
+              <View accessibilityLabel="Matching series" style={{ gap: 8 }}>
+                {!seriesCount && !seriesSearch.loading ? <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.76), color: c.muted }}>No series by that name yet. Try the series’ own name, like “Throne of Glass”.</Text> : null}
+                {seriesSearch.loading && !seriesCount ? <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.76), color: c.muted }}>Searching series…</Text> : null}
+                {savedSeriesRows.map((s) => {
+                  const members = collections.records.seriesMembers.filter((m) => m.series_id === s.id && !m.hidden && m.role !== 'collection').sort((a, b) => a.sequence - b.sequence);
+                  const covers = members.map((m) => live.find((b) => b.id === m.book_id)?.coverUrl || m.catalog_cover_url).filter((u): u is string => !!u);
+                  return seriesRow(s.id, s.title, s.catalog_author ? `by ${s.catalog_author}` : 'Your series', `${bookSeriesPrimary(collections.records.seriesMembers.filter((m) => m.series_id === s.id)).primary.length} primary books · ${members.filter((m) => m.book_id).length} on your shelf`, covers, () => { close(); openSeries(s.id); });
+                })}
+                {catalogRows.map((h) => seriesRow(`${h.source}:${h.id}`, h.title, h.author ? `by ${h.author}` : 'Author not listed', [h.primaryCount !== null ? `${h.primaryCount} primary books` : h.totalCount !== null ? `${h.totalCount} entries` : null, h.sampleTitles?.length ? h.sampleTitles.join(', ') : null].filter(Boolean).join(' · '), h.covers ?? (h.coverUrl ? [h.coverUrl] : []), () => { close(); openSeries(savedSeriesFor({ source: h.source, id: h.id, title: h.title }, collections.records.series)?.id ?? catalogSeriesKey(h.source, h.id)); }))}
+              </View>
+            ) : null}
             {!term ? (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 22, paddingHorizontal: 18, borderRadius: 16, borderWidth: 1, borderStyle: 'dashed', borderColor: c.border }}>
                 <Icon name="book" size={22} color={c.primary} />
                 <View style={{ flex: 1, gap: 3 }}><Text style={{ fontFamily: fonts.ui, fontSize: rem(0.92), color: c.text }}>Search for a book to add it.</Text><Text style={{ fontFamily: fonts.ui, fontSize: rem(0.8), color: c.muted }}>Books show where they sit in their series.</Text></View>
               </View>
             ) : null}
-            {status ? <Text accessibilityLiveRegion="polite" style={{ fontFamily: fonts.ui, fontSize: rem(0.76), color: search.status === 'error' ? c.urgency : c.muted }}>{status}</Text> : null}
+            {tab === 'books' && status ? <Text accessibilityLiveRegion="polite" style={{ fontFamily: fonts.ui, fontSize: rem(0.76), color: search.status === 'error' ? c.urgency : c.muted }}>{status}</Text> : null}
             {error ? <Text accessibilityRole="alert" style={{ fontFamily: fonts.ui, fontSize: rem(0.8), color: c.urgency }}>{error}</Text> : null}
-            {search.status === 'loading' && !search.results.length ? [0, 1, 2].map((i) => (
+            {tab === 'books' && search.status === 'loading' && !search.results.length ? [0, 1, 2].map((i) => (
               <View key={i} style={{ flexDirection: 'row', gap: 12, paddingVertical: 12 }}>
                 <View style={{ width: 48, height: 72, borderRadius: 5, backgroundColor: mixColor(c.text, 0.08) }} />
                 <View style={{ flex: 1, justifyContent: 'center', gap: 8 }}><View style={{ height: 15, width: '55%', borderRadius: 6, backgroundColor: mixColor(c.text, 0.08) }} /><View style={{ height: 11, width: '70%', borderRadius: 6, backgroundColor: mixColor(c.text, 0.08) }} /><View style={{ height: 11, width: '40%', borderRadius: 6, backgroundColor: mixColor(c.text, 0.08) }} /></View>
               </View>)) : null}
-            {ready && search.results.length ? (
+            {tab === 'books' && ready && search.results.length ? (
               <View accessibilityLabel="Matching books" style={{ opacity: search.status === 'loading' ? 0.6 : 1 }}>
                 {search.results.map((book) => {
                   const owned = existingLibraryBook(live, book), saved = owned ? ownedSeries(owned) : [];
@@ -289,8 +348,8 @@ export function AddBookSheet({ visible, books, sessions = [], onClose }: { visib
                         </Pressable>
                       ) : <QuickAdd label={book.title} busy={pending === book.key} disabled={!!pending && pending !== book.key} onAdd={(s) => void quick(book, s)} />}
                       {saved.length || hits.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-                        {saved.map(({ m, s }) => badge(m.id, `${m.position_known ? `#${Number(m.sequence)}${s!.catalog_primary_count && Number.isInteger(Number(m.sequence)) ? ` of ${s!.catalog_primary_count}` : ''} in ` : ''}${s!.title}`))}
-                        {hits.slice(0, 1).map((h) => badge(`${h.bookId}:${h.series.id}`, `${h.position !== null ? `#${h.position}${h.series.primaryCount !== null && Number.isInteger(h.position) ? ` of ${h.series.primaryCount}` : ''} in ` : 'Part of '}${h.series.title}`))}
+                        {saved.map(({ m, s }) => badge(m.id, `${m.position_known ? `#${Number(m.sequence)}${s!.catalog_primary_count && Number.isInteger(Number(m.sequence)) ? ` of ${s!.catalog_primary_count}` : ''} in ` : ''}${s!.title}`, s!.id))}
+                        {hits.slice(0, 1).map((h) => badge(`${h.bookId}:${h.series.id}`, `${h.position !== null ? `#${h.position}${h.series.primaryCount !== null && Number.isInteger(h.position) ? ` of ${h.series.primaryCount}` : ''} in ` : 'Part of '}${h.series.title}`, savedSeriesFor({ source: h.series.source, id: h.series.id, title: h.series.title }, collections.records.series)?.id ?? catalogSeriesKey(h.series.source, h.series.id)))}
                       </View> : null}
                       {open ? (
                         <View style={{ gap: 10, paddingVertical: 12, paddingHorizontal: 14, borderLeftWidth: 2, borderColor: mixColor(c.secondary, 0.55), borderTopRightRadius: 12, borderBottomRightRadius: 12, backgroundColor: mixColor(c.secondary, 0.06, c.surfaceSubtle) }}>
@@ -307,7 +366,7 @@ export function AddBookSheet({ visible, books, sessions = [], onClose }: { visib
                 })}
               </View>
             ) : null}
-            {search.attribution.length && search.results.length ? <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.72), color: c.muted }}>Book data from {search.attribution.join(' and ')}</Text> : null}
+            {tab === 'books' && search.attribution.length && search.results.length ? <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.72), color: c.muted }}>Book data from {search.attribution.join(' and ')}</Text> : null}
             <Pressable accessibilityRole="button" onPress={() => review(null)} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', minHeight: TOUCH }}>
               <Text style={{ fontFamily: fonts.uiSemibold, fontSize: rem(0.86), color: c.primary }}>Can’t find it? Add it by hand</Text><Icon name="arrow" size={14} color={c.primary} />
             </Pressable>
