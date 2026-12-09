@@ -103,4 +103,6 @@ export function DailyArt({ kind, ink, width = 96 }: { kind: DailyArtKind; ink: s
     </View>
   );
 }
-const AnimatedG = Animated.createAnimatedComponent(G);
+// Animated adds the View-only collapsable prop; strip it before react-native-svg's web renderer writes it to the DOM.
+const MotionG = React.forwardRef<React.ComponentRef<typeof G>, React.ComponentProps<typeof G> & { collapsable?: boolean }>(({ collapsable, ...props }, ref) => <G ref={ref} {...props} />);
+const AnimatedG = Animated.createAnimatedComponent(MotionG);

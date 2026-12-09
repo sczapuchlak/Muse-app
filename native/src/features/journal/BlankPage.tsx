@@ -55,7 +55,7 @@ function OnThisDay({ memories, today, accent, onHistory }: { memories: readonly 
     <Pressable accessibilityRole="button" accessibilityLabel={`On this day, ${m.localDate.slice(0, 4)}: ${entryTitle(m)}`} accessibilityState={{ expanded: open }} onPress={() => setOpen(true)}
       style={({ pressed }) => ({ alignSelf: 'flex-start', maxWidth: '100%', flexDirection: 'row', alignItems: 'center', gap: 7, minHeight: 34, paddingVertical: 5, paddingLeft: 10, paddingRight: 11, marginTop: 2, borderRadius: 999, borderWidth: 1, borderColor: pressed ? mixColor(accent, 0.45, c.border) : c.border, backgroundColor: c.surfaceSubtle })}>
       <Text style={{ color: accent, fontSize: 13 }}>✦</Text>
-      <Text variant="eyebrow" tone="muted" style={{ letterSpacing: 1.3 }}>On this day</Text>
+      <Text variant="eyebrow" tone="muted" numberOfLines={1} style={{ flexShrink: 0, letterSpacing: 1.3 }}>On this day</Text>
       <Text style={{ fontFamily: fonts.uiSemibold, fontSize: 13, color: c.text, fontVariant: ['tabular-nums'] }}>{m.localDate.slice(0, 4)}</Text>
       <Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: fonts.editorialItalic, fontSize: 14, color: c.text }}>{entryTitle(m)}</Text>
       {more > 0 ? <Text variant="meta" tone="muted">+{more}</Text> : null}

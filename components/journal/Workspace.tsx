@@ -75,7 +75,8 @@ function Page({ initialId, onRouteClear, continueFrom, onCreated }: { initialId:
   const [gFor, setGFor] = useState<string | null>(null);
   if (gFor !== gKey) { const keep = Boolean(gFor?.startsWith("new:") && conv); setGFor(gKey); if (!keep) setGState(conv?.guideState ?? {}); }
   const gTimer = useRef<number | undefined>(undefined);
-  const companion = conv ? state.companions.find((c) => c.id === conv.companionId) ?? null : state.companions.find((c) => c.id === nextCompanionId && !c.archivedAt) ?? fallback;
+  // An open entry saved before the AI status loaded has no companion; it takes the journal's default (linked on the next Send).
+  const companion = conv ? state.companions.find((c) => c.id === conv.companionId) ?? (!conv.companionId && conv.status !== "completed" ? fallback : null) : state.companions.find((c) => c.id === nextCompanionId && !c.archivedAt) ?? fallback;
   const tone = (state.journals.find((x) => x.id === (conv?.journalId ?? journal.id)) ?? journal).tone;
 
   const [messages, setMessages] = useState<ThreadMessage[]>([]);
@@ -204,7 +205,10 @@ function Page({ initialId, onRouteClear, continueFrom, onCreated }: { initialId:
       void j.refreshConversation(c.id);
       setSending(false);
       if (!linked) { setError({ text: "Your words are saved, but the photos couldn’t be attached. Add them again to ask about them." }); return true; }
-      if (ai.enabled && companion) void ask(c.id, { kind: "reply", messageId: id });
+      if (ai.enabled && companion) {
+        if (!c.companionId && !(await j.switchCompanion(c, companion))) return true;
+        void ask(c.id, { kind: "reply", messageId: id });
+      }
       return true;
     } catch (e) {
       setMessages((list) => list.filter((x) => x.id !== id)); setSending(false);
