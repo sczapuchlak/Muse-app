@@ -9,9 +9,10 @@ export function useInk() {
   const { theme } = useTheme();
   const inCard = useContext(InCard);
   const c = theme.c;
+  // design-language.css uses secondary for kickers; surfaces.css changes it only on Astral's light cards.
   return inCard
-    ? { inCard, text: c.cardInk, muted: c.cardMuted, accent: c.cardAccent, icon: c.cardIcon2, chart: [c.cardChart1, c.cardChart2, c.cardChart3], line: withAlpha(c.cardMuted, 0.28), fill: withAlpha(c.cardInk, 0.06) }
-    : { inCard, text: c.text, muted: c.muted, accent: c.link, icon: c.navIcon, chart: [c.chart1, c.chart2, c.chart3], line: c.divider, fill: c.surfaceSubtle };
+    ? { inCard, kicker: theme.id === 'astral' ? c.cardAccent : c.secondary, text: c.cardInk, muted: c.cardMuted, accent: c.cardAccent, icon: c.cardIcon2, chart: [c.cardChart1, c.cardChart2, c.cardChart3], line: withAlpha(c.cardMuted, 0.28), fill: withAlpha(c.cardInk, 0.06) }
+    : { inCard, kicker:c.secondary, text: c.text, muted: c.muted, accent: c.link, icon: c.navIcon, chart: [c.chart1, c.chart2, c.chart3], line: c.divider, fill: c.surfaceSubtle };
 }
 
 /** #rgb/#rrggbb/rgb()/rgba() → rgba with the given alpha. */

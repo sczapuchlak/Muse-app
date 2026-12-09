@@ -80,3 +80,12 @@ export async function switchCompanion(c: Conversation, companion: Companion) { c
 export type { Companion, Journal };
 /** Patch the cached journal state after a write (prefs, journals). */
 export const patchJournal = (fn: (s: JournalState) => JournalState) => patchState(fn);
+
+/** Replace one entry tag without renaming it elsewhere; retain the rejected name and correction for later analysis. */
+export async function replaceEntryTag(conversationId:string,wrong:Tag,rightName:string){
+ const clean=cleanTagName(rightName.replace(/^#+/,''));if(!clean||normalizeTag(clean)===wrong.normalized)return;
+ // Link the replacement first; a failed save never removes the old connection.
+ await tagEntry(conversationId,wrong.kind,clean);const right=view.state?findTag(view.state.tags,wrong.kind,clean):null;if(!right)return;
+ await untagEntry(conversationId,wrong);const fix=await P.recordCorrection(supabase(),currentProfile().id,wrong.kind,wrong.name,right.id);
+ patchState(s=>({...s,corrections:[fix,...s.corrections.filter(c=>c.id!==fix.id)]}));
+}

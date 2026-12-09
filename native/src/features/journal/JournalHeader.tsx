@@ -22,6 +22,7 @@ import { activeCompanions, activeJournals, defaultCompanionFor, patchJournal, pr
 import type { JournalState } from '@/lib/journal/persistence';
 import { JournalEditor, JournalManager, JournalSettingsSheet, blankJournal } from './JournalSettings';
 import { CompanionStudio } from './CompanionStudio';
+import type {JournalPhoto} from './media';
 import { JournalBlankPage } from './BlankPage';
 
 export const journalTabs = [{ id: 'today', label: 'Journal' }, { id: 'history', label: 'History' }, { id: 'insights', label: 'Insights' }] as const;
@@ -108,7 +109,7 @@ export function JournalHeader({ state, tab, setTab, journalId, setJournalId,onNe
 }
 
 /** The Journal tab: the web's blank page (BlankPage.tsx), then entries still open (today's first). */
-export function JournalToday({ state, today, journalId, onHistory, height = 0,onWrite,onOpen }: { state: JournalState; today: string; journalId: string; onHistory: () => void; height?: number;onWrite?:(words:string,date?:string,journal?:string)=>void;onOpen?:(id:string)=>void }) {
+export function JournalToday({ state, today, journalId, onHistory, height = 0,onWrite,onOpen }: { state: JournalState; today: string; journalId: string; onHistory: () => void; height?: number;onWrite?:(words:string,date?:string,journal?:string,photos?:JournalPhoto[])=>void;onOpen?:(id:string)=>void }) {
   const open = state.conversations.filter((c) => c.status !== 'completed' && c.origin === 'journal' && (!journalId || c.journalId === journalId)).sort((a, b) => b.localDate.localeCompare(a.localDate));
   return (
     <View style={{ gap: 10 }}>

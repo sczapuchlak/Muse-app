@@ -3703,7 +3703,7 @@
         "favorite": true,
         "exclude_from_memory": false,
         "memory_off": true,
-        "analysis_status": "skipped",
+        "analysis_status": "ready",
         "images": [],
         "draft": "",
         "user_words": 25,
@@ -5842,6 +5842,58 @@
         "conversation_prefs": "",
         "opening_style": "",
         "saved_at": "2026-12-07T12:00:00Z"
+      }
+    ],
+    "journal_analyses": [
+      {
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "id": "sample-analysis",
+        "conversation_id": "sample-entry-0",
+        "status": "ready",
+        "data": {
+          "title": "Sample · A little room for joy",
+          "recap": "Sample · A slower day with a walk and some creativity.",
+          "overview": "Sample overview: You made room for a walk, a good book and something creative. Those ordinary moments helped the day feel lighter.\n\nYou noticed what happens when you leave a little room to breathe.",
+          "insights": [
+            "Sample insight: A slower pace can make more room for what you enjoy."
+          ],
+          "reflection": "",
+          "insight": "",
+          "observations": [
+            "Sample reflection: Small enjoyable moments deserve a place in your plans."
+          ],
+          "threads": [
+            "Sample thread: What would you like to make room for tomorrow?"
+          ],
+          "themes": [],
+          "emotions": [],
+          "people": [],
+          "places": [],
+          "topics": [],
+          "memories": []
+        },
+        "dismissed": [],
+        "model": null,
+        "error": null
+      }
+    ],
+    "journal_memories": [
+      {
+        "user_id": "preview",
+        "revision": 1,
+        "created_at": "2026-12-07T12:00:00Z",
+        "updated_at": "2026-12-07T12:00:00Z",
+        "id": "sample-suggested-memory",
+        "body": "Sample · I enjoy making room for a walk and a little creativity.",
+        "kind": "preference",
+        "pinned": false,
+        "status": "suggested",
+        "source": "ai",
+        "journal_id": "sample-journal",
+        "source_conversation_id": "sample-entry-0"
       }
     ]
   },

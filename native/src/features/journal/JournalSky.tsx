@@ -8,7 +8,7 @@ import {useInk,withAlpha} from '@native/theme/ink';
 import {fonts} from '@native/theme/tokens';
 import {addDays,type Period} from '@/lib/journal/stats';
 // Animated adds a View-only collapsable prop; strip it before native-svg's web renderer reaches the DOM.
-const MotionG=React.forwardRef<G,React.ComponentProps<typeof G>&{collapsable?:boolean}>(({collapsable,...props},ref)=><G ref={ref} {...props}/>);
+const MotionG=React.forwardRef<React.ComponentRef<typeof G>,React.ComponentProps<typeof G>&{collapsable?:boolean}>(({collapsable,...props},ref)=><G ref={ref} {...props}/>);
 const MotionPath=React.forwardRef<Path,React.ComponentProps<typeof Path>&{collapsable?:boolean}>(({collapsable,...props},ref)=><Path ref={ref} {...props}/>);
 const AnimatedG=Animated.createAnimatedComponent(MotionG),AnimatedPath=Animated.createAnimatedComponent(MotionPath);
 function Star({on,index,enabled,path,color,transform,filter,children}:{on:boolean;index:number;enabled:boolean;path:string;color:string;transform:string;filter:string;children:React.ReactNode}){

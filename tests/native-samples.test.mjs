@@ -66,3 +66,14 @@ test('local guided drafts preserve question snapshots and redate without changin
  const fresh=await P.refreshConversation(c,'preview',entry.id);await P.redateConversation(c,fresh,'2026-12-06','2026-12-06T18:00:00Z');
  const moved=await P.loadMessages(c,'preview',entry.id);assert.equal(moved.messages[0].localDate,'2026-12-06');assert.equal(moved.messages[0].createdAt,message.createdAt);assert.equal(moved.messages[0].guideQuestion,'Original question?');
 });
+test('Journal corrections keep originals, companion replies, images and unambiguous highlight anchors',async()=>{
+ const P=load('lib/journal/persistence'),M=load('lib/journal/model'),c=createSampleBackend(),records=sampleRecords();
+ const user=records.tables.journal_messages.find(m=>m.role==='user'),before=await P.loadMessages(c,'preview',user.conversation_id),original=before.messages.find(m=>m.id===user.id),replies=before.messages.filter(m=>m.role==='assistant');
+ await P.addMessageImages(c,'preview',user.conversation_id,user.id,[{position:0,path:'sample-private-image.webp',thumbnailPath:'sample-private-image.thumb.webp',width:32,height:24,mime:'image/webp'}]);
+ const corrected=await P.correctMessage(c,user.id,'Sample corrected dictation with clear words.');assert.ok(corrected.correctedAt);assert.equal(corrected.createdAt,original.createdAt);
+ const after=await P.loadMessages(c,'preview',user.conversation_id);assert.equal(after.corrections.at(-1).previousBody,original.body);assert.equal(after.messages.find(m=>m.id===user.id).images[0].path,'sample-private-image.webp');assert.deepEqual(after.messages.filter(m=>m.role==='assistant'),replies);
+ await P.correctMessage(c,user.id,corrected.body);assert.equal((await P.loadMessages(c,'preview',user.conversation_id)).corrections.length,after.corrections.length);
+ if(replies[0])await assert.rejects(()=>P.correctMessage(c,replies[0].id,'Changed assistant'),/Only your own words/);
+ const excerpt='clear words',range=M.anchorHighlight(corrected.body,{excerpt,start:null,end:null}),mark=await P.addBookmark(c,'preview',{conversationId:user.conversation_id,messageId:user.id,excerpt,note:'Sample note',start:range.start,end:range.end});assert.equal(mark.start,corrected.body.indexOf(excerpt));
+ assert.equal(M.anchorHighlight('Repeated. Repeated.',{excerpt:'Repeated.',start:null,end:null}),null);
+});
