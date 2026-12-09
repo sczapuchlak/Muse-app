@@ -7,6 +7,8 @@ import { addDays, onThisDay, streak, weekDays, weekStart } from '@/lib/journal/s
 import { formatDay, formatShort, greeting, preview } from '@/components/journal/format';
 import type { JournalState } from '@/lib/journal/persistence';
 import { Card } from '@native/components/Surfaces';
+import {IconButton} from '@native/components/Controls';
+import {pickJournalPhotos,type JournalPhoto} from './media';
 import { Text } from '@native/components/Text';
 import { Icon } from '@native/components/Icon';
 import { Sheet, DateStepper } from '@native/components/Screen';
@@ -85,7 +87,7 @@ function OnThisDay({ memories, today, accent, onHistory }: { memories: readonly 
  * On This Day, this week as a constellation) above the composer. Sending opens the entry with those words, which
  * The same Journal workspace keeps the words and companion reply on the current page.
  */
-export function JournalBlankPage({ state, today, journalId, onHistory, minHeight = 0,onWrite }: { state: JournalState; today: string; journalId: string; onHistory: () => void; /** .mj-workspace fills the screen: the page's own height */ minHeight?: number;onWrite?:(words:string,date?:string,journal?:string)=>void }) {
+export function JournalBlankPage({ state, today, journalId, onHistory, minHeight = 0,onWrite }: { state: JournalState; today: string; journalId: string; onHistory: () => void; /** .mj-workspace fills the screen: the page's own height */ minHeight?: number;onWrite?:(words:string,date?:string,journal?:string,photos?:JournalPhoto[])=>void }) {
   const { theme } = useTheme(), c = theme.c;
   const journal = state.journals.find((x) => x.id === journalId) ?? primaryJournal(state);
   const tone = journal?.tone ?? 1, accent = chartOf(c as unknown as Record<string, string>, tone);
@@ -95,7 +97,8 @@ export function JournalBlankPage({ state, today, journalId, onHistory, minHeight
   const past = state.prefs.onThisDay ? onThisDay(state.conversations, today) : [];
   const run = streak(days, today);
   const [forDay, setForDay] = useState<string | null>(null), [picking, setPicking] = useState(false), [pick, setPick] = useState(today);
-  const [text, setText] = useState('');
+  const [text, setText] = useState(''),[photoBusy,setPhotoBusy]=useState(false),[photoError,setPhotoError]=useState('');
+  const addPhotos=async()=>{if(photoBusy||!onWrite)return;setPhotoBusy(true);setPhotoError('');try{const photos=await pickJournalPhotos(7);if(photos.length)onWrite(text,forDay??undefined,journal?.id,photos);}catch(e){setPhotoError(e instanceof Error?e.message:'The photos could not be added.');}finally{setPhotoBusy(false);}};
   const send = () => {
     const words = text.trim(); if (!words) return;
     if(onWrite){onWrite(words,forDay??undefined,journal?.id);return;}
@@ -125,8 +128,10 @@ export function JournalBlankPage({ state, today, journalId, onHistory, minHeight
       <View style={{ flex: 1 }} />
       <TextInput value={text} onChangeText={setText} multiline accessibilityLabel="Write or dictate" placeholder="What’s on your mind? Type or dictate…" placeholderTextColor={mixColor(c.muted, 0.85)}
         selectionColor={accent} style={{ minHeight: 56, paddingVertical: 6, paddingLeft: 14, paddingRight: 0, borderLeftWidth: 2, borderColor: mixColor(accent, 0.3, 'transparent'), fontFamily: fonts.ui, fontSize: 16, lineHeight: 26, color: c.text, textAlignVertical: 'top' }} />
-      <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
-        <MuseButton primary height={42} accessibilityLabel="Send" disabled={!text.trim()} onPress={send}>
+      {photoError?<Text tone="urgency">{photoError}</Text>:null}
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between',alignItems:'center' }}>
+        {onWrite?<IconButton icon="photo" label="Add photos (0 of 7)" disabled={photoBusy} onPress={()=>void addPhotos()}/>:<View/>}
+        <MuseButton primary height={42} accessibilityLabel="Send" disabled={!text.trim()||photoBusy} onPress={send}>
           <Text style={{ fontFamily: fonts.uiMedium, fontSize: 14, color: c.onAccent }}>Send</Text>
           <Icon name="arrow" size={15} color={c.onAccent} />
         </MuseButton>

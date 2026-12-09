@@ -11,7 +11,7 @@ const words='Sample workspace words stay on the same Journal page.';
 await page.getByLabel('Write or dictate',{exact:true}).fill(words);await page.getByRole('button',{name:'Send',exact:true}).click();
 await page.getByText(words,{exact:true}).waitFor();assert.equal(new URL(page.url()).pathname,'/journal');
 await page.getByRole('button',{name:'Finish entry',exact:true}).waitFor();
-await page.getByRole('button',{name:'Finish entry',exact:true}).click();await page.getByRole('button',{name:'Finish entry',exact:true}).waitFor({state:'hidden'});
+await page.getByRole('button',{name:'Finish entry',exact:true}).click();await page.getByRole('button',{name:'Finish & save',exact:true}).click();await page.getByRole('button',{name:'Finish entry',exact:true}).waitFor({state:'hidden'});
 await page.getByRole('tab',{name:'History',exact:true}).click();await page.getByText('9 words',{exact:false}).waitFor();
 await page.screenshot({path:'/tmp/muse-native-closeout/journal-history.png'});
 assert.deepEqual(errors,[]);assert.equal(external,0);console.log(JSON.stringify({passed:6,externalRequests:external,errors}));await browser.close();

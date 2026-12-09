@@ -410,28 +410,28 @@
       "sha256": "64a7fac045e04dec0c7c9a4140f7bfc43755f8c10b998bb060f32786eb30a272"
     },
     {
-      "family": "MuseFrauncesBoldItalic",
+      "family": "MuseFrauncesTileValue",
       "sourceFamily": "Fraunces",
-      "style": "Italic",
-      "weight": 700,
+      "style": "Regular",
+      "weight": 560,
       "SOFT": 100,
       "WONK": 0,
-      "opsz": 15.68,
+      "opsz": 28,
       "sources": [
         {
-          "file": "67ff7386ca3ee52c-s.p.3slq8sz4zhb1g.woff2",
-          "sha256": "f6cb5ecfce80bdb07f44a1a330e7258d0c7618eb6b0a8043b7ba2afe19fcbfa8"
+          "file": "e368dbf2d3b24ea3-s.p.20jfceqj9zyw9.woff2",
+          "sha256": "94bb7e04bb1a32237a67935c72526e42a3e52ee4aebd50299802b18a93114251"
         },
         {
-          "file": "113ff28cf9b2d953-s.421v1u00lnp2a.woff2",
-          "sha256": "6e929bb741281c850e883e874c7c91d620227e01b70a424fd62617e018f87d0f"
+          "file": "180a42cfd56a8f5d-s.0s5mkn35-hrc5.woff2",
+          "sha256": "bfbcc574c88f5008f497dd150b7d043db484b5d5866c949b1c6e64f50a085ad8"
         },
         {
-          "file": "acc2f8c5bbec793d-s.1t_e7nl3ovll-.woff2",
-          "sha256": "d7a49baf574c46db65f5a1754a578506c5643b3f40090e423bbfff843c1a0470"
+          "file": "2c0a97eaefa9a972-s.09mqwf_zjnrdf.woff2",
+          "sha256": "bc5c1f2dca610837c6a11a164ae3cc7ed51b0a0d209eb0cbf705d7f63e87a2c4"
         }
       ],
-      "sha256": "cffd96a39fed1e25457fd5c3d87a57623505b8ce9ff4a899d334fd46cb188d42"
+      "sha256": "4e8fa4af7e9691f5264d5304aac7f286ad8acbdd01556bbf8e8b30f877949532"
     }
   ]
 }

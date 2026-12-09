@@ -22,6 +22,7 @@ import { activeCompanions, activeJournals, defaultCompanionFor, patchJournal, pr
 import type { JournalState } from '@/lib/journal/persistence';
 import { JournalEditor, JournalManager, JournalSettingsSheet, blankJournal } from './JournalSettings';
 import { CompanionStudio } from './CompanionStudio';
+import type {JournalPhoto} from './media';
 import { JournalBlankPage } from './BlankPage';
 
 export const journalTabs = [{ id: 'today', label: 'Journal' }, { id: 'history', label: 'History' }, { id: 'insights', label: 'Insights' }] as const;
@@ -108,7 +109,7 @@ export function JournalHeader({ state, tab, setTab, journalId, setJournalId,onNe
 }
 
 /** The Journal tab: the web's blank page (BlankPage.tsx), then entries still open (today's first). */
-export function JournalToday({ state, today, journalId, onHistory, height = 0,onWrite,onOpen }: { state: JournalState; today: string; journalId: string; onHistory: () => void; height?: number;onWrite?:(words:string,date?:string,journal?:string)=>void;onOpen?:(id:string)=>void }) {
+export function JournalToday({ state, today, journalId, onHistory, height = 0,onWrite,onOpen }: { state: JournalState; today: string; journalId: string; onHistory: () => void; height?: number;onWrite?:(words:string,date?:string,journal?:string,photos?:JournalPhoto[])=>void;onOpen?:(id:string)=>void }) {
   const open = state.conversations.filter((c) => c.status !== 'completed' && c.origin === 'journal' && (!journalId || c.journalId === journalId)).sort((a, b) => b.localDate.localeCompare(a.localDate));
   return (
     <View style={{ gap: 10 }}>
@@ -124,26 +125,4 @@ export function JournalToday({ state, today, journalId, onHistory, height = 0,on
 }
 
 /** The Insights tab: a week at a glance from the web's weekStats (entries, days, words, by day, top tags) + streak. */
-export function JournalInsights({ state, today }: { state: JournalState; today: string }) {
-  const { theme } = useTheme();
-  const [start, setStart] = useState(weekStart(today));
-  const w = useMemo(() => weekStats(start, state.conversations, state.entryTags, state.tags), [start, state]);
-  const days = useMemo(() => new Set(state.conversations.filter((c) => c.userWords > 0).map((c) => c.localDate)), [state]);
-  const max = Math.max(1, ...w.byDay.map((d) => d.words));
-  const tags = Object.values(w.tags).flat().sort((a, b) => b.entries - a.entries).slice(0, 10);
-  return (
-    <View style={{ gap: 10 }}>
-      <DateStepper label={`Week of ${monthDay(start)}`} isToday={start === weekStart(today)} onPrev={() => setStart(addDays(start, -7))} onNext={() => setStart(addDays(start, 7))} onToday={() => setStart(weekStart(today))} />
-      <Card>
-        <View style={{ flexDirection: 'row' }}>
-          {[['Entries', w.entries], ['Days', w.days], ['Words', w.words], ['Streak', streak(days, today)]].map(([l, v]) => <View key={l as string} style={{ flex: 1, alignItems: 'center' }}><Text variant="numeric">{String(v)}</Text><Text variant="meta" tone="muted">{l as string}</Text></View>)}
-        </View>
-        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 6, height: 56, marginTop: 10 }}>
-          {w.byDay.map((d) => <View key={d.date} style={{ flex: 1, alignItems: 'center', gap: 2 }}><View style={{ width: '70%', height: Math.max(3, (d.words / max) * 40), borderRadius: 3, backgroundColor: d.words ? theme.c.cardIcon2 : withAlpha(theme.c.cardMuted, 0.15) }} /><Text variant="meta" tone="muted" style={{ fontSize: 10 }}>{new Intl.DateTimeFormat('en-US', { weekday: 'narrow', timeZone: 'UTC' }).format(new Date(`${d.date}T12:00:00Z`))}</Text></View>)}
-        </View>
-      </Card>
-      {tags.length ? <Card><Text variant="section">This week’s tags</Text><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 }}>{tags.map((t) => <Text key={t.id} variant="label" tone="accent">{tagLabel({ kind: 'custom', name: t.name })} · {t.entries}</Text>)}</View></Card> : null}
-      <Text variant="meta" tone="muted" center>Weekly reflections, monthly and yearly reviews: Muse Web for now.</Text>
-    </View>
-  );
-}
+export {JournalInsights} from './JournalInsights';

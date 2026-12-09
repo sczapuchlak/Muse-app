@@ -43,7 +43,7 @@ const longDate = (d: string) => new Intl.DateTimeFormat('en-US', { month: 'long'
  * Undated) is a lens over the same records; the ten Life Areas hold the actual aspirations, each expandable in place;
  * Design My Year is a guided editor for the same Atlas. Connected progress is read from its owner, never copied.
  */
-export function LifeAtlas({ today, onOpenStory }: { today: string; onOpenStory?: (kind: 'chapter' | 'experience', id: string | null) => void }) {
+export function LifeAtlas({ today, onOpenStory,focusAreaId,onFocusArea }: { today: string;focusAreaId?:string;onFocusArea?:(y:number)=>void; onOpenStory?: (kind: 'chapter' | 'experience', id: string | null) => void }) {
   const s = useAtlas();
   const { view: ritualView, sources } = useRitualView();
   const ritualState = ritualView.state;
@@ -64,9 +64,12 @@ export function LifeAtlas({ today, onOpenStory }: { today: string; onOpenStory?:
   const progressOf = useCallback((a: Aspiration) => progressMap.get(a.id) ?? aspirationProgress(a, ctx), [progressMap, ctx]);
 
   // The lens: an explicit choice on this device wins; otherwise a sensible planning year.
-  useEffect(() => { if (lens || !s.atlasLoaded) return; void AsyncStorage.getItem(lensStore).then((saved) => setLensState(defaultLens(today, s.plans, saved))).catch(() => setLensState(defaultLens(today, s.plans, null))); }, [lens, today, s.atlasLoaded, s.plans]);
+  useEffect(() => { if (lens || !s.atlasLoaded||focusAreaId) return; void AsyncStorage.getItem(lensStore).then((saved) => setLensState(defaultLens(today, s.plans, saved))).catch(() => setLensState(defaultLens(today, s.plans, null))); }, [lens, today, s.atlasLoaded, s.plans,focusAreaId]);
   const setLens = (l: Lens) => { setLensState(l); setQuarter(null); void AsyncStorage.setItem(lensStore, lensKey(l)).catch(() => undefined); };
 
+  const focusedArea=useRef(''),activatedArea=useRef('');
+  useEffect(()=>{if(!focusAreaId){activatedArea.current='';focusedArea.current='';return;}if(!s.atlasLoaded||activatedArea.current===focusAreaId)return;focusedArea.current='';activatedArea.current=focusAreaId;const area=s.areas.find(a=>a.id===focusAreaId&&!a.archived);if(!area){setNotice('This Life Area is no longer available.');return;}setLensState({kind:'all'});setSearch('');setStatusFilter('all');setQuarter(null);setOpenedEmpty(ids=>ids.includes(focusAreaId)?ids:[...ids,focusAreaId]);},[focusAreaId,s.atlasLoaded,s.areas]);
+  const areaLayout=(id:string,y:number)=>{if(id===focusAreaId&&focusedArea.current!==id){focusedArea.current=id;onFocusArea?.(y);}};
   // Quarter thresholds celebrate once per aspiration, on any device (stored on the aspiration).
   const celebratedNow = useRef(new Set<string>());
   useEffect(() => {
@@ -177,7 +180,7 @@ export function LifeAtlas({ today, onOpenStory }: { today: string; onOpenStory?:
     <View style={{ gap: 10 }}>
       {(s.error || s.atlasError) && !editing && !open && !ritualYear ? <Text accessibilityRole="alert" style={{ color: theme.c.urgency }}>{s.error || s.atlasError}</Text> : null}
       {notice ? <Notice text={notice} onDismiss={() => setNotice('')} /> : null}
-      {!established ? <AtlasWelcome year={planYear} stars={stars} existing={s.aspirations.length} draft={!!s.plans.find((p) => p.year === planYear)?.ritual_started_at} onDesign={() => setRitualYear(planYear)} onBuild={() => void buildMyself()} /> : <>
+      {!established&&!focusAreaId ? <AtlasWelcome year={planYear} stars={stars} existing={s.aspirations.length} draft={!!s.plans.find((p) => p.year === planYear)?.ritual_started_at} onDesign={() => setRitualYear(planYear)} onBuild={() => void buildMyself()} /> : <>
         <AtlasHero lens={lens} plan={lensYear ? plan : undefined} counts={atlasCounts(inLensAll)} stars={stars} ritual={ritual} onAdd={() => setEditing(blankAspiration(today))} />
         <AtlasToolbar lens={lens} years={years} onLens={setLens} search={search} onSearch={setSearch} status={statusFilter} onStatus={setStatusFilter} quarter={quarter} onQuarter={setQuarter} />
         {challengeView ? (
@@ -197,7 +200,7 @@ export function LifeAtlas({ today, onOpenStory }: { today: string; onOpenStory?:
           items={awaiting.map((a, i) => ({ ...rowItem(a, awaiting, i), arrange: undefined, aside: <MenuButton label={`Life Area for ${a.title}`} trigger="Choose area" icon="envision" value={'' as string} height={32} options={activeAreas.map((x) => ({ id: x.id, label: x.label }))} onSelect={(id) => void Atlas.setArea(a.id, id, year)} /> }))}
           expanded={expanded} onToggle={toggle} busy={busy} today={today} /> : null}
         {sections.map(({ area, list }) => { const voice = areaVoice(area.label); return (
-          <AtlasArea key={area.id} id={area.id} glyph={voice.glyph} tone={areaTone(area.position)} numeral={roman(area.position)} label={area.label + (area.archived ? ' (archived)' : '')} whisper={voice.whisper}
+          <AtlasArea key={area.id} id={area.id} onAreaLayout={areaLayout} glyph={voice.glyph} tone={areaTone(area.position)} numeral={roman(area.position)} label={area.label + (area.archived ? ' (archived)' : '')} whisper={voice.whisper}
             vision={lensYear ? s.visions.find((v) => v.year === lensYear && v.area_id === area.id)?.vision || undefined : undefined} items={list.map((a, i) => rowItem(a, list, i))} expanded={expanded} onToggle={toggle}
             onAdd={area.archived ? undefined : async (title) => !!(await createInArea(title, area.id, lensYear))} busy={busy} today={today} emptyNote="An open page" stories={s.stories[area.id]} onOpenStory={onOpenStory} />
         ); })}
@@ -430,8 +433,8 @@ type RowItem = { a: Aspiration; progress: Progress; context: RowContext; actions
 const pageSize = 6;
 const showsNumbers = (a: Aspiration) => a.showProgress !== false && a.planningStyle !== 'practice' && a.planningStyle !== 'exploration' && a.progressKind !== 'binary';
 
-function AtlasArea({ glyph, tone, numeral, label, whisper, vision, items, expanded, onToggle, onAdd, busy, today, emptyNote, kind = 'area', stories, onOpenStory }: {
-  id: string; glyph: string; tone: number; numeral: string; label: string; whisper: string; vision?: string; items: RowItem[]; expanded: string | null; onToggle: (id: string) => void;
+function AtlasArea({ id,onAreaLayout,glyph, tone, numeral, label, whisper, vision, items, expanded, onToggle, onAdd, busy, today, emptyNote, kind = 'area', stories, onOpenStory }: {
+  id: string;onAreaLayout?:(id:string,y:number)=>void; glyph: string; tone: number; numeral: string; label: string; whisper: string; vision?: string; items: RowItem[]; expanded: string | null; onToggle: (id: string) => void;
   onAdd?: (title: string) => Promise<boolean>; busy: boolean; today: string; emptyNote?: string; kind?: 'area' | 'awaiting'; stories?: AreaStories; onOpenStory?: (kind: 'chapter' | 'experience', id: string | null) => void;
 }) {
   const { theme } = useTheme();
@@ -441,7 +444,7 @@ function AtlasArea({ glyph, tone, numeral, label, whisper, vision, items, expand
   const pages = Math.max(1, Math.ceil(items.length / pageSize)), current = Math.min(page, pages - 1), shown = items.slice(current * pageSize, current * pageSize + pageSize);
   const done = items.filter((i) => i.a.status === 'completed').length;
   return (
-    <View style={{ borderRadius: 20, borderWidth: 1, borderStyle: kind === 'awaiting' ? 'dashed' : 'solid', borderColor: theme.c.border, borderTopColor: kind === 'awaiting' ? theme.c.border : theme.c.edge, overflow: 'hidden', shadowColor: theme.dark ? '#000' : '#4d4482', shadowOpacity: theme.dark ? 0.3 : 0.06, shadowRadius: 8, shadowOffset: { width: 0, height: 4 } }}>
+    <View nativeID={`atlas-area-${id}`} onLayout={event=>onAreaLayout?.(id,event.nativeEvent.layout.y)} style={{ borderRadius: 20, borderWidth: 1, borderStyle: kind === 'awaiting' ? 'dashed' : 'solid', borderColor: theme.c.border, borderTopColor: kind === 'awaiting' ? theme.c.border : theme.c.edge, overflow: 'hidden', shadowColor: theme.dark ? '#000' : '#4d4482', shadowOpacity: theme.dark ? 0.3 : 0.06, shadowRadius: 8, shadowOffset: { width: 0, height: 4 } }}>
       <CssGradient css={`${kind === 'area' ? `radial-gradient(60% 140% at 0% 0%, ${mixColor(markA, 0.13)}, transparent 70%), ` : ''}${theme.c.surface}`} style={{ position: 'absolute', inset: 0 }} />
       <View style={{ padding: 12, gap: 10 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingBottom: 9, borderBottomWidth: 1, borderBottomColor: mixColor(markA, 0.28, theme.c.border) }}>

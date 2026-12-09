@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Alert, Pressable, Switch, View } from 'react-native';
+import {GUIDE_EXAMPLES} from '@/lib/journal/guides';
 import * as P from '@/lib/journal/persistence';
 import type { JournalState } from '@/lib/journal/persistence';
-import { entryTitle, isListed, memoryKindLabel, memoryKinds, memoryOverlap, normalizeMemory, tagKindLabel, tagKindSingular, tagLabel, type Companion, type Journal, type Memory, type MemoryKind, type MemoryScope, type Preferences, type Tag, type TagKind } from '@/lib/journal/model';
+import { entryTitle, isListed, memoryKindLabel, memoryKinds, memoryOverlap, normalizeMemory, tagKindLabel, tagKindSingular, tagLabel, type Companion, type Journal,type Guide, type Memory, type MemoryKind, type MemoryScope, type Preferences, type Tag, type TagKind } from '@/lib/journal/model';
 import { companionPresets, covers, journalIcons, journalPresets, suggestedGlobalPreferences } from '@/lib/journal/presets';
 import { formatUsd } from '@/lib/journal/pricing';
 import type { AiStatus } from '@/lib/journal/ai-client';
@@ -10,7 +11,8 @@ import { Sheet } from '@native/components/Screen';
 import { Text } from '@native/components/Text';
 import { Icon, IconTile } from '@native/components/Icon';
 import { Button, Field, Segmented, tap } from '@native/components/Controls';
-import { ChoiceMenu } from '@native/components/MusePrimitives';
+import {CssGradient} from '@native/components/CssGradient';
+import { ChoiceMenu,MuseButton,mixColor } from '@native/components/MusePrimitives';
 import { Divider } from '@native/components/Surfaces';
 import { useProfile } from '@native/data/session';
 import { useToday } from '@native/data/hooks';
@@ -47,6 +49,7 @@ const rememberNotToSuggest = async (conversationId: string, body: string) => {
 export const J = {
   savePrefs: (p: Preferences) => run(async () => { const saved = await P.savePreferences(c(), uid(), p); patchJournal((s) => ({ ...s, prefs: saved })); return saved; }),
   saveJournal: (j: Journal) => run(async () => { const saved = await P.saveJournal(c(), uid(), j); patchJournal((s) => ({ ...s, journals: s.journals.some((x) => x.id === saved.id) ? s.journals.map((x) => (x.id === saved.id ? saved : x)) : [...s.journals, saved] })); return saved; }),
+  saveGuide: (g:Guide,isNew:boolean,newVersion=false) => run(async()=>{const saved=await P.saveGuide(c(),uid(),g,isNew,newVersion);patchJournal(s=>({...s,guides:[...s.guides.filter(x=>x.id!==saved.id),saved]}));return saved;}),
   deleteJournal: (id: string, moveTo: string | null, deleteEntries: boolean) => run(async () => { await P.deleteJournal(c(), id, moveTo, deleteEntries); await loadJournalCache(true); return true; }),
   saveCompanion: (x: Companion) => run(async () => { const saved = await P.saveCompanion(c(), uid(), x); patchJournal((s) => ({ ...s, companions: s.companions.some((y) => y.id === saved.id) ? s.companions.map((y) => (y.id === saved.id ? saved : y)) : [...s.companions, saved] })); return saved; }),
   deleteCompanion: (id: string) => run(async () => { await P.deleteCompanion(c(), uid(), id); patchJournal((s) => ({ ...s, companions: s.companions.filter((x) => x.id !== id), journals: s.journals.map((j) => (j.defaultCompanionId === id ? { ...j, defaultCompanionId: null } : j)) })); return true; }),
@@ -235,7 +238,7 @@ export function TagDialog({ state, tag, onClose }: { state: JournalState; tag: T
 }
 
 /** MemoryCard: one memory, pending or known: its words, category, where it applies, where it came from, actions. */
-function MemoryCard({ state, m }: { state: JournalState; m: Memory }) {
+export function MemoryCard({ state, m,onOpenSource }: { state: JournalState; m: Memory;onOpenSource?:(id:string)=>void }) {
   const { theme } = useTheme();
   const ink = useInk();
   const pending = m.status === 'suggested';
@@ -248,25 +251,25 @@ function MemoryCard({ state, m }: { state: JournalState; m: Memory }) {
   const similar = pending && !same ? known.map((x) => ({ x, o: memoryOverlap(x.body, m.body) })).filter((r) => r.o >= 0.6).sort((a, b) => b.o - a.o)[0]?.x : undefined;
   const save = (p: Partial<Memory>) => J.saveMemory(state, { ...m, ...p });
   return (
-    <View style={{ gap: 6, padding: 10, borderRadius: 14, borderWidth: 1, borderColor: pending ? withAlpha(theme.c.primary, 0.5) : ink.line, backgroundColor: ink.fill }}>
+    <CssGradient css={`linear-gradient(135deg,${withAlpha(pending?theme.c.warm:theme.c.primary,pending ? .07 : m.pinned ? .1 : 0)},transparent 60%),${mixColor(ink.text,.04,theme.c.surface)}`} style={{gap:8,paddingTop:12,paddingRight:14,paddingBottom:10,paddingLeft:16,borderTopLeftRadius:6,borderBottomLeftRadius:6,borderTopRightRadius:16,borderBottomRightRadius:16,borderWidth:1,borderStyle:pending?'dashed':'solid',borderColor:theme.c.border,overflow:'hidden'}}><View style={{position:'absolute',left:0,top:0,bottom:0,width:3,backgroundColor:pending?theme.c.warm:withAlpha(theme.c.primary,.55)}}/>
       {editing ? (
         <View style={{ gap: 6 }}>
           <Field multiline accessibilityLabel="Memory" value={text} maxLength={1000} autoFocus onChangeText={setText} />
           <View style={{ flexDirection: 'row', gap: 6 }}><Button compact kind="secondary" label="Cancel" onPress={() => { setText(m.body); setEditing(false); }} /><Button compact label="Save" disabled={!text.trim()} onPress={() => void save({ body: text.trim() }).then((ok) => ok && setEditing(false))} /></View>
         </View>
-      ) : <Text variant="body">{m.pinned ? '📌 ' : ''}{m.body}</Text>}
-      <View style={{ flexDirection: 'row', gap: 6 }}>
-        <ChoiceMenu label="Category" value={m.kind} options={memoryKinds.map((k) => ({ id: k, label: memoryKindLabel[k] }))} onSelect={(id) => void save({ kind: id })} style={{ flex: 1 }} />
-        <ChoiceMenu label="Where it applies" value={m.journalId ?? ''} options={[{ id: '', label: 'Every shared journal' }, ...state.journals.map((x) => ({ id: x.id, label: `Only ${x.name}` }))]} onSelect={(id) => void save({ journalId: id || null })} style={{ flex: 1.3 }} />
+      ) : <View style={{flexDirection:'row',gap:6}}>{m.pinned?<Icon name="pin" size={13}/>:null}<Text style={{flex:1,fontFamily:fonts.reading,fontSize:16.64,lineHeight:24.96}}>{m.body}</Text></View>}
+      <View style={{ flexDirection: 'row',flexWrap:'wrap', gap: 6 }}>
+        <ChoiceMenu label="Category" value={m.kind} options={memoryKinds.map((k) => ({ id: k, label: memoryKindLabel[k] }))} onSelect={(id) => void save({ kind: id })} style={{maxWidth:'100%'}} />
+        <ChoiceMenu label="Where it applies" value={m.journalId ?? ''} options={[{ id: '', label: 'Every shared journal' }, ...state.journals.map((x) => ({ id: x.id, label: `Only ${x.name}` }))]} onSelect={(id) => void save({ journalId: id || null })} style={{maxWidth:'100%'}} />
       </View>
-      <Note>{source ? `${m.source === 'ai' ? 'Suggested from' : 'From'} “${entryTitle(source)}” · ${formatShort(source.localDate)}` : m.source === 'ai' ? 'Suggested by AI' : 'Added by you'}</Note>
+      {source&&onOpenSource?<Pressable accessibilityRole="link" onPress={()=>onOpenSource(source.id)} style={{minHeight:44,justifyContent:'center'}}><Text variant="meta" tone="link" style={{textDecorationLine:'underline'}}>{m.source==='ai'?'Suggested from':'From'} “{entryTitle(source)}” · {formatShort(source.localDate)}</Text></Pressable>:<Note>{source ? `${m.source === 'ai' ? 'Suggested from' : 'From'} “${entryTitle(source)}” · ${formatShort(source.localDate)}` : m.source === 'ai' ? 'Suggested by AI' : 'Added by you'}</Note>}
       {same ? <Note>Muse already knows this, word for word.</Note> : null}
       {similar ? <Text variant="meta" tone="muted">Close to something Muse already knows: “{similar.body}”. <Text variant="meta" tone="link" onPress={() => void J.saveMemory(state, { ...similar, body: (editing ? text : m.body).trim() }).then((ok) => ok && J.deleteMemory(m.id))}>Replace it with this</Text></Text> : null}
       <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
         {pending ? <>
-          <Button compact label="Remember" disabled={!!same} onPress={() => void save({ body: (editing ? text : m.body).trim(), status: 'confirmed' })} />
-          {!editing ? <Button compact kind="secondary" label="Edit" onPress={() => setEditing(true)} /> : null}
-          <Button compact kind="ghost" label="Dismiss" onPress={() => void J.dismissMemory(m)} />
+          <MuseButton primary label="Remember" disabled={!!same} onPress={() => void save({ body: (editing ? text : m.body).trim(), status: 'confirmed' })} />
+          {!editing ? <MuseButton label="Edit" onPress={() => setEditing(true)} /> : null}
+          <MuseButton label="Dismiss" style={{backgroundColor:'transparent',borderColor:'transparent'}} onPress={() => void J.dismissMemory(m)} />
         </> : <>
           <Pressable accessibilityRole="button" accessibilityState={{ selected: !!m.pinned }} accessibilityLabel={m.pinned ? 'Unpin' : 'Pin'} hitSlop={8} onPress={() => void save({ pinned: !m.pinned })}><Icon name="pin" size={16} color={m.pinned ? theme.c.selectedText : theme.c.muted} /></Pressable>
           {!editing ? <Text variant="label" tone="link" onPress={() => setEditing(true)}>Edit</Text> : null}
@@ -274,7 +277,7 @@ function MemoryCard({ state, m }: { state: JournalState; m: Memory }) {
             : <Text variant="label" tone="link" onPress={() => setRemoving(true)}>Remove</Text>}
         </>}
       </View>
-    </View>
+    </CssGradient>
   );
 }
 
@@ -507,11 +510,17 @@ export function JournalEditor({ state, journal, onClose }: { state: JournalState
   const set = (p: Partial<Journal>) => setD((x) => ({ ...x, ...p }));
   const others = state.journals.filter((x) => x.id !== journal.id);
   const entries = state.conversations.filter((x) => x.journalId === journal.id).length;
-  const guide = state.guides.find((g) => g.id === journal.defaultGuideId) ?? null;
-  const save = async () => { if (await J.saveJournal(d)) onClose(); };
+  const originalGuide=state.guides.find(g=>g.id===journal.defaultGuideId)??null;
+  const [guide,setGuide]=useState<Guide>(()=>originalGuide??{id:newId(),name:journal.name,description:'',icon:'',intro:'',mode:'steps',companion:false,questions:[{id:newId(),text:'',optional:false}],version:1,archivedAt:null,revision:1,createdAt:''});
+  const setG=(p:Partial<Guide>)=>setGuide(g=>({...g,...p}));
+  const save = async () => {
+    let next=d;
+    if(d.guided||guide.questions.some(q=>q.text.trim())){const before=state.guides.find(g=>g.id===guide.id),changed=!!before&&JSON.stringify([before.questions,before.intro,before.mode,before.companion])!==JSON.stringify([guide.questions.filter(q=>q.text.trim()),guide.intro,guide.mode,guide.companion]);const saved=await J.saveGuide({...guide,name:d.name},!before,changed);if(!saved)return;setGuide(saved);next={...d,defaultGuideId:saved.id};}
+    if(await J.saveJournal(next))onClose();
+  };
   const chart = (t: number) => (theme.c as Record<string, string>)[`chart${t}`] ?? theme.c.primary;
   return (
-    <Sheet visible title={journal.revision ? `Edit ${journal.name}` : 'New journal'} onClose={onClose} doneLabel="Save" doneDisabled={!d.name.trim() || s.saving} onDone={() => void save()}>
+    <Sheet visible title={journal.revision ? `Edit ${journal.name}` : 'New journal'} onClose={onClose} doneLabel="Save" doneDisabled={!d.name.trim() || s.saving || d.guided&&!guide.questions.some(q=>q.text.trim())} onDone={() => void save()}>
       <Field label="Name" value={d.name} maxLength={80} onChangeText={(v) => set({ name: v })} placeholder="Spanish practice" autoFocus={!journal.revision} />
       <Field multiline label="What it’s for" value={d.description} maxLength={600} onChangeText={(v) => set({ description: v })} placeholder="Practising conversational Spanish about my day" />
       <View style={{ gap: 4 }}>
@@ -536,7 +545,16 @@ export function JournalEditor({ state, journal, onClose }: { state: JournalState
         <Field multiline label="Morning intention, in this journal" value={d.morningInstructions} onChangeText={(v) => set({ morningInstructions: v })} placeholder="Ask what one thing would make today feel good." />
         <Field multiline label="Evening reflection, in this journal" value={d.eveningInstructions} onChangeText={(v) => set({ eveningInstructions: v })} placeholder="Ask about one conversation from today worth unpacking." />
       </> : null}
-      <Toggle value={d.guided} onChange={(v) => set({ guided: v && !!guide })} label="Guided prompts" detail={guide ? `New entries start with ${guide.questions.filter((q) => q.text.trim()).length} questions from this journal’s guide.` : 'Write this journal’s guided questions in Muse on the web; they then switch on here.'} />
+      <Toggle value={d.guided} onChange={v=>set({guided:v})} label="Use guided prompts" detail="New entries in this journal start with your questions, one at a time or all together. Your companion stays the same." />
+      {d.guided?<View style={{gap:12}}>
+        {!guide.questions.some(q=>q.text.trim())?<View style={{gap:6}}><Text variant="meta" tone="muted">Start from an example</Text><View style={{flexDirection:'row',flexWrap:'wrap',gap:6}}>{GUIDE_EXAMPLES.map(example=><Pressable key={example.key} accessibilityRole="button" accessibilityLabel={example.key} onPress={()=>{const value=example.make();setG({questions:value.questions??[],intro:value.intro??'',mode:value.mode??'steps',companion:value.companion??false});}} style={{minHeight:44,justifyContent:'center'}}><View style={{minHeight:32,paddingVertical:3,paddingHorizontal:12,borderRadius:999,borderWidth:1,borderColor:withAlpha(theme.c.chart5,.45),justifyContent:'center'}}><Text style={{fontSize:13.76}}>{example.key}</Text></View></Pressable>)}</View></View>:null}
+        {guide.questions.map((q,i)=><View key={q.id} style={{gap:6}}><Field multiline label={`Question ${i+1}`} value={q.text} maxLength={500} placeholder="Ask yourself something" onChangeText={text=>setG({questions:guide.questions.map(x=>x.id===q.id?{...x,text}:x)})}/><Toggle label={`Question ${i+1} optional`} value={q.optional} onChange={optional=>setG({questions:guide.questions.map(x=>x.id===q.id?{...x,optional}:x)})}/><View style={{flexDirection:'row',gap:4,flexWrap:'wrap'}}>{[-1,1].map(by=><Button key={by} compact kind="ghost" label={`Move question ${i+1} ${by<0?'up':'down'}`} disabled={i+by<0||i+by>=guide.questions.length} onPress={()=>{const list=[...guide.questions];[list[i],list[i+by]]=[list[i+by],list[i]];setG({questions:list});}}/>)}<Button compact kind="ghost" label={`Duplicate question ${i+1}`} disabled={guide.questions.length>=30} onPress={()=>setG({questions:[...guide.questions.slice(0,i+1),{...q,id:newId()},...guide.questions.slice(i+1)]})}/><Button compact kind="ghost" label={`Delete question ${i+1}`} disabled={guide.questions.length===1} onPress={()=>setG({questions:guide.questions.filter(x=>x.id!==q.id)})}/></View></View>)}
+        <Button compact kind="secondary" label="Add a question" disabled={guide.questions.length>=30} onPress={()=>setG({questions:[...guide.questions,{id:newId(),text:'',optional:false}]})}/>
+        <Text variant="meta" tone="muted">Show the questions</Text><Segmented value={guide.mode} options={[{value:'steps',label:'One at a time'},{value:'all',label:'All together'}]} onChange={mode=>setG({mode})}/>
+        <Field multiline label="Opening note (optional)" value={guide.intro} maxLength={2000} onChangeText={intro=>setG({intro})}/>
+        <Toggle value={guide.companion} onChange={companion=>setG({companion})} label="Let my companion talk about an answer when I ask (it never replies on its own)"/>
+        <Note>Changes apply to new entries. Entries you’ve already written keep the questions they were written with.</Note>
+      </View>:null}
       <ErrorLine />
       {journal.revision > 0 ? (
         <View style={{ flexDirection: 'row', gap: 6 }}>

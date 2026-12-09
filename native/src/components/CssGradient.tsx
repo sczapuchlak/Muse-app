@@ -81,7 +81,7 @@ export function CssGradient({ css, style, children, radius = 0, vh }: { css: str
   const uid = React.useId().replace(/[^a-z0-9]/gi, '');
   return (
     <View style={[{ overflow: 'hidden', borderRadius: radius }, style]} onLayout={(e: LayoutChangeEvent) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
-      {size ? <Svg width={size.w} height={size.h} style={{ position: 'absolute' }}>{layers.map((l, i) => <Layer key={i} css={l} w={size.w} h={size.h} vh={vh ?? size.h} id={`g${uid}${i}`} />)}</Svg> : null}
+      {size ? <Svg pointerEvents="none" width={size.w} height={size.h} style={{ position: 'absolute', top: 0, left: 0 }}>{layers.map((l, i) => <Layer key={i} css={l} w={size.w} h={size.h} vh={vh ?? size.h} id={`g${uid}${i}`} />)}</Svg> : null}
       {children}
     </View>
   );

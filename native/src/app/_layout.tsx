@@ -91,6 +91,7 @@ export default function RootLayout() {
     MuseFrauncesReading: require('../../assets/fonts/MuseFrauncesReading.ttf'),
     MuseFrauncesTitle: require('../../assets/fonts/MuseFrauncesTitle.ttf'),
     MuseFrauncesNumeral: require('../../assets/fonts/MuseFrauncesNumeral.ttf'),
+    MuseFrauncesTileValue: require('../../assets/fonts/MuseFrauncesTileValue.ttf'),
     MuseJakartaHeading: require('../../assets/fonts/MuseJakartaHeading.ttf'),
     PlusJakartaSans_400Regular: require('../../assets/fonts/MuseJakartaRegular.ttf'),
     PlusJakartaSans_500Medium: require('../../assets/fonts/MuseJakartaMedium.ttf'),

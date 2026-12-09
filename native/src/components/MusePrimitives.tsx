@@ -8,7 +8,7 @@ import { Icon } from './Icon';
 import { tap } from './Controls';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
-import { withAlpha } from '@native/theme/ink';
+import { useInk, withAlpha } from '@native/theme/ink';
 
 /** Shared web scale (app/globals.css): rem = 16px, phone card radius 20px, control radius 10px. */
 export const rem = (n: number) => n * 16;
@@ -61,8 +61,8 @@ export function GradientText({ children, colors, angle = 120, fontFamily, fontSi
  */
 export function MuseButton({ label, children, onPress, selected, primary, disabled, style, textStyle, accessibilityLabel, height = TOUCH, align = 'center' }: { label?: string; children?: React.ReactNode; onPress?: () => void; selected?: boolean; /** .button-primary: filled with the control ink (--action-fill), on-accent text */ primary?: boolean; disabled?: boolean; style?: StyleProp<ViewStyle>; textStyle?: StyleProp<TextStyle>; accessibilityLabel?: string; height?: number; align?: 'center' | 'space-between' }) {
   const { theme } = useTheme();
-  const c = theme.c;
-  const content = children ?? <Text numberOfLines={1} style={[{ fontFamily: fonts.uiMedium, fontSize: rem(0.8), lineHeight: rem(0.8) * 1.2, color: primary ? c.onAccent : selected ? c.selectedText : c.text }, textStyle]}>{label}</Text>;
+  const c = theme.c, ink=useInk();
+  const content = children ?? <Text numberOfLines={1} style={[{ fontFamily: fonts.uiMedium, fontSize: rem(0.8), lineHeight: rem(0.8) * 1.2, color: primary ? c.onAccent : selected ? (ink.inCard?ink.text:c.selectedText) : ink.text }, textStyle]}>{label}</Text>;
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label} accessibilityState={{ disabled, expanded: selected }} disabled={disabled}
       onPress={() => { tap(); onPress?.(); }}
@@ -80,7 +80,7 @@ export function MuseButton({ label, children, onPress, selected, primary, disabl
  */
 export function ChoiceMenu<T extends string>({ label, value, options, onSelect, style, chip, icon, variant }: { label: string; value: T; options: readonly { id: T; label: string }[]; onSelect: (id: T) => void; style?: StyleProp<ViewStyle>; /** MuseChoiceMenu variant="chip": a pill on the control surface, smaller type */ chip?: boolean; /** the icon before the value (MuseChoiceMenu `icon`) */ icon?: string; /** MuseChoiceMenu variant="icon": a 40px square-ish button showing only the icon (Spaces sort); "tool": the 34px default trigger in a tool row (Sticky Board) */ variant?: 'icon' | 'ghost' | 'tool' }) {
   const { theme } = useTheme();
-  const c = theme.c;
+  const c = theme.c, ink=useInk();
   const window=useWindowDimensions(),insets=useSafeAreaInsets();
   const [open, setOpen] = useState(false);
   const [anchor, setAnchor] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
@@ -103,9 +103,9 @@ export function ChoiceMenu<T extends string>({ label, value, options, onSelect, 
         </Pressable>
       ) : <MuseButton accessibilityLabel={`${label}: ${current}`} selected={open} align="space-between" onPress={() => ref.current?.measureInWindow((x, y, w, h) => { setAnchor({ x, y, w, h }); setOpen(true); })}
         style={chip ? { borderRadius: 999, backgroundColor: c.surfaceControl } : undefined}>
-        {icon ? <Icon name={icon} size={14} color={open ? c.selectedText : c.text} /> : null}
-        <Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: fonts.uiMedium, fontSize: chip ? rem(0.73) : rem(0.8), color: open ? c.selectedText : c.text }}>{current}</Text>
-        <View style={{ transform: [{ rotate: open ? '180deg' : '0deg' }] }}><Icon name="chevron" size={14} color={c.muted} /></View>
+        {icon ? <Icon name={icon} size={14} color={open ? (ink.inCard?ink.text:c.selectedText) : ink.text} /> : null}
+        <Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: fonts.uiMedium, fontSize: chip ? rem(0.73) : rem(0.8), color: open ? (ink.inCard?ink.text:c.selectedText) : ink.text }}>{current}</Text>
+        <View style={{ transform: [{ rotate: open ? '180deg' : '0deg' }] }}><Icon name="chevron" size={14} color={ink.muted} /></View>
       </MuseButton>}
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
         <Pressable style={{ flex: 1 }} onPress={() => setOpen(false)} accessibilityLabel="Close menu">
@@ -116,8 +116,8 @@ export function ChoiceMenu<T extends string>({ label, value, options, onSelect, 
                 return (
                   <Pressable key={o.id} accessibilityRole="menuitem" accessibilityState={{ selected: on }} onPress={() => { tap(); setOpen(false); if (!on) onSelect(o.id); }}
                     style={({ pressed }) => ({ minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, borderRadius: webRadius.control, borderWidth: 1, borderColor: on ? c.selectedBorder : 'transparent', backgroundColor: pressed ? c.washSecondary : on ? withAlpha(c.selectedBorder, 0.1) : 'transparent' })}>
-                    <Text style={{ flex: 1, fontFamily: on ? fonts.uiSemibold : fonts.uiMedium, fontSize: rem(0.84), color: on ? c.selectedText : c.text }}>{o.label}</Text>
-                    {on ? <Icon name="check" size={14} color={c.selectedText} /> : null}
+                    <Text style={{ flex: 1, fontFamily: on ? fonts.uiSemibold : fonts.uiMedium, fontSize: rem(0.84), color: on ? (ink.inCard?ink.text:c.selectedText) : ink.text }}>{o.label}</Text>
+                    {on ? <Icon name="check" size={14} color={ink.inCard?ink.text:c.selectedText} /> : null}
                   </Pressable>
                 );
               })}</ScrollView>

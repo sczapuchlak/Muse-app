@@ -1,5 +1,5 @@
 import React from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, ScrollView, View, type ScrollViewProps } from 'react-native';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, ScrollView, View, type ScrollViewProps, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { Atmosphere, AuraLine } from './Surfaces';
@@ -28,6 +28,7 @@ type ScreenProps = {
   /** Render your own list (FlatList) instead of the default ScrollView. */
   scroll?: boolean;
   contentGap?: number;
+  scrollViewRef?:React.RefObject<ScrollViewInstance|null>;
   /** No title row (the web's module pages lead with their section nav, not a page title). */
   bare?: boolean;
   /** Fit a long uppercase module mantra on one line, without changing body typography. */
@@ -35,7 +36,7 @@ type ScreenProps = {
 } & Pick<ScrollViewProps, 'keyboardShouldPersistTaps'>;
 
 /** Every Muse screen: atmosphere, a compact editorial header, one scroll. No duplicate native header. */
-export function Screen({ title, eyebrow, back, actions, toolbar, children, refreshing = false, onRefresh, scroll = true, contentGap = layout.sectionGap, keyboardShouldPersistTaps = 'handled', bare, subtitle, compactMantra }: ScreenProps) {
+export function Screen({ title, eyebrow, back, actions, toolbar, children, refreshing = false, onRefresh, scroll = true, contentGap = layout.sectionGap, keyboardShouldPersistTaps = 'handled', bare, subtitle, compactMantra,scrollViewRef }: ScreenProps) {
   const insets = useSafeAreaInsets();
   const { theme } = useTheme();
   const header = (
@@ -67,7 +68,7 @@ export function Screen({ title, eyebrow, back, actions, toolbar, children, refre
       {scroll ? (
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           {header}
-          <ScrollView
+          <ScrollView ref={scrollViewRef}
             style={{ flex: 1 }}
             contentContainerStyle={{ paddingHorizontal: layout.gutter, paddingTop: 2, paddingBottom: back ? insets.bottom + 16 : 12, gap: contentGap }}
             keyboardShouldPersistTaps={keyboardShouldPersistTaps}

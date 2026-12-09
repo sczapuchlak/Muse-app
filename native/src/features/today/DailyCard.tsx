@@ -25,7 +25,7 @@ export const CARD_PAD = 12;
  * subject's aura as soft light in the top corners (design-language.css "Card aura"), and the card starfield
  * (sky.css), fading toward the bottom. `tone` is the heading's tone; cards without a marked heading pass none.
  */
-export function DailyCard({ tone, children, style, sky = true }: { tone?: MuseTone; children: React.ReactNode; style?: StyleProp<ViewStyle>; sky?: boolean }) {
+export function DailyCard({ tone, children, style, sky = true,fill=false }: { tone?: MuseTone; children: React.ReactNode; style?: StyleProp<ViewStyle>; sky?: boolean;fill?:boolean }) {
   const { theme } = useTheme();
   const c = theme.c;
   const [size, setSize] = useState({ w: 0, h: 0 });
@@ -33,9 +33,9 @@ export function DailyCard({ tone, children, style, sky = true }: { tone?: MuseTo
   const id = React.useId().replace(/:/g, '');
   return (
     <LinearGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end}
-      style={[{ borderRadius: webRadius.card, padding: 1, shadowColor: theme.dark ? '#000' : '#4d4482', shadowOpacity: theme.dark ? 0.28 : 0.06, shadowRadius: 12, shadowOffset: { width: 0, height: 5 } }, style]}>
+      style={[{flex:fill?1:undefined, borderRadius: webRadius.card, padding: 1, shadowColor: theme.dark ? '#000' : '#4d4482', shadowOpacity: theme.dark ? 0.28 : 0.06, shadowRadius: 12, shadowOffset: { width: 0, height: 5 } }, style]}>
       <View onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
-        style={{ borderRadius: webRadius.card - 1, backgroundColor: c.surface, overflow: 'hidden', paddingHorizontal: CARD_PAD, paddingVertical: 14 }}>
+        style={{flex:fill?1:undefined, borderRadius: webRadius.card - 1, backgroundColor: c.surface, overflow: 'hidden', paddingHorizontal: CARD_PAD, paddingVertical: 14 }}>
         {size.w > 0 ? (
           <Svg pointerEvents="none" width={size.w} height={size.h} style={{ position: 'absolute', left: 0, top: 0 }}>
             {aura ? (

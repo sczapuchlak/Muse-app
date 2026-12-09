@@ -23,6 +23,7 @@ export const fonts = {
   uiHeading: 'MuseJakartaHeading',
   /** .type-numeric inside editorial numbers (weight 620): the streak count */
   editorialNumeric: 'MuseFrauncesNumeral',
+  editorialTileValue: 'MuseFrauncesTileValue',
   editorialItalic: 'MuseFrauncesQuote',
   ui: 'MuseJakartaRegular',
   uiMedium: 'MuseJakartaMedium',

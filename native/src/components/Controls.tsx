@@ -41,11 +41,11 @@ export function Button({ label, onPress, kind = 'primary', icon, disabled, busy,
 }
 
 /** Round icon-only control with a 44pt hit area. */
-export function IconButton({ icon, onPress, label, size = 20, color, filled }: { icon: IconName; onPress: () => void; label: string; size?: number; color?: string; filled?: boolean }) {
+export function IconButton({ icon, onPress, label, size = 20, color, filled,disabled=false }: { icon: IconName; onPress: () => void; label: string; size?: number; color?: string; filled?: boolean;disabled?:boolean }) {
   const ink = useInk();
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} hitSlop={6} onPress={() => { tap(); onPress(); }}
-      style={({ pressed }) => ({ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: filled ? ink.fill : 'transparent', opacity: pressed ? 0.6 : 1 })}>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{disabled}} disabled={disabled} hitSlop={6} onPress={() => { tap(); onPress(); }}
+      style={({ pressed }) => ({ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: filled ? ink.fill : 'transparent', opacity: disabled?0.45:pressed ? 0.6 : 1 })}>
       <Icon name={icon} size={size} color={color} />
     </Pressable>
   );
