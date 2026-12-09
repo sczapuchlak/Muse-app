@@ -39,10 +39,10 @@ export function JournalHeroCopy({ kicker, title, body, stats, action, onAction }
   </View>;
 }
 /** .muse-journal-stats > div: a small label over an editorial numeral. */
-export function JournalStat({ label, value, small }: { label: string; value: string; small?: string }) {
+export function JournalStat({ label, value, small, fill }: { label: string; value: string; small?: string; /** share one row with its siblings */ fill?: boolean }) {
   const { theme } = useTheme();
   // Each stat is at least 110 wide and keeps its whole label; a third that doesn't fit wraps to the next row.
-  return <View style={{ minWidth: 110, gap: 2, paddingVertical: 8, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceSubtle }}>
+  return <View style={{ ...(fill ? { flex: 1, minWidth: 0, paddingHorizontal: 10 } : { minWidth: 110, paddingHorizontal: 14 }), gap: 2, paddingVertical: 8, borderRadius: 14, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceSubtle }}>
     <Text style={{ fontFamily: fonts.uiBold, fontSize: 9.92, lineHeight: 11.9, letterSpacing: 1.19, textTransform: 'uppercase', color: theme.c.muted }}>{label}</Text>
     <Text style={{ fontFamily: fonts.editorial, fontSize: 21.6, lineHeight: 23.76, color: theme.c.text, fontVariant: ['tabular-nums'] }}>{value}{small ? <Text style={{ fontFamily: fonts.uiMedium, fontSize: 12.48, color: theme.c.muted }}>{small}</Text> : null}</Text></View>;
 }

@@ -200,12 +200,15 @@ function Steps({ step }: { step: number }) {
   return <View accessibilityLabel="Reading progress" style={{ flexDirection: 'row', alignItems: 'center' }}>
     {labels.map((l, i) => { const state = i < step ? 'done' : i === step ? 'current' : 'ahead';
       return <View key={l} accessibilityLabel={`${l}${state === 'current' ? ', current step' : state === 'done' ? ', done' : ''}`} style={{ flexDirection: 'row', alignItems: 'center' }}>
-        {i > 0 && <CssGradient css={`linear-gradient(90deg, ${mixColor(t.a, 0.55)}, ${c.border})`} style={{ width: 12, height: 1, marginHorizontal: 5 }} />}
+        {i > 0 && <LinearGradient colors={[mixColor(t.a, 0.55), c.border]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ width: 12, height: 1, marginHorizontal: 5 }} />}
+        {/* 20pt numeral, 1px glass border; current = 140° table gradient with a 4px table-a 20% halo (plain LinearGradient:
+            CssGradient rendered these small shapes as a smudged box on iOS). */}
+        <View style={{ width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', marginHorizontal: -4, backgroundColor: state === 'current' ? mixColor(t.a, 0.2) : 'transparent' }}>
         <View style={{ width: 20, height: 20, borderRadius: 10, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', borderWidth: state === 'ahead' ? 1 : 0, borderColor: c.border, backgroundColor: state === 'done' ? c.success ?? c.secondary : 'transparent' }}>
-          {state === 'current' && <CssGradient css={`linear-gradient(140deg, ${t.a}, ${t.b})`} style={{ position: 'absolute', inset: 0 }} />}
-          {state === 'done' ? <Icon name="check" size={11} color="#fff" /> : <Text style={{ fontFamily: fonts.uiSemibold, fontSize: 10.5, color: state === 'current' ? '#170f24' : c.muted }}>{i + 1}</Text>}
-        </View>
-        {state === 'current' && <Text style={{ marginLeft: 7, fontFamily: fonts.uiSemibold, fontSize: 11.5, letterSpacing: 1, textTransform: 'uppercase', color: c.text }}>{l}</Text>}
+          {state === 'current' && <LinearGradient colors={[t.a, t.b]} start={{ x: 0.17, y: 0 }} end={{ x: 0.83, y: 1 }} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />}
+          {state === 'done' ? <Icon name="check" size={11} color="#fff" /> : <Text style={{ fontFamily: fonts.uiSemibold, fontSize: 10.56, lineHeight: 13, color: state === 'current' ? '#170f24' : c.muted, fontVariant: ['tabular-nums'] }}>{i + 1}</Text>}
+        </View></View>
+        {state === 'current' && <Text style={{ marginLeft: 7, fontFamily: fonts.uiSemibold, fontSize: 11.52, letterSpacing: 1.04, textTransform: 'uppercase', color: c.text }}>{l}</Text>}
       </View>; })}
   </View>;
 }

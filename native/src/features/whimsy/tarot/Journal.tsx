@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { Pressable, TextInput, View, useWindowDimensions } from 'react-native';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Animated, Easing, Pressable, TextInput, View, useWindowDimensions } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { positionInterpretation, spreadById, tarotById, tarotCards, tarotInsights, tarotSpreads, type TarotCard, type TarotOrientation } from '@/lib/whimsy/tarot';
 import type { TarotReading } from '@/lib/whimsy/models';
@@ -7,10 +7,11 @@ import { dateLabel, shiftDate, weekDates } from '@/lib/dates';
 import { Text } from '@native/components/Text';
 import { Icon } from '@native/components/Icon';
 import { Sheet } from '@native/components/Screen';
-import { Segmented } from '@native/components/Controls';
+import { MuseSegmented } from '@native/components/MuseSegmented';
+import { LinearGradient } from 'expo-linear-gradient';
 import { MuseButton, mixColor } from '@native/components/MusePrimitives';
 import { CssGradient } from '@native/components/CssGradient';
-import { SearchPill } from '@native/features/envision/compass/parts';
+import { DreamSearch } from '@native/features/whimsy/dreams/parts';
 import { PickerSheet } from '@native/features/envision/compass/stories/parts';
 import { KickerText } from '@native/features/envision/compass/parts';
 import { useTheme } from '@native/theme/ThemeProvider';
@@ -40,28 +41,28 @@ export function ReadingJournal({ readings: all, extras, today, initialReading, o
     <JournalPanel glow={[ink.a, ink.b]}>
       <View style={{ gap: 10 }}>
         <KickerText>The Reading Journal</KickerText>
-        <Text style={{ fontFamily: fonts.editorialItalic, fontSize: 32, lineHeight: 34, color: c.text }}>What the cards have been saying</Text>
-        <Text style={{ fontSize: 14.5, lineHeight: 23, color: c.muted }}>A record of your ritual: only readings you choose to save appear here, with your question, your reflection and every follow-up.</Text>
-        {insights.total > 0 && <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          <JournalStat label={insights.total === 1 ? 'Reading' : 'Readings'} value={String(insights.total)} />
-          <JournalStat label="Unique cards" value={String(insights.unique)} small=" of 78" />
-          <JournalStat label="Upright : Reversed" value={`${insights.upright} : ${insights.reversed}`} />
+        <Text style={{ fontFamily: fonts.editorialItalic, fontSize: 32, lineHeight: 32.64, color: c.text }}>What the cards have been saying</Text>
+        <Text style={{ fontSize: 14, lineHeight: 22.4, color: c.muted }}>A record of your ritual: only readings you choose to save appear here, with your question, your reflection and every follow-up.</Text>
+        {insights.total > 0 && <View style={{ flexDirection: 'row', gap: 8 }}>
+          <JournalStat fill label={insights.total === 1 ? 'Reading' : 'Readings'} value={String(insights.total)} />
+          <JournalStat fill label="Unique cards" value={String(insights.unique)} small=" of 78" />
+          <JournalStat fill label="Upright : Reversed" value={`${insights.upright} : ${insights.reversed}`} />
         </View>}
-        <MuseButton primary height={42} label={insights.total ? 'Begin a reading' : 'Begin your first reading'} onPress={onBegin} style={{ alignSelf: 'flex-start', paddingHorizontal: 16 }} />
+        <MuseButton primary height={44} label={insights.total ? 'Begin a reading' : 'Begin your first reading'} onPress={onBegin} style={{ alignSelf: 'stretch', borderRadius: 10 }} />
       </View>
       <JournalArt top={top} />
     </JournalPanel>
 
     <JournalPanel pad={14}>
       <View style={{ gap: 10 }}>
-        <SearchPill label="Search readings" value={search} onChange={setSearch} placeholder="Search question or reflection…" />
+        <DreamSearch label="Search readings" value={search} onChange={setSearch} placeholder="Search question or reflection…" />
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 8, columnGap: 12 }}>
           {date ? filterBtn(dateLabel(date), true, () => setDate('')) : filterBtn('Any date', false, () => { setView('calendar'); })}
           {filterBtn(tarotById(card)?.name ?? 'All cards', !!card, () => setMenu('card'))}
           {filterBtn(spreadById(spread)?.name ?? 'All spreads', !!spread, () => setMenu('spread'))}
           {filterBtn(tag ? `#${tag}` : 'All tags', !!tag, () => setMenu('tag'))}
         </View>
-        <Segmented value={view} options={[{ value: 'timeline', label: 'Timeline' }, { value: 'calendar', label: 'Calendar' }]} onChange={setView} />
+        <MuseSegmented label="Journal view" value={view} options={[{ id: 'timeline', label: 'Timeline' }, { id: 'calendar', label: 'Calendar' }] as const} onChange={setView} />
       </View>
       {view === 'calendar' && <Calendar month={month} onMonth={setMonth} onPick={(d) => setDate(d === date ? '' : d)} picked={date} readings={all} />}
       {insights.total > 0 && <View style={{ gap: 10 }}>
@@ -90,13 +91,17 @@ export function ReadingJournal({ readings: all, extras, today, initialReading, o
 /** TarotJournalArt: the cards that keep appearing, fanned on a candle-lit stage (three face-down cards before the first reading). */
 function JournalArt({ top }: { top: { card: TarotCard; count: number }[] }) {
   const { theme } = useTheme();
-  const n = top.length || 3, w = 96, h = Math.round(w * 572 / 330);
+  const n = top.length || 3, w = 112, h = Math.round(w * 572 / 330);
+  // .muse-tarot-journal-fan: rotate(o·14°) translateY(o²·6px); on hover (a phone's first touch/visit) it opens to o·20°, o²·8−6px.
+  const open = useRef(new Animated.Value(0)).current;
+  useEffect(() => { const a = Animated.timing(open, { toValue: 1, duration: 700, delay: 250, easing: Easing.bezier(0.2, 0.8, 0.2, 1), useNativeDriver: true }); a.start(); return () => a.stop(); }, [open]);
   return <View importantForAccessibility="no-hide-descendants" style={{ alignItems: 'center', gap: 12 }}>
-    <View style={{ width: '100%', height: h + 30 }}>
-      <CssGradient css={`radial-gradient(circle at 50% 50%, ${mixColor('#ffcf73', 0.5)}, transparent 70%)`} style={{ position: 'absolute', left: '18%', right: '18%', bottom: -4, height: 24 }} />
+    <View style={{ width: '100%', height: 210 }}>
+      <CssGradient css={`radial-gradient(circle at 50% 50%, ${mixColor('#ffcf73', 0.5)}, transparent 70%)`} style={{ position: 'absolute', left: '14%', right: '14%', bottom: -4, height: 22 }} />
       {Array.from({ length: n }, (_, i) => { const o = i - (n - 1) / 2, item = top[i];
-        return <View key={i} style={{ position: 'absolute', left: '50%', bottom: 6, marginLeft: -w / 2, width: w, transform: [{ translateY: h * 0.6 }, { rotate: `${o * 14}deg` }, { translateY: -h * 0.6 + o * o * 6 }], borderRadius: 10, overflow: 'hidden', borderWidth: 1, borderColor: mixColor('#f2c46a', 0.35), shadowColor: '#000', shadowOpacity: 0.55, shadowRadius: 15, shadowOffset: { width: 0, height: 16 } }}>
-          {item ? <CardArt card={item.card} width={w - 2} radius={0} /> : <CardBack width={w} />}</View>; })}
+        const rotate = open.interpolate({ inputRange: [0, 1], outputRange: [`${o * 14}deg`, `${o * 20}deg`] }), lift = open.interpolate({ inputRange: [0, 1], outputRange: [o * o * 6, o * o * 8 - 6] });
+        return <Animated.View key={i} style={{ position: 'absolute', left: '50%', bottom: 6, marginLeft: -w / 2, width: w, transform: [{ translateY: h * 0.7 }, { rotate }, { translateY: -h * 0.7 }, { translateY: lift }], borderRadius: 10, overflow: 'hidden', borderWidth: 1, borderColor: mixColor('#f2c46a', 0.35), shadowColor: '#000', shadowOpacity: 0.55, shadowRadius: 15, shadowOffset: { width: 0, height: 16 } }}>
+          {item ? <CardArt card={item.card} width={w - 2} radius={0} /> : <CardBack width={w} />}</Animated.View>; })}
     </View>
     {top[0] && <View style={{ alignItems: 'center', gap: 1 }}>
       <Text style={{ fontFamily: fonts.uiBold, fontSize: 9.5, letterSpacing: 1.2, textTransform: 'uppercase', color: theme.c.muted }}>Keeps appearing</Text>
@@ -112,8 +117,8 @@ function Entry({ reading: r, followups, onPress }: { reading: TarotReading; foll
   const c = theme.c, ink = useInk(), { width } = useWindowDimensions();
   const names = r.cards.map((k) => tarotById(k.card.contentId)?.name).filter(Boolean) as string[], shown = r.cards.slice(0, 5), n = shown.length;
   const stars = useMemo(() => [[12, 22, 1], [84, 18, 1.4], [30, 60, 1], [70, 40, 1], [92, 70, 1]], []), sw = width - 32 - 36;
-  return <Pressable accessibilityRole="button" accessibilityLabel={`${dateLabel(r.date)}, ${spreadById(r.spreadId)?.name ?? r.spreadId}: ${r.question || names.join(', ')}`} onPress={onPress}
-    style={({ pressed }) => ({ gap: 7, paddingHorizontal: 16, paddingBottom: 14, borderRadius: 20, borderWidth: 1, borderColor: pressed ? mixColor(c.secondary, 0.6, c.border) : c.border, backgroundColor: c.surface, overflow: 'hidden', transform: [{ translateY: pressed ? -2 : 0 }] })}>
+  return <LinearGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{ borderRadius: 20, padding: 1 }}><Pressable accessibilityRole="button" accessibilityLabel={`${dateLabel(r.date)}, ${spreadById(r.spreadId)?.name ?? r.spreadId}: ${r.question || names.join(', ')}`} onPress={onPress}
+    style={({ pressed }) => ({ gap: 7, paddingHorizontal: 15, paddingBottom: 13, borderRadius: 19, backgroundColor: c.surface, overflow: 'hidden', opacity: pressed ? 0.9 : 1 })}>
     <View style={{ height: 150, marginHorizontal: -16, marginBottom: 6, flexDirection: 'row', justifyContent: 'center', alignItems: 'flex-end', zIndex: 1 }}>
       <CssGradient css={`radial-gradient(circle at 50% 105%, ${mixColor('#f2b44e', 0.26)}, transparent 70%), radial-gradient(circle at 50% 100%, ${mixColor(ink.a, 0.3)}, transparent 75%), linear-gradient(180deg, ${mixColor(ink.a, 0.1, c.surfaceSubtle)}, ${c.surface})`} style={{ position: 'absolute', inset: 0 }} />
       <Svg width={sw} height={150} style={{ position: 'absolute', left: 0, top: 0, opacity: 0.6 }}>{stars.map(([x, y, rr], i) => <Circle key={i} cx={(x! / 100) * sw} cy={(y! / 100) * 150} r={rr} fill={i === 1 ? '#ffe39a' : '#ffffff'} />)}</Svg>
@@ -133,7 +138,7 @@ function Entry({ reading: r, followups, onPress }: { reading: TarotReading; foll
     {(r.mood || r.tags?.length || followups > 0) ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 5, paddingTop: 4 }}>
       {[r.mood, ...(r.tags ?? []).slice(0, 3).map((t) => `#${t}`), followups > 0 ? `${followups} follow-up${followups === 1 ? '' : 's'}` : ''].filter(Boolean).map((t) => <View key={t} style={{ paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, backgroundColor: c.surfaceControl ?? c.surfaceSubtle }}><Text style={{ fontSize: 11.5, color: c.muted }}>{t}</Text></View>)}
     </View> : null}
-  </Pressable>;
+  </Pressable></LinearGradient>;
 }
 
 /** The Tarot invite card's art: three face-down cards fanned. */

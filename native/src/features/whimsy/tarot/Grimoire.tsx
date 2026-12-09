@@ -11,7 +11,7 @@ import { Chip } from '@native/components/Controls';
 import { MuseButton, MuseStar, mixColor } from '@native/components/MusePrimitives';
 import { CssGradient } from '@native/components/CssGradient';
 import { SolidChip } from '@native/features/mindspace/MindspaceArchive';
-import { SearchPill } from '@native/features/envision/compass/parts';
+import { DreamSearch } from '@native/features/whimsy/dreams/parts';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
 import { CardArt } from './CardArt';
@@ -35,17 +35,17 @@ export function GrimoireTab({ initialSection = 'All', initialQuery = '', initial
   const [row, setRow] = useState(width - 24);
   const col = (row - 12) / 2;
   return <View style={{ gap: 14 }}>
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-      {study ? <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ flex: 1, fontFamily: fonts.uiSemibold, fontSize: 11.5, letterSpacing: 1.2, color: c.muted }}>STUDY THE DECK · 78 CARDS</Text>
-        : <View style={{ flexBasis: '100%' }}><SearchPill label="Search all 78 cards" value={search} onChange={setSearch} placeholder="Search by title, keyword, or meaning…" /></View>}
-      <MuseButton height={42} selected={study} accessibilityLabel={study ? 'Exit Study Mode' : 'Study Mode'} onPress={() => { if (!study) setStudyCard(shuffleTarotDeck(false)[0]!.cardId); setStudy(!study); }} style={{ paddingHorizontal: 13 }}>
+    {/* Stacked, not a wrapping row: percentage flex-basis in a wrapped row squeezed the chips and search on iOS. */}
+    <View style={{ gap: 10 }}>
+      {study ? <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ fontFamily: fonts.uiSemibold, fontSize: 11.5, letterSpacing: 1.2, color: c.muted }}>STUDY THE DECK · 78 CARDS</Text>
+        : <DreamSearch label="Search all 78 cards" value={search} onChange={setSearch} placeholder="Search 78 cards by title, keyword, or meaning…" count={search || section !== 'All' ? cards.length : undefined} noun={['card', 'cards']} />}
+      <MuseButton height={42} selected={study} accessibilityLabel={study ? 'Exit Study Mode' : 'Study Mode'} onPress={() => { if (!study) setStudyCard(shuffleTarotDeck(false)[0]!.cardId); setStudy(!study); }} style={{ alignSelf: 'flex-start', paddingHorizontal: 13 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}><Icon name="focus" size={17} color={c.text} /><Text style={{ fontFamily: fonts.uiMedium, fontSize: 12.8, color: c.text }}>{study ? 'Exit Study Mode' : 'Study Mode'}</Text></View>
       </MuseButton>
-      {!study && <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexBasis: '100%' }} contentContainerStyle={{ gap: 6 }}>
-        {['All', ...tarotSections].map((s, i) => <SolidChip key={s} index={i} label={s} on={section === s} onPress={() => setSection(s)} />)}</ScrollView>}
+      {!study && <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingRight: 24 }}>
+        {['All', ...tarotSections].map((s, i) => <View key={s} style={{ flexShrink: 0 }}><SolidChip index={i} label={s} on={section === s} onPress={() => setSection(s)} /></View>)}</ScrollView>}
     </View>
     {study ? <Study cards={tarotCards} initialCardId={studyCard} /> : <>
-      <Text style={{ fontSize: 11.52, lineHeight: 17.28, color: c.muted }}>{cards.length} {cards.length === 1 ? 'card' : 'cards'}</Text>
       <View onLayout={(e) => setRow(e.nativeEvent.layout.width)} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
         {cards.map((card) => <LibraryCard key={card.id} card={card} width={col} onPress={() => openGrimoireEntry(card.id, { from: 'grimoire', q: search, section })} />)}
       </View>
