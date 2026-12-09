@@ -17,7 +17,8 @@ import { fonts } from '@native/theme/tokens';
 type RitualsView = ReturnType<ReturnType<typeof stores.rituals>['getSnapshot']>;
 
 /** components/MuseProgressRing.tsx: r=19 track in the divider, progress stroked start→end, value centred (.72rem). */
-export function ProgressRing({ value, goal, size = 44, children }: { value: number; goal: number; size?: number; children: React.ReactNode }) {
+/** `color`: inside a ritual group the progress stroke is the group's accent (Rituals.css .muse-ring-progress). */
+export function ProgressRing({ value, goal, size = 44, color, children }: { value: number; goal: number; size?: number; color?: string; children?: React.ReactNode }) {
   const { theme } = useTheme();
   const id = React.useId().replace(/:/g, '');
   const p = Number.isFinite(value) && goal > 0 ? Math.min(1, Math.max(0, value / goal)) : 0;
@@ -26,9 +27,9 @@ export function ProgressRing({ value, goal, size = 44, children }: { value: numb
       <Svg width={size} height={size} viewBox="0 0 44 44" style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}>
         <Defs><SvgGradient id={id} x1="0" y1="1" x2="1" y2="0"><Stop offset="0" stopColor={theme.c.progress1} /><Stop offset="1" stopColor={theme.c.progress3} /></SvgGradient></Defs>
         <Circle cx={22} cy={22} r={19} fill="none" stroke={theme.c.divider} strokeWidth={2.2} />
-        <Circle cx={22} cy={22} r={19} fill="none" stroke={`url(#${id})`} strokeWidth={2.2} strokeDasharray="119.38" strokeDashoffset={119.38 * (1 - p)} strokeLinecap="round" />
+        <Circle cx={22} cy={22} r={19} fill="none" stroke={color ?? `url(#${id})`} strokeWidth={2.2} strokeDasharray="119.38" strokeDashoffset={119.38 * (1 - p)} strokeLinecap="round" />
       </Svg>
-      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 1, maxWidth: size - 10 }}>{children}</View>
+      {children ? <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 1, maxWidth: size - 10 }}>{children}</View> : null}
     </View>
   );
 }
@@ -41,7 +42,12 @@ const orbValue = (v: number) => new Intl.NumberFormat('en-US', { notation: v >= 
  * missed = ×, upcoming = star (dashed), unknown = dashed, unlogged = a small ring. Checkboxes cycle on tap; other
  * types open the entry editor. Same reducer actions as the web.
  */
-export function RitualWeekCell({ ritual, date, today, accent, size = 44, view, onEdit }: { ritual: RitualDefinition; date: string; today: string; accent?: string; size?: number; view: RitualsView; onEdit: (ritual: RitualDefinition, date: string) => void }) {
+/**
+ * `row`: a group row on the Rituals page (RitualsWeek.css .muse-rg .muse-rg-row): a complete value shows only its
+ * check (value hidden, badge inline), the partial ring is 26px with no figures, upcoming is a plain 1.5px ring with
+ * nothing inside, and the category dot is 18px. Without it the cell is the Daily Edit / full-size cell.
+ */
+export function RitualWeekCell({ ritual, date, today, accent, size = 44, view, onEdit, row }: { ritual: RitualDefinition; date: string; today: string; accent?: string; size?: number; view: RitualsView; onEdit: (ritual: RitualDefinition, date: string) => void; row?: boolean }) {
   const { theme } = useTheme();
   const c = theme.c;
   const store = stores.rituals();
@@ -54,12 +60,16 @@ export function RitualWeekCell({ ritual, date, today, accent, size = 44, view, o
   const disabled = !view.loaded || !!view.error || connected || cell.status === 'upcoming';
   const edge = accent ?? c.primary;
   const complete = cell.status === 'complete';
-  const inner = complete ? (
+  const inner = row && complete && ritual.type !== 'category' ? <Icon name="check" size={14} color={c.completionInk} strokeWidth={2.4} />
+    : row && cell.status === 'partial' ? <ProgressRing value={cell.value!} goal={ritual.goal} size={26} color={accent} />
+    : row && cell.status === 'upcoming' ? null
+    : row && complete ? <View style={{ width: 18, height: 18, borderRadius: 9, backgroundColor: category?.color ?? edge, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: '#fff', fontFamily: fonts.uiBold, fontSize: rem(0.6) }}>{category?.label.slice(0, 1)}</Text></View>
+    : complete ? (
     ritual.type === 'category' ? <View style={{ width: size * 0.6, height: size * 0.6, borderRadius: 99, backgroundColor: category?.color ?? edge, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: '#fff', fontFamily: fonts.uiBold, fontSize: rem(0.72) }}>{category?.label.slice(0, 1)}</Text></View>
       : ritual.type === 'checkbox' ? <Icon name="check" size={Math.min(19, Math.round(size * 0.54))} color={c.completionInk} strokeWidth={2.2} />
         : <Text style={{ fontFamily: fonts.uiBold, fontSize: rem(0.85) * (size / 44), color: c.completionInk, textShadowColor: c.completionShadow, textShadowRadius: 2, textShadowOffset: { width: 0, height: 1 } }}>{orbValue(cell.value!)}</Text>
   ) : cell.status === 'partial' ? (
-    <ProgressRing value={cell.value!} goal={ritual.goal} size={size}><Text style={{ fontFamily: fonts.uiSemibold, fontSize: rem(0.72) * Math.min(1, size / 44), color: c.text }}>{orbValue(cell.value!)}</Text><Text style={{ fontFamily: fonts.ui, fontSize: rem(0.55), color: c.text }}>{ritual.type === 'duration' ? 'm' : ritual.unit.length <= 3 ? ritual.unit : ''}</Text></ProgressRing>
+    <ProgressRing value={cell.value!} goal={ritual.goal} size={size} color={accent}><Text style={{ fontFamily: fonts.uiSemibold, fontSize: rem(0.72) * Math.min(1, size / 44), color: c.text }}>{orbValue(cell.value!)}</Text><Text style={{ fontFamily: fonts.ui, fontSize: rem(0.55), color: c.text }}>{ritual.type === 'duration' ? 'm' : ritual.unit.length <= 3 ? ritual.unit : ''}</Text></ProgressRing>
   ) : cell.status === 'upcoming' ? <MuseStar size={15} />
     : cell.status === 'missed' ? <Icon name="close" size={16} color={c.muted} />
       // .muse-ritual-cell-control > span: clipped inside the orb (max-width 100%, ellipsis), never spilling past its edge.
@@ -73,9 +83,9 @@ export function RitualWeekCell({ ritual, date, today, accent, size = 44, view, o
   return (
     <SparkPressable sparkWhen={ritual.type === 'checkbox' && !complete} accessibilityRole="button" accessibilityLabel={`${ritual.name}, ${dateLabel(date)}: ${statusLabel}${connected ? '. Connected — edit the source record to change it.' : ''}`} disabled={disabled}
       onPress={() => { if (ritual.type === 'checkbox') { if (cell.status !== 'complete') success(); else tap(); record(null, true); } else { tap(); onEdit(ritual, date); } }}
-      style={{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', opacity: cell.status === 'upcoming' ? 0.65 : 1,
-        borderWidth: cell.status === 'partial' ? 0 : 1, borderStyle: dashed ? 'dashed' : 'solid',
-        borderColor: complete ? edge : cell.status === 'logged' ? c.selectedBorder : c.planningTaskBorder,
+      style={{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', opacity: cell.status === 'upcoming' && !row ? 0.65 : 1,
+        borderWidth: cell.status === 'partial' ? 0 : row ? 1.5 : 1, borderStyle: dashed && !(row && cell.status === 'upcoming') ? 'dashed' : 'solid',
+        borderColor: complete ? edge : row && cell.status === 'upcoming' ? mixColor(c.text, 0.22) : cell.status === 'logged' ? c.selectedBorder : c.planningTaskBorder,
         backgroundColor: complete || cell.status === 'partial' || dashed ? 'transparent' : cell.status === 'missed' ? c.surfaceSubtle : c.surfaceControl,
         // Rituals.css complete: the outer glow is 0 0 10px var(--wash-purple) (a CSS box-shadow, not a square RN shadow).
         ...(complete ? { boxShadow: `0 0 10px ${c.washSecondary}` } : null) }}>
@@ -98,7 +108,7 @@ export function RitualWeekCell({ ritual, date, today, accent, size = 44, view, o
         </View>
       ) : null}
       <View style={{ zIndex: 1, alignItems: 'center', justifyContent: 'center' }}>{inner}</View>
-      {complete && ritual.type !== 'checkbox' && ritual.type !== 'category' ? (
+      {complete && !row && ritual.type !== 'checkbox' && ritual.type !== 'category' ? (
         <View style={{ position: 'absolute', zIndex: 2, top: -2, right: -2, width: 17, height: 17, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: c.completionBadge, borderWidth: 1, borderColor: edge, boxShadow: `0 1px 3px ${c.completionShadow}` }}><Icon name="check" size={11} color={c.completionCheck} strokeWidth={2.4} /></View>
       ) : null}
     </SparkPressable>

@@ -20,6 +20,7 @@ import { fonts } from '@native/theme/tokens';
 import type { MuseTone } from '@native/theme/mark';
 import { openModule } from '@native/navigation/openModule';
 import { chartOf } from '@native/features/today/DailyCard';
+import { accentColor } from '@native/theme/accent';
 import { RitualEntryEditor, RitualWeekCell } from './RitualCell';
 import { RitualEditor } from './RitualsScreen';
 import { RitualTracker } from './RitualTracker';
@@ -246,6 +247,10 @@ function GroupCard({ group, reordering, view, week, date, today, archived, onAct
   const c = theme.c;
   const state = view.state;
   const [start, end] = groupColors(theme, group);
+  const custom = group.gradient && typeof group.gradient !== 'string' ? (group.gradient.colors.filter(Boolean) as string[]) : null;
+  const side = (custom && custom.length >= 2 ? custom : [start, end]) as [string, string, ...string[]];
+  // The completion orbs use the group's accent (Rituals.css --organization-accent), not its gradient.
+  const accent = accentColor(theme, group.accent);
   const rituals = state.rituals.filter((r) => r.groupId === group.id && (archived ? r.status === 'archived' : r.status !== 'archived'));
   const goals = weekDailyGoals(state, rituals, week, today), pct = goals.total ? Math.round((goals.done / goals.total) * 100) : 0;
   const tone = (({ primary: 1, secondary: 5, pop: 2, warm: 4, info: 6 } as Record<string, MuseTone>)[group.accent] ?? 1);
@@ -281,16 +286,19 @@ function GroupCard({ group, reordering, view, week, date, today, archived, onAct
                       ) : null}
                     </View>
                   </View>
-                  <View style={{ width: 48, alignItems: 'center' }}><RitualWeekCell ritual={r} date={date} today={today} accent={start} size={34} view={view} onEdit={onEntry} /></View>
+                  <View style={{ width: 48, alignItems: 'center' }}><RitualWeekCell row ritual={r} date={date} today={today} accent={accent} size={34} view={view} onEdit={onEntry} /></View>
                 </View>
               );
   };
   return (
     <LinearGradient colors={[mixColor(start, 0.85), mixColor(end, 0.45), mixColor(start, 0.28)]} locations={[0, 0.45, 1]} start={{ x: 0, y: 0.3 }} end={{ x: 1, y: 0.7 }} style={{ borderRadius: webRadius.card, padding: 1 }}>
-      <View accessibilityLabel={group.name} style={{ borderRadius: webRadius.card - 1, overflow: 'hidden', backgroundColor: c.surface, paddingTop: 12, paddingRight: 14, paddingBottom: 10, paddingLeft: 20 }}>
-        <LinearGradient colors={[start, end]} style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 7 }} />
+      <View accessibilityLabel={group.name} style={{ borderRadius: webRadius.card - 1, overflow: 'hidden', backgroundColor: c.planningContainer, paddingTop: 12, paddingRight: 14, paddingBottom: 10, paddingLeft: 20 }}>
+        {/* RitualsWeek.css .muse-rg::before: a 7px side border in the group's chosen gradient, top to bottom through
+            every chosen colour, glowing in its first colour. */}
+        <LinearGradient colors={side} style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 7, boxShadow: `0 0 16px ${mixColor(start, 0.6)}` }} />
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 12, rowGap: 8, minHeight: 44 }}>
-          <IconTile name={group.icon} size={34} tone={tone} />
+          {/* .muse-rg .muse-rg-mark: the mark wears the group's own gradient (--mark-a/--mark-b = ritual gradient). */}
+          <IconTile name={group.icon} size={34} tone={tone} pair={[start, end]} />
           <Text accessibilityRole="header" style={{ flex: 1, fontFamily: fonts.editorial, fontSize: rem(1.25), lineHeight: rem(1.25) * 1.2, color: c.text }}>{group.name}</Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             {!archived ? <MuseButton accessibilityLabel={`Add a ritual to ${group.name}`} style={{ width: 34, height: 34, minHeight: 34 }} onPress={onAdd}><Icon name="plus" size={15} color={c.text} /></MuseButton> : null}
