@@ -240,3 +240,36 @@ Worktree `Muse-native-functional`. Nothing pushed, merged or deployed; no hosted
   - The web RoutineEditor's full layout.
 - **Shared files touched:** `components/*` is untouched in this batch. Changed shared files: `data/sampleBackend.ts` (series seed), `features/books/sampleCatalog.ts`, and web routes `app/api/account/{export,delete}/route.ts`.
 - **Verified:** native typecheck. Browser preview at 390px with populated samples: series page (list/grid, TBR add, Read opening Finish Book, Series search tab), export and delete drawer, routine runner (checkbox steps, timer, summary), and Spaces (settings, add a card from templates, appearance editor, save-template dialog). **Not verified:** a physical iPhone, account mode against Staging, and haptics (they only fire on a device).
+
+## Side-by-side pass (Dec 8, night, after Stephanie's phone review)
+
+**Her phone was on the wrong server.** The tunnel on port 8127 serves Codex's Muse-app tree, which has none of the functional-closeout work. This worktree's tunnel is port 8135. A quick check that you are on the right one: Settings → Privacy shows **Export my data**.
+
+**Method.** The Production references are the real web components rendered with the same sample records and the real CSS and fonts at 390px: `HomeV3` for the dashboard, and `ReadingPlans` for the plan in both gallery and list. Computed styles were read from those renders, then ported.
+
+- **Books dashboard** (`8d9be1c`):
+  - Goals, Up next and Recent activity follow DashV3.css on a phone: 32px goal icons on a 14% accent fill, and a plain Today row until a daily goal exists.
+  - Up next has month-tinted blank covers with Next and month tags, and light-pink dashed Plan a book slots.
+  - Recent rows are surface-subtle with the glass border.
+  - The streak strip is slightly more compact than Production's 59px, at her request.
+- **Goal sheets:**
+  - New goal is the web's NewGoalSheet (ideas, timeframe, period, number, every month) and saves like `Bookshelf.saveGoalDraft`.
+  - Goal and daily goal now open as compact bottom panels via the new `MuseDrawer compact` prop.
+  - The "undefined is not a function" she hit is on the old server (Codex's tree has a different daily goal sheet). Here, the save works in the browser preview. It has not been verified on a phone.
+- **IconTile** (shared): the top hairline moved inside. On iOS, a top-only border on a rounded gradient drops the rounded clip, which showed square corners on the tab icons.
+- **Reading Plan** (`16ae5fd`):
+  - Cards use the theme's gradient edge and Production's two radial washes, so the lineup is mostly white, not green.
+  - Blank covers take the status colour. The Add a book tile and the Other months rows follow the month ink.
+  - List rows put the drag handle on the left via the new `DraggableList handleInRow`.
+  - The This year / streak / reads row is removed (her decision: the Atlas has those numbers).
+- **Mindspace** (`39b5998`): `MindspaceArchive`, `SearchPlus` and `FilterPill` put Sticky Board and Spaces each in one archive container: hero, search with + beside it, filters, tools, then the cards.
+- **Book page:** the progress numeral is no longer clipped (no nested 24pt Text in 14pt Text).
+- **Packages:** `expo-audio ~58.0.12` and `react-native-view-shot 6.1.1` are added to `native/package.json` and copied into the shared `node_modules`. The lockfile is not regenerated (no `npm install` was run against the shared tree). Neither package is wired up yet.
+
+**Shared files touched:** `components/MuseDrawer.tsx` (compact), `components/Icon.tsx` (IconTile highlight), `components/DraggableList.tsx` (handleInRow), `native/package.json`.
+
+**Still open from her list:**
+- Library and Reading Atlas (the book details under each cover) have not had the side-by-side pass.
+- Book details is close but not compared line by line.
+- Sounds and image saving are not wired yet.
+- Sample mode searches only the small sample catalog; live catalog search needs account mode.
