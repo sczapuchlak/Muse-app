@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
-import { Pressable, TextInput, View } from 'react-native';
+import { Keyboard, Modal, Pressable, ScrollView, TextInput, View, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { emotionalRecords } from '@/lib/data/daily-store';
 import { emptyCheckIn, type MoodPeriod } from '@/lib/mood';
@@ -11,7 +12,6 @@ import type { EmotionQuadrant } from '@/lib/models';
 import { Text } from '@native/components/Text';
 import { Icon } from '@native/components/Icon';
 import { success, tap } from '@native/components/Controls';
-import { Sheet } from '@native/components/Screen';
 import { MuseButton, TOUCH, mixColor, rem, webRadius } from '@native/components/MusePrimitives';
 import { useDay } from '@native/data/hooks';
 import { useProfile } from '@native/data/session';
@@ -76,7 +76,8 @@ export function MoodCard({ date }: { date: string }) {
   const selected = record.emotionIds.flatMap((id) => recordedFeeling(id, record.feelings, catalog) ?? []);
   const recentIds = useMemo(() => [...new Set([...mood.records].sort((a, b) => (b.updatedAt ?? b.date).localeCompare(a.updatedAt ?? a.date)).flatMap((r) => r.emotionIds))].slice(0, 12), [mood.records]);
   const [picking, setPicking] = useState(false);
-  const [influencing, setInfluencing] = useState(false);
+  const [influencing, setInfluencing] = useState<Anchor | null>(null);
+  const influenceRef = React.useRef<React.ComponentRef<typeof View>>(null);
   useEffect(() => { void (store as unknown as { loadInfluences?: () => Promise<void> }).loadInfluences?.(); }, [store]);
   const toggle = (id: string) => {
     if (record.emotionIds.includes(id)) { update(deselectFeeling(record, id)); return; }
@@ -120,12 +121,12 @@ export function MoodCard({ date }: { date: string }) {
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>{label('What might be shaping it?')}<Text style={{ fontFamily: fonts.ui, fontSize: rem(0.72), color: c.muted }}>{record.causeTagIds.length}/3</Text></View>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
           {record.causeTagIds.map((id) => { const name = snapshot.influences.find((t) => t.id === id)?.name ?? ''; return chip(id, <Text style={{ fontFamily: fonts.uiMedium, fontSize: rem(0.75), color: c.selectedText }}>{name}</Text>, () => update({ causeTagIds: record.causeTagIds.filter((x) => x !== id) }), `Remove influence ${name}`); })}
-          {add('Influence', () => setInfluencing(true))}
+          <View ref={influenceRef} collapsable={false}>{add('Influence', () => influenceRef.current?.measureInWindow((x, y, w, h) => setInfluencing({ x, y, w, h })))}</View>
         </View>
       </Step>
       <Step n={3} last><MoodWhy date={date} mood={mood} feelings={selected.map((e) => e.name)} /></Step></View>
       <FeelingPicker visible={picking} onClose={() => setPicking(false)} selectedIds={record.emotionIds} recentIds={recentIds} onToggle={toggle} selectedQuadrants={Object.fromEntries((record.feelings ?? []).map(f => [f.id,f.quadrant]))} onSelect={(e,q) => update(selectFeeling(record,e,q,catalog))} />
-      <InfluenceSheet visible={influencing} onClose={() => setInfluencing(false)} influences={influences} chosen={record.causeTagIds}
+      <InfluencePanel anchor={influencing} onClose={() => setInfluencing(null)} influences={influences} chosen={record.causeTagIds}
         onToggle={(id) => update({ causeTagIds: record.causeTagIds.includes(id) ? record.causeTagIds.filter((x) => x !== id) : [...record.causeTagIds, id].slice(0, 3) })}
         onCreate={async (name) => { const id = await (store as unknown as { createInfluence: (n: string) => Promise<string | undefined> }).createInfluence(name); if (id) update({ causeTagIds: [...record.causeTagIds, id].slice(0, 3) }); }} />
     </DailyCard>
@@ -152,7 +153,9 @@ function MoodWhy({ date, mood, feelings }: { date: string; mood: ReturnType<type
         <Pressable accessibilityRole="button" onPress={() => { tap(); setTurn((t) => t + 1); }} hitSlop={6} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 32, paddingHorizontal: 12 }}><Icon name="sparkle" size={13} color={c.text} /><Text style={{ fontFamily: fonts.uiMedium, fontSize: rem(0.78), color: c.text }}>Another prompt</Text></Pressable>
       </View>
       {shaping.length ? <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.72), color: c.muted }}>Shaped by {list(shaping)}</Text> : null}
-      <Text style={{ marginTop: 2, fontFamily: fonts.displayRegular, fontSize: rem(1.1), lineHeight: rem(1.1) * 1.35, color: c.text }}>{prompt}</Text>
+      {/* Mood.css: .muse-mood-why .muse-reflection-editor .editor-label (.95rem, foreground) outranks the 1.1rem
+          .mood-card prompt rule, so the editorial italic prompt renders at .95rem. */}
+      <Text style={{ marginTop: 2, fontFamily: fonts.editorialItalic, fontSize: rem(0.95), lineHeight: rem(0.95) * 1.35, color: c.text }}>{prompt}</Text>
       <TextInput multiline value={value} onChangeText={setDraft} accessibilityLabel={prompt} placeholder="A line or two is plenty…" placeholderTextColor={c.muted} maxLength={4000}
         style={{ minHeight: 84, padding: 12, borderRadius: webRadius.control, borderWidth: 1, borderColor: c.divider, backgroundColor: c.surfaceSubtle, color: c.text, fontFamily: fonts.ui, fontSize: rem(0.92), textAlignVertical: 'top' }} />
       {dirty ? <View style={{ flexDirection: 'row', gap: 8 }}><MuseButton label="Save reflection" selected onPress={() => { update({ reflection: draft ?? '' }); setDraft(null); success(); }} /><MuseButton label="Discard" onPress={() => setDraft(null)} /></View> : null}
@@ -160,26 +163,56 @@ function MoodWhy({ date, mood, feelings }: { date: string; mood: ReturnType<type
   );
 }
 
-function InfluenceSheet({ visible, onClose, influences, chosen, onToggle, onCreate }: { visible: boolean; onClose: () => void; influences: { id: string; name: string }[]; chosen: string[]; onToggle: (id: string) => void; onCreate: (name: string) => Promise<void> }) {
+type Anchor = { x: number; y: number; w: number; h: number };
+/**
+ * MoodInfluences.tsx's GlassPopover "Explore influences": a small 320px glass panel beside the + Influence button (not a
+ * full screen): "What might be shaping it? · up to 3", the search field, the choices in a list that scrolls past 290px,
+ * and a footer with + Create "…" and Done. It opens below the button, or above it when there is more room there.
+ */
+function InfluencePanel({ anchor, onClose, influences, chosen, onToggle, onCreate }: { anchor: Anchor | null; onClose: () => void; influences: { id: string; name: string }[]; chosen: string[]; onToggle: (id: string) => void; onCreate: (name: string) => Promise<void> }) {
   const { theme } = useTheme();
   const c = theme.c;
-  const [query, setQuery] = useState(''), [error, setError] = useState(''), [creating, setCreating] = useState(false);
+  const win = useWindowDimensions(), insets = useSafeAreaInsets();
+  const [query, setQuery] = useState(''), [error, setError] = useState(''), [creating, setCreating] = useState(false), [height, setHeight] = useState(0), [keyboard, setKeyboard] = useState(0);
+  useEffect(() => { if (!anchor) { setQuery(''); setError(''); setHeight(0); } }, [anchor]);
+  useEffect(() => { const a = Keyboard.addListener('keyboardWillShow', (e) => setKeyboard(e.endCoordinates.height)), b = Keyboard.addListener('keyboardWillHide', () => setKeyboard(0)); return () => { a.remove(); b.remove(); }; }, []);
   const results = influences.filter((t) => t.name.toLowerCase().includes(query.trim().toLowerCase()));
   const canCreate = !!query.trim() && !influences.some((t) => t.name.toLowerCase() === query.trim().toLowerCase());
+  const width = Math.min(320, win.width - 24);
+  const floor = win.height - Math.max(insets.bottom, keyboard) - 10;
+  const below = anchor ? floor - (anchor.y + anchor.h + 6) : 0, above = anchor ? anchor.y - insets.top - 16 : 0;
+  const top = !anchor ? 0 : height && height > below && above > below ? Math.max(insets.top + 10, anchor.y - height - 6) : Math.min(anchor.y + anchor.h + 6, floor - (height || 0));
   return (
-    <Sheet visible={visible} title="Explore influences" onClose={onClose} onDone={onClose} doneLabel="Done">
-      <Text style={{ fontFamily: fonts.uiMedium, fontSize: rem(0.8), color: c.text }}>What might be shaping it? · up to 3</Text>
-      <TextInput value={query} onChangeText={setQuery} maxLength={50} placeholder="Find or create an influence…" placeholderTextColor={c.muted} accessibilityLabel="Search influences"
-        style={{ minHeight: TOUCH, paddingHorizontal: 12, borderRadius: webRadius.control, borderWidth: 1, borderColor: c.divider, backgroundColor: c.surfaceSubtle, color: c.text, fontFamily: fonts.ui, fontSize: rem(1) }} />
-      <View style={{ gap: 4 }}>
-        {results.map((t) => { const on = chosen.includes(t.id); return (
-          <Pressable key={t.id} accessibilityRole="button" accessibilityState={{ selected: on }} disabled={chosen.length >= 3 && !on} onPress={() => onToggle(t.id)}
-            style={{ minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, borderRadius: webRadius.control, borderWidth: 1, borderColor: on ? c.selectedBorder : 'transparent', opacity: chosen.length >= 3 && !on ? 0.45 : 1 }}>
-            <Text style={{ flex: 1, fontFamily: fonts.ui, fontSize: rem(0.88), color: c.text }}>{t.name}</Text>{on ? <Icon name="check" size={14} color={c.selectedText} /> : null}
-          </Pressable>); })}
-      </View>
-      {error ? <Text accessibilityRole="alert" variant="meta" tone="muted">{error}</Text> : null}
-      {canCreate ? <MuseButton label={`+ Create “${query.trim().slice(0, 50)}”`} disabled={creating || chosen.length >= 3} onPress={async () => { setCreating(true); setError(''); try { await onCreate(query); setQuery(''); } catch { setError('Could not create this influence. Please try again.'); } finally { setCreating(false); } }} /> : null}
-    </Sheet>
+    <Modal visible={!!anchor} transparent animationType="fade" onRequestClose={onClose}>
+      <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityLabel="Close influences" />
+      {anchor ? (
+        <View accessibilityLabel="Explore influences" onLayout={(e) => setHeight(e.nativeEvent.layout.height)}
+          style={{ position: 'absolute', left: Math.max(12, Math.min(anchor.x, win.width - width - 12)), top, width, maxHeight: Math.max(220, Math.max(below, above)), opacity: height ? 1 : 0, borderRadius: 16, borderWidth: 1, borderColor: c.border, backgroundColor: c.background, overflow: 'hidden', boxShadow: `0 8px 18px rgba(0,0,0,${theme.dark ? 0.45 : 0.16})` }}>
+          {/* GlassPopover.css on a phone: the floating background laid over the solid page background, so nothing shows through. */}
+          <View style={{ flexShrink: 1, padding: 12, gap: 8, backgroundColor: c.surfaceRaised }}>
+          <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.78), color: c.muted }}>What might be shaping it? · up to 3</Text>
+          <TextInput value={query} onChangeText={setQuery} maxLength={50} placeholder="Find or create an influence…" placeholderTextColor={c.muted} accessibilityLabel="Search influences" returnKeyType="search"
+            style={{ minHeight: 40, paddingHorizontal: 12, borderRadius: webRadius.control, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceControl, color: c.text, fontFamily: fonts.ui, fontSize: rem(0.88) }} />
+          <ScrollView keyboardShouldPersistTaps="handled" style={{ maxHeight: 290, flexGrow: 0 }} contentContainerStyle={{ gap: 4 }}>
+            {results.map((t) => { const on = chosen.includes(t.id), off = chosen.length >= 3 && !on; return (
+              <Pressable key={t.id} accessibilityRole="button" accessibilityState={{ selected: on, disabled: off }} disabled={off} onPress={() => { tap(); onToggle(t.id); }}
+                style={({ pressed }) => ({ minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingVertical: 8, paddingHorizontal: 12, borderRadius: webRadius.control, borderWidth: 1, borderColor: on ? c.selectedBorder : c.border, backgroundColor: pressed ? c.washSecondary : c.surfaceControl, opacity: off ? 0.45 : 1 })}>
+                <Text style={{ flex: 1, fontFamily: fonts.ui, fontSize: rem(0.88), color: c.text }}>{t.name}</Text>{on ? <Icon name="check" size={14} color={c.selectedText} /> : null}
+              </Pressable>); })}
+          </ScrollView>
+          {error ? <Text accessibilityRole="alert" style={{ fontFamily: fonts.ui, fontSize: rem(0.72), color: c.muted }}>{error}</Text> : null}
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginTop: 4, paddingTop: 8, borderTopWidth: 1, borderTopColor: c.divider }}>
+            {canCreate ? (
+              <Pressable accessibilityRole="button" disabled={creating || chosen.length >= 3} onPress={async () => { if (creating) return; setCreating(true); setError(''); try { await onCreate(query); setQuery(''); } catch { setError('Could not create this influence. Please try again.'); } finally { setCreating(false); } }}
+                style={{ minHeight: 38, justifyContent: 'center', paddingHorizontal: 4, flexShrink: 1, opacity: creating || chosen.length >= 3 ? 0.45 : 1 }}>
+                <Text numberOfLines={1} style={{ fontFamily: fonts.uiMedium, fontSize: rem(0.8), color: c.text }}>+ Create “{query.trim().slice(0, 50)}”</Text>
+              </Pressable>
+            ) : <View />}
+            <MuseButton label="Done" height={38} onPress={onClose} />
+          </View>
+          </View>
+        </View>
+      ) : null}
+    </Modal>
   );
 }
