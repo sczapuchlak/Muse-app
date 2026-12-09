@@ -16,7 +16,7 @@ function Star({on,index,enabled,path,color,transform,filter,children}:{on:boolea
  React.useEffect(()=>{entrance.setValue(1);glow.setValue(.75);if(!enabled||!on)return;entrance.setValue(0);
  const appear=Animated.sequence([Animated.delay(index*60),Animated.timing(entrance,{toValue:1,duration:560,easing:Easing.bezier(.2,.8,.2,1),useNativeDriver:false})]);
  const sparkle=Animated.sequence([Animated.delay(index*350+400),Animated.loop(Animated.sequence([Animated.timing(glow,{toValue:1,duration:1200,easing:Easing.inOut(Easing.ease),useNativeDriver:false}),Animated.timing(glow,{toValue:.75,duration:1200,easing:Easing.inOut(Easing.ease),useNativeDriver:false})]),{iterations:3})]);appear.start();sparkle.start();return()=>{appear.stop();sparkle.stop();};},[enabled,on,index,entrance,glow]);
- return <AnimatedG opacity={entrance}>{children}{on?<AnimatedPath d={path} transform={transform} fill={color} filter={filter} opacity={glow}/>:null}<Path d={path} transform={transform} fill={color}/></AnimatedG>;
+ return <AnimatedG opacity={entrance} transform={entrance.interpolate({inputRange:[0,1],outputRange:['translate(0 3)','translate(0 0)']})}>{children}{on?<AnimatedPath d={path} transform={transform} fill={color} filter={filter} opacity={glow}/>:null}<Path d={path} transform={transform} fill={color}/></AnimatedG>;
 }
 /** Original JournalArt.tsx geometry and JournalArt.css paints, drawn with native SVG. */
 export function JournalSky({kind,start,end,written,today,counts=[],goal=false}:{kind:Period;start:string;end:string;written:ReadonlySet<string>;today:string;counts?:number[];goal?:boolean}){

@@ -106,6 +106,7 @@ const MAP = {
   cardInk: ['--tone-card-ink', '--foreground'], cardMuted: ['--tone-card-muted', '--text-muted'], cardAccent: ['--tone-card-accent', '--ink-purple'],
   cardIcon1: ['--tone-card-icon-1', '--icon-gradient-start'], cardIcon2: ['--tone-card-icon-2', '--icon-gradient-middle'], cardIcon3: ['--tone-card-icon-3', '--icon-gradient-end'],
   cardChart1: ['--tone-card-chart-1', '--chart-1'], cardChart2: ['--tone-card-chart-2', '--chart-2'], cardChart3: ['--tone-card-chart-3', '--chart-3'],
+  cardChart4: ['--tone-card-chart-4', '--chart-4'], cardChart5: ['--tone-card-chart-5', '--chart-5'], cardChart6: ['--tone-card-chart-6', '--chart-6'], cardChart7: ['--tone-card-chart-7', '--chart-7'], cardChart8: ['--tone-card-chart-8', '--chart-8'],
   planningContainer: ['--frosted-planning-container-background', '--planning-container-background'], planningTask: ['--frosted-planning-task-background', '--planning-task-background'], planningTaskBorder: ['--planning-task-border', '--divider'],
   edge1: ['--hover-start', '--accent-aqua'], edge2: ['--hover-middle', '--accent-purple'], edge3: ['--hover-end', '--accent-pink'],
   completionInk: ['--completion-ink'], completionBadge: ['--completion-badge'], completionCheck: ['--completion-check'], completionHighlight: ['--completion-highlight'], completionShadow: ['--completion-shadow'],

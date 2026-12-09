@@ -238,7 +238,7 @@ export function TagDialog({ state, tag, onClose }: { state: JournalState; tag: T
 }
 
 /** MemoryCard: one memory, pending or known: its words, category, where it applies, where it came from, actions. */
-export function MemoryCard({ state, m }: { state: JournalState; m: Memory }) {
+export function MemoryCard({ state, m,onOpenSource }: { state: JournalState; m: Memory;onOpenSource?:(id:string)=>void }) {
   const { theme } = useTheme();
   const ink = useInk();
   const pending = m.status === 'suggested';
@@ -262,7 +262,7 @@ export function MemoryCard({ state, m }: { state: JournalState; m: Memory }) {
         <ChoiceMenu label="Category" value={m.kind} options={memoryKinds.map((k) => ({ id: k, label: memoryKindLabel[k] }))} onSelect={(id) => void save({ kind: id })} style={{maxWidth:'100%'}} />
         <ChoiceMenu label="Where it applies" value={m.journalId ?? ''} options={[{ id: '', label: 'Every shared journal' }, ...state.journals.map((x) => ({ id: x.id, label: `Only ${x.name}` }))]} onSelect={(id) => void save({ journalId: id || null })} style={{maxWidth:'100%'}} />
       </View>
-      <Note>{source ? `${m.source === 'ai' ? 'Suggested from' : 'From'} “${entryTitle(source)}” · ${formatShort(source.localDate)}` : m.source === 'ai' ? 'Suggested by AI' : 'Added by you'}</Note>
+      {source&&onOpenSource?<Pressable accessibilityRole="link" onPress={()=>onOpenSource(source.id)} style={{minHeight:44,justifyContent:'center'}}><Text variant="meta" tone="link" style={{textDecorationLine:'underline'}}>{m.source==='ai'?'Suggested from':'From'} “{entryTitle(source)}” · {formatShort(source.localDate)}</Text></Pressable>:<Note>{source ? `${m.source === 'ai' ? 'Suggested from' : 'From'} “${entryTitle(source)}” · ${formatShort(source.localDate)}` : m.source === 'ai' ? 'Suggested by AI' : 'Added by you'}</Note>}
       {same ? <Note>Muse already knows this, word for word.</Note> : null}
       {similar ? <Text variant="meta" tone="muted">Close to something Muse already knows: “{similar.body}”. <Text variant="meta" tone="link" onPress={() => void J.saveMemory(state, { ...similar, body: (editing ? text : m.body).trim() }).then((ok) => ok && J.deleteMemory(m.id))}>Replace it with this</Text></Text> : null}
       <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>

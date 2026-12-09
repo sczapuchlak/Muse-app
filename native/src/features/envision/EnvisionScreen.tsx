@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import {type ScrollViewInstance} from 'react-native';
 import { ModuleNav } from '@native/components/ModuleNav';
 import { Screen } from '@native/components/Screen';
 import { useToday } from '@native/data/hooks';
@@ -21,9 +22,10 @@ export function EnvisionScreen() {
   const [tab, setTab] = useState<Tab>(tabs.find((t) => t.value === params.view)?.value ?? 'aspirations');
   useEffect(() => { const v = tabs.find((t) => t.value === params.view)?.value; if (v) setTab(v); }, [params.view]);
   const today = useToday();
+  const scroll=useRef<ScrollViewInstance>(null);
   return (
-    <Screen title="Envision" back toolbar={<ModuleNav ns="envision" value={tab} onChange={setTab} tabs={tabs.map((t) => ({ id: t.value, label: t.label, icon: t.value === 'aspirations' ? 'constellation' : t.value === 'vision-boards' ? 'palette' : t.value === 'bucket' ? 'map' : 'compass' }))} />}>
-      {tab === 'aspirations' ? <LifeAtlas today={today} onOpenStory={(kind, id) => { setTab('inner-compass'); router.setParams({ view: 'inner-compass', realm: kind === 'chapter' ? 'chapters' : 'experiences', chapter: kind === 'chapter' && id ? id : '', experience: kind === 'experience' && id ? id : '', collection: '', d: '' }); }} />
+    <Screen title="Envision" scrollViewRef={scroll} back toolbar={<ModuleNav ns="envision" value={tab} onChange={setTab} tabs={tabs.map((t) => ({ id: t.value, label: t.label, icon: t.value === 'aspirations' ? 'constellation' : t.value === 'vision-boards' ? 'palette' : t.value === 'bucket' ? 'map' : 'compass' }))} />}>
+      {tab === 'aspirations' ? <LifeAtlas today={today} focusAreaId={params.area} onFocusArea={y=>scroll.current?.scrollTo({y:Math.max(0,y-8),animated:false})} onOpenStory={(kind, id) => { setTab('inner-compass'); router.setParams({ view: 'inner-compass', realm: kind === 'chapter' ? 'chapters' : 'experiences', chapter: kind === 'chapter' && id ? id : '', experience: kind === 'experience' && id ? id : '', collection: '', d: '' }); }} />
         : tab === 'vision-boards' ? <VisionBoards today={today} openId={params.board || null} onOpen={(id) => router.setParams({ view: 'vision-boards', board: id ?? '' })} />
         : tab === 'bucket' ? <BucketList today={today} />
         : <InnerCompass key={`${params.realm ?? ''}|${params.chapter ?? ''}|${params.experience ?? ''}|${params.collection ?? ''}|${params.d ?? ''}`} today={today} initial={{ realm: params.realm, space: params.space, d: params.d }}

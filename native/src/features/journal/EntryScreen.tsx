@@ -11,11 +11,14 @@ import { Text } from '@native/components/Text';
 import { Button, Chip, Field, IconButton, Row, tap } from '@native/components/Controls';
 import {pickJournalPhotos,uploadJournalPhoto,type JournalPhoto} from './media';
 import {PrivatePhoto} from '@native/features/mindspace/media';
+import {receiveSavedDiscovery} from '@native/features/envision/compass/store';
 import {saveDiscovery} from '@/lib/inner-compass/persistence';
 import {blankDiscovery} from '@/lib/inner-compass/model';
 import {categories,categoryInfo,type Category} from '@/lib/inner-compass/categories';
 import {ChoiceMenu} from '@native/components/MusePrimitives';
 import {useCelebrate} from '@native/components/NativeCelebrations';
+import {EntryContext,useEntryProvenance} from './EntryContext';
+import {EntryPhotos} from './EntryPhotos';
 import {EntryAnalysis} from './EntryAnalysis';
 import {MuseSegmented} from '@native/components/MuseSegmented';
 import {GuidedEntry} from './GuidedEntry';
@@ -44,8 +47,8 @@ const short = (c: { name: string } | null | undefined) => c?.name.replace(/^The 
  * Route: /journal/<id> for an entry, /journal/new?journal=<id> for a fresh page (created on first send, or by
  * the companion's greeting when "start new entries with a greeting" is on — the web's rule).
  */
-export type EntryParams={id:string;journal?:string;text?:string;date?:string};
-export function EntryScreen({initial,initialPhotos,embedded=false,onClose,onFilter,onFinished}:{initial?:EntryParams;initialPhotos?:JournalPhoto[];embedded?:boolean;onClose?:()=>void;onFilter?:(id:string)=>void;onFinished?:(c:Conversation)=>void}={}) {
+export type EntryParams={id:string;journal?:string;text?:string;date?:string;continueFrom?:string;highlight?:string;message?:string};
+export function EntryScreen({initial,initialPhotos,embedded=false,onClose,onFilter,onFinished,onOpenEntry,onContinue}:{initial?:EntryParams;initialPhotos?:JournalPhoto[];embedded?:boolean;onClose?:()=>void;onFilter?:(id:string)=>void;onFinished?:(c:Conversation)=>void;onOpenEntry?:(id:string)=>void;onContinue?:(c:Conversation)=>void}={}) {
   const routeParams=useLocalSearchParams<EntryParams>();
   const params=initial??routeParams;
   const goBack=()=>onClose?onClose():router.back();
@@ -57,7 +60,11 @@ export function EntryScreen({initial,initialPhotos,embedded=false,onClose,onFilt
   const [convId, setConvId] = useState<string | null>(params.id === 'new' ? null : params.id);
   const conv = state?.conversations.find((x) => x.id === convId) ?? null;
   const journal = state ? (state.journals.find((j) => j.id === (conv?.journalId ?? params.journal)) ?? primaryJournal(state)) : null;
-  const guideSource=!conv&&journal?.guided?state?.guides.find(g=>g.id===journal.defaultGuideId)??null:null;
+  const [pendingReference,setPendingReference]=useState(params.continueFrom??null);
+  const provenance=useEntryProvenance(conv);
+  const openEntry=(id:string)=>onOpenEntry?onOpenEntry(id):router.push({pathname:'/journal/[id]',params:{id}});
+  const continueEntry=(c:Conversation)=>onContinue?onContinue(c):router.replace({pathname:'/journal',params:{continue:c.id}});
+  const guideSource=!conv&&!pendingReference&&journal?.guided?state?.guides.find(g=>g.id===journal.defaultGuideId)??null:null;
   const guide=conv?.guideSnapshot??(guideSource?snapshotOf(guideSource):null);
   const [guideState,setGuideState]=useState<GuideState>(conv?.guideState??{});
   const guideRef=useRef(guideState);guideRef.current=guideState;
@@ -90,6 +97,9 @@ export function EntryScreen({initial,initialPhotos,embedded=false,onClose,onFilt
   const [note, setNote] = useState('');
   const [sheet, setSheet] = useState<null | 'companion' | 'details'>(null);
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const messageViews=useRef<Record<string,React.ComponentRef<typeof View>|null>>({}),scrollOffset=useRef(0),focused=useRef(''),highlightView=useRef<React.ComponentRef<typeof View>|null>(null);
+  function focusRequested(){const mark=state?.bookmarks.find(b=>b.id===params.highlight),id=params.message??mark?.messageId;const message=messages.find(m=>m.id===id),anchored=mark&&message?anchorHighlight(message.body,mark):null,target=anchored?highlightView.current:messageViews.current[id??''];if(!id||focused.current===id||!target)return;requestAnimationFrame(()=>{scroll.current?.measureInWindow((_x,top)=>{target.measureInWindow((_mx,y,_w,h)=>{if(h>0&&scroll.current){focused.current=id;scroll.current.scrollTo({y:Math.max(0,scrollOffset.current+y-top-12),animated:false});}});});});}
+  useEffect(()=>{if(loaded)focusRequested();},[loaded,messages.length,params.message,params.highlight]);
   const draftTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const creating = useRef<Promise<Conversation | null> | null>(null);
   const greeted = useRef(false);
@@ -111,7 +121,7 @@ export function EntryScreen({initial,initialPhotos,embedded=false,onClose,onFilt
     if (params.id !== 'new' || greeted.current || !state || !ai || !journal) return;
     greeted.current = true;
     // Words written on the blank page (Journal tab): save them and ask for a reply, as the web's Send does there.
-    if(initialPhotos?.length)return;
+    if(initialPhotos?.length||pendingReference)return;
     if (params.text) { setText(params.text); void send(params.text); return; }
     if (guide || !state.prefs.greetOnNew || !aiOn) return;
     if (ai.allowance?.exhausted) { setNote('No greeting this time: the AI budget is used up. Start writing whenever you’re ready.'); return; }
@@ -126,7 +136,7 @@ export function EntryScreen({initial,initialPhotos,embedded=false,onClose,onFilt
       const mode: Mode = h < 12 ? 'morning' : h >= 18 ? 'evening' : 'open';
       const localDate = params.date && /^\d{4}-\d{2}-\d{2}$/.test(params.date) && params.date <= today ? params.date : today;
       try {
-        const c = await createConversation(supabase(), profile.id, { id: crypto.randomUUID(), journalId: journal.id, companion: ai?.enabled ? companion : null, mode, localDate, timeZone: profile.timeZone, status,guide:guideSource?{id:guideSource.id,snapshot:snapshotOf(guideSource),state:guideRef.current}:null });
+        const c = await createConversation(supabase(), profile.id, { id: crypto.randomUUID(), journalId: journal.id, companion: ai?.enabled ? companion : null, mode, localDate, timeZone: profile.timeZone, status,continues:pendingReference&&state?.conversations.some(x=>x.id===pendingReference)?(()=>{const source=state.conversations.find(x=>x.id===pendingReference)!;return {id:source.id,title:entryTitle(source),date:source.localDate};})():null,guide:guideSource?{id:guideSource.id,snapshot:snapshotOf(guideSource),state:guideRef.current}:null });
         putConversation(c); setConvId(c.id); return c;
       } catch (e) { setError({ text: e instanceof Error ? e.message : 'The entry could not start.' }); creating.current = null; return null; }
     })();
@@ -228,6 +238,10 @@ export function EntryScreen({initial,initialPhotos,embedded=false,onClose,onFilt
       if(analyse)void aiAction({action:'analysis',conversationId:c.id}).catch(()=>undefined).finally(()=>void loadJournalCache(true));
     }catch(e){setError({text:e instanceof Error?e.message:'The entry could not finish.'});}finally{setSending(false);}
   }
+  async function highlightSelection(message:Message,selection:{start:number;end:number;text:string}){
+    try{const saved=await addBookmark(supabase(),profile.id,{conversationId:message.conversationId,messageId:message.id,excerpt:selection.text,note:'',start:selection.start,end:selection.end});patchJournal(s=>({...s,bookmarks:[...s.bookmarks,saved]}));setNote('Highlight saved');}
+    catch(e){setError({text:e instanceof Error?e.message:'The highlight could not save.'});throw e;}
+  }
   function openMessageActions(message:Message){setDiscoveryCategory('values');setDiscoveryTitle('');setDiscoveryDone(false);discoveryDraft.current=null;setActionError('');setActionNote('');setActionText(message.body.slice(0,4000));setMessageAction({message,view:'menu'});}
   async function saveMessageAction(){
     if(!messageAction||actionBusy||(messageAction.view==='discover'?!discoveryTitle.trim():!actionText.trim()))return;setActionBusy(true);setActionError('');
@@ -240,7 +254,7 @@ export function EntryScreen({initial,initialPhotos,embedded=false,onClose,onFilt
         if(conv){const result=await loadMessages(supabase(),profile.id,conv.id).catch(()=>null);if(result){setMessages(result.messages);setCorrections(result.corrections);}const fresh=await refreshConversation(supabase(),profile.id,conv.id).catch(()=>null);if(fresh)putConversation(fresh);}
       }else if(view==='discover'&&conv){
         discoveryDraft.current??=blankDiscovery(discoveryCategory);
-        await saveDiscovery(supabase(),profile.id,{...discoveryDraft.current,category:discoveryCategory,title:discoveryTitle.trim(),meaning:actionText.trim(),source:{kind:'journal',id:conv.id,label:entryTitle(conv).slice(0,200)}});setDiscoveryDone(true);return;
+        const saved=await saveDiscovery(supabase(),profile.id,{...discoveryDraft.current,category:discoveryCategory,title:discoveryTitle.trim(),meaning:actionText.trim(),source:{kind:'journal',id:conv.id,label:entryTitle(conv).slice(0,200)}});await receiveSavedDiscovery(saved).catch(()=>undefined);setDiscoveryDone(true);return;
       }else if(view==='highlight'){
         const excerpt=actionText.trim(),at=anchorHighlight(message.body,{excerpt,start:null,end:null});
         const saved=await addBookmark(supabase(),profile.id,{conversationId:message.conversationId,messageId:message.id,excerpt,note:actionNote.trim(),start:at?.start??null,end:at?.end??null});
@@ -269,10 +283,10 @@ export function EntryScreen({initial,initialPhotos,embedded=false,onClose,onFilt
           <Text variant="meta" tone="muted" numberOfLines={1}>{longDate(conv?.localDate ?? today)}{journal && activeJournals(state).length > 1 ? ` · ${journal.name}` : ''}</Text>
         </View>
         {companion ? (
-          <Pressable accessibilityRole="button" accessibilityLabel={`Companion: ${companion.name}. Change`} onPress={() => open && setSheet('companion')} hitSlop={6}
+          <Pressable accessibilityRole="button" accessibilityLabel={`Companion: ${!open&&conv?.companionName?conv.companionName:companion.name}${open?'. Change':''}`} accessibilityState={{disabled:!open}} disabled={!open} onPress={() => open && setSheet('companion')} hitSlop={6}
             style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, height: 30, borderRadius: radius.pill, backgroundColor: withAlpha(theme.c.primary, 0.12), maxWidth: 140 }}>
             <Icon name="sparkle" size={11} color={theme.c.navText} />
-            <Text variant="meta" color={theme.c.navText} numberOfLines={1}>{short(companion)}</Text>
+            <Text variant="meta" color={theme.c.navText} numberOfLines={1}>{!open&&conv?.companionName?short({name:conv.companionName}):short(companion)}</Text>
           </Pressable>
         ) : null}
         {conv ? <IconButton icon="info" label="Entry details" onPress={() => setSheet('details')} /> : null}
@@ -280,11 +294,12 @@ export function EntryScreen({initial,initialPhotos,embedded=false,onClose,onFilt
       {!open?<View style={{paddingHorizontal:layout.gutter,paddingVertical:8}}><MuseSegmented label="Saved Journal entry" value={entryTab} options={[{id:'conversation',label:'Conversation'},{id:'analysis',label:'Analysis'}]} onChange={setEntryTab}/></View>:null}
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}><DailyCard fill tone={journal?.tone??5} style={{marginHorizontal:layout.gutter,marginBottom:8}}>
         <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 0, paddingVertical: 12, gap: 24 }}
-          keyboardDismissMode="interactive" keyboardShouldPersistTaps="handled" onContentSizeChange={() => {if(open)scroll.current?.scrollToEnd({ animated: false });}}>
+          onScroll={event=>{scrollOffset.current=event.nativeEvent.contentOffset.y;}} scrollEventThrottle={16} keyboardDismissMode="interactive" keyboardShouldPersistTaps="handled" onContentSizeChange={() => {if(open)scroll.current?.scrollToEnd({ animated: false });}}>
+          <EntryContext conversation={conv} pendingId={pendingReference} sourceName={provenance.source} error={provenance.error} onOpen={openEntry} onContinue={continueEntry} onDrop={()=>{if(conv)void updateMeta(supabase(),profile.id,{...conv,continuesId:null,continuesTitle:'',continuesDate:null}).then(putConversation).catch(e=>setError({text:e instanceof Error?e.message:'The reference could not be removed.'}));else setPendingReference(null);}}/>
           {!open&&entryTab==='analysis'&&conv?<EntryAnalysis conversation={conv} ai={!!ai?.enabled} onFilter={onFilter}/>:<>
           {!loaded ? <Loading /> : null}
           {guide&&open?<GuidedEntry guide={guide} state={guideState} onState={updateGuide} messages={messages} timeZone={profile.timeZone} bookmarks={state.bookmarks} journalTone={journal?.tone??5} who={companion?{name:companion.name,icon:companion.icon,tone:companion.tone}:null} canTalk={!!guide.companion&&aiOn} busy={sending||stream!==null} onTalk={(q,t)=>void talkAbout(q,t)} onFinish={()=>setConfirmFinish(true)}/>:null}
-          {(guide&&open?[]:messages).map(m=>{const v=m.companionVersionId?versions[m.companionVersionId]:null,c=state.companions.find(c=>c.id===(v?.companionId??conv?.companionId));return <JournalMessage key={m.rowKey??m.id} message={m} onReattach={open&&!guide?reattach:undefined} onActions={!open?openMessageActions:undefined} timeZone={profile.timeZone} bookmarks={state.bookmarks} journalTone={journal?.tone??5} who={m.role==='assistant'?{name:v?.name||conv?.companionName||c?.name||'Companion',icon:c?.icon??'sparkle',tone:c?.tone??5}:null}/>;})}
+          {(guide&&open?[]:messages).map(m=>{const v=m.companionVersionId?versions[m.companionVersionId]:null,c=state.companions.find(c=>c.id===(v?.companionId??conv?.companionId));return <View key={m.rowKey??m.id} ref={view=>{messageViews.current[m.id]=view;}} onLayout={focusRequested}><JournalMessage message={m} focusHighlightId={params.highlight} onFocusTarget={view=>{highlightView.current=view;if(view)focusRequested();}} hideTime={provenance.timeUnknown} onHighlight={!open?highlightSelection:undefined} onReattach={open&&!guide?reattach:undefined} onActions={!open?openMessageActions:undefined} timeZone={profile.timeZone} bookmarks={state.bookmarks} journalTone={journal?.tone??5} who={m.role==='assistant'?{name:v?.name||conv?.companionName||c?.name||'Companion',icon:c?.icon??'sparkle',tone:c?.tone??5}:null}/></View>;})}
           {!open&&corrections.length?<View style={{gap:10}}><Button compact kind="ghost" label={`Original wording of ${corrections.length} corrected ${corrections.length===1?'message':'messages'}`} onPress={()=>setShowOriginals(!showOriginals)}/>{showOriginals?corrections.map(x=><View key={x.id} style={{gap:6,paddingLeft:14,borderLeftWidth:2,borderColor:theme.c.border}}><Text variant="meta" tone="muted">Before {new Date(x.correctedAt).toLocaleString('en-US',{timeZone:profile.timeZone})}</Text><Text selectable variant="quote">{x.previousBody}</Text></View>):null}</View>:null}
           {stream !== null ? <JournalMessage key={streamKey.current} message={{id:streamKey.current,conversationId:convId??'',role:'assistant',body:stream||'…',createdAt:streamStarted.current,localDate:today,replyTo:null,companionVersionId:conv?.companionVersionId??null,model:null,correctedAt:null}} timeZone={profile.timeZone} bookmarks={state.bookmarks} journalTone={journal?.tone??5} who={{name:companion?.name??'Companion',icon:companion?.icon??'sparkle',tone:companion?.tone??5}} live/> : null}
           {loaded && !guide && !messages.length && stream === null ? <Text variant="quote" tone="muted" center style={{ marginTop: 30 }}>{aiOn ? `${short(companion)} is listening.` : 'This page is just for you.'}</Text> : null}
@@ -296,6 +311,7 @@ export function EntryScreen({initial,initialPhotos,embedded=false,onClose,onFilt
             </View>
           ) : null}
           {!guide && unanswered && !error ? <Button compact kind="ghost" label={`Ask ${short(companion)} to reply`} onPress={() => conv && lastUser && void ask(conv.id, { kind: 'reply', messageId: lastUser.id })} /> : null}
+          {!open&&conv?<EntryPhotos conversation={conv}/>:null}
           </>}
         </ScrollView>
         {open && !guide ? (

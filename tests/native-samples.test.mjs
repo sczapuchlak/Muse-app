@@ -77,3 +77,30 @@ test('Journal corrections keep originals, companion replies, images and unambigu
  const excerpt='clear words',range=M.anchorHighlight(corrected.body,{excerpt,start:null,end:null}),mark=await P.addBookmark(c,'preview',{conversationId:user.conversation_id,messageId:user.id,excerpt,note:'Sample note',start:range.start,end:range.end});assert.equal(mark.start,corrected.body.indexOf(excerpt));
  assert.equal(M.anchorHighlight('Repeated. Repeated.',{excerpt:'Repeated.',start:null,end:null}),null);
 });
+test('entry photos remain separate from messages; captions preserve concurrent metadata and removal keeps shared files',async()=>{
+ const P=load('lib/journal/persistence'),E=load('native/src/features/journal/entry-photo-actions'),c=createSampleBackend();
+ let original=await P.refreshConversation(c,'preview','sample-entry-0'),messages=await P.loadMessages(c,'preview',original.id),deletes=[];
+ c.storage.from=()=>({remove:async paths=>{deletes.push(paths);return {data:[],error:null};}});
+ const photo={key:'sample-entry-photo',uri:'file:local',thumbnailUri:'file:thumb',width:32,height:24,mime:'image/webp',name:'Sample photo'};
+ const uploaded={position:0,path:`preview/${original.id}/entry-photo.webp`,thumbnailPath:`preview/${original.id}/entry-photo.thumb.webp`,width:32,height:24,mime:'image/webp'};
+ const saved=await E.addEntryPhotos(c,'preview',original,[photo],async()=>{await P.updateMeta(c,'preview',{...original,title:'Sample · Changed while uploading'});return uploaded;});
+ assert.equal(saved.title,'Sample · Changed while uploading');assert.equal(saved.images.length,1);assert.deepEqual((await P.loadMessages(c,'preview',original.id)).messages,messages.messages);
+ const captioned=await E.captionEntryPhoto(c,'preview',saved,saved.images[0].id,'Sample · A photo kept with the entry.');assert.equal(captioned.images[0].caption,'Sample · A photo kept with the entry.');assert.equal(captioned.images[0].alt,captioned.images[0].caption);
+ await P.addMessageImages(c,'preview',original.id,messages.messages[0].id,[uploaded]);
+ const removed=await E.removeEntryPhoto(c,'preview',captioned,captioned.images[0].id);assert.equal(removed.conversation.images.length,0);assert.equal(deletes.length,0);assert.equal((await P.loadMessages(c,'preview',original.id)).messages[0].images[0].path,uploaded.path);
+ const second=await E.addEntryPhotos(c,'preview',removed.conversation,[{...photo,key:'second'}],async()=>({...uploaded,path:`preview/${original.id}/other.webp`,thumbnailPath:`preview/${original.id}/other.thumb.webp`}));
+ await E.removeEntryPhoto(c,'preview',second,second.images[0].id);assert.equal(deletes.length,1);
+});
+
+test('native selection keeps exact repeated-text and UTF-16 anchors and rejects partial emoji or blank ranges',()=>{
+ const {messageSelection:S}=load('native/src/features/journal/selection'),body='First line.\n\nSame 🌟 words. Same 🌟 words.',p=body.slice(13);
+ const start=p.lastIndexOf('Same');assert.deepEqual(S(body,13,p,start,p.length),{start:13+start,end:body.length,text:'Same 🌟 words.'});
+ assert.equal(S(body,13,p,6,7),null);assert.equal(S(body,13,p,5,6),null);assert.equal(S(body,13,p,4,5),null);assert.equal(S(body,12,p,0,4),null);assert.equal(S(body,13,p,0,0),null);
+});
+test('continued entry snapshots survive source renaming and imported clocks stay explicitly unknown',async()=>{
+ const P=load('lib/journal/persistence'),c=createSampleBackend(),source=await P.refreshConversation(c,'preview','sample-entry-0');
+ const child=await P.createConversation(c,'preview',{id:'sample-new-continuation',journalId:source.journalId,companion:null,mode:'open',status:'active',localDate:source.localDate,timeZone:source.timeZone,continues:{id:source.id,title:source.title,date:source.localDate}});
+ await P.updateMeta(c,'preview',{...source,title:'Sample · Renamed afterwards'});
+ const current=await P.refreshConversation(c,'preview',child.id);assert.equal(current.continuesTitle,source.title);assert.equal(current.continuesDate,source.localDate);assert.equal(current.messageCount,0);
+ const provenance=await c.from('journal_import_sources').select('*').eq('conversation_id','sample-imported-entry').maybeSingle();assert.equal(provenance.data.original.time_unknown,true);
+});

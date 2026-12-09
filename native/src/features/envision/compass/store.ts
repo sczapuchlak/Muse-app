@@ -112,3 +112,9 @@ export const C = {
 };
 /** Save a new discovery and its Life Areas, as InnerCompass.addDiscovery. */
 export async function addDiscovery(d: Discovery, areaIds: string[]) { const saved = await C.save(d); if (saved && areaIds.length) await C.setDiscoveryAreas(saved.id, areaIds); return !!saved; }
+
+/** Journal saves through canonical persistence; update this derived view without a second write or fixture reset. */
+export async function receiveSavedDiscovery(discovery:Discovery){
+ if(owner!==uid()||!state.loaded)await reloadCompass();
+ put(discovery);
+}
