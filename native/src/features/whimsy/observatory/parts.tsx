@@ -8,6 +8,7 @@ import { Text } from '@native/components/Text';
 import { IconTile } from '@native/components/Icon';
 import { CssGradient } from '@native/components/CssGradient';
 import { mixColor } from '@native/components/MusePrimitives';
+import { kickerInk } from '@native/features/envision/compass/parts';
 import { useTheme, type MuseTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
 import { signColor, zodiacPaths } from '@native/features/today/cards/CosmicForecastCard';
@@ -76,7 +77,8 @@ export function Panel({ children, style, glow }: { children: React.ReactNode; st
 }
 export function Kicker({ children, color }: { children: React.ReactNode; color?: string }) {
   const { theme } = useTheme();
-  return <Text style={{ fontFamily: fonts.uiBold, fontSize: 11.5, letterSpacing: 1.6, textTransform: 'uppercase', color: color ?? theme.c.muted }}>{children}</Text>;
+  // .muse-kicker: the theme's kicker ink (deepened secondary in six themes), unless a caller names its own colour.
+  return <Text style={{ fontFamily: fonts.uiBold, fontSize: 11.5, letterSpacing: 1.6, textTransform: 'uppercase', color: color ?? kickerInk(theme) }}>{children}</Text>;
 }
 export function Small({ children, style }: { children: React.ReactNode; style?: object }) {
   const { theme } = useTheme();

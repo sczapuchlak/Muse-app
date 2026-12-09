@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { Text } from '@native/components/Text';
 import { IconTile } from '@native/components/Icon';
+import { KickerText } from '@native/features/envision/compass/parts';
 import { MuseButton, mixColor } from '@native/components/MusePrimitives';
 import { CssGradient } from '@native/components/CssGradient';
 import { useTheme } from '@native/theme/ThemeProvider';
@@ -14,14 +15,14 @@ import { fonts } from '@native/theme/tokens';
  */
 export function JournalPanel({ children, glow }: { children: React.ReactNode; glow?: [string, string] }) {
   const { theme } = useTheme();
-  return <View style={{ gap: 16, padding: 18, borderRadius: 22, borderWidth: 1, borderColor: theme.c.border, backgroundColor: mixColor(theme.c.surface, 0.72), overflow: 'hidden' }}>
+  return <View style={{ gap: 16, padding: 18, borderRadius: 22, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surface, overflow: 'hidden' }}>
     {glow ? <CssGradient css={`radial-gradient(circle at 85% 20%, ${mixColor(glow[0], 0.16)}, transparent 60%), radial-gradient(circle at 0% 100%, ${mixColor(glow[1], 0.1)}, transparent 60%)`} style={{ position: 'absolute', inset: 0 }} /> : null}
     {children}</View>;
 }
 export function JournalHeroCopy({ kicker, title, body, stats, action, onAction }: { kicker: string; title: string; body: string; stats?: { label: string; value: string; small?: string }[]; action?: string; onAction?: () => void }) {
   const { theme } = useTheme();
   return <View style={{ gap: 10 }}>
-    <Text variant="eyebrow">{kicker}</Text>
+    <KickerText>{kicker}</KickerText>
     <Text style={{ fontFamily: fonts.editorialItalic, fontSize: 32, lineHeight: 34, color: theme.c.text }}>{title}</Text>
     <Text style={{ fontSize: 14.5, lineHeight: 23, color: theme.c.muted }}>{body}</Text>
     {stats?.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{stats.map((s) => <JournalStat key={s.label} {...s} />)}</View> : null}
@@ -31,9 +32,10 @@ export function JournalHeroCopy({ kicker, title, body, stats, action, onAction }
 /** .muse-journal-stats > div: a small label over an editorial numeral. */
 export function JournalStat({ label, value, small }: { label: string; value: string; small?: string }) {
   const { theme } = useTheme();
-  return <View style={{ flexGrow: 1, flexBasis: 90, minWidth: 0, gap: 2, paddingVertical: 8, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceSubtle }}>
-    <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ fontFamily: fonts.uiBold, fontSize: 10, letterSpacing: 1.2, textTransform: 'uppercase', color: theme.c.muted }}>{label}</Text>
-    <Text numberOfLines={1} adjustsFontSizeToFit style={{ fontFamily: fonts.editorial, fontSize: 21, lineHeight: 24, color: theme.c.text, fontVariant: ['tabular-nums'] }}>{value}{small ? <Text style={{ fontSize: 13, color: theme.c.muted }}>{small}</Text> : null}</Text></View>;
+  // Each stat is at least 110 wide and keeps its whole label; a third that doesn't fit wraps to the next row.
+  return <View style={{ minWidth: 110, gap: 2, paddingVertical: 8, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceSubtle }}>
+    <Text style={{ fontFamily: fonts.uiBold, fontSize: 9.92, lineHeight: 11.9, letterSpacing: 1.19, textTransform: 'uppercase', color: theme.c.muted }}>{label}</Text>
+    <Text style={{ fontFamily: fonts.editorial, fontSize: 21.6, lineHeight: 23.76, color: theme.c.text, fontVariant: ['tabular-nums'] }}>{value}{small ? <Text style={{ fontFamily: fonts.uiMedium, fontSize: 12.48, color: theme.c.muted }}>{small}</Text> : null}</Text></View>;
 }
 /** MuseInviteCard: a dashed, star-dusted card with its own drawing, a title, a note and "+ cta". */
 export function InviteCard({ title, note, cta, art, ink, onPress }: { title: string; note: string; cta: string; art: React.ReactNode; ink: string; onPress: () => void }) {

@@ -12,6 +12,7 @@ import { MuseButton, mixColor } from '@native/components/MusePrimitives';
 import { CssGradient } from '@native/components/CssGradient';
 import { SearchPill } from '@native/features/envision/compass/parts';
 import { PickerSheet } from '@native/features/envision/compass/stories/parts';
+import { KickerText } from '@native/features/envision/compass/parts';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
 import { CardArt, CardBack } from './CardArt';
@@ -32,12 +33,13 @@ export function ReadingJournal({ readings: all, extras, today, initialReading, o
   const readings = all.filter((x) => `${x.question ?? ''} ${x.reflection} ${x.tags?.join(' ') ?? ''}`.toLowerCase().includes(search.toLowerCase()) && (!date || x.date === date) && (!card || x.cards.some((k) => k.card.contentId === card)) && (!spread || x.spreadId === spread) && (!tag || x.tags?.includes(tag))).sort((a, b) => b.readAt.localeCompare(a.readAt));
   const top = insights.topCards.slice(0, 3).map(([id, count]) => ({ card: tarotById(id), count })).filter((x): x is { card: TarotCard; count: number } => !!x.card);
   const selected = all.find((x) => x.id === open);
-  const filterBtn = (label: string, on: boolean, onPress: () => void) => <Pressable accessibilityRole="button" onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: 5, height: 36, paddingHorizontal: 11, borderRadius: 999, borderWidth: 1, borderColor: on ? c.selectedBorder ?? c.primary : c.border, backgroundColor: on ? mixColor(c.primary, 0.1, c.surfaceControl ?? c.surfaceSubtle) : c.surfaceControl ?? c.surfaceSubtle }}>
-    <Text numberOfLines={1} style={{ maxWidth: 150, fontFamily: fonts.uiMedium, fontSize: 13, color: c.text }}>{label}</Text><Icon name="chevron" size={13} color={c.muted} /></Pressable>;
+  // .muse-filter-toolbar on a phone: each menu trigger is half the row and 44px tall (globals.css @max-width 600px).
+  const filterBtn = (label: string, on: boolean, onPress: () => void) => <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => ({ flexGrow: 1, flexBasis: '40%', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6, height: 44, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: on ? c.selectedBorder ?? c.primary : c.border, backgroundColor: pressed ? c.washSecondary : on ? mixColor(c.primary, 0.1, c.surfaceControl ?? c.surfaceSubtle) : c.surfaceControl ?? c.surfaceSubtle })}>
+    <Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: fonts.uiMedium, fontSize: 12.8, color: on ? c.selectedText : c.text }}>{label}</Text><Icon name="chevron" size={14} color={c.muted} /></Pressable>;
   return <View style={{ gap: 16 }}>
     <JournalPanel glow={[ink.a, ink.b]}>
       <View style={{ gap: 10 }}>
-        <Text variant="eyebrow">The Reading Journal</Text>
+        <KickerText>The Reading Journal</KickerText>
         <Text style={{ fontFamily: fonts.editorialItalic, fontSize: 32, lineHeight: 34, color: c.text }}>What the cards have been saying</Text>
         <Text style={{ fontSize: 14.5, lineHeight: 23, color: c.muted }}>A record of your ritual: only readings you choose to save appear here, with your question, your reflection and every follow-up.</Text>
         {insights.total > 0 && <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -53,7 +55,7 @@ export function ReadingJournal({ readings: all, extras, today, initialReading, o
     <JournalPanel>
       <View style={{ gap: 10 }}>
         <SearchPill label="Search readings" value={search} onChange={setSearch} placeholder="Search question or reflection…" />
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 8, columnGap: 12 }}>
           {date ? filterBtn(dateLabel(date), true, () => setDate('')) : filterBtn('Any date', false, () => { setView('calendar'); })}
           {filterBtn(tarotById(card)?.name ?? 'All cards', !!card, () => setMenu('card'))}
           {filterBtn(spreadById(spread)?.name ?? 'All spreads', !!spread, () => setMenu('spread'))}

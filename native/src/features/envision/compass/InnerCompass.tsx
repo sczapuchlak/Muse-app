@@ -16,7 +16,7 @@ import { fonts } from '@native/theme/tokens';
 import { useTone, Carousel } from '../atlas/parts';
 import { C, addDiscovery, useCompass } from './store';
 import { CompassSky } from './CompassSky';
-import { CategoryMark, DiscoveryCard, Kicker, KickerText, QuickAdd, QuietBox, plural, shortDate, useCompassInk, Wash } from './parts';
+import { kickerInk, CategoryMark, DiscoveryCard, Kicker, KickerText, QuickAdd, QuietBox, plural, shortDate, useCompassInk, Wash } from './parts';
 import { Collections } from './Collections';
 import { DiscoveryDetail } from './DiscoveryDetail';
 import { WordGarden } from './WordGarden';
@@ -130,7 +130,7 @@ function Overview({ today, invite, onOpen, onCollection, onSpace, onBegin }: { t
                   {line.details.attribution ? <Text style={{ marginTop: 3, fontSize: 12.5, color: theme.c.muted }}>— {line.details.attribution}</Text> : null}
                 </Wash>
               </View> : null}
-              <QuickAdd compact initial="values" areas={s.areas} saving={s.saving} onSave={addDiscovery} heading={<Text style={{ fontFamily: fonts.uiBold, fontSize: 11, letterSpacing: 1.4, textTransform: 'uppercase', color: theme.c.muted }}>Add a discovery</Text>} />
+              <QuickAdd compact initial="values" areas={s.areas} saving={s.saving} onSave={addDiscovery} heading={<Text style={{ fontFamily: fonts.uiBold, fontSize: 11.52, lineHeight: 11.52, letterSpacing: 1.38, textTransform: 'uppercase', color: kickerInk(theme) }}>Add a discovery</Text>} />
             </View>
             <View style={{ flex: wide ? 1 : undefined, alignItems: 'center' }}><CompassSky discoveries={s.discoveries} links={s.links} onPick={onCollection} size={Math.min(wide ? 440 : 380, width - (phone ? 64 : 100))} /></View>
           </View>

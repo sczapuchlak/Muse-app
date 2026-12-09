@@ -10,6 +10,7 @@ import { Card } from '@native/components/Surfaces';
 import { MuseButton, MuseStar, mixColor } from '@native/components/MusePrimitives';
 import { tap } from '@native/components/Controls';
 import { CssGradient } from '@native/components/CssGradient';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
 import { CardArt, CardBack, CardBackPicker, CardFacePicker } from './CardArt';
@@ -84,21 +85,24 @@ export function ReadingTable({ extras, date, timeZone, busy, setBusy, onError, o
   const discard = () => Alert.alert('Discard this reading?', 'Your unsaved cards and reflection will be lost. Saved Journal entries are unchanged.', [{ text: 'Keep reading', style: 'cancel' }, { text: 'Discard reading', style: 'destructive', onPress: () => patch({ ...blank(d.spreadId) }) }]);
 
   const inner = width - 32 - 36; // screen padding and the ritual's own padding
-  return <View style={{ borderRadius: 28, overflow: 'hidden', borderWidth: 1, borderColor: mixColor(t.a, 0.25, c.border), backgroundColor: mixColor(c.surface, 0.55) }}>
-    <CssGradient css={`radial-gradient(circle at 50% 0%, ${mixColor(t.a, 0.16)}, transparent 70%), radial-gradient(circle at 6% 100%, ${mixColor(t.c3, 0.11)}, transparent 70%), radial-gradient(circle at 96% 92%, ${mixColor(t.b, 0.11)}, transparent 70%)`} style={{ position: 'absolute', inset: 0 }} />
+  // .muse-tarot-ritual: the theme's solid card (never see-through) with three soft washes and Muse's thin gradient ring.
+  return <LinearGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{ borderRadius: 28, padding: 1 }}><View style={{ borderRadius: 27, overflow: 'hidden', backgroundColor: c.surface }}>
+    <CssGradient css={`radial-gradient(90% 70% at 50% 0%, ${mixColor(t.a, 0.16)}, transparent 70%), radial-gradient(60% 55% at 6% 100%, ${mixColor(t.c3, 0.11)}, transparent 70%), radial-gradient(55% 50% at 96% 92%, ${mixColor(t.b, 0.11)}, transparent 70%)`} style={{ position: 'absolute', inset: 0 }} />
     <Cloth />
     <View style={{ padding: 18, gap: 18 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
         <Steps step={step} />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <MuseButton height={36} accessibilityLabel={`Choose a reading, currently ${spread.name}`} onPress={() => setSpreadOpen(true)} style={{ paddingHorizontal: 12 }}>
+          <MuseButton height={36} accessibilityLabel={`Choose a reading, currently ${spread.name}`} onPress={() => setSpreadOpen(true)} style={{ paddingHorizontal: 12, backgroundColor: c.surfaceControl }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><Text numberOfLines={1} style={{ maxWidth: inner - 120, fontFamily: fonts.uiSemibold, fontSize: 13, color: c.text }}>{spread.name} · {plural(n)}</Text><Icon name="chevron" size={14} color={c.text} /></View>
           </MuseButton>
-          <MuseButton height={36} accessibilityLabel="Reading options" onPress={() => setOptionsOpen(true)} style={{ width: 36, paddingHorizontal: 0 }}><Icon name="settings" size={17} color={c.text} /></MuseButton>
+          <MuseButton height={36} accessibilityLabel="Reading options" onPress={() => setOptionsOpen(true)} style={{ width: 36, paddingHorizontal: 0, backgroundColor: c.surfaceControl }}><Icon name="settings" size={17} color={c.text} /></MuseButton>
         </View>
       </View>
-      {d.phase !== 'choose' && d.question.trim() ? <View style={{ alignItems: 'center', gap: 2 }}><Text style={{ fontFamily: fonts.uiSemibold, fontSize: 11, letterSpacing: 1.2, textTransform: 'uppercase', color: c.muted }}>Your question</Text>
-        <Text style={{ fontFamily: fonts.editorialItalic, fontSize: 17, textAlign: 'center', color: c.text }}>“{d.question.trim()}”</Text></View> : null}
+      {d.phase !== 'choose' && d.question.trim() ? <View style={{ alignItems: 'center', gap: 4 }}>
+        {/* .muse-tarot-question-banner: a gold label between two short rules, then the question in italic Fraunces. */}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><View style={{ width: 28, height: 1, backgroundColor: mixColor('#f2c46a', 0.55) }} /><Text style={{ fontFamily: fonts.uiSemibold, fontSize: 10.24, lineHeight: 12.3, letterSpacing: 2.05, textTransform: 'uppercase', color: mixColor('#f2c46a', 0.75, c.text) }}>Your question</Text><View style={{ width: 28, height: 1, backgroundColor: mixColor('#f2c46a', 0.55) }} /></View>
+        <Text style={{ fontFamily: fonts.editorialItalic, fontSize: 18.4, lineHeight: 24.84, textAlign: 'center', color: c.text }}>“{d.question.trim()}”</Text></View> : null}
 
       {d.phase === 'choose' && <View style={{ alignItems: 'center', gap: 22 }}>
         <View style={{ width: 118, height: 201, marginTop: 6 }}>
@@ -110,10 +114,11 @@ export function ReadingTable({ extras, date, timeZone, busy, setBusy, onError, o
           <Text style={{ fontFamily: fonts.display, fontSize: 27, lineHeight: 31, textAlign: 'center', color: c.text }}>{d.spreadId === 'daily' && daily ? 'Your card is ready to revisit.' : 'Shuffle, choose, and see what speaks.'}</Text>
           <Text style={{ fontSize: 14.5, lineHeight: 21, textAlign: 'center', color: c.muted }}>{spread.description} Each card is a symbol to consider, not a fixed prediction.</Text>
           <View style={{ alignSelf: 'stretch', gap: 5, marginTop: 4 }}>
-            <Text style={{ fontFamily: fonts.uiSemibold, fontSize: 13.5, color: c.text }}>Bring a question <Text style={{ fontSize: 12, color: c.muted }}>optional</Text></Text>
+            {/* .muse-tarot-question: a small uppercase label, an italic Fraunces field edged in the table's colour, a quiet note. */}
+            <Text style={{ fontFamily: fonts.uiSemibold, fontSize: 11.2, lineHeight: 13.44, letterSpacing: 1.57, textTransform: 'uppercase', color: c.text }}>Bring a question<Text style={{ fontFamily: fonts.uiMedium, fontSize: 9.3, letterSpacing: 0.37, textTransform: 'none', color: c.muted }}>{'  '}optional</Text></Text>
             <TextInput accessibilityLabel="Bring a question" multiline value={d.question} maxLength={500} onChangeText={(q) => patch({ question: q })} placeholder="What would you like to sit with?" placeholderTextColor={c.muted}
-              style={{ minHeight: 58, paddingHorizontal: 12, paddingVertical: 9, borderRadius: 14, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceControl ?? c.surfaceSubtle, fontFamily: fonts.ui, fontSize: 15, color: c.text, textAlignVertical: 'top' }} />
-            <Text style={{ fontSize: 12, lineHeight: 17, color: c.muted }}>It stays with this reading: above the cards while you draw, beside them while you reflect, and as its title in your Reading Journal.</Text>
+              style={{ minHeight: 64, paddingHorizontal: 16, paddingVertical: 12, borderRadius: 16, borderWidth: 1, borderColor: mixColor(t.a, 0.45, c.border), backgroundColor: mixColor(c.surfaceSubtle, 0.8), fontFamily: fonts.editorialItalic, fontSize: 17.92, lineHeight: 26, color: c.text, textAlignVertical: 'top' }} />
+            <Text style={{ fontSize: 12.48, lineHeight: 17.47, color: c.muted }}>It stays with this reading: above the cards while you draw, beside them while you reflect, and as its title in your Reading Journal.</Text>
           </View>
           <MuseButton height={46} disabled={busy} onPress={begin} style={{ paddingHorizontal: 20, borderRadius: 999, marginTop: 6 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><MuseStar size={18} /><Text style={{ fontFamily: fonts.uiSemibold, fontSize: 15, color: c.text }}>{d.spreadId === 'daily' && daily ? 'Revisit today’s card' : 'Shuffle the deck'}</Text></View>
@@ -172,7 +177,7 @@ export function ReadingTable({ extras, date, timeZone, busy, setBusy, onError, o
         <CardFacePicker /><CardBackPicker />
       </View>
     </Sheet>
-  </View>;
+  </View></LinearGradient>;
 }
 
 /** .muse-tarot-cloth: two fine orbit rings, a candle pool and a dusting of stars. */

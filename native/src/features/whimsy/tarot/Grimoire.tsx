@@ -10,6 +10,7 @@ import { Screen } from '@native/components/Screen';
 import { Chip } from '@native/components/Controls';
 import { MuseButton, MuseStar, mixColor } from '@native/components/MusePrimitives';
 import { CssGradient } from '@native/components/CssGradient';
+import { SolidChip } from '@native/features/mindspace/MindspaceArchive';
 import { SearchPill } from '@native/features/envision/compass/parts';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
@@ -30,20 +31,22 @@ export function GrimoireTab({ initialSection = 'All', initialQuery = '', initial
   const [section, setSection] = useState(initialSection), [search, setSearch] = useState(initialQuery), [study, setStudy] = useState(initialStudy), [studyCard, setStudyCard] = useState(() => shuffleTarotDeck(false)[0]!.cardId);
   const text = useMemo(() => new Map(tarotCards.map((card) => { const g = grimoireById(card.id); return [card.id, `${card.name} ${card.keywords.join(' ')} ${card.upright} ${card.reversed} ${card.symbolism} ${g ? grimoireSearchText(g) : ''}`.toLowerCase()]; })), []);
   const cards = tarotCards.filter((card) => (section === 'All' || card.section === section) && text.get(card.id)!.includes(search.toLowerCase()));
-  const col = (width - 32 - 12) / 2;
+  // Two columns that fill the measured row, so both outer gutters match the page's (Production: repeat(2,1fr), gap 12).
+  const [row, setRow] = useState(width - 24);
+  const col = (row - 12) / 2;
   return <View style={{ gap: 14 }}>
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
       {study ? <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ flex: 1, fontFamily: fonts.uiSemibold, fontSize: 11.5, letterSpacing: 1.2, color: c.muted }}>STUDY THE DECK · 78 CARDS</Text>
         : <View style={{ flexBasis: '100%' }}><SearchPill label="Search all 78 cards" value={search} onChange={setSearch} placeholder="Search by title, keyword, or meaning…" /></View>}
-      <MuseButton height={40} selected={study} accessibilityLabel={study ? 'Exit Study Mode' : 'Study Mode'} onPress={() => { if (!study) setStudyCard(shuffleTarotDeck(false)[0]!.cardId); setStudy(!study); }} style={{ paddingHorizontal: 13 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}><Icon name="focus" size={16} color={c.text} /><Text style={{ fontFamily: fonts.uiSemibold, fontSize: 13.5, color: c.text }}>{study ? 'Exit Study Mode' : 'Study Mode'}</Text></View>
+      <MuseButton height={42} selected={study} accessibilityLabel={study ? 'Exit Study Mode' : 'Study Mode'} onPress={() => { if (!study) setStudyCard(shuffleTarotDeck(false)[0]!.cardId); setStudy(!study); }} style={{ paddingHorizontal: 13 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}><Icon name="focus" size={17} color={c.text} /><Text style={{ fontFamily: fonts.uiMedium, fontSize: 12.8, color: c.text }}>{study ? 'Exit Study Mode' : 'Study Mode'}</Text></View>
       </MuseButton>
       {!study && <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexBasis: '100%' }} contentContainerStyle={{ gap: 6 }}>
-        {['All', ...tarotSections].map((s) => <Chip key={s} label={s} selected={section === s} onPress={() => setSection(s)} />)}</ScrollView>}
+        {['All', ...tarotSections].map((s, i) => <SolidChip key={s} index={i} label={s} on={section === s} onPress={() => setSection(s)} />)}</ScrollView>}
     </View>
     {study ? <Study cards={tarotCards} initialCardId={studyCard} /> : <>
-      <Text style={{ fontFamily: fonts.uiSemibold, fontSize: 11.5, letterSpacing: 1.2, textTransform: 'uppercase', color: c.muted }}>{cards.length} {cards.length === 1 ? 'card' : 'cards'}</Text>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+      <Text style={{ fontSize: 11.52, lineHeight: 17.28, color: c.muted }}>{cards.length} {cards.length === 1 ? 'card' : 'cards'}</Text>
+      <View onLayout={(e) => setRow(e.nativeEvent.layout.width)} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
         {cards.map((card) => <LibraryCard key={card.id} card={card} width={col} onPress={() => openGrimoireEntry(card.id, { from: 'grimoire', q: search, section })} />)}
       </View>
       {!cards.length && <Text style={{ fontSize: 14.5, color: c.muted }}>No cards match that search.</Text>}
@@ -54,14 +57,14 @@ export function GrimoireTab({ initialSection = 'All', initialQuery = '', initial
 /** .muse-tarot-library-card: the card in a framed well, a ✦ badge, its section, name and keywords. */
 function LibraryCard({ card, width, onPress }: { card: TarotCard; width: number; onPress: () => void }) {
   const { theme } = useTheme();
-  const c = theme.c, art = width - 18;
+  const c = theme.c, art = width - 20; // 9px padding + the 1px border each side
   return <Pressable accessibilityRole="link" accessibilityLabel={`${card.name}, ${card.section}`} onPress={onPress}
-    style={({ pressed }) => ({ width, padding: 9, gap: 8, alignItems: 'center', borderRadius: 13, borderWidth: 1, borderColor: pressed ? c.selectedBorder ?? c.primary : c.border, backgroundColor: c.surfaceControl ?? c.surfaceSubtle, overflow: 'hidden' })}>
+    style={({ pressed }) => ({ width, padding: 9, gap: 9, alignItems: 'center', borderRadius: 13, borderWidth: 1, borderColor: pressed ? c.selectedBorder ?? c.primary : c.border, backgroundColor: c.surfaceControl ?? c.surfaceSubtle, overflow: 'hidden' })}>
     <View style={{ borderRadius: 6, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceSubtle, overflow: 'hidden' }}><CardArt card={card} width={art - 2} radius={0} /></View>
     <View style={{ position: 'absolute', top: 13, right: 13, width: 25, height: 25, borderRadius: 13, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceControl ?? c.surfaceSubtle, opacity: 0.82 }}><Text style={{ fontSize: 11, color: c.text }}>✦</Text></View>
-    <Text style={{ fontFamily: fonts.uiSemibold, fontSize: 10.5, letterSpacing: 1.1, textTransform: 'uppercase', color: c.muted }}>{card.section}</Text>
-    <Text style={{ marginTop: -3, fontFamily: fonts.editorial, fontSize: 16, lineHeight: 20, textAlign: 'center', color: c.text }}>{card.name}</Text>
-    <Text style={{ marginTop: -3, fontSize: 11.5, lineHeight: 16, textAlign: 'center', color: c.muted }}>{card.keywords.join(' · ')}</Text>
+    <Text style={{ fontSize: 10.88, lineHeight: 16.32, letterSpacing: 1.3, textTransform: 'uppercase', color: c.muted }}>{card.section}</Text>
+    <Text style={{ fontFamily: fonts.editorial, fontSize: 16, lineHeight: 20.8, textAlign: 'center', color: c.text }}>{card.name}</Text>
+    <Text style={{ fontSize: 11.68, lineHeight: 16.35, textAlign: 'center', color: c.muted }}>{card.keywords.join(' · ')}</Text>
   </Pressable>;
 }
 

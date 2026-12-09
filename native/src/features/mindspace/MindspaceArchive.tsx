@@ -72,6 +72,15 @@ export function solidTag(theme: ReturnType<typeof useTheme>['theme'], tone: stri
   return { backgroundColor: mixColor(tone, on ? 0.62 : 0.36, bg), borderColor: on ? tone : mixColor(tone, 0.78, bg) };
 }
 
+/** A `.muse-chip-row>button` filter: an opaque solid tag (app/solid-tags.css) whose tone rotates by position; pressed = primary 62% with a ring. */
+export function SolidChip({ label, count, on, index, onPress }: { label: string; count?: number; on: boolean; index: number; onPress: () => void }) {
+  const { theme } = useTheme();
+  return <Pressable accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={count !== undefined ? `${label}, ${count}` : label} onPress={() => { tap(); onPress(); }}
+    style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 34, paddingVertical: 4, paddingHorizontal: 12, borderRadius: 999, borderWidth: on ? 2 : 1, ...solidTag(theme, on ? theme.c.primary : solidTone(theme, index), on), opacity: pressed ? 0.85 : 1 })}>
+    <Text style={{ fontFamily: fonts.uiMedium, fontSize: 12.8, lineHeight: 15.36, color: theme.c.text }}>{label}</Text>
+    {count !== undefined ? <Text style={{ fontFamily: fonts.uiMedium, fontSize: 11.2, color: theme.c.muted, fontVariant: ['tabular-nums'] }}>{count}</Text> : null}
+  </Pressable>;
+}
 /** `.choice-button` in a filter row: a small pill (32 tall, .75rem); pressed = the theme's selected wash. */
 export function FilterPill({ label, on, onPress, dashed, count, tone, index = 0, large }: { label: string; on?: boolean; onPress: () => void; dashed?: boolean; count?: number; /** the tag's own colour */ tone?: string; /** position in its row, for the rotating tone */ index?: number; /** Spaces scopes: 34 tall, .8rem */ large?: boolean }) {
   const { theme } = useTheme();
