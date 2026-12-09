@@ -39,11 +39,14 @@ export function GrimoireTab({ initialSection = 'All', initialQuery = '', initial
     <View style={{ gap: 10 }}>
       {study ? <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ fontFamily: fonts.uiSemibold, fontSize: 11.5, letterSpacing: 1.2, color: c.muted }}>STUDY THE DECK · 78 CARDS</Text>
         : <DreamSearch label="Search all 78 cards" value={search} onChange={setSearch} placeholder="Search 78 cards by title, keyword, or meaning…" count={search || section !== 'All' ? cards.length : undefined} noun={['card', 'cards']} />}
-      <MuseButton height={42} selected={study} accessibilityLabel={study ? 'Exit Study Mode' : 'Study Mode'} onPress={() => { if (!study) setStudyCard(shuffleTarotDeck(false)[0]!.cardId); setStudy(!study); }} style={{ alignSelf: 'flex-start', paddingHorizontal: 13 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}><Icon name="focus" size={17} color={c.text} /><Text style={{ fontFamily: fonts.uiMedium, fontSize: 12.8, color: c.text }}>{study ? 'Exit Study Mode' : 'Study Mode'}</Text></View>
-      </MuseButton>
-      {!study && <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingRight: 24 }}>
-        {['All', ...tarotSections].map((s, i) => <View key={s} style={{ flexShrink: 0 }}><SolidChip index={i} label={s} on={section === s} onPress={() => setSection(s)} /></View>)}</ScrollView>}
+      {/* Her call (Dec 9): Study Mode is a small icon button leading the section chips, all on one row. */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <MuseButton height={36} selected={study} accessibilityLabel={study ? 'Exit Study Mode' : 'Study Mode'} onPress={() => { if (!study) setStudyCard(shuffleTarotDeck(false)[0]!.cardId); setStudy(!study); }} style={{ width: 36, borderRadius: 999, paddingHorizontal: 0 }}>
+          <Icon name={study ? 'close' : 'focus'} size={17} color={study ? c.selectedText : c.text} />
+        </MuseButton>
+        {!study && <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flex: 1 }} contentContainerStyle={{ gap: 6, paddingRight: 24 }}>
+          {['All', ...tarotSections].map((s, i) => <View key={s} style={{ flexShrink: 0 }}><SolidChip index={i} label={s} on={section === s} onPress={() => setSection(s)} /></View>)}</ScrollView>}
+      </View>
     </View>
     {study ? <Study cards={tarotCards} initialCardId={studyCard} /> : <>
       <View onLayout={(e) => setRow(e.nativeEvent.layout.width)} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
