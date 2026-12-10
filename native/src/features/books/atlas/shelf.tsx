@@ -23,9 +23,9 @@ const ICONS: Record<string, string> = { 'Longest book finished': 'book', 'Shorte
  * palette colour (nth-child 8n+k), a filled 32px icon disc with a dark glyph, an uppercase label, and the answer in
  * the editorial face; or an honest empty state.
  */
-export function Insight({ label, value, detail, empty, index }: { label: string; value?: React.ReactNode; detail?: string | false | null; empty: string; index: number }) {
+export function Insight({ label, value, detail, empty, index, fill }: { label: string; value?: React.ReactNode; detail?: string | false | null; empty: string; index: number; /** fill a fixed-size carousel slot (Production's equal 160×189 superlatives) */ fill?: boolean }) {
   const { theme } = useTheme(), c = theme.c, ink = PALETTE[index % 8]!;
-  return <View style={{ minHeight: 108, overflow: 'hidden', borderRadius: 18, borderWidth: 1, borderTopWidth: 3, borderColor: mixColor(ink, 0.55), borderTopColor: ink, paddingVertical: 14, paddingHorizontal: 16, gap: 6, backgroundColor: c.surfaceSubtle }}>
+  return <View style={{ minHeight: 108, ...(fill ? { flex: 1 } : null), overflow: 'hidden', borderRadius: 18, borderWidth: 1, borderTopWidth: 3, borderColor: mixColor(ink, 0.55), borderTopColor: ink, paddingVertical: 14, paddingHorizontal: 16, gap: 6, backgroundColor: c.surfaceSubtle }}>
     <CssGradient css={`linear-gradient(170deg, ${mixColor(ink, 0.1)}, transparent 60%)`} style={{ position: 'absolute', inset: 0 }} />
     <CssGradient css={`radial-gradient(closest-side, ${mixColor(ink, 0.42)}, transparent)`} style={{ position: 'absolute', right: -28, top: -28, width: 96, height: 96, borderRadius: 48 }} />
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -53,7 +53,9 @@ export function EmojiBoard({ books, range, label, title = 'Book emojis', top = 3
         {lead.map((e, i) => { const d = compact ? 72 : i === 0 ? 77 : 58, f = compact ? 32 : i === 0 ? 45 : i === 1 ? 34 : 32;
           return <View key={e.emoji} accessibilityLabel={`${e.emoji} on ${plural(e.books, 'book')} (${share(e.books)}% of finished books), used ${plural(e.reads, 'time')}`} style={{ alignItems: 'center', gap: 1 }}>
             <View style={{ width: d, height: d, borderRadius: d / 2, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
-              <CssGradient css={`radial-gradient(circle at 30% 25%, ${mixColor('#ffffff', 0.28)}, transparent 60%), ${mixColor(c.primary, 0.22, c.surfaceControl)}`} style={{ position: 'absolute', inset: 0 }} />
+              <CssGradient css={`radial-gradient(circle at 30% 25%, ${mixColor('#ffffff', 0.28)}, transparent 60%), ${mixColor(c.pop ?? c.secondary, 0.2, '#ffffff')}`} style={{ position: 'absolute', inset: 0 }} />
+              {/* Production's 1.5px primary ring (inset); her Dec 10 call: a light-blue disc behind the emoji */}
+              <View pointerEvents="none" style={{ position: 'absolute', inset: 0, borderRadius: d / 2, borderWidth: 1.5, borderColor: mixColor(c.primary, 0.55) }} />
               <Text style={{ fontSize: f, lineHeight: f * 1.15 }}>{e.emoji}</Text>
             </View>
             <Text style={{ fontFamily: fonts.uiBold, fontSize: 14.5, color: c.text, fontVariant: ['tabular-nums'] }}>×{e.books}</Text>
@@ -100,8 +102,8 @@ export function MonthShelf({ books, today, onOpenBook, fixedYear, onMonth, title
                 {isFavoriteRead(e.book, e.completion) ? <View style={{ position: 'absolute', right: 2, top: 2, width: 13, height: 13, borderRadius: 7, backgroundColor: c.primary, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 8, lineHeight: 10, color: '#ffffff' }}>♥</Text></View> : null}
               </Pressable>)}
             </View>
-            {onMonth && counts[k] ? <Pressable accessibilityRole="button" accessibilityLabel={`${monthName(m)} ${year}: ${counts[k]} finished. Show the books`} hitSlop={6} onPress={() => onMonth(m)}><Text style={{ marginTop: 6, fontSize: 10.5, color: c.link ?? c.primary, textDecorationLine: 'underline' }}>{shortMonth(m)}</Text></Pressable> : <Text style={{ marginTop: 6, fontSize: 10.5, color: c.muted }}>{shortMonth(m)}</Text>}
-            <Text style={{ minHeight: 14, fontFamily: fonts.uiBold, fontSize: 12, color: c.text }}>{counts[k] || ''}</Text>
+            {onMonth && counts[k] ? <Pressable accessibilityRole="button" accessibilityLabel={`${monthName(m)} ${year}: ${counts[k]} finished. Show the books`} hitSlop={6} onPress={() => onMonth(m)} style={{ marginTop: 6, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 999, backgroundColor: mixColor(c.primary, 0.16) }}><Text style={{ fontFamily: fonts.uiBold, fontSize: 11.52, lineHeight: 17.28, color: c.text }}>{shortMonth(m)}</Text></Pressable> : <Text style={{ marginTop: 6, fontFamily: fonts.ui, fontSize: 10.56, lineHeight: 15.84, color: c.muted }}>{shortMonth(m)}</Text>}
+            <Text style={{ minHeight: 14, fontFamily: fonts.uiSemibold, fontSize: 11.84, color: c.text, fontVariant: ['tabular-nums'] }}>{counts[k] || ''}</Text>
           </View>; })}
       </View>
     </>}
@@ -155,7 +157,7 @@ export function BooksByYear({ years }: { years: { start: string; count: number }
     <Muted size={12}>every year of your history</Muted>
     {list.length ? <View accessibilityLabel="Books finished each year" style={{ gap: 7 }}>{list.map((y) => <View key={y.start} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
       <Text style={{ width: 38, fontSize: 12, color: c.muted, fontVariant: ['tabular-nums'] }}>{y.start.slice(0, 4)}</Text>
-      <View style={{ flex: 1, height: 12, borderRadius: 999, overflow: 'hidden', backgroundColor: mixColor(c.text, 0.08) }}><CssGradient css={y.count === best ? `linear-gradient(90deg, ${c.primary}, ${c.pop ?? c.primary})` : `linear-gradient(90deg, ${c.secondary}, ${c.primary})`} style={{ width: `${Math.max(4, Math.round((100 * y.count) / max))}%`, height: '100%', borderRadius: 999 }} /></View>
+      <View style={{ flex: 1, height: 12, borderRadius: 999, overflow: 'hidden', backgroundColor: mixColor(c.text, 0.08) }}><CssGradient css={y.count === best ? `linear-gradient(90deg, ${c.pop ?? c.primary}, ${c.primary} 55%, ${c.secondary})` : `linear-gradient(90deg, ${mixColor(c.pop ?? c.primary, 0.75)}, ${mixColor(c.primary, 0.75)})`} style={{ width: `${Math.max(4, Math.round((100 * y.count) / max))}%`, height: '100%', borderRadius: 999 }} /></View>
       <Text style={{ width: 26, textAlign: 'right', fontFamily: fonts.editorial, fontSize: 16, color: c.text }}>{y.count}</Text>
     </View>)}</View> : <Muted>Finished books gather here by year.</Muted>}
   </Panel>;

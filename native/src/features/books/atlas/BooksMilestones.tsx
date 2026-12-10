@@ -78,7 +78,7 @@ export function BooksMilestones({ books, sessions, range, label, onOpenBook, tod
         </View>
       </Pressable>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={tileW + 10} decelerationRate="fast" contentContainerStyle={{ gap: 10, paddingBottom: 2 }}>
-        {insights.map(([l, v, d, e], i) => <View key={l} style={{ width: tileW }}><Insight index={i} label={l} value={v} detail={d} empty={e} /></View>)}
+        {insights.map(([l, v, d, e], i) => <View key={l} style={{ width: tileW, height: 189 }}><Insight index={i} label={l} value={v} detail={d} empty={e} fill /></View>)}
       </ScrollView>
     </Panel>
 
@@ -87,10 +87,10 @@ export function BooksMilestones({ books, sessions, range, label, onOpenBook, tod
         {journey.map((m) => {
           const done = !!m.achievedOn, isNext = m.id === firstNext;
           return <View key={m.id} style={{ width: '33.333%', alignItems: 'center', gap: 4, paddingHorizontal: 3 }}>
-            <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', borderWidth: 2, borderColor: done ? 'transparent' : isNext ? c.primary : mixColor(c.text, 0.22, 'transparent'), backgroundColor: done ? undefined : c.surface,
-              ...(isNext ? { shadowColor: c.primary, shadowOpacity: 0.35, shadowRadius: 4, shadowOffset: { width: 0, height: 0 } } : null) }}>
-              {done ? <CssGradient css="linear-gradient(140deg, #4ad28a, #22a36a)" style={{ position: 'absolute', inset: 0 }} /> : null}
-              {done ? <View style={{ zIndex: 1 }}><Icon name="check" size={14} color="#fff" strokeWidth={2.6} /></View> : <Text style={{ fontSize: 13.6, color: isNext ? c.primary : c.muted }}>✦</Text>}
+            <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', borderWidth: 2, borderColor: done ? '#4ad28a' : isNext ? c.primary : mixColor(c.text, 0.22, 'transparent'), backgroundColor: done ? c.completionBadge : c.surface,
+              // her Dec 10 call: reached milestones wear the ritual done badge (completion disc + check, neon-green ring)
+              ...(done ? { boxShadow: `0 1px 3px ${c.completionShadow}, 0 0 6px rgba(74,210,138,0.45)` } : isNext ? { shadowColor: c.primary, shadowOpacity: 0.35, shadowRadius: 4, shadowOffset: { width: 0, height: 0 } } : null) }}>
+              {done ? <Icon name="check" size={16} color={c.completionCheck} strokeWidth={2.4} /> : <Text style={{ fontSize: 13.6, color: isNext ? c.primary : c.muted }}>✦</Text>}
             </View>
             <Text numberOfLines={2} style={{ textAlign: 'center', fontFamily: fonts.uiBold, fontSize: 12.8, lineHeight: 15.36, color: c.text }}>{m.title}</Text>
             <Text style={{ textAlign: 'center', fontFamily: fonts.uiSemibold, fontSize: 10.88, lineHeight: 16.32, color: c.muted, fontVariant: ['tabular-nums'] }}>{m.achievedOn ? yearDate(m.achievedOn) : `${m.metric === 'hours' ? m.progress.toFixed(1) : Math.floor(m.progress)} / ${m.threshold} ${milestoneUnit[m.metric]}`}</Text>
