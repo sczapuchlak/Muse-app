@@ -2,7 +2,7 @@ import { fonts } from '@native/theme/tokens';
 import React, { useState } from 'react';
 import { Alert, Pressable, View } from 'react-native';
 import { currentPaycheck, formatMoney, moneyError, moneyText, parseMoney, paycheckSummary, planLabel, templateFromPaycheck, type MoneyAction, type MoneyState, type MoneyTransaction, type Paycheck } from '@/lib/money';
-import { expectedOccurrences, fundingActions, namesMatch, occurrenceRecord, occurrenceStatus, paycheckFor, planActual, planRows, reconcile, type BillOccurrence, type PlanRow } from '@/lib/money-reconcile';
+import { planCategory, recurringEdits, expectedOccurrences, fundingActions, namesMatch, occurrenceRecord, occurrenceStatus, paycheckFor, planActual, planRows, reconcile, type BillOccurrence, type PlanRow } from '@/lib/money-reconcile';
 import { linkable } from '@/lib/recurring-board';
 import { shiftDate } from '@/lib/dates';
 import { Text } from '@native/components/Text';
@@ -36,7 +36,7 @@ export function MoneyPaychecks({state,today,ready,dispatch,getState,onOpen,onTra
  const found=rows.flatMap(row=>{if(!row.occurrence||row.occurrence.payments.length||row.expectedCents===undefined)return [];const tx=linkable(state,row.occurrence).find(t=>!t.allocationId&&namesMatch(t.merchant,row.occurrence!.name)&&Math.abs(t.amountCents-row.expectedCents!)<=row.expectedCents!*(row.estimated ? .3 : .02));return tx?[{row,tx}]:[];}).filter((x,i,all)=>all.findIndex(y=>y.tx.id===x.tx.id)===i);
  const link=(o:BillOccurrence,transaction:MoneyTransaction)=>{const record=occurrenceRecord(o,getState());if(!o.billId&&!save({type:'save',collection:'bills',record}))return;save({type:'save',collection:'transactions',record:{...transaction,billId:record.id}});};
  return <View style={{gap:10}}>
-  <View style={{flexDirection:'row',gap:10,alignItems:'center'}}><IconTile name="wallet" size={44} tone={2}/><View style={{flex:1,gap:3}}><Text style={{fontFamily:fonts.editorialItalic,fontSize:24}}>Paychecks</Text><Text variant="body" tone="muted">Each paycheck carries its own plan. Expected income stays expected until you record what arrived.</Text></View></View>
+  {/* Her call (Dec 10): no Paychecks heading here; the tab already names it. */}
   <View style={{flexDirection:'row',gap:8,alignItems:'center'}}><MuseButton label="+ New paycheck" primary onPress={add}/><View style={{flex:1}}>{ordered.length?<ChoiceMenu label="All paychecks" value={paycheck?.id??''} options={[...ordered].reverse().map(p=>({id:p.id,label:`${p.name} · ${short(p.periodStart)} – ${short(p.periodEnd)}`}))} onSelect={setChosen}/>:null}</View></View>
   {paycheck&&summary&&plan?<MoneyPanel title={paycheck.name} icon="wallet" tone={2} headless>
    <View style={{flexDirection:'row',alignItems:'center',gap:8}}><MuseButton label="‹" accessibilityLabel={before?`Previous paycheck: ${before.name}`:'No earlier paycheck'} disabled={!before} onPress={()=>before&&setChosen(before.id)}/><View style={{flex:1,gap:3}}><Text variant="eyebrow" tone="muted">{!current||current.id===paycheck.id?'Current paycheck':paycheck.periodStart<current.periodStart?'Earlier paycheck':'Upcoming paycheck'}</Text><View style={{flexDirection:'row',gap:10,alignItems:'center'}}><IconTile name="wallet" size={30} tone={2}/><Text style={{fontFamily:fonts.editorialTitle,fontSize:20.48,flexShrink:1}}>{paycheck.name}</Text></View></View><MuseButton label="›" accessibilityLabel={after?`Next paycheck: ${after.name}`:'No later paycheck'} disabled={!after} onPress={()=>after&&setChosen(after.id)}/></View>
@@ -56,8 +56,11 @@ export function MoneyPaychecks({state,today,ready,dispatch,getState,onOpen,onTra
      <View pointerEvents="none" style={{position:'absolute',left:0,top:12,bottom:12,width:4,borderRadius:4,backgroundColor:ink}}/>
      <View style={{flexDirection:'row',alignItems:'center',gap:8}}>
       <Pressable accessibilityRole="button" accessibilityLabel={`Edit planned amount ${row.name}`} onPress={()=>edit(row)} style={{flexShrink:1}}><Text numberOfLines={1} style={{fontFamily:fonts.uiMedium,fontSize:15,color:c.text}}>{row.name}</Text></Pressable>
-      <Pressable accessibilityRole="button" accessibilityLabel={`Category for ${row.name}: ${label.name}`} onPress={()=>edit(row)} style={{flexShrink:1,flexDirection:'row',alignItems:'center',gap:6,minHeight:30,paddingHorizontal:10,borderRadius:999,borderWidth:1,borderColor:mixColor(ink,.6,c.border),backgroundColor:mixColor(ink,.14,c.surface)}}>
-       <View style={{width:7,height:7,borderRadius:4,borderWidth:1,borderColor:mixColor(c.text,.35,'transparent'),backgroundColor:ink}}/><Text numberOfLines={1} style={{flexShrink:1,fontFamily:fonts.uiMedium,fontSize:12,color:c.text}}>{label.name}</Text><Icon name="chevron" size={11} color={c.muted}/></Pressable>
+      {/* MoneyAllocationRow: MuseChoiceMenu variant="chip", searchable, category accents; a recurring row without its own category changes the payment's. */}
+      {(()=>{const own=row.auto?undefined:state.allocations.find(a=>a.id===row.id),categoryId=planCategory(state,row),fromMaster=!!row.recurring&&!own?.categoryId;
+       return <View style={{flexShrink:1,minWidth:0}}><ChoiceMenu small searchable label={`Category for ${row.name}`} valueLabel={categoryId&&state.categories.some(x=>x.id===categoryId)?label.name:label.legacy?`${label.name} · choose a category`:row.cardId?label.name:row.occurrence?'Uncategorized':'Choose a category'} value={categoryId??''}
+        options={[{id:'',label:row.occurrence?'Uncategorized':'Unassigned'},...state.categories.filter(x=>!x.archived||x.id===categoryId).map(x=>({id:x.id,label:x.name,accent:x.accent?accentColor(theme,x.accent):undefined}))]}
+        onSelect={id=>{if(fromMaster&&row.recurring){for(const a of recurringEdits(getState(),{...row.recurring,categoryId:id||undefined},today))dispatch(a);}else if(own)save({type:'save',collection:'allocations',record:{...own,categoryId:id||undefined,subcategoryId:id===own.categoryId?own.subcategoryId:undefined}});else edit(row);}}/></View>;})()}
       <View style={{flex:1}}/>
       <Pressable accessibilityRole="button" accessibilityLabel={`More options for ${row.name}`} hitSlop={8} onPress={()=>setDetail(row)} style={{width:32,height:32,alignItems:'center',justifyContent:'center'}}><Icon name="more" size={16} color={c.muted}/></Pressable>
      </View>

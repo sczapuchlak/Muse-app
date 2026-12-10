@@ -1,11 +1,12 @@
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import React, { useState } from 'react';
-import { Modal, Pressable, ScrollView, useWindowDimensions, View, type StyleProp, type ViewStyle, type TextStyle } from 'react-native';
+import { Modal, Pressable, ScrollView, TextInput, useWindowDimensions, View, type StyleProp, type ViewStyle, type TextStyle } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Defs, LinearGradient as SvgGradient, Path, Rect, Stop, Text as SvgText } from 'react-native-svg';
 import { Text } from './Text';
 import { Icon } from './Icon';
 import { tap } from './Controls';
+import { placePopover, popoverBounds } from '@/lib/popover-layout';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
 import { useInk, withAlpha } from '@native/theme/ink';
@@ -78,15 +79,20 @@ export function MuseButton({ label, children, onPress, selected, primary, disabl
  * MuseChoiceMenu: the trigger reads "value ⌄" across the full cell (planning-control background); choosing opens the
  * same glass list of options, the selected one checked.
  */
-export function ChoiceMenu<T extends string>({ label, value, options, onSelect, style, chip, icon, variant }: { label: string; value: T; options: readonly { id: T; label: string }[]; onSelect: (id: T) => void; style?: StyleProp<ViewStyle>; /** MuseChoiceMenu variant="chip": a pill on the control surface, smaller type */ chip?: boolean; /** the icon before the value (MuseChoiceMenu `icon`) */ icon?: string; /** MuseChoiceMenu variant="icon": a 40px square-ish button showing only the icon (Spaces sort); "tool": the 34px default trigger in a tool row (Sticky Board) */ variant?: 'icon' | 'ghost' | 'tool' }) {
+export function ChoiceMenu<T extends string>({ label, value, options, onSelect, style, chip, icon, variant, searchable, small, valueLabel }: { label: string; value: T; options: readonly { id: T; label: string; /** resolved colour: a tinted dot before the label (ColorLabel) and a tinted chip when chosen */ accent?: string }[]; /** MuseChoiceMenu searchable: a "Find…" field (default when there are more than 6 options) */ searchable?: boolean; /** the small inline chip of Recurring details and plan rows (28px, .78rem; 36 for touch) */ small?: boolean; /** trigger text when it differs from the chosen option's label */ valueLabel?: string; onSelect: (id: T) => void; style?: StyleProp<ViewStyle>; /** MuseChoiceMenu variant="chip": a pill on the control surface, smaller type */ chip?: boolean; /** the icon before the value (MuseChoiceMenu `icon`) */ icon?: string; /** MuseChoiceMenu variant="icon": a 40px square-ish button showing only the icon (Spaces sort); "tool": the 34px default trigger in a tool row (Sticky Board) */ variant?: 'icon' | 'ghost' | 'tool' }) {
   const { theme } = useTheme();
   const c = theme.c, ink=useInk();
   const window=useWindowDimensions(),insets=useSafeAreaInsets();
   const [open, setOpen] = useState(false);
   const [anchor, setAnchor] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
   const ref = React.useRef<React.ComponentRef<typeof View>>(null);
-  const current = options.find((o) => o.id === value)?.label ?? '';
-  const menuWidth=Math.min(Math.max(anchor?.w??200,200),window.width-24),below=anchor?window.height-insets.bottom-10-anchor.y-anchor.h-6:0,above=anchor?anchor.y-insets.top-10:0,menuHeight=Math.min(360,Math.max(44,Math.max(below,above)),options.length*(TOUCH+2)+12),menuTop=anchor?(below>=menuHeight?anchor.y+anchor.h+6:Math.max(insets.top+8,anchor.y-menuHeight-6)):0;
+  const chosen = options.find((o) => o.id === value), current = valueLabel ?? chosen?.label ?? '';
+  const [query, setQuery] = useState(''), canSearch = searchable ?? options.length > 6, shown = canSearch && query ? options.filter((o) => o.label.toLowerCase().includes(query.toLowerCase())) : options;
+  // MuseChoiceMenu opens a bare GlassPopover 300 wide (the full usable width on phones), placed by lib/popover-layout (roomier side, height capped, scrolls).
+  const menuWidth=window.width-24<480?window.width-24:300,wanted=shown.length*(TOUCH+4)+12+(canSearch?48:0);
+  const place=anchor?placePopover({left:anchor.x,right:anchor.x+anchor.w,top:anchor.y,bottom:anchor.y+anchor.h},popoverBounds({left:0,right:window.width,top:insets.top,bottom:window.height-insets.bottom}),menuWidth,wanted,'start'):null;
+  const menuHeight=place?Math.min(wanted,place.maxHeight):0,menuTop=place?.top??0,menuLeft=place?.left??12;
+  const openMenu=()=>{tap();setQuery('');ref.current?.measureInWindow((x, y, w, h) => { setAnchor({ x, y, w, h }); setOpen(true); });};
   return (
     <View ref={ref} style={style}>
       {variant === 'icon' || variant === 'ghost' ? (
@@ -94,6 +100,14 @@ export function ChoiceMenu<T extends string>({ label, value, options, onSelect, 
           style={({ pressed }) => variant === 'ghost' ? { width: 36, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed || open ? c.washSecondary : 'transparent' }
             : { width: 40, height: 40, borderRadius: 10, borderWidth: 1, borderColor: open ? c.selectedBorder : c.border, backgroundColor: pressed ? c.washSecondary : 'rgba(255,255,255,.58)', alignItems: 'center', justifyContent: 'center' }}>
           <Icon name={icon ?? 'sort'} size={16} color={variant === 'ghost' ? c.muted : c.text} />
+        </Pressable>
+      ) : small ? (
+        <Pressable accessibilityRole="button" accessibilityLabel={`${label}: ${current}`} accessibilityState={{ expanded: open }} onPress={openMenu} hitSlop={{ top: 4, bottom: 4 }}
+          style={({ pressed }) => ({ alignSelf: 'flex-start', maxWidth: '100%', minHeight: 36, paddingVertical: 2, paddingHorizontal: 9, gap: 5, flexDirection: 'row', alignItems: 'center', borderRadius: 999, borderWidth: 1,
+            borderColor: open ? c.selectedBorder : chosen?.accent ? mixColor(chosen.accent, 0.6, c.border) : c.border, backgroundColor: pressed ? c.washSecondary : chosen?.accent ? mixColor(chosen.accent, 0.12, c.surfaceControl) : c.surfaceControl })}>
+          {chosen?.accent ? <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: chosen.accent }} /> : null}
+          <Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: fonts.uiMedium, fontSize: 12.48, color: ink.text }}>{current}</Text>
+          <View style={{ opacity: 0.55, transform: [{ rotate: open ? '180deg' : '0deg' }] }}><Icon name="chevron" size={11} color={ink.text} /></View>
         </Pressable>
       ) : variant === 'tool' ? (
         <Pressable accessibilityRole="button" accessibilityLabel={`${label}: ${current}`} accessibilityState={{ expanded: open }} onPress={() => { tap(); ref.current?.measureInWindow((x, y, w, h) => { setAnchor({ x, y, w, h }); setOpen(true); }); }}
@@ -110,18 +124,21 @@ export function ChoiceMenu<T extends string>({ label, value, options, onSelect, 
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
         <Pressable style={{ flex: 1 }} onPress={() => setOpen(false)} accessibilityLabel="Close menu">
           {open && anchor ? (
-            <View accessibilityRole="menu" style={{ position: 'absolute', left: Math.max(12,Math.min(anchor.x,window.width-menuWidth-12)), top: menuTop, width: menuWidth, maxHeight: menuHeight, padding: 6, gap: 2, borderRadius: 16, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceRaised, shadowColor: '#000', shadowOpacity: theme.dark ? 0.45 : 0.16, shadowRadius: 18, shadowOffset: { width: 0, height: 8 } }}>
-              <ScrollView keyboardShouldPersistTaps="handled" style={{maxHeight:menuHeight-12}} contentContainerStyle={{gap:2}}>{options.map((o) => {
+            <Pressable onPress={()=>{}} accessibilityRole="menu" style={{ position: 'absolute', left: menuLeft, top: menuTop, width: menuWidth, maxHeight: menuHeight, padding: 6, gap: 4, borderRadius: 16, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceRaised, shadowColor: '#000', shadowOpacity: theme.dark ? 0.45 : 0.16, shadowRadius: 18, shadowOffset: { width: 0, height: 8 } }}>
+              {canSearch ? <TextInput accessibilityLabel={`Search ${label.toLowerCase()}`} placeholder="Find…" placeholderTextColor={c.muted} value={query} onChangeText={setQuery} autoCorrect={false}
+                style={{ minHeight: 40, paddingHorizontal: 12, borderRadius: webRadius.control, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceControl, color: c.text, fontFamily: fonts.ui, fontSize: 16 }} /> : null}
+              <ScrollView keyboardShouldPersistTaps="handled" style={{maxHeight:menuHeight-12-(canSearch?44:0)}} contentContainerStyle={{gap:4}}>{shown.length?null:<Text style={{fontSize:12.8,color:c.muted,padding:8}}>No matching options.</Text>}{shown.map((o) => {
                 const on = o.id === value;
                 return (
                   <Pressable key={o.id} accessibilityRole="menuitem" accessibilityState={{ selected: on }} onPress={() => { tap(); setOpen(false); if (!on) onSelect(o.id); }}
-                    style={({ pressed }) => ({ minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, borderRadius: webRadius.control, borderWidth: 1, borderColor: on ? c.selectedBorder : 'transparent', backgroundColor: pressed ? c.washSecondary : on ? withAlpha(c.selectedBorder, 0.1) : 'transparent' })}>
-                    <Text style={{ flex: 1, fontFamily: on ? fonts.uiSemibold : fonts.uiMedium, fontSize: rem(0.84), color: on ? (ink.inCard?ink.text:c.selectedText) : ink.text }}>{o.label}</Text>
-                    {on ? <Icon name="check" size={14} color={ink.inCard?ink.text:c.selectedText} /> : null}
+                    style={({ pressed }) => ({ minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8, paddingHorizontal: 12, borderRadius: webRadius.control, borderWidth: 1, borderColor: on ? c.selectedBorder : pressed ? c.border : 'transparent', backgroundColor: pressed ? c.washSecondary : on ? withAlpha(c.selectedBorder, 0.1) : c.surfaceSubtle, overflow: 'hidden' })}>
+                    {o.accent ? <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: o.accent }} /> : null}
+                    <Text style={{ flex: 1, fontFamily: on ? fonts.uiSemibold : fonts.uiMedium, fontSize: rem(0.82), color: on ? (ink.inCard?ink.text:c.selectedText) : ink.text }}>{o.label}</Text>
+                    {on ? <Icon name="check" size={15} color={ink.inCard?ink.text:c.selectedText} /> : null}
                   </Pressable>
                 );
               })}</ScrollView>
-            </View>
+            </Pressable>
           ) : null}
         </Pressable>
       </Modal>
