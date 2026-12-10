@@ -7,7 +7,7 @@ import { Text } from '@native/components/Text';
 import { Icon, IconTile } from '@native/components/Icon';
 import { Sheet } from '@native/components/Screen';
 import { Card } from '@native/components/Surfaces';
-import { MuseButton, MuseStar, mixColor } from '@native/components/MusePrimitives';
+import { MuseButton, mixColor } from '@native/components/MusePrimitives';
 import { tap } from '@native/components/Controls';
 import { CssGradient } from '@native/components/CssGradient';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -120,8 +120,8 @@ export function ReadingTable({ extras, date, timeZone, busy, setBusy, onError, o
               style={{ minHeight: 64, paddingHorizontal: 16, paddingVertical: 12, borderRadius: 16, borderWidth: 1, borderColor: mixColor(t.a, 0.45, c.border), backgroundColor: mixColor(c.surfaceSubtle, 0.8), fontFamily: fonts.editorialItalic, fontSize: 17.92, lineHeight: 26, color: c.text, textAlignVertical: 'top' }} />
             <Text style={{ fontSize: 12.48, lineHeight: 17.47, color: c.muted }}>It stays with this reading: above the cards while you draw, beside them while you reflect, and as its title in your Reading Journal.</Text>
           </View>
-          <MuseButton height={46} disabled={busy} onPress={begin} style={{ paddingHorizontal: 20, borderRadius: 999, marginTop: 6 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><MuseStar size={18} /><Text style={{ fontFamily: fonts.uiSemibold, fontSize: 15, color: c.text }}>{d.spreadId === 'daily' && daily ? 'Revisit today’s card' : 'Shuffle the deck'}</Text></View>
+          <MuseButton primary height={46} disabled={busy} onPress={begin} style={{ paddingHorizontal: 20, borderRadius: 999, marginTop: 6 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Icon name="sparkle" size={17} color={c.onAccent} /><Text style={{ fontFamily: fonts.uiSemibold, fontSize: 15, color: c.onAccent }}>{d.spreadId === 'daily' && daily ? 'Revisit today’s card' : 'Shuffle the deck'}</Text></View>
           </MuseButton>
           <View accessibilityLabel={`${spread.name} positions`} style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6, marginTop: 10 }}>
             {spread.positions.map((p, i) => <View key={p} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 4, paddingLeft: 5, paddingRight: 10, borderRadius: 999, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceSubtle }}>
@@ -188,7 +188,7 @@ function Cloth() {
   return <View pointerEvents="none" style={{ position: 'absolute', inset: 0, overflow: 'hidden' }}>
     <View style={{ position: 'absolute', left: w / 2 - w * 0.59, top: 120 - w * 0.59, width: w * 1.18, height: w * 1.18, borderRadius: w, borderWidth: 1, borderColor: mixColor(t.a, 0.26) }} />
     <View style={{ position: 'absolute', left: w / 2 - w * 0.39, top: 120 - w * 0.39, width: w * 0.78, height: w * 0.78, borderRadius: w, borderWidth: 1, borderStyle: 'dashed', borderColor: mixColor(t.b, 0.24) }} />
-    <CssGradient css={`radial-gradient(circle at 50% 50%, ${mixColor(t.a, 0.2)}, transparent 70%)`} style={{ position: 'absolute', left: w * 0.15, top: 90 - w * 0.18, width: w * 0.7, height: w * 0.37 }} />
+    <CssGradient css={`radial-gradient(50% 50% at 50% 50%, ${mixColor(t.a, 0.2)}, transparent 100%)`} style={{ position: 'absolute', left: w * 0.15, top: 90 - w * 0.18, width: w * 0.7, height: w * 0.37 }} />
     <Svg width={w} height={900} style={{ position: 'absolute', opacity: 0.5 }}>{stars.map((s, i) => <Circle key={i} cx={s.x} cy={s.y} r={s.r} fill={mixColor(s.c, 0.6)} />)}</Svg>
   </View>;
 }
