@@ -323,6 +323,9 @@ function TimelineView({ list, years, someday, today, actions }: { list: List; ye
   );
   const quiet = (t: string) => <Text style={{ fontSize: 13.44, lineHeight: 20.16, fontStyle: 'italic', color: ink.muted }}>{t}</Text>;
   const box = { gap: 8, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 20, backgroundColor: theme.c.surfaceSubtle } as const;
+  // design-language.css .muse-today-ring: a 3px ring of --hover-start → middle → end → middle → start (the selected gradient's opaque inks).
+  const sel = (theme.selected?.colors ?? [theme.c.primary, theme.c.secondary]).map((x) => x.replace(/rgba\(([^,]+),([^,]+),([^,]+),[^)]+\)/, 'rgb($1,$2,$3)'));
+  const todayRing = [...sel, ...sel.slice(0, -1).reverse()] as [string, string, ...string[]];
   const navBtn = (glyph: string, label: string, disabled: boolean, onPress: () => void) => <MuseButton accessibilityLabel={label} disabled={disabled} height={38} style={{ width: 38 }} onPress={onPress}><Text style={{ marginHorizontal: -12, fontSize: 12.8, color: ink.text }}>{glyph}</Text></MuseButton>;
   return (
     <View style={{ gap: 12 }}>
@@ -341,7 +344,7 @@ function TimelineView({ list, years, someday, today, actions }: { list: List; ye
         </>;
         // This year wears Muse's shared rainbow ring (as Today in the Planner), with no side accent.
         return current
-          ? <LinearGradient key={y.year} colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{ borderRadius: 20, padding: 2 }}><View style={{ ...box, borderRadius: 18, backgroundColor: theme.c.surface }}>{body}</View></LinearGradient>
+          ? <LinearGradient key={y.year} colors={todayRing} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 20, padding: 3 }}><View style={{ ...box, borderRadius: 17, backgroundColor: theme.c.surface }}>{body}</View></LinearGradient>
           : <View key={y.year} style={{ ...box, borderWidth: 1, borderColor: theme.c.border, borderLeftWidth: 4, borderLeftColor: color }}>{body}</View>;
       })}
       <View style={{ ...box, borderWidth: 1, borderColor: theme.c.border, borderLeftWidth: 4 }}>
