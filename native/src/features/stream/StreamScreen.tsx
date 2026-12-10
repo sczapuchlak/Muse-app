@@ -124,7 +124,7 @@ function StreamNotifications({ onOpenPost }: { onOpenPost: (id: string) => void 
     <MuseButton selected={open} accessibilityLabel={`Notifications${unread ? `, ${unread} new` : ''}`} onPress={toggle}>
       <Icon name="favorite" size={16} color={c.text} fill="none" /><Text style={{ fontFamily: fonts.uiMedium, fontSize: 12.8, color: open ? c.selectedText : c.text }}>Notifications</Text>{unread > 0 ? <StreamCount n={unread} solid /> : null}
     </MuseButton>
-    <GlassPopover visible={open} title="Notifications" onClose={close}>
+    <GlassPopover visible={open} title="Notifications" onClose={close} blurBehind>
       {list === null ? <Text style={{ fontSize: 12.8, color: c.muted }}>Checking…</Text> : list.length === 0 ? <Text style={{ fontSize: 12.8, color: c.muted }}>All quiet. Reactions, comments and friend requests will appear here.</Text> :
         <View style={{ gap: 2 }}>{list.map((n) => <Pressable key={n.id} accessibilityRole="link" accessibilityLabel={`${n.actor.displayName} ${describe(n)}`} onPress={() => { tap(); close(); if (n.postId) onOpenPost(n.postId); else router.push('/friends' as never); }}
           style={({ pressed }) => ({ flexDirection: 'row', gap: 10, padding: 8, borderRadius: 12, backgroundColor: pressed ? c.washSecondary : !n.read ? mixColor(c.pop, 0.09) : 'transparent' })}>

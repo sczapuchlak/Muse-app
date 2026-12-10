@@ -102,12 +102,12 @@ export function ChoiceMenu<T extends string>({ label, value, options, onSelect, 
           <Icon name={icon ?? 'sort'} size={16} color={variant === 'ghost' ? c.muted : c.text} />
         </Pressable>
       ) : small ? (
-        <Pressable accessibilityRole="button" accessibilityLabel={`${label}: ${current}`} accessibilityState={{ expanded: open }} onPress={openMenu} hitSlop={{ top: 4, bottom: 4 }}
-          style={({ pressed }) => ({ alignSelf: 'flex-start', maxWidth: '100%', minHeight: 36, paddingVertical: 2, paddingHorizontal: 9, gap: 5, flexDirection: 'row', alignItems: 'center', borderRadius: 999, borderWidth: 1,
+        <Pressable accessibilityRole="button" accessibilityLabel={`${label}: ${current}`} accessibilityState={{ expanded: open }} onPress={openMenu} hitSlop={{ top: 10, bottom: 10, left: 4, right: 4 }}
+          style={({ pressed }) => ({ alignSelf: 'flex-start', maxWidth: '100%', minHeight: 24, paddingVertical: 1, paddingHorizontal: 8, gap: 4, flexDirection: 'row', alignItems: 'center', borderRadius: 999, borderWidth: 1,
             borderColor: open ? c.selectedBorder : chosen?.accent ? mixColor(chosen.accent, 0.6, c.border) : c.border, backgroundColor: pressed ? c.washSecondary : chosen?.accent ? mixColor(chosen.accent, 0.12, c.surfaceControl) : c.surfaceControl })}>
           {chosen?.accent ? <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: chosen.accent }} /> : null}
-          <Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: fonts.uiMedium, fontSize: 12.48, color: ink.text }}>{current}</Text>
-          <View style={{ opacity: 0.55, transform: [{ rotate: open ? '180deg' : '0deg' }] }}><Icon name="chevron" size={11} color={ink.text} /></View>
+          <Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: fonts.uiMedium, fontSize: 11.2, lineHeight: 14.5, color: ink.text }}>{current}</Text>
+          <View style={{ opacity: 0.55, transform: [{ rotate: open ? '180deg' : '0deg' }] }}><Icon name="chevron" size={10} color={ink.text} /></View>
         </Pressable>
       ) : variant === 'tool' ? (
         <Pressable accessibilityRole="button" accessibilityLabel={`${label}: ${current}`} accessibilityState={{ expanded: open }} onPress={() => { tap(); ref.current?.measureInWindow((x, y, w, h) => { setAnchor({ x, y, w, h }); setOpen(true); }); }}

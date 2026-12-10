@@ -14,7 +14,7 @@ import { Icon, IconTile } from '@native/components/Icon';
 import { OverflowMenu, type OverflowAction } from '@native/components/OverflowMenu';
 import { accentColor } from '@native/theme/accent';
 import {useMoneyCardTheme as useTheme} from './useMoneyCardTheme';
-import { AllocationRing, Facts, MoneyNumeral, MoneyPages, MoneyPanel } from './MoneyOverview';
+import { AllocationRing, Facts, MoneyNumeral, MoneyPages, MoneyPanel, MoneyStamp } from './MoneyOverview';
 import type { MoneyEditing } from './MoneyManage';
 
 const short=(date:string)=>new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',timeZone:'UTC'}).format(new Date(`${date}T12:00:00Z`));
@@ -109,8 +109,9 @@ function PlanRowItem({row,state,today,getState,save,run,edit,onRecurring,onOpen,
  const over=actual!==null&&actual>row.plannedCents;
  // Her compact layout (Dec 10, her call over Production's three-line row): row 1 = name · planned amount; row 2 = Recurring ·
  // Due · category chip on the left, the status pill under the amount on the right. No Actual column.
- return <View style={{flexDirection:'row',alignItems:'center',gap:6,paddingVertical:8,paddingLeft:14,borderBottomWidth:1,borderColor:c.divider}}>
-  <View pointerEvents="none" style={{position:'absolute',left:0,top:10,bottom:10,width:3,borderRadius:4,backgroundColor:ink}}/>
+ const due=o?.dueDate??row.dueDate;
+ return <View style={{flexDirection:'row',alignItems:'center',gap:10,paddingVertical:8,borderBottomWidth:1,borderColor:c.divider}}>
+  {due?<MoneyStamp date={due} kind={o?.recurringId?'recurring':'bill'}/>:<View style={{width:44}}/>}
   <View style={{flex:1,minWidth:0,gap:4}}>
    <View style={{flexDirection:'row',alignItems:'center',gap:10}}>
     <Pressable accessibilityRole="button" accessibilityLabel={`Edit planned amount ${row.name}`} onPress={()=>edit(row)} style={{flex:1,minWidth:0}}><Text numberOfLines={1} style={{fontFamily:fonts.uiSemibold,fontSize:15,lineHeight:19.5,color:c.text}}>{row.name}</Text></Pressable>
@@ -119,7 +120,6 @@ function PlanRowItem({row,state,today,getState,save,run,edit,onRecurring,onOpen,
    <View style={{flexDirection:'row',alignItems:'center',gap:8}}>
     <View style={{flex:1,minWidth:0,flexDirection:'row',alignItems:'center',gap:6,overflow:'hidden'}}>
      {o?.recurringId?<Pressable accessibilityRole="button" accessibilityLabel={`${row.name} comes from Recurring. Open it.`} onPress={onRecurring} hitSlop={8} style={{width:20,height:20,alignItems:'center',justifyContent:'center',borderRadius:999,backgroundColor:mixColor(c.chart5,.17,'transparent')}}><Icon name="sort" size={11} color={mixColor(c.chart5,.4,c.text)}/></Pressable>:null}
-     {note?<Text numberOfLines={1} style={{...meta,flexShrink:0}}>{note}</Text>:null}
      <View style={{flexShrink:1,minWidth:0}}><ChoiceMenu small searchable label={`Category for ${row.name}`} valueLabel={category?label.name:label.legacy?`${label.name} · choose a category`:row.cardId?label.name:o?'Uncategorized':'Choose a category'} value={categoryId??''}
       options={[{id:'',label:o?'Uncategorized':'Unassigned'},...state.categories.filter(x=>!x.archived||x.id===categoryId).map(x=>({id:x.id,label:x.name,accent:x.accent?accentColor(theme,x.accent):undefined}))]} onSelect={setCategory}/></View>
      </View>
