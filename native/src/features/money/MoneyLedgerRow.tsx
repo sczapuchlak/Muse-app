@@ -22,12 +22,15 @@ export function MoneyLedgerRow({state,item:t,onEdit,act,dashed}:{state:MoneyStat
   <Text tone="muted" style={{fontSize:9.6}}>{date}</Text>
   <View style={{flexDirection:'row',gap:4,alignItems:'center'}}>
    <View style={{flex:1,minWidth:0,alignItems:'flex-start'}}>
-    <Pressable accessibilityRole="button" accessibilityLabel={`Edit ${t.merchant}`} onPress={onEdit} style={{minHeight:44,justifyContent:'center',padding:4}}><Text style={{fontFamily:fonts.uiSemibold,fontSize:15.2}}>{t.merchant}</Text></Pressable>
-    <Pressable accessibilityRole="button" accessibilityLabel={`Change category for ${t.merchant}`} disabled={!act} onPress={()=>setPicking(true)} style={{flexDirection:'row',alignItems:'center',gap:6,minHeight:32,paddingVertical:4,paddingHorizontal:9,borderRadius:999,borderWidth:1,borderColor:c.border,backgroundColor:c.surfaceSubtle,maxWidth:'100%'}}>
+    {/* Dec 10, her call: the category chip sits right beside the name (Production stacks it under). */}
+    <View style={{flexDirection:'row',flexWrap:'wrap',alignItems:'center',columnGap:6,maxWidth:'100%'}}>
+    <Pressable accessibilityRole="button" accessibilityLabel={`Edit ${t.merchant}`} onPress={onEdit} style={{minHeight:44,justifyContent:'center',padding:4,flexShrink:1}}><Text numberOfLines={2} style={{fontFamily:fonts.uiSemibold,fontSize:15.2,lineHeight:20}}>{t.merchant}</Text></Pressable>
+    <Pressable accessibilityRole="button" accessibilityLabel={`Change category for ${t.merchant}`} disabled={!act} onPress={()=>setPicking(true)} style={{flexDirection:'row',alignItems:'center',gap:6,minHeight:32,paddingVertical:4,paddingHorizontal:9,borderRadius:999,borderWidth:1,borderColor:c.border,backgroundColor:c.surfaceSubtle,maxWidth:'100%',flexShrink:1}}>
      {dot?<View style={{width:7,height:7,borderRadius:4,borderWidth:1,borderColor:mixColor(c.text,.35),backgroundColor:dot}}/>:null}
      <Text numberOfLines={1} style={{fontSize:10.72,flexShrink:1}}>{t.splits.length?`${t.splits.length} splits`:category?.name??'Unassigned'}{sub&&!t.splits.length?` / ${sub.name}`:''}</Text>
      {act?<Icon name="chevron" size={13} color={c.text}/>:null}
     </Pressable>
+    </View>
     {t.tagIds.length?<Text tone="muted" style={{fontSize:10.4,marginTop:2}}>{t.tagIds.map(id=>`#${state.tags.find(tag=>tag.id===id)?.name??'Archived tag'}`).join(' ')}</Text>:null}
     {kind==='transfer'||kind==='part-card-payment'?<Text tone="muted" style={{fontSize:10.4,marginTop:2}}>{kind==='transfer'?'Transfer · not counted as spending':'Part card payment · that part isn’t counted as spending'}</Text>:null}
    </View>
