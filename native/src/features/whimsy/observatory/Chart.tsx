@@ -12,6 +12,7 @@ import { MuseButton, mixColor } from '@native/components/MusePrimitives';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
 import { AstrologyEntryDetail, EntrySections } from './Library';
+import { SkyField, TwinkleStar } from '@native/features/today/DailyCard';
 import { Kicker, Notice, Small, TextButton, chart as ink, planetGlyphs } from './parts';
 
 /** Each element keeps one chart ink across the Birth Chart (elementInk). */
@@ -52,7 +53,9 @@ function BigThree({ chart, onPlanet, onLibrary }: { chart: NatalChart; onPlanet:
   const c = theme.c;
   // .muse-cosmic-tile in the chart hero: the theme's glass card with Muse's thin gradient ring (surfaces.css ::after, .8).
   const row = (key: string, label: string, value: string, note: string, onPress: () => void) => <LinearGradient key={key} colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{ borderRadius: 14, padding: 1 }}>
-    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', columnGap: 12, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 13, backgroundColor: pressed ? mixColor(c.primary, 0.08, c.surface) : c.surface })}>
+    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', columnGap: 12, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 13, overflow: 'hidden', backgroundColor: pressed ? mixColor(c.primary, 0.08, c.surface) : c.surface })}>
+      {/* .muse-cosmic-tile: linear-gradient(140deg, color-mix(accent-primary 7%), transparent) over the glass — the light pink wash */}
+      <CssGradient css={`linear-gradient(140deg, ${mixColor(c.primary, 0.07)}, transparent)`} style={{ position: 'absolute', inset: 0 }} />
       <Text style={{ width: 70, fontFamily: fonts.uiBold, fontSize: 10.56, lineHeight: 12.67, letterSpacing: 1.27, textTransform: 'uppercase', color: c.muted }}>{label}</Text>
       <View style={{ flex: 1, gap: 2 }}><Text style={{ fontFamily: fonts.editorial, fontSize: 17.92, lineHeight: 21.5, color: c.text }}>{value}</Text><Text style={{ fontSize: 13.12, lineHeight: 19.68, color: c.muted }}>{note}</Text></View>
     </Pressable>
@@ -107,7 +110,7 @@ type ChartView = typeof chartViews[number][0];
 export function CosmicChart({ chart, onPlanet, onLibrary, onDelete, onProfile, tools, share }: { chart: NatalChart | null; onPlanet: (b: PlanetId) => void; onLibrary: (id: string, context?: string) => void; onDelete: () => void; onProfile: () => void; tools?: React.ReactNode; share?: React.ReactNode }) {
   const { theme } = useTheme();
   const c = theme.c;
-  const [view, setView] = useState<ChartView>('snapshot'), [selection, setSelection] = useState<{ kind: 'planet'; id: PlanetId } | { kind: 'sign'; id: ZodiacSign } | null>(null), [aspectFilter, setAspectFilter] = useState<'all' | NatalAspect['kind']>('all'), [width, setWidth] = useState(0);
+  const [view, setView] = useState<ChartView>('snapshot'), [selection, setSelection] = useState<{ kind: 'planet'; id: PlanetId } | { kind: 'sign'; id: ZodiacSign } | null>(null), [aspectFilter, setAspectFilter] = useState<'all' | NatalAspect['kind']>('all'), [width, setWidth] = useState(0), [heroH, setHeroH] = useState(0);
   const selectedPlanet = selection?.kind === 'planet' ? selection.id : null, selectedSign = selection?.kind === 'sign' ? selection.id : null;
   const select = (b: PlanetId) => { setSelection({ kind: 'planet', id: b }); onPlanet(b); };
   const selectSign = (s: ZodiacSign) => setSelection((cur) => cur?.kind === 'sign' && cur.id === s ? null : { kind: 'sign', id: s });
@@ -124,9 +127,17 @@ export function CosmicChart({ chart, onPlanet, onLibrary, onDelete, onProfile, t
   const tile = (key: string, onPress: () => void, children: React.ReactNode, accent?: string) => <Pressable key={key} accessibilityRole="button" onPress={onPress} style={({ pressed }) => ({ gap: 6, padding: 14, borderRadius: 18, borderWidth: 1, borderColor: pressed ? c.primary : c.border, backgroundColor: c.surface, overflow: 'hidden' })}>
     <CssGradient css={`radial-gradient(110% 80% at 100% 0%, ${mixColor(accent ?? ink(theme, 5), 0.14)}, transparent 60%)`} style={{ position: 'absolute', inset: 0 }} />{children}</Pressable>;
   return <View style={{ gap: 16 }}>
-    <View style={{ gap: 12, padding: 18, borderRadius: 22, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface }} onLayout={(e) => setWidth(e.nativeEvent.layout.width - 36)}>
+    {/* .muse-chart-hero (surfaces.css + CosmicObservatory.css): rainbow ring at .8, glass, a secondary glow top-right, a warm glow
+        bottom-left, the sky.css starfield fading downward, and the twinkling star after the title. */}
+    <View style={{ borderRadius: 20, shadowColor: 'rgb(40,60,50)', shadowOpacity: 0.12, shadowRadius: 14, shadowOffset: { width: 0, height: 8 } }}>
+    <LinearGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{ position: 'absolute', inset: 0, borderRadius: 20, opacity: 0.8 }} />
+    <View style={{ margin: 1, gap: 12, padding: 17, borderRadius: 19, backgroundColor: c.surface, overflow: 'hidden' }} onLayout={(e) => { setWidth(e.nativeEvent.layout.width - 34); setHeroH(e.nativeEvent.layout.height); }}>
+      <CssGradient css={`radial-gradient(70% 90% at 100% 0%, ${mixColor(c.secondary, 0.18)}, transparent 60%)`} style={{ position: 'absolute', inset: 0 }} />
+      <CssGradient css={`radial-gradient(60% 80% at 0% 100%, ${mixColor(c.warm, 0.1)}, transparent 60%)`} style={{ position: 'absolute', inset: 0 }} />
+      {width > 0 && heroH > 0 ? <Svg pointerEvents="none" width={width + 34} height={heroH} style={{ position: 'absolute', left: 0, top: 0 }}><SkyField w={width + 34} h={heroH} ink={mixColor(c.secondary, 0.6, '#ffffff')} text={c.text} /></Svg> : null}
       <Kicker>Your birth chart</Kicker>
-      <Text style={{ fontFamily: fonts.editorialItalic, fontSize: 29, lineHeight: 31, color: c.text }}>{heroTitle(chart)}</Text>
+      <Text style={{ fontFamily: fonts.editorialItalic, fontSize: 29, lineHeight: 31, color: c.text }}>{heroTitle(chart)}<Text>{' '}</Text></Text>
+      <View pointerEvents="none" style={{ position: 'absolute', right: 18, top: 70 }}><TwinkleStar color={mixColor(c.secondary, 0.6, c.text)} /></View>
       <Text style={{ fontSize: 13.5, color: c.muted }}>Western tropical · Whole Sign houses · Astronomy Engine {chart.version}</Text>
       <BigThree chart={chart} onPlanet={select} onLibrary={(id) => onLibrary(id)} />
       <TextButton label="Delete calculated chart" onPress={onDelete} />
@@ -137,6 +148,7 @@ export function CosmicChart({ chart, onPlanet, onLibrary, onDelete, onProfile, t
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>{selection.kind === 'sign' && <MuseButton height={36} label="Explore sign" onPress={() => onLibrary(`sign-${selection.id}`)} style={{ paddingHorizontal: 12 }} />}<TextButton label="Clear selection" onPress={() => setSelection(null)} /></View>
       </View>}
       <Small style={{ textAlign: 'center' }}>Select a planet or use the text list. Positions use {chart.accuracy === 'unknown' ? 'the local-day interval midpoint' : chart.accuracy === 'approximate' ? 'your approximate time' : 'the recorded instant'}. Glyph labels may be spaced for readability; leader lines retain the true longitude.</Small>
+    </View>
     </View>
     <View accessibilityLabel="Birth chart views" style={{ flexDirection: 'row', padding: 3, borderRadius: 14, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface }}>{chartViews.map(([id, label]) => <Pressable key={id} accessibilityRole="button" accessibilityState={{ selected: view === id }} onPress={() => setView(id)} style={{ flex: 1, height: 36, alignItems: 'center', justifyContent: 'center', borderRadius: 11, borderWidth: view === id ? 1 : 0, borderColor: c.selectedBorder ?? c.primary, backgroundColor: view === id ? mixColor(c.primary, 0.12, c.surfaceSubtle) : 'transparent' }}><Text style={{ fontFamily: view === id ? fonts.uiSemibold : fonts.uiMedium, fontSize: 13.5, color: c.text }}>{label}</Text></Pressable>)}</View>
 

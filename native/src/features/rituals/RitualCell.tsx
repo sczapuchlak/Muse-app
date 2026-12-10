@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 import { SparkPressable } from '@native/components/NativeCelebrations';
+import { CssGradient } from '@native/components/CssGradient';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Circle, Defs, LinearGradient as SvgGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { dateLabel } from '@/lib/dates';
@@ -97,9 +98,13 @@ export function RitualWeekCell({ ritual, date, today, accent, size = 44, view, o
         // under-shadow on top.
         <View style={{ position: 'absolute', inset: 0, borderRadius: size / 2, overflow: 'hidden' }}>
           <LinearGradient colors={[mixColor(edge, 0.65, c.secondary), edge]} start={{ x: 0.18, y: 0 }} end={{ x: 0.82, y: 1 }} style={{ position: 'absolute', inset: 0 }} />
-          {/* Stephanie, Dec 8: the checked-off orb is the gradient itself — no dark metallic shading over it. Only a
-              soft glass highlight at the top left, as the web's highlight layer. */}
-          <LinearGradient pointerEvents="none" colors={['rgba(255,255,255,0.28)', 'rgba(255,255,255,0)']} start={{ x: 0.2, y: 0 }} end={{ x: 0.55, y: 0.6 }} style={{ position: 'absolute', inset: 0 }} />
+          {/* Rituals.css complete, layer for layer (her Dec 10 Production screenshot: the orb glows and has depth):
+              radial-gradient(ellipse at 50% 55%, --completion-shadow, transparent 88%),
+              radial-gradient(ellipse at 27% 16%, --completion-highlight, transparent 47%), over the gradient. */}
+          <CssGradient css={`radial-gradient(ellipse at 50% 55%, ${c.completionShadow}, transparent 88%)`} style={{ position: 'absolute', inset: 0 }} />
+          <CssGradient css={`radial-gradient(ellipse at 27% 16%, ${c.completionHighlight}, transparent 47%)`} style={{ position: 'absolute', inset: 0 }} />
+          {/* box-shadow: inset 0 1px 2px --glass-edge, inset 0 -2px 4px --completion-shadow — drawn over the paint */}
+          <View pointerEvents="none" style={{ position: 'absolute', inset: 0, borderRadius: size / 2, boxShadow: `inset 0 1px 2px rgba(255,255,255,.85), inset 0 -2px 4px ${c.completionShadow}` }} />
         </View>
       ) : null}
       <View style={{ zIndex: 1, alignItems: 'center', justifyContent: 'center' }}>{inner}</View>

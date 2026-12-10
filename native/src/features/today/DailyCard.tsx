@@ -56,7 +56,7 @@ export function DailyCard({ tone, children, style, sky = true,fill=false }: { to
 
 /** sky.css starfield: eleven points in a 340×250 tile, repeated, at .85 and masked 100% → 60% (40%) → 22% downward. */
 const SKY: [number, number, number, 'ink' | 'gold' | 'fg', number][] = [[0.72, 0.16, 2.2, 'ink', 0.6], [0.16, 0.26, 1.8, 'gold', 1], [0.07, 0.14, 1.2, 'fg', 0.75], [0.22, 0.06, 1, 'fg', 0.55], [0.46, 0.1, 1.6, 'ink', 0.8], [0.63, 0.22, 1, 'fg', 0.55], [0.81, 0.08, 1.4, 'gold', 1], [0.93, 0.3, 1, 'fg', 0.6], [0.34, 0.34, 1.2, 'ink', 0.7], [0.88, 0.62, 1, 'fg', 0.45], [0.12, 0.78, 1, 'fg', 0.4]];
-function SkyField({ w, h, ink, text }: { w: number; h: number; ink: string; text: string }) {
+export function SkyField({ w, h, ink, text }: { w: number; h: number; ink: string; text: string }) {
   const mask = (y: number) => { const t = y / h; return t <= 0.4 ? 1 - (t / 0.4) * 0.4 : 0.6 - ((t - 0.4) / 0.6) * 0.38; };
   const dots: React.ReactNode[] = [];
   for (let ty = 0; ty < h; ty += 250) for (let tx = 0; tx < w; tx += 340) SKY.forEach(([x, y, r, kind, a], i) => {
