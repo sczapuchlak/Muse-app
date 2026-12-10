@@ -273,3 +273,8 @@ Worktree `Muse-native-functional`. Nothing pushed, merged or deployed; no hosted
 - Book details is close but not compared line by line.
 - Sounds and image saving are not wired yet.
 - Sample mode searches only the small sample catalog; live catalog search needs account mode.
+
+## Dec 10 (Claude)
+- Stream of Consciousness ported (4610906). Sample mode uses a local social backend (native/src/data/sampleSocial.ts); account mode keeps the hosted RPCs.
+- Money follow-ups (bfebb0a): OverflowMenu stays on screen and scrolls; ChoiceMenu matches MuseChoiceMenu (search, colour dots, small chip); Paychecks heading removed; Recurring details open in place with Production's ⋯ actions; Recurring summary is an even 2×2.
+- Open: Spending header numbers clipped; transaction category chip beside the name; Cards 2×2 + carousel; Debt Lab Progress/Payments/Insights; My Profile and Friends.
