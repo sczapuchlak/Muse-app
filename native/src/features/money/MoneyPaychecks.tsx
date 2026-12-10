@@ -107,25 +107,26 @@ function PlanRowItem({row,state,today,getState,save,run,edit,onRecurring,onOpen,
  const meta={fontFamily:fonts.ui,fontSize:11.84,lineHeight:16.6,color:c.muted} as const;
  const notes=[elsewhere.length?`${formatMoney(elsewhere.reduce((n,a)=>n+a.plannedCents,0))} from ${elsewhere.length===1?state.paychecks.find(p=>p.id===elsewhere[0].paycheckId)?.name??'another paycheck':`${elsewhere.length} other paychecks`}`:'',left>0&&!inactive?`${formatMoney(left)} left to fund`:'',own&&!own.categoryId&&def?.amountCents!==undefined&&row.expectedCents===def.amountCents&&own.plannedCents!==def.amountCents&&!elsewhere.length?`of ${formatMoney(def.amountCents)}`:''].filter(Boolean);
  const over=actual!==null&&actual>row.plannedCents;
- return <View style={{flexDirection:'row',alignItems:'center',gap:10,paddingVertical:10,paddingLeft:14,borderBottomWidth:1,borderColor:c.divider}}>
-  <View pointerEvents="none" style={{position:'absolute',left:0,top:12,bottom:12,width:3,borderRadius:4,backgroundColor:ink}}/>
-  <View style={{flex:1,minWidth:0,gap:2}}>
-   <Pressable accessibilityRole="button" accessibilityLabel={`Edit planned amount ${row.name}`} onPress={()=>edit(row)}><Text numberOfLines={1} style={{fontFamily:fonts.uiSemibold,fontSize:15,lineHeight:19.5,color:c.text}}>{row.name}</Text></Pressable>
-   {note||o?<View style={{flexDirection:'row',flexWrap:'wrap',alignItems:'center',rowGap:3}}>
-    {o?.recurringId?<Pressable accessibilityRole="button" accessibilityLabel={`${row.name} comes from Recurring. Open it.`} onPress={onRecurring} style={{flexDirection:'row',alignItems:'center',gap:4,marginRight:6,paddingHorizontal:7,borderRadius:999,backgroundColor:mixColor(c.chart5,.17,'transparent')}}><Icon name="sort" size={10} color={mixColor(c.chart5,.4,c.text)}/><Text style={{fontFamily:fonts.uiSemibold,fontSize:10.24,lineHeight:16.4,color:mixColor(c.chart5,.4,c.text)}}>Recurring</Text></Pressable>:null}
-    {note?<Text style={meta}>{note}</Text>:null}
-    {status?<><Text style={meta}> · </Text><View style={{paddingVertical:1,paddingLeft:3,paddingRight:10,borderRadius:999,borderWidth:2,borderColor:'#120c1f'}}><Text style={{fontFamily:status==='overdue'?fonts.uiSemibold:fonts.uiBold,fontSize:11.52,lineHeight:15,color:c.text}}>{inactive||statusText[status]}</Text></View></>:null}
-    {notes.map(n=><Text key={n} style={meta}> · {n}</Text>)}
-   </View>:null}
-   <View style={{alignSelf:'flex-start',maxWidth:'100%',marginTop:3}}><ChoiceMenu small searchable label={`Category for ${row.name}`} valueLabel={category?label.name:label.legacy?`${label.name} · choose a category`:row.cardId?label.name:o?'Uncategorized':'Choose a category'} value={categoryId??''}
-    options={[{id:'',label:o?'Uncategorized':'Unassigned'},...state.categories.filter(x=>!x.archived||x.id===categoryId).map(x=>({id:x.id,label:x.name,accent:x.accent?accentColor(theme,x.accent):undefined}))]} onSelect={setCategory}/></View>
+ // Her compact layout (Dec 10, her call over Production's three-line row): row 1 = name · planned amount; row 2 = Recurring ·
+ // Due · category chip on the left, the status pill under the amount on the right. No Actual column.
+ return <View style={{flexDirection:'row',alignItems:'center',gap:6,paddingVertical:8,paddingLeft:14,borderBottomWidth:1,borderColor:c.divider}}>
+  <View pointerEvents="none" style={{position:'absolute',left:0,top:10,bottom:10,width:3,borderRadius:4,backgroundColor:ink}}/>
+  <View style={{flex:1,minWidth:0,gap:4}}>
+   <View style={{flexDirection:'row',alignItems:'center',gap:10}}>
+    <Pressable accessibilityRole="button" accessibilityLabel={`Edit planned amount ${row.name}`} onPress={()=>edit(row)} style={{flex:1,minWidth:0}}><Text numberOfLines={1} style={{fontFamily:fonts.uiSemibold,fontSize:15,lineHeight:19.5,color:c.text}}>{row.name}</Text></Pressable>
+    <Text accessibilityLabel={unknown?'Planned amount not set':`Planned ${formatMoney(row.plannedCents)}`} style={{fontFamily:fonts.editorialSemibold,fontSize:16,lineHeight:21,color:c.text,fontVariant:['tabular-nums']}}>{unknown?'—':`${row.auto&&row.estimated?'≈ ':''}${formatMoney(row.plannedCents)}`}</Text>
+   </View>
+   <View style={{flexDirection:'row',alignItems:'center',gap:8}}>
+    <View style={{flex:1,minWidth:0,flexDirection:'row',alignItems:'center',gap:6,overflow:'hidden'}}>
+     {o?.recurringId?<Pressable accessibilityRole="button" accessibilityLabel={`${row.name} comes from Recurring. Open it.`} onPress={onRecurring} hitSlop={8} style={{width:20,height:20,alignItems:'center',justifyContent:'center',borderRadius:999,backgroundColor:mixColor(c.chart5,.17,'transparent')}}><Icon name="sort" size={11} color={mixColor(c.chart5,.4,c.text)}/></Pressable>:null}
+     {note?<Text numberOfLines={1} style={{...meta,flexShrink:0}}>{note}</Text>:null}
+     <View style={{flexShrink:1,minWidth:0}}><ChoiceMenu small searchable label={`Category for ${row.name}`} valueLabel={category?label.name:label.legacy?`${label.name} · choose a category`:row.cardId?label.name:o?'Uncategorized':'Choose a category'} value={categoryId??''}
+      options={[{id:'',label:o?'Uncategorized':'Unassigned'},...state.categories.filter(x=>!x.archived||x.id===categoryId).map(x=>({id:x.id,label:x.name,accent:x.accent?accentColor(theme,x.accent):undefined}))]} onSelect={setCategory}/></View>
+     </View>
+    {status?<View style={{paddingVertical:1,paddingLeft:3,paddingRight:10,borderRadius:999,borderWidth:2,borderColor:'#120c1f'}}><Text numberOfLines={1} style={{fontFamily:status==='overdue'?fonts.uiSemibold:fonts.uiBold,fontSize:11.52,lineHeight:15,color:c.text}}>{inactive||statusText[status]}</Text></View>:null}
+   </View>
+   {notes.length?<Text style={meta}>{notes.join(' · ')}</Text>:null}
   </View>
-  <View style={{alignItems:'flex-end',gap:2,maxWidth:'45%'}}>
-   <Text accessibilityLabel={unknown?'Planned amount not set':`Planned ${formatMoney(row.plannedCents)}`} style={{fontFamily:fonts.editorialSemibold??fonts.editorial,fontSize:16,lineHeight:21,color:c.text,fontVariant:['tabular-nums']}}>{unknown?'—':`${row.auto&&row.estimated?'≈ ':''}${formatMoney(row.plannedCents)}`}</Text>
-   {unknown?<Text style={{...meta,fontSize:10.88}}>Amount not set</Text>:null}
-   <Text accessibilityLabel={`Actual ${formatMoney(actual)}`} style={{fontFamily:fonts.uiMedium,fontSize:11.84,lineHeight:16.6,color:c.muted,textAlign:'right'}}>Actual {formatMoney(actual)}</Text>
-   <Text style={{fontFamily:over?fonts.uiBold:fonts.uiMedium,fontSize:10.88,lineHeight:14,color:over?c.text:c.muted,textAlign:'right'}}>{actual===null?'Not recorded yet':actual===row.plannedCents?'On plan':over?`${formatMoney(actual-row.plannedCents)} over`:`${formatMoney(row.plannedCents-actual)} under`}{detail.source==='manual'?' · manual':''}</Text>
-  </View>
-  <View style={{width:32,alignItems:'center'}}><OverflowMenu label={row.name} actions={actions} trigger={(open)=><Pressable accessibilityRole="button" accessibilityLabel={`More options for ${row.name}`} hitSlop={8} onPress={open} style={{width:32,height:44,alignItems:'center',justifyContent:'center'}}><Icon name="more" size={18} color={c.text}/></Pressable>}/></View>
+  <View style={{width:28,alignItems:'center'}}><OverflowMenu label={row.name} actions={actions} trigger={(open)=><Pressable accessibilityRole="button" accessibilityLabel={`More options for ${row.name}`} hitSlop={8} onPress={open} style={{width:28,height:44,alignItems:'center',justifyContent:'center'}}><Icon name="more" size={18} color={c.text}/></Pressable>}/></View>
  </View>;
 }
