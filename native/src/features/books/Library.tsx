@@ -131,7 +131,7 @@ const LibraryTile = memo(function LibraryTile({ item, width, onOpen, selected }:
         <View style={{ marginBottom: 6, borderRadius: 12, shadowColor: selected ? c.primary : '#000', shadowOpacity: selected ? 0.8 : 0.5, shadowRadius: selected ? 10 : 9, shadowOffset: { width: 0, height: 9 },
           borderWidth: selected ? 3 : 0, borderColor: c.primary }}>
           {item.book ? <LibCover book={item.book} width={coverW - (selected ? 6 : 0)} radius={12} /> : null}
-          <View accessibilityElementsHidden style={{ position: 'absolute', top: 7, right: 7, width: 26, height: 26, borderRadius: 13, backgroundColor: done ? STATUS_COLOR[t].tone : 'rgba(16,10,32,.62)', borderWidth: done ? 0 : 1.5, borderColor: withAlpha(STATUS_COLOR[t].tone, 0.75), alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.4, shadowRadius: 5, shadowOffset: { width: 0, height: 3 } }}>
+          <View accessibilityElementsHidden style={{ position: 'absolute', top: 7, right: 7, width: 26, height: 26, borderRadius: 13, backgroundColor: done ? STATUS_COLOR[t].tone : 'rgba(10,6,20,.9)', /* her call (Dec 10): Production's .62 glass reads black only over its blur; native has no blur, so near-solid */ borderWidth: done ? 0 : 1.5, borderColor: withAlpha(STATUS_COLOR[t].tone, 0.75), alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.4, shadowRadius: 5, shadowOffset: { width: 0, height: 3 } }}>
             <Icon name={STATUS_ICON[t]} size={10} color={done ? STATUS_COLOR[t].ink : STATUS_COLOR[t].tone} strokeWidth={2.6} />
           </View>
           {item.favorite ? <View accessibilityElementsHidden style={{ position: 'absolute', top: 7, right: 38, width: 26, height: 26, borderRadius: 13, backgroundColor: c.pop, alignItems: 'center', justifyContent: 'center' }}><Icon name="favorite" size={12} color="#fff" fill="#fff" /></View> : null}
@@ -165,7 +165,9 @@ const LibraryRow = memo(function LibraryRow({ item, sessions, onOpen, selected }
   const water = [c.water1, c.water2, c.waterHighlight, c.water3] as const;
   return (
     <Pressable accessibilityRole="button" accessibilityState={selected === undefined ? undefined : { selected }} onPress={() => { tap(); onOpen(item); }}
-      style={({ pressed }) => ({ paddingTop: 8, paddingBottom: 8, paddingLeft: 10, paddingRight: 16, gap: 8, borderRadius: 16, borderWidth: 1, borderColor: selected ? c.primary : withAlpha(cink, 0.1), backgroundColor: withAlpha(cink, pressed || selected ? 0.07 : 0.04) })}>
+      style={({ pressed }) => ({ paddingTop: 8, paddingBottom: 8, paddingLeft: 10, paddingRight: 16, gap: 8, borderRadius: 16, borderWidth: 1,
+        // .muse-lib-row:hover (a touch on iPhone): the edge takes the book's status colour and the row eases 2px right.
+        borderColor: selected ? c.primary : pressed ? mixColor(STATUS_COLOR[t].tone, 0.6, c.border) : withAlpha(cink, 0.1), backgroundColor: withAlpha(cink, selected ? 0.07 : 0.04), transform: [{ translateX: pressed ? 2 : 0 }] })}>
       {/* .muse-lib-row-book: 38px cover + title/author */}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
         <View style={{ borderRadius: 4, shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 5, shadowOffset: { width: 2, height: 4 } }}>
@@ -235,7 +237,7 @@ export function MenuButton<T extends string>({ label, trigger, value, options, o
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
         <Pressable style={{ flex: 1 }} onPress={() => setOpen(false)} accessibilityLabel="Close menu">
           {anchor ? (
-            <View accessibilityRole="menu" style={{ position: 'absolute', right: Math.max(8, screenW() - anchor.x - anchor.w), top: anchor.y + anchor.h + 6, minWidth: 200, padding: 6, gap: 2, borderRadius: 16, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceRaised, shadowColor: '#000', shadowOpacity: theme.dark ? 0.45 : 0.16, shadowRadius: 18, shadowOffset: { width: 0, height: 8 } }}>
+            <View accessibilityRole="menu" style={{ position: 'absolute', /* a trigger in the left half opens rightward, so the 200pt menu never leaves the screen */ ...(anchor.x + anchor.w / 2 < screenW() / 2 ? { left: Math.max(8, Math.min(anchor.x, screenW() - 208)) } : { right: Math.max(8, screenW() - anchor.x - anchor.w) }), top: anchor.y + anchor.h + 6, minWidth: 200, padding: 6, gap: 2, borderRadius: 16, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceRaised, shadowColor: '#000', shadowOpacity: theme.dark ? 0.45 : 0.16, shadowRadius: 18, shadowOffset: { width: 0, height: 8 } }}>
               {options.map((o) => {
                 const on = o.id === value;
                 return (
@@ -399,7 +401,8 @@ export function Library({ records, today, onAdd }: { records: WhimsyRecords; tod
   const favoriteCount = items.filter((i) => i.favorite).length;
   return (
     <View style={{ borderRadius: 22, overflow: 'hidden', shadowColor: 'rgb(10,4,30)', shadowOpacity: 0.35, shadowRadius: 22, shadowOffset: { width: 0, height: 16 } }}>
-    <LinearGradient colors={[withAlpha(theme.c.surface, 0.87), withAlpha(theme.c.surface, 0.81)]} style={{ borderRadius: 22, borderWidth: 1, borderColor: withAlpha(theme.c.cardInk, 0.08), padding: 12, gap: 16 }}>
+    {/* Production's .9 glass sits over a backdrop blur, so it reads light and even; without the blur, native needs the solid surface. */}
+    <LinearGradient colors={[theme.c.surface, theme.c.surface]} style={{ borderRadius: 22, borderWidth: 1, borderColor: withAlpha(theme.c.cardInk, 0.08), padding: 12, gap: 16 }}>
       {/* .muse-lib-toolbar: search + round add, then Filters · Sort · view · Select; a hairline beneath */}
       <View style={{ gap: 10, paddingBottom: 14, borderBottomWidth: 1, borderBottomColor: withAlpha(theme.c.cardInk, 0.12) }}>
         <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
