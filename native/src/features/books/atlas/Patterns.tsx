@@ -8,6 +8,7 @@ import { emojisByGenre, emojisByYear, hourLabel } from '@/lib/whimsy/reading-dna
 import { Text } from '@native/components/Text';
 import { Sheet } from '@native/components/Screen';
 import { Segmented } from '@native/components/Controls';
+import { SectionBoundary, safely } from '@native/components/SectionBoundary';
 import { CssGradient } from '@native/components/CssGradient';
 import { mixColor } from '@native/components/MusePrimitives';
 import { useTheme } from '@native/theme/ThemeProvider';
@@ -26,8 +27,10 @@ export function Patterns({ books, sessions, range, label, series, seriesMembers,
   const { theme } = useTheme(), c = theme.c, chart = c as unknown as Record<string, string>;
   const lookup = useMemo(() => new Map(books.map((b) => [b.id, b])), [books]);
   const [table, setTable] = useState(false), [emojiBy, setEmojiBy] = useState<'genre' | 'year'>('genre');
-  const ratings = ratingsDistribution(books, range), rhythm = readingRhythm(sessions, range), formats = formatBreakdown(books, range), speed = finishSpeed(books, range), authors = authorStats(books, range);
-  const shelves = bookSeries(books, series, seriesMembers, media), byGenre = emojisByGenre(books, range, 3), byYear = emojisByYear(books, 3);
+  // Each calculation is guarded: a single odd record (or an Intl feature this iPhone lacks) empties that panel, not the page.
+  const emptyRhythm = { grid: Array.from({ length: 7 }, () => Array<number>(24).fill(0)), total: 0, timedSessions: 0, excludedSessions: 0, topDay: null, topHour: null, bands: { morning: 0, afternoon: 0, evening: 0, lateNight: 0 } } as ReturnType<typeof readingRhythm>;
+  const ratings = safely(() => ratingsDistribution(books, range), { buckets: [], average: null, rated: 0, unrated: 0 } as unknown as ReturnType<typeof ratingsDistribution>), rhythm = safely(() => readingRhythm(sessions, range), emptyRhythm), formats = safely(() => formatBreakdown(books, range), { reads: 0, rows: [] } as unknown as ReturnType<typeof formatBreakdown>), speed = safely(() => finishSpeed(books, range), { typicalDays: null, fastest: null, slowest: null, reads: 0, missingStart: 0 } as unknown as ReturnType<typeof finishSpeed>), authors = safely(() => authorStats(books, range), { authors: [], newAuthors: 0 } as unknown as ReturnType<typeof authorStats>);
+  const shelves = safely(() => bookSeries(books, series ?? [], seriesMembers ?? [], media ?? []), []), byGenre = safely(() => emojisByGenre(books, range, 3), []), byYear = safely(() => emojisByYear(books, 3), []);
   const seriesCover = (id: string) => { const own = seriesMembers.filter((m) => m.series_id === id && m.book_id).map((m) => books.find((b) => b.id === m.book_id)).filter((b): b is Book => !!b); return own.find((b) => b.coverUrl) ?? own[0]; };
   const maxRating = Math.max(0, ...ratings.buckets.map((b) => b.reads)), maxCell = Math.max(1, ...rhythm.grid.flat());
   const bands = Object.entries(rhythm.bands) as [keyof typeof bandNames, number][], topBand = rhythm.total ? bands.reduce((a, b) => (b[1] > a[1] ? b : a)) : null;

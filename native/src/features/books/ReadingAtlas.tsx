@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { SectionBoundary } from '@native/components/SectionBoundary';
 import { Pressable, View } from 'react-native';
 import { router } from 'expo-router';
 import type { Book } from '@/lib/whimsy/models';
@@ -75,6 +76,7 @@ export function ReadingAtlas({ records, today, reload }: { records: WhimsyRecord
   return (
     <View style={{ gap: 10 }}>
       <AtlasToolbar section={section} setSection={setSection} period={period} setPeriod={setPeriod} />
+      <SectionBoundary key={section} name={SECTIONS.find((x) => x.id === section)?.label ?? 'This section'}>
       {section === 'patterns' ? <Patterns books={records.books} sessions={records.sessions} range={periodRange(period, today)} label={period === 'all' ? 'all time' : PERIODS[period].toLowerCase()} series={collections.records.series} seriesMembers={collections.records.seriesMembers} media={collections.records.media} onOpenBook={openBook} /> : null}
       {section === 'dna' ? <ReadingDNA books={records.books} sessions={records.sessions} range={periodRange(period, today)} label={period === 'all' ? 'all time' : PERIODS[period].toLowerCase()} today={today} series={collections.records.series} seriesMembers={collections.records.seriesMembers} media={collections.records.media} onOpenBook={openBook} /> : null}
       {section === 'overview' ? <>
@@ -87,6 +89,7 @@ export function ReadingAtlas({ records, today, reload }: { records: WhimsyRecord
       })() : (
         <Card><View style={{ gap: 6 }}><Text variant="section">{SECTIONS.find((x) => x.id === section)!.label}</Text><Text variant="meta" tone="muted">Not yet rebuilt for iPhone — open this section on Muse Web for now.</Text><Chip icon="arrow" label="Open on Muse Web" onPress={() => void Linking.openURL(`${webOrigin}/collections/reading-atlas?section=${section}`)} /></View></Card>
       )}
+      </SectionBoundary>
     </View>
   );
 }

@@ -1,4 +1,5 @@
 import React from 'react';
+import { SectionBoundary } from '@native/components/SectionBoundary';
 import { Image, Platform, Pressable, View, type ViewStyle } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 import type { Book } from '@/lib/whimsy/models';
@@ -45,7 +46,7 @@ export function Panel({ title, mark, right, children, gap = 12 }: { title: strin
       </View>
       {right}
     </View>
-    {children}
+    <SectionBoundary name={title}>{children}</SectionBoundary>
   </View></Card>;
 }
 
