@@ -252,42 +252,63 @@ function GoalHistory({ sessions, goals, today, onSaved }: { sessions: ReadingSes
   const first = `${month}-01`, last = endOfPeriod(first, 'month'), length = Number(last.slice(-2)), offset = (new Date(`${first}T12:00:00Z`).getUTCDay() + 6) % 7, cells = Array.from({ length }, (_, i) => shiftDate(first, i));
   const metInMonth = cells.filter((d) => detail.metDays.has(d)).length, readInMonth = cells.filter((d) => read.has(d)).length, top = Math.max(1, ...months.map((m) => m.read));
   const grid: (string | null)[] = [...Array.from({ length: offset }, () => null), ...cells]; while (grid.length % 7) grid.push(null);
-  const stat = (label: string, value: number, unit: string) => <View key={label} style={{ width: '48%', gap: 1, paddingVertical: 8, paddingHorizontal: 10, borderRadius: 14, borderWidth: 1, borderTopWidth: 3, borderColor: c.border, borderTopColor: c.primary, backgroundColor: mixColor(ink, 0.04) }}>
+  // Production (GoalHistory.css, phone): two glass cards with the theme's gradient edge — the calendar with its key,
+  // then the four stats (3px primary top edge) over the twelve month bars.
+  const card = (children: React.ReactNode, key: string) => (
+    <LinearGradient key={key} colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{ borderRadius: 22, padding: 1 }}>
+      <View style={{ borderRadius: 21, backgroundColor: 'rgba(251,250,245,0.9)', padding: 12, gap: 10 }}>{children}</View>
+    </LinearGradient>
+  );
+  const stat = (label: string, value: number, unit: string) => <View key={label} style={{ width: '48.5%', gap: 1, paddingVertical: 8, paddingHorizontal: 10, borderRadius: 14, borderWidth: 1, borderTopWidth: 3, borderColor: c.border, borderTopColor: c.primary, backgroundColor: mixColor(ink, 0.04) }}>
     <Text numberOfLines={1} style={{ fontFamily: fonts.ui, fontSize: 9.6, letterSpacing: 0.77, textTransform: 'uppercase', color: muted }}>{label}</Text>
-    <Text style={{ fontFamily: fonts.editorial, fontSize: 21.6, lineHeight: 23.8, color: ink }}>{value}<Text style={{ fontFamily: fonts.ui, fontSize: 11.5, color: muted }}> {unit}</Text></Text>
+    <Text style={{ fontFamily: fonts.editorialBold, fontSize: 21.6, lineHeight: 23.8, color: ink, fontVariant: ['tabular-nums'] }}>{value}<Text style={{ fontFamily: fonts.editorialSemibold, fontSize: 10.9, color: muted }}> {unit}</Text></Text>
   </View>;
+  const keyDot = (k: 'met' | 'read' | 'none') => <View style={{ width: 12, height: 12, borderRadius: 6, borderWidth: 2, overflow: 'hidden', borderColor: k === 'met' ? '#120c1f' : k === 'read' ? c.primary : 'transparent', backgroundColor: k === 'met' ? c.primary : k === 'none' ? mixColor(ink, 0.1) : 'transparent' }}>
+    {k === 'read' ? <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: '50%', backgroundColor: mixColor(c.primary, 0.38) }} /> : null}
+  </View>;
+  const keyItem = (k: 'met' | 'read' | 'none', label: string) => <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>{keyDot(k)}<Text style={{ fontFamily: fonts.ui, fontSize: 11.52, color: muted }}>{label}</Text></View>;
+  const CELL = 38, GAP = 5;
   return (
-    <View style={{ ...box, gap: 12 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-        <Text accessibilityRole="header" style={{ fontFamily: fonts.editorial, fontSize: 20, color: ink }}>Daily goal</Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <NavBtn label="Previous month" glyph="‹" height={32} onPress={() => setMonth(shiftMonth(month, -1))} />
-          <Text style={{ fontFamily: fonts.uiBold, fontSize: 13, color: ink }}>{monthName(month)}</Text>
-          <NavBtn label="Next month" glyph="›" height={32} disabled={month >= today.slice(0, 7)} onPress={() => setMonth(shiftMonth(month, 1))} />
-        </View>
-      </View>
-      <View style={{ alignSelf: 'center', width: 7 * 40 + 6 * 5, flexDirection: 'row', flexWrap: 'wrap', gap: 5 }}>
-        {WEEKDAYS.map((d, i) => <Text key={`w${i}`} style={{ width: 40, textAlign: 'center', fontSize: 10.5, color: muted }}>{d}</Text>)}
-        {grid.map((date, i) => { if (!date) return <View key={`e${i}`} style={{ width: 40, height: 40 }} />; const t = targetOn(goal, date), met = detail.metDays.has(date), did = read.has(date), state = date > today ? 'future' : met ? 'met' : did ? 'read' : 'none'; return (
-          <View key={date} accessibilityLabel={`${date}: ${Math.floor(minutesOn(seconds, date))} min${t ? ` of ${t}` : ''}`} style={{ width: 40, height: 40, borderRadius: 20, borderWidth: 2, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', opacity: state === 'future' ? 0.35 : t === null ? 0.55 : 1,
-            borderColor: state === 'met' ? '#120c1f' : state === 'read' ? c.primary : date === today ? c.pop : 'transparent', backgroundColor: state === 'met' ? c.primary : mixColor(ink, 0.06) }}>
-            {state === 'read' ? <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: '50%', backgroundColor: mixColor(c.primary, 0.38) }} /> : null}
-            <Text style={{ fontFamily: state === 'met' ? fonts.uiBold : fonts.ui, fontSize: 11.2, color: state === 'met' ? '#fff' : state === 'read' ? ink : muted }}>{Number(date.slice(-2))}</Text>
-          </View>); })}
-      </View>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 8 }}>
-        {stat('Goal streak', detail.current, detail.current === 1 ? 'day' : 'days')}{stat('Longest', detail.longest, detail.longest === 1 ? 'day' : 'days')}{stat(`${shortMonth(month)} read`, readInMonth, 'days')}{stat(`${shortMonth(month)} met`, metInMonth, `of ${readInMonth || 0}`)}
-      </View>
-      <View accessibilityLabel="Days read and days meeting the goal, by month" style={{ flexDirection: 'row', alignItems: 'flex-end', minHeight: 120, gap: 4 }}>
-        {months.map((m) => <View key={m.month} style={{ flex: 1, alignItems: 'center', gap: 4 }}>
-          <View style={{ width: '100%', maxWidth: 22, height: 96 }}>
-            <View style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: `${Math.round((100 * m.read) / top)}%`, minHeight: 2, borderTopLeftRadius: 6, borderTopRightRadius: 6, borderBottomLeftRadius: 2, borderBottomRightRadius: 2, backgroundColor: mixColor(c.primary, 0.28) }} />
-            {m.read ? <LinearGradient colors={[c.pop, c.primary]} style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: `${Math.round((100 * m.met) / top)}%`, borderTopLeftRadius: 6, borderTopRightRadius: 6, borderBottomLeftRadius: 2, borderBottomRightRadius: 2 }} /> : null}
+    <View style={{ gap: 12 }}>
+      {card(<>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+          <Text accessibilityRole="header" style={{ fontFamily: fonts.editorialBold, fontSize: 20, lineHeight: 26, color: ink }}>Daily goal</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <NavBtn label="Previous month" glyph="‹" height={30} onPress={() => setMonth(shiftMonth(month, -1))} />
+            <Text style={{ fontFamily: fonts.uiBold, fontSize: 13.76, color: ink }}>{monthName(month)}</Text>
+            <NavBtn label="Next month" glyph="›" height={30} disabled={month >= today.slice(0, 7)} onPress={() => setMonth(shiftMonth(month, 1))} />
           </View>
-          <Text style={{ fontSize: 9, color: muted }}>{shortMonth(m.month)}</Text>
-        </View>)}
-      </View>
-      <Text style={{ fontFamily: fonts.ui, fontSize: 11.5, lineHeight: 16, color: muted }}>Lighter bar: days read. Bright bar: days that met that day’s goal. Past days keep the goal they had.</Text>
+        </View>
+        <View style={{ alignSelf: 'center', width: 7 * CELL + 6 * GAP, flexDirection: 'row', flexWrap: 'wrap', gap: GAP }}>
+          {WEEKDAYS.map((d, i) => <Text key={`w${i}`} style={{ width: CELL, textAlign: 'center', fontFamily: fonts.ui, fontSize: 10.56, color: muted }}>{d}</Text>)}
+          {grid.map((date, i) => { if (!date) return <View key={`e${i}`} style={{ width: CELL, height: CELL, borderRadius: CELL / 2, backgroundColor: i < offset ? mixColor(ink, 0.06) : 'transparent' }} />; const t = targetOn(goal, date), met = detail.metDays.has(date), did = read.has(date), state = date > today ? 'future' : met ? 'met' : did ? 'read' : 'none'; return (
+            <View key={date} style={{ width: CELL, height: CELL, borderRadius: CELL / 2, padding: date === today ? 0 : 0, opacity: state === 'future' ? 0.35 : t === null ? 0.55 : 1,
+              // today: the pop outline 2px outside the day (outline-offset:2px)
+              ...(date === today ? { boxShadow: `0 0 0 2px rgba(251,250,245,0.95), 0 0 0 4px ${c.pop}` } : state === 'met' ? { boxShadow: `0 0 0 1px rgba(255,255,255,0.6), 0 0 8px ${mixColor(c.primary, 0.5)}` } : null) }}>
+              <View accessibilityLabel={`${date}: ${Math.floor(minutesOn(seconds, date))} min${t ? ` of ${t}` : ''}`} style={{ flex: 1, borderRadius: CELL / 2, borderWidth: 2, alignItems: 'center', justifyContent: 'center', overflow: 'hidden',
+                borderColor: state === 'met' ? '#120c1f' : state === 'read' ? c.primary : 'transparent', backgroundColor: state === 'met' ? c.primary : mixColor(ink, 0.06) }}>
+                {state === 'read' ? <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: '50%', backgroundColor: mixColor(c.primary, 0.38) }} /> : null}
+                <Text style={{ fontFamily: state === 'met' ? fonts.uiBold : fonts.ui, fontSize: 11.2, color: state === 'met' ? '#fff' : state === 'read' ? ink : muted }}>{Number(date.slice(-2))}</Text>
+              </View>
+            </View>); })}
+        </View>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 14, rowGap: 4, alignItems: 'center' }}>{keyItem('met', 'goal met')}{keyItem('read', 'read, under goal')}{keyItem('none', 'no reading')}</View>
+      </>, 'cal')}
+      {card(<>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 8 }}>
+          {stat('Goal streak', detail.current, detail.current === 1 ? 'day' : 'days')}{stat('Longest', detail.longest, detail.longest === 1 ? 'day' : 'days')}{stat(`${shortMonth(month)} read`, readInMonth, 'days')}{stat(`${shortMonth(month)} met`, metInMonth, `of ${readInMonth || 0}`)}
+        </View>
+        <View accessibilityLabel="Days read and days meeting the goal, by month" style={{ flexDirection: 'row', alignItems: 'flex-end', height: 120, gap: 4 }}>
+          {months.map((m) => <View key={m.month} style={{ flex: 1, height: '100%', alignItems: 'center', gap: 4 }}>
+            <View style={{ flex: 1, width: '100%', maxWidth: 22 }}>
+              <View style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: `${Math.round((100 * m.read) / top)}%`, minHeight: 2, borderTopLeftRadius: 6, borderTopRightRadius: 6, borderBottomLeftRadius: 2, borderBottomRightRadius: 2, backgroundColor: mixColor(c.primary, 0.28) }} />
+              {m.read && m.met ? <LinearGradient colors={[c.pop, c.primary]} style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: `${Math.round((100 * m.met) / top)}%`, borderTopLeftRadius: 6, borderTopRightRadius: 6, borderBottomLeftRadius: 2, borderBottomRightRadius: 2 }} /> : null}
+            </View>
+            <Text style={{ fontFamily: fonts.ui, fontSize: 9.6, color: muted }}>{shortMonth(m.month)}</Text>
+          </View>)}
+        </View>
+        <Text style={{ fontFamily: fonts.ui, fontSize: 11.52, lineHeight: 17, color: muted }}>Lighter bar: days read. Bright bar: days that met that day’s goal. Past days keep the goal they had.</Text>
+      </>, 'side')}
       {sheetEl}
     </View>
   );
