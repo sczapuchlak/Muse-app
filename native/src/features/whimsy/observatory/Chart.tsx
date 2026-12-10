@@ -6,6 +6,7 @@ import { libraryEntry, signInfo } from '@/lib/astrology/library';
 import { wheelLabels } from '@/lib/astrology/wheel';
 import type { NatalAspect, NatalChart, Placement, PlanetId } from '@/lib/astrology/models';
 import { Text } from '@native/components/Text';
+import { MuseSegmented } from '@native/components/MuseSegmented';
 import { CssGradient } from '@native/components/CssGradient';
 import { LinearGradient } from 'expo-linear-gradient';
 import { MuseButton, mixColor } from '@native/components/MusePrimitives';
@@ -150,7 +151,8 @@ export function CosmicChart({ chart, onPlanet, onLibrary, onDelete, onProfile, t
       <Small style={{ textAlign: 'center' }}>Select a planet or use the text list. Positions use {chart.accuracy === 'unknown' ? 'the local-day interval midpoint' : chart.accuracy === 'approximate' ? 'your approximate time' : 'the recorded instant'}. Glyph labels may be spaced for readability; leader lines retain the true longitude.</Small>
     </View>
     </View>
-    <View accessibilityLabel="Birth chart views" style={{ flexDirection: 'row', padding: 3, borderRadius: 14, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface }}>{chartViews.map(([id, label]) => <Pressable key={id} accessibilityRole="button" accessibilityState={{ selected: view === id }} onPress={() => setView(id)} style={{ flex: 1, height: 36, alignItems: 'center', justifyContent: 'center', borderRadius: 11, borderWidth: view === id ? 1 : 0, borderColor: c.selectedBorder ?? c.primary, backgroundColor: view === id ? mixColor(c.primary, 0.12, c.surfaceSubtle) : 'transparent' }}><Text style={{ fontFamily: view === id ? fonts.uiSemibold : fonts.uiMedium, fontSize: 13.5, color: c.text }}>{label}</Text></Pressable>)}</View>
+    {/* .muse-segmented.muse-cosmic-viewtabs: Production's pill segmented control — rainbow selected fill, pink ink, soft glow */}
+    <MuseSegmented fill label="Birth chart views" value={view} options={chartViews.map(([id, label]) => ({ id, label }))} onChange={setView} />
 
     {view === 'snapshot' && <>
       <ChartSnapshot chart={chart} onLibrary={(id) => onLibrary(id)} />

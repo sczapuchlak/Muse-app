@@ -68,7 +68,7 @@ export function RitualWeekCell({ ritual, date, today, accent, size = 44, view, o
     : complete ? (
     ritual.type === 'category' ? <View style={{ width: size * 0.6, height: size * 0.6, borderRadius: 99, backgroundColor: category?.color ?? edge, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: '#fff', fontFamily: fonts.uiBold, fontSize: rem(0.72) }}>{category?.label.slice(0, 1)}</Text></View>
       : ritual.type === 'checkbox' ? <Icon name="check" size={Math.min(19, Math.round(size * 0.54))} color={c.completionInk} strokeWidth={2.2} />
-        : <Text style={{ fontFamily: fonts.uiBold, fontSize: rem(0.85) * (size / 44), color: c.completionInk, textShadowColor: 'rgba(0,0,0,0.25)', textShadowRadius: 2, textShadowOffset: { width: 0, height: 1 } }}>{orbValue(cell.value!)}</Text>
+        : <Text numberOfLines={1} style={{ fontFamily: fonts.uiBold, fontSize: rem(0.85), lineHeight: rem(0.85) * 1.2, color: c.completionInk, textShadowColor: c.completionShadow, textShadowRadius: 2, textShadowOffset: { width: 0, height: 1 } }}>{orbValue(cell.value!)}</Text>
   ) : cell.status === 'partial' ? (
     <ProgressRing value={cell.value!} goal={ritual.goal} size={size} color={accent}><Text style={{ fontFamily: fonts.uiSemibold, fontSize: rem(0.72) * Math.min(1, size / 44), color: c.text }}>{orbValue(cell.value!)}</Text><Text style={{ fontFamily: fonts.ui, fontSize: rem(0.55), color: c.text }}>{ritual.type === 'duration' ? 'm' : ritual.unit.length <= 3 ? ritual.unit : ''}</Text></ProgressRing>
   ) : cell.status === 'upcoming' ? <MuseStar size={15} />

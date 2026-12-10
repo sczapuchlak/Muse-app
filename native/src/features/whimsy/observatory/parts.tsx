@@ -61,11 +61,12 @@ export function SignWheel({ sign, size, spin }: { sign: ZodiacSign; size: number
         })}
       </Svg>
     </Animated.View>
+    {/* @keyframes muse-forecast-breathe: the glow swells to 0 0 46px 4px var(--sign) and back (the sphere itself never lightens). */}
+    <Animated.View pointerEvents="none" style={{ position: 'absolute', width: core, height: core, borderRadius: core, backgroundColor: ink, boxShadow: `0 0 46px 4px ${ink}`, opacity: breathe }} />
     {/* box-shadow 0 0 30px −2px var(--sign) on an outer layer: iOS clips shadows on an overflow:hidden view. */}
     <View style={{ width: core, height: core, borderRadius: core, backgroundColor: ink, shadowColor: ink, shadowOpacity: 1, shadowRadius: 15, shadowOffset: { width: 0, height: 0 } }}>
     <View style={{ width: core, height: core, borderRadius: core, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
       <CssGradient css={`radial-gradient(circle at 35% 30%, ${mixColor('#ffffff', 0.35, ink)}, ${ink} 55%, ${mixColor(ink, 0.6, '#000000')})`} style={{ position: 'absolute', inset: 0 }} />
-      <Animated.View style={{ position: 'absolute', inset: 0, borderRadius: core, backgroundColor: '#ffffff', opacity: breathe.interpolate({ inputRange: [0, 1], outputRange: [0, 0.12] }) }} />
       {/* box-shadow: inset 0 2px 0 rgba(255,255,255,.35) — a crescent of light along the top rim */}
       <View pointerEvents="none" style={{ position: 'absolute', inset: 0, borderRadius: core, boxShadow: 'inset 0 2px 0 rgba(255,255,255,.35)' }} />
       {/* .muse-forecast-wheel-core>*: the glyph svg fills the whole core (width/height 100%), drop-shadow(0 1px 2px rgba(0,0,0,.35)) */}
