@@ -2,7 +2,7 @@ import React, { useId, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import Svg, { Circle, Defs, G, Line, LinearGradient as SvgGradient, Mask, RadialGradient, Rect, Stop, Text as SvgText, TSpan, Pattern, Path } from 'react-native-svg';
 import { LinearGradient } from 'expo-linear-gradient';
-import { categorySpending, comingUp, formatMoney, paycheckSummary, periodTransactions, planSegments, spendingTotal, spendingTransactions, type MoneyPeriod, type MoneyState, type MoneyTransaction, type Paycheck } from '@/lib/money';
+import { categorySpending, comingUp, formatMoney, paycheckSummary, periodTransactions, planSegments, spendingTotal, spendingTransactions, type MoneyPeriod, type MoneyState, type MoneyTransaction, type Paycheck, type MoneyAction } from '@/lib/money';
 import { planCategory, planRows } from '@/lib/money-reconcile';
 import { expectedRecurringWindow, recurringSummary, upcomingRecurring, recurrenceLabel } from '@/lib/recurring';
 import { shiftDate } from '@/lib/dates';
@@ -25,7 +25,7 @@ const date=(d:string,o:Intl.DateTimeFormatOptions={month:'short',day:'numeric'})
 const dayCount=(a:string,b:string)=>Math.round((Date.parse(`${b}T12:00:00Z`)-Date.parse(`${a}T12:00:00Z`))/86400000)+1;
 
 /** MoneyViews.tsx's six panels in their original phone order. These are native ports, not replacement summaries. */
-export function MoneyOverview({state,paycheck,period,today,onOpen,onTransaction,onTab}:{state:MoneyState;paycheck?:Paycheck;period:MoneyPeriod;today:string;onOpen:(r:MoneyEditing)=>void;onTransaction:(t?:MoneyTransaction)=>void;onTab:(tab:'paychecks'|'spending'|'recurring')=>void}) {
+export function MoneyOverview({state,paycheck,period,today,onOpen,onTransaction,onTab,act}:{act:(a:MoneyAction)=>void;state:MoneyState;paycheck?:Paycheck;period:MoneyPeriod;today:string;onOpen:(r:MoneyEditing)=>void;onTransaction:(t?:MoneyTransaction)=>void;onTab:(tab:'paychecks'|'spending'|'recurring')=>void}) {
  const upcoming=comingUp(state,today),nextPay=state.paychecks.filter(p=>p.receivedDate>today).sort((a,b)=>a.receivedDate.localeCompare(b.receivedDate))[0];
  type Due={kind:'payday';id:string;date:string}|{kind:'charge';id:string;item:typeof upcoming[number]};
  const due:Due[]=[];upcoming.forEach((item,i)=>{if(nextPay&&item.date>=nextPay.receivedDate&&(!i||upcoming[i-1].date<nextPay.receivedDate))due.push({kind:'payday',id:'payday',date:nextPay.receivedDate});due.push({kind:'charge',id:item.id,item});});
@@ -47,7 +47,7 @@ export function MoneyOverview({state,paycheck,period,today,onOpen,onTransaction,
    <MoneyPages items={recurring} size={1} label="recurring charges" render={({item,date:on})=><DateRow key={item.id} date={on} title={item.name} detail={recurrenceLabel(item.recurrence)} value={`${item.amountBehavior==='estimated'?'~':''}${formatMoney(item.amountCents)}`} onPress={()=>onOpen({kind:'recurring',r:item})}/>}/>{!recurring.length?<Text variant="body" tone="muted">No active recurring charges recorded.</Text>:null}
   </MoneyPanel>
   <MoneyPanel title="Recent spending" icon="receipt" tone={7} action={<MuseButton label="+ Add transaction" accessibilityLabel="Add transaction" onPress={()=>onTransaction()}/>}>
-   <Text variant="meta" tone="muted">Newest first</Text><MoneyPages items={recent} size={5} label="recent transactions" render={t=><MoneyLedgerRow key={t.id} state={state} item={t} onEdit={()=>onTransaction(t)}/>}/>{!recent.length?<Text variant="body" tone="muted">No recorded transactions match this view.</Text>:null}
+   <Text variant="meta" tone="muted">Newest first</Text><MoneyPages items={recent} size={5} label="recent transactions" render={t=><MoneyLedgerRow key={t.id} state={state} item={t} onEdit={()=>onTransaction(t)} act={act} dashed/>}/>{!recent.length?<Text variant="body" tone="muted">No recorded transactions match this view.</Text>:null}
   </MoneyPanel>
  </>;
 }
