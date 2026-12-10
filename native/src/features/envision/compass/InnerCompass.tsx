@@ -8,12 +8,14 @@ import { Text } from '@native/components/Text';
 import { Icon } from '@native/components/Icon';
 import { CssGradient } from '@native/components/CssGradient';
 import { Card } from '@native/components/Surfaces';
-import { Segmented, tap } from '@native/components/Controls';
+import { tap } from '@native/components/Controls';
+import { MuseSegmented } from '@native/components/MuseSegmented';
+import { EntryCarousel } from '@native/components/EntryCarousel';
 import { LinearGradient } from 'expo-linear-gradient';
 import { MuseButton, mixColor } from '@native/components/MusePrimitives';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
-import { useTone, Carousel } from '../atlas/parts';
+import { useTone } from '../atlas/parts';
 import { C, addDiscovery, useCompass } from './store';
 import { CompassSky } from './CompassSky';
 import { kickerInk, CategoryMark, DiscoveryCard, Kicker, KickerText, QuickAdd, QuietBox, plural, shortDate, useCompassInk, Wash } from './parts';
@@ -155,7 +157,6 @@ function Overview({ today, invite, onOpen, onCollection, onSpace, onBegin }: { t
                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}><CategoryMark category={c} size="md" /><GradientText text={String(n[c])} size={30} colors={[fg, ink]} family={fonts.editorial} width={44} /></View>
                 <Text style={{ fontFamily: fonts.editorial, fontSize: phone ? 16.5 : 19, lineHeight: phone ? 19 : 22, color: fg }}>{info.title}</Text>
                 {!phone ? <Text style={{ fontSize: 13, lineHeight: 19, color: theme.c.muted }}>{info.line}</Text> : null}
-                <View style={{ flex: 1 }} />
                 <View style={{ gap: 2, paddingTop: 8, borderTopWidth: 1, borderTopColor: mixColor(fg, 0.13) }}>
                   {latest.length ? latest.map((d) => <Text key={d.id} numberOfLines={1} style={{ fontFamily: fonts.editorialItalic, fontSize: 14, color: fg }}>{d.title}</Text>) : <Text numberOfLines={1} style={{ fontFamily: fonts.editorialItalic, fontSize: 14, color: theme.c.muted, opacity: 0.75 }}>{info.statementPlaceholder}</Text>}
                 </View>
@@ -169,9 +170,9 @@ function Overview({ today, invite, onOpen, onCollection, onSpace, onBegin }: { t
         <View style={{ gap: 12 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
             <Text style={{ fontFamily: fonts.editorial, fontSize: 18, color: fg }}>Lately in my Inner World</Text>
-            <Segmented value={lately} onChange={setLately} options={[{ value: 'recent', label: 'Recent' }, { value: 'significant', label: 'Significant' }, { value: 'evolved', label: 'Evolved' }]} />
+            <MuseSegmented label="Show" value={lately} onChange={setLately} options={[{ id: 'recent', label: 'Recent' }, { id: 'significant', label: 'Significant' }, { id: 'evolved', label: 'Evolved' }]} />
           </View>
-          {latelyList.length ? <Carousel items={latelyList} itemKey={(d: Discovery) => d.id} minWidth={230} render={(d: Discovery) => <DiscoveryCard d={d} showCategory minHeight={132} connections={relatedIds(s.links, d.id).length} onOpen={() => onOpen(d.id)} onFavorite={() => void C.save({ ...d, favorite: !d.favorite })} />} />
+          {latelyList.length ? <EntryCarousel items={latelyList} label={lately === 'recent' ? 'Recent discoveries' : lately === 'significant' ? 'Significant discoveries' : 'Recently evolved'} minWidth={88} itemKey={(d: Discovery) => d.id} describe={(d: Discovery) => d.title} render={(d: Discovery) => <DiscoveryCard d={d} showCategory minHeight={132} connections={relatedIds(s.links, d.id).length} onOpen={() => onOpen(d.id)} onFavorite={() => void C.save({ ...d, favorite: !d.favorite })} />} />
             : <QuietBox>{lately === 'significant' ? 'Tap the heart on any discovery that feels especially significant, and it gathers here.' : lately === 'evolved' ? 'When your understanding of something changes, Record evolution keeps the earlier words, and the change shows here.' : 'Your first discoveries will gather here.'}</QuietBox>}
         </View>
       </Card>

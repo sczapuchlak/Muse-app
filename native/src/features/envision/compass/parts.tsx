@@ -55,10 +55,12 @@ export function DiscoveryCard({ d, onOpen, onFavorite, connections = 0, showCate
   const inkOf = useCompassInk(), favInk = useFavInk();
   const { ink } = inkOf(d.category);
   const stance = stanceLabel(d), quote = variant === 'quote' || d.details.kind === 'quote';
+  // Production's narrow phone carousel cards let the text run under the heart instead of keeping a 40px gutter.
+  const [narrow, setNarrow] = useState(false);
   return (
-    <View style={{ flexGrow: 1, minHeight, borderRadius: 14, borderWidth: 1, borderLeftWidth: 3, borderColor: theme.c.border, borderLeftColor: ink, borderStyle: d.archivedAt ? 'dashed' : 'solid', opacity: d.archivedAt ? 0.72 : 1, overflow: 'hidden' }}>
+    <View onLayout={(e) => setNarrow(e.nativeEvent.layout.width < 140)} style={{ flexGrow: 1, minHeight, borderRadius: 14, borderWidth: 1, borderLeftWidth: 3, borderColor: theme.c.border, borderLeftColor: ink, borderStyle: d.archivedAt ? 'dashed' : 'solid', opacity: d.archivedAt ? 0.72 : 1, overflow: 'hidden' }}>
       <CssGradient css={`linear-gradient(100deg, ${mixColor(ink, 0.08)}, transparent 60%), ${theme.c.surfaceSubtle}`} style={{ flexGrow: 1 }}>
-        <Pressable accessibilityRole="button" accessibilityLabel={`Open ${d.title}`} onPress={() => { tap(); onOpen(); }} style={{ flexGrow: 1, gap: 5, paddingTop: 11, paddingBottom: 11, paddingLeft: 12, paddingRight: onFavorite ? 38 : 12 }}>
+        <Pressable accessibilityRole="button" accessibilityLabel={`Open ${d.title}`} onPress={() => { tap(); onOpen(); }} style={{ flexGrow: 1, gap: 5, paddingTop: 11, paddingBottom: 11, paddingLeft: 12, paddingRight: onFavorite && !narrow ? 38 : 12 }}>
           {showCategory || stance || d.evolvedAt ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, minHeight: 20 }}>
             {showCategory ? <CategoryMark category={d.category} size="xs" /> : null}
             {showCategory ? <Text style={{ fontFamily: fonts.uiBold, fontSize: 10, letterSpacing: 1.2, color: theme.c.muted, textTransform: 'uppercase' }}>{categoryInfo[d.category].noun}</Text> : null}
@@ -246,9 +248,9 @@ export function kickerInk(theme: ReturnType<typeof useTheme>['theme']) {
 const kickerStyle = { fontFamily: fonts.uiSemibold, fontSize: 11.52, lineHeight: 18.43, letterSpacing: 1.61, textTransform: 'uppercase' as const };
 export function Kicker({ children }: { children: React.ReactNode }) {
   const { theme } = useTheme();
-  return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>{typeof children === 'string' ? <Text style={[kickerStyle, { color: kickerInk(theme) }]}>{children}</Text> : children}</View>;
+  return <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 6 }}>{typeof children === 'string' ? <Text style={[kickerStyle, { color: kickerInk(theme) }]}>{children}</Text> : children}</View>;
 }
-export function KickerText({ children }: { children: React.ReactNode }) { const { theme } = useTheme(); return <Text style={[kickerStyle, { flexShrink: 1, color: kickerInk(theme) }]}>{children}</Text>; }
+export function KickerText({ children }: { children: React.ReactNode }) { const { theme } = useTheme(); return <Text style={[kickerStyle, { flex: 1, color: kickerInk(theme) }]}>{children}</Text>; }
 
 /** The ruled writing paper (.muse-compass-reflect textarea): editorial text over faint lines every 1.65em. */
 export function LinedInput({ value, onChange, placeholder, label, minLines = 5, maxLength, autoFocus }: { value: string; onChange: (v: string) => void; placeholder?: string; label: string; minLines?: number; maxLength?: number; autoFocus?: boolean }) {
