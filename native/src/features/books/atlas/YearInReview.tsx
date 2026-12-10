@@ -106,9 +106,12 @@ export function YearInReview({ books, sessions, today, onOpenBook }: { books: Bo
     <Panel title={`Your ${year} in emojis`} mark="Vibes">
       {!emo.ranking.length ? <Muted>Add emojis to finished books and their mood gathers here.</Muted> : <>
         <View style={{ flexDirection: 'row', gap: 10 }}>{emo.ranking.slice(0, 4).map((e) => <View key={e.emoji} accessibilityLabel={`${e.emoji} on ${plural(e.books, 'book')}`} style={{ width: '25%', flexShrink: 1, alignItems: 'center', gap: 4 }}>
-          <View style={{ width: 58, height: 58, borderRadius: 29, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: mixColor(pop, 0.45, 'transparent') }}>
-            <CssGradient css={`radial-gradient(circle at 35% 30%, ${mixColor(c.primary, 0.3, 'transparent')}, ${mixColor(c.secondary, 0.14, c.surfaceControl)})`} style={{ position: 'absolute', inset: 0 }} />
-            <Text style={{ fontSize: 28, lineHeight: 34 }}>{e.emoji}</Text>
+          {/* .muse-dna-vibes span: 62px, 2px pop ring and a primary glow beneath; her Dec 10 call: light-blue disc */}
+          <View style={{ width: 62, height: 62, borderRadius: 31, boxShadow: `0 8px 20px -8px ${c.primary}` }}>
+            <View style={{ flex: 1, borderRadius: 31, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: mixColor(pop, 0.45, 'transparent') }}>
+              <CssGradient css={`radial-gradient(circle at 30% 25%, ${mixColor('#ffffff', 0.28)}, transparent 60%), ${mixColor(pop, 0.2, '#ffffff')}`} style={{ position: 'absolute', inset: 0 }} />
+              <Text style={{ fontSize: 30, lineHeight: 36 }}>{e.emoji}</Text>
+            </View>
           </View>
           <Text style={{ fontFamily: fonts.uiBold, fontSize: 14, color: c.text, fontVariant: ['tabular-nums'] }}>{share(e.books)}%</Text>
           <Text style={{ fontSize: 11, color: c.muted, fontVariant: ['tabular-nums'] }}>×{e.books}</Text>
