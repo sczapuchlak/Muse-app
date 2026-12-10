@@ -103,13 +103,14 @@ export function RitualWeekCell({ ritual, date, today, accent, size = 44, view, o
               radial-gradient(ellipse at 27% 16%, --completion-highlight, transparent 47%), over the gradient. */}
           <CssGradient css={`radial-gradient(ellipse at 50% 55%, ${c.completionShadow}, transparent 88%)`} style={{ position: 'absolute', inset: 0 }} />
           <CssGradient css={`radial-gradient(ellipse at 27% 16%, ${c.completionHighlight}, transparent 47%)`} style={{ position: 'absolute', inset: 0 }} />
+          {/* Badge (her Dec 10 call): 4px further up and right than Production's -2px so it clears the number; ring 1.5px in the group's colour. */}
           {/* box-shadow: inset 0 1px 2px --glass-edge, inset 0 -2px 4px --completion-shadow — drawn over the paint */}
           <View pointerEvents="none" style={{ position: 'absolute', inset: 0, borderRadius: size / 2, boxShadow: `inset 0 1px 2px rgba(255,255,255,.85), inset 0 -2px 4px ${c.completionShadow}` }} />
         </View>
       ) : null}
       <View style={{ zIndex: 1, alignItems: 'center', justifyContent: 'center' }}>{inner}</View>
       {complete && !row && ritual.type !== 'checkbox' && ritual.type !== 'category' ? (
-        <View style={{ position: 'absolute', zIndex: 2, top: -2, right: -2, width: 17, height: 17, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: c.completionBadge, borderWidth: 1, borderColor: edge, boxShadow: `0 1px 3px ${c.completionShadow}` }}><Icon name="check" size={11} color={c.completionCheck} strokeWidth={2.4} /></View>
+        <View style={{ position: 'absolute', zIndex: 2, top: -6, right: -6, width: 18, height: 18, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: c.completionBadge, borderWidth: 1.5, borderColor: edge, boxShadow: `0 1px 3px ${c.completionShadow}` }}><Icon name="check" size={11} color={c.completionCheck} strokeWidth={2.4} /></View>
       ) : null}
     </SparkPressable>
   );
