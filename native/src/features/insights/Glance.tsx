@@ -203,6 +203,18 @@ export function MonthBars({months,value,format,emptyText,emoji,tone='cool',heigh
   </View>;})}</View>;
 }
 
+/** Production GlanceSections.YearFeelings (.muse-glance-feelcols): each month's feeling families as a 16px stacked column, 84px tall. */
+export function YearFeelings({months}:{months:MonthSummary[]}){
+ const g=useGlanceColors(),c=g.c;
+ if(!months.some(m=>m.checkIns>0))return <Empty emoji="💭">No feelings recorded this year.</Empty>;
+ return <View style={{gap:12}}><View style={[g.plot,{flexDirection:'row',gap:5}]}>{months.map(m=>{const present=families.filter(f=>m.families[f]),total=present.reduce((n,f)=>n+m.families[f],0);
+  return <View key={m.month} accessible accessibilityLabel={`${monthLong(m.month)}: ${total?present.map(f=>`${familyWords(f)} ${m.families[f]}`).join(', '):'no check-ins'}`} style={{flex:1,minWidth:0,alignItems:'center',gap:4}}>
+   <View style={{height:84,justifyContent:'flex-end'}}>{total?<View style={{width:16,height:84,borderRadius:999,overflow:'hidden',flexDirection:'column-reverse',gap:2}}>{present.map(f=><View key={f} style={{flexGrow:m.families[f],minHeight:4,backgroundColor:g.quad[f]}}/>)}</View>:<View style={{width:6,height:6,borderRadius:3,marginBottom:2,backgroundColor:c.border}}/>}</View>
+   <Text style={{fontFamily:fonts.uiBold,fontSize:rem(0.66),lineHeight:rem(0.66)*1.3,color:c.muted}}>{monthShort(m.month).slice(0,1)}</Text>
+  </View>;})}</View>
+  <Key items={families.map(f=>({swatch:<KeyDot q={f}/>,label:familyWords(f)}))}/></View>;
+}
+
 // ---------- Feelings and expression ----------
 export function EmotionBody({daily,limit=6}:{daily:DailyGlance;limit?:number}){
  const g=useGlanceColors(),c=g.c,total=families.reduce((n,f)=>n+daily.families[f],0),present=families.filter(f=>daily.families[f]);
