@@ -53,7 +53,7 @@ export function Evolution({ onOpen, onEvolve }: { onOpen: (id: string) => void; 
                 {[['Discoveries', String(current.length)], ['Changes of heart', String(s.versions.length)], ['Since', firstMonth ? monthLabel(firstMonth) : 'Today']].map(([dt, dd]) => (
                   <View key={dt} style={{ flex: 1, gap: 2, paddingVertical: 8, paddingHorizontal: 12, borderRadius: 14, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceSubtle }}>
                     <Text style={{ fontFamily: fonts.uiBold, fontSize: 9.5, letterSpacing: 1.1, textTransform: 'uppercase', color: theme.c.muted }}>{dt}</Text>
-                    <GradientText fit text={dd!} size={21} colors={[theme.c.text, theme.c.secondary]} family={fonts.editorial} />
+                    {dd!.split(' ').length === 2 && dt === 'Since' ? dd!.split(' ').map((w) => <GradientText key={w} fit text={w} size={21} colors={[theme.c.text, theme.c.secondary]} family={fonts.editorial} />) : <GradientText fit text={dd!} size={21} colors={[theme.c.text, theme.c.secondary]} family={fonts.editorial} />}
                   </View>
                 ))}
               </View>
@@ -69,16 +69,16 @@ export function Evolution({ onOpen, onEvolve }: { onOpen: (id: string) => void; 
 
       <Card pad={14}>
         <View style={{ gap: 16 }}>
-          {/* Production: the Everything / Evolutions switch sits across from the title */}
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-            <Text style={{ flexShrink: 0, fontFamily: fonts.editorial, fontSize: 18, color: theme.c.text }}>The timeline</Text>
-            <View style={{ flexShrink: 1, minWidth: 0 }}><MuseSegmented label="Timeline" value={show} onChange={setShow} options={[{ id: 'all', label: 'Everything' }, { id: 'evolved', label: `Evolutions · ${s.versions.length}` }] as const} /></View>
+          {/* Production on a phone: the Everything / Evolutions switch sits under the title (beside it, it wrapped into a circle). */}
+          <View style={{ gap: 10, alignItems: 'flex-start' }}>
+            <Text style={{ fontFamily: fonts.editorial, fontSize: 18, color: theme.c.text }}>The timeline</Text>
+            <MuseSegmented label="Timeline" value={show} onChange={setShow} options={[{ id: 'all', label: 'Everything' }, { id: 'evolved', label: `Evolutions · ${s.versions.length}` }] as const} />
           </View>
           {!events.length ? <QuietBox>{show === 'evolved' ? 'When a belief, a value or a principle changes for you, use Record evolution on it. The earlier words will be kept here.' : 'Your history begins with your first discovery.'}</QuietBox>
             : months.map(([k, list], mi) => (
               <View key={k} style={{ gap: 10, ...(mi ? { marginTop: 10, paddingTop: 18, borderTopWidth: 1, borderColor: mixColor(theme.c.text, 0.08) } : null) }}>
                 <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 10 }}><Text style={{ fontFamily: fonts.display, fontSize: 21, color: theme.c.text }}>{monthLabel(k)}</Text><Text style={{ fontFamily: fonts.uiSemibold, fontSize: 12, color: theme.c.muted }}>{plural(list.length, 'moment')}</Text></View>
-                <View style={{ paddingLeft: 28, gap: 12 }}>
+                <View style={{ paddingLeft: 28, gap: 20 }}>
                   <View style={{ position: 'absolute', left: 9, top: 4, bottom: 4, width: 1, backgroundColor: mixColor(theme.c.text, 0.13) }} />
                   {list.map((e) => { const ink = e.d ? inkOf(e.d.category).ink : theme.c.secondary, added = e.kind === 'added'; return (
                     <View key={e.id} style={{ marginTop: 0 }}>
