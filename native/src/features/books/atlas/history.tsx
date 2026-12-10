@@ -89,19 +89,20 @@ export function SessionHistory({ sessions, books, onEdit, onDelete }: { sessions
         {!sessions.length ? <Text style={{ fontFamily: fonts.ui, fontSize: 14, color: c.cardMuted }}>Saved sessions will be listed here.</Text> : !rows.length ? <Text style={{ fontFamily: fonts.ui, fontSize: 14, color: c.cardMuted }}>No sessions match these filters.</Text> : (
           <View style={{ gap: 8 }}>
             {rows.slice(limit - PAGE, limit).map((s) => { const d = new Date(`${s.date}T12:00:00Z`); const book = books.find((b) => b.id === s.bookId); return (
-              <View key={s.id} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10, paddingVertical: 8, paddingHorizontal: 10, borderRadius: 15, ...pill, backgroundColor: 'rgba(255,255,255,0.32)' }}>
-                <View style={{ width: 42, height: 48, borderRadius: 11, backgroundColor: 'rgba(255,255,255,0.44)', alignItems: 'center', justifyContent: 'center' }}>
+              <View key={s.id} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10, paddingVertical: 8, paddingHorizontal: 10, borderRadius: 15, ...pill, backgroundColor: 'rgba(255,255,255,0.86)' }}>
+                {/* Production's .muse-history-date: 160deg aqua→primary wash (her call: every session, logged ones too) */}
+                <LinearGradient colors={[mixColor(c.secondary, 0.22), mixColor(c.primary, 0.16)]} start={{ x: 0.33, y: 0 }} end={{ x: 0.67, y: 1 }} style={{ width: 42, height: 48, borderRadius: 11, alignItems: 'center', justifyContent: 'center' }}>
                   <Text style={{ fontFamily: fonts.uiBold, fontSize: 9.6, lineHeight: 14.4, letterSpacing: 0.8, textTransform: 'uppercase', color: c.cardMuted }}>{new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'UTC' }).format(d)}</Text>
                   <Text style={{ fontFamily: fonts.editorialSemibold, fontSize: 21.6, lineHeight: 21.6, color: c.cardInk, fontVariant: ['tabular-nums'] }}>{d.getUTCDate()}</Text>
-                </View>
+                </LinearGradient>
                 <View style={{ width: 31, height: 48, borderTopLeftRadius: 3, borderBottomLeftRadius: 3, borderTopRightRadius: 5, borderBottomRightRadius: 5, overflow: 'hidden', backgroundColor: c.surfaceControl, boxShadow: '1px 2px 6px rgba(0,0,0,0.35)' }}><CalCover book={book} size={6} /></View>
                 <View style={{ flex: 1, minWidth: 0 }}>
                   <Text accessibilityLabel={`${dateLabel(s.date)} · ${title(s.bookId)}`} numberOfLines={1} style={{ fontFamily: fonts.editorialSemibold, fontSize: 16, lineHeight: 24, color: c.cardInk }}>{title(s.bookId)}</Text>
                   <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 10, rowGap: 2, alignItems: 'center' }}>
                     {[minutes(sessionSeconds(s)), `${s.pages} ${s.pages === 1 ? 'page' : 'pages'}`, ...(s.startingPage !== undefined && s.endingPage !== undefined ? [`p. ${s.startingPage}–${s.endingPage}`] : [])].map((t, i) => <Text key={i} style={{ fontFamily: fonts.uiSemibold, fontSize: 12.8, lineHeight: 19.2, color: c.cardMuted, fontVariant: ['tabular-nums'] }}>{i ? <Text style={{ color: mixColor(c.cardMuted, 0.5) }}>·  </Text> : null}{t}</Text>)}
-                    {s.reread ? <Tag label="reread" /> : null}{s.manual ? <Tag label="logged" /> : null}
+                    {s.reread ? <Tag label="reread" /> : null}
                   </View>
-                  {s.notes ? <Text style={{ marginTop: 4, fontFamily: fonts.editorialItalic, fontSize: 13, color: c.cardMuted }}>{s.notes}</Text> : null}
+                  {s.notes ? <View style={{ marginTop: 4, paddingLeft: 10, borderLeftWidth: 2, borderLeftColor: mixColor(c.primary, 0.5) }}><Text style={{ fontFamily: fonts.editorialItalic, fontSize: 14.4, lineHeight: 20, color: c.cardInk }}>{s.notes}</Text></View> : null}
                   {menu === s.id ? <View style={{ flexDirection: 'row', gap: 8, marginTop: 6 }}>
                     <Pressable accessibilityRole="button" onPress={() => { setMenu(null); onEdit(s); }} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingHorizontal: 10, borderRadius: 10, ...pill, backgroundColor: c.surfaceControl }}><Icon name="edit" size={15} color={c.cardInk} /><Text style={{ fontSize: 13, color: c.cardInk }}>Edit session</Text></Pressable>
                     <Pressable accessibilityRole="button" onPress={() => { setMenu(null); onDelete(s); }} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingHorizontal: 10, borderRadius: 10, ...pill, backgroundColor: c.surfaceControl }}><Icon name="trash" size={15} color={c.cardInk} /><Text style={{ fontSize: 13, color: c.cardInk }}>Delete</Text></Pressable>
