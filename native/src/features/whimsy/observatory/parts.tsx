@@ -34,20 +34,23 @@ export function Mark({ icon, tone, size = 'md' }: { icon: string; tone: number; 
  * SignWheel (ForecastReading): the whole zodiac on a ring with the reader's sign at the top, glowing, around a
  * lit medallion holding its glyph. The ring turns in once and the core breathes, as on the web.
  */
-export function SignWheel({ sign, size }: { sign: ZodiacSign; size: number }) {
+/** `spin`: the Horoscopes hero (.muse-horoscope-art) turns the ring once every 120s instead of the 2.4s turn-in. */
+export function SignWheel({ sign, size, spin }: { sign: ZodiacSign; size: number; spin?: boolean }) {
   const { theme } = useTheme();
   const c = theme.c, ink = signColor(theme, sign), here = zodiacSigns.indexOf(sign);
   const turn = useRef(new Animated.Value(0)).current, breathe = useRef(new Animated.Value(0)).current;
   useEffect(() => {
-    turn.setValue(0);
-    Animated.timing(turn, { toValue: 1, duration: 2400, easing: Easing.bezier(0.2, 0.8, 0.2, 1), useNativeDriver: true }).start();
+    turn.setValue(spin ? 0 : 0);
+    const ring = spin ? Animated.loop(Animated.timing(turn, { toValue: 1, duration: 120000, easing: Easing.linear, useNativeDriver: true })) : Animated.timing(turn, { toValue: 1, duration: 2400, easing: Easing.bezier(0.2, 0.8, 0.2, 1), useNativeDriver: true });
+    ring.start();
     const loop = Animated.loop(Animated.sequence([Animated.timing(breathe, { toValue: 1, duration: 4000, easing: Easing.inOut(Easing.ease), useNativeDriver: true }), Animated.timing(breathe, { toValue: 0, duration: 4000, easing: Easing.inOut(Easing.ease), useNativeDriver: true })]), { iterations: 3 });
-    loop.start(); return () => loop.stop();
-  }, [sign, turn, breathe]);
+    loop.start(); return () => { loop.stop(); ring.stop(); };
+  }, [sign, turn, breathe, spin]);
   const core = size * 0.58;
   return <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-    <CssGradient css={`radial-gradient(closest-side, ${mixColor(ink, 0.4)}, transparent)`} style={{ position: 'absolute', left: -size * 0.18, top: -size * 0.18, width: size * 1.36, height: size * 1.36, borderRadius: size }} />
-    <Animated.View style={{ position: 'absolute', inset: 0, opacity: turn, transform: [{ rotate: turn.interpolate({ inputRange: [0, 1], outputRange: ['-60deg', '0deg'] }) }] }}>
+    {/* ::before (a blurred 40% radial at inset −18%) + the hero's 28px drop-shadow: a soft glow that fades out well inside its box, no disc edge. */}
+    <CssGradient css={`radial-gradient(circle, ${mixColor(ink, 0.4)} 0%, ${mixColor(ink, 0.22)} 30%, ${mixColor(ink, 0.08)} 50%, transparent 68%)`} style={{ position: 'absolute', left: -size * 0.35, top: -size * 0.35, width: size * 1.7, height: size * 1.7 }} />
+    <Animated.View style={{ position: 'absolute', inset: 0, opacity: spin ? 1 : turn, transform: [{ rotate: turn.interpolate({ inputRange: [0, 1], outputRange: spin ? ['0deg', '360deg'] : ['-60deg', '0deg'] }) }] }}>
       <Svg width={size} height={size} viewBox="0 0 120 120">
         <Circle cx={60} cy={60} r={56} fill="none" stroke={mixColor(ink, 0.55)} strokeWidth={1} />
         <Circle cx={60} cy={60} r={41} fill={mixColor(c.background, 0.7)} stroke={mixColor(ink, 0.4)} strokeWidth={0.8} />

@@ -5,6 +5,7 @@ import { Icon } from '@native/components/Icon';
 import { MuseButton, MuseStar, mixColor } from '@native/components/MusePrimitives';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
+import { solidTag, solidTone } from '@native/features/mindspace/MindspaceArchive';
 
 /* Shared bits of Profile.css / Friends.css: panels, kickers, hints, labelled fields, tone pills, icon buttons. */
 
@@ -29,9 +30,10 @@ export function LabeledInput({ label, prefix, hint, ...props }: TextInputProps &
   </View>;
 }
 /** .muse-tone-pill */
-export function TonePill({ label, tone }: { label: string; tone?: string }) {
-  const { theme } = useTheme(), c = theme.c, t = tone ?? c.muted;
-  return <View style={{ alignSelf: 'flex-start', paddingVertical: 3, paddingHorizontal: 10, borderRadius: 999, borderWidth: 1, borderColor: mixColor(t, 0.45), backgroundColor: mixColor(t, 0.12) }}><Text style={{ fontFamily: fonts.uiSemibold, fontSize: 12, color: mixColor(t, 0.6, c.text) }}>{label}</Text></View>;
+/** `.muse-tone-pill` under app/solid-tags.css: opaque, the tone 36% into the background with a 78% edge; the tone rotates by position. */
+export function TonePill({ label, index = 0 }: { label: string; index?: number }) {
+  const { theme } = useTheme(), c = theme.c;
+  return <View style={{ alignSelf: 'flex-start', paddingVertical: 3, paddingHorizontal: 10, borderRadius: 999, borderWidth: 1, ...solidTag(theme, solidTone(theme, index)) }}><Text style={{ fontFamily: fonts.uiSemibold, fontSize: 12, lineHeight: 15.6, color: c.text }}>{label}</Text></View>;
 }
 /** .muse-icon-button: 34px square with an arrow or ✕. */
 export function SquareButton({ label, glyph, onPress, disabled }: { label: string; glyph: string; onPress: () => void; disabled?: boolean }) {

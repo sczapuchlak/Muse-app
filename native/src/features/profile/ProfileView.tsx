@@ -1,5 +1,5 @@
-import React from 'react';
-import { ScrollView, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { AccessibilityInfo, Animated, Easing, ScrollView, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { gradientById, gradientCss } from '@/lib/profile/gradients';
@@ -12,6 +12,7 @@ import { MuseAvatar } from '@native/components/MuseAvatar';
 import { MuseStar, mixColor } from '@native/components/MusePrimitives';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
+import { solidTag, solidTone } from '@native/features/mindspace/MindspaceArchive';
 import { ShowcaseItemCard, type ShowcasePaint, type ShowcaseViewItem } from './ShowcaseItem';
 
 /* Ports of components/profile/ProfileView.tsx + ShowcaseView.tsx, styled from Profile.css at phone width (≤760: identity centred). */
@@ -25,20 +26,39 @@ const WhiteStar = ({ size }: { size: number }) => <Svg width={size} height={size
 const fill = { position: 'absolute' as const, left: 0, top: 0, right: 0, bottom: 0 };
 
 /** .muse-badge: the outline pill with its icon; the border carries the category accent. */
-export function BadgePill({ badge, size = 16, trailing, selected, dim }: { badge: ProfileBadge; size?: number; trailing?: React.ReactNode; selected?: boolean; dim?: boolean }) {
+/** `.muse-badge`: an outline in the category accent; app/solid-tags.css then fills every unpressed badge solid, its tone rotating by position (`index`). */
+export function BadgePill({ badge, size = 16, trailing, selected, dim, index }: { badge: ProfileBadge; size?: number; trailing?: React.ReactNode; selected?: boolean; dim?: boolean; index?: number }) {
   const { theme } = useTheme(), c = theme.c, a = badgeAccent(badge.category);
-  return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, maxWidth: '100%', minHeight: 34, paddingVertical: 6, paddingHorizontal: 13, borderRadius: 999, borderWidth: 1, borderColor: selected ? a : mixColor(a, 0.8), backgroundColor: c.surface, opacity: dim ? 0.42 : 1, ...(selected ? { shadowColor: a, shadowOpacity: 0.45, shadowRadius: 6, shadowOffset: { width: 0, height: 0 } } : {}) }}>
+  return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, maxWidth: '100%', minHeight: 34, paddingVertical: 6, paddingHorizontal: 13, borderRadius: 999, borderWidth: 1, borderColor: selected ? a : mixColor(a, 0.8), backgroundColor: c.surface, ...(index !== undefined && !selected ? solidTag(theme, solidTone(theme, index)) : null), opacity: dim ? 0.42 : 1, ...(selected ? { shadowColor: a, shadowOpacity: 0.45, shadowRadius: 6, shadowOffset: { width: 0, height: 0 } } : {}) }}>
     <Icon name={badge.icon} size={size} prismatic /><Text style={{ fontFamily: fonts.uiSemibold, fontSize: 13.1, lineHeight: 16.4, color: c.text, flexShrink: 1 }}>{badge.label}</Text>{trailing}
   </View>;
 }
 
 /** The creator's mark beside her name: gold foil, a crown and a star. One of one. */
 function CreatorTag() {
-  return <View accessibilityLabel="The creator of Muse" style={{ borderRadius: 999, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(122,78,10,.55)', shadowColor: '#f5b52e', shadowOpacity: 0.75, shadowRadius: 7, shadowOffset: { width: 0, height: 4 } }}>
+  // Profile.css: a sheen sweeps across every 5.5s (after a 1s start; idle for the first 62%) and the ✦ pulses every 2.6s.
+  const sheen = useRef(new Animated.Value(0)).current, star = useRef(new Animated.Value(0)).current, [w, setW] = useState(0);
+  useEffect(() => {
+    let loops: Animated.CompositeAnimation[] = [], cancelled = false;
+    void AccessibilityInfo.isReduceMotionEnabled().then((reduce) => {
+      if (reduce || cancelled) return;
+      loops = [
+        Animated.sequence([Animated.delay(1000), Animated.loop(Animated.timing(sheen, { toValue: 1, duration: 5500, easing: Easing.inOut(Easing.ease), useNativeDriver: true }))]),
+        Animated.loop(Animated.sequence([Animated.timing(star, { toValue: 1, duration: 1300, easing: Easing.inOut(Easing.ease), useNativeDriver: true }), Animated.timing(star, { toValue: 0, duration: 1300, easing: Easing.inOut(Easing.ease), useNativeDriver: true })])),
+      ];
+      loops.forEach((l) => l.start());
+    }).catch(() => undefined);
+    return () => { cancelled = true; loops.forEach((l) => l.stop()); };
+  }, [sheen, star]);
+  const band = w * 1.8;
+  return <View accessibilityLabel="The creator of Muse" onLayout={(e) => setW(e.nativeEvent.layout.width)} style={{ borderRadius: 999, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(122,78,10,.55)', shadowColor: '#f5b52e', shadowOpacity: 0.75, shadowRadius: 7, shadowOffset: { width: 0, height: 4 } }}>
     <LinearGradient colors={['#8a5a12', '#d99a2b', '#ffe9a6', '#f5b52e', '#fff6d6', '#c98a12', '#ffd978', '#a8701a']} locations={[0, 0.14, 0.3, 0.46, 0.58, 0.74, 0.88, 1]} start={{ x: 0, y: 0.2 }} end={{ x: 1, y: 0.8 }} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 5, paddingLeft: 10, paddingRight: 13 }}>
+      {w ? <Animated.View pointerEvents="none" style={{ position: 'absolute', top: -6, bottom: -6, left: -w * 0.4, width: band, transform: [{ translateX: sheen.interpolate({ inputRange: [0, 0.62, 1], outputRange: [-band * 0.8, -band * 0.8, band * 0.8] }) }] }}>
+        <LinearGradient colors={['rgba(255,255,255,0)', 'rgba(255,255,255,.85)', 'rgba(255,255,255,0)']} locations={[0.4, 0.5, 0.6]} start={{ x: 0, y: 0.45 }} end={{ x: 1, y: 0.55 }} style={{ flex: 1 }} />
+      </Animated.View> : null}
       <Svg width={15} height={15} viewBox="0 0 24 24"><Path d="M3 8.5 7.5 12 12 5l4.5 7L21 8.5 19 18H5Z" fill="#3a1640" /><Circle cx={3} cy={8} r={1.6} fill="#3a1640" /><Circle cx={12} cy={4.4} r={1.6} fill="#3a1640" /><Circle cx={21} cy={8} r={1.6} fill="#3a1640" /></Svg>
       <Text style={{ fontFamily: fonts.uiBold, fontSize: 11.84, lineHeight: 13, letterSpacing: 1.9, textTransform: 'uppercase', color: '#3a1640' }}>Creator</Text>
-      <Text style={{ position: 'absolute', top: -1, right: 3, fontSize: 9.9, color: '#fff', textShadowColor: '#f5b52e', textShadowRadius: 6 }}>✦</Text>
+      <Animated.Text style={{ position: 'absolute', top: -1, right: 3, fontSize: 9.9, color: '#fff', textShadowColor: '#f5b52e', textShadowRadius: 6, opacity: star.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1] }), transform: [{ scale: star.interpolate({ inputRange: [0, 1], outputRange: [0.8, 1.2] }) }] }}>✦</Animated.Text>
     </LinearGradient>
   </View>;
 }
@@ -106,7 +126,7 @@ export function ProfileView({ data, toolbar, bannerAction, showcaseActions, empt
           <Text style={{ marginTop: 2, fontFamily: fonts.uiSemibold, fontSize: 14.4, letterSpacing: 0.29, color: c.secondary }}>@{data.username}</Text>
           {data.tagline ? <Text center style={{ marginTop: 8, fontFamily: fonts.editorialItalic, fontStyle: 'italic', fontSize: 17.6, lineHeight: 24, color: c.muted }}>{data.tagline}</Text> : null}
         </View>
-        {showBadges ? <View accessibilityLabel={badgeSection?.hidden ? 'Badges (hidden from friends)' : 'Badges'} style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 2, opacity: badgeSection?.hidden ? 0.55 : 1 }}>{badges.map((b) => <BadgePill key={b.id} badge={b} />)}</View> : null}
+        {showBadges ? <View accessibilityLabel={badgeSection?.hidden ? 'Badges (hidden from friends)' : 'Badges'} style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 2, opacity: badgeSection?.hidden ? 0.55 : 1 }}>{badges.map((b, i) => <BadgePill key={b.id} badge={b} index={i} />)}</View> : null}
         {toolbar ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 10 }}>{toolbar}</View> : null}
       </View>
     </View>

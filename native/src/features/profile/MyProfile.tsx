@@ -50,11 +50,10 @@ export function MyProfile() {
     <IconLabelButton icon="people" label="Friends" count={requests} onPress={() => go('/friends')} />
     <IconLabelButton label={preview ? 'Back to editing view' : 'Preview as a friend'} selected={preview} onPress={() => { setPreview((v) => !v); setFriendView(null); }} />
   </>;
-  const page = <Screen title="My Profile" back>
-    <View accessibilityRole="summary" style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
-      <TonePill label={details.visibility === 'friends' ? 'Shared with friends' : 'Private: only you can see it'} tone={details.visibility === 'friends' ? app.c.secondary : undefined} />
+  const page = <Screen title="My Profile" back actions={<TonePill label={details.visibility === 'friends' ? 'Shared with friends' : 'Private: only you can see it'} />}>
+    {preview || notice ? <View accessibilityRole="summary" style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
       {preview ? <Text style={{ fontSize: 13.6, color: app.c.muted }}>You are seeing exactly what a friend would see.</Text> : null}{notice ? <Hint tone="error">{notice}</Hint> : null}
-    </View>
+    </View> : null}
     {preview ? (friendView === 'private' ? <EditorialEmpty title="Friends can’t see your profile yet" action={<MuseButton label="Back to editing view" onPress={() => setPreview(false)} />}>It’s private. Choose “Share with friends” in Customize profile when you’re ready.</EditorialEmpty>
       : friendView ? <ProfileView data={friendView} toolbar={toolbar} emptyShowcases={<Hint>No Showcases are shared with friends yet.</Hint>} /> : <SmallLabel>Looking through a friend’s eyes…</SmallLabel>)
       : <ProfileView data={data} toolbar={toolbar} hiddenNote emptyShowcases={<FirstShowcase />}

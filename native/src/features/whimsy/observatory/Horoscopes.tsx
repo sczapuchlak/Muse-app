@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Alert, Pressable, TextInput, View } from 'react-native';
+import { AccessibilityInfo, Alert, Animated, Easing, Pressable, TextInput, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { zodiacLabel, zodiacSigns, type ZodiacSign } from '@/lib/cosmic-forecast';
 import { signInfo } from '@/lib/astrology/library';
@@ -46,11 +47,13 @@ function sectionMark(heading: string): { icon: string; tone: number } {
 export function HoroscopeHero({ sign, savedSign, browsing, period, setPeriod, onExplore, pickerOpen, onTogglePicker, onMakeDefault, canMakeDefault }: { sign: ZodiacSign | null; savedSign: ZodiacSign | null; browsing: boolean; period: ForecastPeriod; setPeriod: (p: ForecastPeriod) => void; onExplore: () => void; pickerOpen: boolean; onTogglePicker: () => void; onMakeDefault: () => void; canMakeDefault: boolean }) {
   const { theme } = useTheme();
   const c = theme.c, ink = signInk(theme, sign);
-  return <View style={{ gap: 14, padding: 18, borderRadius: 22, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, overflow: 'hidden' }}>
+  // .muse-journal-hero is a registered surface (app/surfaces.css): the theme's card-border gradient as a 1px rainbow edge.
+  return <LinearGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{ borderRadius: 22, padding: 1 }}>
+  <View style={{ gap: 14, padding: 18, borderRadius: 21, backgroundColor: c.surface, overflow: 'hidden' }}>
     <CssGradient css={`radial-gradient(60% 100% at 90% 40%, ${mixColor(ink, 0.22)}, transparent 62%), radial-gradient(50% 80% at 0% 100%, ${mixColor(c.secondary, 0.1)}, transparent 65%)`} style={{ position: 'absolute', inset: 0 }} />
     <View style={{ alignSelf: 'center', width: 190, height: 170, alignItems: 'center', justifyContent: 'center' }}>
-      {sign ? <SignWheel sign={sign} size={150} /> : <ZodiacTile sign={null} size="lg" />}
-      {[[0.06, 0.14, 12], [0.14, 0.94, 9], [0.9, 0.06, 8], [0.96, 0.82, 12], [0.48, 1.02, 7]].map(([t, l, s], i) => <View key={i} pointerEvents="none" style={{ position: 'absolute', top: `${t! * 100}%`, left: `${l! * 100}%`, marginLeft: -s! / 2, shadowColor: ink, shadowOpacity: 0.9, shadowRadius: 6 }}><Svg width={s} height={s} viewBox="-10 -10 20 20"><Path d={sparkle(0, 0, 10)} fill={mixColor(ink, 0.5, '#ffffff')} /></Svg></View>)}
+      {sign ? <SignWheel sign={sign} size={150} spin /> : <ZodiacTile sign={null} size="lg" />}
+      {[[0.06, 0.14, 12], [0.14, 0.94, 9], [0.9, 0.06, 8], [0.96, 0.82, 12], [0.48, 1.02, 7]].map(([t, l, s], i) => <Twinkle key={i} index={i} style={{ position: 'absolute', top: `${t! * 100}%`, left: `${l! * 100}%`, marginLeft: -s! / 2, shadowColor: ink, shadowOpacity: 0.9, shadowRadius: 6 }}><Svg width={s} height={s} viewBox="-10 -10 20 20"><Path d={sparkle(0, 0, 10)} fill={mixColor(ink, 0.5, '#ffffff')} /></Svg></Twinkle>)}
     </View>
     <View style={{ gap: 9 }}>
       <Kicker>{sign ? `Horoscopes · ${zodiacLabel(sign)} · ${signInfo[sign].symbol}` : 'Horoscopes'}</Kicker>
@@ -62,12 +65,14 @@ export function HoroscopeHero({ sign, savedSign, browsing, period, setPeriod, on
           <Text style={{ fontFamily: period === p ? fonts.uiSemibold : fonts.uiMedium, fontSize: 13.5, color: c.text }}>{{ daily: 'Today', weekly: 'This Week', monthly: 'This Month' }[p]}</Text></Pressable>)}
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        {sign && <MuseButton height={40} label={`Explore ${zodiacLabel(sign)}`} onPress={onExplore} style={{ flexGrow: 1, paddingHorizontal: 12 }} />}
-        <MuseButton height={40} label={pickerOpen ? 'Close sign picker' : 'Change Sign'} onPress={onTogglePicker} style={{ flexGrow: 1, paddingHorizontal: 12 }} />
+        {/* CosmicObservatory.css: the first action wears --control-ink with on-accent text; phones put them side by side, 44 tall, the first 1.3× wider. */}
+        {sign && <MuseButton primary label={`Explore ${zodiacLabel(sign)}`} onPress={onExplore} style={{ flex: 1.3, minWidth: 0, paddingHorizontal: 14 }} />}
+        <MuseButton label={pickerOpen ? 'Close sign picker' : 'Change Sign'} onPress={onTogglePicker} style={{ flex: 1, minWidth: 0, paddingHorizontal: 14 }} />
         {sign && sign !== savedSign && <MuseButton primary height={40} label={`Make ${zodiacLabel(sign)} my default`} disabled={!canMakeDefault} onPress={onMakeDefault} style={{ flexGrow: 1, paddingHorizontal: 12 }} />}
       </View>
     </View>
-  </View>;
+  </View>
+  </LinearGradient>;
 }
 
 /** .muse-cosmic-zodiac: the twelve signs, three across, the chosen one ringed in its own colour with a star. */
@@ -221,4 +226,16 @@ export function SavedReflection({ entry, context, justSaved = false, onEdit, onO
       <Pressable accessibilityRole="link" onPress={onOpen ?? (() => router.push(`/observatory?view=journal&entry=${entry.id}`))}><Text style={{ fontFamily: fonts.uiMedium, fontSize: 13, color: c.muted, textDecorationLine: 'underline' }}>Open in Cosmic Journal →</Text></Pressable>
     </View>
   </View>;
+}
+
+/** .muse-horoscope-orbit i: each star twinkles (3.4s; every 2nd 2.8s, every 3rd 4.2s, offset). */
+function Twinkle({ index, style, children }: { index: number; style: object; children: React.ReactNode }) {
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const d = (index + 1) % 3 === 0 ? 4200 : (index + 1) % 2 === 0 ? 2800 : 3400;
+    let loop: Animated.CompositeAnimation | null = null, live = true;
+    void AccessibilityInfo.isReduceMotionEnabled().then((reduce) => { if (reduce || !live) return; v.setValue((index * 0.37) % 1); loop = Animated.loop(Animated.sequence([Animated.timing(v, { toValue: 1, duration: d / 2, easing: Easing.inOut(Easing.ease), useNativeDriver: true }), Animated.timing(v, { toValue: 0, duration: d / 2, easing: Easing.inOut(Easing.ease), useNativeDriver: true })])); loop.start(); }).catch(() => undefined);
+    return () => { live = false; loop?.stop(); };
+  }, [index, v]);
+  return <Animated.View pointerEvents="none" style={[style, { opacity: v.interpolate({ inputRange: [0, 1], outputRange: [1, 0.35] }), transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [1, 0.7] }) }] }]}>{children}</Animated.View>;
 }

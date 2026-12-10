@@ -81,7 +81,6 @@ export function ObservatoryScreen() {
   return <Screen title="The Cosmic Observatory" subtitle="Your little corner of the cosmos." back onRefresh={() => { void store.load(true); void preferences.load(true); }}
     actions={<Pressable accessibilityRole="button" accessibilityLabel={`My Cosmic Profile${effectiveSavedSign ? `: ${zodiacLabel(effectiveSavedSign)}` : ''}`} onPress={() => { clear(); setProfileOpen(true); }} style={{ alignItems: 'center', gap: 2, paddingHorizontal: 4 }}><View style={{ width: 28, height: 28, borderRadius: 14, overflow: 'hidden' }}><ZodiacTile sign={effectiveSavedSign} size="sm" /></View><Text style={{ fontSize: 11, lineHeight: 14, color: c.text }}>Profile</Text></Pressable>}
     toolbar={<ModuleNav ns="cosmic" value={section} onChange={selectView} tabs={sections.map(([id, label, icon]) => ({ id, label, icon }))} />}>
-    <Small>Local sky. Personal meaning.</Small>
     {localError ? <Notice role="alert">{localError}</Notice> : null}{message ? <Notice>{message}</Notice> : null}
 
     {section === 'forecast' && <View style={{ gap: 14 }}>
