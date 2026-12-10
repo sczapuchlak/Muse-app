@@ -15,6 +15,7 @@ import { useTheme } from '@native/theme/ThemeProvider';
 import { withAlpha } from '@native/theme/ink';
 import { fonts, layout } from '@native/theme/tokens';
 import { PlannerTaskCard } from './PlannerTaskCard';
+import { useTaskDensity } from './taskDensity';
 import { QuickAdd } from './PlannerDay';
 
 const SCOPE_KEY = 'muse.planner.taskList';
@@ -28,6 +29,7 @@ export function TaskListSheet({ visible, onClose, tasks, state, dispatch, onOpen
   today: string; boardDays: string[]; priorityIds: ReadonlySet<string>; workspaceId: string; onWorkspace: (id: string) => void; search: string; onSearch: (s: string) => void; groupId?: string; tagIds: string[];
 }) {
   const { theme } = useTheme();
+  const density = useTaskDensity();
   const c = theme.c;
   const insets = useSafeAreaInsets();
   const [scope, setScope] = useState<TaskListScope>('plan');
@@ -77,7 +79,7 @@ export function TaskListSheet({ visible, onClose, tasks, state, dispatch, onOpen
             </View>
             <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 12, gap: 12 }} keyboardShouldPersistTaps="handled">
               {groups.map((g) => (
-                <View key={g.id} style={{ gap: 5 }}>
+                <View key={g.id} style={{ gap: density === 'spacious' ? 8 : 5 }}>
                   {groups.length > 1 || g.id !== 'unscheduled' ? (
                     <Text accessibilityRole="header" style={{ fontFamily: fonts.uiSemibold, fontSize: rem(0.6), letterSpacing: rem(0.6) * 0.1, textTransform: 'uppercase', color: c.muted }}>{g.label}<Text style={{ color: c.muted }}> · {g.tasks.length}</Text></Text>
                   ) : null}

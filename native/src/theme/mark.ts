@@ -66,3 +66,13 @@ export function markColors(chartA: string, chartB: string): [string, string, str
 /** 140deg as expo-linear-gradient start/end points. */
 export const MARK_START = { x: 0.18, y: 0.12 }, MARK_END = { x: 0.82, y: 0.88 };
 export const MARK_LOCATIONS = [0, 0.52, 1] as const;
+
+/** CSS `oklch(from <hex> …)`: change lightness/chroma of a colour in OKLCH and return hex (gamut-mapped like the browser). */
+export function oklchAdjust(hex: string, f: (l: number, c: number) => [number, number]): string {
+  // Opaque rgb()/rgba() (e.g. from mixColor) are accepted too.
+  const m = /^rgba?\((\d+),\s*(\d+),\s*(\d+)/i.exec(hex);
+  if (m) hex = `#${[m[1], m[2], m[3]].map((n) => Number(n).toString(16).padStart(2, '0')).join('')}`;
+  if (!/^#[0-9a-f]{6}$/i.test(hex)) return hex;
+  const [l, c, h] = hexToOklch(hex), [nl, nc] = f(l, c);
+  return oklchToHex(nl, nc, h);
+}

@@ -13,6 +13,7 @@ import { useTheme } from '@native/theme/ThemeProvider';
 import { withAlpha } from '@native/theme/ink';
 import { fonts } from '@native/theme/tokens';
 import { PlannerTaskCard } from './PlannerTaskCard';
+import { useTaskDensity } from './taskDensity';
 
 const weekdayShort = (d: string) => new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`));
 
@@ -37,6 +38,7 @@ export function PlannerDay({ day, today, selected, tasks, canonical, events, sta
   const { theme } = useTheme();
   const c = theme.c;
   const { height: screen } = useWindowDimensions();
+  const density = useTaskDensity();
   const [width, setWidth] = useState(0);
   const [top, setTop] = useState(0);
   const minHeight = top > 0 ? Math.max(360, Math.round(screen - top - bottomInset)) : 360;
@@ -89,7 +91,7 @@ export function PlannerDay({ day, today, selected, tasks, canonical, events, sta
           </View>
         ) : null}
         <SmallHead>Tasks</SmallHead>
-        <View style={{ gap: 5, marginVertical: 8 }}>
+        <View style={{ gap: density === 'spacious' ? 8 : 5, marginVertical: 8 }}>
           {tasks.map((t) => <PlannerTaskCard key={t.id} task={t} state={state} dispatch={dispatch} onOpen={onOpen} today={today} priority={priorityIds.has(t.id)} />)}
         </View>
         {!tasks.length ? <EmptyCrescent text="A little breathing room." /> : null}

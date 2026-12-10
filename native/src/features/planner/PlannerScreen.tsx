@@ -22,6 +22,7 @@ import { useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
 import { PlannerDay } from './PlannerDay';
 import { TaskListSheet } from './TaskListSheet';
+import { BoardSettings } from './BoardSettings';
 import { RunningWeek } from './RunningWeek';
 import { Intentions } from './pages/Intentions';
 import { Reflections } from './pages/Reflections';
@@ -73,6 +74,7 @@ function TasksTab({ nav }: { nav: React.ReactNode }) {
   useEffect(() => { void AsyncStorage.getItem(TASKS_VIEW_KEY).then((v) => setTasksView(parseTasksView(v))).catch(() => undefined); }, []);
   const chooseView = (v: TasksView) => { setTasksView(v); void AsyncStorage.setItem(TASKS_VIEW_KEY, v).catch(() => undefined); };
   const [listOpen, setListOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [workspaceId, setWorkspace] = useState('');
   const [filters, setFilters] = useState<PlannerFilters>(emptyPlannerFilters);
   const [search, setSearch] = useState('');
@@ -111,7 +113,7 @@ function TasksTab({ nav }: { nav: React.ReactNode }) {
           <View onLayout={(e) => setRowWidth(e.nativeEvent.layout.width)} style={{ flexDirection: 'row', gap: 8, opacity: rowWidth ? 1 : 0 }}>
             <ChoiceMenu label="Tasks view" value={tasksView} options={tasksViews} onSelect={chooseView} style={{ width: tasksView === 'board' ? TOUCH + col * 2 + 16 : TOUCH + col * 4 + 32 }} />
             {tasksView === 'board' ? <MuseButton label={`Task List · ${inbox.length}`} style={{ width: col * 2 + 8 }} onPress={() => setListOpen(true)} accessibilityLabel={`Task List, ${inbox.length} tasks`} /> : null}
-            <MuseButton accessibilityLabel="Board Settings" style={{ width: TOUCH, padding: 0 }} onPress={() => router.push('/settings')}><Icon name="settings" size={16} color={theme.c.text} /></MuseButton>
+            <MuseButton accessibilityLabel="Board Settings" style={{ width: TOUCH, padding: 0 }} onPress={() => setSettingsOpen(true)}><Icon name="settings" size={16} color={theme.c.text} /></MuseButton>
           </View>
           {tasksView === 'board' ? (
             <>
@@ -128,6 +130,7 @@ function TasksTab({ nav }: { nav: React.ReactNode }) {
           )}
         </>
       ) : null}
+      <BoardSettings visible={settingsOpen} onClose={() => setSettingsOpen(false)} state={state} dispatch={dispatch} />
       <TaskListSheet visible={listOpen} onClose={() => setListOpen(false)} tasks={filtered} state={state} dispatch={dispatch} onOpen={(t) => { setListOpen(false); open(t); }}
         today={today} boardDays={days} priorityIds={priorityIds} workspaceId={workspaceFilter} onWorkspace={(id) => { setWorkspace(id); setFilters((f) => ({ ...f, groupId: '' })); }}
         search={search} onSearch={setSearch} groupId={groupFilter || undefined} tagIds={activeTags} />

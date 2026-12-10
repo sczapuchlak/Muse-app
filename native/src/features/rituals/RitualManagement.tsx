@@ -15,22 +15,13 @@ import { useTheme, type MuseTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
 import { accentColor } from '@native/theme/accent';
 import { ChoicePill, ChoiceRow, FormInput, Small } from './formParts';
+import { MuseIconButton as IconAction } from '@native/components/MuseIconButton';
+import { MuseColorPicker as ColorPicker, pinAccent as pin } from '@native/components/MuseColorPicker';
 
 type Store = ReturnType<typeof stores.rituals>;
 type Snapshot = ReturnType<Store['getSnapshot']>;
 const basics = [['sparkle', 'Muse star'], ['home', 'Home'], ['rituals', 'Ritual'], ['movement', 'Movement'], ['water', 'Water'], ['meals', 'Meals'], ['notes', 'Notes'], ['calendar', 'Calendar'], ['moon', 'Moon'], ['money', 'Money'], ['mood', 'Feeling']] as const;
 const icons = [...basics.map(([id, label]) => ({ id: id as string, label: label as string, category: 'Everyday' })), ...Object.entries(extraIcons).map(([id, [label, category]]) => ({ id, label, category }))];
-
-/** .muse-icon-button: 44px on touch, muted glyph, transparent until pressed. */
-function IconAction({ icon, label, onPress, disabled }: { icon: string; label: string; onPress: () => void; disabled?: boolean }) {
-  const { theme: { c } } = useTheme();
-  return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={disabled} onPress={() => { tap(); onPress(); }}
-      style={({ pressed }) => ({ width: TOUCH, height: TOUCH, alignItems: 'center', justifyContent: 'center', borderRadius: webRadius.control, borderWidth: 1, borderColor: pressed ? c.border : 'transparent', backgroundColor: pressed ? c.washSecondary : 'transparent', opacity: disabled ? 0.4 : 1 })}>
-      <Icon name={icon} size={18} color={c.muted} />
-    </Pressable>
-  );
-}
 
 /** MuseModal: a centered glass dialog over a dimmed page. */
 function ConfirmModal({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
@@ -132,42 +123,9 @@ export function RitualGroupManager({ visible, view, store, onClose }: { visible:
   );
 }
 
-function pin(theme: MuseTheme, value: AccentColor): `#${string}` {
-  if (isHexColor(value)) return value;
-  const raw = accentColor(theme, value);
-  return isHexColor(raw) ? raw : '#8050cf';
-}
 function angleEnds(angle: number) {
   const r = ((angle - 90) * Math.PI) / 180, dx = Math.cos(r) / 2, dy = Math.sin(r) / 2;
   return { start: { x: 0.5 - dx, y: 0.5 - dy }, end: { x: 0.5 + dx, y: 0.5 + dy } };
-}
-
-/** MuseColorPicker: five theme swatches, then the hex row (preview chip + text). */
-function ColorPicker({ label, value, onChange }: { label: string; value: AccentColor; onChange: (v: `#${string}`) => void }) {
-  const { theme } = useTheme();
-  const c = theme.c;
-  const [hex, setHex] = useState<string>(isHexColor(value) ? value : ''), [picked, setPicked] = useState<string | null>(null);
-  const valid = !hex || isHexColor(hex);
-  return (
-    <View style={{ gap: 8 }}>
-      <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.74), color: c.muted }}>{label}</Text>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
-        {accentPresets.map((p) => {
-          const on = value === p || picked === p;
-          return (
-            <Pressable key={p} accessibilityRole="button" accessibilityLabel={`${p} color`} accessibilityState={{ selected: on }} onPress={() => { tap(); const next = pin(theme, p); setPicked(p); setHex(next); onChange(next); }}
-              style={{ width: 36, height: 36, borderRadius: 18, borderWidth: on ? 3 : 2, borderColor: on ? c.selectedBorder : c.border, backgroundColor: accentColor(theme, p) }} />
-          );
-        })}
-      </View>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <View style={{ width: 20, height: 20, borderRadius: 6, borderWidth: 1, borderColor: c.border, backgroundColor: accentColor(theme, value) }} />
-        <FormInput accessibilityLabel={`${label} hex value`} value={hex} placeholder="#8050cf" maxLength={7} autoCapitalize="none" autoCorrect={false}
-          onChangeText={(t) => { setPicked(null); setHex(t); if (isHexColor(t)) onChange(t); }} onBlur={() => { if (!valid) setHex(isHexColor(value) ? value : ''); }} style={{ width: 150 }} />
-      </View>
-      {!valid ? <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.74), color: c.urgency }}>Use six hexadecimal digits, such as #8050cf.</Text> : null}
-    </View>
-  );
 }
 
 /** components/rituals/RitualGroupManager.tsx GroupEditor: name, icon picker, Appearance (accent + Banner gradient). */

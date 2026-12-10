@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Linking, Pressable, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Path } from 'react-native-svg';
+import { oklchAdjust } from '@native/theme/mark';
 import { zodiacLabel, zodiacSigns, type ZodiacSign } from '@/lib/cosmic-forecast';
 import { forecastDayState } from '@/lib/astrology/forecast-reference';
 import type { HoroscopeResult } from '@/lib/astrology/forecast';
@@ -40,14 +41,17 @@ export function signColor(theme: MuseTheme, sign: ZodiacSign) {
   const hues = [k(2), k(1), k(4), k(5), k(3), k(7), k(6), mixColor(k(4), 0.55, k(2)), mixColor(k(1), 0.55, k(3)), mixColor(k(5), 0.55, k(2)), mixColor(k(4), 0.5, k(3)), mixColor(k(6), 0.5, k(1))];
   return hues[zodiacSigns.indexOf(sign)] ?? k(5);
 }
+const LIGHT_SIGN_THEMES = new Set<string>(['iridescent', 'solstice', 'issya-bday', 'bubblegum-baby', 'nightbloom', 'all-american-girl']);
 /** ZodiacTile: the glyph on a flat tinted square in the sign's colour (sm 28px / md 44px). */
 export function ZodiacTile({ sign, size = 'md' }: { sign: ZodiacSign | null; size?: 'sm' | 'md' | 'lg' }) {
   const { theme } = useTheme();
   const color = sign ? signColor(theme, sign) : chartOf(theme, 5);
+  // ZodiacGlyph.css: the glyph is deepened on light themes (l ≤ .45, c ≥ .13) and lifted elsewhere (l ≥ .8) so it never reads dull.
+  const ink = LIGHT_SIGN_THEMES.has(theme.id) ? oklchAdjust(color, (l, c) => [Math.min(l, 0.45), Math.max(c, 0.13)]) : oklchAdjust(color, (l, c) => [Math.max(l, 0.8), c]);
   const box = size === 'sm' ? 28 : size === 'lg' ? 56 : 44, px = size === 'sm' ? 18 : size === 'lg' ? 30 : 24;
   return (
-    <LinearGradient importantForAccessibility="no-hide-descendants" colors={[mixColor(color, 0.26), mixColor(color, 0.08)]} start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: 1 }} style={{ width: box, height: box, borderRadius: size === 'sm' ? 9 : size === 'lg' ? 18 : 14, alignItems: 'center', justifyContent: 'center' }}>
-      <Svg width={px} height={px} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round"><Path d={sign ? zodiacPaths[sign] : 'M12 4v4M12 16v4M4 12h4M16 12h4'} /></Svg>
+    <LinearGradient importantForAccessibility="no-hide-descendants" colors={[mixColor(color, 0.26), mixColor(color, 0.08)]} start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: 1 }} style={{ width: box, height: box, borderRadius: size === 'sm' ? 9 : size === 'lg' ? 18 : 14, borderWidth: 1, borderColor: mixColor(color, 0.5), alignItems: 'center', justifyContent: 'center' }}>
+      <Svg width={px} height={px} viewBox="0 0 24 24" fill="none" stroke={ink} strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round"><Path d={sign ? zodiacPaths[sign] : 'M12 4v4M12 16v4M4 12h4M16 12h4'} /></Svg>
     </LinearGradient>
   );
 }
