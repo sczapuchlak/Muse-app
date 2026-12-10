@@ -26,6 +26,7 @@ export const nativeRoutes: Record<string, string | undefined> = {
   dreams: '/dreams',
   astrology: '/observatory',
   stream: '/stream',
+  profile: '/profile',
   /** Hidden (lib/module-visibility), so it is left out of More, but its links open natively. */
   'fortune-fun': '/side-quests',
   appearance: '/appearance',

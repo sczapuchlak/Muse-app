@@ -33,5 +33,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 export const useTheme = () => useContext(ThemeContext);
+/** lib/theme-override useThemeOverride: a subtree (a profile, a friend's page) shown in another theme; the app's own theme is untouched. */
+export function ThemeScope({ id, children }: { id: string | null | undefined; children: React.ReactNode }) {
+  const outer = useContext(ThemeContext);
+  const value = useMemo<Ctx>(() => (id && id in generatedThemes ? { ...outer, theme: toTheme(generatedThemes[id as ThemeId]) } : outer), [id, outer]);
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+}
 /** Shorthand for the active colors. */
 export const useColors = () => useContext(ThemeContext).theme.c;
