@@ -67,7 +67,7 @@ export function CosmicJournal({ entries, onNew, onOpen }: { entries: CosmicJourn
         <Kicker>Cosmic Journal</Kicker>
         <Text style={{ fontFamily: fonts.editorialItalic, fontSize: 31, lineHeight: 34, color: c.text }}>What the sky brings to mind</Text>
         <Text style={{ fontSize: 14.5, lineHeight: 22, color: c.muted }}>A horoscope line that landed, a placement you are still thinking about, a moon you want to remember. Private, and only ever in your own words.</Text>
-        {entries.length > 0 && <View style={{ flexDirection: 'row', gap: 8 }}><JournalStat label="Reflections" value={String(entries.length)} /><JournalStat label="On horoscopes" value={String(horoscopes)} /><JournalStat label="This month" value={String(thisMonth)} /></View>}
+        {entries.length > 0 && <View style={{ flexDirection: 'row', gap: 8 }}><JournalStat fill label="Reflections" value={String(entries.length)} /><JournalStat fill label="On horoscopes" value={String(horoscopes)} /><JournalStat fill label="This month" value={String(thisMonth)} /></View>}
         <MuseButton primary height={42} label={entries.length ? 'New reflection' : 'Write the first reflection'} onPress={onNew} style={{ alignSelf: 'flex-start', paddingHorizontal: 16 }} />
       </View>
     </JournalPanel>

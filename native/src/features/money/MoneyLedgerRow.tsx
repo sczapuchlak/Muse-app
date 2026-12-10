@@ -10,7 +10,6 @@ import {ChoiceMenu, MuseButton, mixColor} from '@native/components/MusePrimitive
 import {accentColor} from '@native/theme/accent';
 import {fonts} from '@native/theme/tokens';
 import {useMoneyCardTheme} from './useMoneyCardTheme';
-import {MoneyStamp} from './MoneyOverview';
 
 /** MoneyTransactions' row (components/money/MoneyViews.tsx): date, name + TransactionCategory chip, amount + method chip, MuseOverflowMenu Edit/Remove. */
 export function MoneyLedgerRow({state,item:t,onEdit,act,dashed}:{state:MoneyState;item:MoneyTransaction;onEdit:()=>void;act?:(a:MoneyAction)=>void;dashed?:boolean}) {
@@ -19,18 +18,19 @@ export function MoneyLedgerRow({state,item:t,onEdit,act,dashed}:{state:MoneyStat
  const save=(record:MoneyTransaction)=>act?.({type:'save',collection:'transactions',record});
  const controls=(value:Pick<MoneySplit,'categoryId'|'subcategoryId'>,onChange:(patch:Pick<MoneySplit,'categoryId'|'subcategoryId'>)=>void)=>{const current=state.categories.find(x=>x.id===value.categoryId);return <View style={{gap:8}}><ChoiceMenu chip label="Category" value={value.categoryId??''} options={[{id:'',label:'Unassigned'},...state.categories.filter(x=>!x.archived||x.id===value.categoryId).map(x=>({id:x.id,label:x.name}))]} onSelect={next=>onChange({categoryId:next||undefined,subcategoryId:next===value.categoryId?value.subcategoryId:undefined})}/>{current?.subcategories.length?<ChoiceMenu chip label="Subcategory" value={value.subcategoryId??''} options={[{id:'',label:'No subcategory'},...current.subcategories.map(s=>({id:s.id,label:s.name}))]} onSelect={next=>onChange({...value,subcategoryId:next||undefined})}/>:null}</View>;};
  const dot=!t.splits.length&&category?accentColor(theme,category.accent):undefined;
- // Dec 10, her call: one compact row everywhere in Money (same as Paychecks). The date stamp; row 1 name · amount;
- // row 2 the category chip with the payment method under the amount; tags / transfer notes only when they exist.
- return <View style={{flexDirection:'row',alignItems:'center',gap:10,borderBottomWidth:1,borderStyle:dashed?'dashed':'solid',borderColor:c.divider,paddingVertical:8}}>
-  <MoneyStamp date={t.date} kind={t.cardId?'card':undefined}/>
+ // Dec 10, her call: the Paychecks row everywhere in Money. A 3px category stripe; row 1 name · amount; row 2 the date
+ // and the small category chip, the payment method under the amount; tags / transfer notes only when they exist.
+ return <View style={{flexDirection:'row',alignItems:'center',gap:6,borderBottomWidth:1,borderStyle:dashed?'dashed':'solid',borderColor:c.divider,paddingVertical:8,paddingLeft:14}}>
+  <View pointerEvents="none" style={{position:'absolute',left:0,top:10,bottom:10,width:3,borderRadius:4,backgroundColor:dot??c.border}}/>
   <View style={{flex:1,minWidth:0,gap:4}}>
    <View style={{flexDirection:'row',alignItems:'center',gap:10}}>
     <Pressable accessibilityRole="button" accessibilityLabel={`Edit ${t.merchant}, ${date}`} onPress={onEdit} style={{flex:1,minWidth:0}}><Text numberOfLines={1} style={{fontFamily:fonts.uiSemibold,fontSize:15,lineHeight:19.5}}>{t.merchant}</Text></Pressable>
     <Text style={{fontFamily:fonts.editorialSemibold,fontSize:16,lineHeight:21,fontVariant:['tabular-nums']}}>{formatMoney(t.amountCents)}</Text>
    </View>
    <View style={{flexDirection:'row',alignItems:'center',gap:8}}>
-    <View style={{flex:1,minWidth:0,alignItems:'flex-start'}}>
-     <Pressable accessibilityRole="button" accessibilityLabel={`Change category for ${t.merchant}`} disabled={!act} onPress={()=>setPicking(true)} hitSlop={{top:10,bottom:10}} style={{flexDirection:'row',alignItems:'center',gap:4,minHeight:24,paddingVertical:1,paddingHorizontal:8,borderRadius:999,borderWidth:1,borderColor:dot?mixColor(dot,.6,c.border):c.border,backgroundColor:dot?mixColor(dot,.12,c.surfaceControl):c.surfaceControl,maxWidth:'100%'}}>
+    <View style={{flex:1,minWidth:0,flexDirection:'row',alignItems:'center',gap:6}}>
+     <Text numberOfLines={1} style={{fontFamily:fonts.ui,fontSize:11.84,lineHeight:16.6,color:c.muted,flexShrink:0}}>{date}</Text>
+     <Pressable accessibilityRole="button" accessibilityLabel={`Change category for ${t.merchant}`} disabled={!act} onPress={()=>setPicking(true)} hitSlop={{top:10,bottom:10}} style={{flexDirection:'row',alignItems:'center',gap:4,minHeight:24,paddingVertical:1,paddingHorizontal:8,borderRadius:999,borderWidth:1,borderColor:dot?mixColor(dot,.6,c.border):c.border,backgroundColor:dot?mixColor(dot,.12,c.surfaceControl):c.surfaceControl,flexShrink:1,minWidth:0}}>
       {dot?<View style={{width:7,height:7,borderRadius:4,backgroundColor:dot}}/>:null}
       <Text numberOfLines={1} style={{fontFamily:fonts.uiMedium,fontSize:11.2,lineHeight:14.5,flexShrink:1}}>{t.splits.length?`${t.splits.length} splits`:category?.name??'Unassigned'}{sub&&!t.splits.length?` / ${sub.name}`:''}</Text>
       {act?<View style={{opacity:.55}}><Icon name="chevron" size={10} color={c.text}/></View>:null}
