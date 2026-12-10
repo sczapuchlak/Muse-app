@@ -27,7 +27,7 @@ import {fonts} from '@native/theme/tokens';
 import {useTheme} from '@native/theme/ThemeProvider';
 import {accentColor} from '@native/theme/accent';
 import {PrivatePhoto} from './media';
-import {BlockEditor,SectionEditor,SpaceEditor,SpaceItemEditor} from './SpacesForms';
+import {BlockEditor,SectionEditor,NewSpace,SpaceEditor,SpaceItemEditor} from './SpacesForms';
 import {TemplateChoices,TemplateManager} from './SpaceCardTools';
 import {FilterPill,MindspaceArchive,SearchPlus} from './MindspaceArchive';
 import {moveList} from './spacesStore';
@@ -55,7 +55,7 @@ export function SpacesScreen(){
    {lists.map(l=><View key={l.id} style={{gap:6}}><SpaceLibraryCard list={l} stat={stats.get(l.id)!} onOpen={()=>router.push({pathname:'/mindspace/space/[id]',params:{id:l.id}})} onSettings={()=>setEditing(l)} onPin={()=>void saveList({...l,pinned:!l.pinned,updatedAt:new Date().toISOString()})}/>{scope==='templates'?<MuseButton label="Use template" onPress={async()=>{const id=await copyList(l.id,{title:l.title,isTemplate:false,today});if(id)router.push({pathname:'/mindspace/space/[id]',params:{id}});}}/>:null}</View>)}
    {s.loaded&&!lists.length?<Empty icon="notes" title={query?'Nothing by that name':scope==='active'?'A space for everything you’re planning.':scope==='templates'?'No templates yet':'Nothing archived'} action={scope==='active'&&!query?{label:'New space',onPress:()=>setEditing('new')}:undefined}/>:null}
   </MindspaceArchive>
-  {editing?<SpaceEditor key={editing==='new'?'new':editing.id} initial={editing} today={today} onClose={()=>setEditing(null)} onCreated={id=>router.push({pathname:'/mindspace/space/[id]',params:{id}})}/>:null}
+  {editing==='new'?<NewSpace today={today} onClose={()=>setEditing(null)} onCreated={id=>router.push({pathname:'/mindspace/space/[id]',params:{id}})}/>:editing?<SpaceEditor key={editing.id} initial={editing} today={today} onClose={()=>setEditing(null)} onCreated={id=>router.push({pathname:'/mindspace/space/[id]',params:{id}})}/>:null}
  </Screen>;
 }
 export {SpaceScreen} from './SpaceDetail';

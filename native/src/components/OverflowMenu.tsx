@@ -8,14 +8,14 @@ import { MuseButton, TOUCH, rem, webRadius } from './MusePrimitives';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
 
-export type OverflowAction = { id: string; label: string; onSelect: () => void; destructive?: boolean; disabled?: boolean; icon?: string };
+export type OverflowAction = { id: string; label: string; onSelect: () => void; destructive?: boolean; disabled?: boolean; icon?: string; /** degrees, e.g. the arrow turned up/down for Move up/down */ iconRotate?: number };
 
 /**
  * components/MuseOverflowMenu.tsx: a ⋯ trigger that opens a small glass popover (230 wide, aligned to the trigger's
  * end) listing .popover-choice rows. A destructive action asks "Label?" inline with Keep it / Label, as on the web.
  * `trigger` lets a caller supply its own button look (it receives `open`).
  */
-export function OverflowMenu({ label, actions, trigger, width = 230 }: { label: string; actions: OverflowAction[]; trigger?: (open: () => void, isOpen: boolean) => React.ReactNode; width?: number }) {
+export function OverflowMenu({ label, actions, trigger, width = 230, slot }: { label: string; actions: OverflowAction[]; trigger?: (open: () => void, isOpen: boolean) => React.ReactNode; width?: number; /** extra content (e.g. a swatch row) placed after the action with this id; `close` dismisses the menu */ slot?: { after: string; render: (close: () => void) => React.ReactNode } }) {
   const { theme } = useTheme();
   const c = theme.c;
   const win = useWindowDimensions(), insets = useSafeAreaInsets();
@@ -25,7 +25,7 @@ export function OverflowMenu({ label, actions, trigger, width = 230 }: { label: 
   const open = () => ref.current?.measureInWindow((x, y, w, h) => { tap(); setPending(null); setAnchor({ x, y, w, h }); });
   const close = () => { setAnchor(null); setPending(null); };
   const w = Math.min(width, win.width - 24);
-  const estimate = pending ? 130 : actions.length * (TOUCH + 4) + 32;
+  const estimate = pending ? 130 : actions.length * (TOUCH + 4) + 32 + (slot ? 44 : 0);
   const below = anchor ? win.height - insets.bottom - anchor.y - anchor.h - 16 : 0;
   const top = anchor ? (below >= estimate ? anchor.y + anchor.h + 6 : Math.max(insets.top + 8, anchor.y - estimate - 6)) : 0;
   const left = anchor ? Math.max(12, Math.min(anchor.x + anchor.w - w, win.width - w - 12)) : 0;
@@ -33,7 +33,7 @@ export function OverflowMenu({ label, actions, trigger, width = 230 }: { label: 
     <Pressable key={a.id} accessibilityRole="menuitem" disabled={a.disabled} onPress={onPress}
       style={({ pressed }) => ({ minHeight: TOUCH, justifyContent: 'center', paddingVertical: 8, paddingHorizontal: 12, borderRadius: webRadius.control, borderWidth: 1, borderColor: pressed ? c.border : 'transparent', backgroundColor: pressed ? c.washSecondary : c.surfaceSubtle, opacity: a.disabled ? 0.5 : 1 })}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        {a.icon ? <Icon name={a.icon} size={15} color={a.destructive ? c.urgency : c.text} /> : null}
+        {a.icon ? <View style={a.iconRotate ? { transform: [{ rotate: `${a.iconRotate}deg` }] } : undefined}><Icon name={a.icon} size={15} color={a.destructive ? c.urgency : c.text} /></View> : null}
         <Text style={{ flexShrink: 1, fontFamily: fonts.uiMedium, fontSize: rem(0.82), color: a.destructive ? c.urgency : c.text }}>{labelText}</Text>
       </View>
     </Pressable>
@@ -56,7 +56,7 @@ export function OverflowMenu({ label, actions, trigger, width = 230 }: { label: 
                     <MuseButton label={pending.label} onPress={() => { const a = pending; close(); a.onSelect(); }} />
                   </View>
                 </View>
-              ) : actions.map((a) => choice(a, () => { if (a.destructive) { setPending(a); return; } close(); a.onSelect(); }))}
+              ) : actions.map((a) => <React.Fragment key={a.id}>{choice(a, () => { if (a.destructive) { setPending(a); return; } close(); a.onSelect(); })}{slot && slot.after === a.id ? slot.render(close) : null}</React.Fragment>)}
             </Pressable>
           ) : null}
         </Pressable>

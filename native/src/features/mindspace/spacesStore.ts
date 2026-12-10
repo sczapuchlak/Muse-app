@@ -45,7 +45,9 @@ export async function createList(opts: { starterId: string; title?: string; pres
   const st = starters.find((x) => x.id === opts.starterId) ?? starters[0], listId = uuid(), stamp = now();
   const list: MuseList = { id: listId, title: (opts.title?.trim() || st.title).slice(0, 120), description: st.id === "blank" ? null : st.description, icon: st.icon, accent: st.accent,
     preset: opts.preset ?? st.preset, isTemplate: false, pinned: false, archivedAt: null, startDate: null, endDate: null, fields: st.fields ?? [], tableView: false, columns: st.columns ?? 0, itemGroup: "section", itemSort: "manual",
-    showInDaily: false, showInAgenda: false, aspirationId: null, position: snap.lists.length, createdAt: stamp, updatedAt: stamp };
+    showInDaily: false, showInAgenda: false, aspirationId: null, position: snap.lists.length, createdAt: stamp, updatedAt: stamp,
+    // the newer columns (cover, colour paint, section tiles) when this database has them: the local sample always does
+    ...(PREVIEW || snap.lists.some((l) => l.cover !== undefined) ? { cover: null } : {}), ...(PREVIEW || snap.lists.some((l) => l.paint !== undefined) ? { paint: null } : {}), ...(PREVIEW || snap.lists.some((l) => l.sectionTiles !== undefined) ? { sectionTiles: null } : {}) };
   const sections: ListSection[] = [], items: ListItem[] = [], blocks: ListBlock[] = [];
   const block = (sectionId: string | null, kind: BlockKind, data: BlockData, position: number, width: BlockWidth = "full"): string => {
     const id = uuid(); blocks.push({ id, listId, sectionId, kind, position, width, data, createdAt: stamp, updatedAt: stamp }); return id; };
@@ -90,3 +92,35 @@ const templateRow=(t:CardTemplate)=>({user_id:commandOwner??snap.owner,id:t.id,n
 export async function createCardTemplate(name:string,structure:TemplateStructure){let id:string|null=null;const ok=await command(async()=>{if(!snap.templatesReady)throw Error('templates unavailable');const stamp=now(),t:CardTemplate={id:uuid(),name:name.trim().slice(0,80)||'Card',...structure,position:snap.cardTemplates.length,createdAt:stamp,updatedAt:stamp};await ack(()=>db().from('list_card_templates').insert(templateRow(t) as never));commit({cardTemplates:[...snap.cardTemplates,t]});id=t.id;});return ok?id:null;}
 export async function updateCardTemplate(id:string,patch:Partial<Omit<CardTemplate,'id'>>){return command(async()=>{const cur=snap.cardTemplates.find(t=>t.id===id);if(!cur)return;const next={...cur,...patch,updatedAt:now()};await ack(()=>db().from('list_card_templates').update(templateRow(next) as never).eq('id',id));commit({cardTemplates:snap.cardTemplates.map(t=>t.id===id?next:t)});});}
 export async function deleteCardTemplate(id:string){return command(async()=>{await ack(()=>db().from('list_card_templates').delete().eq('id',id));commit({cardTemplates:snap.cardTemplates.filter(t=>t.id!==id)});});}
+/** Undo one recorded period (ListsStore.removeEvent): History's Undo. */
+export async function removeEvent(itemId:string,periodStart:string,kind:ListEvent['kind']){return command(async()=>{await ack(()=>db().from('list_item_events').delete().eq('item_id',itemId).eq('period_start',periodStart).eq('kind',kind));commit({events:snap.events.filter(e=>!(e.itemId===itemId&&e.periodStart===periodStart&&e.kind===kind))});});}
+/** ListsStore.duplicateSection: a copy right after the original, "Duplicate structure" (blank cards/notes, no items) or "with content" (ticks and history start fresh). */
+export async function duplicateSection(sectionId:string,withContent:boolean,today:string){return command(async()=>{
+ const src=snap.sections.find(x=>x.id===sectionId);if(!src)return;
+ const sibs=snap.sections.filter(x=>x.listId===src.listId).sort((a,b)=>a.position-b.position),at=sibs.findIndex(x=>x.id===sectionId)+1;
+ const stamp=now(),copy:ListSection={...src,id:uuid(),title:`${src.title} copy`.slice(0,80),collapsed:false,position:at};
+ const shifted=sibs.slice(at).map((x,k)=>({...x,position:at+1+k}));
+ const srcBlocks=snap.blocks.filter(b=>b.listId===src.listId&&b.sectionId===sectionId).sort((a,b)=>a.position-b.position||a.createdAt.localeCompare(b.createdAt)),ids=new Map(srcBlocks.map(b=>[b.id,uuid()]));
+ const blank=(b:ListBlock):BlockData=>{const d=structuredClone(b.data) as BlockData&Record<string,unknown>;if(withContent)return d;
+  if(b.kind==='card'){const c=d as import('@/lib/lists/blocks').CardData;return {...c,title:'',image:undefined,fields:c.fields.map(f=>({...f,value:''}))};}
+  if(b.kind==='note')return {title:(d as {title?:string}).title,text:''} as BlockData;if(b.kind==='images')return {title:(d as {title?:string}).title,images:[]} as BlockData;if(b.kind==='link')return {url:''} as BlockData;return d;};
+ const blocks:ListBlock[]=srcBlocks.map(b=>({...b,id:ids.get(b.id)!,sectionId:copy.id,data:blank(b),createdAt:stamp,updatedAt:stamp}));
+ const listBlocks=snap.blocks.filter(b=>b.listId===src.listId);
+ const items:ListItem[]=!withContent?[]:snap.items.filter(i=>i.listId===src.listId&&i.sectionId===sectionId).map(i=>{const shown=blockOfItem(i,listBlocks);return {...i,id:uuid(),sectionId:copy.id,...(i.blockId!==undefined||ids.has(shown)?{blockId:ids.get(shown)??null}:{}),completedAt:null,completedOn:null,linkKind:null,linkId:null,schedule:i.schedule?{...i.schedule,anchor:today,since:today}:null,createdAt:stamp,updatedAt:stamp};});
+ if(shifted.length)await ack(()=>db().from('list_sections').upsert(shifted.map(sectionRow)));
+ await ack(()=>db().from('list_sections').insert(sectionRow(copy)));
+ if(blocks.length)await ack(()=>db().from('list_blocks').insert(blocks.map(blockRow) as never));
+ if(items.length)await ack(()=>db().from('list_items').insert(items.map(itemRow) as never));
+ commit({sections:[...snap.sections.map(x=>shifted.find(y=>y.id===x.id)??x),copy],blocks:[...snap.blocks,...blocks],items:[...snap.items,...items]});
+});}
+/** ListsStore.resetChecklist: untick every one-off item (repeating items keep their history). */
+export async function resetChecklist(listId:string){return command(async()=>{const ids=snap.items.filter(i=>i.listId===listId&&!i.schedule&&i.completedAt).map(i=>i.id);if(!ids.length)return;await ack(()=>db().from('list_items').update({completed_at:null,completed_on:null} as never).in('id',ids));commit({items:snap.items.map(i=>ids.includes(i.id)?{...i,completedAt:null,completedOn:null}:i)});});}
+const areaOf=(listId:string,sectionId:string|null)=>snap.blocks.filter(b=>b.listId===listId&&b.sectionId===sectionId).sort((a,b)=>a.position-b.position||a.createdAt.localeCompare(b.createdAt));
+/** ListsStore.duplicateBlock: a copy (with its details) right after the original. Checklists are not duplicated. */
+export async function duplicateBlock(id:string){return command(async()=>{const cur=snap.blocks.find(b=>b.id===id);if(!cur||cur.kind==='checklist')return;const area=areaOf(cur.listId,cur.sectionId),at=area.findIndex(b=>b.id===id)+1,stamp=now();
+ const copy:ListBlock={...cur,id:uuid(),data:structuredClone(cur.data),position:at,createdAt:stamp,updatedAt:stamp};const re=[...area.slice(0,at),copy,...area.slice(at)].map((b,k)=>({...b,position:k}));
+ await ack(()=>db().from('list_blocks').upsert(re.map(blockRow) as never));commit({blocks:[...snap.blocks.filter(b=>!re.some(r=>r.id===b.id)),...re]});});}
+/** ListsStore.moveBlock to the end of another area ("Move to section…"). Not for checklists, whose items travel separately. */
+export async function moveBlockTo(id:string,sectionId:string|null){return command(async()=>{const cur=snap.blocks.find(b=>b.id===id);if(!cur||cur.kind==='checklist'||cur.sectionId===sectionId)return;
+ const from=areaOf(cur.listId,cur.sectionId).filter(b=>b.id!==id).map((b,k)=>({...b,position:k})),to=[...areaOf(cur.listId,sectionId),{...cur,sectionId}].map((b,k)=>({...b,position:k}));const re=[...from,...to];
+ await ack(()=>db().from('list_blocks').upsert(re.map(blockRow) as never));commit({blocks:snap.blocks.map(b=>re.find(r=>r.id===b.id)??b)});});}

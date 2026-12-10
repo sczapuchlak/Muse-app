@@ -1,19 +1,23 @@
 import React,{useState} from 'react';
-import {Alert,View} from 'react-native';
+import {Alert,Pressable,ScrollView,TextInput,useWindowDimensions,View} from 'react-native';
+import {LinearGradient} from 'expo-linear-gradient';
+import {Icon,IconTile} from '@native/components/Icon';
+import {useTheme} from '@native/theme/ThemeProvider';
+import {useInk} from '@native/theme/ink';
 import {starters,listAccents,type MuseList,type ListSection,type ListItem} from '@/lib/lists/model';
 import {anchorFor,schedulePresets,scheduleLabel,itemHistory,type ListSchedule} from '@/lib/lists/schedule';
-import {cardPresets,newCard,normalizeData,type ListBlock,type BlockKind,type CardData,type NoteData} from '@/lib/lists/blocks';
+import {cardPresets,newCard,normalizeData,presetOf,type ListBlock,type BlockKind,type CardData,type NoteData} from '@/lib/lists/blocks';
 import {type RecurrenceRule} from '@/lib/recurrence';
 import {Sheet} from '@native/components/Screen';
 import {Field} from '@native/components/Controls';
 import {Text} from '@native/components/Text';
-import {ChoiceMenu,MuseButton} from '@native/components/MusePrimitives';
+import {ChoiceMenu,MuseButton,mixColor} from '@native/components/MusePrimitives';
 import {DateField} from '@native/components/DateField';
 import {useProfile} from '@native/data/session';
 import {NoteDocument} from './NoteDocument';
 import {pickPrivatePhoto,PrivatePhoto} from './media';
-import {createList,saveList,saveSection,saveBlock,deleteSection,deleteBlock,updateItem,deleteItem,recordEvent,clearEvent,spacesSnapshot,useSpaces,moveBlockBy,moveSection} from './spacesStore';
-import {AppearanceEditor,SaveTemplateButton} from './SpaceCardTools';
+import {copyList,createList,saveList,saveSection,saveBlock,deleteSection,deleteBlock,updateItem,deleteItem,recordEvent,clearEvent,spacesSnapshot,useSpaces,moveBlockBy,moveSection} from './spacesStore';
+import {SpaceCardEditor} from './SpaceCardEditor';
 import {fonts} from '@native/theme/tokens';
 
 export function SpaceEditor({initial,today,onClose,onCreated}:{initial:MuseList|'new';today:string;onClose:()=>void;onCreated:(id:string)=>void}){
@@ -40,15 +44,56 @@ export function BlockEditor({block,onClose}:{block:ListBlock;onClose:()=>void}){
  const s=useSpaces(),profile=useProfile(),[draft,setDraft]=useState(block),[busy,setBusy]=useState(false),[error,setError]=useState(''),[preset,setPreset]=useState((block.data as CardData).preset??'info');
  const set=(patch:Record<string,unknown>)=>setDraft({...draft,data:{...draft.data,...patch} as ListBlock['data']}),data=draft.data as any;
  const photo=async()=>{setBusy(true);setError('');try{const image=await pickPrivatePhoto(profile.id,draft.id);if(image)setDraft(current=>current.id===draft.id?{...current,data:{...current.data,...(current.kind==='images'?{images:[...((current.data as any).images??[]),image]}:{image})}}:current);}catch(e){setError(e instanceof Error?e.message:'Photo could not be added.');}finally{setBusy(false);}};
- return <Sheet visible title={`${draft.kind==='card'?'Information card':draft.kind} editor`} onClose={onClose} onDone={async()=>{if(await saveBlock({...draft,data:normalizeData(draft.kind,draft.data),updatedAt:new Date().toISOString()}))onClose();}} doneDisabled={busy||s.busy||!!s.error}>
- {draft.kind!=='heading'&&draft.kind!=='link'?<Field label="Block title" accessibilityLabel="Block title" value={data.title??''} onChangeText={title=>set({title})}/>:null}
+ return <Sheet visible title={draft.kind==='card'?((draft.data as CardData).template?.name||presetOf((draft.data as CardData).preset).label):`${draft.kind[0].toUpperCase()}${draft.kind.slice(1)}`} doneLabel="Done" onClose={onClose} onDone={async()=>{if(await saveBlock({...draft,data:normalizeData(draft.kind,draft.data),updatedAt:new Date().toISOString()}))onClose();}} doneDisabled={busy||s.busy||!!s.error}>
+ {draft.kind!=='heading'&&draft.kind!=='link'&&draft.kind!=='card'?<Field label="Block title" accessibilityLabel="Block title" value={data.title??''} onChangeText={title=>set({title})}/>:null}
  {draft.kind==='note'?<NoteDocument document={data.doc??{type:'doc',content:[{type:'paragraph',...(data.text?{content:[{type:'text',text:data.text}]}:{})}]}} onChange={(doc,text)=>set({doc,text})}/>:null}
  {draft.kind==='heading'?<><Field label="Heading" value={data.text??''} onChangeText={text=>set({text})}/><ChoiceMenu label="Heading style" value={data.style??'title'} options={[{id:'title',label:'Title'},{id:'text',label:'Text'},{id:'divider',label:'Divider'}]} onSelect={style=>set({style})}/></>:null}
  {draft.kind==='link'?<><Field label="Link title" value={data.title??''} onChangeText={title=>set({title})}/><Field label="URL" accessibilityLabel="Block URL" value={data.url??''} autoCapitalize="none" onChangeText={url=>set({url})}/><Field label="Note" value={data.note??''} onChangeText={note=>set({note})}/></>:null}
- {draft.kind==='card'?<><ChoiceMenu label="Card preset" value={preset} options={cardPresets.map(p=>({id:p.id,label:p.label}))} onSelect={id=>{setPreset(id);const next=newCard(id as CardData['preset'],data.title??'');const previous=data.fields??[];setDraft({...draft,data:{...data,...next,fields:[...next.fields.map(f=>previous.find((x:any)=>x.id===f.id)??f),...previous.filter((f:any)=>!next.fields.some(x=>x.id===f.id))]}});}}/><ChoiceMenu label="Card display" value={data.display??'card'} options={[{id:'card',label:'Card'},{id:'collapsible',label:'Collapsible'},{id:'row',label:'Row'}]} onSelect={display=>set({display})}/>{(data.fields??[]).map((f:any)=><View key={f.id} style={{gap:5}}><Field label="Field label" value={f.label} onChangeText={label=>set({fields:data.fields.map((x:any)=>x.id===f.id?{...x,label}:x)})}/><Field label={f.label||'Value'} accessibilityLabel={`Card field ${f.id}`} value={f.value??''} multiline={f.type==='longtext'} onChangeText={value=>set({fields:data.fields.map((x:any)=>x.id===f.id?{...x,value}:x)})}/><MuseButton label="Remove card field" onPress={()=>set({fields:data.fields.filter((x:any)=>x.id!==f.id)})}/></View>)}<MuseButton label="+ Card field" disabled={(data.fields??[]).length>=24} onPress={()=>set({fields:[...(data.fields??[]),{id:crypto.randomUUID(),label:'',type:'text',value:''}]})}/></>:null}
- {draft.kind==='card'?<><AppearanceEditor look={data.look} onChange={look=>set({look})}/><SaveTemplateButton card={data}/></>:null}
- {['card','images','link'].includes(draft.kind)?<><MuseButton label={busy?'Preparing photo…':'+ Photo'} disabled={busy} onPress={()=>void photo()}/>{(draft.kind==='images'?data.images??[]:data.image?[data.image]:[]).map((image:any)=><View key={image.id} style={{gap:6}}><PrivatePhoto path={image.path} alt={image.caption??''}/><Field label="Caption" value={image.caption??''} onChangeText={caption=>set(draft.kind==='images'?{images:data.images.map((x:any)=>x.id===image.id?{...x,caption}:x)}:{image:{...image,caption}})}/><MuseButton label="Remove photo" onPress={()=>set(draft.kind==='images'?{images:data.images.filter((x:any)=>x.id!==image.id)}:{image:undefined})}/></View>)}</>:null}
+ {draft.kind==='card'?<SpaceCardEditor data={data as CardData} busy={busy} onPhoto={()=>void photo()} onChange={next=>setDraft({...draft,data:next})}/>:null}
+ {['images','link'].includes(draft.kind)?<><MuseButton label={busy?'Preparing photo…':'+ Photo'} disabled={busy} onPress={()=>void photo()}/>{(draft.kind==='images'?data.images??[]:data.image?[data.image]:[]).map((image:any)=><View key={image.id} style={{gap:6}}><PrivatePhoto path={image.path} alt={image.caption??''}/><Field label="Caption" value={image.caption??''} onChangeText={caption=>set(draft.kind==='images'?{images:data.images.map((x:any)=>x.id===image.id?{...x,caption}:x)}:{image:{...image,caption}})}/><MuseButton label="Remove photo" onPress={()=>set(draft.kind==='images'?{images:data.images.filter((x:any)=>x.id!==image.id)}:{image:undefined})}/></View>)}</>:null}
  {s.blocks.some(b=>b.id===draft.id)?<View style={{flexDirection:'row',gap:8}}><MuseButton label="Move up" style={{flex:1}} disabled={s.busy} onPress={()=>void moveBlockBy(draft.id,-1)}/><MuseButton label="Move down" style={{flex:1}} disabled={s.busy} onPress={()=>void moveBlockBy(draft.id,1)}/></View>:null}
  {s.blocks.some(b=>b.id===draft.id)?<MuseButton label="Delete block" disabled={s.busy||!!s.error} onPress={()=>Alert.alert('Delete block?',draft.kind==='checklist'?'This removes the checklist and its items.':'This removes its written content.',[{text:'Keep',style:'cancel'},{text:'Delete block',style:'destructive',onPress:async()=>{if(await deleteBlock(draft.id))onClose();}}])}/>:null}
  <ChoiceMenu label="Block width" value={draft.width} options={[{id:'full',label:'Full width'},{id:'half',label:'Half width when it fits'}]} onSelect={width=>setDraft({...draft,width})}/>{error?<Text tone="urgency">{error}</Text>:null}{s.error?<Text tone="urgency">{s.error}</Text>:null}</Sheet>;
+}
+
+/**
+ * components/lists/Lists.tsx NewList in its MuseModal (#lists-new): Name, then "Start from" as a gallery of starter tiles
+ * (mark, editorial title, two-line description, the first sections as a peek) with the selected ring and check; your
+ * own templates after the starters. The name is optional: a blank one takes the starter's title.
+ */
+export function NewSpace({today,onClose,onCreated}:{today:string;onClose:()=>void;onCreated:(id:string)=>void}){
+ const s=useSpaces(),{theme}=useTheme(),ink=useInk(),c=theme.c,[title,setTitle]=useState(''),[pick,setPick]=useState('starter:checklist'),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const mine=s.lists.filter(l=>l.isTemplate&&!l.archivedAt),win=useWindowDimensions();
+ const submit=async()=>{if(busy)return;setBusy(true);setError('');try{const [kind,id]=pick.split(':');const src=mine.find(t=>t.id===id);
+  const made=kind==='template'&&src?await copyList(id!,{title:title.trim()||src.title,isTemplate:false,today}):await createList({starterId:id!,title:title.trim()||undefined,today});
+  if(typeof made==='string'){onClose();onCreated(made);}else setError('That space didn’t save. Please try again.');}catch{setError('That space didn’t save. Please try again.');}finally{setBusy(false);}};
+ const tile=(value:string,label:string,detail:string,mark:string,tone:number,peek?:string)=>{const on=pick===value;return <Pressable key={value} accessibilityRole="radio" accessibilityState={{checked:on}} accessibilityLabel={`${label}. ${detail}`} onPress={()=>setPick(value)}
+  style={{flexDirection:'row',alignItems:'flex-start',gap:12,padding:14,borderRadius:16,borderWidth:1,borderColor:on?c.selectedBorder:c.border,overflow:'hidden',...(on?{shadowColor:c.selectedBorder,shadowOpacity:.35,shadowRadius:12,shadowOffset:{width:0,height:10}}:null)}}>
+  {on&&theme.selected?<LinearGradient colors={theme.selected.colors} locations={theme.selected.locations} start={theme.selected.start} end={theme.selected.end} style={{position:'absolute',inset:0}}/>:null}
+  <View style={{marginTop:1}}><IconTile name={mark} tone={(((tone-1)%8)+8)%8+1 as 1} size={40}/></View>
+  <View style={{flex:1,minWidth:0,gap:4}}>
+   <Text numberOfLines={1} style={{fontFamily:fonts.editorialSemibold??fonts.editorial,fontSize:17.3,lineHeight:20.7,color:ink.text,paddingRight:on?20:0}}>{label}</Text>
+   <Text numberOfLines={2} style={{fontSize:12.5,lineHeight:17.5,color:ink.muted}}>{detail}</Text>
+   {peek?<Text numberOfLines={1} style={{marginTop:2,fontFamily:fonts.uiSemibold,fontSize:10.9,letterSpacing:.2,color:mixColor(c.chart1,.6,ink.muted)}}>{peek}</Text>:null}
+  </View>
+  {on?<View style={{position:'absolute',top:10,right:10,width:18,height:18,borderRadius:9,backgroundColor:c.selectedBorder,alignItems:'center',justifyContent:'center'}}><Icon name="check" size={11} color="#fff" strokeWidth={3}/></View>:null}
+ </Pressable>;};
+ return <Sheet visible title="New space" onClose={onClose}>
+  <View style={{gap:10}}>
+   <Text style={{fontFamily:fonts.uiMedium,fontSize:13,color:ink.text}}>Name</Text>
+   <TextInput accessibilityLabel="Name" value={title} onChangeText={setTitle} maxLength={120} placeholder="Japan 2027, Apartment glow-up, Groceries…" placeholderTextColor={ink.muted}
+    style={{minHeight:46,paddingHorizontal:14,borderWidth:1.5,borderColor:c.border,borderRadius:14,backgroundColor:c.surfaceControl??c.surface,fontFamily:fonts.ui,fontSize:16,color:ink.text}}/>
+   <Text style={{fontFamily:fonts.uiMedium,fontSize:13,color:ink.text}}>Start from</Text>
+   <ScrollView style={{maxHeight:Math.max(240,Math.min(470,win.height*.85-260))}} contentContainerStyle={{gap:10,padding:2}} nestedScrollEnabled>
+    {starters.map(st=>tile(`starter:${st.id}`,st.id==='blank'?'Blank space':st.title,st.description,st.mark,st.tone,st.sections.length?st.sections.map(x=>x.title).slice(0,5).join(' · ')+(st.sections.length>5?' …':''):undefined))}
+    {mine.map(t=>tile(`template:${t.id}`,t.title,'Your template','bookmark',3))}
+   </ScrollView>
+   <Text variant="meta" tone="muted">Everything can be added, renamed, rearranged or removed afterwards.</Text>
+   {error||s.error?<Text variant="meta" tone="urgency" accessibilityRole="alert">{error||s.error}</Text>:null}
+   <View style={{flexDirection:'row',flexWrap:'wrap',gap:8,marginTop:4}}>
+    <MuseButton label={busy?'Creating…':'Create space'} disabled={busy||s.busy} onPress={()=>void submit()}/>
+    <Pressable accessibilityRole="button" onPress={onClose} style={{minHeight:44,paddingHorizontal:14,justifyContent:'center',borderRadius:12}}><Text style={{fontFamily:fonts.uiMedium,fontSize:14,color:ink.text}}>Cancel</Text></Pressable>
+   </View>
+  </View>
+ </Sheet>;
 }

@@ -144,18 +144,19 @@ export function TemplateChoices({ onPick, onManage }: { onPick: (card: CardData)
 }
 
 /** Save as card template: the card's structure (fields without values, look, display), never its content. */
-export function SaveTemplateButton({ card }: { card: CardData }) {
+export function SaveTemplateButton({ card, open: start, onDone }: { card: CardData; /** open straight into naming (from the card's ⋯ menu), no button */ open?: boolean; onDone?: () => void }) {
   const { theme: { c } } = useTheme();
   const s = useSpaces();
-  const [open, setOpen] = useState(false), [name, setName] = useState(''), [done, setDone] = useState('');
+  const [open, setOpenRaw] = useState(!!start), [name, setName] = useState(start ? card.template?.name ?? (card.title || presetOf(card.preset).label) : ''), [done, setDone] = useState('');
+  const setOpen = (v: boolean) => { setOpenRaw(v); if (!v && start) onDone?.(); };
   if (!s.templatesReady) return null;
   const save = async () => {
     const id = await createCardTemplate(name, templateFields(card));
     if (id) { setOpen(false); setDone(`Saved “${name.trim() || 'Card'}” to My card templates.`); }
   };
   return <>
-    <MuseButton label="Save as card template" onPress={() => { setName(card.template?.name ?? (card.title || presetOf(card.preset).label)); setDone(''); setOpen(true); }} />
-    {done ? <Text style={{ fontFamily: fonts.ui, fontSize: 13, color: c.success }}>{done}</Text> : null}
+    {start ? null : <MuseButton label="Save as card template" onPress={() => { setName(card.template?.name ?? (card.title || presetOf(card.preset).label)); setDone(''); setOpen(true); }} />}
+    {done && !start ? <Text style={{ fontFamily: fonts.ui, fontSize: 13, color: c.success }}>{done}</Text> : null}
     <MuseDrawer visible={open} title="Save as card template" onClose={() => setOpen(false)} onDone={() => void save()} doneLabel="Save template" doneDisabled={s.busy}>
       <View style={{ gap: 8 }}>
         <Text style={{ fontFamily: fonts.ui, fontSize: 14, color: c.muted }}>Its fields, layout and look are saved, without what you wrote. It appears in Add to this space, in every space.</Text>

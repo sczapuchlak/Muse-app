@@ -97,7 +97,7 @@ export function ChoiceMenu<T extends string>({ label, value, options, onSelect, 
         </Pressable>
       ) : variant === 'tool' ? (
         <Pressable accessibilityRole="button" accessibilityLabel={`${label}: ${current}`} accessibilityState={{ expanded: open }} onPress={() => { tap(); ref.current?.measureInWindow((x, y, w, h) => { setAnchor({ x, y, w, h }); setOpen(true); }); }}
-          style={({ pressed }) => ({ height: 34, paddingVertical: 5, paddingHorizontal: 9, borderRadius: 10, borderWidth: 1, borderColor: open ? c.selectedBorder : c.border, backgroundColor: pressed ? c.washSecondary : 'rgba(255,255,255,.58)', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 })}>
+          style={({ pressed }) => ({ height: 34, paddingVertical: 5, paddingHorizontal: 9, borderRadius: 10, borderWidth: 1, borderColor: open ? c.selectedBorder : c.border, backgroundColor: pressed ? c.washSecondary : c.surface, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 })}>
           <Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: fonts.uiMedium, fontSize: 12, color: c.text }}>{current}</Text>
           <Icon name="chevron" size={13} color={c.text} />
         </Pressable>
