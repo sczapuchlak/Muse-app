@@ -89,8 +89,8 @@ function MoneyField({ label, value, onChange }: { label: string; value: number |
 }
 
 function Editor({ mutate, today, editing, view, onClose, save, error }: { mutate:(a:MoneyAction)=>boolean; today:string; editing: MoneyEditing | null; view: MView; onClose: () => void; save: (a: MoneyAction) => void; error: string }) {
-  const [draft, setDraft] = useState<MoneyEditing | null>(editing);
-  React.useEffect(() => setDraft(editing), [editing]);
+  const [draft, setDraft] = useState<MoneyEditing | null>(editing), [tpl, setTpl] = useState('');
+  React.useEffect(() => { setDraft(editing); setTpl(''); }, [editing]);
   if (!draft) return null;
   const s = view.state;
   const isNew = (coll: keyof typeof s) => !(s[coll] as { id: string }[]).some((x) => x.id === draft.r.id);
@@ -99,8 +99,8 @@ function Editor({ mutate, today, editing, view, onClose, save, error }: { mutate
   const CategoryChips = ({ value }: { value?: string }) => <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}><Chip label="None" selected={!value} onPress={() => set({ categoryId: undefined })} />{cats.map((c) => <Chip key={c.id} label={c.name} selected={value === c.id} onPress={() => set({ categoryId: c.id })} />)}</View>;
   let body: React.ReactNode = null, title = '', action: MoneyAction | null = null, remove: (() => void) | null = null;
   switch (draft.kind) {
-    case 'paycheck': { const r = draft.r; title = 'Paycheck'; action = { type: 'save', collection: 'paychecks', record: {...r,...(!isNew('paychecks')?{}:{autoBills:true})} };
-      body = <><Field accessibilityLabel="Record name" label="Name" value={r.name} onChangeText={(name) => set({ name })} maxLength={80} />
+    case 'paycheck': { const r = draft.r, fresh = isNew('paychecks'); title = fresh ? 'New paycheck' : 'Paycheck'; action = fresh && tpl ? { type: 'apply-template', templateId: tpl, paycheck: { ...r, autoBills: true } } as MoneyAction : { type: 'save', collection: 'paychecks', record: {...r,...(!fresh?{}:{autoBills:true})} };
+      body = <>{fresh && s.templates.length ? <ChoiceMenu label="Use a template" value={tpl} options={[{ id: '', label: 'Start blank' }, ...s.templates.map((t) => ({ id: t.id, label: `Use template: ${t.name}` }))]} onSelect={(id) => { setTpl(id); const t = s.templates.find((x) => x.id === id); if (t) set({ name: t.name, expectedCents: t.expectedCents }); }} /> : null}<Field accessibilityLabel="Record name" label="Name" value={r.name} onChangeText={(name) => set({ name })} maxLength={80} />
         <DateField label="Received" value={r.receivedDate} onChange={(d) => d && set({ receivedDate: d })} />
         <DateField label="Covers from" value={r.periodStart} onChange={(d) => d && set({ periodStart: d })} />
         <DateField label="Until" value={r.periodEnd} onChange={(d) => d && set({ periodEnd: d })} />
