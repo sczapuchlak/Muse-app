@@ -147,11 +147,11 @@ export function StreamComposer({ initial, onPublished, onCancel }: { initial?: S
     </View> : null}
 
     <Group label="Who sees it" ink={c.chart6}>
-      <View accessibilityRole="radiogroup" accessibilityLabel="Who can see it" style={{ gap: 4, padding: 4, borderWidth: 1, borderColor: c.border, borderRadius: 14, backgroundColor: c.surfaceSubtle }}>
+      <View accessibilityRole="radiogroup" accessibilityLabel="Who can see it" style={{ flexDirection: 'row', gap: 4, padding: 4, borderWidth: 1, borderColor: c.border, borderRadius: 14, backgroundColor: c.surfaceSubtle }}>
         {audienceOptions.map((a) => { const on = audience === a.id; return <Pressable key={a.id} accessibilityRole="radio" accessibilityState={{ checked: on }} onPress={() => { tap(); setAudience(a.id); }}
-          style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 44, paddingHorizontal: 10, borderRadius: 10, overflow: 'hidden', borderWidth: on ? 1 : 0, borderColor: mixColor(c.chart6, 0.5) }}>
+          style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, minHeight: 44, paddingHorizontal: 6, borderRadius: 10, overflow: 'hidden', borderWidth: on ? 1 : 0, borderColor: mixColor(c.chart6, 0.5) }}>
           {on ? <LinearGradient colors={[mixColor(c.chart6, 0.26), mixColor(c.chart1, 0.18)]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} /> : null}
-          <Icon name={a.id === 'private' ? 'focus' : a.id === 'selected' ? 'favorite' : 'people'} size={14} color={on ? c.text : c.muted} fill="none" /><Text style={{ fontSize: 12.8, color: on ? c.text : c.muted }}>{a.label}</Text></Pressable>; })}
+          <Icon name={a.id === 'private' ? 'focus' : a.id === 'selected' ? 'favorite' : 'people'} size={14} color={on ? c.text : c.muted} fill="none" /><Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} style={{ flexShrink: 1, fontSize: 12.8, color: on ? c.text : c.muted }}>{a.label}</Text></Pressable>; })}
       </View>
       <Text style={small}>{audienceOptions.find((a) => a.id === audience)?.detail}</Text>
     </Group>

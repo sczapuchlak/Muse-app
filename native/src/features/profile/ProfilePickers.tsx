@@ -7,6 +7,7 @@ import { extraIcons } from '@/lib/icon-catalog';
 import { Text } from '@native/components/Text';
 import { Icon } from '@native/components/Icon';
 import { CssGradient } from '@native/components/CssGradient';
+import { BannerPaint } from '@native/components/BannerPaint';
 import { MuseAvatar } from '@native/components/MuseAvatar';
 import { mixColor } from '@native/components/MusePrimitives';
 import { themeList, useTheme } from '@native/theme/ThemeProvider';
@@ -61,7 +62,7 @@ export function BadgePicker({ chosen, onChange }: { chosen: string[]; onChange: 
 export function GradientGallery({ value, onChange, label, creator = false }: { value: string; onChange: (id: string) => void; label: string; creator?: boolean }) {
   const { theme } = useTheme(), c = theme.c, families = Object.keys(familyLabels) as GradientFamily[];
   const swatch = (g: { id: string; name: string }, exclusive = false) => { const on = value === g.id; return <Pressable key={g.id} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={exclusive ? `${g.name}, creator exclusive` : g.name} onPress={() => onChange(g.id)} style={{ width: exclusive ? 62 : 46, height: 46, borderRadius: 14, borderWidth: on ? 2 : exclusive ? 1.5 : 1, borderColor: on ? c.selectedBorder : exclusive ? '#f5b52e' : c.border, padding: 2, ...(on ? { shadowColor: c.selectedBorder, shadowOpacity: 0.4, shadowRadius: 4, shadowOffset: { width: 0, height: 0 } } : {}) }}>
-    <View style={{ flex: 1, borderRadius: 11, overflow: 'hidden' }}><CssGradient css={gradientCss(g.id)} style={fill} /></View>
+    <View style={{ flex: 1, borderRadius: 11, overflow: 'hidden' }}><BannerPaint id={g.id} style={fill} /></View>
     {exclusive ? <Text style={{ position: 'absolute', top: -7, right: -6, fontSize: 13, color: '#fde68a', textShadowColor: '#facc15', textShadowRadius: 6 }}>✦</Text> : null}
   </Pressable>; };
   return <View accessibilityRole="radiogroup" accessibilityLabel={label} style={{ gap: 10 }}>

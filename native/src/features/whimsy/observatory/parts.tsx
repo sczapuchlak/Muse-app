@@ -49,7 +49,7 @@ export function SignWheel({ sign, size, spin }: { sign: ZodiacSign; size: number
   const core = size * 0.58;
   return <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
     {/* ::before (a blurred 40% radial at inset −18%) + the hero's 28px drop-shadow: a soft glow that fades out well inside its box, no disc edge. */}
-    <CssGradient css={`radial-gradient(circle, ${mixColor(ink, 0.4)} 0%, ${mixColor(ink, 0.22)} 30%, ${mixColor(ink, 0.08)} 50%, transparent 68%)`} style={{ position: 'absolute', left: -size * 0.35, top: -size * 0.35, width: size * 1.7, height: size * 1.7 }} />
+    <CssGradient css={`radial-gradient(circle, ${mixColor(ink, 0.55)} 0%, ${mixColor(ink, 0.42)} 28%, ${mixColor(ink, 0.22)} 46%, ${mixColor(ink, 0.08)} 58%, transparent 70%)`} style={{ position: 'absolute', left: -size * 0.35, top: -size * 0.35, width: size * 1.7, height: size * 1.7 }} />
     <Animated.View style={{ position: 'absolute', inset: 0, opacity: spin ? 1 : turn, transform: [{ rotate: turn.interpolate({ inputRange: [0, 1], outputRange: spin ? ['0deg', '360deg'] : ['-60deg', '0deg'] }) }] }}>
       <Svg width={size} height={size} viewBox="0 0 120 120">
         <Circle cx={60} cy={60} r={56} fill="none" stroke={mixColor(ink, 0.55)} strokeWidth={1} />
@@ -61,11 +61,15 @@ export function SignWheel({ sign, size, spin }: { sign: ZodiacSign; size: number
         })}
       </Svg>
     </Animated.View>
-    <View style={{ width: core, height: core, borderRadius: core, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', shadowColor: ink, shadowOpacity: 0.9, shadowRadius: 15, shadowOffset: { width: 0, height: 0 } }}>
+    {/* box-shadow 0 0 30px −2px var(--sign) on an outer layer: iOS clips shadows on an overflow:hidden view. */}
+    <View style={{ width: core, height: core, borderRadius: core, backgroundColor: ink, shadowColor: ink, shadowOpacity: 1, shadowRadius: 15, shadowOffset: { width: 0, height: 0 } }}>
+    <View style={{ width: core, height: core, borderRadius: core, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
       <CssGradient css={`radial-gradient(circle at 35% 30%, ${mixColor('#ffffff', 0.35, ink)}, ${ink} 55%, ${mixColor(ink, 0.6, '#000000')})`} style={{ position: 'absolute', inset: 0 }} />
       <Animated.View style={{ position: 'absolute', inset: 0, borderRadius: core, backgroundColor: '#ffffff', opacity: breathe.interpolate({ inputRange: [0, 1], outputRange: [0, 0.12] }) }} />
       <View style={{ position: 'absolute', top: 1, left: core * 0.2, right: core * 0.2, height: 2, borderRadius: 2, backgroundColor: 'rgba(255,255,255,.35)' }} />
-      <ZodiacGlyph sign={sign} size={Math.round(core * 0.48)} color="#ffffff" />
+      {/* .muse-zodiac-glyph{filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))} */}
+      <View style={{ shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 2, shadowOffset: { width: 0, height: 1 } }}><ZodiacGlyph sign={sign} size={40} color="#ffffff" /></View>
+    </View>
     </View>
   </View>;
 }

@@ -1,5 +1,5 @@
 import React from 'react';
-import { TextInput, View, type TextInputProps } from 'react-native';
+import { Pressable, TextInput, View, type TextInputProps } from 'react-native';
 import { Text } from '@native/components/Text';
 import { Icon } from '@native/components/Icon';
 import { MuseButton, MuseStar, mixColor } from '@native/components/MusePrimitives';
@@ -13,6 +13,17 @@ import { solidTag, solidTone } from '@native/features/mindspace/MindspaceArchive
 export function Panel({ children, gap = 12, style }: { children: React.ReactNode; gap?: number; style?: object }) {
   const { theme } = useTheme(), c = theme.c;
   return <View style={[{ gap, padding: 16, borderRadius: 20, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface }, style]}>{children}</View>;
+}
+/** Her Dec 10 idea (not in Production): a Customize section whose kicker row expands and collapses it, chevron on the right. */
+export function SectionPanel({ title, children, defaultOpen = false }: { title: string; children: React.ReactNode; defaultOpen?: boolean }) {
+  const { theme } = useTheme(), c = theme.c, [open, setOpen] = React.useState(defaultOpen);
+  return <Panel>
+    <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={`${title}, ${open ? 'collapse' : 'expand'}`} onPress={() => setOpen(!open)} hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 28, marginVertical: -4 }}>
+      <Kicker>{title}</Kicker>
+      <View style={{ transform: [{ rotate: open ? '180deg' : '0deg' }] }}><Icon name="chevron" size={16} color={c.muted} /></View>
+    </Pressable>
+    {open ? children : null}
+  </Panel>;
 }
 /** .muse-kicker */
 export function Kicker({ children }: { children: React.ReactNode }) { const { theme } = useTheme(); return <Text accessibilityRole="header" style={{ fontFamily: fonts.uiSemibold, fontSize: 11.2, lineHeight: 15, letterSpacing: 1.8, textTransform: 'uppercase', color: theme.c.secondary }}>{children}</Text>; }

@@ -8,6 +8,7 @@ import { badgeAccent, badgeById, normalizeBadges, type ProfileBadge } from '@/li
 import { Text } from '@native/components/Text';
 import { Icon } from '@native/components/Icon';
 import { CssGradient } from '@native/components/CssGradient';
+import { BannerPaint } from '@native/components/BannerPaint';
 import { MuseAvatar } from '@native/components/MuseAvatar';
 import { MuseStar, mixColor } from '@native/components/MusePrimitives';
 import { useTheme } from '@native/theme/ThemeProvider';
@@ -111,7 +112,7 @@ export function ProfileView({ data, toolbar, bannerAction, showcaseActions, empt
   return <View accessibilityLabel={`${data.displayName}'s profile`} style={{ gap: 26 }}>
     <View style={{ borderRadius: 24, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, overflow: 'hidden' }}>
       <View style={{ height: 130, overflow: 'hidden' }}>
-        <CssGradient css={gradientCss(data.bannerGradient)} style={fill} />
+        <BannerPaint id={data.bannerGradient} style={fill} />
         {/* ::after — a soft top-right highlight and a fade into the page */}
         <CssGradient css={`radial-gradient(60% 90% at 80% 10%,rgba(255,255,255,.28),transparent 60%),radial-gradient(40% 60% at 10% 100%,rgba(0,0,0,.25),transparent 70%),linear-gradient(transparent 55%,${mixColor(c.background, 0.45)})`} style={fill} />
         <View style={{ position: 'absolute', left: '12%', top: '24%', opacity: 0.85 }}><WhiteStar size={16} /></View>

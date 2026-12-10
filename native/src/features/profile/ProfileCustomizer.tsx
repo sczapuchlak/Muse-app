@@ -14,7 +14,7 @@ import { MuseButton } from '@native/components/MusePrimitives';
 import { ThemeScope, useTheme } from '@native/theme/ThemeProvider';
 import { ProfileView } from './ProfileView';
 import { AvatarPicker, BadgePicker, GradientGallery, ThemeChoices } from './ProfilePickers';
-import { Hint, IconLabelButton, Kicker, LabeledInput, Panel, SmallLabel, SquareButton } from './ProfileParts';
+import { Hint, IconLabelButton, Kicker, LabeledInput, Panel, SectionPanel, SmallLabel, SquareButton } from './ProfileParts';
 import { useMyProfile } from './useMyProfile';
 
 /** components/profile/ProfileCustomizer.tsx: profile customisation with a live preview in the chosen profile theme. Saves only when asked. */
@@ -58,17 +58,17 @@ export function ProfileCustomizer() {
       <ProfileView data={{ creator: identity.creator, displayName: name || 'Your name', username, avatarId, tagline: draft.tagline, bio: draft.bio, bannerGradient: draft.bannerGradient, sections: draft.sections, badges: draft.badges, showcases: me.showcases.filter((s) => s.visibility === 'friends').map((s) => ({ id: s.id, title: s.title, description: s.description, icon: s.icon, gradient: s.gradient, layout: s.layout, items: s.items.filter((i) => i.sourceState === 'ok').map((i) => ({ id: i.id, display: i.display, note: i.note })) })) }}
         emptyShowcases={<Hint>Showcases you share with friends appear here.</Hint>} />
     </View>
-    <Panel><Kicker>Your portrait</Kicker><AvatarPicker value={avatarId} size={58} onChange={(id) => { setAvatarId(id); setSaved(''); }} /></Panel>
-    <Panel><Kicker>Name and words</Kicker>
+    <SectionPanel title="Your portrait"><AvatarPicker value={avatarId} size={58} onChange={(id) => { setAvatarId(id); setSaved(''); }} /></SectionPanel>
+    <SectionPanel title="Name and words">
       <LabeledInput label="Display name" maxLength={60} value={name} onChangeText={(v) => { setName(v); setSaved(''); }} />
       <LabeledInput label="Username" prefix="@" maxLength={30} value={username} autoCapitalize="none" autoCorrect={false} spellCheck={false} onChangeText={(v) => { setUsername(v.toLowerCase()); setSaved(''); }} hint={<Hint tone={!usernameChanged ? undefined : status === 'available' ? 'ok' : status ? 'error' : undefined}>{!usernameChanged ? 'Friends find you by this. Changing it keeps your friendships.' : status ? usernameHint[status] : 'Checking…'}</Hint>} />
       <LabeledInput label="Tagline" maxLength={120} value={draft.tagline} placeholder="Collector of small wonders" onChangeText={(v) => set({ tagline: v })} />
       <LabeledInput label="About me" multiline maxLength={600} value={draft.bio} placeholder="A few lines for your friends." onChangeText={(v) => set({ bio: v })} hint={<Hint>{draft.bio.length}/600</Hint>} />
-    </Panel>
-    <Panel><Kicker>Profile theme</Kicker><Hint>Friends see your profile in this theme; your own Muse keeps its theme.</Hint><ThemeChoices value={draft.theme} onChange={(id) => set({ theme: id as ThemeId })} /></Panel>
-    <Panel><Kicker>Banner</Kicker><GradientGallery label="Banner gradient" value={draft.bannerGradient} creator={identity.creator} onChange={(id) => set({ bannerGradient: id })} /></Panel>
-    <Panel><Kicker>Badges</Kicker><Hint>Pick up to {MAX_BADGES} that are painfully, specifically you. They sit beside your name, and they’re decorative: never earned or tracked. {chosen.length}/{MAX_BADGES} chosen.</Hint><BadgePicker chosen={chosen} onChange={(next) => set({ badges: next })} /></Panel>
-    <Panel><Kicker>Arrangement</Kicker>
+    </SectionPanel>
+    <SectionPanel title="Profile theme"><Hint>Friends see your profile in this theme; your own Muse keeps its theme.</Hint><ThemeChoices value={draft.theme} onChange={(id) => set({ theme: id as ThemeId })} /></SectionPanel>
+    <SectionPanel title="Banner"><GradientGallery label="Banner gradient" value={draft.bannerGradient} creator={identity.creator} onChange={(id) => set({ bannerGradient: id })} /></SectionPanel>
+    <SectionPanel title="Badges"><Hint>Pick up to {MAX_BADGES} that are painfully, specifically you. They sit beside your name, and they’re decorative: never earned or tracked. {chosen.length}/{MAX_BADGES} chosen.</Hint><BadgePicker chosen={chosen} onChange={(next) => set({ badges: next })} /></SectionPanel>
+    <SectionPanel title="Arrangement">
       <View style={{ gap: 6 }}>{sections.map((s, i) => s.id === 'badges' ? null : <View key={s.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8, paddingHorizontal: 10, borderRadius: 12, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceSubtle }}>
         <Text style={{ flex: 1, fontSize: 15, color: c.text }}>{sectionLabels[s.id]}</Text>
         <SquareButton label={`Move ${sectionLabels[s.id]} up`} glyph="↑" disabled={i === first} onPress={() => moveSection(i, -1)} />
@@ -76,10 +76,10 @@ export function ProfileCustomizer() {
         <WebCheck label="Show" checked={!s.hidden} onChange={(on) => set({ sections: sections.map((x) => (x.id === s.id ? { ...x, hidden: !on } : x)) })} />
       </View>)}</View>
       <WebCheck label="Show my badges beside my name" checked={!sections.find((x) => x.id === 'badges')?.hidden} onChange={(on) => set({ sections: sections.map((x) => (x.id === 'badges' ? { ...x, hidden: !on } : x)) })} />
-    </Panel>
-    <Panel><Kicker>Sharing</Kicker>
+    </SectionPanel>
+    <SectionPanel title="Sharing">
       <MuseSegmented label="Who can see your profile" value={draft.visibility} options={[{ id: 'private', label: 'Only me' }, { id: 'friends', label: 'Share with friends' }]} onChange={(v) => set({ visibility: v as ProfileDetails['visibility'] })} fill />
       <Hint>{draft.visibility === 'friends' ? 'Friends see your profile and the Showcases you mark for friends. Drafts and private Showcases stay with you.' : 'Nobody else can see your profile. Your Showcases stay private too.'} Muse never has a public directory.</Hint>
-    </Panel>
+    </SectionPanel>
   </Screen></ThemeScope>;
 }
