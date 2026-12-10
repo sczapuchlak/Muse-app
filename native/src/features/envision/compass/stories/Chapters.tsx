@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { Pressable, TextInput, View } from 'react-native';
+import { ItalicPlaceholderInput } from '@native/components/ItalicPlaceholderInput';
+import { Pressable, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { blankChapter, chapterStatus, matchesText, rangeLabel, sortChapters, statusLabels, type Chapter, type ChapterStatus } from '@/lib/inner-compass/stories';
 import { Sheet } from '@native/components/Screen';
@@ -121,9 +122,9 @@ function Welcome({ onOpen, onMore }: { onOpen: (id: string) => void; onMore: (ho
     <View style={{ gap: 10, marginTop: 4, padding: 12, borderRadius: 16, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceSubtle }}>
       <Segmented value={how} onChange={setHow} options={[{ value: 'name', label: 'A name' }, { value: 'word', label: 'A guiding word' }]} />
       <View style={{ flexDirection: 'row', flexWrap: phone ? 'wrap' : 'nowrap', gap: 8 }}>
-        <TextInput accessibilityLabel={how === 'name' ? 'Chapter name' : 'Guiding word'} maxLength={how === 'word' ? 60 : 160} value={text} onChangeText={setText} onSubmitEditing={() => void begin()} returnKeyType="go"
+        <ItalicPlaceholderInput accessibilityLabel={how === 'name' ? 'Chapter name' : 'Guiding word'} maxLength={how === 'word' ? 60 : 160} value={text} onChangeText={setText} onSubmitEditing={() => void begin()} returnKeyType="go"
           placeholder={how === 'name' ? 'The Summer of Saying Yes' : 'COURAGE'} placeholderTextColor={mixColor(theme.c.muted, 0.65)} autoCapitalize={how === 'word' ? 'characters' : 'sentences'}
-          style={{ flexGrow: 1, flexBasis: 200, minHeight: 44, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceControl, color: theme.c.text, ...(how === 'word' ? { fontFamily: fonts.uiSemibold, fontSize: 16, letterSpacing: 4.8, textTransform: 'uppercase' } : { fontFamily: fonts.editorialItalic, fontSize: 17 }) }} />
+          style={{ flexGrow: 1, flexBasis: 200, minHeight: 44, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceControl, color: theme.c.text, ...(how === 'word' ? { fontFamily: fonts.uiSemibold, fontSize: 16, letterSpacing: 4.8, textTransform: 'uppercase' } : { fontFamily: fonts.ui, fontSize: 17.6 }) }} />
         <View style={{ flexGrow: 1 }}><MuseButton primary height={44} disabled={!text.trim() || s.saving} onPress={() => void begin()} accessibilityLabel="Begin"><Icon name="sparkle" size={15} color={theme.c.onAccent} /><Text style={{ fontFamily: fonts.uiMedium, fontSize: 13.5, color: theme.c.onAccent }}>Begin</Text></MuseButton></View>
       </View>
       <Text style={{ fontSize: 13, lineHeight: 19, color: theme.c.muted }}>{how === 'word' ? 'One word can be the whole beginning; it stands as the name until you choose another.' : 'Title the season. Everything else can come later.'} <Text accessibilityRole="button" onPress={() => onMore(how)} style={{ fontFamily: fonts.uiSemibold, color: theme.c.link }}>Add dates and a subtitle</Text></Text>

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { ItalicPlaceholderInput } from '@native/components/ItalicPlaceholderInput';
 import { Alert, Pressable, TextInput, View, useWindowDimensions } from 'react-native';
 import { blankItem, copyContent, emptyContent, groups, itemHeadline, materialCategories, materialCategoryTone, moduleHasContent, modules, modulesFor, pairFields, type Content, type Item, type ModuleType, type Owner, type Value } from '@/lib/inner-compass/modules';
 import { halfWidthIds, reorder, type Module, type ModuleWidth } from '@/lib/inner-compass/stories';
@@ -220,7 +221,7 @@ function LineInput({ type, it, n, items, lines, max, onChange, onLines, ink }: {
   const removeLine = () => { onChange(items.filter((i) => i.id !== it.id)); onLines(lines.filter((id) => id !== it.id)); };
   return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
     <Text style={{ width: 26, color: ink, fontFamily: fonts.uiSemibold, fontSize: 15, fontVariant: ['tabular-nums'] }}>{n + 1}.</Text>
-    <TextInput ref={box} accessibilityLabel={`Intention ${n + 1}`} maxLength={field.max} value={text} blurOnSubmit={false} returnKeyType="next" placeholder={at === 0 && items.length === 1 ? field.placeholder ?? field.label : field.label} placeholderTextColor={mixColor(theme.c.muted, 0.65)}
+    <ItalicPlaceholderInput ref={box} accessibilityLabel={`Intention ${n + 1}`} maxLength={field.max} value={text} blurOnSubmit={false} returnKeyType="next" placeholder={at === 0 && items.length === 1 ? field.placeholder ?? field.label : field.label} placeholderTextColor={mixColor(theme.c.muted, 0.65)}
       onChangeText={(v) => {
         // A pasted list becomes one line each.
         const parts = v.split(/\r?\n/).map((x) => x.replace(/^\s*(?:\d+[.)]|[-*•])\s+/, '').trim()).filter(Boolean);
@@ -344,7 +345,7 @@ function Pair({ content, sources, editing, onChange, onSaveDiscovery, ink }: { c
       {h4(label)}<Quiet>{hint}</Quiet>
       {items.map((it) => <View key={it.id} style={{ gap: 6 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-          <TextInput accessibilityLabel={`${label}: entry`} maxLength={300} value={typeof it.text === 'string' ? it.text : ''} onChangeText={(v) => onChange({ ...content, [key]: items.map((x) => (x.id === it.id ? { ...x, text: v } : x)) })}
+          <ItalicPlaceholderInput accessibilityLabel={`${label}: entry`} maxLength={300} value={typeof it.text === 'string' ? it.text : ''} onChangeText={(v) => onChange({ ...content, [key]: items.map((x) => (x.id === it.id ? { ...x, text: v } : x)) })}
             style={{ fontFamily: fonts.ui, flex: 1, minHeight: 40, paddingHorizontal: 10, borderRadius: 10, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceControl, color: theme.c.text, fontSize: 15, fontStyle: key === 'releasing' ? 'italic' : 'normal' }} />
           <XButton label="Remove entry" onPress={() => onChange({ ...content, [key]: items.filter((x) => x.id !== it.id) })} />
         </View>

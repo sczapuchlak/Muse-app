@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
-import { Pressable, ScrollView, TextInput, View, useWindowDimensions } from 'react-native';
+import { ItalicPlaceholderInput } from '@native/components/ItalicPlaceholderInput';
+import { Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { categories, categoryInfo, choiceLabel, type Category } from '@/lib/inner-compass/categories';
 import { blankDiscovery, cleanTags, LIMITS, type Discovery, type Details } from '@/lib/inner-compass/model';
@@ -114,7 +115,7 @@ export function TagInput({ tags, onChange }: { tags: string[]; onChange: (t: str
           <Text style={{ fontFamily: fonts.uiMedium, fontSize: 12, color: theme.c.text }}>#{t}</Text>
           <Pressable accessibilityRole="button" accessibilityLabel={`Remove tag ${t}`} hitSlop={6} onPress={() => onChange(tags.filter((x) => x !== t))} style={{ paddingHorizontal: 5 }}><Text style={{ color: theme.c.muted, fontSize: 15 }}>×</Text></Pressable>
         </View>)}
-        <TextInput accessibilityLabel="Tags" value={draft} maxLength={LIMITS.tag * 3} placeholder={tags.length ? '' : 'growth, family, work…'} placeholderTextColor={mixColor(theme.c.muted, 0.65)} onBlur={commit} onSubmitEditing={commit} blurOnSubmit={false}
+        <ItalicPlaceholderInput accessibilityLabel="Tags" value={draft} maxLength={LIMITS.tag * 3} placeholder={tags.length ? '' : 'growth, family, work…'} placeholderTextColor={mixColor(theme.c.muted, 0.65)} onBlur={commit} onSubmitEditing={commit} blurOnSubmit={false}
           onChangeText={(v) => { if (v.endsWith(',')) { setDraft(v.slice(0, -1)); setTimeout(commit, 0); } else setDraft(v); }}
           onKeyPress={(e) => { if (e.nativeEvent.key === 'Backspace' && !draft && tags.length) onChange(tags.slice(0, -1)); }}
           style={{ fontFamily: fonts.ui, flexGrow: 1, flexBasis: 120, minHeight: 30, paddingHorizontal: 4, fontSize: 15, color: theme.c.text, fontStyle: draft ? 'normal' : 'italic' }} />
@@ -158,16 +159,16 @@ export function DiscoveryFields({ draft, set, areas, areaIds, setAreaIds, lockCa
       {!lockCategory ? <CategoryChips value={draft.category} onChange={(category) => set({ category })} /> : null}
       <View style={{ gap: 5 }}>
         <Text style={{ fontFamily: fonts.uiBold, fontSize: 11, letterSpacing: 1.1, color: theme.c.muted, textTransform: 'uppercase' }}>{info.statement}</Text>
-        <TextInput ref={statementRef} accessibilityLabel={info.statement} multiline maxLength={LIMITS.title} value={draft.title} placeholder={info.statementPlaceholder} placeholderTextColor={mixColor(theme.c.muted, 0.65)}
+        <ItalicPlaceholderInput ref={statementRef} accessibilityLabel={info.statement} multiline maxLength={LIMITS.title} value={draft.title} placeholder={info.statementPlaceholder} placeholderTextColor={mixColor(theme.c.muted, 0.65)}
           onChangeText={(title) => set({ title: title.replace(/\n/g, '') })} blurOnSubmit={!!onSubmit} returnKeyType={onSubmit ? 'done' : 'default'} onSubmitEditing={onSubmit}
-          style={[area(theme, true, compact ? 48 : 58), { fontSize: 17 }]} />
+          style={area(theme, false, compact ? 48 : 58)} />
       </View>
       {!expanded ? <Pressable accessibilityRole="button" onPress={() => setExpanded(true)} style={{ flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', minHeight: 44, paddingHorizontal: 8 }}><Icon name="plus" size={14} color={theme.c.link} /><Text style={{ fontFamily: fonts.ui, fontSize: 13.12, lineHeight: 19.68, color: theme.c.link, textDecorationLine: 'underline' }}>Add meaning, details, tags</Text></Pressable> : <>
-        <View style={{ gap: 5 }}><Label>{info.meaning}<Opt /></Label><TextInput accessibilityLabel={info.meaning} multiline maxLength={LIMITS.meaning} value={draft.meaning} onChangeText={(meaning) => set({ meaning })} style={[area(theme), { minHeight: 76 }]} /></View>
+        <View style={{ gap: 5 }}><Label>{info.meaning}<Opt /></Label><ItalicPlaceholderInput accessibilityLabel={info.meaning} multiline maxLength={LIMITS.meaning} value={draft.meaning} onChangeText={(meaning) => set({ meaning })} style={[area(theme), { minHeight: 76 }]} /></View>
         {info.stances ? <Choices label="Where it sits for me" options={info.stances} value={draft.details.stance} onChange={(v) => setDetail('stance', v)} /> : null}
         {info.kinds ? <Choices label={info.kinds.label} options={info.kinds.options} value={draft.details[info.kinds.key]} onChange={(v) => setDetail(info.kinds!.key, v)} /> : null}
         {info.fields.map((f) => <View key={f.key} style={{ gap: 5 }}><Label>{f.label}<Opt /></Label>
-          <TextInput accessibilityLabel={f.label} multiline={!(f.key === 'attribution' || f.key === 'theme')} maxLength={f.key === 'attribution' || f.key === 'theme' ? 120 : LIMITS.detail} value={draft.details[f.key] ?? ''} placeholder={f.placeholder} placeholderTextColor={mixColor(theme.c.muted, 0.65)}
+          <ItalicPlaceholderInput accessibilityLabel={f.label} multiline={!(f.key === 'attribution' || f.key === 'theme')} maxLength={f.key === 'attribution' || f.key === 'theme' ? 120 : LIMITS.detail} value={draft.details[f.key] ?? ''} placeholder={f.placeholder} placeholderTextColor={mixColor(theme.c.muted, 0.65)}
             onChangeText={(v) => setDetail(f.key, v)} style={[area(theme), { minHeight: f.key === 'attribution' || f.key === 'theme' ? 42 : 22 + 23 * (f.rows ?? 2) }]} /></View>)}
         <TagInput tags={draft.tags} onChange={(tags) => set({ tags })} />
         <View style={{ flexDirection: width >= 640 ? 'row' : 'column', gap: 12, alignItems: width >= 640 ? 'flex-end' : 'stretch' }}>
@@ -178,7 +179,7 @@ export function DiscoveryFields({ draft, set, areas, areaIds, setAreaIds, lockCa
           </Pressable>
         </View>
         <AreaPicker areas={areas} value={areaIds} onChange={setAreaIds} />
-        <View style={{ gap: 5 }}><Label>A longer reflection<Opt /></Label><TextInput accessibilityLabel="A longer reflection" multiline maxLength={LIMITS.reflection} value={draft.reflection} onChangeText={(reflection) => set({ reflection })} style={[area(theme), { minHeight: 132 }]} /></View>
+        <View style={{ gap: 5 }}><Label>A longer reflection<Opt /></Label><ItalicPlaceholderInput accessibilityLabel="A longer reflection" multiline maxLength={LIMITS.reflection} value={draft.reflection} onChangeText={(reflection) => set({ reflection })} style={[area(theme), { minHeight: 132 }]} /></View>
       </>}
     </View>
   );
@@ -218,7 +219,7 @@ export function SearchPill({ label, value, onChange, placeholder, count }: { lab
   return (
     <View style={{ flexGrow: 1, flexShrink: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 7, height: 40, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceControl }}>
       <Icon name="search" size={15} color={theme.c.muted} />
-      <TextInput accessibilityLabel={label} value={value} placeholder={placeholder} placeholderTextColor={theme.c.muted} onChangeText={onChange} clearButtonMode="while-editing" style={{ fontFamily: fonts.ui, flex: 1, minWidth: 0, alignSelf: 'stretch', paddingVertical: 0, fontSize: 14, color: theme.c.text }} />
+      <ItalicPlaceholderInput accessibilityLabel={label} value={value} placeholder={placeholder} placeholderTextColor={mixColor(theme.c.muted, 0.65)} onChangeText={onChange} clearButtonMode="while-editing" style={{ fontFamily: fonts.ui, flex: 1, minWidth: 0, alignSelf: 'stretch', paddingVertical: 0, fontSize: 14, color: theme.c.text }} />
       {count !== undefined ? <Text style={{ fontSize: 12, color: theme.c.muted, fontVariant: ['tabular-nums'] }}>{count}</Text> : null}
     </View>
   );
@@ -252,7 +253,7 @@ export function Kicker({ children }: { children: React.ReactNode }) {
 }
 export function KickerText({ children }: { children: React.ReactNode }) { const { theme } = useTheme(); return <Text style={[kickerStyle, { flex: 1, color: kickerInk(theme) }]}>{children}</Text>; }
 
-/** The ruled writing paper (.muse-compass-reflect textarea): editorial text over faint lines every 1.65em. */
+/** The ruled writing paper (.muse-compass-reflect textarea): faint lines every 1.65em; Production's .muse-compass input rule (font: inherit) makes the text Jakarta. */
 export function LinedInput({ value, onChange, placeholder, label, minLines = 5, maxLength, autoFocus }: { value: string; onChange: (v: string) => void; placeholder?: string; label: string; minLines?: number; maxLength?: number; autoFocus?: boolean }) {
   const { theme } = useTheme();
   const [h, setH] = useState(0);
@@ -260,8 +261,8 @@ export function LinedInput({ value, onChange, placeholder, label, minLines = 5, 
   return (
     <View onLayout={(e) => setH(e.nativeEvent.layout.height)} style={{ borderRadius: 12, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceControl, overflow: 'hidden' }}>
       {Array.from({ length: Math.max(0, Math.floor((h - top) / lh)) }, (_, i) => <View key={i} pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: top + (i + 1) * lh - 1, height: 1, backgroundColor: mixColor(theme.c.text, 0.07) }} />)}
-      <TextInput accessibilityLabel={label} multiline autoFocus={autoFocus} maxLength={maxLength} value={value} placeholder={placeholder} placeholderTextColor={mixColor(theme.c.muted, 0.65)} onChangeText={onChange}
-        style={{ minHeight: top * 2 + lh * minLines, paddingHorizontal: 12, paddingTop: top, paddingBottom: top, fontFamily: fonts.editorial, fontSize: 16, lineHeight: lh, color: theme.c.text, textAlignVertical: 'top' }} />
+      <ItalicPlaceholderInput accessibilityLabel={label} multiline autoFocus={autoFocus} maxLength={maxLength} value={value} placeholder={placeholder} placeholderTextColor={mixColor(theme.c.muted, 0.65)} onChangeText={onChange}
+        style={{ minHeight: top * 2 + lh * minLines, paddingHorizontal: 12, paddingTop: top, paddingBottom: top, fontFamily: fonts.ui, fontSize: 16, lineHeight: lh, color: theme.c.text, textAlignVertical: 'top' }} />
     </View>
   );
 }

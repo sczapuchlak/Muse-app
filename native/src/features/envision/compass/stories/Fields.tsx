@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Image, Linking, Modal, Pressable, TextInput, View, useWindowDimensions } from 'react-native';
+import { ItalicPlaceholderInput } from '@native/components/ItalicPlaceholderInput';
+import { Image, Linking, Modal, Pressable, View, useWindowDimensions } from 'react-native';
 import { intentionRange, intentionTitle } from '@/lib/intentions/periods';
 import { material, materialsDisclaimer, searchMaterials } from '@/lib/inner-compass/library';
 import { isRichDoc, richText, type Field, type PlannerRef, type Ref, type RichDoc, type Value } from '@/lib/inner-compass/modules';
@@ -71,7 +72,7 @@ export function ImagesInput({ images, onChange, captions, max = 24, label = 'Add
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
       {images.map((img) => <View key={img.id} style={{ width: 96, gap: 6 }}>
         <View><BucketPhoto image={img} style={{ width: 96, height: 96, borderRadius: 12 }} /><View style={{ position: 'absolute', top: 4, right: 4 }}><XButton dark label={`Remove ${img.name || 'photo'}`} onPress={() => onChange(images.filter((x) => x.id !== img.id))} /></View></View>
-        {captions ? <TextInput accessibilityLabel={`Caption for ${img.name || 'photo'}`} maxLength={300} placeholder="Caption" placeholderTextColor={theme.c.muted} value={img.caption ?? ''}
+        {captions ? <ItalicPlaceholderInput accessibilityLabel={`Caption for ${img.name || 'photo'}`} maxLength={300} placeholder="Caption" placeholderTextColor={theme.c.muted} value={img.caption ?? ''}
           onChangeText={(v) => onChange(images.map((x) => { if (x.id !== img.id) return x; const n: BoardImage = { ...x, caption: v }; if (!v) delete n.caption; return n; }))} style={[input, { minHeight: 30, fontSize: 12.5, paddingVertical: 4, paddingHorizontal: 8 }]} /> : null}
       </View>)}
       {owner && images.length < max ? <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={photos.busy} onPress={() => void photos.pick(max - images.length).then((added) => { if (added.length) onChange([...images, ...added]); })}
@@ -107,7 +108,7 @@ function MaterialInput({ value, refKey, mine = [], onChange, onReuse }: { value:
     {badge ? <Label>{badge}</Label> : null}
   </Pressable>;
   return <View style={{ gap: 4 }}>
-    <TextInput accessibilityLabel="Material" maxLength={120} value={value} placeholder="Tiger’s eye, rosemary, a ribbon…" placeholderTextColor={mixColor(theme.c.muted, 0.65)} onFocus={() => setOpen(true)} onBlur={() => setTimeout(() => setOpen(false), 150)}
+    <ItalicPlaceholderInput accessibilityLabel="Material" maxLength={120} value={value} placeholder="Tiger’s eye, rosemary, a ribbon…" placeholderTextColor={mixColor(theme.c.muted, 0.65)} onFocus={() => setOpen(true)} onBlur={() => setTimeout(() => setOpen(false), 150)}
       onChangeText={(v) => { setOpen(true); onChange(v, material(refKey)?.name === v ? refKey : undefined); }} style={input} />
     {yours.length || library.length ? <View style={{ padding: 4, borderRadius: 12, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceRaised }}>
       {yours.map((m) => row(`mine-${m.name}`, <MaterialArt category={m.category} size={20} tile={32} radius={9} />, m.name, m.meaning ? m.meaning.split('\n')[0] : 'One of yours', () => onReuse(m), 'Yours'))}
@@ -165,7 +166,7 @@ function RichInput({ value, label, max, onChange, ink }: { value: Value; label: 
   const input = useInput();
   const [text, setText] = useState(() => richText(value));
   if (!isPlain(value)) return <View style={{ gap: 8 }}><RichView value={value} ink={ink} /><Quiet>This has formatting (headings, lists or emphasis), so it’s edited on Muse Web, where the formatting tools live.</Quiet></View>;
-  return <TextInput accessibilityLabel={label} multiline maxLength={max} value={text} placeholder="Anything, in your own words." placeholderTextColor={mixColor(theme.c.muted, 0.65)}
+  return <ItalicPlaceholderInput accessibilityLabel={label} multiline maxLength={max} value={text} placeholder="Anything, in your own words." placeholderTextColor={mixColor(theme.c.muted, 0.65)}
     onChangeText={(v) => { setText(v); onChange(toDoc(v)); }} style={[input, { minHeight: 180, fontSize: 15.5, lineHeight: 25, backgroundColor: theme.c.surfaceSubtle }]} />;
 }
 
@@ -174,8 +175,8 @@ export function FieldInput({ field: f, value, onChange, sources, item, ink }: { 
   const input = useInput();
   const { theme } = useTheme();
   switch (f.kind) {
-    case 'text': return <View style={{ gap: 5 }}><FieldLabel>{f.label}</FieldLabel><TextInput accessibilityLabel={f.label} maxLength={f.max} value={str(value)} placeholder={f.placeholder} placeholderTextColor={mixColor(theme.c.muted, 0.65)} onChangeText={(v) => onChange(v || undefined)} style={input} /></View>;
-    case 'textarea': return <View style={{ gap: 5 }}><FieldLabel>{f.label}</FieldLabel><TextInput accessibilityLabel={f.label} multiline maxLength={f.max} value={str(value)} placeholder={f.placeholder} placeholderTextColor={mixColor(theme.c.muted, 0.65)} onChangeText={(v) => onChange(v || undefined)} style={[input, { minHeight: 22 + 23 * (f.rows ?? 2) }]} /></View>;
+    case 'text': return <View style={{ gap: 5 }}><FieldLabel>{f.label}</FieldLabel><ItalicPlaceholderInput accessibilityLabel={f.label} maxLength={f.max} value={str(value)} placeholder={f.placeholder} placeholderTextColor={mixColor(theme.c.muted, 0.65)} onChangeText={(v) => onChange(v || undefined)} style={input} /></View>;
+    case 'textarea': return <View style={{ gap: 5 }}><FieldLabel>{f.label}</FieldLabel><ItalicPlaceholderInput accessibilityLabel={f.label} multiline maxLength={f.max} value={str(value)} placeholder={f.placeholder} placeholderTextColor={mixColor(theme.c.muted, 0.65)} onChangeText={(v) => onChange(v || undefined)} style={[input, { minHeight: 22 + 23 * (f.rows ?? 2) }]} /></View>;
     case 'date': return <View style={{ maxWidth: 240 }}><DateField label={`${f.label} · optional`} optional value={str(value) || undefined} onChange={(v) => onChange(v || undefined)} /></View>;
     case 'toggle': return <Check label={f.label} value={value === true} onChange={(v) => onChange(v || undefined)} />;
     case 'choice': return <View style={{ gap: 6 }}><FieldLabel>{f.label}</FieldLabel><Scroll>{f.options.map((o) => <MuseButton key={o.id} label={o.label} height={34} selected={value === o.id} onPress={() => onChange(value === o.id ? undefined : o.id)} />)}</Scroll></View>;
@@ -183,7 +184,7 @@ export function FieldInput({ field: f, value, onChange, sources, item, ink }: { 
     case 'images': return <View style={{ gap: 6 }}><FieldLabel>{f.label}</FieldLabel><ImagesInput images={(value as BoardImage[] | undefined) ?? []} max={f.max} captions onChange={(i) => onChange(i.length ? i : undefined)} /></View>;
     case 'lines': { const lines = (value as string[] | undefined) ?? []; return <View style={{ gap: 6 }}><FieldLabel>{f.label}</FieldLabel>
       {lines.map((l, i) => <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Text style={{ width: 18, color: ink, fontFamily: fonts.uiSemibold, fontVariant: ['tabular-nums'] }}>{i + 1}.</Text>
-        <TextInput accessibilityLabel={`${f.label} ${i + 1}`} maxLength={500} value={l} onChangeText={(v) => onChange(lines.map((x, j) => (j === i ? v : x)))} style={[input, { flex: 1 }]} />
+        <ItalicPlaceholderInput accessibilityLabel={`${f.label} ${i + 1}`} maxLength={500} value={l} onChangeText={(v) => onChange(lines.map((x, j) => (j === i ? v : x)))} style={[input, { flex: 1 }]} />
         <XButton label={`Remove step ${i + 1}`} onPress={() => onChange(lines.filter((_, j) => j !== i))} /></View>)}
       {lines.length < f.max ? <AddLink label={f.placeholder ?? 'Add'} onPress={() => onChange([...lines, ''])} /> : null}</View>; }
     case 'refs': return <View style={{ gap: 6 }}><FieldLabel>{f.label}</FieldLabel><RefsInput value={(value as Ref[] | undefined) ?? []} source={sources[f.ref]} label={f.label} ink={ink} onChange={(r) => onChange(r.length ? r : undefined)} /></View>;

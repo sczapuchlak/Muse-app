@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, TextInput, View } from 'react-native';
+import { ItalicPlaceholderInput } from '@native/components/ItalicPlaceholderInput';
+import { Alert, View } from 'react-native';
 import { blankChapter, blankExperience, chapterStatus, closingPrompts, myMaterials, rangeLabel, statusLabels, type Chapter, type ClosingAnswers } from '@/lib/inner-compass/stories';
 import { copyContent, itemHeadline, type Ref } from '@/lib/inner-compass/modules';
 import { Sheet } from '@native/components/Screen';
@@ -69,7 +70,7 @@ export function ChapterPage({ c, today, onBack, onOpenChapter, onOpenExperience 
         </>} /> : <Quiet>Moments from this season. Each stays its own record, wherever else it appears.</Quiet>}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
           <View style={{ flexGrow: 1, flexBasis: 240, flexDirection: 'row', gap: 6 }}>
-            <TextInput accessibilityLabel="New experience" maxLength={200} value={quick} onChangeText={setQuick} placeholder="A new experience…" placeholderTextColor={mixColor(theme.c.muted, 0.65)}
+            <ItalicPlaceholderInput accessibilityLabel="New experience" maxLength={200} value={quick} onChangeText={setQuick} placeholder="A new experience…" placeholderTextColor={mixColor(theme.c.muted, 0.65)}
               onSubmitEditing={async () => { if (!quick.trim()) return; const e = await St.createExperience({ ...blankExperience(), title: quick.trim(), happenedOn: today }, { chapterId: c.id }); if (e) setQuick(''); }}
               style={{ fontFamily: fonts.ui, flex: 1, minHeight: 38, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceControl, color: theme.c.text, fontSize: 15 }} />
             <MuseButton label="Add" height={38} disabled={!quick.trim()} onPress={async () => { const e = await St.createExperience({ ...blankExperience(), title: quick.trim(), happenedOn: today }, { chapterId: c.id }); if (e) setQuick(''); }} />

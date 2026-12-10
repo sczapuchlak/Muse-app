@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Alert, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { ItalicPlaceholderInput } from '@native/components/ItalicPlaceholderInput';
+import { Alert, Pressable, ScrollView, View } from 'react-native';
 import Svg, { Path, Rect } from 'react-native-svg';
 import { blankCollection, blankExperience, knownTags, matchesText, sortExperiences, type Collection, type Experience } from '@/lib/inner-compass/stories';
 import { Sheet } from '@native/components/Screen';
@@ -48,8 +49,8 @@ export function Experiences({ today, collectionId, initialArea = null, onOpen, o
   if (collectionId && !collection) return <Quiet>That collection is no longer here. <Text accessibilityRole="button" onPress={() => onCollection(null)} style={{ color: theme.c.link, fontFamily: fonts.uiSemibold }}>All experiences</Text></Quiet>;
 
   const capture = <View style={{ gap: 8, padding: 10, borderRadius: 16, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceSubtle }}>
-    <TextInput accessibilityLabel="What happened?" maxLength={200} value={title} onChangeText={setTitle} onSubmitEditing={() => void quickAdd()} returnKeyType="done" placeholder={collection ? `Add to ${collection.name}…` : 'What happened? A title is enough.'} placeholderTextColor={mixColor(theme.c.muted, 0.65)}
-      style={{ minHeight: 44, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceControl, color: theme.c.text, fontFamily: fonts.editorial, fontSize: 16.5 }} />
+    <ItalicPlaceholderInput accessibilityLabel="What happened?" maxLength={200} value={title} onChangeText={setTitle} onSubmitEditing={() => void quickAdd()} returnKeyType="done" placeholder={collection ? `Add to ${collection.name}…` : 'What happened? A title is enough.'} placeholderTextColor={mixColor(theme.c.muted, 0.65)}
+      style={{ minHeight: 44, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceControl, color: theme.c.text, fontFamily: fonts.ui, fontSize: 16.3 }} />
     {/* .muse-stories-capture: the date beside Keep it (44px), its label read aloud only. */}
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
       <View style={{ flex: 1, minHeight: 45, justifyContent: 'center', paddingHorizontal: 8, borderRadius: 12, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceControl }}><DateField hideLabel label="When" value={date || undefined} onChange={(d) => setDate(d ?? '')} /></View>

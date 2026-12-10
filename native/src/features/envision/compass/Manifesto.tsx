@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { TextInput, View, useWindowDimensions } from 'react-native';
+import { ItalicPlaceholderInput } from '@native/components/ItalicPlaceholderInput';
+import { View, useWindowDimensions } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient as SvgLinearGradient, Path, Polygon, Stop, Text as SvgText } from 'react-native-svg';
 import { LinearGradient } from 'expo-linear-gradient';
 import { categories, categoryInfo } from '@/lib/inner-compass/categories';
@@ -282,21 +283,21 @@ function ManifestoEditor({ onDone }: { onDone: () => void }) {
       <View style={{ gap: 8 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: s.error ? theme.c.urgency : dirty || s.saving ? theme.c.warm : theme.c.success ?? theme.c.primary }} /><Text accessibilityLiveRegion="polite" style={{ fontSize: 13, color: s.error ? theme.c.urgency : theme.c.muted }}>{status}</Text></View>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
-          <TextInput accessibilityLabel="A note for this version" maxLength={300} value={note} placeholder="A note for this version (optional)" placeholderTextColor={mixColor(theme.c.muted, 0.65)} onChangeText={setNote} style={{ fontFamily: fonts.ui, flexGrow: 1, flexBasis: 200, minHeight: 38, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceControl, color: theme.c.text, fontSize: 15 }} />
+          <ItalicPlaceholderInput accessibilityLabel="A note for this version" maxLength={300} value={note} placeholder="A note for this version (optional)" placeholderTextColor={mixColor(theme.c.muted, 0.65)} onChangeText={setNote} style={{ fontFamily: fonts.ui, flexGrow: 1, flexBasis: 200, minHeight: 38, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceControl, color: theme.c.text, fontSize: 15 }} />
           <MuseButton label={kept ? 'Kept ✓' : 'Keep this version'} height={38} disabled={!hasWords(blocks) || s.saving} onPress={() => void keepVersion()} />
           <MuseButton label="Done" primary height={38} onPress={() => void finish()} />
         </View>
       </View>
       <View style={{ gap: 12 }}>
-        <TextInput accessibilityLabel="Title" maxLength={120} value={title} onChangeText={setTitle} style={{ textAlign: 'center', fontFamily: fonts.display, fontSize: 30, color: theme.c.text, paddingVertical: 6 }} />
+        <ItalicPlaceholderInput accessibilityLabel="Title" maxLength={120} value={title} onChangeText={setTitle} style={{ textAlign: 'center', fontFamily: fonts.display, fontSize: 30, color: theme.c.text, paddingVertical: 6 }} />
         {blocks.length === 0 ? <Text style={{ fontSize: 13.5, lineHeight: 20, color: theme.c.muted, textAlign: 'center' }}>Start with a heading, a line of your own, or one of your discoveries. You can rearrange everything later.</Text> : null}
         {blocks.map((b, i) => (
           <View key={b.id} style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start', padding: 8, borderRadius: 14, backgroundColor: theme.c.surfaceSubtle, borderLeftWidth: b.kind === 'line' ? 3 : 0, borderLeftColor: b.kind === 'line' && b.ref ? inkOf(b.ref.category).ink : mixColor(theme.c.text, 0.18) }}>
             <View style={{ flex: 1, gap: 4 }}>
               {b.kind === 'heading'
-                ? <TextInput accessibilityLabel="Section heading" maxLength={120} value={b.text} onChangeText={(t) => put(b.id, t)} placeholder="Section heading" placeholderTextColor={mixColor(theme.c.muted, 0.65)} style={{ textAlign: 'center', minHeight: 40, borderRadius: 12, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceControl, fontFamily: fonts.uiBold, fontSize: 12.5, letterSpacing: 2.5, textTransform: 'uppercase', color: theme.c.text }} />
+                ? <ItalicPlaceholderInput accessibilityLabel="Section heading" maxLength={120} value={b.text} onChangeText={(t) => put(b.id, t)} placeholder="Section heading" placeholderTextColor={mixColor(theme.c.muted, 0.65)} style={{ textAlign: 'center', minHeight: 40, borderRadius: 12, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceControl, fontFamily: fonts.uiBold, fontSize: 12.5, letterSpacing: 2.5, textTransform: 'uppercase', color: theme.c.text }} />
                 : <>
-                  <TextInput accessibilityLabel="Manifesto line" multiline maxLength={1200} value={b.text} onChangeText={(t) => put(b.id, t)} placeholder="I…" placeholderTextColor={mixColor(theme.c.muted, 0.65)} style={{ minHeight: 64, paddingHorizontal: 12, paddingVertical: 9, borderRadius: 12, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceControl, fontFamily: fonts.editorial, fontSize: 17, lineHeight: 25, color: theme.c.text, textAlignVertical: 'top' }} />
+                  <ItalicPlaceholderInput accessibilityLabel="Manifesto line" multiline maxLength={1200} value={b.text} onChangeText={(t) => put(b.id, t)} placeholder="I…" placeholderTextColor={mixColor(theme.c.muted, 0.65)} style={{ minHeight: 64, paddingHorizontal: 12, paddingVertical: 9, borderRadius: 12, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceControl, fontFamily: fonts.ui, fontSize: 16.8, lineHeight: 25, color: theme.c.text, textAlignVertical: 'top' }} />
                   {b.ref ? (() => { const live = s.discoveries.find((d) => d.id === b.ref!.id); return <Text style={{ fontSize: 12, color: theme.c.muted }}>From {categoryInfo[b.ref.category].title}: “{b.ref.label}”{!live ? ' · no longer there' : live.title !== b.ref.label ? ` · now “${live.title}”` : ''}</Text>; })() : null}
                 </>}
             </View>

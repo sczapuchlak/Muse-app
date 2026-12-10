@@ -26,6 +26,8 @@ export const fonts = {
   editorialTileValue: 'MuseFrauncesTileValue',
   editorialItalic: 'MuseFrauncesQuote',
   ui: 'MuseJakartaRegular',
+  /** Plus Jakarta Sans italic 400: placeholders where Production sets font-style: italic */
+  uiItalic: 'MuseJakartaItalic',
   uiMedium: 'MuseJakartaMedium',
   uiSemibold: 'MuseJakartaSemibold',
   uiBold: 'MuseJakartaBold',

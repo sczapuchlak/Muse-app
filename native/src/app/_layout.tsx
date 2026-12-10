@@ -77,6 +77,7 @@ export default function RootLayout() {
     MuseFrauncesSemibold: require('../../assets/fonts/MuseFrauncesSemibold.ttf'),
     MuseJakartaRegular: require('../../assets/fonts/MuseJakartaRegular.ttf'),
     MuseJakartaMedium: require('../../assets/fonts/MuseJakartaMedium.ttf'),
+    MuseJakartaItalic: require('../../assets/fonts/MuseJakartaItalic.ttf'),
     MuseJakartaSemibold: require('../../assets/fonts/MuseJakartaSemibold.ttf'),
     MuseJakartaBold: require('../../assets/fonts/MuseJakartaBold.ttf'),
     // Compatibility for existing literal family names; screens using tokens select the roles above.

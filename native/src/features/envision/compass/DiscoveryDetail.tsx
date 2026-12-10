@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { TextInput, View } from 'react-native';
+import { ItalicPlaceholderInput } from '@native/components/ItalicPlaceholderInput';
+import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { categoryInfo } from '@/lib/inner-compass/categories';
 import { relatedIds, wordsChanged, LIMITS, type Discovery } from '@/lib/inner-compass/model';
@@ -199,10 +200,10 @@ function EvolveForm({ d, today, onDone }: { d: Discovery; today: string; onDone:
         <Text style={[styles(theme).words, { color: mixColor(theme.c.text, 0.74) }]}>{d.title}</Text>
         {d.meaning.trim() ? <Text style={{ fontSize: 14, lineHeight: 21, color: theme.c.muted }}>{d.meaning}</Text> : null}
       </View>
-      <View style={{ gap: 5 }}><Text style={{ fontFamily: fonts.uiBold, fontSize: 11, letterSpacing: 1.1, textTransform: 'uppercase', color: theme.c.muted }}>{info.statement}, now</Text><TextInput accessibilityLabel={`${info.statement}, now`} autoFocus multiline maxLength={LIMITS.title} value={title} onChangeText={setTitle} style={[input, { minHeight: 58, fontFamily: fonts.editorial, fontSize: 17 }]} /></View>
-      <View style={{ gap: 5 }}><L>{info.meaning}, now<Text style={{ fontSize: 12, color: theme.c.muted }}> · optional</Text></L><TextInput accessibilityLabel={`${info.meaning}, now`} multiline maxLength={LIMITS.meaning} value={meaning} onChangeText={setMeaning} style={[input, { minHeight: 80 }]} /></View>
-      <View style={{ gap: 5 }}><L>What changed?<Text style={{ fontSize: 12, color: theme.c.muted }}> · optional</Text></L><TextInput accessibilityLabel="What changed?" multiline maxLength={2000} value={reason} placeholder="A conversation, a hard year, a book, time…" placeholderTextColor={mixColor(theme.c.muted, 0.65)} onChangeText={setReason} style={[input, { minHeight: 58 }]} /></View>
-      <View style={{ gap: 5 }}><L>A reflection on the change<Text style={{ fontSize: 12, color: theme.c.muted }}> · optional</Text></L><TextInput accessibilityLabel="A reflection on the change" multiline maxLength={8000} value={reflection} onChangeText={setReflection} style={[input, { minHeight: 80 }]} /></View>
+      <View style={{ gap: 5 }}><Text style={{ fontFamily: fonts.uiBold, fontSize: 11, letterSpacing: 1.1, textTransform: 'uppercase', color: theme.c.muted }}>{info.statement}, now</Text><ItalicPlaceholderInput accessibilityLabel={`${info.statement}, now`} autoFocus multiline maxLength={LIMITS.title} value={title} onChangeText={setTitle} style={[input, { minHeight: 58 }]} /></View>
+      <View style={{ gap: 5 }}><L>{info.meaning}, now<Text style={{ fontSize: 12, color: theme.c.muted }}> · optional</Text></L><ItalicPlaceholderInput accessibilityLabel={`${info.meaning}, now`} multiline maxLength={LIMITS.meaning} value={meaning} onChangeText={setMeaning} style={[input, { minHeight: 80 }]} /></View>
+      <View style={{ gap: 5 }}><L>What changed?<Text style={{ fontSize: 12, color: theme.c.muted }}> · optional</Text></L><ItalicPlaceholderInput accessibilityLabel="What changed?" multiline maxLength={2000} value={reason} placeholder="A conversation, a hard year, a book, time…" placeholderTextColor={mixColor(theme.c.muted, 0.65)} onChangeText={setReason} style={[input, { minHeight: 58 }]} /></View>
+      <View style={{ gap: 5 }}><L>A reflection on the change<Text style={{ fontSize: 12, color: theme.c.muted }}> · optional</Text></L><ItalicPlaceholderInput accessibilityLabel="A reflection on the change" multiline maxLength={8000} value={reflection} onChangeText={setReflection} style={[input, { minHeight: 80 }]} /></View>
       <DateField label="When" value={on} onChange={(v) => setOn(v && v <= today ? v : today)} />
       <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 8 }}><MuseButton label="Cancel" height={38} onPress={onDone} /><MuseButton label="Record evolution" primary height={38} disabled={!title.trim() || same || s.saving} onPress={async () => { if (!title.trim() || same) return; if (await C.evolve(d, { title, meaning, details: d.details, reason, reflection, evolvedOn: on })) onDone(); }} /></View>
       {same ? <Quiet>Change the words to record how they’ve evolved.</Quiet> : null}

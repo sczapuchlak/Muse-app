@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ActionSheetIOS, Alert, Platform, Pressable, ScrollView, TextInput, View, useWindowDimensions } from 'react-native';
+import { ItalicPlaceholderInput } from '@native/components/ItalicPlaceholderInput';
+import { ActionSheetIOS, Alert, Platform, Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
 import { router } from 'expo-router';
 import Svg, { Path } from 'react-native-svg';
 import { categoryInfo, type Category } from '@/lib/inner-compass/categories';
@@ -238,8 +239,8 @@ export function SaveAsDiscovery({ text, origin, onClose }: { text: string | null
     onDone={async () => { if (done) return onClose(); if (!title.trim()) return; const d = await C.save({ ...blankDiscovery(category), title: title.trim(), meaning, source: origin }); if (d) setDone(true); }}>
     {done ? <Text variant="reading">Saved to {categoryInfo[category].title}, with “{origin.label}” kept as where it came from.</Text> : <>
       <CategoryChips value={category} onChange={setCategory} />
-      <View style={{ gap: 5 }}><Label>{categoryInfo[category].statement}</Label><TextInput multiline autoFocus maxLength={LIMITS.title} value={title} onChangeText={setTitle} style={[field, { fontFamily: fonts.editorial }]} /></View>
-      <View style={{ gap: 5 }}><Text style={{ fontSize: 14, color: theme.c.text }}>What it means to me<Text style={{ fontSize: 12, color: theme.c.muted }}> · optional</Text></Text><TextInput multiline maxLength={LIMITS.meaning} value={meaning} onChangeText={setMeaning} style={[field, { minHeight: 84 }]} /></View>
+      <View style={{ gap: 5 }}><Label>{categoryInfo[category].statement}</Label><ItalicPlaceholderInput multiline autoFocus maxLength={LIMITS.title} value={title} onChangeText={setTitle} style={[field, { fontFamily: fonts.ui }]} /></View>
+      <View style={{ gap: 5 }}><Text style={{ fontSize: 14, color: theme.c.text }}>What it means to me<Text style={{ fontSize: 12, color: theme.c.muted }}> · optional</Text></Text><ItalicPlaceholderInput multiline maxLength={LIMITS.meaning} value={meaning} onChangeText={setMeaning} style={[field, { minHeight: 84 }]} /></View>
       <Quiet>From {origin.kind === 'chapter' ? 'the Chapter' : 'the Experience'} “{origin.label}”.</Quiet>
     </>}
   </Sheet>;
@@ -296,7 +297,7 @@ export function LabeledInput({ label, optional, value, onChange, multiline, rows
   const { theme } = useTheme();
   return <View style={{ gap: 5 }}>
     {big ? <Label>{label}</Label> : <Text style={{ fontSize: 14, color: theme.c.text }}>{label}{optional ? <Text style={{ fontSize: 12, color: theme.c.muted }}> · {optional === true ? 'optional' : optional}</Text> : null}</Text>}
-    <TextInput accessibilityLabel={label} multiline={multiline} autoFocus={autoFocus} maxLength={max} value={value} placeholder={placeholder} placeholderTextColor={mixColor(theme.c.muted, 0.65)} onChangeText={onChange}
+    <ItalicPlaceholderInput accessibilityLabel={label} multiline={multiline} autoFocus={autoFocus} maxLength={max} value={value} placeholder={placeholder} placeholderTextColor={mixColor(theme.c.muted, 0.65)} onChangeText={onChange}
       style={{ minHeight: multiline ? 22 + 23 * rows : 42, paddingHorizontal: 12, paddingVertical: 9, borderRadius: 12, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceControl, color: theme.c.text, fontSize: big ? 17 : 16, lineHeight: 23, fontFamily: editorial || big ? fonts.editorial : fonts.ui, textAlignVertical: 'top' }} />
   </View>;
 }

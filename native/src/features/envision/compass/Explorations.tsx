@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { Pressable, TextInput, View, useWindowDimensions } from 'react-native';
+import { ItalicPlaceholderInput } from '@native/components/ItalicPlaceholderInput';
+import { Pressable, View, useWindowDimensions } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { categoryInfo, type Category } from '@/lib/inner-compass/categories';
 import { explorations, exploration as find, themes, themeOrder, type Exploration, type ExplorationTheme } from '@/lib/inner-compass/library';
@@ -166,7 +167,7 @@ export function ExplorationSession({ explorationKey, responseId, today, onClose,
               <View style={{ marginLeft: indent, gap: 8, padding: 10, borderLeftWidth: 3, borderLeftColor: inkOf(k.category).ink, borderTopRightRadius: 12, borderBottomRightRadius: 12, backgroundColor: mixColor(inkOf(k.category).ink, 0.08, theme.c.surfaceSubtle) }}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}><Text style={{ fontSize: 13, color: theme.c.muted }}>Keep as a discovery in</Text><TextLink label="Don’t keep" onPress={() => setKeep((m) => ({ ...m, [p.key]: { ...k, on: false } }))} /></View>
                 <CategoryChips value={k.category} onChange={(category) => setKeep((m) => ({ ...m, [p.key]: { ...k, category } }))} />
-                <TextInput accessibilityLabel="Discovery statement" multiline maxLength={LIMITS.title} value={k.title} onChangeText={(t) => setKeep((m) => ({ ...m, [p.key]: { ...k, title: t } }))} style={{ minHeight: 58, paddingHorizontal: 12, paddingVertical: 9, borderRadius: 12, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceControl, color: theme.c.text, fontFamily: fonts.editorial, fontSize: 16, lineHeight: 23, textAlignVertical: 'top' }} />
+                <ItalicPlaceholderInput accessibilityLabel="Discovery statement" multiline maxLength={LIMITS.title} value={k.title} onChangeText={(t) => setKeep((m) => ({ ...m, [p.key]: { ...k, title: t } }))} style={{ minHeight: 58, paddingHorizontal: 12, paddingVertical: 9, borderRadius: 12, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceControl, color: theme.c.text, fontFamily: fonts.ui, fontSize: 16, lineHeight: 23, textAlignVertical: 'top' }} />
                 <Text style={{ fontSize: 13, lineHeight: 19, color: theme.c.muted }}>Shorten it to the heart of it, if you like. Your full answer becomes its meaning.</Text>
               </View>
             ) : <View style={{ marginLeft: indent, alignSelf: 'flex-start' }}><TextLink icon="sparkle" label="Keep as a discovery" onPress={() => setKeep((m) => ({ ...m, [p.key]: { on: true, category: k?.category ?? saveAs, title: k?.title || firstSentence(text) } }))} /></View>) : null}
