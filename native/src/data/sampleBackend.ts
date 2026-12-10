@@ -3,6 +3,7 @@ import {wordCount} from '@/lib/journal/model';
 import type {Database} from '@/lib/database.types';
 import {sampleRecords} from './samples';
 import {sampleMode} from './previewMode';
+import {createSampleSocial,sampleSocialTables} from './sampleSocial';
 type Row=Record<string,unknown>;
 type Result={data:unknown;error:null|{message:string;code:string};count?:number};
 /** Present only on the local sample client. */
@@ -61,6 +62,8 @@ export function createSampleBackend(mode:'populated'|'empty'=sampleMode==='empty
  function addPlanBooks(kind:unknown,period:unknown,ids:unknown[]){const have=new Set(planRows(kind,period).map(e=>e.book_id));let next=planRows(kind,period).reduce((n,e)=>Math.max(n,Number(e.position)+1),0);const known=new Set((whimsy.books??[]).map(b=>b.id));
   const fresh=[...new Set(ids)].filter(id=>!have.has(id)&&known.has(id)).map(id=>({id:`plan-${String(kind)}-${String(period)}-${String(id)}-${Date.now().toString(36)}`,user_id:'preview',period_kind:kind,period,book_id:id,position:next++,created_at:new Date().toISOString()}));
   tables.reading_plan_entries!.push(...fresh);return fresh;}
+ if(mode==='populated')for(const [k,v] of Object.entries(sampleSocialTables('Stephanie')))if(!tables[k]?.length)tables[k]=v;
+ const social=createSampleSocial(tables);
  let timer:Row|null=null;const receipts=new Map<string,{hash:string;result:unknown}>();
  async function rpc(name:string,args:Row={}):Promise<Result>{
   if(name==='correct_journal_message'){
@@ -127,6 +130,7 @@ export function createSampleBackend(mode:'populated'|'empty'=sampleMode==='empty
      whimsy.books=whimsy.books!.map(r=>r.id===b.id?{...next,...prior,revision:Number(b.revision)+1,updatedAt:new Date().toISOString()}:r);restored=true;}}
    const bookId=timer.bookId;timer=null;return {data:{deleted:true,restored,bookId},error:null};
   });
+  const socialResult=social(name,args);if(socialResult)return socialResult;
   return unsupported(name);
  }
  const auth={getSession:async()=>({data:{session:null},error:null}),getUser:async()=>({data:{user:{id:'preview',email:'sample@example.invalid'}},error:null}),signOut:async()=>({error:null}),updateUser:async()=>unsupported('Account changes')};

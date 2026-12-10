@@ -73,11 +73,11 @@ export function solidTag(theme: ReturnType<typeof useTheme>['theme'], tone: stri
 }
 
 /** A `.muse-chip-row>button` filter: an opaque solid tag (app/solid-tags.css) whose tone rotates by position; pressed = primary 62% with a ring. */
-export function SolidChip({ label, count, on, index, onPress }: { label: string; count?: number; on: boolean; index: number; onPress: () => void }) {
+export function SolidChip({ label, count, on, index, onPress, leading }: { label: string; count?: number; on: boolean; index: number; onPress: () => void; /** e.g. a decoration emoji, before the label (gap 6) */ leading?: React.ReactNode }) {
   const { theme } = useTheme();
   return <Pressable accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={count !== undefined ? `${label}, ${count}` : label} onPress={() => { tap(); onPress(); }}
     style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 34, paddingVertical: 4, paddingHorizontal: 12, borderRadius: 999, borderWidth: on ? 2 : 1, ...solidTag(theme, on ? theme.c.primary : solidTone(theme, index), on), opacity: pressed ? 0.85 : 1 })}>
-    <Text style={{ fontFamily: fonts.uiMedium, fontSize: 12.8, lineHeight: 15.36, color: theme.c.text }}>{label}</Text>
+    {leading}<Text style={{ fontFamily: fonts.uiMedium, fontSize: 12.8, lineHeight: 15.36, color: theme.c.text }}>{label}</Text>
     {count !== undefined ? <Text style={{ fontFamily: fonts.uiMedium, fontSize: 11.2, color: theme.c.muted, fontVariant: ['tabular-nums'] }}>{count}</Text> : null}
   </Pressable>;
 }

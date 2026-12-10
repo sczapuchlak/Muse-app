@@ -1,3 +1,5 @@
+import { useStreamNavigation } from '@native/features/stream/navigation';
+import { useProfile } from '@native/data/session';
 import { openModule } from '@native/navigation/openModule';
 import React from 'react';
 import { Linking, View } from 'react-native';
@@ -13,11 +15,12 @@ import { webOrigin as WEB } from '@native/lib/supabase';
 
 /** Everything beyond the three tabs, grouped like the web sidebar (Everyday · Life · Whimsy · Tools). */
 export function MoreScreen() {
+  const showStream = useStreamNavigation(useProfile().id);
   const groups = ['Everyday', 'Life', 'Whimsy', 'Tools'] as const;
   return (
     <Screen title="More">
       {groups.map((g) => {
-        const items = moreDestinations.filter((d) => d.group === g);
+        const items = moreDestinations.filter((d) => d.group === g && (d.id !== 'stream' || showStream));
         if (!items.length) return null;
         return (
           <Section key={g} title={g}>

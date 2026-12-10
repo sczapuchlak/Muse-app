@@ -1,3 +1,5 @@
+import { useStreamNavigation } from '@native/features/stream/navigation';
+import { useProfile } from '@native/data/session';
 import { openModule } from '@native/navigation/openModule';
 import React, { useEffect, useRef } from 'react';
 import { Animated, Linking, Modal, PanResponder, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
@@ -22,6 +24,7 @@ import { moreDestinations } from './destinations';
  * Module visibility follows lib/module-visibility.ts via moreDestinations.
  */
 export function MoreSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+  const showStream = useStreamNavigation(useProfile().id);
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
@@ -51,7 +54,7 @@ export function MoreSheet({ visible, onClose }: { visible: boolean; onClose: () 
               Tools), rows of a prismatic icon + label, the current page in the navigation gradient with a Muse star,
               thin dividers between groups, Log out last. */}
           {groups.map((g, gi) => {
-            const items = moreDestinations.filter((d) => d.group === g);
+            const items = moreDestinations.filter((d) => d.group === g && (d.id !== 'stream' || showStream));
             if (!items.length) return null;
             return (
               <View key={g} style={gi ? { marginTop: 4, paddingTop: 6, borderTopWidth: StyleSheet.hairlineWidth, borderColor: theme.c.divider } : undefined}>

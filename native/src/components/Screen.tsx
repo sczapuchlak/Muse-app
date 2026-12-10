@@ -54,13 +54,13 @@ export function Screen({ title, eyebrow, back, actions, toolbar, children, refre
           {/* The web's MusePageHeader: italic serif title + the prismatic star cluster, then the module mantra
               (lib/page-header.ts) or the page description in letterspaced uppercase. */}
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <Text variant="display" accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={{ fontSize: 35.2, lineHeight: 36.96, letterSpacing:-1.232, flexShrink: 1 }}>{title}</Text>
+            <Text variant="display" accessibilityRole="header" numberOfLines={title.length > 20 ? 2 : 1} adjustsFontSizeToFit={title.length <= 20} minimumFontScale={0.75} style={{ fontSize: 35.2, lineHeight: 36.96, letterSpacing:-1.232, flexShrink: 1 }}>{title}</Text>
             {!back || subtitle || pageMantra(title) ? <StarCluster /> : null}
           </View>
         </View>
         {actions ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>{actions}</View> : null}
       </View>}
-      {!bare&&(pageMantra(title)??subtitle)?<Text numberOfLines={compactMantra?1:2} adjustsFontSizeToFit={compactMantra} minimumFontScale={0.85} style={{fontFamily:fonts.uiMedium,fontSize:11.2,lineHeight:16.8,letterSpacing:1.232,textTransform:'uppercase',color:theme.c.muted,marginTop:2}}>{pageMantra(title)??subtitle}</Text>:null}
+      {!bare&&(pageMantra(title)??subtitle)?<Text numberOfLines={compactMantra?1:3} adjustsFontSizeToFit={compactMantra} minimumFontScale={0.85} style={{fontFamily:fonts.uiMedium,fontSize:11.2,lineHeight:16.8,letterSpacing:1.232,textTransform:'uppercase',color:theme.c.muted,marginTop:2}}>{pageMantra(title)??subtitle}</Text>:null}
       {toolbar}
     </View>
   );
