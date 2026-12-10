@@ -66,9 +66,10 @@ export function SignWheel({ sign, size, spin }: { sign: ZodiacSign; size: number
     <View style={{ width: core, height: core, borderRadius: core, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
       <CssGradient css={`radial-gradient(circle at 35% 30%, ${mixColor('#ffffff', 0.35, ink)}, ${ink} 55%, ${mixColor(ink, 0.6, '#000000')})`} style={{ position: 'absolute', inset: 0 }} />
       <Animated.View style={{ position: 'absolute', inset: 0, borderRadius: core, backgroundColor: '#ffffff', opacity: breathe.interpolate({ inputRange: [0, 1], outputRange: [0, 0.12] }) }} />
-      <View style={{ position: 'absolute', top: 1, left: core * 0.2, right: core * 0.2, height: 2, borderRadius: 2, backgroundColor: 'rgba(255,255,255,.35)' }} />
-      {/* .muse-zodiac-glyph{filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))} */}
-      <View style={{ shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 2, shadowOffset: { width: 0, height: 1 } }}><ZodiacGlyph sign={sign} size={40} color="#ffffff" /></View>
+      {/* box-shadow: inset 0 2px 0 rgba(255,255,255,.35) — a crescent of light along the top rim */}
+      <View pointerEvents="none" style={{ position: 'absolute', inset: 0, borderRadius: core, boxShadow: 'inset 0 2px 0 rgba(255,255,255,.35)' }} />
+      {/* .muse-forecast-wheel-core>*: the glyph svg fills the whole core (width/height 100%), drop-shadow(0 1px 2px rgba(0,0,0,.35)) */}
+      <View style={{ shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 2, shadowOffset: { width: 0, height: 1 } }}><ZodiacGlyph sign={sign} size={core} color="#ffffff" /></View>
     </View>
     </View>
   </View>;
