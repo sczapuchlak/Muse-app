@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { MuseSegmented } from '@native/components/MuseSegmented';
 import { AccessibilityInfo, Alert, Animated, Easing, Pressable, TextInput, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
@@ -60,12 +61,7 @@ export function HoroscopeHero({ sign, savedSign, browsing, period, setPeriod, on
       <Text style={{ fontFamily: fonts.editorialItalic, fontSize: 31, lineHeight: 34, color: c.text }}>{sign ? { daily: `Today’s sky for ${zodiacLabel(sign)}`, weekly: `${zodiacLabel(sign)}’s week in the stars`, monthly: `${zodiacLabel(sign)}’s month in the stars` }[period] : 'Choose a sign to read the sky'}</Text>
       <Text style={{ fontSize: 14.5, lineHeight: 22, color: c.muted }}>{sign && browsing ? 'Exploring another sign. Your saved sign stays yours until you change it.' : 'Browse any sign for a little perspective. Your saved sign stays yours until you change it.'}</Text>
       {sign && <View accessibilityLabel={`${zodiacLabel(sign)} at a glance`} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{[signInfo[sign].dates, signInfo[sign].element, signInfo[sign].modality, `Ruled by ${signInfo[sign].traditional}`].map((f) => <Pill key={f} ink={ink}>{f}</Pill>)}</View>}
-      <View accessibilityRole="radiogroup" accessibilityLabel="Forecast period" style={{ flexDirection: 'row', padding: 3, borderRadius: 18, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface }}>
-        {(['daily', 'weekly', 'monthly'] as const).map((p) => <Pressable key={p} accessibilityRole="radio" accessibilityState={{ selected: period === p }} onPress={() => setPeriod(p)} style={{ flex: 1, height: 38, alignItems: 'center', justifyContent: 'center', borderRadius: 15, overflow: 'hidden', borderWidth: period === p ? 1 : 0, borderColor: c.selectedBorder ?? c.primary, backgroundColor: period === p ? mixColor(c.primary, 0.12, c.surfaceSubtle) : 'transparent' }}>
-          {/* .muse-segmented [aria-pressed=true]: the theme's rainbow selected gradient */}
-          {period === p && theme.selected ? <LinearGradient colors={theme.selected.colors} locations={theme.selected.locations} start={theme.selected.start} end={theme.selected.end} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} /> : null}
-          <Text style={{ fontFamily: period === p ? fonts.uiSemibold : fonts.uiMedium, fontSize: 13.5, color: c.text }}>{{ daily: 'Today', weekly: 'This Week', monthly: 'This Month' }[p]}</Text></Pressable>)}
-      </View>
+      <MuseSegmented fill label="Forecast period" value={period} options={[{ id: 'daily' as const, label: 'Today' }, { id: 'weekly' as const, label: 'This Week' }, { id: 'monthly' as const, label: 'This Month' }]} onChange={setPeriod} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {/* CosmicObservatory.css: the first action wears --control-ink with on-accent text; phones put them side by side, 44 tall, the first 1.3× wider. */}
         {sign && <MuseButton primary label={`Explore ${zodiacLabel(sign)}`} onPress={onExplore} style={{ flex: 1.3, minWidth: 0, paddingHorizontal: 14 }} />}

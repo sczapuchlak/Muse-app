@@ -1,4 +1,5 @@
 import React, { forwardRef } from 'react';
+import { MuseSegmented } from './MuseSegmented';
 import { ActivityIndicator, Pressable, StyleSheet, TextInput, View, type TextInputProps, type StyleProp, type ViewStyle } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
@@ -66,24 +67,9 @@ export function Chip({ label, selected, onPress, icon }: { label: string; select
   );
 }
 
-/** Native-feeling segmented control (one row; scrolls if the labels don't fit). */
-export function Segmented<T extends string>({ value, options, onChange }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void }) {
-  const { theme } = useTheme();
-  const ink = useInk();
-  return (
-    <View accessibilityRole="tablist" style={{ flexDirection: 'row', backgroundColor: ink.fill, borderRadius: radius.md, padding: 3, borderWidth: StyleSheet.hairlineWidth, borderColor: ink.line }}>
-      {options.map((o) => {
-        const on = o.value === value;
-        return (
-          <Pressable key={o.value} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => { if (!on) { tap(); onChange(o.value); } }}
-            style={{ flex: 1, minHeight: 30, borderRadius: radius.sm + 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6, backgroundColor: on ? theme.c.surfaceRaised : 'transparent',
-              ...(on ? { shadowColor: '#000', shadowOpacity: 0.1, shadowRadius: 3, shadowOffset: { width: 0, height: 1 } } : null) }}>
-            <Text variant="label" numberOfLines={1} color={on ? theme.c.cardInk : ink.muted} style={{ fontFamily: on ? fonts.uiSemibold : fonts.uiMedium }}>{o.label}</Text>
-          </Pressable>
-        );
-      })}
-    </View>
-  );
+/** Every sub-navigation is Production's .muse-segmented (the theme's rainbow selected gradient): delegate to MuseSegmented. */
+export function Segmented<T extends string>({ value, options, onChange, label = 'Views' }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void; label?: string }) {
+  return <MuseSegmented fill label={label} value={value} options={options.map((o) => ({ id: o.value, label: o.label }))} onChange={(v) => { if (v !== value) onChange(v); }} />;
 }
 
 type FieldProps = TextInputProps & { label?: string; error?: string; multiline?: boolean };

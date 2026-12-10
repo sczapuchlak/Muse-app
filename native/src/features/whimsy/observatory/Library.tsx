@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { MuseSegmented } from '@native/components/MuseSegmented';
 import { Linking, Pressable, View } from 'react-native';
 import Svg, { Circle, Path, Text as SvgText } from 'react-native-svg';
 import { astrologyLibrary, libraryEntry, searchAstrologyLibrary, type AstrologyEntry, type LibraryCategory } from '@/lib/astrology/library';
@@ -97,13 +98,11 @@ export function AstrologyLibrary({ onOpen, activity = [] }: { onOpen: (id: strin
   const [step, setStep] = useState(0), showEntries = mode === 'all' || !!query || !!category, lesson = astro101[step]!;
   const chooseCategory = (v: LibraryCategory) => { setCategory(v); setMode('all'); setQuery(''); };
   const reset = () => { setMode('learn'); setCategory(''); setQuery(''); };
-  const seg = (items: readonly (readonly [string, string, boolean, () => void])[]) => <View style={{ flexDirection: 'row', padding: 3, borderRadius: 14, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface }}>
-    {items.map(([id, label, on, press]) => <Pressable key={id} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={press} style={{ flex: 1, height: 36, alignItems: 'center', justifyContent: 'center', borderRadius: 11, borderWidth: on ? 1 : 0, borderColor: c.selectedBorder ?? c.primary, backgroundColor: on ? mixColor(c.primary, 0.12, c.surfaceSubtle) : 'transparent' }}><Text style={{ fontFamily: on ? fonts.uiSemibold : fonts.uiMedium, fontSize: 13.5, color: c.text }}>{label}</Text></Pressable>)}
-  </View>;
   return <View style={{ gap: 14 }}>
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><Mark icon="telescope" tone={6} size="lg" /><View style={{ flex: 1, gap: 2 }}><Text style={{ fontFamily: fonts.editorialItalic, fontSize: 26, lineHeight: 30, color: c.text }}>Astrology Library</Text><Text style={{ fontSize: 13.5, lineHeight: 19, color: c.muted }}>A celestial encyclopedia for curious minds. No chart required.</Text></View></View>
     <Small>{astrologyLibrary.length} original entries</Small>
-    {seg([['learn', 'Learn', mode === 'learn' && !category && !query, () => { setCategory(''); setQuery(''); setMode('learn'); }], ['topics', 'Topics', mode === 'topics' && !category && !query, () => { setCategory(''); setQuery(''); setMode('topics'); }], ['all', 'All entries', (mode === 'all' && !category) || !!category, () => { setCategory(''); setQuery(''); setMode('all'); }]] as const)}
+    {/* Same selection as before: a category always counts as All entries; a search alone selects nothing. */}
+    <MuseSegmented fill label="Library views" value={category ? 'all' : query ? '' : mode} options={[{ id: 'learn', label: 'Learn' }, { id: 'topics', label: 'Topics' }, { id: 'all', label: 'All entries' }]} onChange={(m) => { setCategory(''); setQuery(''); setMode(m as typeof mode); }} />
     <SearchPill label="Search the library" value={query} onChange={setQuery} placeholder="Signs, houses, retrograde…" />
 
     {!showEntries && mode === 'learn' && <>
@@ -153,7 +152,7 @@ export function AstrologyLibrary({ onOpen, activity = [] }: { onOpen: (id: strin
       <View style={{ gap: 4 }}><TextButton label="← Explore" onPress={reset} /><Text style={{ fontFamily: fonts.editorialItalic, fontSize: 22, color: c.text }}>{category ? `${category} collection` : 'All entries'}</Text><Small>{entries.length} {entries.length === 1 ? 'entry' : 'entries'}{query ? ` matching “${query}”` : ''}</Small></View>
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <Pressable accessibilityRole="button" accessibilityLabel="Sort entries" onPress={() => setSortMenu(true)} style={{ flex: 1, height: 40, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceControl ?? c.surfaceSubtle }}><Text style={{ fontSize: 13.5, color: c.text }}>{sort === 'category' ? 'By category' : 'Alphabetical'}</Text><Text style={{ color: c.muted }}>▾</Text></Pressable>
-        <View style={{ flex: 1 }}>{seg([['comfortable', 'Expanded', density === 'comfortable', () => setDensity('comfortable')], ['compact', 'Compact', density === 'compact', () => setDensity('compact')]] as const)}</View>
+        <View style={{ flex: 1 }}><MuseSegmented fill label="Entry density" value={density} options={[{ id: 'comfortable' as const, label: 'Expanded' }, { id: 'compact' as const, label: 'Compact' }]} onChange={setDensity} /></View>
       </View>
       <View accessibilityLabel="Library categories" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{(['', ...categories] as const).map((v) => {
         const on = category === v, accent = celestial(theme, v);
