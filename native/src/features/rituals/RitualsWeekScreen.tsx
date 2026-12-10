@@ -96,13 +96,20 @@ export function RitualsWeekScreen() {
           <WeekGlance view={view} week={week} date={date} today={today} archived={archived} onDate={sel.set} />
           {state.groups.map((g) => <GroupCard key={g.id} group={g} reordering={reordering} view={view} week={week} date={date} today={today} archived={archived} store={store} onEdit={setEditing} onEntry={setEntry} onAdd={() => {setNewGroup(g.id);setEditing('new');}} onToggle={() => store.dispatch({ type: 'group/toggle', id: g.id })} />)}
           </> : <RitualTracker state={state} period={period} date={date} today={today} rituals={state.rituals.filter(r => archived ? r.status === 'archived' : r.status !== 'archived')} habitId={habitId} onHabit={setHabitId} onDate={sel.set} onMonth={d=>{sel.set(d);setPeriod('month');}} onEntry={(r,d)=>{sel.set(d);setEntry(r);}} onEdit={setEditing} />}
-          <View accessibilityLabel="Week status legend" style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 12, rowGap: 4 }}>
-            {([['Complete', 'complete'], ['Partial progress', 'partial'], ['× Explicitly missed'], ['○ Not logged / unknown'], ['Upcoming', 'upcoming'], ['— Not scheduled']] as [string, string?][]).map(([t, k]) => (
-              <View key={t} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-                {k ? <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: k === 'complete' ? c.primary : 'transparent', borderWidth: k === 'complete' ? 0 : 1.5, borderStyle: k === 'upcoming' ? 'dashed' : 'solid', borderColor: k === 'partial' ? c.progress1 : mixColor(c.text, 0.35) }} /> : null}
-                <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.68), color: c.muted }}>{t}</Text>
-              </View>))}
-          </View>
+          {/* Rituals.tsx .muse-ritual-legend + .muse-ritual-semantics: the classic week only. 10px squares (radius 3) in the
+              planning-task border; Complete wears the selected (rainbow) background, Upcoming is dotted at .6. */}
+          {period === 'week' ? <View style={{ gap: 12, marginTop: 8 }}>
+            <View accessibilityLabel="Week status legend" style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 20, rowGap: 12 }}>
+              {([['Complete', 'complete'], ['Partial progress', 'partial'], ['× Explicitly missed'], ['○ Not logged / unknown'], ['Upcoming', 'upcoming'], ['— Not scheduled']] as [string, string?][]).map(([t, k]) => (
+                <View key={t} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                  {k ? <View style={{ width: 10, height: 10, borderRadius: 3, overflow: 'hidden', borderWidth: 1, borderStyle: k === 'upcoming' ? 'dotted' : 'solid', borderColor: k === 'complete' ? c.selectedBorder : c.planningTaskBorder, opacity: k === 'upcoming' ? 0.6 : 1 }}>
+                    {k === 'complete' && theme.selected ? <LinearGradient {...theme.selected} style={{ position: 'absolute', inset: 0 }} /> : null}
+                  </View> : null}
+                  <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.67), color: c.muted }}>{t}</Text>
+                </View>))}
+            </View>
+            <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.72), lineHeight: rem(0.72) * 1.5, color: c.muted }}>Partial progress is its own state. Past blanks stay unknown until you log them. Weekly targets accumulate across available days; unscheduled days never count against a streak.</Text>
+          </View> : null}
         </>
       ) : null}
       <RitualGroupManager visible={groupManager} view={view} store={store} onClose={()=>setGroupManager(false)}/>
