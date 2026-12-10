@@ -5,6 +5,7 @@ import type { DreamEntry } from '@/lib/whimsy/models';
 import { assignDreamSeries, createDreamSeries, createDreamSymbol, emptyDreamExtras, readDreamExtras, removeDreamSeries, saveDreamMeaning, type DreamExtras } from '@/lib/whimsy/dream-persistence';
 import { dreamSymbols, type DreamSymbol } from '@/lib/whimsy/dreams';
 import { PREVIEW } from '@native/data/preview';
+import { sampleMode } from '@native/data/previewMode';
 import { currentProfile } from '@native/data/stores';
 import { supabase } from '@native/lib/supabase';
 import { loadBooks, patchWhimsy, useBooks } from '@native/features/books/shared';
@@ -31,7 +32,7 @@ export function useDreams() {
   const books = useBooks();
   const s = useSyncExternalStore((l) => { subs.add(l); return () => subs.delete(l); }, () => state);
   useEffect(() => { void reloadDreamExtras(); const sub = AppState.addEventListener('change', (x) => { if (x === 'active') void reloadDreamExtras(); }); return () => sub.remove(); }, []);
-  useEffect(() => { if (PREVIEW && books.records && !seeded) { seeded = true; patchWhimsy((r) => ({ ...r, dreams: r.dreams.length ? r.dreams : previewDreams() })); } }, [books.records]);
+  useEffect(() => { if (PREVIEW && books.records && !seeded) { seeded = true; patchWhimsy((r) => ({ ...r, dreams: sampleMode === 'empty' ? r.dreams : previewDreams() })); } }, [books.records]);
   const retry = useCallback(async () => { await loadBooks(true); await reloadDreamExtras(); }, []);
   const dreams = books.records?.dreams ?? [];
   const custom: DreamSymbol[] = s.extras.custom.map((x) => ({ id: x.id, name: x.name, category: 'Your symbols', description: 'Your own dream symbol.', aliases: [], associations: [], context: '', question: '', version: 1, source: 'Personal', provider: 'personal' as const, interpretations: [] }));

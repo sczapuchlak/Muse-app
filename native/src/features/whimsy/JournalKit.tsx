@@ -28,23 +28,23 @@ export function RingPanel({ radius, children, style, bg }: { radius: number; chi
   return <LinearGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{ borderRadius: radius, padding: 1 }}>
     <View style={[{ borderRadius: radius - 1, backgroundColor: bg ?? theme.c.surface, overflow: 'hidden' }, style]}>{children}</View></LinearGradient>;
 }
-export function JournalHeroCopy({ kicker, title, body, stats, action, onAction }: { kicker: string; title: string; body: string; stats?: { label: string; value: string; small?: string }[]; action?: string; onAction?: () => void }) {
+export function JournalHeroCopy({ kicker, title, body, stats, action, onAction, oneRow }: { kicker: string; title: string; body: string; stats?: { label: string; value: string; small?: string }[]; action?: string; onAction?: () => void; /** her Dream Diary call (Dec 10): stats hug their text in one row, the action takes the full row below */ oneRow?: boolean }) {
   const { theme } = useTheme();
   return <View style={{ gap: 10 }}>
     <KickerText>{kicker}</KickerText>
     <Text style={{ fontFamily: fonts.editorialItalic, fontSize: 32, lineHeight: 32.64, color: theme.c.text }}>{title}</Text>
     <Text style={{ fontSize: 14, lineHeight: 22.4, color: theme.c.muted }}>{body}</Text>
-    {stats?.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{stats.map((s) => <JournalStat key={s.label} {...s} />)}</View> : null}
-    {action && onAction ? <MuseButton primary height={44} label={action} onPress={onAction} style={{ alignSelf: 'flex-start', paddingHorizontal: 12, borderRadius: 10 }} /> : null}
+    {stats?.length ? <View style={{ flexDirection: 'row', flexWrap: oneRow ? 'nowrap' : 'wrap', gap: oneRow ? 6 : 8 }}>{stats.map((s, i) => <JournalStat key={s.label} {...s} hug={oneRow ? (i === stats.length - 1 ? 'shrink' : 'keep') : undefined} />)}</View> : null}
+    {action && onAction ? <MuseButton primary height={44} label={action} onPress={onAction} style={{ alignSelf: oneRow ? 'stretch' : 'flex-start', paddingHorizontal: 12, borderRadius: 10 }} /> : null}
   </View>;
 }
 /** .muse-journal-stats > div: a small label over an editorial numeral. */
-export function JournalStat({ label, value, small, fill }: { label: string; value: string; small?: string; /** share one row with its siblings */ fill?: boolean }) {
+export function JournalStat({ label, value, small, fill, hug }: { label: string; value: string; small?: string; /** share one row with its siblings */ fill?: boolean; /** as wide as its words, sharing any spare room; only a 'shrink' stat gives way */ hug?: 'keep' | 'shrink' }) {
   const { theme } = useTheme();
   // Each stat is at least 110 wide and keeps its whole label; a third that doesn't fit wraps to the next row.
-  return <View style={{ ...(fill ? { flex: 1, minWidth: 0, paddingHorizontal: 10 } : { minWidth: 110, paddingHorizontal: 14 }), gap: 2, paddingVertical: 8, borderRadius: 14, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceSubtle }}>
-    <Text style={{ fontFamily: fonts.uiBold, fontSize: 9.92, lineHeight: 11.9, letterSpacing: 1.19, textTransform: 'uppercase', color: theme.c.muted }}>{label}</Text>
-    <Text style={{ fontFamily: fonts.editorial, fontSize: 21.6, lineHeight: 23.76, color: theme.c.text, fontVariant: ['tabular-nums'] }}>{value}{small ? <Text style={{ fontFamily: fonts.uiMedium, fontSize: 12.48, color: theme.c.muted }}>{small}</Text> : null}</Text></View>;
+  return <View style={{ ...(hug ? { flexGrow: 1, flexShrink: hug === 'shrink' ? 1 : 0, minWidth: 0, paddingHorizontal: 8 } : fill ? { flex: 1, minWidth: 0, paddingHorizontal: 10 } : { minWidth: 110, paddingHorizontal: 14 }), gap: 2, paddingVertical: 8, borderRadius: 14, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceSubtle }}>
+    <Text numberOfLines={1} style={{ fontFamily: fonts.uiBold, fontSize: 9.92, lineHeight: 11.9, letterSpacing: hug ? 0.6 : 1.19, textTransform: 'uppercase', color: theme.c.muted }}>{label}</Text>
+    <Text numberOfLines={hug ? 1 : undefined} adjustsFontSizeToFit={!!hug} minimumFontScale={0.75} style={{ fontFamily: fonts.editorial, fontSize: hug ? 19 : 21.6, lineHeight: 23.76, color: theme.c.text, fontVariant: ['tabular-nums'] }}>{value}{small ? <Text style={{ fontFamily: fonts.uiMedium, fontSize: 12.48, color: theme.c.muted }}>{small}</Text> : null}</Text></View>;
 }
 /** MuseInviteCard: a dashed, star-dusted card with its own drawing, a title, a note and "+ cta". */
 export function InviteCard({ title, note, cta, art, ink, onPress }: { title: string; note: string; cta: string; art: React.ReactNode; ink: string; onPress: () => void }) {
@@ -76,7 +76,7 @@ export function StatTile({ icon, tone, value, label, note }: { icon: string; ton
     <CssGradient css={`radial-gradient(120% 140% at 100% 0%, ${mixColor(a, 0.13)}, transparent 62%)`} style={{ position: 'absolute', inset: 0 }} />
     <IconTile name={icon} size={34} glyph={17} tone={tone as 1} />
     <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
-      <Text numberOfLines={1} style={{ fontFamily: fonts.uiSemibold, fontSize: 10.88, letterSpacing: 1.2, textTransform: 'uppercase', color: c.muted }}>{label}</Text>
+      <Text numberOfLines={2} style={{ fontFamily: fonts.uiSemibold, fontSize: 10.88, letterSpacing: 1.2, textTransform: 'uppercase', color: c.muted }}>{label}</Text>
       <Text style={{ fontFamily: fonts.editorial, fontSize: 20.8, lineHeight: 22.9, letterSpacing: -0.4, color: c.text, fontVariant: ['tabular-nums'] }}>{value}</Text>
       {note ? <Text numberOfLines={2} style={{ fontSize: 12.16, lineHeight: 16.4, color: c.muted }}>{note}</Text> : null}
     </View>

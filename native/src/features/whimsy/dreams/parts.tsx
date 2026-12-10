@@ -1,4 +1,5 @@
 import React from 'react';
+import Svg, { Rect } from 'react-native-svg';
 import { Pressable, TextInput, View } from 'react-native';
 import { emotionCatalog } from '@/lib/emotions';
 import { dateLabel, shiftDate, weekDates } from '@/lib/dates';
@@ -68,7 +69,11 @@ export function Intensity({ value }: { value?: number }) {
 /** .muse-dream-quiet: a dashed, italic note. */
 export function Quiet({ children }: { children: React.ReactNode }) {
   const { theme } = useTheme();
-  return <View style={{ padding: 18, borderRadius: 14, borderWidth: 1, borderStyle: 'dashed', borderColor: theme.c.border }}>{typeof children === 'string' ? <Text style={{ textAlign: 'center', fontStyle: 'italic', fontSize: 14, lineHeight: 20, color: theme.c.muted }}>{children}</Text> : children}</View>;
+  const [box, setBox] = React.useState({ w: 0, h: 0 });
+  // .muse-dream-quiet: 1px dashed --glass-border, radius 14. Drawn as an SVG dash so it always shows on iOS.
+  return <View onLayout={(e) => { const { width: w, height: h } = e.nativeEvent.layout; if (w !== box.w || h !== box.h) setBox({ w, h }); }} style={{ padding: 18, borderRadius: 14 }}>
+    {box.w ? <Svg pointerEvents="none" width={box.w} height={box.h} style={{ position: 'absolute', left: 0, top: 0 }}><Rect x={0.5} y={0.5} width={box.w - 1} height={box.h - 1} rx={13.5} fill="none" stroke={theme.c.border} strokeWidth={1} strokeDasharray="4 3" /></Svg> : null}
+    {typeof children === 'string' ? <Text style={{ textAlign: 'center', fontFamily: fonts.uiItalic, fontSize: 14, lineHeight: 20, color: theme.c.muted }}>{children}</Text> : children}</View>;
 }
 /** DreamPager: numbered pages with gaps, ‹ ›, and "1–12 of 62". Hidden when everything fits. */
 export function DreamPager({ page, onPage, label }: { page: Page<unknown>; onPage: (n: number) => void; label: string }) {

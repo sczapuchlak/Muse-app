@@ -91,7 +91,7 @@ function DreamHero({ dreams, today, onCapture }: { dreams: DreamEntry[]; today: 
   return <JournalPanel glow={[a, b]}>
     <JournalHeroCopy kicker="Dream Diary" title="What the night left behind" body="A place, a face, a feeling that followed you out of sleep. Every dream stays private, in your own words, ready to explore in the Decoder whenever you like."
       stats={dreams.length ? [{ label: 'Dreams', value: String(dreams.length) }, { label: 'This month', value: String(thisMonth) }, { label: 'Lucid', value: String(lucid) }, ...(top ? [{ label: 'Most felt', value: emotionName(top[0]) }] : [])] : undefined}
-      action={dreams.length ? '+ Capture a dream' : 'Capture the first dream'} onAction={onCapture} />
+      action={dreams.length ? '+ Capture a dream' : 'Capture the first dream'} onAction={onCapture} oneRow />
   </JournalPanel>;
 }
 
@@ -133,7 +133,7 @@ function DreamCard({ entry, series, symbolName, symbols, onSymbol, onOpen, onEdi
     {entry.symbolIds.length > 0 && <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 5, alignItems: 'center', paddingRight: 30 }}>
       {entry.symbolIds.slice(0, 3).map((id) => <Artifact key={id} glyph={symbolGlyph(symbols.find((x) => x.id === id))} label={symbolName(id)} onPress={() => onSymbol(id, entry.id)} />)}
       {entry.symbolIds.length > 3 && <Text style={{ fontSize: 12, color: c.muted }}>+{entry.symbolIds.length - 3} more</Text>}</View>}
-    <View pointerEvents="none" style={{ position: 'absolute', right: 14, bottom: 12, width: 26, height: 26, opacity: 0.75, shadowColor: dream, shadowOpacity: 1, shadowRadius: 6 }}>
+    <View pointerEvents="none" style={{ position: 'absolute', right: 14, bottom: 12, width: 26, height: 26, borderRadius: 13, opacity: 0.75, shadowColor: dream, shadowOpacity: 1, shadowRadius: 6 }}>
       <Svg width={26} height={26} viewBox="0 0 26 26"><Path d="M17 2.5a11 11 0 1 0 6.5 17.5a9 9 0 1 1-6.5-17.5Z" fill={mixColor(dream, 0.55, '#fff3c4')} /></Svg></View>
     {(series || entry.notes || entry.interpretation) ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 5, alignItems: 'center', paddingRight: 30 }}>
       {series ? <SeriesTag name={series} /> : null}{entry.interpretation ? <Text style={{ fontSize: 12, color: c.muted }}>✎ Reflection</Text> : null}{entry.notes ? <Text style={{ fontSize: 12, color: c.muted }}>Private note</Text> : null}</View> : null}
