@@ -16,6 +16,16 @@ Write down the answers before you build. Put them in the PR description or the f
 6. **Place in the cycle.** What happens before and after this experience?
 7. **Now or later.** Which integrations work now, and which are only prepared for the future? Say which in the docs.
 
+### Native Reading widget and Live Activity — approved, implementation in progress (December 18, 2026)
+
+1. **Authority:** Books owns canonical book metadata/progress, saved sessions, and the one revision-checked server timer. Native widget/ActivityKit state is a disposable display snapshot, never a book/session/streak database.
+2. **Related owners:** existing Books helpers calculate position, saved-session streak and elapsed active segments; account session gates access. No Journal, credentials, tokens or unrelated records enter the shared container.
+3. **References:** selected book id and session id identify original records; rendered title/cover/progress/streak are bounded display snapshots. No widget writes reading records. Opening an existing timer never starts another.
+4. **Optional:** iOS surfaces are optional; empty/unavailable states link to Books. A private per-account device preference selects the book, with active timer then recent-reading fallback.
+5. **Patterns:** reuse native BookPage, ReadingTimerCard, Books progress/streak helpers, editorial type and prismatic accents. Widget and Live Activity controls deep-link through the signed-in app to the existing workflow.
+6. **Cycle:** pick current book → begin/resume existing sitting → timestamp-based system timer → finish/save in Muse → canonical Books refresh → refresh the shared snapshot.
+7. **Now/later:** SDK 58 expo-widgets configuration and local snapshots now; real-device WidgetKit/ActivityKit appearance, lock/termination behavior and signing require an approved new binary. No cloud build, TestFlight submission, Production schema or web deployment is authorized by this feature request. Dev and Beta have separate app groups, extensions and schemes. No background JS or remote push sync is promised.
+
 ### Native recovery transport boundary (December 6, 2026)
 
 The Expo shell embeds the existing Staging web application in one persistent WebView. It owns no domain records, copies no module data and mounts no competing native module stores. Existing Supabase owners, optional relationships, IDs and history/name snapshots are unchanged. The native message boundary accepts validated theme display metadata and session-scoped Share/Save requests from the allowed origin. Export files are temporary snapshots, never canonical records: native writes only a bounded cache file, offers the system sheet and deletes the temporary directory after dismissal/error. It grants no authentication, domain-data-write or HealthKit access. Additional native integrations and offline storage remain future boundary work, not a new canonical source. The full Cohesion Check and quality gates are recorded in [MUSE_NATIVE_HANDOFF](MUSE_NATIVE_HANDOFF.md).

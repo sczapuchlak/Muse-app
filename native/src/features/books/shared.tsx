@@ -46,8 +46,8 @@ export async function loadBooks(force = false) {
   publish({ loading: true, error: '' });
   // Sample mode reads the same isolated local backend as every other screen (supabase() is that adapter in sample
   // mode), so Books settings saved there, such as the Daily Edit Bookshelf switch, are what the next read returns.
-  try { publish({ records: await readWhimsy(supabase()), loading: false }); booksLoadedAt = Date.now(); }
-  catch { publish({ loading: false, error: 'Your books could not load. Check your connection and try again.' }); }
+  try { const records=await readWhimsy(supabase()); if(owner!==id || currentProfile().id!==id)return; publish({ records, loading: false }); booksLoadedAt = Date.now(); }
+  catch { if(owner===id && currentProfile().id===id)publish({ loading: false, error: 'Your books could not load. Check your connection and try again.' }); }
 }
 /** Apply a local change to the shared Whimsy records (preview writes, and optimistic updates before a reload). */
 export function patchWhimsy(fn: (r: WhimsyRecords) => WhimsyRecords) {

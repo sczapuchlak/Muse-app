@@ -83,7 +83,7 @@ function LiveSessionGate({ children }: { children: React.ReactNode }) {
   if (session === undefined) return <Centered><Loading label="Opening Muse…" /></Centered>;
   if (!session) return <SignIn />;
   if (error) return <Centered><ErrorState message={error} onRetry={() => setAttempt((n) => n + 1)} /></Centered>;
-  if (!profile) return <Centered><Loading label="Opening your space…" /></Centered>;
+  if (!profile || profile.id !== session.user.id) return <Centered><Loading label="Opening your space…" /></Centered>;
 
   return <ProfileContext.Provider value={profile}>{children}</ProfileContext.Provider>;
 }

@@ -3,7 +3,7 @@
     "name": "Muse",
     "slug": "muse",
     "scheme": "muse",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -49,7 +49,7 @@
         "@kingstinct/react-native-healthkit",
         {
           "NSHealthShareUsageDescription": "Muse reads the Health data you choose, like steps, workouts, mindful minutes, sleep, water and nutrition, so your rituals and water log can fill in on their own.",
-          "NSHealthUpdateUsageDescription": false,
+          "NSHealthUpdateUsageDescription": "Muse only reads the Health data you choose to fill in your rituals and water log; it does not add or change data in Apple Health.",
           "background": false
         }
       ]

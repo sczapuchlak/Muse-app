@@ -31,6 +31,7 @@ import { useTheme } from '@native/theme/ThemeProvider';
 import { useInk, withAlpha } from '@native/theme/ink';
 import { fonts } from '@native/theme/tokens';
 import { loadBooks, useBooks, LogSheet } from './shared';
+import { selectReadingWidgetBook } from '@native/reading/native';
 import { BookEditor } from './BookEditor';
 import { SessionSheet } from './BooksEditors';
 import { ReadingTimerCard, SittingChoice, startTimer, useReadingTimer } from './ReadingTimer';
@@ -156,6 +157,7 @@ export function BookPage() {
     if (!book) return;
     const options: [string, () => void][] = [
       ['Add to a reading plan…', () => setPlanOpen(true)],
+      ...(book.status === 'reading' && !book.archivedAt ? [['Use for Reading widget', () => { void selectReadingWidgetBook(profile.id,book.id).then(()=>setMessage('Reading widget book selected.')).catch(()=>setError('The widget selection could not save.')); }] as [string,()=>void]] : []),
       ...(streamComposerReady() ? [['Share to Stream', () => openStreamShare({ kind: 'book', id: book.id })] as [string, () => void]] : []),
       book.archivedAt ? ['Restore to library', () => archive(true)] : [own.length || reads.length ? 'Archive or delete' : 'Delete book', archiveOrDelete],
     ];

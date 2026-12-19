@@ -39,7 +39,7 @@ Builds need a clean commit (`requireCommit`). Run commands from `native/`.
 ### TestFlight beta (Muse)
 
 1. Commit the checkpoint; after the build, tag it `muse-beta-N` and add a row to the log below.
-2. `npm run build:beta` (`eas build -p ios --profile beta --auto-submit`). The first time it asks for the Apple ID and two-factor code. Let EAS create the bundle identifier, distribution certificate and provisioning profile. **If it says the team has too many distribution certificates, don't revoke one** (Riot Club uses its own); stop and ask. On first submit it creates the App Store Connect app record; if the name "Muse" is taken in the App Store, give it a unique store name (for example "Muse Journal Studio"). The name under the icon stays "Muse".
+2. `npm run build:beta` (`eas build -p ios --profile beta`). This builds only. After explicit approval, `npm run submit:beta -- --id <build-id>` submits the selected binary. The first time it asks for the Apple ID and two-factor code. Let EAS create the bundle identifier, distribution certificate and provisioning profile. **If it says the team has too many distribution certificates, don't revoke one** (Riot Club uses its own); stop and ask. On first submit it creates the App Store Connect app record; if the name "Muse" is taken in the App Store, give it a unique store name (for example "Muse Journal Studio"). The name under the icon stays "Muse".
 3. After processing (about 10–30 minutes), go to App Store Connect → the app → TestFlight → Internal Testing, add yourself, then install from the TestFlight app.
 
 ### Development build (Muse Dev)
@@ -55,7 +55,7 @@ Over-the-air updates cover JavaScript, styling, images and fonts that load throu
 - Muse Dev: `npm run update:dev` (`eas update --channel development --environment development`).
 - Beta: `npm run update:beta` (`eas update --channel beta --environment production`). Only from a committed, checked state, and only with Stephanie's go-ahead. Experimental work never goes to `beta`.
 - **Always use these scripts.** A bare `eas update` would take its values from the laptop's `.env.local` (Staging).
-- `runtimeVersion` uses the `appVersion` policy (`version` in `app.json`, now `0.2.0`; `muse-beta-1` is `0.1.0`). An update only reaches binaries with the same runtime.
+- `runtimeVersion` uses the `appVersion` policy (`version` in `app.json`, now `0.3.0`; `muse-beta-1` is `0.1.0`). An update only reaches binaries with the same runtime.
 
 **A new binary is needed** when you add or upgrade a package with native code, or change `app.json` plugins, permissions, entitlements, the icon, the splash screen, the bundle identifier or the scheme. Bump `version` in `app.json` in the same commit, so old binaries never receive updates they can't run. Then rebuild both apps.
 
@@ -68,6 +68,8 @@ Stephanie approved the fox artwork on December 18, 2026. `native/assets/icon.png
 ## Apple Health
 
 Read-only, through `@kingstinct/react-native-healthkit` 16.2 (the version Riot Club runs). Added in `0.2.0`, so it needs a new build of each app; `0.1.0` binaries never receive it.
+
+The correction prepared for `0.3.0` includes both Health purpose strings. Do not set `NSHealthUpdateUsageDescription` to `false`: Apple requires this key because the bundled SDK references write APIs, even when Muse never requests write access. Its wording accurately states that Muse reads chosen data for rituals/water and never adds or changes Apple Health data. Authorization remains `toRead: READ_TYPES, toShare: []`. Verify the generated iOS Info.plist (Expo config introspection), not just app.json, before rebuilding. Apple reference: https://developer.apple.com/documentation/uikit/requesting-access-to-protected-resources .
 
 - Settings → Apple Health → **Connect Apple Health** shows Apple's sheet once for every type in `lib/health/catalog.ts`. Muse never asks to write.
 - On every open, `native/src/health/sync.ts` re-reads the last 10 days (the first connection reads two years), keeps the daily totals on the phone and upserts them to `health_daily_metrics`. Days removed in Health within that window are removed too.
@@ -83,3 +85,8 @@ Staging verification: `supabase db query --linked --project-ref deazpeyomcwjplik
 | Tag | Commit | Version | EAS build | Notes |
 |---|---|---|---|---|
 | `muse-beta-1` | `28d2c04` | 0.1.0 (2) | `676c3f9b-e804-4fea-b09b-ed0e9a8ac5ce` | 2026-12-18. First TestFlight beta, Production data, channel `beta`, runtime `0.1.0`. App Store Connect app `6849423537` (store name got an automatic suffix because "Muse" is taken; the home-screen name is Muse). |
+| — | `a1a7649` | 0.2.0 (3) | `c73e7eed-1223-4eb9-82e9-b4d3e65e8bd6` | 2026-12-18. Built successfully and uploaded to App Store Connect (submission `23de672b-b5c0-4da1-aaa4-09d88b29d9e1`); Rejected during Apple processing with ITMS-90683 (missing `NSHealthUpdateUsageDescription`); not available in TestFlight. Approved fox icon and read-only Apple Health; both database environments verified. Device acceptance pending; no source push or public App Store release. |
+
+## Reading widget / Live Activity — prepared, not submitted
+
+Version 0.3.0 adds the SDK 58 native Reading widget and Live Activity; see [NATIVE_READING_SURFACES](NATIVE_READING_SURFACES.md). No cloud build credit or TestFlight submission was used for this feature. Build and Submit are separate scripts. Stephanie must approve a cloud build first; physical iPhone/signing checks remain pending.

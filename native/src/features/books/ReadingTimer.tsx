@@ -24,6 +24,7 @@ import { withAlpha as withA } from '@native/theme/ink';
 import { fonts } from '@native/theme/tokens';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { supabase } from '@native/lib/supabase';
+import { currentProfile } from '@native/data/stores';
 import { Cover } from './shared';
 
 /**
@@ -35,12 +36,23 @@ import { Cover } from './shared';
 type View_ = { timer: ReadingTimer | null; loaded: boolean; busy: boolean; error: string };
 let state: View_ = { timer: null, loaded: false, busy: false, error: '' };
 const listeners = new Set<() => void>();
-const emit = (p: Partial<View_>) => { state = { ...state, ...p }; listeners.forEach((l) => l()); };
+const emit = (p: Partial<View_>) => { if ('timer' in p) timerRead++; state = { ...state, ...p }; listeners.forEach((l) => l()); };
 const db = () => supabase();
 let pending: { key: string; id: string } | null = null;
 const commandFor = (key: string) => (pending?.key === key ? pending.id : (pending = { key, id: crypto.randomUUID() }).id);
 
-export async function loadTimer() { try { emit({ timer: await readReadingTimer(db()), loaded: true, error: '' }); } catch { emit({ loaded: true, error: 'The reading timer could not load.' }); } }
+let timerOwner = '', timerEpoch = 0, timerRead = 0;
+export function resetReadingTimer(owner: string) {
+  if (timerOwner === owner) return;
+  timerOwner=owner; timerEpoch++; timerRead++; pending=null;
+  emit({timer:null,loaded:false,busy:false,error:''});
+}
+export async function loadTimer() {
+  const owner=currentProfile().id; resetReadingTimer(owner);
+  const epoch=timerEpoch, read=++timerRead;
+  try { const timer=await readReadingTimer(db()); if(epoch===timerEpoch && read===timerRead && currentProfile().id===owner) emit({timer,loaded:true,error:''}); }
+  catch { if(epoch===timerEpoch && read===timerRead) emit({loaded:true,error:'The reading timer could not load.'}); }
+}
 export function useReadingTimer() {
   const v = useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l); }, () => state);
   useEffect(() => { void loadTimer(); const s = AppState.addEventListener('change', (x) => { if (x === 'active') void loadTimer(); }); return () => s.remove(); }, []);

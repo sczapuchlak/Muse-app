@@ -14,11 +14,20 @@ const VARIANTS = {
 };
 const PRODUCTION_SUPABASE = 'ajjtlpwpvxirwsygnzlt';
 
+function readingConfig(config, bundleIdentifier) {
+  const plugins=(config.plugins??[]).filter(p=>(Array.isArray(p)?p[0]:p)!=='expo-widgets');
+  return {...config, plugins:[...plugins,'./plugins/withReadingWidgetResources',['expo-widgets',{
+    bundleIdentifier:`${bundleIdentifier}.reading`, groupIdentifier:`group.${bundleIdentifier}.reading`,
+    enablePushNotifications:false, frequentUpdates:false,
+    widgets:[{name:'MuseReadingWidget',displayName:'Muse Reading',description:'Your current book, progress and reading streak.',ios:{supportedFamilies:['systemSmall','systemLarge'],contentMarginsDisabled:true,initialLayout:'src/reading/views.tsx'},android:null}],
+  }]],
+  ios:{...config.ios,bundleIdentifier}};
+}
 module.exports = ({ config }) => {
   const variantName = process.env.APP_VARIANT;
   const env = process.env.EXPO_PUBLIC_MUSE_ENV ?? 'staging';
   const extra = { ...config.extra, museEnv: env, appVariant: variantName ?? 'expo-go' };
-  if (!variantName) return { ...config, name: env === 'production' ? 'Muse' : 'Muse Staging', extra };
+  if (!variantName) return readingConfig({ ...config, name: env === 'production' ? 'Muse' : 'Muse Staging', extra },env === 'production' ? VARIANTS.beta.bundleIdentifier : VARIANTS.development.bundleIdentifier);
 
   const variant = VARIANTS[variantName];
   if (!variant) throw new Error(`Unknown APP_VARIANT "${variantName}" (use development or beta).`);
@@ -26,11 +35,11 @@ module.exports = ({ config }) => {
   const productionUrl = (process.env.EXPO_PUBLIC_SUPABASE_URL ?? '').includes(PRODUCTION_SUPABASE);
   if (productionUrl !== (env === 'production')) throw new Error(`${variant.name}: EXPO_PUBLIC_SUPABASE_URL does not match ${env}. Check the EAS environment.`);
 
-  return {
+  return readingConfig({
     ...config,
     name: variant.name,
     scheme: variant.scheme,
     ios: { ...config.ios, bundleIdentifier: variant.bundleIdentifier },
     extra,
-  };
+  },variant.bundleIdentifier);
 };
