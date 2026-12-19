@@ -145,10 +145,10 @@ export function RitualDetail() {
             {ritual.type === 'checkbox' ? <Check size={30} checked={cell.status === 'complete'} label={ritual.name} onPress={() => { if (!future) store.dispatch({ type: 'entry/cycle', ritualId: ritual.id, date: sel.date, today: sel.today, now: now() }); }} /> : null}
             <View style={{ flex: 1 }}>
               <Text variant="heading">{statusLabel(cell.status)}</Text>
-              <Text variant="meta" tone="muted">{ritual.connection ? 'Connected to another part of Muse — logged there.' : future ? 'This day hasn’t happened yet.' : ritual.type === 'checkbox' ? 'Tap to cycle done → missed → clear.' : `Goal ${ritual.goal} ${ritual.unit}`}</Text>
+              <Text variant="meta" tone="muted">{ritual.connection?.metric === 'health' && !future ? 'Filled from Apple Health. Checking it off yourself wins for this day.' : ritual.connection ? 'Connected to another part of Muse — logged there.' : future ? 'This day hasn’t happened yet.' : ritual.type === 'checkbox' ? 'Tap to cycle done → missed → clear.' : `Goal ${ritual.goal} ${ritual.unit}`}</Text>
             </View>
           </View>
-          {(ritual.type === 'numeric' || ritual.type === 'duration' || ritual.type === 'weekly-target') && !ritual.connection && !future ? (
+          {(ritual.type === 'numeric' || ritual.type === 'duration' || ritual.type === 'weekly-target') && (!ritual.connection || ritual.connection.metric === 'health') && !future ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
               <Stepper label={ritual.name} unit={ritual.unit} value={cell.value ?? 0} step={ritual.type === 'duration' ? 5 : 1} onChange={(v) => store.dispatch({ type: 'entry/set', ritualId: ritual.id, date: sel.date, value: v, today: sel.today, now: now() })} />
               {entry ? <Chip label="Clear" onPress={() => store.dispatch({ type: 'entry/set', ritualId: ritual.id, date: sel.date, value: null, today: sel.today, now: now() })} /> : null}

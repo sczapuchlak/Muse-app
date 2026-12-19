@@ -3,6 +3,7 @@ import type {RitualDefinition,RitualEntry,RitualState} from './rituals';
 import {isScheduled} from './rituals';
 import {measureDays,metricInfo,type DayMeasure,type MetricSpec,type ProgressSources} from './progress/engine';
 import {movementCategoryLabels} from './progress/movement';
+import {healthType} from './health/catalog';
 
 /**
  * Connected Rituals derive their dated values from an authoritative tracker instead of a manual check-off. The source
@@ -18,12 +19,13 @@ export function waterGoalFor(sources:ProgressSources,date:string,unit:string){co
 
 export const connectionSpec=(c:RitualConnection):MetricSpec=>({metric:c.metric,category:c.category,typeId:c.typeId,unit:c.unit});
 
-export function connectionLabel(c:Pick<RitualConnection,'metric'|'category'|'unit'|'threshold'>,typeName?:string){
+export function connectionLabel(c:Pick<RitualConnection,'metric'|'category'|'unit'|'threshold'|'typeId'>,typeName?:string){
  const info=metricInfo[c.metric];
+ if(c.metric==='health')return `${healthType(c.typeId)?.label??'Health data'} · Apple Health`;
  const what=c.metric==='workouts'||c.metric==='workout-minutes'?`${typeName??(c.category?movementCategoryLabels[c.category]:'Any')} ${c.metric==='workouts'?'workouts':'workout minutes'}`.replace('Any workouts','Workouts').replace('Any workout minutes','Workout minutes'):info.label;
  return `${what} · ${info.owner}`;
 }
-export function connectionUnit(c:Pick<RitualConnection,'metric'|'unit'>){return c.metric==='water'?(c.unit??'oz'):metricInfo[c.metric].unit;}
+export function connectionUnit(c:Pick<RitualConnection,'metric'|'unit'|'typeId'>){return c.metric==='water'?(c.unit??'oz'):c.metric==='health'?(healthType(c.typeId)?.unit??''):metricInfo[c.metric].unit;}
 
 /** Derived value for one measured day, shaped to the Ritual type. Zero is never derived: no record is not a "missed". */
 function shape(ritual:RitualDefinition,connection:RitualConnection,day:DayMeasure,sharedGoal?:number){
@@ -44,6 +46,7 @@ export function derivedValues(ritual:RitualDefinition,sources:ProgressSources,to
   // already exists for that day — manual history always wins before `since`.
   if(day.date>today||!isScheduled(ritual,day.date))continue;
   if(day.date<connection.since&&(connection.metric!=='water'||manual?.has(day.date)))continue;
+  if(connection.metric==='health'&&manual?.has(day.date))continue; // Apple Health: your own check-off for a day always wins.
   const shared=connection.followGoal&&connection.metric==='water'?waterGoalFor(sources,day.date,connection.unit??'oz'):undefined;
   const value=shape(ritual,connection,day,shared),goal=ritual.type==='checkbox'?undefined:shared;
   if(value>0&&value<=1000000)values.push({ritualId:ritual.id,date:day.date,value,measured:day.value,recordIds:day.recordIds,incomplete:!day.complete,...(goal?{goal}:{})});

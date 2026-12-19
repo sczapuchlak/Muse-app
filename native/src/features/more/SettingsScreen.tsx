@@ -12,7 +12,7 @@ import {ChoiceMenu,MuseButton} from '@native/components/MusePrimitives';
 import {ErrorState,Loading,SaveStatus} from '@native/components/Feedback';
 import {useProfile,signOut} from '@native/data/session';
 import {museEnv,webOrigin} from '@native/lib/supabase';
-import {healthStatusLabel} from '@native/health';
+import {HealthSettings} from './HealthSettings';
 import {DailyCard,CardHeading,cardMark} from '@native/features/today/DailyCard';
 import {IconTile} from '@native/components/Icon';
 import {fonts} from '@native/theme/tokens';
@@ -35,7 +35,7 @@ export function SettingsScreen(){const profile=useProfile(),[view,account]=useAc
  <SettingsPanel title="Google Calendar" icon="calendar"><MuseButton label="Manage Google Calendar connection" onPress={browserSettings}/></SettingsPanel>
  <SettingsPanel title="Stream" icon="sparkle"><MuseButton label="Manage Stream notifications" onPress={browserSettings}/></SettingsPanel>
  <SettingsPanel title="Privacy & your data" icon="notes"><AccountActions/></SettingsPanel>
- <SettingsPanel title="Apple Health" icon="movement"><Text variant="body" tone="muted">{healthStatusLabel()}</Text></SettingsPanel>
+ <SettingsPanel title="Apple Health" icon="movement"><HealthSettings/></SettingsPanel>
  <SettingsPanel title="Open Source & Credits" icon="sparkle">{contentCredits.map(c=><View key={c.name} style={{gap:5}}><Text variant="label">{c.name}</Text><Text variant="meta" tone="muted">{c.use} · {c.license}</Text>{c.links.map(l=><MuseButton key={l.href} label={l.label} onPress={()=>void Linking.openURL(l.href)}/>)}</View>)}<MuseButton label={`Open-source software licenses · ${softwareCredits.length}`} onPress={()=>setLicenses(!licenses)}/>{licenses?softwareCredits.map(c=><Text key={c.name} variant="meta" tone="muted">{c.name} · {c.license}</Text>):null}</SettingsPanel>
  <MuseButton label="Appearance →" onPress={()=>openModule('/appearance')}/><MuseButton label="Sign out" onPress={()=>Alert.alert('Sign out of Muse?',view.pending?'Your account preferences are still saving. Wait for them to finish.':undefined,view.pending?[{text:'Keep working'}]:[{text:'Cancel',style:'cancel'},{text:'Sign out',style:'destructive',onPress:()=>void signOut()}])}/>
  </Screen>;

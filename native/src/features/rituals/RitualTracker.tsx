@@ -1,3 +1,4 @@
+import { lockedByConnection } from '@/lib/ritual-connection-rules';
 import React, { useMemo } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import Svg, { Defs, Line, LinearGradient as SvgGradient, Path, Rect, Stop } from 'react-native-svg';
@@ -84,7 +85,7 @@ export function RitualTracker({ state, period, date, today, rituals, habitId, on
     const capsLabel = (t: string) => <Text style={{ fontFamily: fonts.uiBold, fontSize: rem(0.68), letterSpacing: rem(0.68) * 0.14, textTransform: 'uppercase', color: c.muted }}>{t}</Text>;
     const slot = (r: RitualDefinition, d: string) => {
       const s = square(slice(r), r, d, today), cat = r.categories?.find((x) => x.id === s.category), ink = accentOf(r);
-      const disabled = (!!r.connection && d >= r.connection.since) || s.status === 'unscheduled' || s.status === 'upcoming';
+      const disabled = lockedByConnection(r, d) || s.status === 'unscheduled' || s.status === 'upcoming';
       const scale = s.level === 1 ? 0.45 : s.level === 2 ? 0.6 : s.level === 3 ? 0.8 : 1, op = s.level === 1 ? 0.75 : s.level === 2 ? 0.85 : 1;
       return <Pressable key={d} accessibilityRole="button" accessibilityLabel={`${r.name}, ${d}: ${squareLabel(r, s, cat?.label)}`} disabled={disabled} onPress={() => { onDate(d); onEntry(r, d); }}
         style={{ width: COL, height: ROW, alignItems: 'center', justifyContent: 'center', borderRightWidth: 1, borderBottomWidth: 1, borderColor: line, backgroundColor: colBg(d), opacity: s.status === 'upcoming' ? 0.5 : 1 }}>

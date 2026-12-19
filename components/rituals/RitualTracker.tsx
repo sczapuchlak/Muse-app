@@ -1,4 +1,5 @@
 "use client";
+import { lockedByConnection } from "@/lib/ritual-connection-rules";
 import { useMemo, useRef, type CSSProperties } from "react";
 import { usePlannerHeight } from "../planner/usePlannerHeight";
 import { accentStyle } from "@/lib/appearance-values";
@@ -97,7 +98,7 @@ function TrackerCell({ ritual, date, today, sliceState, onEditEntry, dot = false
   const { state, dispatch, store, status } = useRituals();
   const { trigger, effect } = useRitualFeedback();
   const s = square(sliceState, ritual, date, today), c = categoryOf(ritual, s);
-  const connected = !!ritual.connection && date >= ritual.connection.since;
+  const connected = lockedByConnection(ritual, date);
   const disabled = connected || !status.loaded || !!status.error || s.status === "unscheduled" || s.status === "upcoming";
   function record(value: number | null, cycle = false) {
     const action = { type: cycle ? "entry/cycle" as const : "entry/set" as const, ritualId: ritual.id, date, value, today, now: new Date().toISOString() };

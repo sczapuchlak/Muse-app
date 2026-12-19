@@ -7,6 +7,7 @@ import { AppState, View } from 'react-native';
 import type { Session } from '@supabase/supabase-js';
 import { backendConfigured, supabase } from '@native/lib/supabase';
 import { startRegistry, clearRegistry } from './stores';
+import { startHealth, stopHealth } from '@native/health/sync';
 import { Loading, ErrorState } from '@native/components/Feedback';
 import { Text } from '@native/components/Text';
 import { Atmosphere } from '@native/components/Surfaces';
@@ -61,7 +62,7 @@ function LiveSessionGate({ children }: { children: React.ReactNode }) {
 
   const userId = session?.user.id;
   useEffect(() => {
-    if (!userId || !session) { setProfile(null); clearRegistry(); return; }
+    if (!userId || !session) { setProfile(null); clearRegistry(); stopHealth(); return; }
     let alive = true;
     setError('');
     // Never await other Supabase calls inside the auth callback; this effect runs after it.
@@ -71,6 +72,7 @@ function LiveSessionGate({ children }: { children: React.ReactNode }) {
       const row = data as { first_name?: string | null; time_zone?: string | null };
       const p: Profile = { id: userId, firstName: row.first_name ?? '', timeZone: row.time_zone || deviceZone(), email: session.user.email ?? '' };
       startRegistry({ id: p.id, firstName: p.firstName, timeZone: p.timeZone });
+      void startHealth(p.id);
       setProfile(p);
     });
     return () => { alive = false; };

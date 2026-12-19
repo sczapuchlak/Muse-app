@@ -14,6 +14,8 @@ import { stores } from '@native/data/stores';
 import { ChoiceMenu } from '@native/components/MusePrimitives';
 import type { ProgressSources } from '@/lib/progress/engine';
 import { metricInfo } from '@/lib/progress/engine';
+import { useHealthSync } from '@native/health/sync';
+import { healthGoalFor, healthType, healthTypesFor } from '@/lib/health/catalog';
 import { movementCategories, movementCategoryLabels, type MovementCategory } from '@/lib/progress/movement';
 
 type Store=ReturnType<typeof stores.rituals>;
@@ -35,7 +37,10 @@ function Editor({value,view,store,today,onClose,defaultGroup,sources}:Props){
  const [threshold,setThreshold]=useState(String(initial?.connection?.threshold??1));
  const [followGoal,setFollowGoal]=useState(initial?.connection?.followGoal??false),[withHistory,setWithHistory]=useState(true);
  const [scope,setScope]=useState(initial?.connection?.typeId?`type:${initial.connection.typeId}`:initial?.connection?.category?`category:${initial.connection.category}`:'any');
- const available=compatibleMetrics(type),chosenMetric=available.includes(metric)?metric:available[0];
+ const health=useHealthSync();
+ const [healthKey,setHealthKey]=useState(initial?.connection?.metric==='health'&&initial.connection.typeId?initial.connection.typeId:'steps');
+ const healthOptions=healthTypesFor(type),chosenHealth=healthOptions.some(t=>t.key===healthKey)?healthKey:healthOptions[0]?.key;
+ const available=compatibleMetrics(type,{health:health.present&&health.enabled}),chosenMetric=available.includes(metric)?metric:available[0];
  const firstWater=sources?firstWaterDay(sources):undefined;
  const canChangeConnection=!initial?.connection||!!sources&&derivedValues(initial,sources,today).available;
  const nextConnection=(since:string):RitualConnection|null=>{
@@ -43,6 +48,7 @@ function Editor({value,view,store,today,onClose,defaultGroup,sources}:Props){
   if(mode==='manual'||type==='category'||!view.state.connectionsEnabled||!chosenMetric)return null;
   const next:RitualConnection={metric:chosenMetric,since};
   if(chosenMetric==='water'){next.unit=waterUnit;if(followGoal)next.followGoal=true;}
+  if(chosenMetric==='health'){if(!chosenHealth)return null;next.typeId=chosenHealth;}
   if(chosenMetric==='workouts'||chosenMetric==='workout-minutes'){if(scope.startsWith('type:'))next.typeId=scope.slice(5);else if(scope.startsWith('category:'))next.category=scope.slice(9) as MovementCategory;}
   if(type==='checkbox')next.threshold=Number(threshold)>0?Number(threshold):1;
   return next;
@@ -77,11 +83,12 @@ function Editor({value,view,store,today,onClose,defaultGroup,sources}:Props){
   {locked?<Small>Starts on {startDate}</Small>:<DateField label="Starts on" value={startDate} onChange={d=>{if(d)setStart(d);}}/>}
   {type!=='category'?<View style={{gap:8}}><Legend>Tracking</Legend><View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}><ChoicePill label="I check it off" selected={mode==='manual'} disabled={!canChangeConnection} onPress={()=>setMode('manual')}/><ChoicePill label="Connected to a tracker" selected={mode==='connected'} disabled={!view.state.connectionsEnabled||!sources||!canChangeConnection} onPress={()=>setMode('connected')}/></View>
    {mode==='connected'&&chosenMetric&&canChangeConnection?<>
-    <ChoiceMenu label="Source" value={chosenMetric} options={available.map(id=>({id,label:`${metricInfo[id].label} · ${metricInfo[id].owner}`}))} onSelect={setMetric}/>
+    <ChoiceMenu label="Source" value={chosenMetric} options={available.map(id=>({id,label:id==='health'?'Apple Health':`${metricInfo[id].label} · ${metricInfo[id].owner}`}))} onSelect={m=>{setMetric(m);if(m==='health'&&chosenHealth)setThreshold(String(healthGoalFor(chosenHealth)));}}/>
+    {chosenMetric==='health'&&chosenHealth?<ChoiceMenu label="Health data" value={chosenHealth} options={healthOptions.map(t=>({id:t.key,label:`${t.label} · ${t.group}`}))} onSelect={k=>{setHealthKey(k);setThreshold(String(healthGoalFor(k)));}}/>:null}
     {chosenMetric==='workouts'||chosenMetric==='workout-minutes'?<ChoiceMenu label="Movement scope" value={scope} options={[{id:'any',label:'Any movement'},...movementCategories.map(id=>({id:`category:${id}`,label:movementCategoryLabels[id]})),...(sources?.wellness?.types??[]).filter(t=>!t.archived).map(t=>({id:`type:${t.id}`,label:t.name}))]} onSelect={setScope}/>:null}
     {chosenMetric==='water'?<><ChoiceMenu label="Water unit" value={waterUnit} options={[{id:'oz',label:'oz'},{id:'mL',label:'mL'}]} onSelect={setWaterUnit}/><ChoicePill label="Use my water goal" selected={followGoal} onPress={()=>setFollowGoal(!followGoal)}/>{firstWater&&firstWater<startDate?<ChoicePill label={`Include earlier water logs (from ${firstWater})`} selected={withHistory} onPress={()=>setWithHistory(!withHistory)}/>:null}</>:null}
-    {type==='checkbox'&&!(chosenMetric==='water'&&followGoal)?<FormInput label={`Counts as done at (${connectionUnit({metric:chosenMetric,unit:waterUnit})})`} accessibilityLabel="Completion threshold" value={threshold} onChangeText={setThreshold} keyboardType="decimal-pad"/>:null}
-    <Small>Values come from {metricInfo[chosenMetric].owner}. Log there and this ritual follows. Days without a record stay unknown. {initial?'Switching back to manual keeps everything shown so far.':'It reflects records from its start date.'}</Small>
+    {type==='checkbox'&&!(chosenMetric==='water'&&followGoal)?<FormInput label={`Counts as done at (${connectionUnit({metric:chosenMetric,unit:waterUnit,typeId:chosenHealth})})`} accessibilityLabel="Completion threshold" value={threshold} onChangeText={setThreshold} keyboardType="decimal-pad"/>:null}
+    <Small>{chosenMetric==='health'?`Read from Apple Health (${healthType(chosenHealth)?.label??'Health'}), whenever Muse opens. Checking it off yourself on a day always wins.`:`Values come from ${metricInfo[chosenMetric].owner}. Log there and this ritual follows.`} Days without a record stay unknown. {initial?'Switching back to manual keeps everything shown so far.':'It reflects records from its start date.'}</Small>
    </>:null}
   </View>:null}
   <View style={{flexDirection:'row',gap:8}}><MuseButton label={initial?'Save ritual':'Add ritual'} primary disabled={!valid||!view.loaded||!!view.error} onPress={save}/><MuseButton label="Cancel" onPress={onClose}/></View>

@@ -55,11 +55,22 @@ Over-the-air updates cover JavaScript, styling, images and fonts that load throu
 - Muse Dev: `npm run update:dev` (`eas update --channel development --environment development`).
 - Beta: `npm run update:beta` (`eas update --channel beta --environment production`). Only from a committed, checked state, and only with Stephanie's go-ahead. Experimental work never goes to `beta`.
 - **Always use these scripts.** A bare `eas update` would take its values from the laptop's `.env.local` (Staging).
-- `runtimeVersion` uses the `appVersion` policy (`version` in `app.json`, now `0.1.0`). An update only reaches binaries with the same runtime.
+- `runtimeVersion` uses the `appVersion` policy (`version` in `app.json`, now `0.2.0`; `muse-beta-1` is `0.1.0`). An update only reaches binaries with the same runtime.
 
 **A new binary is needed** when you add or upgrade a package with native code, or change `app.json` plugins, permissions, entitlements, the icon, the splash screen, the bundle identifier or the scheme. Bump `version` in `app.json` in the same commit, so old binaries never receive updates they can't run. Then rebuild both apps.
 
 Upgrading `react-native-reanimated` or `react-native-worklets` breaks Expo Go (their versions must match Expo Go's). Keep them pinned until Expo Go is no longer used.
+
+## Apple Health
+
+Read-only, through `@kingstinct/react-native-healthkit` 16.2 (the version Riot Club runs). Added in `0.2.0`, so it needs a new build of each app; `0.1.0` binaries never receive it.
+
+- Settings → Apple Health → **Connect Apple Health** shows Apple's sheet once for every type in `lib/health/catalog.ts`. Muse never asks to write.
+- On every open, `native/src/health/sync.ts` re-reads the last 10 days (the first connection reads two years), keeps the daily totals on the phone and upserts them to `health_daily_metrics`. Days removed in Health within that window are removed too.
+- Rituals: the Source menu offers Apple Health when it's connected; the ritual type decides which Health types fit (minutes for durations, sessions for weekly targets). A day you check off yourself wins.
+- Water: per day, the higher of Muse's log and Health's total. Muse never lowers a day.
+- The table and the ritual validator come from `supabase/migrations/20270123000100_health_daily_metrics.sql`. Until it is applied to a project, totals stay on the phone only and Health-connected rituals can't be saved there.
+- The web doesn't read Health totals yet; a Health-connected ritual shows only check-offs there until a web release adds it.
 
 ## Beta log
 

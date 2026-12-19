@@ -1,3 +1,4 @@
+import { lockedByConnection } from '@/lib/ritual-connection-rules';
 import React, { useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 import { SparkPressable } from '@native/components/NativeCelebrations';
@@ -63,7 +64,7 @@ export function RitualWeekCell({ ritual, date, today, accent, size = 44, view, o
   const store = stores.rituals();
   const id = React.useId().replace(/:/g, '');
   const cell = ritualCell(view.state, ritual, date, today);
-  const connected = !!ritual.connection && date >= ritual.connection.since;
+  const connected = lockedByConnection(ritual, date);
   const category = ritual.type === 'category' ? ritual.categories?.find((x) => x.id === view.state.entries.find((e) => e.ritualId === ritual.id && e.date === date)?.category) : undefined;
   const statusLabel = ritual.type === 'category' && cell.status === 'complete' ? (category?.label ?? 'logged') : cell.status === 'unscheduled' ? 'not scheduled' : cell.status === 'upcoming' ? 'upcoming' : cell.status === 'missed' ? 'explicitly missed' : cell.status === 'unknown' ? 'not logged; unknown' : cell.status === 'available' ? 'available to log; weekly goal' : cell.status === 'complete' ? `complete${ritual.type === 'checkbox' ? '' : `: ${cell.value} of ${ritual.goal} ${ritual.unit}`}` : cell.status === 'partial' ? `partial: ${cell.value} of ${ritual.goal} ${ritual.unit}` : cell.status === 'logged' ? `${cell.value} ${ritual.unit} logged toward the weekly goal` : 'not logged yet';
   if (cell.status === 'unscheduled') return <View accessibilityLabel={`${ritual.name}, ${dateLabel(date)}: not scheduled`} style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: c.muted }}>—</Text></View>;

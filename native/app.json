@@ -3,7 +3,7 @@
     "name": "Muse",
     "slug": "muse",
     "scheme": "muse",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -43,6 +43,14 @@
           "photosPermission": "Choose photos to add to your journal, boards, and other Muse records.",
           "cameraPermission": "Take a photo when you choose to add one to Muse.",
           "microphonePermission": "Use your microphone when you choose to record in Muse."
+        }
+      ],
+      [
+        "@kingstinct/react-native-healthkit",
+        {
+          "NSHealthShareUsageDescription": "Muse reads the Health data you choose, like steps, workouts, mindful minutes, sleep, water and nutrition, so your rituals and water log can fill in on their own.",
+          "NSHealthUpdateUsageDescription": false,
+          "background": false
         }
       ]
     ],
