@@ -34,8 +34,8 @@ export function LittleRitualsCard({ date, today }: { date: string; today: string
   return (
     <DailyCard tone={7}>
       <CardHeading title="Little Rituals" actions={small(view.loaded ? `${completed} of ${scheduled.length - weekly}${weekly ? ` daily · ${weekly} weekly` : ''}` : 'Loading…')} />
-      {/* LittleRituals.css: the card stops at 30rem and the list scrolls inside it (heading and footer stay put). */}
-      <ScrollView accessibilityLabel="Scheduled rituals" nestedScrollEnabled showsVerticalScrollIndicator style={{ maxHeight: rem(30) - 112, flexGrow: 0 }} contentContainerStyle={{ paddingTop: 12, paddingHorizontal: 4, paddingBottom: 4 }}>
+      {/* LittleRituals.css: the card stops at 30rem and the list scrolls inside it (heading and footer stay put); 30px shorter than that on iPhone (her Dec 18 call: it scrolls anyway). */}
+      <ScrollView accessibilityLabel="Scheduled rituals" nestedScrollEnabled showsVerticalScrollIndicator style={{ maxHeight: rem(30) - 142, flexGrow: 0 }} contentContainerStyle={{ paddingTop: 12, paddingHorizontal: 4, paddingBottom: 4 }}>
         {!view.loaded ? <CardDescription>{view.error ? 'Rituals could not load. Pull to refresh.' : 'Loading your rituals…'}</CardDescription>
           : !scheduled.length ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><DailyArt kind="rituals" ink={chartOf(theme, 7)} /><View style={{ flex: 1 }}><CardDescription>A little room today. {state.rituals.length ? 'No rituals scheduled.' : 'Your rituals will appear here.'}</CardDescription></View></View>
             : groups.map(({ group, rituals }, gi) => {
