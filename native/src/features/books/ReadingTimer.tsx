@@ -250,7 +250,7 @@ export function SittingChoice({ books, sessions, goals, today, busy, heading, on
     <LinearGradient accessibilityLabel="Choose a reading sitting" colors={[withA(mixColor(c.primary, 0.3, '#ffffff'), 0.4), 'rgba(255,255,255,.32)']} start={{ x: 0.07, y: 0.24 }} end={{ x: 0.93, y: 0.76 }} style={{ gap: 10, padding: 12, borderRadius: 16, borderWidth: 1, borderColor: c.border, boxShadow: 'inset 0 1px 0 rgba(255,255,255,.85)' }}>
       {heading ? <Text style={{ fontFamily: fonts.editorial, fontSize: rem(1.28), lineHeight: rem(1.28) * 1.2, color: c.text }}>{heading}</Text> : null}
       {/* .muse-book-sitting-modes: a pill with the chosen mode outlined in the selected ink over the edge gradient */}
-      <View accessibilityRole="tablist" style={{ flexDirection: 'row', gap: 4, padding: 3, borderRadius: 999, borderWidth: 1, borderColor: c.border, backgroundColor: 'rgba(251,250,245,.9)' }}>
+      <View accessibilityRole="tablist" style={{ flexDirection: 'row', gap: 4, padding: 3, borderRadius: 999, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface }}>
         {([['open', 'Open sitting'], ['timed', 'Timed sitting']] as const).map(([m, label]) => {
           const on = mode === m;
           const text = <Text numberOfLines={1} style={{ fontFamily: on ? fonts.uiSemibold : fonts.ui, fontSize: 13.12, color: on ? c.selectedText : c.cardMuted }}>{label}</Text>;

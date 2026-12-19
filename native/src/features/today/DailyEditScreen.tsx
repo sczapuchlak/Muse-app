@@ -1,5 +1,6 @@
+import { setMealTotals, useMealTotals } from './mealTotals';
 import React, { useMemo, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, View, Switch } from 'react-native';
 import { Screen, Sheet } from '@native/components/Screen';
 import { Text } from '@native/components/Text';
 import { Icon } from '@native/components/Icon';
@@ -88,6 +89,7 @@ function ArrangeSheet({ visible, layout, onCancel, onDone }: { visible: boolean;
   const [order, setOrder] = useState<DailyCardKey[]>(phoneList(layout));
   const [hidden, setHidden] = useState<DailyCardKey[]>(phoneHidden(layout));
   const [holding, setHolding] = useState(false);
+  const mealTotals = useMealTotals();
   React.useEffect(() => { if (visible) { setOrder(phoneList(layout)); setHidden(phoneHidden(layout)); } }, [visible, layout]);
   const isDefault = useMemo(() => order.join() === defaultPhoneOrder.join() && !hidden.length, [order, hidden]);
   const move = (from: number, to: number) => { if (to < 0 || to >= order.length) return; setOrder(moved(order, from, to)); };
@@ -110,6 +112,10 @@ function ArrangeSheet({ visible, layout, onCancel, onDone }: { visible: boolean;
           </View>
         );
       }} />
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingTop: 6 }}>
+        <Text style={{ flex: 1, fontFamily: fonts.uiMedium, fontSize: rem(0.84), color: c.text }}>Show calories and protein on Meals</Text>
+        <Switch accessibilityLabel="Show calories and protein on Meals" value={mealTotals} onValueChange={setMealTotals} trackColor={{ true: theme.c.selectedBorder }} />
+      </View>
     </Sheet>
   );
 }

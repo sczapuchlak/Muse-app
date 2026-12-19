@@ -35,6 +35,10 @@ export function Mark({ icon, tone, size = 'md' }: { icon: string; tone: number; 
  * lit medallion holding its glyph. The ring turns in once and the core breathes, as on the web.
  */
 /** `spin`: the Horoscopes hero (.muse-horoscope-art) turns the ring once every 120s instead of the 2.4s turn-in. */
+/** How far each glyph's drawing sits from the centre of its 24-unit box (measured with getBBox); the orb cancels it so
+ *  every symbol sits in the middle of the sphere (her Dec 18 note: Libra sat low). */
+const GLYPH_OFFSET: Record<ZodiacSign, [number, number]> = { aries: [0, 0], taurus: [0, 0], gemini: [0, 0], cancer: [0, 0], leo: [0.5, -0.39], virgo: [-1.3, 1.63], libra: [0, 4.1], scorpio: [0, 2.7], sagittarius: [0, 0], capricorn: [0.4, 0.1], aquarius: [-0.1, 0.1], pisces: [0, 0] };
+
 export function SignWheel({ sign, size, spin }: { sign: ZodiacSign; size: number; spin?: boolean }) {
   const { theme } = useTheme();
   const c = theme.c, ink = signColor(theme, sign), here = zodiacSigns.indexOf(sign);
@@ -48,10 +52,7 @@ export function SignWheel({ sign, size, spin }: { sign: ZodiacSign; size: number
   }, [sign, turn, breathe, spin]);
   const core = size * 0.58;
   return <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-    {/* ::before: radial-gradient(closest-side, sign 40%, transparent) at inset −18%, blurred 8px, plus the hero's
-        drop-shadow(0 0 28px sign 45%). Kept as faint as Production's so the ring stays pale and the sphere's dark
-        lower edge reads (her Dec 18 note: the orb looked light and flat). */}
-    <CssGradient css={`radial-gradient(circle, ${mixColor(ink, 0.4)} 0%, ${mixColor(ink, 0.3)} 38%, ${mixColor(ink, 0.14)} 62%, ${mixColor(ink, 0.04)} 80%, transparent 92%)`} style={{ position: 'absolute', left: -size * 0.25, top: -size * 0.25, width: size * 1.5, height: size * 1.5 }} />
+    {/* Her Dec 18 call: no halo square behind the wheel (its square edges showed on dark themes); the sphere's own glow is enough. */}
     <Animated.View style={{ position: 'absolute', inset: 0, opacity: spin ? 1 : turn, transform: [{ rotate: turn.interpolate({ inputRange: [0, 1], outputRange: spin ? ['0deg', '360deg'] : ['-60deg', '0deg'] }) }] }}>
       <Svg width={size} height={size} viewBox="0 0 120 120">
         <Circle cx={60} cy={60} r={56} fill="none" stroke={mixColor(ink, 0.55)} strokeWidth={1} />
@@ -72,7 +73,7 @@ export function SignWheel({ sign, size, spin }: { sign: ZodiacSign; size: number
       {/* box-shadow: inset 0 2px 0 rgba(255,255,255,.35) — a crescent of light along the top rim */}
       <View pointerEvents="none" style={{ position: 'absolute', inset: 0, borderRadius: core, boxShadow: 'inset 0 2px 0 rgba(255,255,255,.35)' }} />
       {/* .muse-forecast-wheel-core>*: the glyph svg fills the whole core (width/height 100%), drop-shadow(0 1px 2px rgba(0,0,0,.35)) */}
-      <View style={{ shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 2, shadowOffset: { width: 0, height: 1 } }}><ZodiacGlyph sign={sign} size={core} color="#ffffff" /></View>
+      <View style={{ shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 2, shadowOffset: { width: 0, height: 1 }, transform: [{ translateX: -GLYPH_OFFSET[sign][0] * core / 24 }, { translateY: -GLYPH_OFFSET[sign][1] * core / 24 }] }}><ZodiacGlyph sign={sign} size={core} color="#ffffff" /></View>
     </View>
     </View>
   </View>;

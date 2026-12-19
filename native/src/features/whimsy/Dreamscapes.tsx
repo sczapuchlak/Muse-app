@@ -90,7 +90,7 @@ export function DreamsScreen() {
     <View style={{ flexDirection: 'row', gap: 8 }}><MuseButton height={38} label={submit} disabled={busy || !value.trim() || !d.extrasReady} onPress={onSubmit} style={{ paddingHorizontal: 13 }} /><MuseButton height={38} label="Cancel" onPress={cancel} style={{ paddingHorizontal: 13 }} /></View>
   </View>;
 
-  return <Screen title="Dreamscapes" subtitle="Capture a dream, explore its symbols, and notice the stories that return." back onRefresh={() => void d.retry()}
+  return <Screen title="Dreamscapes" subtitle="Capture a dream, explore its symbols." back onRefresh={() => void d.retry()}
     actions={<MuseButton height={40} accessibilityLabel="Dreamscapes display settings" onPress={() => setDisplay(true)} style={{ width: 40, paddingHorizontal: 0 }}><Icon name="settings" size={17} color={c.text} /></MuseButton>}
     toolbar={<ModuleNav ns="dreams" value={tab} onChange={setTab} tabs={[{ id: 'diary', label: 'Dream Diary', icon: 'journal' }, { id: 'decoder', label: 'Dream Decoder', icon: 'key' }, { id: 'encyclopedia', label: 'Symbol Encyclopedia', icon: 'book' }, { id: 'atlas', label: 'Dream Atlas', icon: 'map' }]} />}>
     {(d.recordsError || d.extrasError || (error && !draft)) ? <View accessibilityRole="alert" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, padding: 12, borderRadius: 14, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceSubtle }}>

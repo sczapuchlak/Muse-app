@@ -70,7 +70,7 @@ export function SessionHistory({ sessions, books, onEdit, onDelete }: { sessions
           <Text style={{ fontFamily: fonts.ui, fontSize: 11.52, lineHeight: 17.28, color: c.cardMuted }}>{rows.length} {rows.length === 1 ? 'session' : 'sessions'} · {minutes(seconds)} · {pages} pages</Text>
         </View>
         <View style={{ gap: 8 }}>
-          <View style={{ height: 46, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, borderRadius: 14, ...pill, backgroundColor: 'rgba(251,250,245,0.9)' }}>
+          <View style={{ height: 46, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, borderRadius: 14, ...pill, backgroundColor: c.surface }}>
             <Icon name="search" size={17} color={c.cardMuted} />
             <TextInput accessibilityLabel="Search sessions" value={query} onChangeText={(v) => { setQuery(v); setLimit(PAGE); }} placeholder="Search titles and notes" placeholderTextColor={c.cardMuted} style={{ flex: 1, fontFamily: fonts.ui, fontSize: 14, color: c.cardInk, paddingVertical: 10 }} />
           </View>

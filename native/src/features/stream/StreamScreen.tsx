@@ -64,7 +64,7 @@ export function StreamScreen() {
   const { theme } = useTheme(), c = theme.c, small = { fontSize: 12.8, color: c.muted };
 
   if (me === undefined) return <Screen title={TITLE} back><Text style={small}>Tuning into the stream…</Text></Screen>;
-  if (me === null || !env) return <Screen title={TITLE} back subtitle="A little window into your friends’ universes. Optional, private first, never a performance.">
+  if (me === null || !env) return <Screen title={TITLE} back subtitle="A little window into your friends’ universes.">
     <EmptyState title="Stream starts with your profile" glyph={<Orbit />} action={<MuseButton primary label="Create my profile" onPress={() => router.push('/profile' as never)} />}>Stream is entirely optional. Create a profile to share little moments with friends you choose. Everything else in Muse stays exactly as private as it is now.</EmptyState>
   </Screen>;
   if (me.participation === 'paused') return <Screen title={TITLE} back subtitle="A little window into your friends’ universes.">
@@ -72,7 +72,7 @@ export function StreamScreen() {
   </Screen>;
 
   return <StreamEnvContext.Provider value={env}>
-    <Screen title={TITLE} back subtitle="A little window into your friends’ universes. Chronological, private first, never a performance." contentGap={16}
+    <Screen title={TITLE} back subtitle="A little window into your friends’ universes." contentGap={16}
       refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(filter); setRefreshing(false); }}>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         <StreamNotifications onOpenPost={(id) => router.setParams({ post: id })} />

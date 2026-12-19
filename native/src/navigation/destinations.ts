@@ -1,5 +1,4 @@
-import { allDestinations } from '@/lib/navigation';
-import { hiddenNavIds } from '@/lib/module-visibility';
+import { useMoreDestinations as useMorePrefs } from './navPrefs';
 
 /**
  * Native routes for Muse's destinations. Labels, icons, groups and descriptions come from the web's
@@ -15,6 +14,9 @@ export const primaryTabs = [
 
 /** Native route for each web destination id; undefined = not yet ported (shown as "On the web"). */
 export const nativeRoutes: Record<string, string | undefined> = {
+  daily: '/',
+  planner: '/planner',
+  journal: '/journal',
   rituals: '/rituals',
   nourish: '/wellness',
   insights: '/insights',
@@ -33,7 +35,7 @@ export const nativeRoutes: Record<string, string | undefined> = {
   settings: '/settings',
 };
 
-const primary = new Set(['daily', 'planner', 'journal']);
-export const moreDestinations = allDestinations
-  .filter((d) => !primary.has(d.id) && !hiddenNavIds.has(d.id))
-  .map((d) => ({ ...d, route: nativeRoutes[d.id] }));
+/** More's list follows her bar and module choices (navPrefs.ts). */
+export function useMoreDestinations() {
+  return useMorePrefs().map((d) => ({ ...d, route: nativeRoutes[d.id] }));
+}

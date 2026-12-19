@@ -10,7 +10,7 @@ import { Text } from '@native/components/Text';
 import { Row } from '@native/components/Controls';
 import { Icon, IconTile } from '@native/components/Icon';
 import type { MuseTone } from '@native/theme/mark';
-import { moreDestinations } from '@native/navigation/destinations';
+import { useMoreDestinations } from '@native/navigation/destinations';
 import { webOrigin as WEB } from '@native/lib/supabase';
 import { MuseAvatar } from '@native/components/MuseAvatar';
 import { useMyProfile } from '@native/features/profile/useMyProfile';
@@ -18,6 +18,7 @@ import { useMyProfile } from '@native/features/profile/useMyProfile';
 /** Everything beyond the three tabs, grouped like the web sidebar (Everyday · Life · Whimsy · Tools). */
 export function MoreScreen() {
   const showStream = useStreamNavigation(useProfile().id);
+  const moreDestinations = useMoreDestinations();
   const groups = ['Everyday', 'Life', 'Whimsy', 'Tools'] as const;
   // ProfileNavIcon / ProfileNavLabel: once you have an identity, the profile row is your portrait (gold ring for the creator) and @username.
   const me = useMyProfile().identity;

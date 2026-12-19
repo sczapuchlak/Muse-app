@@ -118,7 +118,7 @@ export function CosmicForecastCard({ date, today }: { date: string; today: strin
       {!prefs.sign ? (
         <>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><DailyArt kind="forecast" ink={chartOf(theme, 5)} /><View style={{ flex: 1 }}><CardDescription>A small daily discovery, if you like. <Text onPress={() => openModule('/settings')} style={{ color: c.link, textDecorationLine: 'underline' }}>Choose your sign</Text> to begin.</CardDescription></View></View>
-          <View style={{ flexDirection: 'row', justifyContent: 'center', marginTop: 8 }}><GhostButton label="Cosmic Observatory" href="/dreams" /></View>
+          <View style={{ flexDirection: 'row', justifyContent: 'center', marginTop: 8 }}><GhostButton label="The Cosmos" href="/dreams" /></View>
           <View style={{ marginTop: 8 }}>{pref}</View>
         </>
       ) : history ? (
@@ -139,7 +139,7 @@ export function CosmicForecastCard({ date, today }: { date: string; today: strin
           <View style={{ flexDirection: 'row', gap: 8 }}>
             {ready ? <MuseButton label="Read full forecast" selected style={{ flex: 1, minHeight: 40, height: 40 }} onPress={() => openModule('/dreams')} /> : null}
             {result && (result as { status: string }).status === 'error' ? <MuseButton label="Try again" primary style={{ flex: 1, minHeight: 40, height: 40 }} onPress={() => setAttempt((a) => a + 1)} /> : null}
-            <MuseButton label="Cosmic Observatory" style={{ flex: 1, minHeight: 40, height: 40, backgroundColor: 'transparent' }} onPress={() => openModule('/dreams')} />
+            <MuseButton label="The Cosmos" style={{ flex: 1, minHeight: 40, height: 40, backgroundColor: 'transparent' }} onPress={() => openModule('/dreams')} />
           </View>
           {/* .muse-forecast-footer: a rule, then Preferences and the attribution */}
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: 8, paddingTop: 6, borderTopWidth: 1, borderTopColor: c.border }}>

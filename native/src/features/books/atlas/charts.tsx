@@ -77,7 +77,7 @@ export function ActivityBars({ title, sub, note, items, unit = 'count', max: fix
                   {variant === 'area' ? <Polygon points={`${pts[0]!.x},${PLOT} ${pts.map((p) => `${p.x},${p.y}`).join(' ')} ${pts[n - 1]!.x},${PLOT}`} fill={mixColor(c.primary, 0.24)} /> : null}
                   <Polyline points={pts.filter((p) => variant !== 'line' || p.v > 0).map((p) => `${p.x},${p.y}`).join(' ')} fill="none" stroke={variant === 'line' ? c.secondary : c.primary} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
                 </Svg>
-                {pts.map((p, k) => p.v > 0 ? <View key={k} style={{ position: 'absolute', left: p.x - (variant === 'line' ? 4 : 2.5), top: p.y - (variant === 'line' ? 4 : 2.5), width: variant === 'line' ? 8 : 5, height: variant === 'line' ? 8 : 5, borderRadius: 4, backgroundColor: c.pop, boxShadow: '0 0 0 2px rgba(251,250,245,0.9)' }} /> : null)}
+                {pts.map((p, k) => p.v > 0 ? <View key={k} style={{ position: 'absolute', left: p.x - (variant === 'line' ? 4 : 2.5), top: p.y - (variant === 'line' ? 4 : 2.5), width: variant === 'line' ? 8 : 5, height: variant === 'line' ? 8 : 5, borderRadius: 4, backgroundColor: c.pop, boxShadow: `0 0 0 2px ${c.surface}` }} /> : null)}
               </View>
             ) : null}
             {shown && active !== null && plotW ? (

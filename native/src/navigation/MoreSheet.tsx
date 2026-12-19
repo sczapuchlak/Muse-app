@@ -16,15 +16,16 @@ import { tap } from '@native/components/Controls';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { withAlpha } from '@native/theme/ink';
 import { webOrigin } from '@native/lib/supabase';
-import { moreDestinations } from './destinations';
+import { useMoreDestinations } from './destinations';
 
 /**
  * "More" as secondary navigation: a compact bottom sheet over the current screen (which keeps its state and scroll),
  * a four-column grid of Muse's module icons grouped like the web sidebar. Swipe down, tap outside or Close to dismiss.
- * Module visibility follows lib/module-visibility.ts via moreDestinations.
+ * Lists what isn't on the bar and isn't switched off (navigation/navPrefs.ts), plus lib/module-visibility.ts.
  */
 export function MoreSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const showStream = useStreamNavigation(useProfile().id);
+  const moreDestinations = useMoreDestinations();
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
@@ -36,7 +37,7 @@ export function MoreSheet({ visible, onClose }: { visible: boolean; onClose: () 
     onPanResponderMove: (_, g) => { if (g.dy > 0) y.setValue(g.dy); },
     onPanResponderRelease: (_, g) => { if (g.dy > 90 || g.vy > 0.8) close(); else Animated.spring(y, { toValue: 0, useNativeDriver: true }).start(); },
   })).current;
-  const go = (d: (typeof moreDestinations)[number]) => { tap(); onClose(); if (d.route) openModule(d.route); else void Linking.openURL(`${webOrigin}${d.href}`); };
+  const go = (d: ReturnType<typeof useMoreDestinations>[number]) => { tap(); onClose(); if (d.route) openModule(d.route); else void Linking.openURL(`${webOrigin}${d.href}`); };
   const groups = ['Everyday', 'Life', 'Whimsy', 'Tools'] as const;
   const path = usePathname();
   return (

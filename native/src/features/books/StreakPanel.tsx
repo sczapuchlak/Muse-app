@@ -34,6 +34,26 @@ export function Heart({ filled, today = false, size = 24 }: { filled: boolean; t
   );
 }
 
+/**
+ * BooksWow.css: each read day's heart wears a little 9px four-point star at its top right (#fff6cf with a gold glow)
+ * that twinkles three times (muse-heart-spark 2.8s: opacity .4→1, scale .7→1.15 with a 25° turn).
+ */
+function HeartSpark() {
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    let loop: Animated.CompositeAnimation | null = null;
+    void AccessibilityInfo.isReduceMotionEnabled().then((reduce) => {
+      if (reduce) { v.setValue(1); return; }
+      loop = Animated.loop(Animated.sequence([Animated.timing(v, { toValue: 1, duration: 1400, useNativeDriver: true }), Animated.timing(v, { toValue: 0, duration: 1400, useNativeDriver: true })]), { iterations: 3 });
+      loop.start();
+    });
+    return () => loop?.stop();
+  }, [v]);
+  return <Animated.View pointerEvents="none" style={{ position: 'absolute', top: -2, left: 23, opacity: v.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] }), transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1.15] }) }, { rotate: v.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '25deg'] }) }], shadowColor: '#ffd36b', shadowOpacity: 1, shadowRadius: 3, shadowOffset: { width: 0, height: 0 } }}>
+    <Svg width={9} height={9} viewBox="0 0 100 100"><Path d="M50 0L61 39L100 50L61 61L50 100L39 61L0 50L39 39Z" fill="#fff6cf" /></Svg>
+  </Animated.View>;
+}
+
 /** The web's reading-streak panel (ReadingStreak.css, phone layout): count + meta, then the week of hearts. */
 export function StreakPanel({ detail, celebrate, onPress }: { detail: StreakDetail; celebrate: number | null; onPress: () => void }) {
   const { theme } = useTheme();
@@ -64,7 +84,9 @@ export function StreakPanel({ detail, celebrate, onPress }: { detail: StreakDeta
               
               {/* Production's 26px hearts (ReadingStreak.css); today sits in its ring. No sparkle above: the heart already says it (her call). */}
               <View style={{ width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', borderWidth: d.today ? 2 : 0, borderColor: c.pop }}>
+                {d.read ? <View pointerEvents="none" style={{ position: 'absolute', width: 26, height: 22, borderRadius: 13, opacity: 0.7, backgroundColor: withAlpha(c.primary, 0.22), boxShadow: `0 0 12px 6px ${withAlpha(c.primary, 0.3)}` }} /> : null}
                 <Heart filled={d.read} today={d.today && !d.read} size={d.today ? 24 : 26} />
+                {d.read ? <HeartSpark /> : null}
               </View>
               <Text style={{ fontSize: 8.5, lineHeight: 10, letterSpacing: 0.6, fontFamily: fonts.uiSemibold, color: d.today ? c.text : c.muted }}>{new Intl.DateTimeFormat('en-US', { weekday: 'narrow', timeZone: 'UTC' }).format(new Date(`${d.date}T12:00:00Z`))}</Text>
             </View>

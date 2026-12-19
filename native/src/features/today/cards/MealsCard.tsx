@@ -11,6 +11,7 @@ import { useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
 import { CardHeading, DailyCard, GhostButton, ModuleBadge } from '../DailyCard';
 import { EditableText } from '../controls';
+import { useMealTotals } from '../mealTotals';
 
 const DAILY_MEAL_PREVIEW = 2;
 const format = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
@@ -18,14 +19,14 @@ const format = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
 /**
  * components/MealsCard.tsx: Meals. The Wellness badge and Manage beside the title; one row per meal slot (.meal-item: the
  * 0.72rem pink-ink label, then up to two editable meals or an "Add …" field, and "+ N more" past two); the compact daily
- * nutrition total beneath when any meal has nutrition. On a phone the card is under 360px, so (as the web's container
- * rule does) each label sits above its meals. Same Wellness store and meal actions as Muse Web.
+ * nutrition total beneath when any meal has nutrition. Her Dec 18 calls: each label sits on the same line as its meal,
+ * and the nutrition total shows only when switched on in Arrange (off by default). Same Wellness store and meal actions as Muse Web.
  */
 export function MealsCard({ date }: { date: string }) {
   const { theme } = useTheme();
   const c = theme.c;
   const [view, store] = useModule(stores.wellness);
-  const state = view.state;
+  const state = view.state, totals = useMealTotals();
   const plan = `/wellness?tab=plan&date=${date}`;
   const meal = (action: Parameters<typeof store.dispatch>[0]) => store.dispatch(action);
   const add = (slot: MealSlot, title: string) => {
@@ -40,9 +41,9 @@ export function MealsCard({ date }: { date: string }) {
         {mealSlots.map((slot, i) => {
           const meals = mealsFor(state, date, slot);
           return (
-            <View key={slot} style={{ gap: 4, paddingVertical: 4, borderTopWidth: i ? 1 : 0, borderTopColor: c.divider }}>
-              <Text style={{ fontFamily: fonts.uiMedium, fontSize: rem(0.72), color: c.inkPop }}>{mealLabels[slot]}</Text>
-              <View style={{ minWidth: 0 }}>
+            <View key={slot} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 2, borderTopWidth: i ? 1 : 0, borderTopColor: c.divider }}>
+              <Text style={{ width: 70, fontFamily: fonts.uiMedium, fontSize: rem(0.72), color: c.inkPop }}>{mealLabels[slot]}</Text>
+              <View style={{ flex: 1, minWidth: 0 }}>
                 {meals.slice(0, DAILY_MEAL_PREVIEW).map((m) => (
                   <EditableText key={m.id} value={m.title} label={`Edit ${mealLabels[slot].toLowerCase()}`} allowEmpty placeholder={`Add ${slot}`} style={{ fontSize: rem(0.84) }}
                     onSave={(title) => { if (!title.trim()) meal({ kind: 'meal', action: { type: 'assignment/remove', id: m.id } }); else meal({ kind: 'meal', action: { type: 'assignment/save', assignment: { ...m, title, savedMealId: title === m.title ? m.savedMealId : undefined } } }); }} />
@@ -58,7 +59,7 @@ export function MealsCard({ date }: { date: string }) {
           );
         })}
       </View>
-      <CompactNutrition date={date} />
+      {totals ? <CompactNutrition date={date} /> : null}
     </DailyCard>
   );
 }

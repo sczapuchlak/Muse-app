@@ -417,10 +417,10 @@ export function BooksDashboard({ records, today, reload, onTab }: { records: Whi
 
       {/* 4 · Currently reading — the web's Reading Desk: the current read featured, the rest below */}
       <Card>
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, marginBottom: 6 }}>
-          <View style={{ alignSelf: 'center' }}><IconTile name="openbook" size={30} tone={5} /></View>
-          <Text style={{ fontFamily: fonts.editorial, fontSize: 22, color: theme.c.cardInk }}>Currently reading</Text>
-          {reading.length ? <Text style={{ fontFamily: fonts.editorialItalic, fontSize: 15, color: theme.c.cardMuted }}>{reading.length} {reading.length === 1 ? 'book' : 'books'}</Text> : null}
+        {/* Title centred on its icon (her Dec 18 note: it sat high); the count keeps the title's baseline. */}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 }}>
+          <IconTile name="openbook" size={30} tone={5} />
+          <Text style={{ fontFamily: fonts.editorial, fontSize: 22, lineHeight: 26, color: theme.c.cardInk }}>Currently reading{reading.length ? <Text style={{ fontFamily: fonts.editorialItalic, fontSize: 15, color: theme.c.cardMuted }}>{'  '}{reading.length} {reading.length === 1 ? 'book' : 'books'}</Text> : null}</Text>
         </View>
         <ReadingTimerCard books={books} sessions={sessions} onBooks={reload} />
         {reading[0] ? <FeaturedRead book={reading[0]} sessions={sessions} running={timer.timer?.bookId === reading[0].id} onStart={() => { if (!timer.timer && timer.loaded) void startTimer(reading[0]!, sessions, today, timeZone, reload); }} onLog={() => setLogBook(reading[0]!)} onMore={() => setMoveBook(reading[0]!)} /> : null}

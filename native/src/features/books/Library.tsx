@@ -150,6 +150,11 @@ export function RatingStars({ value, size = 11 }: { value: number; size?: number
   return <View style={{ flexDirection: 'row', gap: 1 }} accessibilityLabel={`${value} of 5 stars`}>{[1, 2, 3, 4, 5].map((n) => <Text key={n} style={{ fontSize: size, lineHeight: size + 2, color: value >= n - 0.25 ? theme.c.pop : value >= n - 0.75 ? withAlpha(theme.c.pop, 0.55) : withAlpha(theme.c.muted, 0.35) }}>★</Text>)}</View>;
 }
 
+let touchedRow: string | null = null;
+const touchedListeners = new Set<() => void>();
+const subscribeTouched = (l: () => void) => { touchedListeners.add(l); return () => { touchedListeners.delete(l); }; };
+const touchRow = (id: string) => { if (touchedRow === id) return; touchedRow = id; touchedListeners.forEach((l) => l()); };
+
 /** Library V2 list row: cover + title/author, status pill, rating, progress, date. Two lines on a phone. */
 const LibraryRow = memo(function LibraryRow({ item, sessions, onOpen, selected }: { item: CanonicalItem; sessions: readonly ReadingSession[]; onOpen: (i: CanonicalItem) => void; selected?: boolean }) {
   const { theme } = useTheme();
@@ -163,12 +168,12 @@ const LibraryRow = memo(function LibraryRow({ item, sessions, onOpen, selected }
   const c = theme.c;
   const cink = c.cardInk;
   const water = [c.water1, c.water2, c.waterHighlight, c.water3] as const;
-  // Held is our own state, not Pressable's `pressed`: the outline stays for as long as the finger is down (her ask),
-  // and a long hold or a small wobble doesn't drop it.
-  const [held, setHeld] = React.useState(false);
+  // The outline belongs to the last row you touched, like the web's focus ring: it appears the moment a finger lands,
+  // stays while you hold and scroll, and stays after you let go, until you touch another book (her Dec 18 ask).
+  const held = useSyncExternalStore(subscribeTouched, () => touchedRow === item.id, () => false);
   return (
     <Pressable accessibilityRole="button" accessibilityState={selected === undefined ? undefined : { selected }} onPress={() => { tap(); onOpen(item); }}
-      onPressIn={() => setHeld(true)} onPressOut={() => setHeld(false)} onLongPress={() => undefined} delayLongPress={60000} pressRetentionOffset={{ top: 40, bottom: 40, left: 40, right: 40 }}
+      onPressIn={() => touchRow(item.id)} onLongPress={() => undefined} delayLongPress={60000} pressRetentionOffset={{ top: 40, bottom: 40, left: 40, right: 40 }}
       style={() => ({ paddingTop: 8, paddingBottom: 8, paddingLeft: 10, paddingRight: 16, gap: 8, borderRadius: 16, borderWidth: 1,
         // .muse-lib-row:hover (a touch on iPhone): the edge takes the book's status colour and the row eases 2px right.
         borderColor: selected ? c.primary : held ? STATUS_COLOR[t].tone : withAlpha(cink, 0.1), backgroundColor: withAlpha(cink, selected ? 0.07 : 0.04), transform: [{ translateX: held ? 2 : 0 }] })}>

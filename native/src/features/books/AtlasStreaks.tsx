@@ -180,15 +180,16 @@ export function AtlasStreaks({ sessions, goals = [], today, onSaved }: { session
 
       {/* .muse-streaks-runs */}
       <Panel gap={12}>
-        <Text accessibilityRole="header" style={{ fontFamily: fonts.uiBold, fontSize: 14, lineHeight: 21, color: ink, marginTop: 4, marginBottom: 14 }}>Longest runs</Text>
+        <Text accessibilityRole="header" style={{ fontFamily: fonts.ui, fontSize: 17.6, lineHeight: 24, color: ink, marginTop: 2, marginBottom: 10 }}>Longest runs</Text>
         {runs.length ? <View style={{ gap: 7 }}>{runs.map((r, i) => (
-          <View key={r.start} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 36 }}>
-            <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: mixColor(c.primary, 0.16), alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontFamily: fonts.uiBold, fontSize: 12.48, color: ink }}>{i + 1}</Text></View>
-            <View style={{ width: 55, height: 10, borderRadius: 999, backgroundColor: mixColor(ink, 0.09), overflow: 'hidden' }}>
-              <LinearGradient colors={[c.pop, c.primary, c.secondary]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ width: `${Math.max(8, Math.round((100 * r.length) / topRun))}%`, height: 10, borderRadius: 999 }} />
+          <View key={r.start} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 40 }}>
+            {/* Her Dec 18 reference: the bar takes the free width, the count sits right after it, the dates hug the right edge. */}
+            <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: mixColor(c.primary, 0.16), alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontFamily: fonts.uiSemibold, fontSize: 14, color: ink }}>{i + 1}</Text></View>
+            <View style={{ flex: 1, minWidth: 40, height: 12, borderRadius: 999, backgroundColor: mixColor(ink, 0.09), overflow: 'hidden' }}>
+              <LinearGradient colors={[c.pop, c.primary, c.secondary]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ width: `${Math.max(8, Math.round((100 * r.length) / topRun))}%`, height: 12, borderRadius: 999 }} />
             </View>
-            <Text style={{ width: 34, fontFamily: fonts.editorialSemibold, fontSize: 14.4, lineHeight: 21.6, color: ink, fontVariant: ['tabular-nums'] }}>{r.length}d</Text>
-            <Text style={{ flex: 1, textAlign: 'right', fontFamily: fonts.ui, fontSize: 11.2, lineHeight: 16.8, color: muted }}>{r.length === 1 ? short(r.start) : `${short(r.start)} – ${shortYear(r.end)}`}{r.end === today || r.end === shiftDate(today, -1) ? ' · ongoing' : ''}</Text>
+            <Text style={{ minWidth: 30, fontFamily: fonts.editorialBold, fontSize: 17.6, lineHeight: 22, color: ink, fontVariant: ['tabular-nums'] }}>{r.length}d</Text>
+            <Text numberOfLines={1} style={{ flexShrink: 0, maxWidth: '58%', textAlign: 'right', fontFamily: fonts.ui, fontSize: 12.5, lineHeight: 17, color: muted }}>{r.length === 1 ? short(r.start) : `${short(r.start)} – ${shortYear(r.end)}`}{r.end === today || r.end === shiftDate(today, -1) ? ' · ongoing' : ''}</Text>
           </View>))}</View> : <Text style={{ fontFamily: fonts.ui, fontSize: 11.52, color: muted }}>Your first saved session starts the count.</Text>}
       </Panel>
 
@@ -233,7 +234,7 @@ function GoalHistory({ sessions, goals, today, onSaved }: { sessions: ReadingSes
   const read = useMemo(() => { try { return new Set(readingDates(sessions)); } catch { return new Set(sessions.filter((s) => (s.pages ?? 0) > 0 || s.activeSegments.length > 0).map((s) => s.date)); } }, [sessions]);
   const detail = useMemo(() => goalStreak(goal, seconds, read, today), [goal, seconds, read, today]);
   const months = useMemo(() => monthlyConsistency(goal, seconds, read, today, 12), [goal, seconds, read, today]);
-  const box = { borderRadius: 22, borderWidth: 1, borderColor: c.border, backgroundColor: 'rgba(251,250,245,0.9)', padding: 14 } as const;
+  const box = { borderRadius: 22, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, padding: 14 } as const;
   const sheetEl = sheet ? <DailyGoalSheet goals={goals} today={today} onClose={() => setSheet(false)} onSaved={() => { setSheet(false); onSaved?.(); }} /> : null;
   // .muse-goalhist-empty: one glass card, words on the left, Production's ordinary primary button on the right.
   if (!goal) return (
@@ -253,7 +254,7 @@ function GoalHistory({ sessions, goals, today, onSaved }: { sessions: ReadingSes
   // then the four stats (3px primary top edge) over the twelve month bars.
   const card = (children: React.ReactNode, key: string) => (
     <LinearGradient key={key} colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{ borderRadius: 22, padding: 1 }}>
-      <View style={{ borderRadius: 21, backgroundColor: 'rgba(251,250,245,0.9)', padding: 12, gap: 10 }}>{children}</View>
+      <View style={{ borderRadius: 21, backgroundColor: c.surface, padding: 12, gap: 10 }}>{children}</View>
     </LinearGradient>
   );
   const stat = (label: string, value: number, unit: string) => <View key={label} style={{ width: '48.5%', gap: 1, paddingVertical: 8, paddingHorizontal: 10, borderRadius: 14, borderWidth: 1, borderTopWidth: 3, borderColor: c.border, borderTopColor: c.primary, backgroundColor: mixColor(ink, 0.04) }}>
@@ -281,7 +282,7 @@ function GoalHistory({ sessions, goals, today, onSaved }: { sessions: ReadingSes
           {grid.map((date, i) => { if (!date) return <View key={`e${i}`} style={{ width: CELL, height: CELL, borderRadius: CELL / 2, backgroundColor: i < offset ? mixColor(ink, 0.06) : 'transparent' }} />; const t = targetOn(goal, date), met = detail.metDays.has(date), did = read.has(date), state = date > today ? 'future' : met ? 'met' : did ? 'read' : 'none'; return (
             <View key={date} style={{ width: CELL, height: CELL, borderRadius: CELL / 2, padding: date === today ? 0 : 0, opacity: state === 'future' ? 0.35 : t === null ? 0.55 : 1,
               // today: the pop outline 2px outside the day (outline-offset:2px)
-              ...(date === today ? { boxShadow: `0 0 0 2px rgba(251,250,245,0.95), 0 0 0 4px ${c.pop}` } : state === 'met' ? { boxShadow: `0 0 0 1px rgba(255,255,255,0.6), 0 0 8px ${mixColor(c.primary, 0.5)}` } : null) }}>
+              ...(date === today ? { boxShadow: `0 0 0 2px ${c.surface}, 0 0 0 4px ${c.pop}` } : state === 'met' ? { boxShadow: `0 0 0 1px rgba(255,255,255,0.6), 0 0 8px ${mixColor(c.primary, 0.5)}` } : null) }}>
               <View accessibilityLabel={`${date}: ${Math.floor(minutesOn(seconds, date))} min${t ? ` of ${t}` : ''}`} style={{ flex: 1, borderRadius: CELL / 2, borderWidth: 2, alignItems: 'center', justifyContent: 'center', overflow: 'hidden',
                 borderColor: state === 'met' ? '#120c1f' : state === 'read' ? c.primary : 'transparent', backgroundColor: state === 'met' ? c.primary : mixColor(ink, 0.06) }}>
                 {state === 'read' ? <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: '50%', backgroundColor: mixColor(c.primary, 0.38) }} /> : null}
