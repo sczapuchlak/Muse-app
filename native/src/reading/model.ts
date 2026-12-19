@@ -1,6 +1,6 @@
 import type { Book, ReadingSession } from '@/lib/whimsy/models';
 import type { ReadingTimer } from '@/lib/whimsy/books';
-import { bookPosition, timerSeconds } from '@/lib/whimsy/books';
+import { bookPosition, featuredReadingBook, timerSeconds } from '@/lib/whimsy/books';
 import { streakDetail } from '@/lib/whimsy/reading-streak';
 import { todayInTimeZone } from '@/lib/dates';
 import { sessionSeconds } from '@/lib/whimsy/reading-stats';
@@ -35,14 +35,21 @@ export function readTimeLabel(seconds: number) {
 export function readingURL(scheme: string, bookId: string, mode: 'continue' | 'open', sessionId?: string) {
   return `${scheme}:///reading/${encodeURIComponent(bookId)}?mode=${mode}${sessionId ? `&session=${encodeURIComponent(sessionId)}` : ''}`;
 }
+/**
+ * The widget's book, one rule (Stephanie, 2026-12-18): the book being timed; else the book you most recently read;
+ * else the Bookshelf card's book (its featured pick, or the first current read). `preferred` is the Bookshelf pick.
+ */
 export function chooseReadingBook(books: readonly Book[], sessions: readonly ReadingSession[], timer: ReadingTimer | null, preferred: string | null) {
-  const eligible = books.filter(b => b.status === 'reading' && !b.archivedAt);
   const active = timer && books.find(b => b.id === timer.bookId && !b.archivedAt);
   if (active) return active;
-  const selected = eligible.find(b => b.id === preferred);
-  if (selected) return selected;
-  const recency = (b: Book) => [b.startedOn ?? '', b.positionDate ?? '', ...sessions.filter(s => s.bookId === b.id).map(s => s.date)].sort().at(-1) ?? '';
-  return eligible.sort((a,b) => recency(b).localeCompare(recency(a)) || a.title.localeCompare(b.title) || a.id.localeCompare(b.id))[0] ?? null;
+  const eligible = books.filter(b => b.status === 'reading' && !b.archivedAt);
+  const when = (s: ReadingSession) => `${s.date}|${s.activeSegments.at(-1)?.end ?? s.positionRecordedAt ?? s.createdAt}`;
+  let latest: { book: Book; key: string } | null = null;
+  for (const s of sessions) {
+    const book = eligible.find(b => b.id === s.bookId);
+    if (book && (!latest || when(s) > latest.key)) latest = { book, key: when(s) };
+  }
+  return latest?.book ?? featuredReadingBook(books, preferred);
 }
 export function readingSnapshot(books: readonly Book[], sessions: ReadingSession[], timer: ReadingTimer | null, preferred: string | null, today: string, scheme: string): ReadingSnapshot {
   const b = chooseReadingBook(books, sessions, timer, preferred);

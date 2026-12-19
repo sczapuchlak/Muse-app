@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { HStack, VStack, ZStack, Text, Image, Link, Spacer, RoundedRectangle, Circle, Rectangle, Capsule } from '@expo/ui/swift-ui';
-import { font, foregroundStyle, frame, padding, lineLimit, background, containerBackground, widgetURL, monospacedDigit, accessibilityLabel, privacySensitive, strokeBorder, shadow, clipShape, kerning, minimumScaleFactor, offset, resizable, aspectRatio, widgetAccentedRenderingMode, activityBackgroundTint } from '@expo/ui/swift-ui/modifiers';
+import { font, foregroundStyle, frame, padding, lineLimit, background, containerBackground, widgetURL, monospacedDigit, accessibilityLabel, privacySensitive, strokeBorder, shadow, clipShape, kerning, minimumScaleFactor, offset, resizable, aspectRatio, widgetAccentedRenderingMode, activityBackgroundTint, multilineTextAlignment } from '@expo/ui/swift-ui/modifiers';
 import { createWidget, createLiveActivity, type WidgetEnvironment, type LiveActivityEnvironment } from 'expo-widgets';
 import type { ReadingSnapshot, ReadingActivitySnapshot } from './model';
 
@@ -209,7 +209,7 @@ export function ReadingActivityView(p: ReadingActivitySnapshot, e: LiveActivityE
   const status = e.isStale ? 'Open Muse to check this sitting' : `${paused ? 'Paused' : p.audiobook ? 'Listening' : 'Reading'} · ${p.title}`;
 
   const clock = (size: number, width?: number) => {
-    const mods = [serif(size), foregroundStyle(clockInk), monospacedDigit(), lineLimit(1), minimumScaleFactor(0.6), shadow({ radius: 6, color: '#ff4fa840' }), ...(width ? [frame({ width, alignment: 'trailing' as const })] : [])];
+    const mods = [serif(size), foregroundStyle(clockInk), monospacedDigit(), lineLimit(1), minimumScaleFactor(0.6), shadow({ radius: 6, color: '#ff4fa840' }), ...(width ? [multilineTextAlignment('trailing'), frame({ width, alignment: 'trailing' as const })] : [])];
     return paused ? <Text modifiers={mods}>{p.pausedClock}</Text> : <Text date={new Date(p.origin)} dateStyle="timer" modifiers={mods} />;
   };
   const cover = (w: number, h: number, r: number, line = 2) => <ZStack modifiers={[frame({ width: w, height: h }), shadow({ radius: 6, color: '#ff4fa870' })]}>
@@ -268,8 +268,10 @@ export function ReadingActivityView(p: ReadingActivitySnapshot, e: LiveActivityE
     banner,
     bannerSmall: <HStack spacing={8} modifiers={[padding({ all: 8 })]}>{cover(24, 34, 4, 1.5)}<VStack alignment="leading" spacing={0}><Text modifiers={[sans(10), foregroundStyle(muted), lineLimit(1)]}>{status}</Text>{clock(20)}</VStack><Spacer />{flame(16)}</HStack>,
     // Dynamic Island, compact: the framed cover and the title by the camera, the rainbow clock on the other side.
-    compactLeading: <HStack spacing={6} modifiers={[padding({ leading: 6 })]}>{cover(20, 27, 4, 1.5)}<Text modifiers={[sans(11, 'Semibold'), foregroundStyle(ink), lineLimit(1), frame({ maxWidth: 74, alignment: 'leading' })]}>{p.title}</Text>{star(7, '#ffc6d9', 0, -5)}</HStack>,
-    compactTrailing: <HStack spacing={4}>{star(6, '#e7a6ff', 0, -6)}{star(8, gold, 0, 4)}{clock(15, 58)}</HStack>,
+        // Compact: title as long as the space beside the camera allows, sparkles filling toward the camera on both sides,
+    // and the timer flush to the right edge.
+    compactLeading: <HStack spacing={5} modifiers={[padding({ leading: 6 })]}>{cover(20, 27, 4, 1.5)}<Text modifiers={[sans(11, 'Semibold'), foregroundStyle(ink), lineLimit(1), frame({ maxWidth: 92, alignment: 'leading' })]}>{p.title}</Text>{star(7, '#ffc6d9', 0, -5)}{star(5, '#7fe7ff', 0, 5)}{star(6, gold, 0, -2)}</HStack>,
+    compactTrailing: <HStack spacing={3} modifiers={[padding({ trailing: 4 })]}>{star(5, '#ff9fd0', 0, 5)}{star(6, '#e7a6ff', 0, -6)}{star(8, gold, 0, 4)}{clock(15, 58)}</HStack>,
     minimal: cover(18, 24, 4, 1.5),
     // Expanded: a scatter of stars either side of the camera, in the space above the content.
     expandedLeading: <HStack spacing={10} modifiers={[padding({ leading: 14, top: 6 })]}>{star(11, gold, 0, 6)}{star(7, '#ffc6d9', 0, -4)}{star(9, '#e7a6ff', 0, 8)}{star(5, '#fff6ed', 0, -2)}</HStack>,

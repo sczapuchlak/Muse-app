@@ -15,11 +15,13 @@ test('widget uses existing saved position; unknown totals stay unknown; metadata
  assert.equal(snapshot([book('a',{totalPages:undefined})]).percent,null);
  assert.equal(snapshot([book('a',{currentPage:999})]).page,317);
 });
-test('active timer wins, then selected current title, then recent reading; archived/completed titles never become fallback',()=>{
+test('active timer wins, then the most recently read title, then the Bookshelf pick; archived/completed titles never become fallback',()=>{
  const books=[book('a',{startedOn:'2026-12-01'}),book('b',{startedOn:'2026-12-17'}),book('c',{archivedAt:'now'}),book('d',{status:'finished'})];
  assert.equal(snapshot(books,[],timer(),'b').bookId,'a');
  assert.equal(snapshot(books,[],null,'a').bookId,'a');
- assert.equal(snapshot(books).bookId,'b');
+ assert.equal(snapshot(books).bookId,'a'); // Bookshelf's first current read
+ assert.equal(snapshot(books,[],null,'b').bookId,'b'); // Bookshelf's featured pick
+ assert.equal(snapshot(books,[session('2026-12-18',{bookId:'b'})],null,'a').bookId,'b'); // last read beats the pick
  assert.equal(snapshot(books,[session('2026-12-18')]).bookId,'a');
  assert.equal(snapshot([books[2],books[3]]).empty,true);
 });

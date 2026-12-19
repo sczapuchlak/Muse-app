@@ -24,7 +24,7 @@ export function ReadingSurfaces() {
   },[id]);
   useEffect(()=>{
     if(PREVIEW || !books.records || !timer.loaded || books.loading || selection?.owner!==id)return;
-    void publishReadingSurfaces({books:books.records.books,sessions:books.records.sessions,timer:timer.timer,preferred:selection.bookId,timeZone,scope:`${readingScheme()}.${id}`});
+    void publishReadingSurfaces({books:books.records.books,sessions:books.records.sessions,timer:timer.timer,preferred:books.records.widgets.find(w=>w.experience==='bookshelf')?.featuredBookId??null,timeZone,scope:`${readingScheme()}.${id}`});
   },[id,timeZone,today,books.records,books.loading,timer.timer,timer.loaded,selection]);
   return null;
 }
