@@ -64,6 +64,7 @@ function html(n, parent = 'ZStack') {
     if (m.name === 'offset') css += `transform:translate(${a.x ?? 0}px,${a.y ?? 0}px);`;
     if (m.name === 'monospacedDigit') css += 'font-variant-numeric:tabular-nums;';
     if (m.name === 'opacity') css += `opacity:${a};`;
+    if (m.name === 'layoutPriority') css += 'flex-shrink:0;overflow:visible;max-width:none;';
     if (m.name === 'lineLimit') css += a === 1 ? 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;' : `display:-webkit-box;-webkit-line-clamp:${a};-webkit-box-orient:vertical;overflow:hidden;`;
   }
   if (radius) css += `border-radius:${radius};`;

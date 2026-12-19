@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { HStack, VStack, ZStack, Text, Image, Link, Spacer, RoundedRectangle, Circle, Rectangle, Capsule } from '@expo/ui/swift-ui';
-import { font, foregroundStyle, frame, padding, lineLimit, background, containerBackground, widgetURL, monospacedDigit, accessibilityLabel, privacySensitive, strokeBorder, shadow, clipShape, kerning, minimumScaleFactor, offset, resizable, aspectRatio, widgetAccentedRenderingMode, activityBackgroundTint, multilineTextAlignment } from '@expo/ui/swift-ui/modifiers';
+import { font, foregroundStyle, frame, padding, lineLimit, background, containerBackground, widgetURL, monospacedDigit, accessibilityLabel, privacySensitive, strokeBorder, shadow, clipShape, kerning, minimumScaleFactor, offset, resizable, aspectRatio, widgetAccentedRenderingMode, activityBackgroundTint, multilineTextAlignment, layoutPriority } from '@expo/ui/swift-ui/modifiers';
 import { createWidget, createLiveActivity, type WidgetEnvironment, type LiveActivityEnvironment } from 'expo-widgets';
 import type { ReadingSnapshot, ReadingActivitySnapshot } from './model';
 
@@ -210,12 +210,12 @@ export function ReadingActivityView(p: ReadingActivitySnapshot, e: LiveActivityE
 
   const clock = (size: number, width?: number) => {
     // A live timer only ticks every second as plain one-colour text; a gradient (tested on device 2026-12-19), glow or
-    // shrink-to-fit makes iOS redraw it as a picture about every 15 seconds. Running clock: solid blue-violet
-    // (Stephanie's pick; the light-blue star '#7fe7ff' is the alternative). The paused, static clock keeps the rainbow.
-    const fit = width ? [multilineTextAlignment('trailing'), frame({ width, alignment: 'trailing' as const })] : [];
+    // shrink-to-fit makes iOS redraw it as a picture about every 15 seconds. Running clock: solid light blue,
+    // the sparkle colour '#7fe7ff' (Stephanie's pick). The paused, static clock keeps the rainbow.
+    const fit = width ? [multilineTextAlignment('trailing'), frame({ width, alignment: 'trailing' as const })] : [layoutPriority(1)];
     return paused
       ? <Text modifiers={[serif(size), foregroundStyle(clockInk), monospacedDigit(), lineLimit(1), minimumScaleFactor(0.6), ...fit]}>{p.pausedClock}</Text>
-      : <Text date={new Date(p.origin)} dateStyle="timer" modifiers={[serif(size), foregroundStyle('#8f86ff'), monospacedDigit(), lineLimit(1), ...fit]} />;
+      : <Text date={new Date(p.origin)} dateStyle="timer" modifiers={[serif(size), foregroundStyle('#7fe7ff'), monospacedDigit(), lineLimit(1), ...fit]} />;
   };
   const cover = (w: number, h: number, r: number, line = 2) => <ZStack modifiers={[frame({ width: w, height: h }), shadow({ radius: 6, color: '#ff4fa870' })]}>
     {p.cover
@@ -263,7 +263,7 @@ export function ReadingActivityView(p: ReadingActivitySnapshot, e: LiveActivityE
     <HStack modifiers={[frame({ maxWidth: Infinity, maxHeight: Infinity, alignment: 'topTrailing' }), padding({ top: 5, trailing: 12 })]}>{sparkle(8)}</HStack>
     <HStack spacing={10} modifiers={[padding({ horizontal: 16, vertical: 14 })]}>
       {cover(42, 48, 8)}
-      <VStack alignment="leading" spacing={0} modifiers={[frame({ maxWidth: Infinity, alignment: 'leading' })]}>{title}<HStack spacing={10}>{clock(32)}<Spacer minLength={0} />{controls(31)}</HStack></VStack>
+      <VStack alignment="leading" spacing={0} modifiers={[frame({ maxWidth: Infinity, alignment: 'leading' })]}>{title}<HStack spacing={10}>{clock(32)}<Spacer minLength={0} /><HStack spacing={4}>{star(7, '#ffc6d9', 0, -6)}{star(5, '#7fe7ff', 0, 6)}{star(8, gold, 0, -1)}{star(5, '#e7a6ff', 0, 7)}</HStack><Spacer minLength={0} />{controls(31)}</HStack></VStack>
       {divider(40)}
       {flame(26)}
     </HStack>
