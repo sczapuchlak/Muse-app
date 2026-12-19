@@ -4,7 +4,7 @@
  * typeId = key). Keys are stable: they are saved in rituals and in health_daily_metrics.metric.
  */
 export type HealthGroup='Activity'|'Workouts'|'Mind & sleep'|'Nutrition';
-export type HealthUnit='steps'|'mi'|'kcal'|'min'|'hr'|'floors'|'g'|'mg'|'mL'|'sessions';
+export type HealthUnit='steps'|'mi'|'kcal'|'min'|'hr'|'floors'|'g'|'mg'|'oz'|'sessions';
 export type HealthType={key:string;label:string;unit:HealthUnit;group:HealthGroup;/** Counts fit weekly targets; minutes fit duration rituals. */kind:'count'|'quantity'|'duration'};
 
 /** Workout families, read from Apple Health workouts (any device or app that saves workouts to Health). */
@@ -27,7 +27,7 @@ const base:HealthType[]=[
  {key:'daylight',label:'Time in daylight',unit:'min',group:'Activity',kind:'duration'},
  {key:'mindful',label:'Mindful minutes',unit:'min',group:'Mind & sleep',kind:'duration'},
  {key:'sleep',label:'Sleep',unit:'hr',group:'Mind & sleep',kind:'quantity'},
- {key:'water',label:'Water',unit:'mL',group:'Nutrition',kind:'quantity'},
+ {key:'water',label:'Water',unit:'oz',group:'Nutrition',kind:'quantity'},
  {key:'protein',label:'Protein',unit:'g',group:'Nutrition',kind:'quantity'},
  {key:'calories',label:'Calories eaten',unit:'kcal',group:'Nutrition',kind:'quantity'},
  {key:'carbs',label:'Carbs',unit:'g',group:'Nutrition',kind:'quantity'},
@@ -53,5 +53,5 @@ export function healthTypesFor(ritualType:string){
  return [];
 }
 /** Sensible first goal when a type is picked for a check-off ritual. */
-export const defaultHealthGoal:Record<string,number>={steps:10000,distance:2,activeEnergy:400,exerciseMinutes:30,standHours:12,flights:10,daylight:30,mindful:10,sleep:7,water:2000,protein:100,calories:2000,carbs:200,fat:60,fiber:25,sugar:25,caffeine:200};
+export const defaultHealthGoal:Record<string,number>={steps:10000,distance:2,activeEnergy:400,exerciseMinutes:30,standHours:12,flights:10,daylight:30,mindful:10,sleep:7,water:64,protein:100,calories:2000,carbs:200,fat:60,fiber:25,sugar:25,caffeine:200};
 export const healthGoalFor=(key:string)=>defaultHealthGoal[key]??(key.startsWith('workout:')?20:1);

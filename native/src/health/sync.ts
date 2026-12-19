@@ -128,7 +128,8 @@ async function fillWater(health: HealthDay[]) {
   const settings = view.state.waterSettings ?? defaultWaterSettings;
   for (const h of health) {
     const day = view.state.water.find((w) => w.date === h.date), unit = day?.unit ?? settings.unit;
-    const amount = unit === 'oz' ? Math.round((h.value / ML_PER_OZ) * 10) / 10 : Math.round(h.value);
+    // Health water arrives in US fluid ounces (healthkit.ts); a day logged in mL is converted.
+    const amount = unit === 'mL' ? Math.round(h.value * ML_PER_OZ) : Math.round(h.value * 10) / 10;
     if (amount > 0 && amount > (day?.total ?? 0) + 0.05) store.dispatch({ kind: 'water', date: h.date, mode: 'set', amount, settings });
   }
 }

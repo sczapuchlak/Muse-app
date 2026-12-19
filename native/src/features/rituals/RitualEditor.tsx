@@ -61,7 +61,9 @@ function Editor({value,view,store,today,onClose,defaultGroup,sources}:Props){
   if(!valid||!view.loaded||view.error)return;
   const recurrence:RitualRecurrence=kind==='weekly'?{kind:'weekly',weekday:days[0]!}:kind==='weekdays'?{kind:'weekdays',weekdays:days}:{kind:'daily'};
   const start=mode==='connected'&&chosenMetric==='water'&&withHistory&&firstWater&&firstWater<startDate?firstWater:startDate;
-  const connection=nextConnection(initial?today:start);
+  // Apple Health fills history back to the ritual's start date (Stephanie, 2026-12-19); your own check-offs still win.
+  // Other connections start today on an existing ritual, so they never rewrite days you logged by hand.
+  const connection=nextConnection(initial&&chosenMetric!=='health'?today:start);
   if(initial?.connection&&!canChangeConnection&&JSON.stringify({...initial.connection,since:''})!==JSON.stringify(connection?{...connection,since:''}:null))return;
   store.dispatch({type:'ritual/save',ritual:{...initial,id,name:name.trim(),emoji,groupId,type,goal:type==='checkbox'||type==='category'?1:Number(goal),unit:type==='duration'?'min':type==='weekly-target'?'times':type==='checkbox'?'check-in':type==='category'?'category':unit.trim(),startDate:start,createdAt:initial?.createdAt??new Date().toISOString(),recurrence,timesPerWeek:kind==='times'&&type!=='weekly-target'&&type!=='category'?times:null,connection,...(type==='category'?{categories:categories.map(c=>({...c,label:c.label.trim()}))}:{})}});
   const comparable=(c:RitualConnection|null|undefined)=>JSON.stringify(c?{...c,since:''}:null);

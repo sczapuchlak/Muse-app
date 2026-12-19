@@ -34,7 +34,7 @@ const QUANTITY: Record<string, { id: string; unit: string; cumulative: true; sca
   exerciseMinutes: { id: 'HKQuantityTypeIdentifierAppleExerciseTime', unit: 'min', cumulative: true },
   flights: { id: 'HKQuantityTypeIdentifierFlightsClimbed', unit: 'count', cumulative: true },
   daylight: { id: 'HKQuantityTypeIdentifierTimeInDaylight', unit: 'min', cumulative: true },
-  water: { id: 'HKQuantityTypeIdentifierDietaryWater', unit: 'mL', cumulative: true },
+  water: { id: 'HKQuantityTypeIdentifierDietaryWater', unit: 'fl_oz_us', cumulative: true }, // US fluid ounces, like Muse's water log
   protein: { id: 'HKQuantityTypeIdentifierDietaryProtein', unit: 'g', cumulative: true },
   calories: { id: 'HKQuantityTypeIdentifierDietaryEnergyConsumed', unit: 'kcal', cumulative: true },
   carbs: { id: 'HKQuantityTypeIdentifierDietaryCarbohydrates', unit: 'g', cumulative: true },
