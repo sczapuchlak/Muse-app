@@ -91,11 +91,13 @@ export function syncHealth(): Promise<void> {
       const gone = state.days.filter((d) => inWindow(d) && !fresh.some((f) => f.date === d.date && f.metric === d.metric));
       const days = [...state.days.filter((d) => !inWindow(d)), ...fresh].sort((a, b) => a.date.localeCompare(b.date) || a.metric.localeCompare(b.metric));
       publish({ days, lastSync: new Date().toISOString() });
+      if (__DEV__) console.log('[health] read', from, '→', to, JSON.stringify(fresh.filter((d) => d.metric === 'steps' && d.date >= shift(to, -2)).map((d) => [d.date, d.value, d.sources])));
       await persist();
       if (state.water) await withTimeout(fillWater(fresh.filter((d) => d.metric === 'water')), 20_000, 'Updating water');
       // Saving the totals to your account happens after; it never holds up the next read.
       void saveToAccount(fresh, gone).then((saved) => publish({ savedToAccount: saved })).catch(() => publish({ savedToAccount: false }));
     } catch (error) {
+      if (__DEV__) console.log('[health] failed', error instanceof Error ? error.message : error);
       publish({ error: error instanceof Error ? error.message : 'Apple Health could not be read.' });
     } finally {
       if (generation === mine) { publish({ syncing: false }); running = null; }

@@ -34,7 +34,7 @@ function shape(ritual:RitualDefinition,connection:RitualConnection,day:DayMeasur
  return Math.round(day.value*100)/100;
 }
 
-export function derivedValues(ritual:RitualDefinition,sources:ProgressSources,today:string,cache=new Map<string,Map<string,DayMeasure>>(),/** Dates with a stored (manual) entry. */manual?:Set<string>):{values:DerivedValue[];available:boolean;issue?:string}{
+export function derivedValues(ritual:RitualDefinition,sources:ProgressSources,today:string,cache=new Map<string,Map<string,DayMeasure>>(),/** Stored (manual) entries: date → value. */manual?:Map<string,number>):{values:DerivedValue[];available:boolean;issue?:string}{
  const connection=ritual.connection;
  if(!connection||!validConnection(ritual,connection))return {values:[],available:false};
  const key=JSON.stringify(connectionSpec(connection));
@@ -46,9 +46,10 @@ export function derivedValues(ritual:RitualDefinition,sources:ProgressSources,to
   // already exists for that day — manual history always wins before `since`.
   if(day.date>today||!isScheduled(ritual,day.date))continue;
   if(day.date<connection.since&&(connection.metric!=='water'||manual?.has(day.date)))continue;
-  if(connection.metric==='health'&&manual?.has(day.date))continue; // Apple Health: your own check-off for a day always wins.
   const shared=connection.followGoal&&connection.metric==='water'?waterGoalFor(sources,day.date,connection.unit??'oz'):undefined;
   const value=shape(ritual,connection,day,shared),goal=ritual.type==='checkbox'?undefined:shared;
+  // Apple Health: a day you logged yourself keeps your number unless Health's is higher (a check-off always stands).
+  if(connection.metric==='health'&&manual?.has(day.date)&&(manual.get(day.date)??0)>=value)continue;
   if(value>0&&value<=1000000)values.push({ritualId:ritual.id,date:day.date,value,measured:day.value,recordIds:day.recordIds,incomplete:!day.complete,...(goal?{goal}:{})});
  }
  return {values:values.sort((a,b)=>a.date.localeCompare(b.date)),available,issue};
@@ -72,6 +73,6 @@ export function withConnections(state:RitualState,sources:ProgressSources,today:
 export function materializeConnection(ritual:RitualDefinition,sources:ProgressSources,today:string,state?:RitualState){
  return derivedValues(ritual,sources,today,undefined,state?manualDates(state,ritual.id):undefined).values.map(v=>({date:v.date,value:v.value}));
 }
-const manualDates=(state:RitualState,ritualId:string)=>new Set(state.entries.filter(e=>e.ritualId===ritualId&&!e.derived).map(e=>e.date));
+const manualDates=(state:RitualState,ritualId:string)=>new Map(state.entries.filter(e=>e.ritualId===ritualId&&!e.derived).map(e=>[e.date,Number(e.value)||0] as const));
 /** Earliest day with recorded water intake (connecting water can include history from here). */
 export const firstWaterDay=(sources:ProgressSources)=>sources.wellness?.water.filter(d=>(d.total??0)>0).map(d=>d.date).sort()[0];

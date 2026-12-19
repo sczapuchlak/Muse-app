@@ -14,11 +14,12 @@ test('Apple Health: a check-off ritual is done on days Health meets the goal; no
  assert.notEqual(rituals.ritualCell(view.state,r,'2026-12-03','2026-12-05').status,'complete','under the goal is not done');
  assert.equal(rituals.ritualCell(view.state,r,'2026-12-04','2026-12-05').status,'unknown','no Health data is never a miss');
 });
-test('Apple Health: your own entry for a day wins over Health',()=>{
+test('Apple Health: the higher of your own entry and Health wins for a day',()=>{
  const r=ritual({type:'duration',goal:20,unit:'min',connection:{metric:'health',typeId:'workout:walking',since:'2026-12-01'}});
- const state={groups:[group],rituals:[r],entries:[{id:'m',ritualId:'r1',date:'2026-12-02',value:5,updatedAt:'x'}],celebratedMilestones:[],connectionsEnabled:true};
- const view=connections.withConnections(state,health([{date:'2026-12-02',metric:'workout:walking',value:35},{date:'2026-12-03',metric:'workout:walking',value:25}]),'2026-12-05');
- assert.equal(view.state.entries.find(e=>e.date==='2026-12-02').value,5);
+ const state={groups:[group],rituals:[r],entries:[{id:'m',ritualId:'r1',date:'2026-12-02',value:5,updatedAt:'x'},{id:'n',ritualId:'r1',date:'2026-12-04',value:50,updatedAt:'x'}],celebratedMilestones:[],connectionsEnabled:true};
+ const view=connections.withConnections(state,health([{date:'2026-12-02',metric:'workout:walking',value:35},{date:'2026-12-03',metric:'workout:walking',value:25},{date:'2026-12-04',metric:'workout:walking',value:30}]),'2026-12-05');
+ assert.equal(view.state.entries.find(e=>e.date==='2026-12-02').value,35,'Health is higher: Health');
+ assert.equal(view.state.entries.find(e=>e.date==='2026-12-04').value,50,'yours is higher: yours');
  assert.equal(view.state.entries.find(e=>e.date==='2026-12-03').value,25);
 });
 test('Apple Health: types must fit the ritual type, and the web never offers Health',()=>{
