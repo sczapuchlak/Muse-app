@@ -72,29 +72,33 @@ export async function disconnectHealth() {
 }
 export async function setWaterFromHealth(on: boolean) { publish({ water: on }); await persist(); if (on) await syncHealth(); }
 
-let running: Promise<void> | null = null;
+let running: Promise<void> | null = null, runningSince = 0, generation = 0;
+const withTimeout = <T,>(work: Promise<T>, ms: number, what: string) => Promise.race([work, new Promise<never>((_, no) => setTimeout(() => no(new Error(`${what} took too long. Muse will try again next time you open it.`)), ms))]);
 export function syncHealth(): Promise<void> {
-  if (running) return running;
+  // One read at a time, but a read that hangs (a stuck Health or network call) must never block every later read.
+  if (running && Date.now() - runningSince < 90_000) return running;
+  runningSince = Date.now();
+  const mine = ++generation;
   running = (async () => {
     const user = owner;
     if (!user || !state.present || !state.enabled) return;
     publish({ syncing: true, error: undefined });
     try {
       const to = localToday(), first = !state.lastSync, from = first ? shift(to, -730) : shift(to, -10);
-      const fresh = await readDays(from, to);
+      const fresh = await withTimeout(readDays(from, to), first ? 120_000 : 45_000, 'Reading Apple Health');
       if (owner !== user) return;
       const inWindow = (d: HealthDay) => d.date >= from && d.date <= to;
       const gone = state.days.filter((d) => inWindow(d) && !fresh.some((f) => f.date === d.date && f.metric === d.metric));
       const days = [...state.days.filter((d) => !inWindow(d)), ...fresh].sort((a, b) => a.date.localeCompare(b.date) || a.metric.localeCompare(b.metric));
       publish({ days, lastSync: new Date().toISOString() });
       await persist();
-      if (state.water) await fillWater(fresh.filter((d) => d.metric === 'water'));
-      publish({ savedToAccount: await saveToAccount(fresh, gone) });
+      if (state.water) await withTimeout(fillWater(fresh.filter((d) => d.metric === 'water')), 20_000, 'Updating water');
+      // Saving the totals to your account happens after; it never holds up the next read.
+      void saveToAccount(fresh, gone).then((saved) => publish({ savedToAccount: saved })).catch(() => publish({ savedToAccount: false }));
     } catch (error) {
       publish({ error: error instanceof Error ? error.message : 'Apple Health could not be read.' });
     } finally {
-      publish({ syncing: false });
-      running = null;
+      if (generation === mine) { publish({ syncing: false }); running = null; }
     }
   })();
   return running;
