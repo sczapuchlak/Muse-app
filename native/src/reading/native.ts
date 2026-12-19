@@ -15,14 +15,14 @@ function surfaceDriver() {
   if (Platform.OS !== 'ios' || Constants.executionEnvironment === 'storeClient') return null;
   try {
     // Lazy boundary: existing Expo Go, old binaries and the web still open normally.
-    const { ReadingWidget, ReadingActivity } = require('./views') as typeof import('./views');
+    const { ReadingWidget, ReadingActivity, plistSafe } = require('./views') as typeof import('./views');
     const { widgetsDirectory } = require('expo-widgets') as typeof import('expo-widgets');
     if (!widgetsDirectory) return null;
     const directory = new Directory(widgetsDirectory, 'muse-reading');
     const handle = (a: ReturnType<typeof ReadingActivity.start>): ActivityHandle => ({id:a.getId(),update:(p,stale)=>a.update(p,stale),end:()=>a.end('immediate')});
     const key = (scope:string) => `muse.reading.activity.v1.${scope}`;
     driver = new ReadingSurfaceDriver({
-      widget: entries => ReadingWidget.updateTimeline(entries),
+      widget: entries => ReadingWidget.updateTimeline(plistSafe(entries)),
       activities: () => ReadingActivity.getInstances().map(handle),
       start: (p: ReadingActivitySnapshot, stale) => handle(ReadingActivity.start(p,p.url,stale)),
       record: async scope => { try { return JSON.parse(await AsyncStorage.getItem(key(scope)) ?? 'null'); } catch { return null; } },

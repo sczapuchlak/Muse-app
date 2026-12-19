@@ -49,18 +49,18 @@ export function ReadingWidgetView(p: ReadingSnapshot, e: WidgetEnvironment) {
   // A rainbow bar with a pink knob, built from 50 equal segments so it fills any widget width.
   // The rainbow runs along the filled part only (green, cyan, violet, then pink at the knob), like the reference.
   const bar = (height: number, knob: number) => {
-    const n = 50, filled = p.percent === null ? 0 : Math.max(0, Math.min(n, Math.round((p.percent / 100) * n)));
+    const n = 50, filled = p.percent == null ? 0 : Math.max(0, Math.min(n, Math.round((p.percent / 100) * n)));
     const cells = Array.from({ length: n }, (_, i) => i);
     const stops = [[138, 240, 110], [79, 216, 255], [196, 92, 255], [255, 79, 168]];
     const tone = (i: number) => {
       const t = filled <= 1 ? 1 : i / (filled - 1), x = t * (stops.length - 1), k = Math.min(stops.length - 2, Math.floor(x)), f = x - k;
       return '#' + stops[k]!.map((c, j) => Math.round(c + (stops[k + 1]![j]! - c) * f).toString(16).padStart(2, '0')).join('');
     };
-    return <ZStack modifiers={[frame({ height: knob }), accessibilityLabel(p.percent === null ? 'Progress not recorded' : `${p.percent}% complete`)]}>
+    return <ZStack modifiers={[frame({ height: knob }), accessibilityLabel(p.percent == null ? 'Progress not recorded' : `${p.percent}% complete`)]}>
       <HStack spacing={0} modifiers={[frame({ height }), background(track), clipShape('capsule')]}>
         {cells.map(i => <Rectangle key={i} modifiers={[foregroundStyle(i < filled ? tone(i) : track), frame({ maxWidth: Infinity }), frame({ height })]} />)}
       </HStack>
-      {p.percent !== null ? <HStack spacing={0}>
+      {p.percent != null ? <HStack spacing={0}>
         {cells.map(i => i === Math.max(0, filled - 1)
           ? <ZStack key={i} modifiers={[frame({ maxWidth: Infinity }), frame({ height: knob })]}>
               <Circle modifiers={[foregroundStyle('#ff3f9b'), frame({ width: knob, height: knob }), shadow({ radius: 5, color: '#ff4fa8' })]} />
@@ -102,7 +102,7 @@ export function ReadingWidgetView(p: ReadingSnapshot, e: WidgetEnvironment) {
         <Spacer minLength={6} />
         {p.empty ? <HStack spacing={4}><Text modifiers={[serif(12), foregroundStyle(number), lineLimit(1), minimumScaleFactor(0.8)]}>Start a reading streak</Text><Image systemName="heart" size={11} color="#ff4fa8" /></HStack> : <VStack alignment="leading" spacing={3}>
           <HStack alignment="lastTextBaseline" spacing={4}>
-            {p.percent !== null ? <Text modifiers={[sans(16, 'Bold'), foregroundStyle(ink), monospacedDigit()]}>{`${p.percent}%`}</Text> : null}
+            {p.percent != null ? <Text modifiers={[sans(16, 'Bold'), foregroundStyle(ink), monospacedDigit()]}>{`${p.percent}%`}</Text> : null}
             <Spacer minLength={0} />
             <Text modifiers={[sans(8.5, 'Medium'), foregroundStyle(muted), lineLimit(1)]}>{p.total ? `${p.page} of ${p.total}` : p.page ? `Page ${p.page}` : ''}</Text>
           </HStack>
@@ -138,7 +138,7 @@ export function ReadingWidgetView(p: ReadingSnapshot, e: WidgetEnvironment) {
           <Spacer />
           {p.empty ? null : <VStack alignment="leading" spacing={5}>
             <HStack alignment="lastTextBaseline" spacing={4}>
-              {p.percent !== null ? <Text modifiers={[sans(34, 'Bold'), foregroundStyle(ink), monospacedDigit()]}>{`${p.percent}%`}</Text> : null}
+              {p.percent != null ? <Text modifiers={[sans(34, 'Bold'), foregroundStyle(ink), monospacedDigit()]}>{`${p.percent}%`}</Text> : null}
               <Spacer />
               <Text modifiers={[sans(11.5, 'Medium'), foregroundStyle(muted), lineLimit(1)]}>{p.total ? `${p.page} of ${p.total} pages` : p.page ? `Page ${p.page}` : 'Progress not recorded'}</Text>
             </HStack>
@@ -296,5 +296,12 @@ export function ReadingActivityView(p: ReadingActivitySnapshot, e: LiveActivityE
     </HStack>,
   };
 }
-export const ReadingWidget = createWidget<ReadingSnapshot>('MuseReadingWidget', ReadingWidgetView, { bookId: '', title: 'Your next chapter', author: 'Choose a current read in Books', cover: '', audiobook: false, page: 0, total: null, percent: null, streak: 0, week: [], url: process.env.EXPO_PUBLIC_MUSE_ENV === 'production' ? 'muse:///books' : 'muse-dev:///books', action: 'Open Books', empty: true, started: '', readTime: '' });
+// Widget props are stored in the app group's UserDefaults, which cannot hold null (NSNull throws
+// "Exception in HostFunction"). Missing keys read back as undefined, which the views treat like null.
+export function plistSafe<T>(value: T): T {
+  if (Array.isArray(value)) return value.map(plistSafe) as T;
+  if (value && Object.getPrototypeOf(value) === Object.prototype) return Object.fromEntries(Object.entries(value).filter(([, v]) => v !== null && v !== undefined).map(([k, v]) => [k, plistSafe(v)])) as T;
+  return value;
+}
+export const ReadingWidget = createWidget<ReadingSnapshot>('MuseReadingWidget', ReadingWidgetView, plistSafe({ bookId: '', title: 'Your next chapter', author: 'Choose a current read in Books', cover: '', audiobook: false, page: 0, total: null, percent: null, streak: 0, week: [], url: process.env.EXPO_PUBLIC_MUSE_ENV === 'production' ? 'muse:///books' : 'muse-dev:///books', action: 'Open Books', empty: true, started: '', readTime: '' }));
 export const ReadingActivity = createLiveActivity<ReadingActivitySnapshot>('MuseReadingActivity', ReadingActivityView);
