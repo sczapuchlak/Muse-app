@@ -16,7 +16,7 @@ const esc = s => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').repl
 const deg = (a, b) => Math.round(Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI + 90);
 const paint = v => typeof v === 'string' ? v : v?.type === 'linearGradient' ? `linear-gradient(${deg(v.startPoint, v.endPoint)}deg,${v.colors.join(',')})` : v?.type === 'angularGradient' ? `conic-gradient(from 90deg at ${v.center.x * 100}% ${v.center.y * 100}%,${v.colors.join(',')})` : v?.type === 'radialGradient' ? `radial-gradient(${v.colors.join(',')})` : '#9988aa';
 const SHAPES = new Set(['RoundedRectangle', 'Circle', 'Rectangle', 'Capsule', 'Ellipse']);
-const SYMBOL = { calendar: '▦', timer: '◷', play: '▷', 'play.fill': '▶', 'pause.fill': '❚❚', 'stop.fill': '■', heart: '♡', 'heart.fill': '♥', headphones: '🎧', 'book.closed.fill': '📕', checkmark: '✓' };
+const SYMBOL = { calendar: '▦', timer: '◷', play: '▷', 'play.fill': '▶', 'pause.fill': '❚❚', pause: '‖', 'stop.fill': '■', heart: '♡', 'heart.fill': '♥', headphones: '🎧', 'book.closed.fill': '📕', checkmark: '✓' };
 const place = a => ({ topLeading: ['flex-start', 'flex-start'], top: ['flex-start', 'center'], topTrailing: ['flex-start', 'flex-end'], leading: ['center', 'flex-start'], center: ['center', 'center'], trailing: ['center', 'flex-end'], bottomLeading: ['flex-end', 'flex-start'], bottom: ['flex-end', 'center'], bottomTrailing: ['flex-end', 'flex-end'] })[a] ?? ['center', 'center'];
 
 // SwiftUI stacks grow when anything inside them is flexible (a Spacer, a shape, or a maxWidth: .infinity frame).

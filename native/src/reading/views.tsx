@@ -225,7 +225,7 @@ export function ReadingActivityView(p: ReadingActivitySnapshot, e: LiveActivityE
       <ZStack modifiers={[frame({ width: size, height: size }), shadow({ radius: 5, color: '#ff4fa870' })]}>
         <Circle modifiers={[foregroundStyle('#3a1530')]} />
         <Circle modifiers={[strokeBorder({ content: '#ff4fa8', style: { lineWidth: 2 } })]} />
-        <Image systemName={paused ? 'play.fill' : 'pause.fill'} size={size * 0.38} color="#ffe3f1" />
+        <Image systemName={paused ? 'play.fill' : 'pause'} size={size * (paused ? 0.38 : 0.34)} color="#ffe3f1" />
       </ZStack>
     </Link>
     <Link destination={p.url} modifiers={[accessibilityLabel('Finish and save in Muse')]}>
@@ -275,7 +275,7 @@ export function ReadingActivityView(p: ReadingActivitySnapshot, e: LiveActivityE
         <HStack spacing={8}>
           <Link destination={p.url} modifiers={[accessibilityLabel(paused ? 'Resume in Muse' : 'Pause in Muse')]}>
             <HStack spacing={6} modifiers={[frame({ maxWidth: Infinity }), frame({ height: 34 }), background(pill), clipShape('capsule'), shadow({ radius: 6, color: '#ff4fa870' })]}>
-              <Image systemName={paused ? 'play.fill' : 'pause.fill'} size={13} color="#ffffff" />
+              <Image systemName={paused ? 'play.fill' : 'pause'} size={12} color="#ffffff" />
               <Text modifiers={[sans(13, 'Semibold'), foregroundStyle('#ffffff')]}>{paused ? 'Resume' : 'Pause'}</Text>
             </HStack>
           </Link>
