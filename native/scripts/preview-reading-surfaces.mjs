@@ -96,19 +96,19 @@ const empty = { ...p, empty: true, cover: '', title: 'Your next chapter', author
 const W = module.exports.ReadingWidgetView, A = module.exports.ReadingActivityView;
 const widget = (title, props, family, w, h, r) => `<figure><figcaption>${title}</figcaption><div class="frame" style="width:${w}px;height:${h}px;border-radius:${r}px">${html(W(props, { widgetFamily: family, colorScheme: 'dark' }))}</div></figure>`;
 const a = A(activity, { colorScheme: 'dark' }), paused = A({ ...activity, phase: 'paused' }, { colorScheme: 'dark' });
-const island = x => `<div class="island"><div class="cam"></div><div class="bottom">${html(x.expandedBottom, 'VStack')}</div></div>`;
+const island = x => `<div class="island"><div class="top">${html(x.expandedLeading, 'HStack')}<div class="cam"></div>${html(x.expandedTrailing, 'HStack')}</div><div class="bottom">${html(x.expandedBottom, 'VStack')}</div></div>`;
 const panels = [
   `<section><h2>Home Screen widget</h2><div class="row">${widget('Large (your square card)', p, 'systemLarge', 364, 382, 26)}${widget('Small', p, 'systemSmall', 170, 170, 22)}${widget('Small · no current book', empty, 'systemSmall', 170, 170, 22)}${widget('Large · no current book', empty, 'systemLarge', 364, 382, 26)}</div></section>`,
   `<section><h2>Lock Screen</h2><div class="row"><figure><figcaption>Running</figcaption><div class="banner">${html(a.banner)}</div></figure><figure><figcaption>Paused</figcaption><div class="banner">${html(paused.banner)}</div></figure></div></section>`,
-  `<section><h2>Dynamic Island</h2><div class="row"><figure><figcaption>Compact</figcaption><div class="compact">${html(a.compactLeading, 'HStack')}<i style="flex:1"></i>${html(a.compactTrailing, 'HStack')}</div></figure><figure><figcaption>Minimal</figcaption><div class="minimal">${html(a.minimal, 'HStack')}</div></figure></div><div class="row"><figure><figcaption>Expanded</figcaption>${island(a)}</figure></div></section>`,
+  `<section><h2>Dynamic Island</h2><div class="row"><figure><figcaption>Compact</figcaption><div class="compact">${html(a.compactLeading, 'HStack')}<i style="flex:1"></i><b style="width:110px;height:30px;border-radius:16px;background:#111"></b><i style="flex:1"></i>${html(a.compactTrailing, 'HStack')}</div></figure><figure><figcaption>Minimal</figcaption><div class="minimal">${html(a.minimal, 'HStack')}</div></figure></div><div class="row"><figure><figcaption>Expanded</figcaption>${island(a)}</figure></div></section>`,
 ];
 fs.writeFileSync(path.join(out, 'preview.html'), `<!doctype html><html><meta charset="utf-8"><title>Muse Reading native layout preview</title><style>${fontCSS}
 body{background:#2a2433;color:#fff6ed;font:13px MuseJakartaRegular,sans-serif;padding:24px;margin:0;width:1180px}
 h1{font:22px MuseFrauncesSemibold}h2{font:16px MuseJakartaSemibold;margin:22px 0 10px}figure{margin:0}figcaption{color:#cbbdd7;margin-bottom:8px}
 .row{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}.frame{overflow:hidden;display:grid;background:#000}.frame>*{grid-area:1/1}
 .banner{width:366px;border-radius:24px;overflow:hidden;display:grid}.banner>*{grid-area:1/1}
-.compact{width:300px;height:37px;border-radius:20px;background:#000;display:flex;align-items:center;padding:0 12px}
+.compact{width:360px;height:37px;border-radius:20px;background:#000;display:flex;align-items:center;padding:0 12px}
 .minimal{width:37px;height:37px;border-radius:20px;background:#000;display:grid;place-items:center}
-.island{width:371px;border-radius:44px;background:#000;display:grid;grid-template-columns:auto 1fr auto;gap:10px;padding:14px 16px;align-items:start}.island .bottom{grid-column:1/4}.island .cam{grid-column:1/4;justify-self:center;width:120px;height:30px;border-radius:20px;background:#111}
+.island{width:371px;border-radius:44px;background:#000;display:grid;grid-template-columns:auto 1fr auto;gap:10px;padding:14px 16px;align-items:start}.island .bottom{grid-column:1/4}.island .top{grid-column:1/4;display:flex;justify-content:space-between;align-items:center}.island .cam{width:120px;height:30px;border-radius:20px;background:#111}
 </style><h1>Muse Reading · layout preview</h1><p style="color:#cbbdd7">Drawn in a browser from the real SwiftUI trees, with a placeholder cover. Real iPhone rendering will differ a little.</p>${panels.join('')}</html>`);
 console.log(path.join(out, 'preview.html'));

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { HStack, VStack, ZStack, Text, Image, Link, Spacer, RoundedRectangle, Circle, Rectangle, Capsule } from '@expo/ui/swift-ui';
-import { font, foregroundStyle, frame, padding, lineLimit, background, containerBackground, widgetURL, monospacedDigit, accessibilityLabel, privacySensitive, strokeBorder, shadow, clipShape, kerning, minimumScaleFactor } from '@expo/ui/swift-ui/modifiers';
+import { font, foregroundStyle, frame, padding, lineLimit, background, containerBackground, widgetURL, monospacedDigit, accessibilityLabel, privacySensitive, strokeBorder, shadow, clipShape, kerning, minimumScaleFactor, offset } from '@expo/ui/swift-ui/modifiers';
 import { createWidget, createLiveActivity, type WidgetEnvironment, type LiveActivityEnvironment } from 'expo-widgets';
 import type { ReadingSnapshot, ReadingActivitySnapshot } from './model';
 
@@ -114,17 +114,17 @@ export function ReadingWidgetView(p: ReadingSnapshot, e: WidgetEnvironment) {
   }
 
   return card(<ZStack>
-    <VStack spacing={0} modifiers={[frame({ maxWidth: Infinity, maxHeight: Infinity, alignment: 'topLeading' }), padding({ top: 14, leading: 42 })]}>{sparkle(15, '#ffc6d9')}</VStack>
-    <VStack alignment="trailing" spacing={0} modifiers={[frame({ maxWidth: Infinity, maxHeight: Infinity, alignment: 'topTrailing' }), padding({ top: 12, trailing: 28 })]}>
+    <VStack spacing={0} modifiers={[frame({ maxWidth: Infinity, maxHeight: Infinity, alignment: 'topLeading' }), padding({ top: 12, leading: 42 })]}>{sparkle(14, '#ffc6d9')}</VStack>
+    <VStack alignment="trailing" spacing={0} modifiers={[frame({ maxWidth: Infinity, maxHeight: Infinity, alignment: 'topTrailing' }), padding({ top: 9, trailing: 22 })]}>
       {sparkle(11, '#e7a6ff')}
-      <HStack modifiers={[padding({ trailing: 14 })]}>{sparkle(15, gold)}</HStack>
+      <HStack modifiers={[padding({ trailing: 20 })]}>{sparkle(13, gold)}</HStack>
     </VStack>
-    <VStack alignment="leading" spacing={0} modifiers={[padding({ top: 40, leading: 18, trailing: 16, bottom: 18 }), frame({ maxWidth: Infinity, maxHeight: Infinity, alignment: 'topLeading' })]}>
-      <HStack alignment="top" spacing={15}>
-        {cover(100, 148, 10)}
-        <VStack alignment="leading" spacing={4} modifiers={[frame({ maxWidth: Infinity, alignment: 'leading' }), frame({ height: 148 })]}>
+    <VStack alignment="leading" spacing={0} modifiers={[padding({ top: 36, leading: 18, trailing: 16, bottom: 18 }), frame({ maxWidth: Infinity, maxHeight: Infinity, alignment: 'topLeading' })]}>
+      <HStack alignment="top" spacing={16}>
+        {cover(120, 180, 11)}
+        <VStack alignment="leading" spacing={4} modifiers={[frame({ maxWidth: Infinity, alignment: 'leading' }), frame({ height: 180 })]}>
           <Text modifiers={[sans(11, 'Semibold'), kerning(2.6), foregroundStyle(lavender), lineLimit(1), minimumScaleFactor(0.8)]}>{p.empty ? 'A LITTLE READING MAGIC' : p.audiobook ? 'CURRENTLY LISTENING' : 'CURRENTLY READING'}</Text>
-          <Text modifiers={[serif(25), foregroundStyle(ink), lineLimit(2), minimumScaleFactor(0.7)]}>{p.title}</Text>
+          <Text modifiers={[serif(24), foregroundStyle(ink), lineLimit(2), minimumScaleFactor(0.7)]}>{p.title}</Text>
           <Text modifiers={[sans(15, 'Medium'), foregroundStyle(muted), lineLimit(p.empty ? 2 : 1)]}>{p.author}</Text>
           {p.started || p.readTime ? <HStack spacing={6} modifiers={[padding({ top: 3 })]}>
             {p.started ? <HStack spacing={4}><Image systemName="calendar" size={12} color={gold} /><Text modifiers={[sans(11.5, 'Medium'), foregroundStyle(muted), lineLimit(1)]}>{p.started}</Text></HStack> : null}
@@ -134,22 +134,22 @@ export function ReadingWidgetView(p: ReadingSnapshot, e: WidgetEnvironment) {
           <Spacer />
           {p.empty ? null : <VStack alignment="leading" spacing={5}>
             <HStack alignment="lastTextBaseline" spacing={4}>
-              {p.percent !== null ? <Text modifiers={[sans(30, 'Bold'), foregroundStyle(ink), monospacedDigit()]}>{`${p.percent}%`}</Text> : null}
+              {p.percent !== null ? <Text modifiers={[sans(34, 'Bold'), foregroundStyle(ink), monospacedDigit()]}>{`${p.percent}%`}</Text> : null}
               <Spacer />
               <Text modifiers={[sans(11.5, 'Medium'), foregroundStyle(muted), lineLimit(1)]}>{p.total ? `${p.page} of ${p.total} pages` : p.page ? `Page ${p.page}` : 'Progress not recorded'}</Text>
             </HStack>
-            {bar(8, 16)}
+            {bar(9, 18)}
           </VStack>}
         </VStack>
       </HStack>
-      <Spacer minLength={12} />
+      <Spacer minLength={6} />
       <Link destination={p.url} modifiers={[accessibilityLabel(p.action)]}>
         <HStack spacing={10} modifiers={[frame({ maxWidth: Infinity }), frame({ height: 44 }), background(button), clipShape('capsule'), shadow({ radius: 8, color: '#ff4fa860' })]}>
           <Image systemName="play" size={19} color="#ffffff" />
           <Text modifiers={[sans(17, 'Semibold'), foregroundStyle('#ffffff'), lineLimit(1)]}>{p.action}</Text>
         </HStack>
       </Link>
-      <Spacer minLength={12} />
+      <Spacer minLength={6} />
       {p.empty ? <ZStack>
         <RoundedRectangle cornerRadius={22} modifiers={[foregroundStyle('#0d0b13')]} />
         <RoundedRectangle cornerRadius={22} modifiers={[strokeBorder({ content: rim, style: { lineWidth: 1.5 } })]} />
@@ -234,6 +234,8 @@ export function ReadingActivityView(p: ReadingActivitySnapshot, e: LiveActivityE
   </HStack>;
   const divider = (height: number) => <Rectangle modifiers={[foregroundStyle('#ffffff30'), frame({ width: 1, height })]} />;
   const sparkle = (size: number) => <Text modifiers={[font({ size }), foregroundStyle(gold), shadow({ radius: 3, color: gold })]}>✦</Text>;
+  // A sparkle with a soft glow, nudged off the line so a row of them scatters like stars.
+  const star = (size: number, color: string, x: number, y: number) => <Text modifiers={[font({ size }), foregroundStyle(color), shadow({ radius: size * 0.5, color }), offset({ x, y })]}>✦</Text>;
   const title = <Text modifiers={[sans(12.5), foregroundStyle(ink), lineLimit(1)]}>{status}</Text>;
 
   // Lock Screen: the pill. Cover, "Reading · title" over the rainbow clock, pause and stop, then the streak.
@@ -253,9 +255,12 @@ export function ReadingActivityView(p: ReadingActivitySnapshot, e: LiveActivityE
     banner,
     bannerSmall: <HStack spacing={8} modifiers={[padding({ all: 8 })]}>{cover(24, 34, 4, 1.5)}<VStack alignment="leading" spacing={0}><Text modifiers={[sans(10), foregroundStyle(muted), lineLimit(1)]}>{status}</Text>{clock(20)}</VStack><Spacer />{flame(16)}</HStack>,
     // Dynamic Island, compact: the framed cover and the title by the camera, the rainbow clock on the other side.
-    compactLeading: <HStack spacing={6}>{cover(20, 27, 4, 1.5)}<Text modifiers={[sans(11, 'Semibold'), foregroundStyle(ink), lineLimit(1), frame({ maxWidth: 74, alignment: 'leading' })]}>{p.title}</Text></HStack>,
-    compactTrailing: clock(15, 58),
+    compactLeading: <HStack spacing={6}>{cover(20, 27, 4, 1.5)}<Text modifiers={[sans(11, 'Semibold'), foregroundStyle(ink), lineLimit(1), frame({ maxWidth: 74, alignment: 'leading' })]}>{p.title}</Text>{star(7, '#ffc6d9', 0, -5)}</HStack>,
+    compactTrailing: <HStack spacing={4}>{star(6, '#e7a6ff', 0, -6)}{star(8, gold, 0, 4)}{clock(15, 58)}</HStack>,
     minimal: cover(18, 24, 4, 1.5),
+    // Expanded: a scatter of stars either side of the camera, in the space above the content.
+    expandedLeading: <HStack spacing={10} modifiers={[padding({ leading: 14, top: 6 })]}>{star(11, gold, 0, 6)}{star(7, '#ffc6d9', 0, -4)}{star(9, '#e7a6ff', 0, 8)}{star(5, '#fff6ed', 0, -2)}</HStack>,
+    expandedTrailing: <HStack spacing={10} modifiers={[padding({ trailing: 14, top: 6 })]}>{star(5, '#fff6ed', 0, 4)}{star(9, '#7ee8ff', 0, -4)}{star(7, '#ffc6d9', 0, 8)}{star(12, gold, 0, 0)}</HStack>,
     // Expanded: the cover takes the full left height; beside it the title, the rainbow clock and streak, then
     // Pause and Finish as real buttons filling the rest of the width.
     expandedBottom: <HStack alignment="center" spacing={12} modifiers={[padding({ horizontal: 8, top: 2, bottom: 6 })]}>
