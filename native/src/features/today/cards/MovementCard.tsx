@@ -3,6 +3,7 @@ import { Pressable, TextInput, View } from 'react-native';
 import type { DailyMovement, MovementType } from '@/lib/models';
 import { MAX_QUICK_MOVEMENTS, promoteMovement, movementNameError, normalizeMovementName, toggleSelection } from '@/lib/selections';
 import { movementRows, movementStatuses, type MovementStatus } from '@/lib/movement-status';
+import { useHealthSync, withHealthSteps } from '@native/health/sync';
 import { clearStepDay, readGoal, readStepDay, saveGoal, saveStepDay, stepsUnavailable } from '@/lib/steps-store';
 import { DEFAULT_STEP_GOAL, formatSteps, goalMet, parseGoal, parseSteps, stepProgress, stepsLeft, type StepDay } from '@/lib/steps';
 import { sampleMovementTypes } from '@/lib/sample-taxonomies';
@@ -167,6 +168,7 @@ function StepsArea({ date }: { date: string }) {
   const profile = useProfile();
   const client = () => supabase() as never;
   const [day, setDay] = useState<StepDay | null>(null), [goal, setGoal] = useState(DEFAULT_STEP_GOAL), [phase, setPhase] = useState<'loading' | 'ready' | 'unavailable'>('loading');
+  const health = useHealthSync();
   const [draft, setDraft] = useState(''), [goalDraft, setGoalDraft] = useState<string | null>(null), [error, setError] = useState(''), [busy, setBusy] = useState(false);
   useEffect(() => {
     let live = true;
@@ -183,8 +185,10 @@ function StepsArea({ date }: { date: string }) {
   const goalParsed = goalDraft === null ? null : parseGoal(goalDraft);
   const commitGoal = async () => { if (!goalParsed?.ok) return; setBusy(true); setError(''); try { if (!PREVIEW) await saveGoal(client(), goalParsed.value); setGoal(goalParsed.value); setGoalDraft(null); } catch (e) { setError(e instanceof Error ? e.message : 'The goal didn’t save.'); } setBusy(false); };
   if (phase === 'unavailable') return <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.72), color: c.muted }}>Steps aren’t available on this server yet.</Text>;
-  const shown = day ?? (parsed?.ok ? { date, steps: parsed.value, goal } : null);
-  const pct = shown ? stepProgress(shown.steps, day?.goal ?? goal) : 0, met = !!day && goalMet(day), target = day?.goal ?? goal;
+  // Apple Health's count wins when it's higher than the typed one; typing stays available.
+  const counted = withHealthSteps(health, date, day, goal);
+  const shown = counted ?? (parsed?.ok ? { date, steps: parsed.value, goal } : null);
+  const pct = shown ? stepProgress(shown.steps, counted?.goal ?? goal) : 0, met = !!counted && goalMet(counted), target = counted?.goal ?? goal;
   const input = { minHeight: TOUCH, paddingHorizontal: 12, borderRadius: webRadius.control, borderWidth: 1, borderColor: c.divider, backgroundColor: c.surfaceSubtle, color: c.text, fontFamily: fonts.ui, fontSize: rem(1) } as const;
   return (
     <View accessibilityLabel="Steps" style={{ gap: 10 }}>
@@ -204,11 +208,12 @@ function StepsArea({ date }: { date: string }) {
       </View>
       {goalParsed && !goalParsed.ok ? <Text accessibilityRole="alert" style={{ color: c.urgency, fontSize: rem(0.75) }}>{goalParsed.reason}</Text> : null}
       <View accessibilityLiveRegion="polite" style={{ flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', columnGap: 10, rowGap: 4 }}>
-        <Text style={{ fontFamily: fonts.editorial, fontSize: rem(2), lineHeight: rem(2), color: c.text, fontVariant: ['tabular-nums'] }}>{day ? formatSteps(day.steps) : '—'}</Text>
-        <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.9), color: c.muted }}>{day ? `of ${formatSteps(target)}` : `Goal ${formatSteps(goal)}`}</Text>
-        {day ? <Text style={{ marginLeft: 'auto', fontFamily: fonts.uiSemibold, fontSize: rem(0.78), color: met ? c.success : c.muted }}>{met ? 'Goal reached' : `${formatSteps(stepsLeft(day.steps, target))} to go`}</Text> : null}
+        <Text style={{ fontFamily: fonts.editorial, fontSize: rem(2), lineHeight: rem(2), color: c.text, fontVariant: ['tabular-nums'] }}>{counted ? formatSteps(counted.steps) : '—'}</Text>
+        <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.9), color: c.muted }}>{counted ? `of ${formatSteps(target)}` : `Goal ${formatSteps(goal)}`}</Text>
+        {counted ? <Text style={{ marginLeft: 'auto', fontFamily: fonts.uiSemibold, fontSize: rem(0.78), color: met ? c.success : c.muted }}>{met ? 'Goal reached' : `${formatSteps(stepsLeft(counted.steps, target))} to go`}</Text> : null}
       </View>
-      <View accessibilityRole="progressbar" accessibilityLabel="Steps toward today’s goal" accessibilityValue={{ min: 0, max: target, now: Math.min(day?.steps ?? 0, target) }} style={{ height: 10, borderRadius: 999, backgroundColor: mixColor(c.text, 0.1), overflow: 'hidden' }}>
+      {counted?.fromHealth ? <Text style={{ marginTop: -4, fontFamily: fonts.ui, fontSize: rem(0.72), color: c.muted }}>From Apple Health</Text> : null}
+      <View accessibilityRole="progressbar" accessibilityLabel="Steps toward today’s goal" accessibilityValue={{ min: 0, max: target, now: Math.min(counted?.steps ?? 0, target) }} style={{ height: 10, borderRadius: 999, backgroundColor: mixColor(c.text, 0.1), overflow: 'hidden' }}>
         <LinearGradient colors={[c.secondary, c.primary]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ width: `${Math.round(pct * 100)}%`, height: '100%', borderRadius: 999 }} />
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>

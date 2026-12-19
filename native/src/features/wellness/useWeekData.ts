@@ -6,6 +6,7 @@ import { defaultNutritionSettings, readNutritionRange, readNutritionSettings, sa
 import { useProfile } from '@native/data/session';
 import { PREVIEW } from '@native/data/preview';
 import { supabase } from '@native/lib/supabase';
+import { useHealthSync, withHealthSteps } from '@native/health/sync';
 type Phase='loading'|'ready'|'unavailable'|'error';
 const reason=(e:unknown)=>e instanceof Error?e.message:'That didn’t save. Check your connection and try again.';
 /** Native client of the existing steps and entered-nutrition owners; meal plans never become intake. */
@@ -21,9 +22,10 @@ export function useWeekData(dates:readonly string[]) {
   };
   read();const sub=AppState.addEventListener('change',s=>{if(s==='active')read();});return()=>{live=false;sub.remove();};
  },[profile.id,start,end]);
+ const health=useHealthSync();
  const stepPhase=steps.owner!==profile.id||steps.week!==start?'loading':steps.phase,foodPhase=food.owner!==profile.id||food.week!==start?'loading':food.phase;
  return {
-  steps:{phase:stepPhase,days:stepPhase==='ready'?steps.days:{},goal:steps.goal,
+  steps:{phase:stepPhase,days:stepPhase==='ready'?Object.fromEntries(dates.flatMap(d=>{const v=withHealthSteps(health,d,steps.days[d]??null,steps.goal);return v?[[d,v as StepDay]]:[];})):{},goal:steps.goal,
    save:async(date:string,count:number)=>{try{const d=PREVIEW?{date,steps:count,goal:steps.days[date]?.goal??steps.goal}:await saveStepDay(supabase(),{date,steps:count,goal:steps.goal,timeZone:profile.timeZone},steps.days[date]??null);setSteps(o=>({...o,days:{...o.days,[date]:d}}));return '';}catch(e){return reason(e);}},
    clear:async(date:string)=>{try{if(!PREVIEW)await clearStepDay(supabase(),date);setSteps(o=>({...o,days:Object.fromEntries(Object.entries(o.days).filter(([d])=>d!==date))}));return '';}catch(e){return reason(e);}},
    changeGoal:async(goal:number)=>{try{if(!PREVIEW)await saveGoal(supabase(),goal);setSteps(o=>({...o,goal}));return '';}catch(e){return reason(e);}}},

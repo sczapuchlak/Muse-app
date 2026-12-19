@@ -22,6 +22,13 @@ let state: HealthSync = { present: false, enabled: false, water: true, days: [],
 let owner: string | null = null;
 const listeners = new Set<() => void>();
 const publish = (next: Partial<HealthSync>) => { state = { ...state, ...next }; for (const l of listeners) l(); };
+/** A day's Apple Health total for one metric, or 0 when Health is off or has nothing for it. */
+export const healthTotal = (h: HealthSync, date: string, metric: string) => h.enabled ? Math.round(h.days.find((d) => d.date === date && d.metric === metric)?.value ?? 0) : 0;
+/** Steps rule (same as water): show Health's count when it's higher than what was typed in Muse. Read-only: nothing is copied into step_days. */
+export function withHealthSteps<D extends { date: string; steps: number; goal: number }>(h: HealthSync, date: string, saved: D | null, goal: number): (D | { date: string; steps: number; goal: number }) & { fromHealth?: boolean } | null {
+  const health = healthTotal(h, date, 'steps');
+  return health > (saved?.steps ?? 0) ? { date, steps: health, goal: saved?.goal ?? goal, fromHealth: true } : saved;
+}
 export const useHealthSync = () => useSyncExternalStore((l) => { listeners.add(l); return () => { listeners.delete(l); }; }, () => state);
 
 const key = (user: string) => `muse.health.v1.${user}`;
