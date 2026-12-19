@@ -16,11 +16,11 @@
     "icons": "node scripts/generate-icons.mjs",
     "device": "expo start --tunnel --go",
     "dev-client": "expo start --dev-client",
-    "build:dev": "eas build -p ios --profile development",
-    "build:beta": "eas build -p ios --profile beta",
-    "update:dev": "eas update --channel development --environment development",
-    "update:beta": "eas update --channel beta --environment production",
-    "submit:beta": "eas submit -p ios --profile beta"
+    "build:dev": "npx eas-cli build -p ios --profile development",
+    "build:beta": "npx eas-cli build -p ios --profile beta",
+    "update:dev": "npx eas-cli update --channel development --environment development",
+    "update:beta": "npx eas-cli update --channel beta --environment production",
+    "submit:beta": "npx eas-cli submit -p ios --profile beta"
   },
   "dependencies": {
     "@expo-google-fonts/fraunces": "^0.4.1",
