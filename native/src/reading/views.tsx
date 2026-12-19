@@ -209,8 +209,13 @@ export function ReadingActivityView(p: ReadingActivitySnapshot, e: LiveActivityE
   const status = e.isStale ? 'Open Muse to check this sitting' : `${paused ? 'Paused' : p.audiobook ? 'Listening' : 'Reading'} · ${p.title}`;
 
   const clock = (size: number, width?: number) => {
-    const mods = [serif(size), foregroundStyle(clockInk), monospacedDigit(), lineLimit(1), minimumScaleFactor(0.6), shadow({ radius: 6, color: '#ff4fa840' }), ...(width ? [multilineTextAlignment('trailing'), frame({ width, alignment: 'trailing' as const })] : [])];
-    return paused ? <Text modifiers={mods}>{p.pausedClock}</Text> : <Text date={new Date(p.origin)} dateStyle="timer" modifiers={mods} />;
+    // A live timer only ticks every second when iOS can draw it as plain text: a gradient fill, glow or shrink-to-fit
+    // makes iOS redraw it as a picture about every 15 seconds. So the running clock is one solid Muse pink; the paused
+    // (static) clock keeps the rainbow.
+    const fit = width ? [multilineTextAlignment('trailing'), frame({ width, alignment: 'trailing' as const })] : [];
+    return paused
+      ? <Text modifiers={[serif(size), foregroundStyle(clockInk), monospacedDigit(), lineLimit(1), minimumScaleFactor(0.6), ...fit]}>{p.pausedClock}</Text>
+      : <Text date={new Date(p.origin)} dateStyle="timer" modifiers={[serif(size), foregroundStyle('#ff8fc8'), monospacedDigit(), lineLimit(1), ...fit]} />;
   };
   const cover = (w: number, h: number, r: number, line = 2) => <ZStack modifiers={[frame({ width: w, height: h }), shadow({ radius: 6, color: '#ff4fa870' })]}>
     {p.cover
