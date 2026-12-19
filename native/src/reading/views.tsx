@@ -209,13 +209,13 @@ export function ReadingActivityView(p: ReadingActivitySnapshot, e: LiveActivityE
   const status = e.isStale ? 'Open Muse to check this sitting' : `${paused ? 'Paused' : p.audiobook ? 'Listening' : 'Reading'} · ${p.title}`;
 
   const clock = (size: number, width?: number) => {
-    // A live timer only ticks every second when iOS can draw it as text. The glow and shrink-to-fit forced it to be
-    // redrawn as a picture (~15s). Trying the rainbow fill without them first; if it still lags on device, fall back
-    // to solid '#ff8fc8'.
+    // A live timer only ticks every second as plain one-colour text; a gradient (tested on device 2026-12-19), glow or
+    // shrink-to-fit makes iOS redraw it as a picture about every 15 seconds. Running clock: solid blue-violet
+    // (Stephanie's pick; the light-blue star '#7fe7ff' is the alternative). The paused, static clock keeps the rainbow.
     const fit = width ? [multilineTextAlignment('trailing'), frame({ width, alignment: 'trailing' as const })] : [];
     return paused
       ? <Text modifiers={[serif(size), foregroundStyle(clockInk), monospacedDigit(), lineLimit(1), minimumScaleFactor(0.6), ...fit]}>{p.pausedClock}</Text>
-      : <Text date={new Date(p.origin)} dateStyle="timer" modifiers={[serif(size), foregroundStyle(clockInk), monospacedDigit(), lineLimit(1), ...fit]} />;
+      : <Text date={new Date(p.origin)} dateStyle="timer" modifiers={[serif(size), foregroundStyle('#8f86ff'), monospacedDigit(), lineLimit(1), ...fit]} />;
   };
   const cover = (w: number, h: number, r: number, line = 2) => <ZStack modifiers={[frame({ width: w, height: h }), shadow({ radius: 6, color: '#ff4fa870' })]}>
     {p.cover
