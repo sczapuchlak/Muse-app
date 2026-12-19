@@ -32,6 +32,7 @@ import { supabase } from '@native/lib/supabase';
 import { layout, radius } from '@native/theme/tokens';
 import { useInk } from '@native/theme/ink';
 import { loadBooks, useBooks, Cover, LogSheet, progressOf } from './shared';
+import { bookPosition } from '@/lib/whimsy/books';
 export { loadBooks, useBooks, Cover, LogSheet } from './shared';
 
 /** Books, sessions and goals: the same Whimsy records the web's Books reads (lib/whimsy/persistence.ts). */
@@ -76,7 +77,7 @@ export function BookDetail() {
           <Cover book={book} size={70} />
           <View style={{ flex: 1, gap: 4 }}>
             {book.author ? <Text variant="quote">{book.author}</Text> : null}
-            {book.totalPages ? <><Progress value={progressOf(book)} /><Text variant="meta" tone="muted">Page {book.currentPage ?? 0} of {book.totalPages}</Text></> : null}
+            {book.totalPages ? <><Progress value={progressOf(book, records.sessions)} /><Text variant="meta" tone="muted">Page {bookPosition(book, records.sessions)} of {book.totalPages}</Text></> : null}
             <Text variant="meta" tone="muted">{sessions.length} sessions · {Math.floor(minutes / 60)}h {minutes % 60}m</Text>
             {book.rating ? <Text variant="meta" tone="muted">{book.rating}★{book.reviewEmojis.length ? ` ${book.reviewEmojis.join('')}` : ''}</Text> : null}
           </View>

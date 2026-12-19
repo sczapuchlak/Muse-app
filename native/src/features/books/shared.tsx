@@ -5,6 +5,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { readWhimsy, type WhimsyRecords } from '@/lib/whimsy/persistence';
 import type { Book, ReadingSession } from '@/lib/whimsy/models';
+import { bookPosition } from '@/lib/whimsy/books';
 import { BOOK_STATUS_LABEL, BOOK_STATUS_SHORT, BOOK_STATUS_ORDER } from '@/lib/books/status';
 import { completionEvents, sessionSeconds } from '@/lib/whimsy/reading-stats';
 import { validateRows } from '@/lib/books/completion';
@@ -18,6 +19,7 @@ import { IconButton } from '@native/components/Controls';
 import { Screen, Section } from '@native/components/Screen';
 import { MuseDrawer } from '@native/components/MuseDrawer';
 import { FinishBook } from './FinishBook';
+import { promptFinish } from './FinishPrompt';
 import { Card, Divider } from '@native/components/Surfaces';
 import { Text } from '@native/components/Text';
 import { Icon } from '@native/components/Icon';
@@ -65,7 +67,8 @@ export function useBooks() {
   useEffect(() => { void loadBooks(); const s = AppState.addEventListener('change', (x) => { if (x === 'active' && Date.now() - booksLoadedAt > 5 * 60_000) void loadBooks(true); }); return () => s.remove(); }, []);
   return v;
 }
-export const progressOf = (b: Book) => (b.totalPages && b.currentPage ? Math.min(1, b.currentPage / b.totalPages) : 0);
+/** Where the reader is: worked out from the book and its sessions, like the web (lib/whimsy/books bookPosition). */
+export const progressOf = (b: Book, sessions: readonly ReadingSession[]) => { const at = bookPosition(b, sessions as ReadingSession[]); return b.totalPages && at ? Math.min(1, at / b.totalPages) : 0; };
 
 export function Cover({ book, size = 48 }: { book: Book; size?: number }) {
   const ink = useInk();
@@ -84,7 +87,7 @@ export function LogSheet({ visible, book, sessions, onClose }: { visible: boolea
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [several, setSeveral] = useState(false);
-  const start = book.currentPage ?? book.startingPage ?? 0;
+  const start = bookPosition(book, sessions as ReadingSession[]);
   async function save() {
     const own = sessions.filter((s) => s.bookId === book.id && !s.reread);
     const { parsed, issues } = validateRows([{ key: 'row', date, startPage: '', endPage, minutes, notes: '' }], { totalPages: book.totalPages, today, firstStart: start, existing: own });
@@ -94,7 +97,10 @@ export function LogSheet({ visible, book, sessions, onClose }: { visible: boolea
     try {
       await saveReadingPlan(supabase(), { book, plan: { target: 'log', rows: parsed }, sessions, timeZone: profile.timeZone, today });
       await loadBooks(true);
+      const reached = Number(endPage);
       setEndPage(''); setMinutes(''); onClose();
+      // A session that reaches the last page opens Finish Book, as on the web (Bookshelf.tsx session save).
+      if (book.status !== 'finished' && book.totalPages && endPage.trim() && reached >= book.totalPages) promptFinish(book.id, 'last-page');
     } catch (e) { setError(e instanceof Error ? e.message : 'Not saved. Nothing was changed.'); }
     finally { setBusy(false); }
   }

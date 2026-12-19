@@ -1,3 +1,4 @@
+import { bookPosition } from '@/lib/whimsy/books';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Image, Pressable, ScrollView, View } from 'react-native';
 import { mixColor } from '@native/components/MusePrimitives';
@@ -114,10 +115,10 @@ export function GlowBar({ value }: { value: number }) {
  * sideways as a carousel (the card never grows), up to 10 books, then a See all tile that opens the Library.
  */
 const ALSO_MAX = 10;
-function AlsoReading({ books, onSeeAll }: { books: Book[]; onSeeAll: () => void }) {
+function AlsoReading({ books, sessions, onSeeAll }: { books: Book[]; sessions: ReadingSession[]; onSeeAll: () => void }) {
   const { theme } = useTheme();
   const [width, setWidth] = useState(0);
-  const pctOf = (b: Book) => (b.totalPages ? Math.round(((b.currentPage ?? 0) / b.totalPages) * 100) : null);
+  const pctOf = (b: Book) => (b.totalPages ? Math.min(100, Math.round((bookPosition(b, sessions) / b.totalPages) * 100)) : null);
   if (books.length === 1) {
     const b = books[0]!, pct = pctOf(b);
     return (
@@ -342,7 +343,7 @@ function RecentActivity({ books, sessions }: { books: Book[]; sessions: ReadingS
 /** The current read, featured as the web's Reading Desk does. */
 function FeaturedRead({ book, sessions, running, onStart, onLog, onMore }: { book: Book; sessions: ReadingSession[]; running: boolean; onStart: () => void; onLog: () => void; onMore: () => void }) {
   const { theme } = useTheme();
-  const total = book.totalPages ?? 0, at = book.currentPage ?? 0, pct = total ? Math.round((at / total) * 100) : null;
+  const total = book.totalPages ?? 0, at = bookPosition(book, sessions), pct = total ? Math.min(100, Math.round((at / total) * 100)) : null;
   const mins = Math.round(sessions.filter((s) => s.bookId === book.id).reduce((n, s) => n + sessionSeconds(s), 0) / 60);
   const roundBtn = (icon: string, label: string, onPress: () => void) => <Pressable accessibilityLabel={label} onPress={onPress} style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: withAlpha(theme.c.cardInk, 0.08) }}><Icon name={icon} size={18} /></Pressable>;
   return (
@@ -425,7 +426,7 @@ export function BooksDashboard({ records, today, reload, onTab }: { records: Whi
         <ReadingTimerCard books={books} sessions={sessions} onBooks={reload} />
         {reading[0] ? <FeaturedRead book={reading[0]} sessions={sessions} running={timer.timer?.bookId === reading[0].id} onStart={() => { if (!timer.timer && timer.loaded) void startTimer(reading[0]!, sessions, today, timeZone, reload); }} onLog={() => setLogBook(reading[0]!)} onMore={() => setMoveBook(reading[0]!)} /> : null}
         {reading.length > 1 ? <Text style={{ fontFamily: fonts.editorial, fontSize: 18, color: theme.c.cardInk, marginTop: 14, marginBottom: 8, paddingTop: 12, borderTopWidth: 1, borderColor: withAlpha(theme.c.cardMuted, 0.15) }}>Also reading</Text> : null}
-        {reading.length > 1 ? <AlsoReading books={reading.slice(1)} onSeeAll={() => onTab('library')} /> : null}
+        {reading.length > 1 ? <AlsoReading books={reading.slice(1)} sessions={sessions} onSeeAll={() => onTab('library')} /> : null}
         {!reading.length ? (
           <View style={{ gap: 6, alignItems: 'flex-start' }}>
             <Text variant="title">Your next chapter is waiting.</Text>

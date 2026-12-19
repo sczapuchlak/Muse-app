@@ -13,6 +13,7 @@ import { SessionGate, useProfile } from '@native/data/session';
 import { connectRoutines } from '@native/features/routines/store';
 import { NativeCelebrations } from '@native/components/NativeCelebrations';
 import { ReadingSurfaces } from '@native/reading/ReadingSurfaces';
+import { FinishPrompt } from '@native/features/books/FinishPrompt';
 import { RunnerModal } from '@native/features/routines/Runner';
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
@@ -29,7 +30,7 @@ export const unstable_settings = { initialRouteName: WEB_RENDERER ? 'muse' : '(t
 function Signed() {
   const { id, timeZone } = useProfile();
   useEffect(() => connectRoutines(id, timeZone), [id, timeZone]);
-  return <><RunnerModal /><ReadingSurfaces /></>;
+  return <><RunnerModal /><ReadingSurfaces /><FinishPrompt /></>;
 }
 
 function NativeShell() {

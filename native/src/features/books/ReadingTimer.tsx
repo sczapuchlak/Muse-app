@@ -25,7 +25,8 @@ import { fonts } from '@native/theme/tokens';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { supabase } from '@native/lib/supabase';
 import { currentProfile } from '@native/data/stores';
-import { Cover } from './shared';
+import { Cover, loadBooks } from './shared';
+import { promptFinish } from './FinishPrompt';
 
 /**
  * The Books reading timer, ported from components/whimsy/Bookshelf.tsx (timerAction, saveFinished, discardTimer) with
@@ -133,6 +134,8 @@ export const saveSitting = (book: Book, sessions: ReadingSession[], mode: 'posit
   const latest = await readReadingTimer(db());
   if (latest?.sessionId === t.sessionId) { if (latest.revision !== t.revision) throw Error('The unfinished session changed elsewhere. Reload before clearing it.'); await saveReadingTimer(db(), null, t.revision, crypto.randomUUID()); emit({ timer: null }); } else emit({ timer: latest });
   onBooks();
+  // Reaching the last page opens Finish Book (rating, feelings, notes), as on the web (Bookshelf.tsx saveFinished).
+  if (!('reread' in progress && progress.reread) && book.status !== 'finished' && book.totalPages && progress.endingPage !== undefined && progress.endingPage >= book.totalPages) { await loadBooks(true); promptFinish(book.id, 'last-page'); }
 });
 export const discardTimer = (onBooks: () => void) => run(async () => { const t = state.timer!; const r = await discardReadingTimer(db(), t.revision, commandFor(`discard:${t.sessionId}:${t.revision}`)); emit({ timer: await readReadingTimer(db()) }); onBooks(); return r; });
 
