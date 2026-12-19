@@ -311,10 +311,10 @@ export function BookPage() {
           <View accessibilityRole="tablist" style={{ flexDirection: 'row', gap: 4, padding: 5, borderRadius: 999, borderWidth: 1, borderColor: theme.c.border, backgroundColor: mixColor(theme.c.surfaceControl, 0.8) }}>
             {([['sessions', `Sittings${own.length ? ` · ${own.length}` : ''}`], ['journal', 'Journal'], ['reads', `Reads${reads.length ? ` · ${reads.length}` : ''}`], ['details', 'Details']] as const).map(([id, label]) => {
               const on = tab === id;
-              const body = <Text numberOfLines={1} style={{ fontFamily: fonts.uiSemibold, fontSize: 13.44, color: on ? theme.c.cardInk : theme.c.cardMuted }}>{label}</Text>;
+              const body = <Text numberOfLines={1} style={{ fontFamily: fonts.uiSemibold, fontSize: 13.44, color: on ? theme.c.text : theme.c.cardMuted }}>{label}</Text>;
               return (
                 <Pressable key={id} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => setTab(id)} style={{ flexGrow: 1, flexShrink: 1, minHeight: 38, borderRadius: 999, boxShadow: on ? `inset 0 0 0 1px ${theme.c.selectedBorder}, 0 6px 16px ${mixColor(theme.c.primary, 0.18)}` : undefined }}>
-                  {on ? <LinearGradient colors={[mixColor(theme.c.primary, 0.22, '#ffffff'), mixColor(theme.c.secondary, 0.18, '#ffffff')]} start={{ x: 0.15, y: 0.15 }} end={{ x: 0.85, y: 0.85 }} style={{ flex: 1, minHeight: 38, borderRadius: 999, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: theme.c.selectedBorder }}>{body}</LinearGradient>
+                  {on ? <View style={{ flex: 1, minHeight: 38, borderRadius: 999, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: theme.c.selectedBorder }}>{body}</View>
                     : <View style={{ flex: 1, minHeight: 38, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center' }}>{body}</View>}
                 </Pressable>
               );

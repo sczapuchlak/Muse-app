@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { HStack, VStack, ZStack, Text, Image, Link, Spacer, RoundedRectangle, Circle, Rectangle, Capsule } from '@expo/ui/swift-ui';
-import { font, foregroundStyle, frame, padding, lineLimit, background, containerBackground, widgetURL, monospacedDigit, accessibilityLabel, privacySensitive, strokeBorder, shadow, clipShape, kerning, minimumScaleFactor, offset } from '@expo/ui/swift-ui/modifiers';
+import { font, foregroundStyle, frame, padding, lineLimit, background, containerBackground, widgetURL, monospacedDigit, accessibilityLabel, privacySensitive, strokeBorder, shadow, clipShape, kerning, minimumScaleFactor, offset, resizable, aspectRatio, widgetAccentedRenderingMode, activityBackgroundTint } from '@expo/ui/swift-ui/modifiers';
 import { createWidget, createLiveActivity, type WidgetEnvironment, type LiveActivityEnvironment } from 'expo-widgets';
 import type { ReadingSnapshot, ReadingActivitySnapshot } from './model';
 
@@ -16,7 +16,7 @@ export function ReadingWidgetView(p: ReadingSnapshot, e: WidgetEnvironment) {
   'widget';
   const small = e.widgetFamily === 'systemSmall';
   // Same layout in light and dark. Dark sits on the Lock Screen's plum-to-teal gradient; light on its daytime twin.
-  const dark = e.colorScheme !== 'light';
+  const dark = true; // Muse's reading widget is dark only (Stephanie, 2026-12-18).
   const ink = dark ? '#fbf1ea' : '#2a1d3a', muted = dark ? '#d6cbe0' : '#6b5a7c', faint = dark ? '#8f84a0' : '#b7a9c6', gold = dark ? '#ffc94d' : '#e5a213', lavender = dark ? '#d9a6ff' : '#9b4fe0';
   const track = dark ? '#3a3346' : '#e7ddef', rule = dark ? '#ffffff30' : '#2a1d3a22', panel = dark ? '#0d0b13' : '#fffaff', coverBlank = dark ? '#2a2034' : '#efe4f5';
   const pinkStar = dark ? '#ffc6d9' : '#ff6fb0', lilacStar = dark ? '#e7a6ff' : '#b56cf0', tinyStar = dark ? '#f3d9a6' : '#e5a213';
@@ -33,7 +33,7 @@ export function ReadingWidgetView(p: ReadingSnapshot, e: WidgetEnvironment) {
   // The cover sits in a pink frame with a soft pink glow, like the Books page.
   const cover = (w: number, h: number, r: number) => <ZStack modifiers={[frame({ width: w, height: h }), shadow({ radius: 8, color: '#ff4fa870' })]}>
     {p.cover
-      ? <Image uiImage={p.cover} modifiers={[frame({ width: w, height: h }), clipShape('roundedRectangle', r)]} />
+      ? <Image uiImage={p.cover} modifiers={[resizable(), widgetAccentedRenderingMode('fullColor'), aspectRatio({ contentMode: 'fill' }), frame({ width: w, height: h }), clipShape('roundedRectangle', r)]} />
       : p.empty
         ? <ZStack modifiers={[frame({ width: w, height: h }), background(emptyCover), clipShape('roundedRectangle', r)]}>
             <Text modifiers={[font({ size: w * 0.5 }), foregroundStyle(number), shadow({ radius: 8, color: '#ffd25e90' })]}>✦</Text>
@@ -43,7 +43,7 @@ export function ReadingWidgetView(p: ReadingSnapshot, e: WidgetEnvironment) {
         : <ZStack modifiers={[frame({ width: w, height: h }), background(coverBlank), clipShape('roundedRectangle', r)]}>
             <Text modifiers={[serif(w > 60 ? 13 : 9), foregroundStyle(muted), lineLimit(4), padding({ all: 5 }), minimumScaleFactor(0.7)]}>{p.title}</Text>
           </ZStack>}
-    <RoundedRectangle cornerRadius={r} modifiers={[strokeBorder({ content: '#ff4fa8', style: { lineWidth: 2 } }), frame({ width: w, height: h })]} />
+    <RoundedRectangle cornerRadius={r} modifiers={[foregroundStyle('#00000000'), strokeBorder({ content: '#ff4fa8', style: { lineWidth: 2 }, shape: 'roundedRectangle', cornerRadius: r }), frame({ width: w, height: h })]} />
   </ZStack>;
 
   // A rainbow bar with a pink knob, built from 50 equal segments so it fills any widget width.
@@ -77,8 +77,11 @@ export function ReadingWidgetView(p: ReadingSnapshot, e: WidgetEnvironment) {
     <Text modifiers={[sans(label, 'Medium'), foregroundStyle(ink)]}>{p.streak === 1 ? 'day' : 'days'}</Text>
   </HStack>;
 
-  const card = (content: ReactNode, radius: number) => <ZStack modifiers={[frame({ maxWidth: Infinity, maxHeight: Infinity }), containerBackground(night, 'widget'), widgetURL(p.url), privacySensitive()]}>
-    <RoundedRectangle cornerRadius={radius} modifiers={[strokeBorder({ content: rim, style: { lineWidth: 2.5 } }), shadow({ radius: 6, color: '#c45cff90' }), padding({ all: 2 })]} />
+  // The card paints its own gradient (iOS drops the container background in Clear and Tinted Home Screens),
+  // clips to the widget's real corner shape, and keeps the rainbow rim inset so its corners never get cut.
+  const card = (content: ReactNode, radius: number) => <ZStack modifiers={[frame({ maxWidth: Infinity, maxHeight: Infinity }), containerBackground(night, 'widget'), clipShape('containerRelativeShape'), widgetURL(p.url), privacySensitive()]}>
+    <Rectangle modifiers={[foregroundStyle(night), frame({ maxWidth: Infinity, maxHeight: Infinity })]} />
+    <RoundedRectangle cornerRadius={radius} modifiers={[foregroundStyle('#00000000'), strokeBorder({ content: rim, style: { lineWidth: 2.5 }, shape: 'roundedRectangle', cornerRadius: radius }), shadow({ radius: 6, color: '#c45cff90' }), padding({ all: 3 })]} />
     {content}
   </ZStack>;
 
@@ -114,7 +117,7 @@ export function ReadingWidgetView(p: ReadingSnapshot, e: WidgetEnvironment) {
           <Text modifiers={[sans(11, 'Semibold'), foregroundStyle('#ffffff'), lineLimit(1)]}>{p.empty ? 'Open Books' : p.audiobook ? 'Continue' : 'Continue reading'}</Text>
         </HStack>
       </VStack>
-    </ZStack>, 22);
+    </ZStack>, 20);
   }
 
   return card(<ZStack>
@@ -156,7 +159,7 @@ export function ReadingWidgetView(p: ReadingSnapshot, e: WidgetEnvironment) {
       <Spacer minLength={6} />
       {p.empty ? <ZStack>
         <RoundedRectangle cornerRadius={22} modifiers={[foregroundStyle(panel)]} />
-        <RoundedRectangle cornerRadius={22} modifiers={[strokeBorder({ content: rim, style: { lineWidth: 1.5 } })]} />
+        <RoundedRectangle cornerRadius={22} modifiers={[foregroundStyle('#00000000'), strokeBorder({ content: rim, style: { lineWidth: 1.5 }, shape: 'roundedRectangle', cornerRadius: 22 })]} />
         <HStack spacing={10} modifiers={[padding({ horizontal: 16, vertical: 14 })]}>
           {sparkle(12, gold)}
           <VStack alignment="leading" spacing={2} modifiers={[frame({ maxWidth: Infinity, alignment: 'leading' })]}>
@@ -167,7 +170,7 @@ export function ReadingWidgetView(p: ReadingSnapshot, e: WidgetEnvironment) {
         </HStack>
       </ZStack> : <ZStack>
         <RoundedRectangle cornerRadius={22} modifiers={[foregroundStyle(panel)]} />
-        <RoundedRectangle cornerRadius={22} modifiers={[strokeBorder({ content: rim, style: { lineWidth: 1.5 } })]} />
+        <RoundedRectangle cornerRadius={22} modifiers={[foregroundStyle('#00000000'), strokeBorder({ content: rim, style: { lineWidth: 1.5 }, shape: 'roundedRectangle', cornerRadius: 22 })]} />
         <HStack spacing={10} modifiers={[padding({ horizontal: 14, vertical: 8 })]}>
           {flame(32, 15)}
           <Rectangle modifiers={[foregroundStyle('#ffffff30'), frame({ width: 1, height: 34 })]} />
@@ -176,7 +179,7 @@ export function ReadingWidgetView(p: ReadingSnapshot, e: WidgetEnvironment) {
               <Text modifiers={[font({ size: 7 }), foregroundStyle(d.read ? tinyStar : '#00000000')]}>✦</Text>
               {d.today
                 ? <ZStack modifiers={[frame({ width: 24, height: 24 })]}>
-                    <Circle modifiers={[strokeBorder({ content: '#8cff3a', style: { lineWidth: 1.6 } }), shadow({ radius: 4, color: '#8cff3a90' })]} />
+                    <Circle modifiers={[foregroundStyle('#00000000'), strokeBorder({ content: '#8cff3a', style: { lineWidth: 1.6 }, shape: 'circle' }), shadow({ radius: 4, color: '#8cff3a90' })]} />
                     {d.read ? <Image systemName="heart.fill" size={13} modifiers={[foregroundStyle(heart)]} /> : <Image systemName="heart" size={11} color="#ff4fa8" />}
                   </ZStack>
                 : d.read
@@ -188,7 +191,7 @@ export function ReadingWidgetView(p: ReadingSnapshot, e: WidgetEnvironment) {
         </HStack>
       </ZStack>}
     </VStack>
-  </ZStack>, 26);
+  </ZStack>, 20);
 }
 
 export function ReadingActivityView(p: ReadingActivitySnapshot, e: LiveActivityEnvironment) {
@@ -210,9 +213,9 @@ export function ReadingActivityView(p: ReadingActivitySnapshot, e: LiveActivityE
   };
   const cover = (w: number, h: number, r: number, line = 2) => <ZStack modifiers={[frame({ width: w, height: h }), shadow({ radius: 6, color: '#ff4fa870' })]}>
     {p.cover
-      ? <Image uiImage={p.cover} modifiers={[frame({ width: w, height: h }), clipShape('roundedRectangle', r)]} />
+      ? <Image uiImage={p.cover} modifiers={[resizable(), widgetAccentedRenderingMode('fullColor'), aspectRatio({ contentMode: 'fill' }), frame({ width: w, height: h }), clipShape('roundedRectangle', r)]} />
       : <ZStack modifiers={[frame({ width: w, height: h }), background('#2a2034'), clipShape('roundedRectangle', r)]}><Image systemName={p.audiobook ? 'headphones' : 'book.closed.fill'} size={w * 0.42} color="#f0a8df" /></ZStack>}
-    <RoundedRectangle cornerRadius={r} modifiers={[strokeBorder({ content: '#ff4fa8', style: { lineWidth: line } }), frame({ width: w, height: h })]} />
+    <RoundedRectangle cornerRadius={r} modifiers={[foregroundStyle('#00000000'), strokeBorder({ content: '#ff4fa8', style: { lineWidth: line }, shape: 'roundedRectangle', cornerRadius: r }), frame({ width: w, height: h })]} />
   </ZStack>;
   const flame = (size: number) => <HStack spacing={size * 0.18} alignment="center">
     <Text modifiers={[font({ size: size * 0.8 }), shadow({ radius: 6, color: '#ff8a3d90' })]}>🔥</Text>
@@ -229,14 +232,14 @@ export function ReadingActivityView(p: ReadingActivitySnapshot, e: LiveActivityE
     <Link destination={p.url} modifiers={[accessibilityLabel(paused ? 'Resume in Muse' : 'Pause in Muse')]}>
       <ZStack modifiers={[frame({ width: size, height: size }), shadow({ radius: 5, color: '#ff4fa870' })]}>
         <Circle modifiers={[foregroundStyle('#3a1530')]} />
-        <Circle modifiers={[strokeBorder({ content: '#ff4fa8', style: { lineWidth: 2 } })]} />
+        <Circle modifiers={[foregroundStyle('#00000000'), strokeBorder({ content: '#ff4fa8', style: { lineWidth: 2 }, shape: 'circle' })]} />
         {paused ? <Image systemName="play.fill" size={size * 0.38} color="#ffe3f1" /> : pauseBars(size * 0.36, '#ffe3f1')}
       </ZStack>
     </Link>
     <Link destination={p.url} modifiers={[accessibilityLabel('Finish and save in Muse')]}>
       <ZStack modifiers={[frame({ width: size, height: size })]}>
         <Circle modifiers={[foregroundStyle('#2b2733')]} />
-        <Circle modifiers={[strokeBorder({ content: '#ffffff26', style: { lineWidth: 1 } })]} />
+        <Circle modifiers={[foregroundStyle('#00000000'), strokeBorder({ content: '#ffffff26', style: { lineWidth: 1 }, shape: 'circle' })]} />
         <Image systemName="checkmark" size={size * 0.44} color="#fff6ed" />
       </ZStack>
     </Link>
@@ -248,8 +251,8 @@ export function ReadingActivityView(p: ReadingActivitySnapshot, e: LiveActivityE
   const title = <Text modifiers={[sans(12.5), foregroundStyle(ink), lineLimit(1)]}>{status}</Text>;
 
   // Lock Screen: the pill. Cover, "Reading · title" over the rainbow clock, pause and stop, then the streak.
-  const banner = <ZStack modifiers={[background(lock), privacySensitive()]}>
-    <RoundedRectangle cornerRadius={24} modifiers={[strokeBorder({ content: rim, style: { lineWidth: 2 } }), shadow({ radius: 5, color: '#c45cff80' })]} />
+  const banner = <ZStack modifiers={[background(lock), activityBackgroundTint('#11121d'), privacySensitive()]}>
+    <RoundedRectangle cornerRadius={24} modifiers={[foregroundStyle('#00000000'), strokeBorder({ content: rim, style: { lineWidth: 2 }, shape: 'roundedRectangle', cornerRadius: 24 }), shadow({ radius: 5, color: '#c45cff80' })]} />
     <HStack modifiers={[frame({ maxWidth: Infinity, maxHeight: Infinity, alignment: 'leading' }), padding({ leading: 6 })]}>{sparkle(9)}</HStack>
     <HStack modifiers={[frame({ maxWidth: Infinity, maxHeight: Infinity, alignment: 'topTrailing' }), padding({ top: 5, trailing: 12 })]}>{sparkle(8)}</HStack>
     <HStack spacing={10} modifiers={[padding({ horizontal: 16, vertical: 14 })]}>
@@ -264,7 +267,7 @@ export function ReadingActivityView(p: ReadingActivitySnapshot, e: LiveActivityE
     banner,
     bannerSmall: <HStack spacing={8} modifiers={[padding({ all: 8 })]}>{cover(24, 34, 4, 1.5)}<VStack alignment="leading" spacing={0}><Text modifiers={[sans(10), foregroundStyle(muted), lineLimit(1)]}>{status}</Text>{clock(20)}</VStack><Spacer />{flame(16)}</HStack>,
     // Dynamic Island, compact: the framed cover and the title by the camera, the rainbow clock on the other side.
-    compactLeading: <HStack spacing={6}>{cover(20, 27, 4, 1.5)}<Text modifiers={[sans(11, 'Semibold'), foregroundStyle(ink), lineLimit(1), frame({ maxWidth: 74, alignment: 'leading' })]}>{p.title}</Text>{star(7, '#ffc6d9', 0, -5)}</HStack>,
+    compactLeading: <HStack spacing={6} modifiers={[padding({ leading: 6 })]}>{cover(20, 27, 4, 1.5)}<Text modifiers={[sans(11, 'Semibold'), foregroundStyle(ink), lineLimit(1), frame({ maxWidth: 74, alignment: 'leading' })]}>{p.title}</Text>{star(7, '#ffc6d9', 0, -5)}</HStack>,
     compactTrailing: <HStack spacing={4}>{star(6, '#e7a6ff', 0, -6)}{star(8, gold, 0, 4)}{clock(15, 58)}</HStack>,
     minimal: cover(18, 24, 4, 1.5),
     // Expanded: a scatter of stars either side of the camera, in the space above the content.
@@ -287,7 +290,7 @@ export function ReadingActivityView(p: ReadingActivitySnapshot, e: LiveActivityE
           <Link destination={p.url} modifiers={[accessibilityLabel('Finish and save in Muse')]}>
             <ZStack modifiers={[frame({ maxWidth: Infinity }), frame({ height: 34 })]}>
               <Capsule modifiers={[foregroundStyle('#2b2733')]} />
-              <Capsule modifiers={[strokeBorder({ content: rim, style: { lineWidth: 1.2 } })]} />
+              <Capsule modifiers={[foregroundStyle('#00000000'), strokeBorder({ content: rim, style: { lineWidth: 1.2 }, shape: 'capsule' })]} />
               <HStack spacing={6}><Image systemName="checkmark" size={13} color="#fff6ed" /><Text modifiers={[sans(13, 'Semibold'), foregroundStyle(ink)]}>Finish</Text></HStack>
             </ZStack>
           </Link>

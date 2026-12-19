@@ -6,7 +6,7 @@ import { useProfile } from '@native/data/session';
 import { currentProfile } from '@native/data/stores';
 import { supabase } from '@native/lib/supabase';
 import { useToday } from '@native/data/hooks';
-import { loadBooks } from '@native/features/books/shared';
+import { cachedWhimsy, loadBooks } from '@native/features/books/shared';
 import { loadTimer,startTimer } from '@native/features/books/ReadingTimer';
 import { Screen } from '@native/components/Screen';
 import { Loading,ErrorState } from '@native/components/Feedback';
@@ -23,7 +23,10 @@ export function ReadingLaunch() {
     let alive=true;
     const work=async()=>{
       setError('');
-      const [records,timer]=await Promise.all([readWhimsy(supabase()),readReadingTimer(supabase())]);
+      // The timer is always re-read (it's small and decides everything); the book list comes from memory when it's
+      // already loaded, so a widget tap doesn't wait on the whole reading archive.
+      const cached=cachedWhimsy();
+      const [records,timer]=await Promise.all([cached?Promise.resolve(cached):readWhimsy(supabase()),readReadingTimer(supabase())]);
       if(!alive || currentProfile().id!==owner)return;
       const id=typeof params.id==='string'?params.id:'';
       const book=records.books.find(b=>b.id===id);
@@ -35,7 +38,7 @@ export function ReadingLaunch() {
         await startTimer(book,records.sessions,today,timeZone,()=>{void loadBooks(true);});
       }
       if(!alive || currentProfile().id!==owner)return;
-      await loadBooks(true);
+      void loadBooks(true);
       if(book?.status==='reading')void selectReadingWidgetBook(owner,book.id);
       router.replace({pathname:'/books/[id]',params:{id:decision.bookId,reading:'1'}});
     };

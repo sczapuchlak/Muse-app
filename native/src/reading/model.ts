@@ -7,6 +7,8 @@ import { sessionSeconds } from '@/lib/whimsy/reading-stats';
 
 /** Display-only, bounded public book metadata. Never pass domain records to WidgetKit. */
 export type ReadingSnapshot = {
+  /** Home Screen widget look: Muse's dark card by default, or light, or following the phone. */
+  appearance?: 'dark' | 'light' | 'system';
   bookId: string; title: string; author: string; cover: string; audiobook: boolean;
   page: number; total: number | null; percent: number | null; streak: number;
   week: { label: string; read: boolean; today: boolean }[];

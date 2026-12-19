@@ -31,7 +31,13 @@ for(const [variant,env,ref,bundle] of [['development','staging','deazpeyomcwjpli
  assert.match(fs.readFileSync(path.join(ext,'MuseReadingWidget.swift'),'utf8'),/supportedFamilies\(\[\.systemSmall, ?\.systemLarge\]\)/);
  const project=fs.readFileSync(path.join(ios,`${name}.xcodeproj`,'project.pbxproj'),'utf8');
  assert.ok(project.includes(`${bundle}.reading`));
- for(const font of ['MuseFrauncesEditorial.ttf','MuseFrauncesNumeral.ttf','MuseFrauncesSemibold.ttf','MuseFrauncesBold.ttf','MuseJakartaRegular.ttf','MuseJakartaMedium.ttf','MuseJakartaSemibold.ttf','MuseJakartaBold.ttf'])assert.ok(project.includes(`${font} in Resources`));
+ // The fonts must be in the EXTENSION's own Resources phase (the first device build had them only in the app's).
+ const xp=require('xcode').project(path.join(ios,`${name}.xcodeproj`,'project.pbxproj'));xp.parseSync();
+ const objs=xp.hash.project.objects,widget=Object.entries(objs.PBXNativeTarget).find(([k,v])=>!k.endsWith('_comment')&&String(v.name).replaceAll('"','')==='ExpoWidgetsTarget')[1];
+ const phase=widget.buildPhases.map(p=>objs.PBXResourcesBuildPhase?.[p.value]).find(Boolean);
+ assert.ok(phase,'widget extension has no Resources phase');
+ const bundled=phase.files.map(f=>f.comment);
+ for(const font of ['MuseFrauncesEditorial.ttf','MuseFrauncesNumeral.ttf','MuseFrauncesSemibold.ttf','MuseFrauncesBold.ttf','MuseJakartaRegular.ttf','MuseJakartaMedium.ttf','MuseJakartaSemibold.ttf','MuseJakartaBold.ttf']){assert.ok(bundled.includes(`${font} in Resources`),`${font} missing from the widget bundle`);assert.ok(fs.existsSync(path.join(ext,'fonts',font)));}
  console.log(`${variant}: extension, isolated App Group, Health descriptions, Live Activity support and fonts PASS`);
 }
 console.log(`Generated projects: ${base}`);

@@ -3,7 +3,7 @@ import Constants from 'expo-constants';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { File, Directory, Paths } from 'expo-file-system';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
-import { ReadingSurfaceDriver, type ActivityHandle, type SurfaceInput } from './driver';
+import { ReadingSurfaceDriver, type ActivityHandle, type SurfaceInput, type WidgetAppearance } from './driver';
 import type { ReadingActivitySnapshot } from './model';
 
 export const readingScheme = () => Constants.expoConfig?.extra?.appVariant === 'beta' ? 'muse' : 'muse-dev';
@@ -51,14 +51,24 @@ function surfaceDriver() {
           const old = directory.list().filter((f):f is File => f instanceof File).sort((a,b)=>b.name.localeCompare(a.name));
           old.slice(2).forEach(f=>f.delete());
           coverKey=nextKey;coverUri=dest.uri;return coverUri;
-        } finally { if(download.exists)download.delete();if(rendered?.exists)rendered.delete(); }
+        } finally { try { if(download.exists)download.delete(); } catch { /* cache file already gone */ } }
       },
     });
   } catch { /* No extension in this binary; native surfaces are optional. */ }
   return driver;
 }
-export function publishReadingSurfaces(input: Omit<SurfaceInput,'scheme'|'foreground'>) {
-  return surfaceDriver()?.publish({...input,scheme:readingScheme(),foreground:AppState.currentState==='active'}).catch(()=>undefined);
+const appearanceKey = 'muse.reading.widget-appearance.v1';
+export async function readWidgetAppearance(): Promise<WidgetAppearance> {
+  const v = await AsyncStorage.getItem(appearanceKey).catch(() => null);
+  return v === 'light' || v === 'system' ? v : 'dark';
+}
+export async function saveWidgetAppearance(v: WidgetAppearance) {
+  await AsyncStorage.setItem(appearanceKey, v);
+  preferredListeners.forEach(l=>l()); // republish the widget with the new look
+}
+export async function publishReadingSurfaces(input: Omit<SurfaceInput,'scheme'|'foreground'|'appearance'>) {
+  const appearance = await readWidgetAppearance();
+  return surfaceDriver()?.publish({...input,appearance,scheme:readingScheme(),foreground:AppState.currentState==='active'}).catch(()=>undefined);
 }
 export function clearReadingSurfaces() { return surfaceDriver()?.clear(readingScheme()).catch(()=>undefined); }
 const preferredListeners = new Set<()=>void>();

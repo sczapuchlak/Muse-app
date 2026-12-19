@@ -13,7 +13,8 @@ export type SurfacePort = {
   remember: (scope: string, record: {sessionId: string; activityId: string} | null) => Promise<void>;
   clearCovers: () => Promise<void>;
 };
-export type SurfaceInput = { books: Book[]; sessions: ReadingSession[]; timer: ReadingTimer | null; preferred: string | null; timeZone: string; scope: string; scheme: string; foreground: boolean; now?: number };
+export type SurfaceInput = { books: Book[]; sessions: ReadingSession[]; timer: ReadingTimer | null; preferred: string | null; timeZone: string; scope: string; scheme: string; foreground: boolean; now?: number; appearance?: WidgetAppearance };
+export type WidgetAppearance = 'dark' | 'light' | 'system';
 
 /** Serialized display side effects; a sign-out invalidates every pending download/update. */
 export class ReadingSurfaceDriver {
@@ -34,7 +35,7 @@ export class ReadingSurfaceDriver {
       const dates = [now];
       dates.push(nextReadingMidnight(input.timeZone, now));
       dates.push(nextReadingMidnight(input.timeZone, dates[1]+1000));
-      this.port.widget(dates.map(date => ({date:new Date(date),props:{...readingSnapshot(input.books,input.sessions,input.timer,input.preferred,todayInTimeZone(input.timeZone,new Date(date)),input.scheme),cover:snapshot.cover}})));
+      this.port.widget(dates.map(date => ({date:new Date(date),props:{...readingSnapshot(input.books,input.sessions,input.timer,input.preferred,todayInTimeZone(input.timeZone,new Date(date)),input.scheme),cover:snapshot.cover,appearance:input.appearance??'dark'}})));
       const previous = await this.port.record(input.scope);
       if (version !== this.generation) return;
       const instances = this.port.activities();

@@ -49,6 +49,10 @@ export async function loadBooks(force = false) {
   try { const records=await readWhimsy(supabase()); if(owner!==id || currentProfile().id!==id)return; publish({ records, loading: false }); booksLoadedAt = Date.now(); }
   catch { if(owner===id && currentProfile().id===id)publish({ loading: false, error: 'Your books could not load. Check your connection and try again.' }); }
 }
+/** The records already in memory for this account, if any (no network). */
+export const cachedWhimsy = () => (owner === currentProfile().id ? cache.records : null);
+/** Refresh only when the loaded records are older than five minutes. */
+export const refreshBooksIfStale = () => { if (Date.now() - booksLoadedAt > 5 * 60_000) void loadBooks(true); };
 /** Apply a local change to the shared Whimsy records (preview writes, and optimistic updates before a reload). */
 export function patchWhimsy(fn: (r: WhimsyRecords) => WhimsyRecords) {
   if (!cache.records) return;

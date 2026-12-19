@@ -33,7 +33,7 @@ export function Button({ label, onPress, kind = 'primary', icon, disabled, busy,
       style={({ pressed }) => [{ opacity: disabled ? 0.45 : pressed ? 0.8 : 1, borderRadius: radius.pill, overflow: 'hidden' }, style]}
     >
       {kind === 'primary' ? (
-        <LinearGradient colors={[theme.c.action, theme.c.progress2, theme.c.progress3]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}>{content}</LinearGradient>
+        <LinearGradient colors={[theme.c.action, theme.c.progress2, theme.c.progress3]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: radius.pill }}>{content}</LinearGradient>
       ) : (
         <View style={{ borderRadius: radius.pill, borderWidth: kind === 'ghost' ? 0 : 1, borderColor: kind === 'danger' ? theme.c.moodRed : ink.line, backgroundColor: kind === 'ghost' ? 'transparent' : ink.fill }}>{content}</View>
       )}
