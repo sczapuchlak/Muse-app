@@ -61,6 +61,10 @@ Over-the-air updates cover JavaScript, styling, images and fonts that load throu
 
 Upgrading `react-native-reanimated` or `react-native-worklets` breaks Expo Go (their versions must match Expo Go's). Keep them pinned until Expo Go is no longer used.
 
+## App icon
+
+Stephanie approved the fox artwork on December 18, 2026. `native/assets/icon.png` is the opaque square source for the app icon and existing splash configuration; iOS supplies the rounded corners. The fox body reaches the bottom edge, with no glow underneath. Prepared with built-in imagegen from Stephanie's reference; preserve the fox, heart eyes, rays and gradient, extend the background to square corners and the body flush to the bottom. A new binary is required.
+
 ## Apple Health
 
 Read-only, through `@kingstinct/react-native-healthkit` 16.2 (the version Riot Club runs). Added in `0.2.0`, so it needs a new build of each app; `0.1.0` binaries never receive it.
@@ -69,8 +73,10 @@ Read-only, through `@kingstinct/react-native-healthkit` 16.2 (the version Riot C
 - On every open, `native/src/health/sync.ts` re-reads the last 10 days (the first connection reads two years), keeps the daily totals on the phone and upserts them to `health_daily_metrics`. Days removed in Health within that window are removed too.
 - Rituals: the Source menu offers Apple Health when it's connected; the ritual type decides which Health types fit (minutes for durations, sessions for weekly targets). A day you check off yourself wins.
 - Water: per day, the higher of Muse's log and Health's total. Muse never lowers a day.
-- The table and the ritual validator come from `supabase/migrations/20270123000100_health_daily_metrics.sql`. Until it is applied to a project, totals stay on the phone only and Health-connected rituals can't be saved there.
+- The table and the ritual validator come from `supabase/migrations/20270123000100_health_daily_metrics.sql`. Applied to **Staging and Production** on December 18, 2026, from `c954ce8`; all 12 read-only schema checks passed on each. Production was explicitly approved by Stephanie before physical-iPhone acceptance because she chose to test through TestFlight during the Developer Mode security delay. The CLI link returned to Staging afterwards. On projects without the migration, totals stay on the phone only and Health-connected rituals cannot be saved.
 - The web doesn't read Health totals yet; a Health-connected ritual shows only check-offs there until a web release adds it.
+
+Staging verification: `supabase db query --linked --project-ref deazpeyomcwjplikbphl --file scripts/verify-hosted-apple-health.sql`. Native typecheck, 30 native/session tests and 4 Apple Health ritual tests passed. The migration SQL also passed in a rolled-back local transaction; normal local migration application was blocked by an unrelated missing local migration version (`20261204000100`), whose history was left unchanged. Physical-iPhone HealthKit acceptance and a new Muse Dev build remain pending.
 
 ## Beta log
 
