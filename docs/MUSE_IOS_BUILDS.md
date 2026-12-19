@@ -65,3 +65,4 @@ Upgrading `react-native-reanimated` or `react-native-worklets` breaks Expo Go (t
 
 | Tag | Commit | Version | EAS build | Notes |
 |---|---|---|---|---|
+| `muse-beta-1` | `28d2c04` | 0.1.0 (2) | `676c3f9b-e804-4fea-b09b-ed0e9a8ac5ce` | 2026-12-18. First TestFlight beta, Production data, channel `beta`, runtime `0.1.0`. App Store Connect app `6849423537` (store name got an automatic suffix because "Muse" is taken; the home-screen name is Muse). |
