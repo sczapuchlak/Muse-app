@@ -99,7 +99,8 @@ export function ReadingWidgetView(p: ReadingSnapshot, e: WidgetEnvironment) {
             <Text modifiers={[serif(14), foregroundStyle(ink), lineLimit(2), minimumScaleFactor(0.75)]}>{p.title}</Text>
             <Text modifiers={[sans(9, 'Medium'), foregroundStyle(muted), lineLimit(p.empty ? 2 : 1)]}>{p.author}</Text>
             <Spacer minLength={0} />
-            {!p.empty && p.streak > 0 ? <HStack spacing={2}><Text modifiers={[font({ size: 9 })]}>🔥</Text><Text modifiers={[serif(12, 'Bold'), foregroundStyle(number)]}>{p.streak}</Text><Text modifiers={[sans(8, 'Medium'), foregroundStyle(ink)]}>{p.streak === 1 ? 'day' : 'days'}</Text></HStack> : null}
+            {!p.empty && p.streak > 0 ? <HStack spacing={2}><Text modifiers={[font({ size: 9 })]}>🔥</Text><Text modifiers={[serif(12, 'Bold'), foregroundStyle(number)]}>{p.streak}</Text><Text modifiers={[sans(8, 'Medium'), foregroundStyle(ink)]}>{p.streak === 1 ? 'day' : 'days'}</Text></HStack>
+              : !p.empty ? <HStack spacing={3}><Text modifiers={[serif(10.5), foregroundStyle(number), lineLimit(1), minimumScaleFactor(0.7)]}>Start a streak</Text><Image systemName="heart" size={9} color="#ff4fa8" /></HStack> : null}
           </VStack>
         </HStack>
         <Spacer minLength={6} />
