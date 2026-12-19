@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Alert, View } from 'react-native';
 import { Text } from '@native/components/Text';
 import { MuseButton } from '@native/components/MusePrimitives';
-import { connectHealth, disconnectHealth, setWaterFromHealth, syncHealth, useHealthSync } from '@native/health/sync';
+import { connectHealth, disconnectHealth, syncHealth, useHealthSync } from '@native/health/sync';
 
 /** Apple Health (read-only): connect once, then Muse reads Health whenever it opens. Rituals choose what to follow. */
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -26,8 +26,7 @@ export function HealthSettings() {
     <Text variant="body">{h.syncing ? 'Reading Apple Health…' : h.error ? `Last read failed: ${h.error}` : last ? `Read ${last} · ${h.days.length.toLocaleString()} days across ${metrics} Health types` : 'Connected.'}</Text>
     {!h.syncing && !h.error && h.lastSync ? <Text variant="meta">{justRead ? `Just read ✓\n${latest}` : latest}</Text> : null}
     {h.savedToAccount === false ? <Text variant="meta" tone="muted">Saved on this iPhone only for now; your account can’t store Health totals yet.</Text> : null}
-    <MuseButton label={h.water ? 'Water from Health: on' : 'Water from Health: off'} disabled={busy} onPress={() => run(() => setWaterFromHealth(!h.water))} />
-    <Text variant="meta" tone="muted">Each day, Muse keeps the higher of your Muse water log and Apple Health’s total. It never lowers what you logged.</Text>
+    <Text variant="meta" tone="muted">Everywhere in Muse (Today, Wellness, Rituals), each day uses the higher of what you logged in Muse and Apple Health’s total. It never lowers what you logged.</Text>
     <Text variant="meta" tone="muted">Missing something? Choose what Muse may read in the Health app → your profile → Apps → Muse.</Text>
     <View style={{ flexDirection: 'row', gap: 8 }}>
       <MuseButton label={h.syncing ? 'Reading…' : 'Read now'} disabled={busy || h.syncing} onPress={readNow} />

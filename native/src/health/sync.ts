@@ -93,7 +93,7 @@ export function syncHealth(): Promise<void> {
       publish({ days, lastSync: new Date().toISOString() });
       if (__DEV__) console.log('[health] read', from, '→', to, JSON.stringify(fresh.filter((d) => d.metric === 'steps' && d.date >= shift(to, -2)).map((d) => [d.date, d.value, d.sources])));
       await persist();
-      if (state.water) await withTimeout(fillWater(fresh.filter((d) => d.metric === 'water')), 20_000, 'Updating water');
+      await withTimeout(fillWater(fresh.filter((d) => d.metric === 'water')), 20_000, 'Updating water');
       // Saving the totals to your account happens after; it never holds up the next read.
       void saveToAccount(fresh, gone).then((saved) => publish({ savedToAccount: saved })).catch(() => publish({ savedToAccount: false }));
     } catch (error) {
