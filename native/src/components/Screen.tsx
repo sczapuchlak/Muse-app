@@ -87,10 +87,14 @@ export function Screen({ title, eyebrow, back, actions, toolbar, children, refre
     <View style={{ flex: 1 }}>
       <Atmosphere />
       {scroll ? (
-        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        // iOS: the scroll view moves its own content clear of the keyboard (automaticallyAdjustKeyboardInsets).
+        // KeyboardAvoidingView 'padding' could stay stuck after an interactive keyboard dismiss, shrinking the whole
+        // page into a short scrolling box with a blank keyboard-sized gap below (Today on a past day, 2026-12-19).
+        <View style={{ flex: 1 }}>
           {header}
           <ScrollView ref={scrollViewRef}
             style={{ flex: 1 }}
+            automaticallyAdjustKeyboardInsets
             contentContainerStyle={{ paddingHorizontal: layout.gutter, paddingTop: 2, paddingBottom: back ? insets.bottom + 16 : 12, gap: contentGap }}
             keyboardShouldPersistTaps={keyboardShouldPersistTaps}
             keyboardDismissMode="interactive"
@@ -98,7 +102,7 @@ export function Screen({ title, eyebrow, back, actions, toolbar, children, refre
           >
             {children}
           </ScrollView>
-        </KeyboardAvoidingView>
+        </View>
       ) : (
         <View style={{ flex: 1 }}>{header}{children}</View>
       )}
