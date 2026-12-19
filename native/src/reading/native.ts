@@ -1,8 +1,7 @@
 import { AppState, Platform } from 'react-native';
 import Constants from 'expo-constants';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { File, Directory, Paths } from 'expo-file-system';
-import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
+import { File, Directory } from 'expo-file-system';
 import { ReadingSurfaceDriver, type ActivityHandle, type SurfaceInput, type WidgetAppearance } from './driver';
 import type { ReadingActivitySnapshot } from './model';
 
@@ -35,23 +34,16 @@ function surfaceDriver() {
         const nextKey = `${book.id}:${book.coverUrl}`;
         if (coverKey===nextKey && coverUri && new File(coverUri).exists) return coverUri;
         directory.create({intermediates:true,idempotent:true});
-        // Download into the private app cache. Only a small decoded cover enters the app group.
-        const download = new File(Paths.cache,`muse-reading-${Date.now()}.image`);
-        let rendered: File | null = null;
-        try {
-          await File.downloadFileAsync(url.href,download);
-          if (download.size>8*1024*1024) return '';
-          const image = await ImageManipulator.manipulate(download.uri).resize({width:160}).renderAsync();
-          const saved = await image.saveAsync({compress:0.8,format:SaveFormat.JPEG});
-          rendered = new File(saved.uri);
-          if (rendered.size>512*1024) return '';
-          const dest = new File(directory,`cover-${Date.now()}.jpg`);
-          rendered.copy(dest);
-          // Keep at most the current and previous cover while WidgetKit replaces its timeline.
-          const old = directory.list().filter((f):f is File => f instanceof File).sort((a,b)=>b.name.localeCompare(a.name));
-          old.slice(2).forEach(f=>f.delete());
-          coverKey=nextKey;coverUri=dest.uri;return coverUri;
-        } finally { try { if(download.exists)download.delete(); } catch { /* cache file already gone */ } }
+        // Download straight into the widget's folder (covers are small). The resize step left image-manipulator temp
+        // files that later threw "file doesn't exist" errors, so it's gone; oversized images are skipped.
+        const dest = new File(directory,`cover-${Date.now()}.jpg`);
+        try { await File.downloadFileAsync(url.href,dest); } catch { return ''; }
+        if (!dest.exists) return '';
+        if (dest.size>700*1024) { dest.delete(); return ''; }
+        // Keep at most the current and previous cover while WidgetKit replaces its timeline.
+        const old = directory.list().filter((f):f is File => f instanceof File).sort((a,b)=>b.name.localeCompare(a.name));
+        old.slice(2).forEach(f=>{ try { f.delete(); } catch { /* already gone */ } });
+        coverKey=nextKey;coverUri=dest.uri;return coverUri;
       },
     });
   } catch { /* No extension in this binary; native surfaces are optional. */ }
