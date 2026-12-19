@@ -20,6 +20,7 @@ export function ReadingWidgetView(p: ReadingSnapshot, e: WidgetEnvironment) {
   const number = { type: 'linearGradient' as const, colors: ['#ff5fb8', '#ffd25e', '#5fe0ff'], startPoint: { x: 0, y: 0 }, endPoint: { x: 1, y: 1 } };
   const heart = { type: 'linearGradient' as const, colors: ['#9af06a', '#ffd25e', '#ff6fb0', '#ff4fa8', '#e2439c'], startPoint: { x: 0, y: 0 }, endPoint: { x: 1, y: 1 } };
   const button = { type: 'linearGradient' as const, colors: ['#ff4f9e', '#d23fc6', '#7b3fb8'], startPoint: { x: 0, y: 0.5 }, endPoint: { x: 1, y: 0.5 } };
+  const emptyCover = { type: 'linearGradient' as const, colors: ['#4a1d5c', '#2a1840', '#13243a'], startPoint: { x: 0, y: 0 }, endPoint: { x: 1, y: 1 } };
   const night = { type: 'linearGradient' as const, colors: ['#15101d', '#0b0a11', '#0e1119'], startPoint: { x: 0, y: 0 }, endPoint: { x: 1, y: 1 } };
   const sans = (size: number, w: 'Regular' | 'Medium' | 'Semibold' | 'Bold' = 'Regular') => font({ family: `MuseJakarta${w}`, size });
   const serif = (size: number, w: 'Semibold' | 'Bold' = 'Semibold') => font({ family: `MuseFraunces${w}`, size });
@@ -29,9 +30,15 @@ export function ReadingWidgetView(p: ReadingSnapshot, e: WidgetEnvironment) {
   const cover = (w: number, h: number, r: number) => <ZStack modifiers={[frame({ width: w, height: h }), shadow({ radius: 8, color: '#ff4fa870' })]}>
     {p.cover
       ? <Image uiImage={p.cover} modifiers={[frame({ width: w, height: h }), clipShape('roundedRectangle', r)]} />
-      : <ZStack modifiers={[frame({ width: w, height: h }), background('#2a2034'), clipShape('roundedRectangle', r)]}>
-          <Text modifiers={[serif(w > 60 ? 13 : 9), foregroundStyle(muted), lineLimit(4), padding({ all: 5 }), minimumScaleFactor(0.7)]}>{p.empty ? '✦' : p.title}</Text>
-        </ZStack>}
+      : p.empty
+        ? <ZStack modifiers={[frame({ width: w, height: h }), background(emptyCover), clipShape('roundedRectangle', r)]}>
+            <Text modifiers={[font({ size: w * 0.5 }), foregroundStyle(number), shadow({ radius: 8, color: '#ffd25e90' })]}>✦</Text>
+            <VStack modifiers={[frame({ maxWidth: Infinity, maxHeight: Infinity, alignment: 'topTrailing' }), padding({ top: h * 0.12, trailing: w * 0.14 })]}><Text modifiers={[font({ size: w * 0.16 }), foregroundStyle('#ffc6d9')]}>✦</Text></VStack>
+            <VStack modifiers={[frame({ maxWidth: Infinity, maxHeight: Infinity, alignment: 'bottomLeading' }), padding({ bottom: h * 0.14, leading: w * 0.16 })]}><Text modifiers={[font({ size: w * 0.13 }), foregroundStyle('#e7a6ff')]}>✦</Text></VStack>
+          </ZStack>
+        : <ZStack modifiers={[frame({ width: w, height: h }), background('#2a2034'), clipShape('roundedRectangle', r)]}>
+            <Text modifiers={[serif(w > 60 ? 13 : 9), foregroundStyle(muted), lineLimit(4), padding({ all: 5 }), minimumScaleFactor(0.7)]}>{p.title}</Text>
+          </ZStack>}
     <RoundedRectangle cornerRadius={r} modifiers={[strokeBorder({ content: '#ff4fa8', style: { lineWidth: 2 } }), frame({ width: w, height: h })]} />
   </ZStack>;
 
@@ -71,26 +78,39 @@ export function ReadingWidgetView(p: ReadingSnapshot, e: WidgetEnvironment) {
     {content}
   </ZStack>;
 
+  // Small: the large card in miniature (sparkles, framed cover, caps, title, progress and the Continue pill),
+  // without the big streak pill; the streak rides along as a little flame chip.
   if (small) {
-    return card(<VStack alignment="leading" spacing={7} modifiers={[padding({ horizontal: 13, vertical: 12 }), frame({ maxWidth: Infinity, maxHeight: Infinity, alignment: 'topLeading' })]}>
-      <HStack alignment="top" spacing={8}>
-        {cover(46, 68, 6)}
-        <VStack alignment="leading" spacing={2} modifiers={[frame({ maxWidth: Infinity, alignment: 'leading' })]}>
-          <Text modifiers={[sans(7, 'Semibold'), kerning(1.2), foregroundStyle(lavender), lineLimit(1)]}>{p.empty ? 'MUSE READING' : p.audiobook ? 'LISTENING' : 'READING'}</Text>
-          <Text modifiers={[serif(14), foregroundStyle(ink), lineLimit(2), minimumScaleFactor(0.8)]}>{p.title}</Text>
-          {p.percent !== null ? <Text modifiers={[sans(15, 'Bold'), foregroundStyle(ink)]}>{`${p.percent}%`}</Text> : null}
-        </VStack>
-      </HStack>
-      {p.empty ? <Text modifiers={[sans(10), foregroundStyle(muted), lineLimit(2)]}>{p.author}</Text> : bar(4, 11)}
-      <Spacer />
-      <HStack spacing={4}>
-        {p.empty ? null : flame(20, 10)}
-        <Spacer />
-        <ZStack modifiers={[frame({ width: 30, height: 30 }), background(button), clipShape('circle'), shadow({ radius: 5, color: '#ff4fa870' }), accessibilityLabel(p.action)]}>
-          <Image systemName="play.fill" size={12} color="#ffffff" />
-        </ZStack>
-      </HStack>
-    </VStack>, 22);
+    return card(<ZStack>
+      <VStack spacing={0} modifiers={[frame({ maxWidth: Infinity, maxHeight: Infinity, alignment: 'topTrailing' }), padding({ top: 9, trailing: 14 })]}>{sparkle(9, gold)}</VStack>
+      <VStack spacing={0} modifiers={[frame({ maxWidth: Infinity, maxHeight: Infinity, alignment: 'bottomLeading' }), padding({ bottom: 44, leading: 7 })]}>{sparkle(7, '#ffc6d9')}</VStack>
+      <VStack alignment="leading" spacing={0} modifiers={[padding({ top: 14, leading: 13, trailing: 12, bottom: 12 }), frame({ maxWidth: Infinity, maxHeight: Infinity, alignment: 'topLeading' })]}>
+        <HStack alignment="top" spacing={9}>
+          {cover(48, 72, 6)}
+          <VStack alignment="leading" spacing={2} modifiers={[frame({ maxWidth: Infinity, alignment: 'leading' }), frame({ height: 72 })]}>
+            <Text modifiers={[sans(6.5, 'Semibold'), kerning(1.4), foregroundStyle(lavender), lineLimit(1), minimumScaleFactor(0.8)]}>{p.empty ? 'READING MAGIC' : p.audiobook ? 'LISTENING' : 'READING'}</Text>
+            <Text modifiers={[serif(14), foregroundStyle(ink), lineLimit(2), minimumScaleFactor(0.75)]}>{p.title}</Text>
+            <Text modifiers={[sans(9, 'Medium'), foregroundStyle(muted), lineLimit(p.empty ? 2 : 1)]}>{p.author}</Text>
+            <Spacer minLength={0} />
+            {!p.empty && p.streak > 0 ? <HStack spacing={2}><Text modifiers={[font({ size: 9 })]}>🔥</Text><Text modifiers={[serif(12, 'Bold'), foregroundStyle(number)]}>{p.streak}</Text><Text modifiers={[sans(8, 'Medium'), foregroundStyle(ink)]}>{p.streak === 1 ? 'day' : 'days'}</Text></HStack> : null}
+          </VStack>
+        </HStack>
+        <Spacer minLength={6} />
+        {p.empty ? <HStack spacing={4}><Text modifiers={[serif(12), foregroundStyle(number), lineLimit(1), minimumScaleFactor(0.8)]}>Start a reading streak</Text><Image systemName="heart" size={11} color="#ff4fa8" /></HStack> : <VStack alignment="leading" spacing={3}>
+          <HStack alignment="lastTextBaseline" spacing={4}>
+            {p.percent !== null ? <Text modifiers={[sans(16, 'Bold'), foregroundStyle(ink), monospacedDigit()]}>{`${p.percent}%`}</Text> : null}
+            <Spacer minLength={0} />
+            <Text modifiers={[sans(8.5, 'Medium'), foregroundStyle(muted), lineLimit(1)]}>{p.total ? `${p.page} of ${p.total}` : p.page ? `Page ${p.page}` : ''}</Text>
+          </HStack>
+          {bar(5, 11)}
+        </VStack>}
+        <Spacer minLength={6} />
+        <HStack spacing={5} modifiers={[frame({ maxWidth: Infinity }), frame({ height: 26 }), background(button), clipShape('capsule'), shadow({ radius: 6, color: '#ff4fa860' }), accessibilityLabel(p.action)]}>
+          <Image systemName="play" size={11} color="#ffffff" />
+          <Text modifiers={[sans(11, 'Semibold'), foregroundStyle('#ffffff'), lineLimit(1)]}>{p.empty ? 'Open Books' : p.audiobook ? 'Continue' : 'Continue reading'}</Text>
+        </HStack>
+      </VStack>
+    </ZStack>, 22);
   }
 
   return card(<ZStack>
@@ -105,7 +125,7 @@ export function ReadingWidgetView(p: ReadingSnapshot, e: WidgetEnvironment) {
         <VStack alignment="leading" spacing={4} modifiers={[frame({ maxWidth: Infinity, alignment: 'leading' }), frame({ height: 148 })]}>
           <Text modifiers={[sans(11, 'Semibold'), kerning(2.6), foregroundStyle(lavender), lineLimit(1), minimumScaleFactor(0.8)]}>{p.empty ? 'A LITTLE READING MAGIC' : p.audiobook ? 'CURRENTLY LISTENING' : 'CURRENTLY READING'}</Text>
           <Text modifiers={[serif(25), foregroundStyle(ink), lineLimit(2), minimumScaleFactor(0.7)]}>{p.title}</Text>
-          <Text modifiers={[sans(15, 'Medium'), foregroundStyle(muted), lineLimit(1)]}>{p.author}</Text>
+          <Text modifiers={[sans(15, 'Medium'), foregroundStyle(muted), lineLimit(p.empty ? 2 : 1)]}>{p.author}</Text>
           {p.started || p.readTime ? <HStack spacing={6} modifiers={[padding({ top: 3 })]}>
             {p.started ? <HStack spacing={4}><Image systemName="calendar" size={12} color={gold} /><Text modifiers={[sans(11.5, 'Medium'), foregroundStyle(muted), lineLimit(1)]}>{p.started}</Text></HStack> : null}
             {p.started && p.readTime ? <Rectangle modifiers={[foregroundStyle('#ffffff40'), frame({ width: 1, height: 12 })]} /> : null}
@@ -130,7 +150,18 @@ export function ReadingWidgetView(p: ReadingSnapshot, e: WidgetEnvironment) {
         </HStack>
       </Link>
       <Spacer minLength={12} />
-      {p.empty ? null : <ZStack>
+      {p.empty ? <ZStack>
+        <RoundedRectangle cornerRadius={22} modifiers={[foregroundStyle('#0d0b13')]} />
+        <RoundedRectangle cornerRadius={22} modifiers={[strokeBorder({ content: rim, style: { lineWidth: 1.5 } })]} />
+        <HStack spacing={10} modifiers={[padding({ horizontal: 16, vertical: 14 })]}>
+          {sparkle(12, gold)}
+          <VStack alignment="leading" spacing={2} modifiers={[frame({ maxWidth: Infinity, alignment: 'leading' })]}>
+            <Text modifiers={[serif(16), foregroundStyle(number), lineLimit(1)]}>Start a reading streak</Text>
+            <Text modifiers={[sans(11, 'Medium'), foregroundStyle(muted), lineLimit(1)]}>One page today lights the first heart</Text>
+          </VStack>
+          <Image systemName="heart" size={20} color="#ff4fa8" modifiers={[shadow({ radius: 5, color: '#ff4fa890' })]} />
+        </HStack>
+      </ZStack> : <ZStack>
         <RoundedRectangle cornerRadius={22} modifiers={[foregroundStyle('#0d0b13')]} />
         <RoundedRectangle cornerRadius={22} modifiers={[strokeBorder({ content: rim, style: { lineWidth: 1.5 } })]} />
         <HStack spacing={10} modifiers={[padding({ horizontal: 14, vertical: 8 })]}>

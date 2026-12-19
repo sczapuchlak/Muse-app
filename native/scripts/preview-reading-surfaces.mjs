@@ -51,7 +51,7 @@ function html(n, parent = 'ZStack') {
       if (a.maxWidth === Infinity) css += parent === 'HStack' ? 'flex:1 1 0;' : 'width:100%;align-self:stretch;';
       if (a.maxWidth === Infinity && t === 'HStack' && !a.alignment) css += 'justify-content:center;';
       if (a.maxHeight === Infinity) css += parent === 'VStack' ? 'flex:1 1 0;' : 'height:100%;align-self:stretch;';
-      if (a.alignment && stack) { const [v, h] = place(a.alignment); css += t === 'ZStack' ? `align-items:${v};justify-items:${h};` : t === 'VStack' ? `justify-content:${v};` : `justify-content:${h};`; }
+      if (a.alignment && stack) { const [v, h] = place(a.alignment); css += t === 'ZStack' ? `align-items:${v};justify-items:${h};` : t === 'VStack' ? `justify-content:${v};align-items:${h};` : `justify-content:${h};align-items:${v};`; }
       if (a.alignment && t === 'Text') css += `text-align:${a.alignment === 'trailing' ? 'right' : 'left'};`;
     }
     if (m.name === 'padding') css += `padding:${a.top ?? a.vertical ?? a.all ?? 0}px ${a.trailing ?? a.horizontal ?? a.all ?? 0}px ${a.bottom ?? a.vertical ?? a.all ?? 0}px ${a.leading ?? a.horizontal ?? a.all ?? 0}px;`;
@@ -92,12 +92,13 @@ const cover = `data:image/svg+xml;base64,${Buffer.from('<svg xmlns="http://www.w
 const week = ['S', 'S', 'M', 'T', 'W', 'T', 'F'].map((label, i) => ({ label, read: i < 6, today: i === 6 }));
 const p = { bookId: 'preview', title: 'The Daydreams', author: 'Laura Hankin', cover, audiobook: false, page: 37, total: 317, percent: 12, streak: 6, week, url: 'muse:///books', action: 'Continue reading', empty: false, started: 'Started Dec 14', readTime: '3h 5m read' };
 const activity = { ...p, phase: 'running', sessionId: 'preview', elapsed: 1934, origin: Date.now() - 1934000, pausedClock: '32:14' };
+const empty = { ...p, empty: true, cover: '', title: 'Your next chapter', author: 'Choose a current read in Books', percent: null, week: [], action: 'Open Books', started: '', readTime: '' };
 const W = module.exports.ReadingWidgetView, A = module.exports.ReadingActivityView;
 const widget = (title, props, family, w, h, r) => `<figure><figcaption>${title}</figcaption><div class="frame" style="width:${w}px;height:${h}px;border-radius:${r}px">${html(W(props, { widgetFamily: family, colorScheme: 'dark' }))}</div></figure>`;
 const a = A(activity, { colorScheme: 'dark' }), paused = A({ ...activity, phase: 'paused' }, { colorScheme: 'dark' });
 const island = x => `<div class="island">${html(x.expandedLeading, 'HStack')}${html(x.expandedCenter, 'HStack')}${html(x.expandedTrailing, 'HStack')}<div class="bottom">${html(x.expandedBottom, 'VStack')}</div></div>`;
 const panels = [
-  `<section><h2>Home Screen widget</h2><div class="row">${widget('Large (your square card)', p, 'systemLarge', 364, 382, 26)}${widget('Small', p, 'systemSmall', 170, 170, 22)}${widget('Small · no current book', { ...p, empty: true, title: 'Your next chapter', author: 'Choose a current read in Books', percent: null, week: [], action: 'Open Books' }, 'systemSmall', 170, 170, 22)}</div></section>`,
+  `<section><h2>Home Screen widget</h2><div class="row">${widget('Large (your square card)', p, 'systemLarge', 364, 382, 26)}${widget('Small', p, 'systemSmall', 170, 170, 22)}${widget('Small · no current book', empty, 'systemSmall', 170, 170, 22)}${widget('Large · no current book', empty, 'systemLarge', 364, 382, 26)}</div></section>`,
   `<section><h2>Lock Screen</h2><div class="row"><figure><figcaption>Running</figcaption><div class="banner">${html(a.banner)}</div></figure><figure><figcaption>Paused</figcaption><div class="banner">${html(paused.banner)}</div></figure></div></section>`,
   `<section><h2>Dynamic Island</h2><div class="row"><figure><figcaption>Compact</figcaption><div class="compact">${html(a.compactLeading, 'HStack')}<i style="flex:1"></i>${html(a.compactTrailing, 'HStack')}</div></figure><figure><figcaption>Minimal</figcaption><div class="minimal">${html(a.minimal, 'HStack')}</div></figure></div><div class="row"><figure><figcaption>Expanded</figcaption>${island(a)}</figure></div></section>`,
 ];
