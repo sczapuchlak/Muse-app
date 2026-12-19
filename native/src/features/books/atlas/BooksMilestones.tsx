@@ -121,7 +121,7 @@ export function BooksMilestones({ books, sessions, range, label, onOpenBook, tod
             style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6, paddingHorizontal: 9, borderRadius: 12, borderWidth: 1, borderColor: pressed ? c.selectedBorder : c.border, backgroundColor: c.surfaceSubtle })}>
             <BookCover book={book} width={30} radius={3} />
             <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
-              <Text numberOfLines={1} style={{ fontFamily: fonts.editorial, fontSize: 15, color: c.text }}>{book.title}{reread ? ' · reread' : ''}</Text>
+              <Text numberOfLines={1} style={{ fontFamily: fonts.editorialBold, fontSize: 15.2, color: c.text }}>{book.title}{reread ? ' · reread' : ''}</Text>
               <Text numberOfLines={1} style={{ fontSize: 11.5, color: c.muted }}>{yearDate(completion.finishedOn)}{completion.startedOn ? ` · ${days(inclusiveCalendarDays(completion.startedOn, completion.finishedOn) ?? 0)}` : ''} {book.reviewEmojis.join(' ')}</Text>
             </View>
             {opinion.rating ? <RatingStars value={opinion.rating} /> : <Text style={{ fontSize: 11.5, color: c.muted }}>Not rated</Text>}

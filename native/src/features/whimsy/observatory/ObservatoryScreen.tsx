@@ -78,8 +78,8 @@ export function ObservatoryScreen() {
   const savedRevision = editor ? records.journal.find((e) => e.id === editor.id)?.revision ?? 0 : 0;
   const editorDirty = useRef(false);
 
-  return <Screen title="The Cosmic Observatory" subtitle="Your little corner of the cosmos." back onRefresh={() => { void store.load(true); void preferences.load(true); }}
-    actions={<Pressable accessibilityRole="button" accessibilityLabel={`My Cosmic Profile${effectiveSavedSign ? `: ${zodiacLabel(effectiveSavedSign)}` : ''}`} onPress={() => { clear(); setProfileOpen(true); }} hitSlop={6} style={{ alignSelf: 'flex-start', marginTop: 2 }}>
+  return <Screen title={"The Cosmic\nObservatory"} subtitle="Your little corner of the cosmos." back onRefresh={() => { void store.load(true); void preferences.load(true); }}
+    actions={<Pressable accessibilityRole="button" accessibilityLabel={`My Cosmic Profile${effectiveSavedSign ? `: ${zodiacLabel(effectiveSavedSign)}` : ''}`} onPress={() => { clear(); setProfileOpen(true); }} hitSlop={6}>
       {/* Her call (Dec 10): Production's white profile pill becomes a white ring hugging the sign's circle; no label. */}
       <View style={{ width: 40, height: 40, borderRadius: 20, padding: 3, backgroundColor: '#ffffff', boxShadow: '0 2px 8px rgba(29,40,38,.16)' }}><View style={{ flex: 1, borderRadius: 17, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}><View style={{ transform: [{ scale: 1.25 }] }}><ZodiacTile sign={effectiveSavedSign} size="sm" /></View></View></View></Pressable>}
     toolbar={<ModuleNav ns="cosmic" value={section} onChange={selectView} tabs={sections.map(([id, label, icon]) => ({ id, label, icon }))} />}>

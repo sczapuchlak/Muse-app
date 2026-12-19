@@ -41,14 +41,31 @@ type ScreenProps = {
 export function Screen({ title, eyebrow, back, actions, toolbar, children, refreshing = false, onRefresh, scroll = true, contentGap = layout.sectionGap, keyboardShouldPersistTaps = 'handled', bare, subtitle, compactMantra,scrollViewRef }: ScreenProps) {
   const insets = useSafeAreaInsets();
   const { theme } = useTheme();
+  const split = title.includes('\n') ? (title.split('\n', 2) as [string, string]) : null, plainTitle = title.replace(/\n/g, ' ');
+  const backButton = back ? (
+    <Pressable accessibilityRole="button" accessibilityLabel="Back" hitSlop={12} onPress={() => { tap(); if (router.canGoBack()) router.back(); else router.replace('/'); }} style={{ marginLeft: -6, transform: [{ rotate: '90deg' }] }}>
+      <Icon name="chevron" size={24} color={theme.c.navText} />
+    </Pressable>
+  ) : null;
   const header = (
     <View style={{ paddingTop: Math.max(insets.top + 2, 14), paddingHorizontal: layout.gutter, paddingBottom: toolbar ? space.xs + 2 : 2, gap: space.xs + 2 }}>
-      {bare ? null : <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: 36 }}>
-        {back ? (
-          <Pressable accessibilityRole="button" accessibilityLabel="Back" hitSlop={12} onPress={() => { tap(); if (router.canGoBack()) router.back(); else router.replace('/'); }} style={{ marginLeft: -6, transform: [{ rotate: '90deg' }] }}>
-            <Icon name="chevron" size={24} color={theme.c.navText} />
-          </Pressable>
-        ) : null}
+      {bare ? null : split ? (
+        // A title given as two lines ("The Cosmic\nObservatory"): the stars sit right after the first line, the page's
+        // action sits across from that first line, and the second line has the row to itself (her Dec 18 layout).
+        <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: space.xs }}>
+          {backButton ? <View style={{ minHeight: 37, justifyContent: 'center' }}>{backButton}</View> : null}
+          <View style={{ flex: 1 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 37 }}>
+              <Text variant="display" accessibilityRole="header" accessibilityLabel={plainTitle} numberOfLines={1} style={{ fontSize: 35.2, lineHeight: 36.96, letterSpacing: -1.232, flexShrink: 1 }}>{split[0]}</Text>
+              <StarCluster />
+              <View style={{ flex: 1 }} />
+              {actions ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>{actions}</View> : null}
+            </View>
+            <Text variant="display" numberOfLines={1} accessibilityElementsHidden importantForAccessibility="no" adjustsFontSizeToFit minimumFontScale={0.75} style={{ fontSize: 35.2, lineHeight: 36.96, letterSpacing: -1.232 }}>{split[1]}</Text>
+          </View>
+        </View>
+      ) : <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: 36 }}>
+        {backButton}
         <View style={{ flex: 1 }}>
           {eyebrow ? <Text variant="eyebrow" tone="muted" numberOfLines={1}>{eyebrow}</Text> : null}
           {/* The web's MusePageHeader: italic serif title + the prismatic star cluster, then the module mantra
@@ -61,7 +78,7 @@ export function Screen({ title, eyebrow, back, actions, toolbar, children, refre
         </View>
         {actions ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>{actions}</View> : null}
       </View>}
-      {!bare&&(pageMantra(title)??subtitle)?<Text numberOfLines={compactMantra?1:3} adjustsFontSizeToFit={compactMantra} minimumFontScale={0.85} style={{fontFamily:fonts.uiMedium,fontSize:11.2,lineHeight:16.8,letterSpacing:1.232,textTransform:'uppercase',color:theme.c.muted,marginTop:2}}>{pageMantra(title)??subtitle}</Text>:null}
+      {!bare&&(pageMantra(plainTitle)??subtitle)?<Text numberOfLines={compactMantra?1:3} adjustsFontSizeToFit={compactMantra} minimumFontScale={0.85} style={{fontFamily:fonts.uiMedium,fontSize:11.2,lineHeight:16.8,letterSpacing:1.232,textTransform:'uppercase',color:theme.c.muted,marginTop:2}}>{pageMantra(plainTitle)??subtitle}</Text>:null}
       {toolbar}
     </View>
   );

@@ -91,7 +91,7 @@ export function OverviewHighlights({ books, sessions, range, label, today }: { b
           <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
             {small('Reading personality')}
             {isPersona(persona) ? <>
-              <Text style={{ fontFamily: fonts.editorial, fontSize: 20, lineHeight: 22, color: c.text }}>{persona.title}</Text>
+              <Text style={{ fontFamily: fonts.editorialBold, fontSize: 21.6, lineHeight: 23.8, color: c.text }}>{persona.title}</Text>
               <Text style={{ fontFamily: fonts.editorialItalic, fontSize: 13.5, color: c.muted }}>{persona.line}</Text>
             </> : <Text style={{ fontFamily: fonts.editorialItalic, fontSize: 13.5, color: c.muted }}>Finish {plural(persona.needed, 'more book')} with a genre to reveal your personality.</Text>}
           </View>

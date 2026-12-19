@@ -7,6 +7,7 @@ import { emojiRanking } from '@/lib/whimsy/reading-dna';
 import { isFavoriteRead, readOpinion } from '@/lib/whimsy/reading-cycles';
 import { Text } from '@native/components/Text';
 import { Icon } from '@native/components/Icon';
+import { HeartGlyph } from '@native/components/HeartGlyph';
 import { Sheet } from '@native/components/Screen';
 import { CssGradient } from '@native/components/CssGradient';
 import { MuseButton, mixColor } from '@native/components/MusePrimitives';
@@ -99,7 +100,7 @@ export function MonthShelf({ books, today, onOpenBook, fixedYear, onMonth, title
               {shown.map((e, i) => <Pressable key={`${e.book.id}-${i}`} accessibilityRole="button" accessibilityLabel={e.book.title} onPress={() => onOpenBook?.(e.book.id)}
                 style={{ width: '100%', aspectRatio: 2 / 3, borderTopLeftRadius: 3, borderBottomLeftRadius: 3, borderTopRightRadius: 5, borderBottomRightRadius: 5, overflow: 'hidden', shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 2.5, shadowOffset: { width: 1, height: 2 } }}>
                 <FillCover book={e.book} />
-                {isFavoriteRead(e.book, e.completion) ? <View style={{ position: 'absolute', right: 2, top: 2, width: 13, height: 13, borderRadius: 7, backgroundColor: c.primary, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 8, lineHeight: 10, color: '#ffffff' }}>♥</Text></View> : null}
+                {isFavoriteRead(e.book, e.completion) ? <View style={{ position: 'absolute', right: 2, top: 2, width: 13, height: 13, borderRadius: 7, backgroundColor: c.primary, alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.4, shadowRadius: 1.5, shadowOffset: { width: 0, height: 1 } }}><HeartGlyph size={8} color="#ffffff" /></View> : null}
               </Pressable>)}
             </View>
             {onMonth && counts[k] ? <Pressable accessibilityRole="button" accessibilityLabel={`${monthName(m)} ${year}: ${counts[k]} finished. Show the books`} hitSlop={6} onPress={() => onMonth(m)} style={{ marginTop: 6, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 999, backgroundColor: mixColor(c.primary, 0.16) }}><Text style={{ fontFamily: fonts.uiBold, fontSize: 11.52, lineHeight: 17.28, color: c.text }}>{shortMonth(m)}</Text></Pressable> : <Text style={{ marginTop: 6, fontFamily: fonts.ui, fontSize: 10.56, lineHeight: 15.84, color: c.muted }}>{shortMonth(m)}</Text>}

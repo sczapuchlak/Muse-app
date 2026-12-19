@@ -5,6 +5,7 @@ import type { DateRange } from '@/lib/whimsy/reading-stats';
 import { readsIn } from '@/lib/whimsy/reading-dna';
 import { isFavoriteRead, readOpinion } from '@/lib/whimsy/reading-cycles';
 import { Text } from '@native/components/Text';
+import { HeartGlyph } from '@native/components/HeartGlyph';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
 import { RatingStars } from '../Library';
@@ -54,6 +55,6 @@ export function Favorites({ books, range, label, onOpenBook, size = 4, cols = 4 
   const picks = readsIn(books, range).filter((r) => isFavoriteRead(r.book, r.completion)).sort((a, b) => b.completion.finishedOn.localeCompare(a.completion.finishedOn));
   return <Panel title="Favorites" right={<Muted size={12}>{label}</Muted>}>
     {!picks.length ? <Muted>Tap the heart on a finished book and it lands on this shelf.</Muted>
-      : <PagedList items={picks} size={size} cols={cols} label="favorites" render={(r) => <ShelfItem key={`${r.book.id}:${r.completion.id}`} r={r} onOpenBook={onOpenBook} mark={<Text style={{ fontSize: 12, lineHeight: 14, color: theme.c.pop ?? theme.c.primary }}>♥</Text>} />} />}
+      : <PagedList items={picks} size={size} cols={cols} label="favorites" render={(r) => <ShelfItem key={`${r.book.id}:${r.completion.id}`} r={r} onOpenBook={onOpenBook} mark={<HeartGlyph size={12} color={theme.c.pop ?? theme.c.primary} />} />} />}
   </Panel>;
 }

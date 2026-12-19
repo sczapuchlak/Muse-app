@@ -138,7 +138,8 @@ test('lookup routes are authenticated, bounded and rate-limited; client code nev
  const {allowLookup}=load('lib/books/rate-limit');
  for(let i=0;i<60;i++)assert.equal(allowLookup('reader-a',1000+i),true);
  assert.equal(allowLookup('reader-a',1100),false);assert.equal(allowLookup('reader-b',1100),true);assert.equal(allowLookup('reader-a',62000),true);
- const guard=read('lib/books/route-guard.ts');assert.match(guard,/trustedOrigin\(request\)/);assert.match(guard,/auth\.getUser\(\)/);
+ // Cookie requests keep the same-origin check; the app's bearer token is verified by apiAuth (lib/auth/http.ts).
+ const guard=read('lib/books/route-guard.ts');assert.match(guard,/apiAuth\(request,base,\{requireOrigin:true\}\)/);assert.match(guard,/if\(!originOk\)/);assert.match(guard,/if\(!user\)/);
  const clientFiles=['components','app'].flatMap(dir=>readdirSync(resolve(root,dir),{recursive:true}).filter(f=>/\.tsx?$/.test(f)).map(f=>resolve(root,dir,f))).filter(f=>!f.includes('/app/api/'));
  for(const file of clientFiles){const source=readFileSync(file,'utf8');assert.ok(!/lib\/books\/(lookup|service)|GOOGLE_BOOKS_API_KEY/.test(source),file);}
  assert.ok(!/NEXT_PUBLIC_GOOGLE/.test(read('lib/books/lookup.ts')));

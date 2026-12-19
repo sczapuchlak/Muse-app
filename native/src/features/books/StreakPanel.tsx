@@ -50,21 +50,21 @@ export function StreakPanel({ detail, celebrate, onPress }: { detail: StreakDeta
       </Svg>
       {/* One row on the phone (web screenshot 2026-12-07): flame, gradient count, DAY STREAK, the week of hearts
           (sparkle above each read day, today in a dashed ring), chevron. */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 6, gap: 6 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 6, gap: 5 }}>
         <Text style={{ fontSize: 13 }}>🔥</Text>
         {/* ReadingStreak.css .muse-streak-count strong: Fraunces (weight 620), 1.8rem on a phone, -.03em tracking */}
         <Svg width={w} height={28}>
           <Defs><LinearGradient id="sc" x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor={c.pop ?? c.primary} /><Stop offset="0.5" stopColor={c.primary} /><Stop offset="1" stopColor={c.secondary} /></LinearGradient></Defs>
           <SvgText x={0} y={23} fill="url(#sc)" fontFamily={fonts.editorialNumeric} fontSize={25} letterSpacing={-0.8}>{countText}</SvgText>
         </Svg>
-        <Text style={{ fontFamily: fonts.uiMedium, fontSize: 9.6, letterSpacing: 0.7, color: c.muted }}>{celebrate ? `✦ ${celebrate}-DAY STREAK!` : detail.current === 1 ? 'DAY STREAK' : 'DAY STREAK'}</Text>
+        <Text style={{ fontFamily: fonts.uiMedium, fontSize: 12.5, color: c.muted }}>{celebrate ? `✦ ${celebrate}-day streak!` : detail.current === 1 ? 'day' : 'days'}</Text>
         <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'space-between', marginLeft: 4 }}>
           {detail.week.map((d) => (
             <View key={d.date} style={{ alignItems: 'center' }}>
-              <View style={{ height: 7 }}>{d.read ? <Svg width={7} height={7} viewBox="0 0 24 24"><Path d="M12 0C13 9 15 11 24 12C15 13 13 15 12 24C11 15 9 13 0 12C9 11 11 9 12 0Z" fill="#e8dcc0" /></Svg> : null}</View>
-              {/* Production measures 22px hearts in this strip on a 390pt phone; today sits in its ring */}
-              <View style={{ width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', borderWidth: d.today ? 2 : 0, borderColor: c.pop }}>
-                <Heart filled={d.read} today={d.today && !d.read} size={d.today ? 19 : 22} />
+              
+              {/* Production's 26px hearts (ReadingStreak.css); today sits in its ring. No sparkle above: the heart already says it (her call). */}
+              <View style={{ width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', borderWidth: d.today ? 2 : 0, borderColor: c.pop }}>
+                <Heart filled={d.read} today={d.today && !d.read} size={d.today ? 24 : 26} />
               </View>
               <Text style={{ fontSize: 8.5, lineHeight: 10, letterSpacing: 0.6, fontFamily: fonts.uiSemibold, color: d.today ? c.text : c.muted }}>{new Intl.DateTimeFormat('en-US', { weekday: 'narrow', timeZone: 'UTC' }).format(new Date(`${d.date}T12:00:00Z`))}</Text>
             </View>

@@ -48,8 +48,10 @@ export function SignWheel({ sign, size, spin }: { sign: ZodiacSign; size: number
   }, [sign, turn, breathe, spin]);
   const core = size * 0.58;
   return <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-    {/* ::before (a blurred 40% radial at inset −18%) + the hero's 28px drop-shadow: a soft glow that fades out well inside its box, no disc edge. */}
-    <CssGradient css={`radial-gradient(circle, ${mixColor(ink, 0.55)} 0%, ${mixColor(ink, 0.42)} 28%, ${mixColor(ink, 0.22)} 46%, ${mixColor(ink, 0.08)} 58%, transparent 70%)`} style={{ position: 'absolute', left: -size * 0.35, top: -size * 0.35, width: size * 1.7, height: size * 1.7 }} />
+    {/* ::before: radial-gradient(closest-side, sign 40%, transparent) at inset −18%, blurred 8px, plus the hero's
+        drop-shadow(0 0 28px sign 45%). Kept as faint as Production's so the ring stays pale and the sphere's dark
+        lower edge reads (her Dec 18 note: the orb looked light and flat). */}
+    <CssGradient css={`radial-gradient(circle, ${mixColor(ink, 0.4)} 0%, ${mixColor(ink, 0.3)} 38%, ${mixColor(ink, 0.14)} 62%, ${mixColor(ink, 0.04)} 80%, transparent 92%)`} style={{ position: 'absolute', left: -size * 0.25, top: -size * 0.25, width: size * 1.5, height: size * 1.5 }} />
     <Animated.View style={{ position: 'absolute', inset: 0, opacity: spin ? 1 : turn, transform: [{ rotate: turn.interpolate({ inputRange: [0, 1], outputRange: spin ? ['0deg', '360deg'] : ['-60deg', '0deg'] }) }] }}>
       <Svg width={size} height={size} viewBox="0 0 120 120">
         <Circle cx={60} cy={60} r={56} fill="none" stroke={mixColor(ink, 0.55)} strokeWidth={1} />

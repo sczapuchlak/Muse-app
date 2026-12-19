@@ -6113,7 +6113,8 @@
         "currentPage": 124,
         "startingPage": 0,
         "format": "physical",
-        "startedOn": "2026-12-01"
+        "startedOn": "2026-12-01",
+        "coverUrl": "https://covers.openlibrary.org/b/isbn/9780142437056-M.jpg"
       },
       {
         "id": "sample-book-2",
@@ -6155,7 +6156,8 @@
               "🌷"
             ]
           }
-        ]
+        ],
+        "coverUrl": "https://covers.openlibrary.org/b/isbn/9780141321592-M.jpg"
       },
       {
         "id": "sample-finished-0",
@@ -6192,7 +6194,8 @@
               "✨"
             ]
           }
-        ]
+        ],
+        "coverUrl": "https://covers.openlibrary.org/b/isbn/9780385534635-M.jpg"
       },
       {
         "id": "sample-finished-1",
@@ -6229,7 +6232,8 @@
               "🗿"
             ]
           }
-        ]
+        ],
+        "coverUrl": "https://covers.openlibrary.org/b/isbn/9781635575637-M.jpg"
       },
       {
         "id": "sample-finished-2",
@@ -6264,7 +6268,8 @@
               "🌿"
             ]
           }
-        ]
+        ],
+        "coverUrl": "https://covers.openlibrary.org/b/isbn/9780316556347-M.jpg"
       },
       {
         "id": "sample-finished-3",
@@ -6299,7 +6304,8 @@
               "🫖"
             ]
           }
-        ]
+        ],
+        "coverUrl": "https://covers.openlibrary.org/b/isbn/9780679731726-M.jpg"
       },
       {
         "id": "sample-finished-4",
@@ -6334,7 +6340,8 @@
               "🎭"
             ]
           }
-        ]
+        ],
+        "coverUrl": "https://covers.openlibrary.org/b/isbn/9780385353304-M.jpg"
       },
       {
         "id": "sample-finished-5",
@@ -6371,7 +6378,8 @@
               "🕯️"
             ]
           }
-        ]
+        ],
+        "coverUrl": "https://covers.openlibrary.org/b/isbn/9780147514011-M.jpg"
       },
       {
         "id": "sample-paused",

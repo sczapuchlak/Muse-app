@@ -4,6 +4,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
 import { categories, categoryInfo, type Category } from '@/lib/inner-compass/categories';
 import { allTags, matches, relatedIds, sortDiscoveries, sorts, type Discovery, type Sort } from '@/lib/inner-compass/model';
 import { Text } from '@native/components/Text';
+import { HeartGlyph } from '@native/components/HeartGlyph';
 import { Icon } from '@native/components/Icon';
 import { Card } from '@native/components/Surfaces';
 import { MuseButton, mixColor } from '@native/components/MusePrimitives';
@@ -39,7 +40,7 @@ export function Collections({ category, onCategory, onOpen, onGarden }: { catego
   const philosophy = category === 'philosophy' && sort !== 'alpha';
   const count = (c?: Category) => s.discoveries.filter((d) => (!c || d.category === c) && !d.archivedAt).length;
   const on = (x: boolean) => (x ? '✓ ' : '');
-  const filterOptions = [{ id: 'fav', label: `${on(favorites)}♥ Especially significant` }, ...stances.map((x) => ({ id: `s:${x.id}`, label: `${on(stance === x.id)}${x.label}` })), ...tags.slice(0, 40).map((t) => ({ id: `t:${t.tag}`, label: `${on(tag === t.tag)}#${t.tag} · ${t.count}` })), ...(filterCount ? [{ id: 'clear', label: 'Clear filters' }] : [])];
+  const filterOptions = [{ id: 'fav', label: `${on(favorites)}\u2665\uFE0E Especially significant` }, ...stances.map((x) => ({ id: `s:${x.id}`, label: `${on(stance === x.id)}${x.label}` })), ...tags.slice(0, 40).map((t) => ({ id: `t:${t.tag}`, label: `${on(tag === t.tag)}#${t.tag} · ${t.count}` })), ...(filterCount ? [{ id: 'clear', label: 'Clear filters' }] : [])];
   return (
     <Card pad={14}>
       <View style={{ gap: 14 }}>
@@ -106,7 +107,7 @@ function Commonplace({ list, onOpen }: { list: Discovery[]; onOpen: (id: string)
             {d.details.attribution ? <Text style={{ fontSize: 12.5, color: theme.c.muted }}>— {d.details.attribution}</Text> : null}
             {d.meaning.trim() ? <Text style={{ fontSize: 14, lineHeight: 21, color: theme.c.muted }}>{d.meaning}</Text> : null}
           </Pressable>
-          {d.favorite ? <Text accessibilityLabel="Especially significant" style={{ color: fav }}>♥</Text> : null}
+          {d.favorite ? <View accessibilityLabel="Especially significant"><HeartGlyph size={13} color={fav} /></View> : null}
         </View>
       ); })}
     </View>

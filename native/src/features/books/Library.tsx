@@ -163,11 +163,15 @@ const LibraryRow = memo(function LibraryRow({ item, sessions, onOpen, selected }
   const c = theme.c;
   const cink = c.cardInk;
   const water = [c.water1, c.water2, c.waterHighlight, c.water3] as const;
+  // Held is our own state, not Pressable's `pressed`: the outline stays for as long as the finger is down (her ask),
+  // and a long hold or a small wobble doesn't drop it.
+  const [held, setHeld] = React.useState(false);
   return (
     <Pressable accessibilityRole="button" accessibilityState={selected === undefined ? undefined : { selected }} onPress={() => { tap(); onOpen(item); }}
-      style={({ pressed }) => ({ paddingTop: 8, paddingBottom: 8, paddingLeft: 10, paddingRight: 16, gap: 8, borderRadius: 16, borderWidth: 1,
+      onPressIn={() => setHeld(true)} onPressOut={() => setHeld(false)} onLongPress={() => undefined} delayLongPress={60000} pressRetentionOffset={{ top: 40, bottom: 40, left: 40, right: 40 }}
+      style={() => ({ paddingTop: 8, paddingBottom: 8, paddingLeft: 10, paddingRight: 16, gap: 8, borderRadius: 16, borderWidth: 1,
         // .muse-lib-row:hover (a touch on iPhone): the edge takes the book's status colour and the row eases 2px right.
-        borderColor: selected ? c.primary : pressed ? mixColor(STATUS_COLOR[t].tone, 0.6, c.border) : withAlpha(cink, 0.1), backgroundColor: withAlpha(cink, selected ? 0.07 : 0.04), transform: [{ translateX: pressed ? 2 : 0 }] })}>
+        borderColor: selected ? c.primary : held ? STATUS_COLOR[t].tone : withAlpha(cink, 0.1), backgroundColor: withAlpha(cink, selected ? 0.07 : 0.04), transform: [{ translateX: held ? 2 : 0 }] })}>
       {/* .muse-lib-row-book: 38px cover + title/author */}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
         <View style={{ borderRadius: 4, shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 5, shadowOffset: { width: 2, height: 4 } }}>

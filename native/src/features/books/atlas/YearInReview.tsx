@@ -60,7 +60,7 @@ export function YearInReview({ books, sessions, today, onOpenBook }: { books: Bo
       <CssGradient css={`radial-gradient(60% 140% at 0% 0%, ${mixColor(c.primary, 0.24, 'transparent')}, transparent 65%), radial-gradient(50% 120% at 100% 100%, ${mixColor(c.secondary, 0.18, 'transparent')}, transparent 60%)`} style={{ position: 'absolute', inset: 0 }} />
       <View style={{ gap: 4 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Text style={{ color: pop, fontSize: 16 }}>✦</Text><Text style={{ fontFamily: fonts.editorialItalic, fontSize: 17.6, lineHeight: 26.4, color: c.text }}>{progress ? 'Your year so far' : 'Your year in reading'}</Text></View>
-        <GradientText colors={[pop, c.primary, c.secondary]} angle={120} fontFamily={fonts.editorialItalic} fontSize={22.4} height={28}>{year}</GradientText>
+        <GradientText colors={[pop, c.primary, c.secondary]} angle={120} fontFamily={fonts.editorialSemibold} fontSize={51.2} letterSpacing={-1.5} height={54}>{year}</GradientText>
         <Text style={{ fontFamily: fonts.editorialItalic, fontSize: 14.4, lineHeight: 21.6, color: c.muted }}>{n.reads ? `${progress ? 'So far: ' : ''}${plural(n.reads, 'book')}, ${num(n.pages)} pages and ${n.seconds ? compactTime(n.seconds) : 'no timed reading'} across ${plural(n.readingDays, 'reading day')}.` : `${num(n.pages)} pages across ${plural(n.readingDays, 'reading day')}; no finished books ${progress ? 'yet' : 'that year'}.`}</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 }}>
           <ChoiceMenu label="Year" value={year} options={years.map((y) => ({ id: y, label: y }))} onSelect={setChosen} style={{ minWidth: 87 }} />
@@ -95,7 +95,7 @@ export function YearInReview({ books, sessions, today, onOpenBook }: { books: Bo
       {stats.map((x) => <View key={x.k} style={{ width: '48.5%', flexGrow: 1, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 9, paddingHorizontal: 11, borderRadius: 999, borderWidth: 1, borderColor: c.border, backgroundColor: mixColor(c.surface, 0.85, 'transparent') }}>
         <View style={{ width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: mixColor(c.primary, 0.14, 'transparent') }}><Icon name={x.icon} size={19} color={c.primary} /></View>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text numberOfLines={1} style={{ fontFamily: fonts.editorial, fontSize: 19, lineHeight: 22, color: c.text }}>{x.v}</Text>
+          <Text numberOfLines={1} style={{ fontFamily: fonts.editorialNumeric, fontSize: 20.8, lineHeight: 23, color: c.text }}>{x.v}</Text>
           <Text numberOfLines={1} style={{ fontSize: 11.5, color: c.muted }}>{x.k}</Text>
         </View>
       </View>)}
@@ -126,7 +126,7 @@ export function YearInReview({ books, sessions, today, onOpenBook }: { books: Bo
         {half.map((m) => { const list = covers.filter((e) => e.completion.finishedOn.startsWith(m.month)), on = list.length > 0, last = list[list.length - 1];
           return <View key={m.month} style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-end', gap: 5 }}>
             {last ? <Pressable accessibilityRole="button" accessibilityLabel={list.length > 1 ? `${monthLabel(m.month)}: ${list.length} finished. Show the books` : last.book.title} onPress={() => (list.length > 1 ? setMonth(m.month) : open(last.book.id))}>
-              <View style={[{ borderRadius: 4 }, coverShadow]}><BookCover book={last.book} width={32} radius={4} /></View>
+              <View style={[{ borderRadius: 4 }, coverShadow]}><BookCover book={last.book} width={34} radius={4} /></View>
               {list.length > 1 ? <View style={{ position: 'absolute', right: -7, top: -7, minWidth: 17, height: 17, borderRadius: 9, paddingHorizontal: 3, alignItems: 'center', justifyContent: 'center', backgroundColor: c.primary }}><Text style={{ fontSize: 10, color: '#fff', fontFamily: fonts.uiBold }}>{list.length}</Text></View> : null}
             </Pressable> : null}
             <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: on ? pop : mixColor(c.text, 0.3, c.surface), ...(on ? { borderWidth: 0, shadowColor: c.primary, shadowOpacity: 0.35, shadowRadius: 3, shadowOffset: { width: 0, height: 0 } } : null) }} />
@@ -139,7 +139,7 @@ export function YearInReview({ books, sessions, today, onOpenBook }: { books: Bo
       return <Pressable key={`${x.book.id}${x.completion.id}`} accessibilityRole="button" onPress={() => open(x.book.id)} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
         <View style={[{ borderRadius: 6 }, coverShadow]}><BookCover book={x.book} width={84} radius={6} /></View>
         <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
-          <Text numberOfLines={3} style={{ fontFamily: fonts.editorial, fontSize: 17, lineHeight: 21, color: c.text }}>{x.book.title}{x.reread ? ' · reread' : ''}</Text>
+          <Text numberOfLines={3} style={{ fontFamily: fonts.editorialBold, fontSize: 16.8, lineHeight: 21, color: c.text }}>{x.book.title}{x.reread ? ' · reread' : ''}</Text>
           <Text style={{ fontSize: 11.5, color: c.muted }}>{yearDate(x.completion.finishedOn)}</Text>
           {o.rating ? <RatingStars value={o.rating} /> : null}
           <Text style={{ fontSize: 14 }}>{readEmojis(x.book, x.completion).join(' ')}</Text>

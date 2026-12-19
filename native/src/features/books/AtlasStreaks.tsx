@@ -9,7 +9,7 @@ import { streakDetail } from '@/lib/whimsy/reading-streak';
 import { activeDailyGoal, goalStreak, minutesOn, monthlyConsistency, secondsByDay, targetOn } from '@/lib/whimsy/daily-goal';
 import { readingDates } from '@/lib/whimsy/reading-stats';
 import { Text } from '@native/components/Text';
-import { GradientText, mixColor } from '@native/components/MusePrimitives';
+import { GradientText, MuseButton, mixColor } from '@native/components/MusePrimitives';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
 import { DailyGoalSheet } from './BooksEditors';
@@ -99,14 +99,14 @@ export function AtlasStreaks({ sessions, goals = [], today, onSaved }: { session
           <View style={{ gap: 2 }}>
             <Text style={{ fontFamily: fonts.ui, fontSize: 11.52, lineHeight: 17.28, color: muted }}>Current streak</Text>
             <View style={{ flexDirection: 'row', alignItems: 'flex-end', columnGap: 8 }}>
-              <View style={{ width: '47%' }}><GradientText colors={[c.pop, c.primary, c.secondary]} fontFamily={fonts.editorialSemibold} fontSize={41.6} height={40}>{String(detail.current)}</GradientText></View>
+              <GradientText colors={[c.pop, c.primary, c.secondary]} fontFamily={fonts.editorialSemibold} fontSize={41.6} height={40}>{String(detail.current)}</GradientText>
               <Text style={{ flex: 1, paddingBottom: 6, fontFamily: fonts.ui, fontSize: 13.76, lineHeight: 20.64, color: muted }}>{detail.current === 1 ? 'day' : 'days'}{detail.current > 0 && !detail.readToday ? ' · read today to keep it' : ''}</Text>
             </View>
           </View>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }} accessibilityLabel="The last seven days">
-            {detail.week.map((d) => <View key={d.date} style={{ width: 27, alignItems: 'center', gap: 4 }} accessibilityLabel={`${fmt(d.date, { weekday: 'long' })}: ${d.read ? 'read' : 'no reading'}`}>
+            {detail.week.map((d) => <View key={d.date} style={{ minWidth: 30, alignItems: 'center', gap: 4 }} accessibilityLabel={`${fmt(d.date, { weekday: 'long' })}: ${d.read ? 'read' : 'no reading'}`}>
               <StreakHeart filled={d.read} size={26} />
-              <Text style={{ ...factLabel, letterSpacing: 0.5, color: muted }}>{fmt(d.date, { weekday: 'short' })}</Text>
+              <Text numberOfLines={1} style={{ ...factLabel, letterSpacing: 0.3, color: muted }}>{fmt(d.date, { weekday: 'short' })}</Text>
             </View>)}
           </View>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 22, rowGap: 6 }}>
@@ -235,17 +235,14 @@ function GoalHistory({ sessions, goals, today, onSaved }: { sessions: ReadingSes
   const months = useMemo(() => monthlyConsistency(goal, seconds, read, today, 12), [goal, seconds, read, today]);
   const box = { borderRadius: 22, borderWidth: 1, borderColor: c.border, backgroundColor: 'rgba(251,250,245,0.9)', padding: 14 } as const;
   const sheetEl = sheet ? <DailyGoalSheet goals={goals} today={today} onClose={() => setSheet(false)} onSaved={() => { setSheet(false); onSaved?.(); }} /> : null;
+  // .muse-goalhist-empty: one glass card, words on the left, Production's ordinary primary button on the right.
   if (!goal) return (
-    <View style={{ ...box, flexDirection: 'row', gap: 12 }}>
-      <LinearGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{ flex: 1.34, borderRadius: 22, padding: 1 }}>
-        <View style={{ flex: 1, borderRadius: 21, backgroundColor: 'rgba(251,250,245,0.9)', padding: 12, gap: 10 }}>
-          <Text accessibilityRole="header" style={{ fontFamily: fonts.editorialBold, fontSize: 20, lineHeight: 30, color: ink }}>Daily goal history</Text>
-          <Text style={{ fontFamily: fonts.ui, fontSize: 13.76, lineHeight: 20.64, color: muted }}>Set a daily minutes goal and this page fills with the days you met it, your goal streaks and how steady each month was.</Text>
-        </View>
-      </LinearGradient>
-      <Pressable accessibilityRole="button" onPress={() => setSheet(true)} style={({ pressed }) => ({ flex: 1, borderRadius: 22, padding: 12, backgroundColor: c.primary, opacity: pressed ? 0.85 : 1 })}>
-        <Text style={{ fontFamily: fonts.ui, fontSize: 14, lineHeight: 21, color: '#fff' }}>Set a daily goal</Text>
-      </Pressable>
+    <View style={{ ...box, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+      <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
+        <Text accessibilityRole="header" style={{ fontFamily: fonts.editorial, fontSize: 20, lineHeight: 25, color: ink }}>Daily goal history</Text>
+        <Text style={{ fontFamily: fonts.ui, fontSize: 13.76, lineHeight: 20.64, color: muted }}>Set a daily minutes goal and this page fills with the days you met it, your goal streaks and how steady each month was.</Text>
+      </View>
+      <MuseButton primary label="Set a daily goal" onPress={() => setSheet(true)} style={{ paddingHorizontal: 14 }} />
       {sheetEl}
     </View>
   );
