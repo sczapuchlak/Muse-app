@@ -92,7 +92,9 @@ export function BookList({ books, label, title, lookup, onOpenBook }: { books: B
   if (!books.length) return null;
   return <>
     <Pressable accessibilityRole="button" accessibilityLabel={`${title}: ${label || 'the books'}`} hitSlop={8} onPress={() => setOpen(true)}><Text style={{ fontSize: 12.5, color: c.muted }}>{label}{label ? ' ' : ''}›</Text></Pressable>
-    <Sheet visible={open} title={title} onClose={() => setOpen(false)}>
+    {/* Mounted only while open (as the web's modal is): Patterns has a list behind every bar, and a page of hidden
+        native modals is what we suspect breaks Patterns on iPhone. */}
+    {open ? <Sheet visible title={title} onClose={() => setOpen(false)}>
       <Text style={{ fontSize: 13, color: c.muted }}>{plural(books.length, 'read')}</Text>
       <View style={{ gap: 10 }}>{books.map((b, i) => <View key={`${b.bookId}:${b.finishedOn ?? i}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <BookCover book={lookup.get(b.bookId)} width={34} />
@@ -101,7 +103,7 @@ export function BookList({ books, label, title, lookup, onOpenBook }: { books: B
           {b.finishedOn ? <Text style={{ fontSize: 12, color: c.muted }}>Finished {yearDate(b.finishedOn)}</Text> : null}
         </View>
       </View>)}</View>
-    </Sheet>
+    </Sheet> : null}
   </>;
 }
 

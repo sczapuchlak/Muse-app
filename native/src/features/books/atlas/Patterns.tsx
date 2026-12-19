@@ -59,7 +59,7 @@ export function Patterns({ books, sessions, range, label, series, seriesMembers,
           </View>)}
           <Pressable accessibilityRole="button" accessibilityLabel="Reading rhythm as a table" hitSlop={8} onPress={() => setTable(true)} style={{ marginLeft: 'auto' }}><Text style={{ fontSize: 12.5, color: c.muted }}>Table ›</Text></Pressable>
         </View>
-        <Sheet visible={table} title="Reading rhythm" onClose={() => setTable(false)}>
+        {table ? <Sheet visible title="Reading rhythm" onClose={() => setTable(false)}>
           <View style={{ flexDirection: 'row', borderBottomWidth: 1, borderColor: c.border, paddingBottom: 6 }}>
             <Text style={{ width: 78, fontFamily: fonts.uiSemibold, fontSize: 12, color: c.muted }}>Day</Text>
             {bands.map(([k]) => <Text key={k} style={{ flex: 1, fontFamily: fonts.uiSemibold, fontSize: 12, color: c.muted, textAlign: 'center' }}>{short(k)}</Text>)}
@@ -70,7 +70,7 @@ export function Patterns({ books, sessions, range, label, series, seriesMembers,
             {r.cells.map((v, i) => <View key={i} style={{ flex: 1, paddingVertical: 4, borderRadius: 6, backgroundColor: v ? mixColor(c.primary, 0.18 + (0.82 * v) / peak, c.surfaceControl) : 'transparent' }}><Text style={{ fontSize: 11.5, textAlign: 'center', color: v ? c.text : c.muted }}>{v ? duration(v) : '·'}</Text></View>)}
             <Text style={{ flex: 1, fontSize: 12, textAlign: 'right', color: c.text }}>{r.total ? duration(r.total) : '—'}</Text>
           </View>)}
-        </Sheet>
+        </Sheet> : null}
       </>}
     </Panel>
 
