@@ -219,13 +219,18 @@ export function ReadingActivityView(p: ReadingActivitySnapshot, e: LiveActivityE
     <Text modifiers={[serif(size), foregroundStyle(number), monospacedDigit(), lineLimit(1)]}>{p.streak}</Text>
     <Text modifiers={[sans(size * 0.5), foregroundStyle(ink)]}>{p.streak === 1 ? 'day' : 'days'}</Text>
   </HStack>;
+  // Two drawn rounded bars: SF's pause.fill is too chunky and plain pause too thin.
+  const pauseBars = (h: number, color: string) => <HStack spacing={h * 0.32}>
+    <RoundedRectangle cornerRadius={h * 0.12} modifiers={[foregroundStyle(color), frame({ width: h * 0.26, height: h })]} />
+    <RoundedRectangle cornerRadius={h * 0.12} modifiers={[foregroundStyle(color), frame({ width: h * 0.26, height: h })]} />
+  </HStack>;
   // Pause/resume and Finish open this sitting in Muse, where the timer's recovery and save flow live.
   const controls = (size: number) => <HStack spacing={size * 0.28}>
     <Link destination={p.url} modifiers={[accessibilityLabel(paused ? 'Resume in Muse' : 'Pause in Muse')]}>
       <ZStack modifiers={[frame({ width: size, height: size }), shadow({ radius: 5, color: '#ff4fa870' })]}>
         <Circle modifiers={[foregroundStyle('#3a1530')]} />
         <Circle modifiers={[strokeBorder({ content: '#ff4fa8', style: { lineWidth: 2 } })]} />
-        <Image systemName={paused ? 'play.fill' : 'pause'} size={size * (paused ? 0.38 : 0.34)} color="#ffe3f1" />
+        {paused ? <Image systemName="play.fill" size={size * 0.38} color="#ffe3f1" /> : pauseBars(size * 0.36, '#ffe3f1')}
       </ZStack>
     </Link>
     <Link destination={p.url} modifiers={[accessibilityLabel('Finish and save in Muse')]}>
@@ -275,7 +280,7 @@ export function ReadingActivityView(p: ReadingActivitySnapshot, e: LiveActivityE
         <HStack spacing={8}>
           <Link destination={p.url} modifiers={[accessibilityLabel(paused ? 'Resume in Muse' : 'Pause in Muse')]}>
             <HStack spacing={6} modifiers={[frame({ maxWidth: Infinity }), frame({ height: 34 }), background(pill), clipShape('capsule'), shadow({ radius: 6, color: '#ff4fa870' })]}>
-              <Image systemName={paused ? 'play.fill' : 'pause'} size={12} color="#ffffff" />
+              {paused ? <Image systemName="play.fill" size={12} color="#ffffff" /> : pauseBars(12, '#ffffff')}
               <Text modifiers={[sans(13, 'Semibold'), foregroundStyle('#ffffff')]}>{paused ? 'Resume' : 'Pause'}</Text>
             </HStack>
           </Link>
