@@ -1,0 +1,67 @@
+# Muse for iPhone: builds, TestFlight and updates
+
+Personal app (Stephanie, 2026-12-18). One codebase (`native/`), one Expo project (`@sczapuchlak/muse`), no new databases. Never a public App Store release.
+
+## The installed apps and the websites
+
+| App or site | Identity | Data | Update channel |
+|---|---|---|---|
+| **Muse** (TestFlight beta) | `life.hellomuse.app`, scheme `muse` | Production Supabase `ajjtlpwpvxirwsygnzlt` + `https://hellomuse.life` | `beta` |
+| **Muse Dev** (development build) | `life.hellomuse.app.dev`, scheme `muse-dev` | Staging Supabase `deazpeyomcwjplikbphl` + `https://muse-staging-khaki.vercel.app` | `development` |
+| Expo Go on the laptop | Expo Go's own | whatever `native/.env.local` says (Staging) | none |
+| Muse Production web | `hellomuse.life` | Production | n/a |
+| Muse Staging web | `muse-staging-khaki.vercel.app` | Staging | n/a |
+| **Muse Original** web | `muse-original.vercel.app` (behind Vercel sign-in) | Production | frozen |
+
+The two apps have different bundle identifiers, so both can sit on the iPhone at once.
+
+### How the identity and data are chosen
+
+- `native/app.config.js` reads `APP_VARIANT` (`development` or `beta`) for the name, bundle identifier and scheme, and `EXPO_PUBLIC_MUSE_ENV` plus `EXPO_PUBLIC_SUPABASE_URL` for the data. If they disagree, the build or update **stops**: Muse Dev can never point at Production, and the Beta can never point at Staging.
+- The values live in **EAS environment variables** on expo.dev, not in files. The `development` environment feeds Muse Dev; the `production` environment feeds the Beta. Each holds `APP_VARIANT`, `EXPO_PUBLIC_MUSE_ENV`, `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and `EXPO_PUBLIC_MUSE_WEB_URL`. These are public values (the websites ship the same ones to every browser). No server secret is in the app: Journal AI's model key, Google, Hardcover and the Supabase secret key stay on the website's server. Check with `npx eas-cli env:list production`.
+- `eas.json` pairs each build profile with its environment and channel: `development` → environment `development`, channel `development`; `beta` → environment `production`, channel `beta`.
+- Release builds ignore sample mode, so the Beta always uses the signed-in account.
+
+### Sign-in
+
+Email plus a six-digit code (`signInWithOtp` + `verifyOtp`), the same flow as the website's code sign-in. No redirect or callback address is involved, so nothing in Supabase Auth or on the websites needed changing for either app. The schemes `muse` and `muse-dev` are only for opening the app from a link.
+
+### Website features from the app (Journal AI, book search, astrology, account export/delete)
+
+These run on the website's server. The app signs each call the way the website already expects (`webAuthHeaders` in `native/src/lib/supabase.ts`): the Supabase session cookie in @supabase/ssr's format, the website's own Origin, and a bearer token for newer web code. The server verifies the session with Supabase Auth on every request, as for a browser. The cookie carries the access token only, never the refresh token, so the server can't rotate the app's session. So these work against Production **as deployed**; no website release is needed. Test: `tests/web-session-cookie.test.mjs` checks the cookie with the real @supabase/ssr. The first call on a real device is still the real proof.
+
+## Building
+
+There is no Xcode on this Mac (and too little free disk to install it), so `eas build --local` and Xcode builds aren't available today. Builds run in Expo's cloud. On the free plan, the `sczapuchlak` account gets **15 iOS builds per month**. On 2026-12-18 it had used 0 of them; the period runs 2026-12-01 to 2027-01-01. Riot Club's builds count against the separate `riot-club` account. Check with `npx eas-cli account:usage sczapuchlak`.
+
+Builds need a clean commit (`requireCommit`). Run commands from `native/`.
+
+### TestFlight beta (Muse)
+
+1. Commit the checkpoint; after the build, tag it `muse-beta-N` and add a row to the log below.
+2. `npm run build:beta` (`eas build -p ios --profile beta --auto-submit`). The first time it asks for the Apple ID and two-factor code. Let EAS create the bundle identifier, distribution certificate and provisioning profile. **If it says the team has too many distribution certificates, don't revoke one** (Riot Club uses its own); stop and ask. On first submit it creates the App Store Connect app record; if the name "Muse" is taken in the App Store, give it a unique store name (for example "Muse Journal Studio"). The name under the icon stays "Muse".
+3. After processing (about 10–30 minutes), go to App Store Connect → the app → TestFlight → Internal Testing, add yourself, then install from the TestFlight app.
+
+### Development build (Muse Dev)
+
+1. Once per Expo account: `npx eas-cli device:create`, then open the link on the iPhone and install the profile. The iPhone already has Developer Mode on from Riot Club.
+2. `npm run build:dev` (`eas build -p ios --profile development`), then install from the build page's link or QR code.
+3. Each session: `npm run dev-client` (`expo start --dev-client`; add `--tunnel` when not on the same Wi-Fi), then open Muse Dev. Never start the server with `CI=1`.
+
+## Updates without a new build (EAS Update)
+
+Over-the-air updates cover JavaScript, styling, images and fonts that load through JavaScript. They cost no build credits.
+
+- Muse Dev: `npm run update:dev` (`eas update --channel development --environment development`).
+- Beta: `npm run update:beta` (`eas update --channel beta --environment production`). Only from a committed, checked state, and only with Stephanie's go-ahead. Experimental work never goes to `beta`.
+- **Always use these scripts.** A bare `eas update` would take its values from the laptop's `.env.local` (Staging).
+- `runtimeVersion` uses the `appVersion` policy (`version` in `app.json`, now `0.1.0`). An update only reaches binaries with the same runtime.
+
+**A new binary is needed** when you add or upgrade a package with native code, or change `app.json` plugins, permissions, entitlements, the icon, the splash screen, the bundle identifier or the scheme. Bump `version` in `app.json` in the same commit, so old binaries never receive updates they can't run. Then rebuild both apps.
+
+Upgrading `react-native-reanimated` or `react-native-worklets` breaks Expo Go (their versions must match Expo Go's). Keep them pinned until Expo Go is no longer used.
+
+## Beta log
+
+| Tag | Commit | Version | EAS build | Notes |
+|---|---|---|---|---|

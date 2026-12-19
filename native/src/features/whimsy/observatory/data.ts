@@ -6,18 +6,17 @@ import { forecastPreview, parseForecastContent } from '@/lib/astrology/forecast-
 import type { CosmicEvent } from '@/lib/astrology/calculations';
 import { AccountStore, readAccount, writePreferences, type AccountData } from '@/lib/data/account';
 import { PREVIEW } from '@native/data/preview';
-import { supabase, webOrigin } from '@native/lib/supabase';
+import { supabase, webAuthHeaders, webOrigin } from '@native/lib/supabase';
 import fixture from './preview.json';
 
 /**
  * The Observatory's private records (components/astrology/AstrologyData): the web's own AstrologyStore, talking to
- * the same /api/astrology routes with the signed-in person's verified bearer token. Charts, calendar events and
+ * the same /api/astrology routes, signed by webAuthHeaders (lib/supabase.ts). Charts, calendar events and
  * birthplace search are calculated on the server exactly as on the web (astronomy-engine is not bundled here).
  * Preview (EXPO_PUBLIC_MUSE_PREVIEW=1) keeps a calculated sample chart and every write in memory.
  */
 async function authHeaders(json = false): Promise<Record<string, string>> {
-  const token = PREVIEW ? '' : (await supabase().auth.getSession()).data.session?.access_token ?? '';
-  return { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(json ? { 'Content-Type': 'application/json' } : {}) };
+  return (PREVIEW ? null : await webAuthHeaders(json)) ?? (json ? { 'Content-Type': 'application/json' } : {});
 }
 async function snapshotFrom(response: Response) {
   const payload = await response.json();
@@ -25,7 +24,7 @@ async function snapshotFrom(response: Response) {
   return payload.snapshot as AstrologySnapshot;
 }
 export async function astrologyPost<T>(path: string, body: unknown): Promise<T> {
-  const response = await fetch(`${webOrigin}${path}`, { method: 'POST', headers: await authHeaders(true), body: JSON.stringify(body) });
+  const response = await fetch(`${webOrigin}${path}`, { method: 'POST', credentials: 'omit', headers: await authHeaders(true), body: JSON.stringify(body) });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw Error(data.error ?? 'That could not load. Please try again.');
   return data as T;
@@ -67,8 +66,8 @@ export function astrologyStore() {
   store ??= new AstrologyStore(PREVIEW
     ? { read: async () => previewRecords, write: previewWrite }
     : {
-      read: async () => snapshotFrom(await fetch(`${webOrigin}/api/astrology/records`, { headers: await authHeaders() })),
-      write: async (command) => snapshotFrom(await fetch(`${webOrigin}/api/astrology/records`, { method: 'POST', headers: await authHeaders(true), body: JSON.stringify(command) })),
+      read: async () => snapshotFrom(await fetch(`${webOrigin}/api/astrology/records`, { credentials: 'omit', headers: await authHeaders() })),
+      write: async (command) => snapshotFrom(await fetch(`${webOrigin}/api/astrology/records`, { method: 'POST', credentials: 'omit', headers: await authHeaders(true), body: JSON.stringify(command) })),
     });
   return store;
 }
@@ -87,7 +86,7 @@ export async function requestForecast(query: ForecastRequest): Promise<Horoscope
   if (PREVIEW) return previewForecast(query);
   try {
     const params = new URLSearchParams(query as unknown as Record<string, string>);
-    const response = await fetch(`${webOrigin}/api/astrology/forecast?${params}`, { headers: await authHeaders() });
+    const response = await fetch(`${webOrigin}/api/astrology/forecast?${params}`, { credentials: 'omit', headers: await authHeaders() });
     return await response.json() as HoroscopeResult;
   } catch { return { status: 'error', code: 'provider', message: 'The forecast could not load. Please try again.' }; }
 }
@@ -139,7 +138,7 @@ let previewComparisons: ComparisonProfile[] = [];
 /** /api/astrology/comparisons: private saved birth details for the chart tools. */
 export async function comparisonProfiles(): Promise<ComparisonProfile[]> {
   if (PREVIEW) return previewComparisons;
-  const response = await fetch(`${webOrigin}/api/astrology/comparisons`, { headers: await authHeaders() }), payload = await response.json();
+  const response = await fetch(`${webOrigin}/api/astrology/comparisons`, { credentials: 'omit', headers: await authHeaders() }), payload = await response.json();
   if (!response.ok) throw Error(payload.error ?? 'Saved profiles could not load.');
   return payload.profiles as ComparisonProfile[];
 }
@@ -149,6 +148,6 @@ export async function saveComparison(body: { id: string; name: string; profile: 
 }
 export async function deleteComparison(profile: ComparisonProfile) {
   if (PREVIEW) { previewComparisons = previewComparisons.filter((p) => p.id !== profile.id); return; }
-  const response = await fetch(`${webOrigin}/api/astrology/comparisons`, { method: 'DELETE', headers: await authHeaders(true), body: JSON.stringify({ id: profile.id, expectedRevision: profile.revision, confirmation: 'DELETE' }) }), payload = await response.json().catch(() => ({}));
+  const response = await fetch(`${webOrigin}/api/astrology/comparisons`, { method: 'DELETE', credentials: 'omit', headers: await authHeaders(true), body: JSON.stringify({ id: profile.id, expectedRevision: profile.revision, confirmation: 'DELETE' }) }), payload = await response.json().catch(() => ({}));
   if (!response.ok) throw Error(payload.error ?? 'Profile could not be deleted.');
 }

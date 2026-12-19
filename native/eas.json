@@ -1,9 +1,20 @@
 {
-  "cli": { "version": ">= 16.0.0", "appVersionSource": "remote" },
+  "cli": { "version": ">= 16.0.0", "appVersionSource": "remote", "requireCommit": true },
   "build": {
-    "development": { "developmentClient": true, "distribution": "internal", "env": { "EXPO_PUBLIC_MUSE_ENV": "staging" } },
-    "staging": { "distribution": "internal", "env": { "EXPO_PUBLIC_MUSE_ENV": "staging" } },
-    "production": { "autoIncrement": true, "env": { "EXPO_PUBLIC_MUSE_ENV": "production" } }
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "channel": "development",
+      "environment": "development",
+      "ios": { "resourceClass": "medium" }
+    },
+    "beta": {
+      "distribution": "store",
+      "channel": "beta",
+      "environment": "production",
+      "autoIncrement": true,
+      "ios": { "resourceClass": "medium" }
+    }
   },
-  "submit": { "production": {} }
+  "submit": { "beta": { "ios": {} } }
 }

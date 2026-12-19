@@ -5,7 +5,7 @@ import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url),ts=require('typescript');
 function client({sample=false,request,token='sample-test-token'}={}){
  const output=ts.transpileModule(readFileSync(new URL('../native/src/features/journal/ai.ts',import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText,mod={exports:{}};
- const imports={'@native/data/previewMode':{PREVIEW:sample},'expo/fetch':{fetch:request},'@native/lib/supabase':{accessToken:async()=>token,webOrigin:'https://sample.invalid'}};
+ const imports={'@native/data/previewMode':{PREVIEW:sample},'expo/fetch':{fetch:request},'@native/lib/supabase':{webAuthHeaders:async(json)=>token?{Authorization:`Bearer ${token}`,...(json?{'Content-Type':'application/json'}:{})}:null,webOrigin:'https://sample.invalid'}};
  new Function('require','module','exports',output)(id=>{assert.ok(id in imports,id);return imports[id];},mod,mod.exports);return mod.exports;
 }
 test('sample AI status stays local; failed account settings never silently mean replies disabled',async()=>{

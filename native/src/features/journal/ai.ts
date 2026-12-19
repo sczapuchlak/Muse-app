@@ -1,31 +1,31 @@
 import {PREVIEW} from '@native/data/previewMode';
 import { fetch } from 'expo/fetch';
 import type { AiStatus } from '@/lib/journal/ai-client';
-import { accessToken, webOrigin } from '@native/lib/supabase';
+import { webAuthHeaders, webOrigin } from '@native/lib/supabase';
 
 /**
- * Muse for iPhone's side of Muse Web's /api/journal/ai: the same requests as lib/journal/ai-client.ts, authenticated
- * with the person's Supabase access token (verified by the server on every call) instead of a browser cookie.
+ * Muse for iPhone's side of Muse Web's /api/journal/ai: the same requests as lib/journal/ai-client.ts, signed
+ * by webAuthHeaders (lib/supabase.ts), so it works with the website as deployed.
  */
 export class AiError extends Error { code: string; constructor(code: string, message: string) { super(message); this.code = code; } }
 const off: AiStatus = { enabled: false, entitled: false, configured: false, provider: null, model: null, allowance: null };
 const url = () => `${webOrigin}/api/journal/ai`;
 async function headers(json = false): Promise<Record<string, string>> {
-  const token = await accessToken();
-  if (!token) throw new AiError('signed-out', 'Sign in again to use the journal AI.');
-  return { Authorization: `Bearer ${token}`, ...(json ? { 'Content-Type': 'application/json' } : {}) };
+  const signed = await webAuthHeaders(json);
+  if (!signed) throw new AiError('signed-out', 'Sign in again to use the journal AI.');
+  return signed;
 }
 
 export async function aiStatus(): Promise<AiStatus&{unavailable?:string}> {
   if(PREVIEW)return off;
-  try { const r = await fetch(url(), { headers: await headers() }); if (!r.ok) return {...off,unavailable:r.status===401?'Sign in again to reconnect your companion.':'Companion settings could not load. Retry the connection.'}; return (await r.json()) as AiStatus; }
+  try { const r = await fetch(url(), { headers: await headers(), credentials: 'omit' }); if (!r.ok) return {...off,unavailable:r.status===401?'Sign in again to reconnect your companion.':'Companion settings could not load. Retry the connection.'}; return (await r.json()) as AiStatus; }
   catch { return {...off,unavailable:'Muse could not reach your companion settings. Retry the connection.'}; }
 }
 
 /** Streams one generation (newline-delimited JSON); resolves with the closing event. */
 export async function aiStream<T = Record<string, unknown>>(body: Record<string, unknown>, onDelta: (text: string) => void): Promise<T> {
   let r: Response;
-  try { r = await fetch(url(), { method: 'POST', headers: await headers(true), body: JSON.stringify(body) }) as unknown as Response; }
+  try { r = await fetch(url(), { method: 'POST', headers: await headers(true), credentials: 'omit', body: JSON.stringify(body) }) as unknown as Response; }
   catch (e) { if (e instanceof AiError) throw e; throw new AiError('offline', 'Muse couldn’t reach the journal AI. Your words are saved; try again.'); }
   if (!r.ok || !r.body) { const e = await r.json().catch(() => ({})) as { code?: string; error?: string }; throw new AiError(e.code ?? 'failed', e.error ?? 'The reply couldn’t start.'); }
   const reader = r.body.getReader(), decoder = new TextDecoder();
@@ -50,7 +50,7 @@ export async function aiStream<T = Record<string, unknown>>(body: Record<string,
 
 export async function aiAction<T = Record<string, unknown>>(body: Record<string, unknown>): Promise<T> {
   let r: Response;
-  try { r = await fetch(url(), { method: 'POST', headers: await headers(true), body: JSON.stringify(body) }) as unknown as Response; }
+  try { r = await fetch(url(), { method: 'POST', headers: await headers(true), credentials: 'omit', body: JSON.stringify(body) }) as unknown as Response; }
   catch (e) { if (e instanceof AiError) throw e; throw new AiError('offline', 'Muse couldn’t reach the journal AI.'); }
   const json = await r.json().catch(() => ({})) as { code?: string; error?: string };
   if (!r.ok) throw new AiError(json.code ?? 'failed', json.error ?? 'That didn’t work.');

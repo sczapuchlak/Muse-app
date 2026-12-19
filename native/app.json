@@ -50,7 +50,7 @@
       "typedRoutes": false
     },
     "runtimeVersion": {
-      "policy": "sdkVersion"
+      "policy": "appVersion"
     },
     "owner": "sczapuchlak",
     "extra": {
@@ -63,6 +63,11 @@
       "eas": {
         "projectId": "a46c1846-8704-4427-ae45-7eb4aa37dbea"
       }
+    },
+    "updates": {
+      "url": "https://u.expo.dev/a46c1846-8704-4427-ae45-7eb4aa37dbea",
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0
     }
   }
 }

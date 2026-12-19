@@ -22,7 +22,7 @@ import { MuseDrawer } from '@native/components/MuseDrawer';
 import { Empty, Loading } from '@native/components/Feedback';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
-import { supabase, accessToken, webOrigin } from '@native/lib/supabase';
+import { supabase, webAuthHeaders, webOrigin } from '@native/lib/supabase';
 import { PREVIEW } from '@native/data/previewMode';
 import { useProfile } from '@native/data/session';
 import { useToday } from '@native/data/hooks';
@@ -34,11 +34,10 @@ const longDate = (iso: string) => { const d = new Date(`${iso}T12:00:00Z`); retu
 const ART = { walnut: require('@/public/art/shelf-walnut.webp'), fern: require('@/public/art/fern-crystal.webp'), lights: require('@/public/art/fairy-lights-stars.webp') };
 const message = (e: unknown, fallback: string) => { const m = (e as { message?: unknown } | null)?.message; return typeof m === 'string' && m ? m : fallback; };
 
-/** lib/books/add-book fetchSeriesCatalog over the web's /api/books/series with the bearer token. Sample mode never calls it. */
+/** lib/books/add-book fetchSeriesCatalog over the web's /api/books/series signed by webAuthHeaders. Sample mode never calls it. */
 export async function fetchSeriesCatalog(source: string, id: string, title = '', refresh = false, signal?: AbortSignal): Promise<SeriesCatalog | null> {
   if (PREVIEW) return null;
-  const token = await accessToken();
-  const response = await fetch(`${webOrigin}/api/books/series`, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify({ source, sourceId: id, title, refresh }), signal });
+  const response = await fetch(`${webOrigin}/api/books/series`, { method: 'POST', credentials: 'omit', headers: (await webAuthHeaders(true)) ?? { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ source, sourceId: id, title, refresh }), signal });
   const data = await response.json().catch(() => ({})) as { catalog?: SeriesCatalog | null; error?: string };
   if (!response.ok) throw Error(typeof data.error === 'string' ? data.error : 'The series catalog is unavailable right now.');
   return data.catalog ?? null;

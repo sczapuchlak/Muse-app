@@ -15,7 +15,7 @@ import { tap } from '@native/components/Controls';
 import { MuseButton, TOUCH, mixColor, rem } from '@native/components/MusePrimitives';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
-import { supabase, accessToken, webOrigin } from '@native/lib/supabase';
+import { supabase, webAuthHeaders, webOrigin } from '@native/lib/supabase';
 import { PREVIEW } from '@native/data/previewMode';
 import { useProfile } from '@native/data/session';
 import { useToday } from '@native/data/hooks';
@@ -33,11 +33,10 @@ const quickStatusLabel: Record<QuickStatus, string> = { planned: 'To Be Read', r
 const facts = (c: BookCandidate) => [c.year, c.pageCount ? `${c.pageCount} pages` : null, c.formatLabel, c.publisher].filter(Boolean).join(' · ');
 const editionLine = (e: BookCandidate) => [e.formatLabel ?? 'Format not listed', e.year, e.pageCount ? `${e.pageCount} pages` : undefined, e.language].filter(Boolean).join(' · ');
 
-/** The web's /api/books routes with the signed-in person's bearer token. Sample mode answers from a local catalog and never calls a hosted service. */
+/** The web's /api/books routes signed by webAuthHeaders (lib/supabase.ts). Sample mode answers from a local catalog and never calls a hosted service. */
 async function post<T>(path: string, body: Record<string, unknown>, signal?: AbortSignal): Promise<T> {
   if (PREVIEW) return sampleBookLookup(path, body) as T;
-  const token = await accessToken();
-  const response = await fetch(`${webOrigin}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify(body), signal });
+  const response = await fetch(`${webOrigin}${path}`, { method: 'POST', credentials: 'omit', headers: (await webAuthHeaders(true)) ?? { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body), signal });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw Error(typeof (data as { error?: unknown }).error === 'string' ? (data as { error: string }).error : 'Book search is unavailable right now.');
   return data as T;

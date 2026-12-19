@@ -7,7 +7,7 @@ import { MuseButton, TOUCH, rem } from '@native/components/MusePrimitives';
 import { MuseDrawer } from '@native/components/MuseDrawer';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
-import { accessToken, webOrigin } from '@native/lib/supabase';
+import { webAuthHeaders, webOrigin } from '@native/lib/supabase';
 import { PREVIEW } from '@native/data/previewMode';
 import { signOut, useProfile } from '@native/data/session';
 
@@ -49,8 +49,7 @@ export function AccountActions() {
       if (PREVIEW) {
         data = { format: 'Muse saved personal records', sample: true, note: 'Sample data from this device. Nothing was read from an account.', exportedAt: new Date().toISOString(), data: require('@native/data/sampleRecords.generated.json') };
       } else {
-        const token = await accessToken();
-        const response = await fetch(`${webOrigin}/api/account/export`, { headers: { Accept: 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) } });
+        const response = await fetch(`${webOrigin}/api/account/export`, { credentials: 'omit', headers: (await webAuthHeaders()) ?? { Accept: 'application/json' } });
         if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) throw Error('Export unavailable');
         data = await response.json();
         const d = data as { format?: string; data?: { profile?: { id?: string } } };
@@ -64,9 +63,9 @@ export function AccountActions() {
   async function deleteAccount() {
     if (pending || confirmation !== 'DELETE' || PREVIEW) return; setPending(true); setError('');
     try {
-      const token = await accessToken();
-      if (!token) throw Error('Sign in before deleting your account.');
-      const response = await fetch(`${webOrigin}/api/account/delete`, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ confirmation }) });
+      const signed = await webAuthHeaders(true);
+      if (!signed) throw Error('Sign in before deleting your account.');
+      const response = await fetch(`${webOrigin}/api/account/delete`, { method: 'POST', credentials: 'omit', headers: signed, body: JSON.stringify({ confirmation }) });
       const result = await response.json().catch(() => ({})) as { ok?: boolean; notice?: string; error?: string };
       if (!response.ok || result.ok !== true || result.notice !== 'account-deleted') throw Error(result.error || 'Account deletion was not confirmed. Retry or reload to check your session.');
       setOpen(false);
