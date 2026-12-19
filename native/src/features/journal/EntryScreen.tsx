@@ -285,14 +285,17 @@ export function EntryScreen({initial,initialPhotos,embedded=false,onClose,onFilt
   }
 
   const bridgeChoose=useRef(chooseCompanion);bridgeChoose.current=chooseCompanion;
-  useEffect(()=>{if(!embedded||!open){setActiveEntry(null);return;}setActiveEntry({companion,choose:c=>void bridgeChoose.current(c),details:conv?()=>setSheet('details'):undefined,redate:conv?()=>{setDDate(conv.localDate);setDTime(clock24(conv.startedAt,conv.timeZone));setSheet('date');}:undefined});},[embedded,open,companion,conv?.id]);// eslint-disable-line react-hooks/exhaustive-deps
+  // "Discard this entry" (the gear menu): gone entirely, not kept as a draft. The same delete as Delete entry.
+  const discardEntry=()=>{if(!conv)return;const id=conv.id;Alert.alert('Discard this entry?','Its words, replies, tags and highlights are deleted. It won’t be kept as a draft.',[{text:'Keep writing',style:'cancel'},{text:'Discard',style:'destructive',onPress:()=>void deleteConversation(supabase(),profile.id,id).then(()=>{setText('');dropConversation(id);goBack();}).catch(e=>setError({text:e instanceof Error?e.message:'The entry could not be discarded. Nothing was changed.'}))}]);};
+  const bridgeDiscard=useRef(discardEntry);bridgeDiscard.current=discardEntry;
+  useEffect(()=>{if(!embedded||!open){setActiveEntry(null);return;}setActiveEntry({companion,choose:c=>void bridgeChoose.current(c),details:conv?()=>setSheet('details'):undefined,redate:conv?()=>{setDDate(conv.localDate);setDTime(clock24(conv.startedAt,conv.timeZone));setSheet('date');}:undefined,discard:conv?()=>bridgeDiscard.current():undefined});},[embedded,open,companion,conv?.id]);// eslint-disable-line react-hooks/exhaustive-deps
   useEffect(()=>()=>setActiveEntry(null),[]);
   if (!state) return <View style={{ flex: 1 }}><Atmosphere /><Loading /></View>;
   if (params.id !== 'new' && !conv && loaded) return <View style={{ flex: 1, paddingTop: insets.top }}><Atmosphere /><Empty icon="journal" title="This entry is gone" action={{ label: 'Back', onPress: goBack }} /></View>;
   const lastUser = [...messages].reverse().find((m) => m.role === 'user');
   const unanswered = aiOn && stream === null && !!lastUser && messages[messages.length - 1]?.id === lastUser.id && open;
   return (
-    <View accessibilityLabel="Journal conversation" style={{ flex: 1,paddingBottom:embedded&&open?88:0 }}>
+    <View accessibilityLabel="Journal conversation" style={{ flex: 1,paddingBottom:embedded&&open?4:0 }}>
       {!embedded?<Atmosphere />:null}
       {embedded||!open?null:<View style={{ paddingTop: embedded?2:insets.top + 2, paddingHorizontal: 8, flexDirection: 'row', alignItems: 'center', gap: 2, borderBottomWidth: 0.5, borderColor: theme.c.divider }}>
         <View style={{ transform: [{ rotate: '90deg' }] }}><IconButton icon="chevron" label="Back" color={theme.c.navText} onPress={goBack} /></View>
@@ -311,7 +314,9 @@ export function EntryScreen({initial,initialPhotos,embedded=false,onClose,onFilt
       </View>}
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}><EntryFrame card={open} tone={journal?.tone??5} style={{marginHorizontal:layout.gutter,marginBottom:8,marginTop:!open&&!embedded?insets.top+4:0}}>
         <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 0, paddingVertical: open ? 12 : 0, paddingBottom: open ? 12 : (embedded ? 112 : insets.bottom + 24), gap: open ? 24 : 14 }}
-          onScroll={event=>{scrollOffset.current=event.nativeEvent.contentOffset.y;}} scrollEventThrottle={16} keyboardDismissMode="interactive" keyboardShouldPersistTaps="handled" onContentSizeChange={() => {if(open)scroll.current?.scrollToEnd({ animated: false });}}>
+          onScroll={event=>{scrollOffset.current=event.nativeEvent.contentOffset.y;}} scrollEventThrottle={16} keyboardDismissMode="interactive" keyboardShouldPersistTaps="handled" onContentSizeChange={() => {if(open)scroll.current?.scrollToEnd({ animated: false });}}
+          // The keyboard shrinks this page (KeyboardAvoidingView): keep the writing line in view above it.
+          onLayout={() => {if(open)scroll.current?.scrollToEnd({ animated: true });}}>
           {!open&&conv?<SavedEntryHead c={conv} today={today} tab={entryTab} onTab={setEntryTab} onBack={goBack} onContinue={continueEntry} onOpen={openEntry} timeUnknown={provenance.timeUnknown} source={provenance.source} onError={t=>setError({text:t})} onRedate={()=>{setDDate(conv.localDate);setDTime(clock24(conv.startedAt,conv.timeZone));setSheet('date');}}/>:null}
           {open?<EntryContext conversation={conv} pendingId={pendingReference} sourceName={provenance.source} error={provenance.error} onOpen={openEntry} onContinue={continueEntry} onDrop={()=>{if(conv)void updateMeta(supabase(),profile.id,{...conv,continuesId:null,continuesTitle:'',continuesDate:null}).then(putConversation).catch(e=>setError({text:e instanceof Error?e.message:'The reference could not be removed.'}));else setPendingReference(null);}}/>:null}
           {!open&&entryTab==='analysis'&&conv?<ThreadFrame panel><EntryAnalysis conversation={conv} ai={!!ai?.enabled} onFilter={onFilter}/></ThreadFrame>:<ThreadFrame panel={!open}>
@@ -349,7 +354,7 @@ export function EntryScreen({initial,initialPhotos,embedded=false,onClose,onFilt
               {error?<Text tone="urgency">{error.text}</Text>:null}</RingFinish>:null}
             <JournalDock onSend={()=>void send()} onPhotos={()=>void addPhotos()} onMic={()=>{writer.current?.focus();setDictation(true);}} photoCount={photos.length} busy={sending||stream!==null} photoBusy={picking}
               canSend={!!text.trim()||photos.length>0} sendLabel={messages.some(m=>m.role==='user')?(aiOn?'Go deeper':'Add to entry'):'Send'}
-              secondary={conv&&messages.some(m=>m.role==='user')?{label:'Finish entry',disabled:sending||stream!==null||confirmFinish,onPress:()=>setConfirmFinish(true)}:undefined}
+              secondary={conv&&messages.some(m=>m.role==='user')?{label:'Finish',disabled:sending||stream!==null||confirmFinish,onPress:()=>setConfirmFinish(true)}:undefined}
               hint={dictation?'Use the microphone on your keyboard to dictate.':ai?.unavailable??undefined}/>
             {ai?.enabled&&ai.allowance?.warning?<Text variant="meta" tone="muted">{ai.allowance.exhausted?'This month’s AI budget is used up, so replies are paused. Writing still saves.':`You’ve used $${ai.allowance.spentMonth.toFixed(2)} of this month’s $${ai.allowance.monthlyLimit.toFixed(2)} AI budget.`}</Text>:null}
           </View>

@@ -17,6 +17,8 @@ import { MoreSheet } from '@native/navigation/MoreSheet';
 import { registerTabNavigator } from '@native/navigation/openModule';
 import { useState } from 'react';
 import { setBarHeight } from '@native/navigation/barHeight';
+import { loadJournalCache } from '@native/features/journal/data';
+import { loadBooks } from '@native/features/books/shared';
 
 /** Every module screen inside (tabs) other than the four bar tabs (folders have their own Stack layout). */
 const MODULE_ROUTES = ['books', 'mindspace', 'rituals', 'routines', 'appearance', 'dreams', 'tarot', 'observatory', 'futurelog', 'fortunes', 'side-quests', 'envision', 'insights', 'intentions', 'reflections', 'money', 'mood', 'settings', 'wellness', 'stream', 'profile', 'friends', 'people'] as const;
@@ -73,6 +75,9 @@ function TabBar({ state, navigateToTab }: BarProps) {
 }
 
 export default function TabsLayout() {
+  // Warm the heaviest archives (your whole Journal, your Library) in the background once the first screen is up, so
+  // switching to Journal or Books shows them straight away instead of loading on arrival.
+  React.useEffect(() => { const t = setTimeout(() => { void loadJournalCache(); void loadBooks(); }, 900); return () => clearTimeout(t); }, []);
   return (
     <Tabs backBehavior="history" screenOptions={{ headerShown: false, lazy: true }} tabBar={(p) => <TabBar {...p} />}>
       {primaryTabs.map((t) => <Tabs.Screen key={t.route} name={t.route} options={{ title: t.label }} />)}

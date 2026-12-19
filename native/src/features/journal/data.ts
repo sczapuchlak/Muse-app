@@ -14,6 +14,7 @@ import { previewJournal } from './preview-data';
 type View = { state: JournalState | null; loading: boolean; error: string };
 let view: View = { state: null, loading: false, error: '' };
 let owner = '';
+let loadedAt = 0;
 const listeners = new Set<() => void>();
 const publish = (next: Partial<View>) => { view = { ...view, ...next }; for (const l of listeners) l(); };
 
@@ -22,7 +23,7 @@ export async function loadJournalCache(force = false) {
   if (owner !== id) { owner = id; view = { state: null, loading: false, error: '' }; }
   if (view.loading || (view.state && !force)) return;
   publish({ loading: true, error: '' });
-  try { publish({ state: await loadJournal(supabase(), id), loading: false }); }
+  try { publish({ state: await loadJournal(supabase(), id), loading: false }); loadedAt = Date.now(); }
   catch { publish({ loading: false, error: 'Your journal could not load. Check your connection and try again.' }); }
 }
 /** Keep one entry current after a write, without reloading the whole archive. */
@@ -38,7 +39,9 @@ export function useJournal() {
   const v = useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l); }, () => view);
   useEffect(() => {
     void loadJournalCache();
-    const sub = AppState.addEventListener('change', (s) => { if (s === 'active') void loadJournalCache(true); });
+    // Back from the background: refresh only when the archive is a few minutes old. The loaded journal stays on
+    // screen meanwhile; a pull or a save refreshes it anyway, so opening Journal never waits on the whole archive.
+    const sub = AppState.addEventListener('change', (s) => { if (s === 'active' && Date.now() - loadedAt > 5 * 60_000) void loadJournalCache(true); });
     return () => sub.remove();
   }, []);
   return v;

@@ -103,6 +103,7 @@ export function JournalHeader({ state, tab, setTab, journalId, setJournalId,onNe
         <Sheet popover visible={sheet === 'gear'} title="This entry" onClose={() => setSheet(null)}>
           {entry?.redate ? <Row title="Change date & time" leading={<Icon name="calendar" size={16} />} onPress={() => { setSheet(null); entry.redate!(); }} /> : null}
           {entry?.details ? <Row title="Summary, tags & favorite" leading={<Icon name="notes" size={16} />} onPress={() => { setSheet(null); entry.details!(); }} /> : null}
+          {entry?.discard ? <Row title="Discard this entry" leading={<Icon name="trash" size={16} />} onPress={() => { setSheet(null); entry.discard!(); }} /> : null}
           <Divider />
           <Row title="Journal settings" leading={<Icon name="gear" size={16} />} onPress={() => setSheet('settings')} />
         </Sheet>

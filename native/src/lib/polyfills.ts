@@ -43,3 +43,12 @@ if (!intl.Segmenter) {
 // lib/astrology/store.ts copies each command with structuredClone (plain JSON records). Hermes may lack it.
 const sc = globalThis as unknown as { structuredClone?: <T>(value: T) => T };
 if (typeof sc.structuredClone !== 'function') sc.structuredClone = <T,>(value: T): T => (value === undefined ? value : JSON.parse(JSON.stringify(value)));
+
+// The shared ../lib persistence code tells other browser tabs about a save with window.dispatchEvent(new Event(…))
+// whenever `window` exists. React Native has a `window` (the global object) but no dispatchEvent, so every Whimsy
+// save (books, reading sessions, tarot, dreams, fortunes) saved and then threw "undefined is not a function".
+// Here there are no other tabs to tell: the native stores reload after a save themselves. Only what is missing is
+// added, and addEventListener is deliberately left out, so libraries that look for a browser still don't find one.
+const w = globalThis as unknown as { Event?: unknown; dispatchEvent?: unknown };
+if (typeof w.Event !== 'function') w.Event = class Event { readonly type: string; constructor(type: string) { this.type = type; } };
+if (typeof w.dispatchEvent !== 'function') w.dispatchEvent = () => true;

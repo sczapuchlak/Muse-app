@@ -17,8 +17,9 @@ import { placePopover, popoverBounds } from '@/lib/popover-layout';
  * below its trigger, or above when there's more room there, up to 560px tall. The .muse-popover-close row is the
  * title at .72rem muted and a × close; `bare` choice lists have no header. Tapping outside closes it.
  * The trigger is the last tap (touchAnchor), so callers don't need to measure.
+ * Her Dec 18 ask: every popover and dropdown blurs and dims the page behind it (the web's have no backdrop).
  */
-export function GlassPopover({ visible, title, onClose, children, bare, onDone, doneLabel = 'Save', doneDisabled, scrollEnabled = true, blurBehind }: { /** her Dec 10 ask for Notifications: blur and dim the page behind the panel so it doesn't blend in */ blurBehind?: boolean; visible: boolean; title?: string; onClose: () => void; children: React.ReactNode; bare?: boolean; onDone?: () => void; doneLabel?: string; doneDisabled?: boolean; scrollEnabled?: boolean }) {
+export function GlassPopover({ visible, title, onClose, children, bare, onDone, doneLabel = 'Save', doneDisabled, scrollEnabled = true, blurBehind = true }: { /** her Dec 10 ask for Notifications: blur and dim the page behind the panel so it doesn't blend in */ blurBehind?: boolean; visible: boolean; title?: string; onClose: () => void; children: React.ReactNode; bare?: boolean; onDone?: () => void; doneLabel?: string; doneDisabled?: boolean; scrollEnabled?: boolean }) {
   const { theme } = useTheme();
   const c = theme.c;
   const win = useWindowDimensions(), insets = useSafeAreaInsets();

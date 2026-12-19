@@ -36,6 +36,7 @@ import { replaceSampleWhimsy } from '@native/data/sampleBackend';
 type View_ = { records: WhimsyRecords | null; loading: boolean; error: string };
 let cache: View_ = { records: null, loading: false, error: '' };
 let owner = '';
+let booksLoadedAt = 0;
 const listeners = new Set<() => void>();
 const publish = (n: Partial<View_>) => { cache = { ...cache, ...n }; for (const l of listeners) l(); };
 export async function loadBooks(force = false) {
@@ -45,7 +46,7 @@ export async function loadBooks(force = false) {
   publish({ loading: true, error: '' });
   // Sample mode reads the same isolated local backend as every other screen (supabase() is that adapter in sample
   // mode), so Books settings saved there, such as the Daily Edit Bookshelf switch, are what the next read returns.
-  try { publish({ records: await readWhimsy(supabase()), loading: false }); }
+  try { publish({ records: await readWhimsy(supabase()), loading: false }); booksLoadedAt = Date.now(); }
   catch { publish({ loading: false, error: 'Your books could not load. Check your connection and try again.' }); }
 }
 /** Apply a local change to the shared Whimsy records (preview writes, and optimistic updates before a reload). */
@@ -57,7 +58,7 @@ export function patchWhimsy(fn: (r: WhimsyRecords) => WhimsyRecords) {
 }
 export function useBooks() {
   const v = useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l); }, () => cache);
-  useEffect(() => { void loadBooks(); const s = AppState.addEventListener('change', (x) => { if (x === 'active') void loadBooks(true); }); return () => s.remove(); }, []);
+  useEffect(() => { void loadBooks(); const s = AppState.addEventListener('change', (x) => { if (x === 'active' && Date.now() - booksLoadedAt > 5 * 60_000) void loadBooks(true); }); return () => s.remove(); }, []);
   return v;
 }
 export const progressOf = (b: Book) => (b.totalPages && b.currentPage ? Math.min(1, b.currentPage / b.totalPages) : 0);

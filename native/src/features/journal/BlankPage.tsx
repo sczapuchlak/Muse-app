@@ -110,9 +110,10 @@ export function JournalBlankPage({ state, today, journalId, onHistory, minHeight
   return <Card>
     <View style={{ gap: 14, minHeight: Math.max(0, minHeight - 2 - 2 * layout.cardPad) }}>
       <BlankHead state={state} today={today} journalId={journalId} forDay={forDay} onPickDay={() => { setPick(forDay ?? today); setPicking(true); }} onHistory={onHistory} />
-      <View style={{ flex: 1 }} />
+      {/* Workspace.tsx: the composer follows BlankHead directly; the page (.mj-workspace) fills the screen below it. */}
       {photoError?<Text tone="urgency">{photoError}</Text>:null}
       <JournalComposer value={text} onChange={setText} label="Write or dictate" placeholder="What’s on your mind? Type or dictate…" onSend={send} onPhotos={()=>void addPhotos()} photoBusy={photoBusy}/>
+      <View style={{ flex: 1 }} />
 
     </View>
     <Sheet visible={picking} title="Write for another day" onClose={() => setPicking(false)} onDone={() => { setForDay(pick === today ? null : pick); setPicking(false); }} doneLabel="Save">

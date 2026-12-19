@@ -18,8 +18,13 @@ import fixture from './preview.json';
 async function authHeaders(json = false): Promise<Record<string, string>> {
   return (PREVIEW ? null : await webAuthHeaders(json)) ?? (json ? { 'Content-Type': 'application/json' } : {});
 }
+/** The website's JSON, or an error that says what came back instead (a status, or a sign-in page). */
+async function json(response: Response): Promise<Record<string, unknown> & { error?: string }> {
+  const text = await response.text();
+  try { return JSON.parse(text); } catch { throw Error(`Muse’s server answered ${response.status}${/<html/i.test(text) ? ' with a page instead of data (sign-in?)' : ''}.`); }
+}
 async function snapshotFrom(response: Response) {
-  const payload = await response.json();
+  const payload = await json(response) as { error?: string; snapshot?: AstrologySnapshot };
   if (!response.ok || !payload.snapshot) throw Error(payload.error ?? 'Your private Observatory is unavailable.');
   return payload.snapshot as AstrologySnapshot;
 }
@@ -87,8 +92,8 @@ export async function requestForecast(query: ForecastRequest): Promise<Horoscope
   try {
     const params = new URLSearchParams(query as unknown as Record<string, string>);
     const response = await fetch(`${webOrigin}/api/astrology/forecast?${params}`, { credentials: 'omit', headers: await authHeaders() });
-    return await response.json() as HoroscopeResult;
-  } catch { return { status: 'error', code: 'provider', message: 'The forecast could not load. Please try again.' }; }
+    return await json(response) as unknown as HoroscopeResult;
+  } catch (e) { return { status: 'error', code: 'provider', message: `The forecast could not load. ${e instanceof Error ? e.message : ''}`.trim() }; }
 }
 /** Preview-only sample reading in CosmyDay's editorial shape (never shown outside development preview). */
 function previewForecast(query: ForecastRequest): HoroscopeResult {

@@ -12,7 +12,7 @@ import {useJournalPalette} from './palette';
  * Production's Composer (components/journal/Composer.tsx + Journal.css, phone container ≤640px), in two parts like the web:
  * the writing line sits on the page (`.mj-ws-page .mj-composer textarea`: no box, a 2px left rule in the journal's ink at 30%,
  * full ink while focused), and the dock rests under it (`.mj-live-compose` / `.mj-composer-dock`): 44px mic and photo tiles,
- * then Send on the right, or Finish entry | Send as two equal buttons once the entry has words.
+ * then Send on the right, or Finish | Send (the wider one) once the entry has words.
  */
 export const JournalWriter=forwardRef<React.ComponentRef<typeof TextInput>,{value:string;onChange:(text:string)=>void;label:string;placeholder:string;tone:number;disabled?:boolean}>(function JournalWriter({value,onChange,label,placeholder,tone,disabled},ref){
  const {theme}=useTheme(),ink=useInk(),chart=useJournalPalette(),a=chart(tone),[focused,setFocused]=useState(false);
@@ -40,7 +40,7 @@ export function JournalDock({onSend,onPhotos,onMic,sendLabel,canSend,busy=false,
     </Pressable>:null}
    </View>
    {secondary?<View style={{flex:1,flexDirection:'row',gap:10}}>
-    <MuseButton label={secondary.label} height={44} disabled={secondary.disabled} onPress={secondary.onPress} style={{flex:1,justifyContent:'center'}}/>
+    <MuseButton label={secondary.label} height={44} disabled={secondary.disabled} onPress={secondary.onPress} style={{paddingHorizontal:16,justifyContent:'center'}}/>
     {send}
    </View>:<View style={{flex:1,flexDirection:'row',justifyContent:'flex-end'}}>{send}</View>}
   </View>
