@@ -35,7 +35,16 @@ export function ProgressRing({ value, goal, size = 44, color, children }: { valu
   );
 }
 
-const orbValue = (v: number) => new Intl.NumberFormat('en-US', { notation: v >= 1000 ? 'compact' : 'standard', maximumFractionDigits: v >= 1000 ? 1 : 2 }).format(v);
+/**
+ * RitualWeekCell orbValue: 7,234 → "7.2K", 12,000 → "12K", 1,500,000 → "1.5M"; under 1,000 up to two decimals.
+ * Written out by hand because the iPhone's JavaScript engine ignores Intl's `notation: 'compact'` and printed 7,234.
+ */
+export const orbValue = (v: number) => {
+  const a = Math.abs(v), unit = a >= 1e6 ? ['M', 1e6] as const : a >= 1e3 ? ['K', 1e3] as const : null;
+  if (!unit) return String(Math.round(v * 100) / 100);
+  const n = Math.round((v / unit[1]) * 10) / 10;
+  return n >= 1000 && unit[0] === 'K' ? `${Math.round((v / 1e6) * 10) / 10}M` : `${n}${unit[0]}`;
+};
 
 /**
  * components/rituals/RitualWeekCell.tsx: one ritual on one day as a round control. Complete = the completion orb
@@ -74,7 +83,7 @@ export function RitualWeekCell({ ritual, date, today, accent, size = 44, view, o
   ) : cell.status === 'upcoming' ? <MuseStar size={15} />
     : cell.status === 'missed' ? <Icon name="close" size={16} color={c.muted} />
       // .muse-ritual-cell-control > span: clipped inside the orb (max-width 100%, ellipsis), never spilling past its edge.
-      : cell.value !== null ? <Text numberOfLines={1} ellipsizeMode="tail" style={{ maxWidth: size - 6, fontFamily: fonts.uiSemibold, fontSize: rem(0.72), color: cell.status === 'logged' ? c.selectedText : c.text }}>{cell.value}</Text>
+      : cell.value !== null ? <Text numberOfLines={1} ellipsizeMode="tail" style={{ maxWidth: size - 6, fontFamily: fonts.uiSemibold, fontSize: rem(0.72), color: cell.status === 'logged' ? c.selectedText : c.text }}>{orbValue(cell.value)}</Text>
         : <View style={{ width: 10, height: 10, borderRadius: 5, borderWidth: 1, borderColor: c.muted }} />;
   const record = (value: number | null, cycle = false) => {
     if (cycle) store.dispatch({ type: 'entry/cycle', ritualId: ritual.id, date, value, today, now: new Date().toISOString() } as never);
