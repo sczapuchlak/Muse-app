@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { HStack, VStack, ZStack, Text, Image, Link, Spacer, RoundedRectangle, Circle, Rectangle } from '@expo/ui/swift-ui';
+import { HStack, VStack, ZStack, Text, Image, Link, Spacer, RoundedRectangle, Circle, Rectangle, Capsule } from '@expo/ui/swift-ui';
 import { font, foregroundStyle, frame, padding, lineLimit, background, containerBackground, widgetURL, monospacedDigit, accessibilityLabel, privacySensitive, strokeBorder, shadow, clipShape, kerning, minimumScaleFactor } from '@expo/ui/swift-ui/modifiers';
 import { createWidget, createLiveActivity, type WidgetEnvironment, type LiveActivityEnvironment } from 'expo-widgets';
 import type { ReadingSnapshot, ReadingActivitySnapshot } from './model';
@@ -193,6 +193,7 @@ export function ReadingActivityView(p: ReadingActivitySnapshot, e: LiveActivityE
   const clockInk = { type: 'linearGradient' as const, colors: ['#ff4fa8', '#ffb347', '#ffe066', '#7ef08a', '#4fd8ff', '#7a8cff'], startPoint: { x: 0, y: 0.5 }, endPoint: { x: 1, y: 0.5 } };
   const number = { type: 'linearGradient' as const, colors: ['#ff5fb8', '#ffd25e', '#5fe0ff'], startPoint: { x: 0, y: 0 }, endPoint: { x: 1, y: 1 } };
   const rim = { type: 'angularGradient' as const, colors: ['#ff3fa4', '#c45cff', '#8a7bff', '#ffcf5a', '#6cf08a', '#29d3f2', '#5f7bff', '#ff5fb8', '#ff3fa4'], center: { x: 0.5, y: 0.5 } };
+  const pill = { type: 'linearGradient' as const, colors: ['#ff4f9e', '#d23fc6', '#7b3fb8'], startPoint: { x: 0, y: 0.5 }, endPoint: { x: 1, y: 0.5 } };
   const lock = { type: 'linearGradient' as const, colors: ['#201421', '#11121d', '#10272c'], startPoint: { x: 0, y: 0 }, endPoint: { x: 1, y: 1 } };
   const sans = (size: number, w: 'Regular' | 'Medium' | 'Semibold' | 'Bold' = 'Medium') => font({ family: `MuseJakarta${w}`, size });
   const serif = (size: number) => font({ family: 'MuseFrauncesBold', size });
@@ -251,18 +252,33 @@ export function ReadingActivityView(p: ReadingActivitySnapshot, e: LiveActivityE
   return {
     banner,
     bannerSmall: <HStack spacing={8} modifiers={[padding({ all: 8 })]}>{cover(24, 34, 4, 1.5)}<VStack alignment="leading" spacing={0}><Text modifiers={[sans(10), foregroundStyle(muted), lineLimit(1)]}>{status}</Text>{clock(20)}</VStack><Spacer />{flame(16)}</HStack>,
-    // Dynamic Island, compact: the framed cover by the camera, the rainbow clock on the other side.
-    compactLeading: cover(20, 27, 4, 1.5),
+    // Dynamic Island, compact: the framed cover and the title by the camera, the rainbow clock on the other side.
+    compactLeading: <HStack spacing={6}>{cover(20, 27, 4, 1.5)}<Text modifiers={[sans(11, 'Semibold'), foregroundStyle(ink), lineLimit(1), frame({ maxWidth: 74, alignment: 'leading' })]}>{p.title}</Text></HStack>,
     compactTrailing: clock(15, 58),
     minimal: cover(18, 24, 4, 1.5),
-    // Expanded: the same pill, region by region.
-    expandedLeading: <VStack modifiers={[padding({ leading: 4, top: 4 })]}>{cover(46, 62, 8)}</VStack>,
-    expandedCenter: <VStack alignment="leading" spacing={0} modifiers={[frame({ maxWidth: Infinity, alignment: 'leading' })]}>{title}{clock(34)}</VStack>,
-    expandedTrailing: <VStack alignment="trailing" spacing={2} modifiers={[padding({ trailing: 4, top: 4 })]}>{flame(24)}{sparkle(9)}</VStack>,
-    expandedBottom: <HStack spacing={12} modifiers={[padding({ top: 4, horizontal: 6 })]}>
-      {controls(38)}
-      <Text modifiers={[sans(11), foregroundStyle(muted), lineLimit(1)]}>{paused ? 'Paused · resume in Muse' : 'Pause or finish in Muse'}</Text>
-      <Spacer />
+    // Expanded: the cover takes the full left height; beside it the title, the rainbow clock and streak, then
+    // Pause and Finish as real buttons filling the rest of the width.
+    expandedBottom: <HStack alignment="center" spacing={12} modifiers={[padding({ horizontal: 8, top: 2, bottom: 6 })]}>
+      {cover(64, 94, 9)}
+      <VStack alignment="leading" spacing={6} modifiers={[frame({ maxWidth: Infinity, alignment: 'leading' })]}>
+        <Text modifiers={[sans(12.5), foregroundStyle(ink), lineLimit(1)]}>{status}</Text>
+        <HStack alignment="center" spacing={6}>{clock(32)}<Spacer minLength={4} />{flame(22)}</HStack>
+        <HStack spacing={8}>
+          <Link destination={p.url} modifiers={[accessibilityLabel(paused ? 'Resume in Muse' : 'Pause in Muse')]}>
+            <HStack spacing={6} modifiers={[frame({ maxWidth: Infinity }), frame({ height: 34 }), background(pill), clipShape('capsule'), shadow({ radius: 6, color: '#ff4fa870' })]}>
+              <Image systemName={paused ? 'play.fill' : 'pause.fill'} size={13} color="#ffffff" />
+              <Text modifiers={[sans(13, 'Semibold'), foregroundStyle('#ffffff')]}>{paused ? 'Resume' : 'Pause'}</Text>
+            </HStack>
+          </Link>
+          <Link destination={p.url} modifiers={[accessibilityLabel('Finish and save in Muse')]}>
+            <ZStack modifiers={[frame({ maxWidth: Infinity }), frame({ height: 34 })]}>
+              <Capsule modifiers={[foregroundStyle('#2b2733')]} />
+              <Capsule modifiers={[strokeBorder({ content: rim, style: { lineWidth: 1.2 } })]} />
+              <HStack spacing={6}><Image systemName="checkmark" size={13} color="#fff6ed" /><Text modifiers={[sans(13, 'Semibold'), foregroundStyle(ink)]}>Finish</Text></HStack>
+            </ZStack>
+          </Link>
+        </HStack>
+      </VStack>
     </HStack>,
   };
 }

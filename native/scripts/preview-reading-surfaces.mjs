@@ -16,7 +16,7 @@ const esc = s => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').repl
 const deg = (a, b) => Math.round(Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI + 90);
 const paint = v => typeof v === 'string' ? v : v?.type === 'linearGradient' ? `linear-gradient(${deg(v.startPoint, v.endPoint)}deg,${v.colors.join(',')})` : v?.type === 'angularGradient' ? `conic-gradient(from 90deg at ${v.center.x * 100}% ${v.center.y * 100}%,${v.colors.join(',')})` : v?.type === 'radialGradient' ? `radial-gradient(${v.colors.join(',')})` : '#9988aa';
 const SHAPES = new Set(['RoundedRectangle', 'Circle', 'Rectangle', 'Capsule', 'Ellipse']);
-const SYMBOL = { calendar: '▦', timer: '◷', play: '▷', 'play.fill': '▶', 'pause.fill': '❚❚', 'stop.fill': '■', heart: '♡', 'heart.fill': '♥', headphones: '🎧', 'book.closed.fill': '📕' };
+const SYMBOL = { calendar: '▦', timer: '◷', play: '▷', 'play.fill': '▶', 'pause.fill': '❚❚', 'stop.fill': '■', heart: '♡', 'heart.fill': '♥', headphones: '🎧', 'book.closed.fill': '📕', checkmark: '✓' };
 const place = a => ({ topLeading: ['flex-start', 'flex-start'], top: ['flex-start', 'center'], topTrailing: ['flex-start', 'flex-end'], leading: ['center', 'flex-start'], center: ['center', 'center'], trailing: ['center', 'flex-end'], bottomLeading: ['flex-end', 'flex-start'], bottom: ['flex-end', 'center'], bottomTrailing: ['flex-end', 'flex-end'] })[a] ?? ['center', 'center'];
 
 // SwiftUI stacks grow when anything inside them is flexible (a Spacer, a shape, or a maxWidth: .infinity frame).
@@ -96,7 +96,7 @@ const empty = { ...p, empty: true, cover: '', title: 'Your next chapter', author
 const W = module.exports.ReadingWidgetView, A = module.exports.ReadingActivityView;
 const widget = (title, props, family, w, h, r) => `<figure><figcaption>${title}</figcaption><div class="frame" style="width:${w}px;height:${h}px;border-radius:${r}px">${html(W(props, { widgetFamily: family, colorScheme: 'dark' }))}</div></figure>`;
 const a = A(activity, { colorScheme: 'dark' }), paused = A({ ...activity, phase: 'paused' }, { colorScheme: 'dark' });
-const island = x => `<div class="island">${html(x.expandedLeading, 'HStack')}${html(x.expandedCenter, 'HStack')}${html(x.expandedTrailing, 'HStack')}<div class="bottom">${html(x.expandedBottom, 'VStack')}</div></div>`;
+const island = x => `<div class="island"><div class="cam"></div><div class="bottom">${html(x.expandedBottom, 'VStack')}</div></div>`;
 const panels = [
   `<section><h2>Home Screen widget</h2><div class="row">${widget('Large (your square card)', p, 'systemLarge', 364, 382, 26)}${widget('Small', p, 'systemSmall', 170, 170, 22)}${widget('Small · no current book', empty, 'systemSmall', 170, 170, 22)}${widget('Large · no current book', empty, 'systemLarge', 364, 382, 26)}</div></section>`,
   `<section><h2>Lock Screen</h2><div class="row"><figure><figcaption>Running</figcaption><div class="banner">${html(a.banner)}</div></figure><figure><figcaption>Paused</figcaption><div class="banner">${html(paused.banner)}</div></figure></div></section>`,
@@ -107,8 +107,8 @@ body{background:#2a2433;color:#fff6ed;font:13px MuseJakartaRegular,sans-serif;pa
 h1{font:22px MuseFrauncesSemibold}h2{font:16px MuseJakartaSemibold;margin:22px 0 10px}figure{margin:0}figcaption{color:#cbbdd7;margin-bottom:8px}
 .row{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}.frame{overflow:hidden;display:grid;background:#000}.frame>*{grid-area:1/1}
 .banner{width:366px;border-radius:24px;overflow:hidden;display:grid}.banner>*{grid-area:1/1}
-.compact{width:250px;height:37px;border-radius:20px;background:#000;display:flex;align-items:center;padding:0 12px}
+.compact{width:300px;height:37px;border-radius:20px;background:#000;display:flex;align-items:center;padding:0 12px}
 .minimal{width:37px;height:37px;border-radius:20px;background:#000;display:grid;place-items:center}
-.island{width:371px;border-radius:44px;background:#000;display:grid;grid-template-columns:auto 1fr auto;gap:10px;padding:14px 16px;align-items:start}.island .bottom{grid-column:1/4}
+.island{width:371px;border-radius:44px;background:#000;display:grid;grid-template-columns:auto 1fr auto;gap:10px;padding:14px 16px;align-items:start}.island .bottom{grid-column:1/4}.island .cam{grid-column:1/4;justify-self:center;width:120px;height:30px;border-radius:20px;background:#111}
 </style><h1>Muse Reading · layout preview</h1><p style="color:#cbbdd7">Drawn in a browser from the real SwiftUI trees, with a placeholder cover. Real iPhone rendering will differ a little.</p>${panels.join('')}</html>`);
 console.log(path.join(out, 'preview.html'));
