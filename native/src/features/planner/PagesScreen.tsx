@@ -58,7 +58,7 @@ export function PagesScreen({ kind, nav }: { kind: Kind; nav?: React.ReactNode }
       toolbar={<View style={{ gap: 8 }}>
         {nav}
         <Segmented value={period} onChange={(p) => { if (dirty) { Alert.alert('Unsaved changes', 'Save before switching?', [{ text: 'Discard', style: 'destructive', onPress: () => setPeriod(p) }, { text: 'Keep editing', style: 'cancel' }]); return; } setPeriod(p); }} options={periodOptions} />
-        <DateStepper label={intentionTitle(range)} isToday={range.start <= today && today <= range.end} onPrev={() => setAnchor(shiftIntention(period, anchor, -1))} onNext={() => setAnchor(shiftIntention(period, anchor, 1))} onToday={() => setAnchor(today)} />
+        <DateStepper sky label={intentionTitle(range)} isToday={range.start <= today && today <= range.end} onPrev={() => setAnchor(shiftIntention(period, anchor, -1))} onNext={() => setAnchor(shiftIntention(period, anchor, 1))} onToday={() => setAnchor(today)} />
       </View>}>
       {error ? <ErrorState message={error} /> : null}
       {page === undefined ? <Loading /> : null}

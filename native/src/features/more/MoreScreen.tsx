@@ -28,7 +28,7 @@ export function MoreScreen() {
         const items = moreDestinations.filter((d) => d.group === g && (d.id !== 'stream' || showStream));
         if (!items.length) return null;
         return (
-          <Section key={g} title={g}>
+          <Section sky key={g} title={g}>
             <Card pad={10}>
               {items.map((d, i) => (
                 <View key={d.id}>

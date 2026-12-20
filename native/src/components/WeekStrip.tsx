@@ -6,7 +6,7 @@ import { Text } from './Text';
 import { Icon } from './Icon';
 import { tap } from './Controls';
 import { MuseStar, rem, webRadius } from './MusePrimitives';
-import { useTheme } from '@native/theme/ThemeProvider';
+import { SkyColors, skyTheme, useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
 
 const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -20,7 +20,7 @@ export function WeekStrip({ selectedDate, today, onChange, onPrevious, onNext, p
   selectedDate: string; today: string; onChange: (date: string) => void; onPrevious?: () => void; onNext?: () => void; previousLabel?: string; nextLabel?: string;
   renderNumber?: (date: string, selected: boolean) => React.ReactNode | null;
 }) {
-  const { theme } = useTheme();
+  const theme = skyTheme(useTheme().theme);
   const c = theme.c;
   const step = (dir: 'prev' | 'next') => {
     const fn = dir === 'prev' ? onPrevious : onNext;
@@ -33,6 +33,7 @@ export function WeekStrip({ selectedDate, today, onChange, onPrevious, onNext, p
     );
   };
   return (
+    <SkyColors>
     <View accessibilityRole="tablist" accessibilityLabel="Week containing the selected day" style={{ flexDirection: 'row', alignItems: 'stretch', paddingVertical: 2 }}>
       {step('prev')}
       {weekDates(selectedDate).map((date, i) => {
@@ -62,5 +63,6 @@ export function WeekStrip({ selectedDate, today, onChange, onPrevious, onNext, p
       })}
       {step('next')}
     </View>
+    </SkyColors>
   );
 }

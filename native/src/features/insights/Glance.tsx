@@ -19,7 +19,7 @@ import {Text} from '@native/components/Text';
 import {GradientText,mixColor,rem} from '@native/components/MusePrimitives';
 import {EntryCarousel} from '@native/components/EntryCarousel';
 import {Icon} from '@native/components/Icon';
-import {useTheme} from '@native/theme/ThemeProvider';
+import {SkyColors, useTheme} from '@native/theme/ThemeProvider';
 import {fonts} from '@native/theme/tokens';
 
 export const families:EmotionQuadrant[]=['yellow','green','blue','red'];
@@ -133,7 +133,7 @@ export function DayStrip({range,days,checkIns,today,onOpen}:{range:GlanceRange;d
     <Text style={{fontFamily:fonts.editorialStat,fontSize:rem(1.05),lineHeight:rem(1.05)*1.25,color:rating===null?c.muted:c.text}}>{rating===null?'—':String(rating)}</Text>
     <View style={{height:8,flexDirection:'row',gap:3,justifyContent:'center'}}>{fams.map(f=><KeyDot key={f} q={f}/>)}</View>
    </Pressable>;})}</View>
-  <Key items={[{swatch:'😊',label:'Day in Three'},{swatch:<KeyBar/>,label:'Overall Day (1–10)'},{swatch:<KeyNum>8/10</KeyNum>,label:'the rating itself'},{swatch:keyDots,label:'feelings from check-ins'}]}/>
+  <SkyColors><Key items={[{swatch:'😊',label:'Day in Three'},{swatch:<KeyBar/>,label:'Overall Day (1–10)'},{swatch:<KeyNum>8/10</KeyNum>,label:'the rating itself'},{swatch:keyDots,label:'feelings from check-ins'}]}/></SkyColors>
  </View>;
 }
 

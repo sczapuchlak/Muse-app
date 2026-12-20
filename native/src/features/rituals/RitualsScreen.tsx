@@ -39,7 +39,7 @@ export function RitualsScreen() {
     <Screen
       title="Rituals" back
       actions={<><SaveStatus view={view} /><IconButton icon="timer" label="Routines and timers" onPress={() => openModule('/routines')} /><IconButton icon="plus" filled label="New ritual" onPress={() => setEditing('new')} /></>}
-      toolbar={<View style={{ gap: 6 }}><ModuleTabs tabs={moduleTabs.rituals} current="rituals" /><DateStepper label={relativeDay(sel.date, sel.today)} isToday={sel.isToday} onPrev={sel.prev} onNext={sel.next} onToday={sel.goToday} /></View>}
+      toolbar={<View style={{ gap: 6 }}><ModuleTabs tabs={moduleTabs.rituals} current="rituals" /><DateStepper sky label={relativeDay(sel.date, sel.today)} isToday={sel.isToday} onPrev={sel.prev} onNext={sel.next} onToday={sel.goToday} /></View>}
       refreshing={false} onRefresh={() => refresh(store)}
     >
       {!view.loaded && !view.error ? <Loading label="Gathering your rituals…" /> : null}
@@ -137,7 +137,7 @@ export function RitualDetail() {
   return (
     <Screen title={`${ritual.emoji ? `${ritual.emoji} ` : ''}${ritual.name}`} eyebrow={`${ritualTypeLabels[ritual.type]} · ${rhythmLabel(ritual)}`} back
       actions={<><SaveStatus view={view} /><IconButton icon="edit" label="Edit ritual" onPress={() => setEditing(true)} /></>}
-      toolbar={<DateStepper label={relativeDay(sel.date, sel.today)} isToday={sel.isToday} onPrev={sel.prev} onNext={sel.next} onToday={sel.goToday} />}>
+      toolbar={<DateStepper sky label={relativeDay(sel.date, sel.today)} isToday={sel.isToday} onPrev={sel.prev} onNext={sel.next} onToday={sel.goToday} />}>
       {view.error ? <ErrorState message={view.error} onRetry={() => store.retry()} onDiscard={view.conflict ? () => void store.discard() : undefined} /> : null}
       <Card>
         <View style={{ gap: 10 }}>

@@ -10,7 +10,7 @@ import { rem, webRadius } from '@native/components/MusePrimitives';
 import { stores, useModule, refresh } from '@native/data/stores';
 import { useDay, useSelectedDate } from '@native/data/hooks';
 import { useProfile } from '@native/data/session';
-import { useTheme } from '@native/theme/ThemeProvider';
+import { skyTheme, useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
 import { DailyEditHeader } from './DailyEditHeader';
 import { dailyCards, defaultPhoneOrder, phoneHidden, phoneList, useDailyLayout, type DailyCardKey, type DailyLayout } from './layout';
@@ -33,7 +33,7 @@ import { ChapterCard, DreamsCard, FortuneCard, JournalCard } from './cards/Small
  * one-column order with phone-hidden cards left out. Each card owns its data and saving, exactly as on the web.
  */
 export function DailyEditScreen() {
-  const { theme } = useTheme();
+  const theme = skyTheme(useTheme().theme);
   const c = theme.c;
   const profile = useProfile();
   const sel = useSelectedDate();

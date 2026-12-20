@@ -6,7 +6,7 @@ import { Atmosphere, AuraLine } from './Surfaces';
 import { Text } from './Text';
 import { Icon } from './Icon';
 import { IconButton, tap } from './Controls';
-import { useTheme } from '@native/theme/ThemeProvider';
+import { SkyColors, skyTheme, useTheme } from '@native/theme/ThemeProvider';
 import { StarCluster } from './StarCluster';
 import { MuseModal } from './MuseModal';
 import { GlassPopover } from './GlassPopover';
@@ -40,7 +40,7 @@ type ScreenProps = {
 /** Every Muse screen: atmosphere, a compact editorial header, one scroll. No duplicate native header. */
 export function Screen({ title, eyebrow, back, actions, toolbar, children, refreshing = false, onRefresh, scroll = true, contentGap = layout.sectionGap, keyboardShouldPersistTaps = 'handled', bare, subtitle, compactMantra,scrollViewRef }: ScreenProps) {
   const insets = useSafeAreaInsets();
-  const { theme } = useTheme();
+  const theme = skyTheme(useTheme().theme);
   const split = title.includes('\n') ? (title.split('\n', 2) as [string, string]) : null, plainTitle = title.replace(/\n/g, ' ');
   const backButton = back ? (
     <Pressable accessibilityRole="button" accessibilityLabel="Back" hitSlop={12} onPress={() => { tap(); if (router.canGoBack()) router.back(); else router.replace('/'); }} style={{ marginLeft: -6, transform: [{ rotate: '90deg' }] }}>
@@ -49,6 +49,7 @@ export function Screen({ title, eyebrow, back, actions, toolbar, children, refre
   ) : null;
   const header = (
     <View style={{ paddingTop: Math.max(insets.top + 2, 14), paddingHorizontal: layout.gutter, paddingBottom: toolbar ? space.xs + 2 : 2, gap: space.xs + 2 }}>
+      <SkyColors>
       {bare ? null : split ? (
         // A title given as two lines ("The Cosmic\nObservatory"): the stars sit right after the first line, the page's
         // action sits across from that first line, and the second line has the row to itself (her Dec 18 layout).
@@ -80,6 +81,7 @@ export function Screen({ title, eyebrow, back, actions, toolbar, children, refre
         {actions ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>{actions}</View> : null}
       </View>}
       {!bare&&(pageMantra(plainTitle)??subtitle)?<Text numberOfLines={compactMantra?1:3} adjustsFontSizeToFit={compactMantra} minimumFontScale={0.85} style={{fontFamily:fonts.uiMedium,fontSize:11.2,lineHeight:16.8,letterSpacing:1.232,textTransform:'uppercase',color:theme.c.muted,marginTop:2}}>{pageMantra(plainTitle)??subtitle}</Text>:null}
+      </SkyColors>
       {toolbar}
     </View>
   );
@@ -111,13 +113,13 @@ export function Screen({ title, eyebrow, back, actions, toolbar, children, refre
 }
 
 /** Section heading inside a screen: italic editorial title, optional count/action on the right. */
-export function Section({ title, detail, action, children, gap = layout.rowGap }: { title: string; detail?: string; action?: React.ReactNode; children?: React.ReactNode; gap?: number }) {
+export function Section({ title, detail, action, children, gap = layout.rowGap, sky }: { title: string; detail?: string; action?: React.ReactNode; children?: React.ReactNode; gap?: number; /** heading sits on the page sky (Astral: page inks) */ sky?: boolean }) {
+  const heading = <><Text variant="section" accessibilityRole="header">{title}</Text>{detail ? <Text variant="meta" tone="muted">{detail}</Text> : null}</>;
   return (
     <View style={{ gap }}>
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space.sm }}>
         <View style={{ flex: 1 }}>
-          <Text variant="section" accessibilityRole="header">{title}</Text>
-          {detail ? <Text variant="meta" tone="muted">{detail}</Text> : null}
+          {sky ? <SkyColors>{heading}</SkyColors> : heading}
         </View>
         {action}
       </View>
@@ -134,9 +136,9 @@ export function Sheet({ visible, title, onClose, onDone, doneLabel = 'Save', don
 }
 
 /** ‹ Today › stepper used by Today, Planner, Wellness. */
-export function DateStepper({ label, onPrev, onNext, onToday, isToday }: { label: string; onPrev: () => void; onNext: () => void; onToday: () => void; isToday: boolean }) {
-  const { theme } = useTheme();
-  return (
+export function DateStepper({ label, onPrev, onNext, onToday, isToday, sky }: { label: string; onPrev: () => void; onNext: () => void; onToday: () => void; isToday: boolean; /** sits on the page sky (Astral: page inks) */ sky?: boolean }) {
+  const base = useTheme().theme, theme = sky ? skyTheme(base) : base;
+  const body = (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
       <View style={{ transform: [{ rotate: '90deg' }] }}><IconButton icon="chevron" label="Previous day" onPress={onPrev} size={18} color={theme.c.navText} /></View>
       <Pressable accessibilityRole="button" accessibilityLabel="Go to today" onPress={onToday} style={{ flex: 1, alignItems: 'center' }}>
@@ -146,4 +148,5 @@ export function DateStepper({ label, onPrev, onNext, onToday, isToday }: { label
       <View style={{ transform: [{ rotate: '-90deg' }] }}><IconButton icon="chevron" label="Next day" onPress={onNext} size={18} color={theme.c.navText} /></View>
     </View>
   );
+  return sky ? <SkyColors>{body}</SkyColors> : body;
 }

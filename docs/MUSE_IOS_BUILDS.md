@@ -90,3 +90,17 @@ Staging verification: `supabase db query --linked --project-ref deazpeyomcwjplik
 ## Reading widget / Live Activity — prepared, not submitted
 
 Version 0.3.0 adds the SDK 58 native Reading widget and Live Activity; see [NATIVE_READING_SURFACES](NATIVE_READING_SURFACES.md). No cloud build credit or TestFlight submission was used for this feature. Build and Submit are separate scripts. Stephanie must approve a cloud build first; physical iPhone/signing checks remain pending.
+
+## Next native build (planned midweek, after Dec 20 2026)
+
+Everything below needs a new binary (one Dev + one Beta build); none of it can go over the air.
+
+- **Goodreads / CSV library import.** Needs the `expo-document-picker` native module. It also needs a small
+  Production web change: `/api/books/import-metadata` only accepts browser cookies today, so it must accept the
+  app's bearer token the way book search does. That web change needs Stephanie's approval before deploying.
+  (Library **export** already works in the app.)
+- **Background Apple Health reading** (so Muse is current before it's opened).
+- **Widget fonts in Muse Dev** (the Beta already has them).
+- Not build items, but noted from the Dec 20 modal audit: the reading timer's after-session check-in is a
+  small pop-up where Production shows it inside the timer card; Money, Planner task, Meals and Routines editors
+  are compact pop-ups where Production uses full-height drawers.

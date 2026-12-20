@@ -12,7 +12,7 @@ import { CssGradient } from '@native/components/CssGradient';
 import { ChoiceMenu, MuseButton, mixColor } from '@native/components/MusePrimitives';
 import { SearchPill } from '@native/features/envision/compass/parts';
 import { currentProfile } from '@native/data/stores';
-import { useTheme } from '@native/theme/ThemeProvider';
+import { skyTheme, useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
 import { Mark, chart } from '@native/features/whimsy/observatory/parts';
 import { FortuneObject } from './FortuneObject';
@@ -107,7 +107,7 @@ export function FortunesScreen() {
   return <Screen title="Fortunes & Nonsense" subtitle="Wisdom is optional. Drama is guaranteed." back onRefresh={() => void retry()}
     toolbar={<ModuleNav ns="fun" value={section as FunTab} onChange={select} tabs={funTabs(records?.saved.length ?? 0)} />}>
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-      <Text style={{ flex: 1, fontFamily: fonts.editorialItalic, fontSize: 15, color: c.muted }}>A cabinet of little surprises</Text>
+      <Text style={{ flex: 1, fontFamily: fonts.editorialItalic, fontSize: 15, color: skyTheme(theme).c.muted }}>A cabinet of little surprises</Text>
       <MuseButton height={38} accessibilityLabel="Fortunes display settings" onPress={() => setDisplay(true)} style={{ paddingHorizontal: 12 }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Icon name="settings" size={16} color={c.text} /><Text style={{ fontFamily: fonts.uiMedium, fontSize: 13.5, color: c.text }}>Daily Edit</Text></View></MuseButton>
     </View>
     {loadError ? <Notice text={loadError} onRetry={() => void retry()} /> : null}

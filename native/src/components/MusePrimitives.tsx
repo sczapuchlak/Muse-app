@@ -7,7 +7,7 @@ import { Text } from './Text';
 import { Icon } from './Icon';
 import { tap } from './Controls';
 import { placePopover, popoverBounds } from '@/lib/popover-layout';
-import { useTheme } from '@native/theme/ThemeProvider';
+import { buttonSurface, useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
 import { useInk, withAlpha } from '@native/theme/ink';
 
@@ -67,7 +67,7 @@ export function MuseButton({ label, children, onPress, selected, primary, disabl
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label} accessibilityState={{ disabled, expanded: selected }} disabled={disabled}
       onPress={() => { tap(); onPress?.(); }}
-      style={({ pressed }) => [{ minHeight: height, height, borderRadius: webRadius.control, borderWidth: 1, borderColor: primary ? c.action : selected ? c.selectedBorder : c.border, backgroundColor: primary ? c.action : pressed ? c.washSecondary : c.surfaceSubtle, overflow: 'hidden', opacity: disabled ? 0.5 : pressed && primary ? 0.85 : 1 },
+      style={({ pressed }) => [{ minHeight: height, height, borderRadius: webRadius.control, borderWidth: 1, borderColor: primary ? c.action : selected ? c.selectedBorder : c.border, backgroundColor: primary ? c.action : pressed ? c.washSecondary : buttonSurface(theme), overflow: 'hidden', opacity: disabled ? 0.5 : pressed && primary ? 0.85 : 1 },
         selected ? { shadowColor: c.edge2, shadowOpacity: 0.34, shadowRadius: 6, shadowOffset: { width: 0, height: 0 } } : null, style]}>
       {selected && !primary && theme.selected ? <LinearGradient colors={theme.selected.colors} locations={theme.selected.locations} start={theme.selected.start} end={theme.selected.end} style={{ position: 'absolute', inset: 0 }} /> : null}
       <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: align, gap: 8, paddingHorizontal: 12 }}>{content}</View>
@@ -98,7 +98,7 @@ export function ChoiceMenu<T extends string>({ label, value, options, onSelect, 
       {variant === 'icon' || variant === 'ghost' ? (
         <Pressable accessibilityRole="button" accessibilityLabel={`${label}: ${current}`} accessibilityState={{ expanded: open }} onPress={() => { tap(); ref.current?.measureInWindow((x, y, w, h) => { setAnchor({ x, y, w, h }); setOpen(true); }); }}
           style={({ pressed }) => variant === 'ghost' ? { width: 36, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed || open ? c.washSecondary : 'transparent' }
-            : { width: 40, height: 40, borderRadius: 10, borderWidth: 1, borderColor: open ? c.selectedBorder : c.border, backgroundColor: pressed ? c.washSecondary : 'rgba(255,255,255,.58)', alignItems: 'center', justifyContent: 'center' }}>
+            : { width: 40, height: 40, borderRadius: 10, borderWidth: 1, borderColor: open ? c.selectedBorder : c.border, backgroundColor: pressed ? c.washSecondary : c.surfaceControl, alignItems: 'center', justifyContent: 'center' }}>
           <Icon name={icon ?? 'sort'} size={16} color={variant === 'ghost' ? c.muted : c.text} />
         </Pressable>
       ) : small ? (

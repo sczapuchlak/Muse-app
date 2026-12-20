@@ -10,6 +10,6 @@ export function WellnessNav({current,date}:{current:string;date:string}){
 import {View} from 'react-native';
 import {DateStepper} from '@native/components/Screen';
 import {dateLabel} from '@/lib/dates';
-import {useTheme} from '@native/theme/ThemeProvider';
+import {skyTheme, useTheme} from '@native/theme/ThemeProvider';
 /** DateNavigator's original glass capsule, compact enough for the native header. */
-export function WellnessDate({date,today,onPrev,onNext,onToday}:{date:string;today:string;onPrev:()=>void;onNext:()=>void;onToday:()=>void}){const {theme:{c}}=useTheme();return <View style={{borderWidth:1,borderColor:c.border,borderRadius:999,backgroundColor:c.surfaceSubtle,paddingHorizontal:4}}><DateStepper label={dateLabel(date)} isToday={date===today} onPrev={onPrev} onNext={onNext} onToday={onToday}/></View>;}
+export function WellnessDate({date,today,onPrev,onNext,onToday}:{date:string;today:string;onPrev:()=>void;onNext:()=>void;onToday:()=>void}){const {c}=skyTheme(useTheme().theme);return <View style={{borderWidth:1,borderColor:c.border,borderRadius:999,backgroundColor:c.surfaceControl,paddingHorizontal:4}}><DateStepper sky label={dateLabel(date)} isToday={date===today} onPrev={onPrev} onNext={onNext} onToday={onToday}/></View>;}

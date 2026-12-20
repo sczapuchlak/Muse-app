@@ -20,7 +20,7 @@ import { stores, useModule } from '@native/data/stores';
 import { useBooks } from '@native/features/books/shared';
 import { useAtlas } from '@native/features/envision/atlas/store';
 import { accentColor } from '@native/theme/accent';
-import { useTheme } from '@native/theme/ThemeProvider';
+import { skyTheme, useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
 import { CheckLine, ConfirmRemove, EditorLabel, MarkEditor, MarkField, MarkGlyph, MarkQuickPick, MyMarksKey, PaintPicker, SmallChip, SymbolGrid, TextAction } from './marks';
 import { useFutureLog, useMarkLibrary } from './store';
@@ -70,7 +70,7 @@ export function FutureLogScreen() {
   const title = editor?.kind === 'future' ? (editor.entry ? 'Edit Future Log entry' : 'Add to the Future Log') : editor?.kind === 'mark' ? (editor.mark ? 'Edit Mark' : 'New Mark') : editor?.kind === 'event' ? 'New event' : editor?.kind === 'day' ? longDay(editor.day) : 'Agenda settings';
   return <Screen title="Future Log" subtitle="Planner · Agenda" back
     toolbar={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-      <Text accessibilityRole="header" numberOfLines={1} style={{ flex: 1, fontFamily: fonts.display, fontSize: 22, lineHeight: 27, color: c.text }}>{year}</Text>
+      <Text accessibilityRole="header" numberOfLines={1} style={{ flex: 1, fontFamily: fonts.display, fontSize: 22, lineHeight: 27, color: skyTheme(theme).c.text }}>{year}</Text>
       {year !== today.slice(0, 4) ? <MuseButton height={32} label="Today" onPress={() => setDate(today)} style={{ paddingHorizontal: 10 }} textStyle={{ fontSize: 12.5 }} /> : null}
       <MuseButton height={32} accessibilityLabel="Previous" onPress={() => stepYear(-1)} style={{ width: 32, paddingHorizontal: 0 }}><Text style={{ fontSize: 18, color: c.text }}>‹</Text></MuseButton>
       <MuseButton height={32} accessibilityLabel="Next" onPress={() => stepYear(1)} style={{ width: 32, paddingHorizontal: 0 }}><Text style={{ fontSize: 18, color: c.text }}>›</Text></MuseButton>
