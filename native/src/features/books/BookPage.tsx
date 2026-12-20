@@ -58,7 +58,7 @@ function readRange(start?: string | null, end?: string | null) {
   return start.slice(0, 7) === end.slice(0, 7) ? `${md(start)} – ${Number(end.slice(8))}, ${end.slice(0, 4)}` : `${md(start)} – ${md(end)}, ${end.slice(0, 4)}`;
 }
 const clock = (s: number) => (s < 60 ? (s ? '<1m' : '—') : s < 3600 ? `${Math.round(s / 60)}m` : `${Math.floor(s / 3600)}h${Math.round((s % 3600) / 60) ? ` ${Math.round((s % 3600) / 60)}m` : ''}`);
-const write = (book: Book, changes: Partial<Book>, kind: string) => saveWhimsyRecord(supabase(), 'books', { record: fullBookRecord(book, changes) as never, expectedRevision: book.revision, commandId: `${kind}:${book.id}:${book.revision}:${crypto.randomUUID()}` });
+const write = (book: Book, changes: Partial<Book>, kind: string) => saveWhimsyRecord(supabase(), 'books', { record: fullBookRecord(book, changes) as never, expectedRevision: book.revision, commandId: crypto.randomUUID() }); // the server takes a UUID only (save_whimsy_record p_command_id uuid)
 
 /** One small labelled chip (.muse-book-chip). */
 function BookChip({ label, tone }: { label: string; tone?: 'accent' | 'done' }) {
@@ -400,6 +400,7 @@ function ReadHistory({ book: saved, sessions, today, onEditSession, onSaveEmojis
   const { theme } = useTheme();
   const ink = useInk();
   const [editing, setEditing] = useState<{ id: string; emojis: string[] } | null>(null), [saving, setSaving] = useState(false), [saveError, setSaveError] = useState('');
+  const saveEmojis = (readId: string, list: string[]) => { if (saving) return; setSaving(true); setSaveError(''); void onSaveEmojis(readId, list.slice(0, 3)).then((ok) => { if (ok) setEditing(null); else setSaveError('Those emojis didn’t save. Try again.'); }).finally(() => setSaving(false)); };
   const book = preserveOpinions(saved);
   const reads = bookReads(book);
   const unlinked = unlinkedSessions(book, sessions);
@@ -422,9 +423,9 @@ function ReadHistory({ book: saved, sessions, today, onEditSession, onSaveEmojis
             {opinion.review ? <Text variant="quote" style={{ fontSize: 14, lineHeight: 20 }}>{opinion.review}</Text> : null}
             {read.completion ? (editing?.id === read.id ? (
               <View style={{ gap: 6 }}>
-                <ThreeEmojiField values={editing.emojis} onChange={(v) => setEditing({ id: read.id, emojis: v.slice(0, 3) })} />
+                <ThreeEmojiField values={editing.emojis} onChange={(v) => setEditing({ id: read.id, emojis: v.slice(0, 3) })} onDone={(v) => saveEmojis(read.id, v)} />
                 <View style={{ flexDirection: 'row', gap: 6 }}>
-                  <Button compact label={saving ? 'Saving…' : 'Save emojis'} disabled={saving} onPress={() => { setSaving(true); setSaveError(''); void onSaveEmojis(read.id, editing.emojis.slice(0, 3)).then((ok) => { if (ok) setEditing(null); else setSaveError('Those emojis didn’t save. Try again.'); }).finally(() => setSaving(false)); }} />
+                  <Button compact label={saving ? 'Saving…' : 'Save emojis'} disabled={saving} onPress={() => saveEmojis(read.id, editing.emojis)} />
                   <Button compact kind="secondary" label="Cancel" onPress={() => { setEditing(null); setSaveError(''); }} />
                 </View>
                 {saveError ? <Text variant="meta" tone="urgency">{saveError}</Text> : null}

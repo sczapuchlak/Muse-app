@@ -28,7 +28,7 @@ function loadVocabulary(): Vocabulary {
 }
 
 /** Book in Three Emojis (BookEmojiPicker): the field with its trigger, and the picker it opens. */
-export function ThreeEmojiField({ values, onChange, label = 'Book in Three Emojis', hint = 'Tell the story in up to three little symbols.' }: { values: string[]; onChange: (v: string[]) => void; label?: string; hint?: string }) {
+export function ThreeEmojiField({ values, onChange, onDone, label = 'Book in Three Emojis', hint = 'Tell the story in up to three little symbols.' }: { values: string[]; onChange: (v: string[]) => void; /** Done in the picker also saves (read history). */ onDone?: (v: string[]) => void; label?: string; hint?: string }) {
   const { theme } = useTheme();
   const c = theme.c;
   const [open, setOpen] = useState(false);
@@ -41,7 +41,7 @@ export function ThreeEmojiField({ values, onChange, label = 'Book in Three Emoji
         {values.length ? values.map((v, i) => <Text key={i} style={{ fontSize: 24, lineHeight: 30 }}>{v}</Text>) : <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.86), color: c.text }}>Choose up to three emojis</Text>}
       </Pressable>
       {/* Pinned to the top so the search keyboard never covers it (her Dec 20 ask). */}
-      <GlassPopover placement="top" visible={open} title={label} onClose={() => setOpen(false)} onDone={() => setOpen(false)} doneLabel="Done">
+      <GlassPopover placement="top" visible={open} title={label} onClose={() => setOpen(false)} onDone={() => { setOpen(false); onDone?.(values); }} doneLabel={onDone ? 'Save' : 'Done'}>
         {open ? <EmojiResults values={values} onChange={onChange} /> : null}
       </GlassPopover>
     </View>
