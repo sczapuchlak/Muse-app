@@ -10,6 +10,9 @@ import { saveWhimsyRecord, deleteWhimsyRecord } from '@/lib/whimsy/persistence';
 import { challengeFor } from '@/lib/whimsy/reading-challenge';
 import { activeDailyGoal, withTarget, DAILY_PRESETS } from '@/lib/whimsy/daily-goal';
 import { MuseDrawer } from '@native/components/MuseDrawer';
+import { MuseModal } from '@native/components/MuseModal';
+import { DateField, TimeField } from '@native/components/DateField';
+import { localReadingInstant } from '@/lib/whimsy/books';
 import { Text } from '@native/components/Text';
 import { Button, Chip, Field, Segmented } from '@native/components/Controls';
 import { supabase } from '@native/lib/supabase';
@@ -136,40 +139,55 @@ export function GoalSheet({ visible, goals, today, initial = 'ideas', onClose, o
 
 /** Edit or delete one saved reading session (the web's session editor fields: pages, page range, minutes, notes). */
 export function SessionSheet({ session, onClose, onSaved }: { session: ReadingSession | null; onClose: () => void; onSaved: () => void }) {
-  const [f, setF] = useState({ pages: '', start: '', end: '', minutes: '', notes: '' });
-  const [error, setError] = useState('');
+  const [f, setF] = useState({ pages: '', start: '', end: '', minutes: '', notes: '', date: '', time: '' });
+  const [error, setError] = useState(''), [busy, setBusy] = useState(false);
+  // The sitting's local start time in its own time zone (Bookshelf.tsx saveManualSession: oldTime).
+  const clockOf = (s: ReadingSession) => s.activeSegments[0] ? new Intl.DateTimeFormat('en-GB', { timeZone: s.timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(s.activeSegments[0].start)) : '12:00';
+  const secondsOf = (s: ReadingSession) => s.activeSegments.reduce((n, g) => n + Math.max(0, (Date.parse(g.end) - Date.parse(g.start)) / 1000), 0);
   useEffect(() => {
     if (!session) return; setError('');
-    const secs = session.activeSegments.reduce((n, s) => n + Math.max(0, (Date.parse(s.end) - Date.parse(s.start)) / 1000), 0);
-    setF({ pages: String(session.pages ?? 0), start: session.startingPage !== undefined ? String(session.startingPage) : '', end: session.endingPage !== undefined ? String(session.endingPage) : '', minutes: String(Math.round(secs / 60)), notes: session.notes ?? '' });
+    setF({ pages: String(session.pages ?? 0), start: session.startingPage !== undefined ? String(session.startingPage) : '', end: session.endingPage !== undefined ? String(session.endingPage) : '', minutes: String(Math.round(secondsOf(session) / 60)), notes: session.notes ?? '', date: session.date, time: clockOf(session) });
   }, [session?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!session) return null;
   async function save() {
+    if (busy) return;
     const minutes = Number(f.minutes), sp = f.start ? Number(f.start) : undefined, ep = f.end ? Number(f.end) : undefined;
     if (!Number.isFinite(minutes) || minutes < 0 || minutes > 1440) { setError('Minutes must be between 0 and 1440.'); return; }
     if (sp !== undefined && ep !== undefined && ep < sp) { setError('The ending page comes before the starting page.'); return; }
-    const first = session!.activeSegments[0];
-    const segStart = first?.start ?? `${session!.date}T12:00:00.000Z`;
-    const activeSegments = minutes > 0 ? [{ start: segStart, end: new Date(Date.parse(segStart) + minutes * 60000).toISOString() }] : [];
+    const old = session!;
+    // Day, start time and minutes unchanged: keep the timer's own segments. Otherwise one stretch from the new start.
+    const timingUnchanged = old.date === f.date && clockOf(old) === f.time && Math.round(secondsOf(old) / 60) === minutes;
+    let activeSegments = old.activeSegments;
+    try {
+      if (!timingUnchanged) { if (minutes > 0) { const start = localReadingInstant(f.date, f.time || '12:00', old.timeZone); activeSegments = [{ start, end: new Date(Date.parse(start) + minutes * 60000).toISOString() }]; } else activeSegments = []; }
+    } catch (e) { setError(e instanceof Error ? e.message : 'Enter a valid day and time.'); return; }
     const pages = sp !== undefined && ep !== undefined ? ep - sp : Number(f.pages) || 0;
-    const { revision, ...rest } = session as ReadingSession & { revision: number };
-    const record = { ...rest, pages, activeSegments, ...(sp !== undefined ? { startingPage: sp } : {}), ...(ep !== undefined ? { endingPage: ep } : {}), notes: f.notes.trim() || undefined };
+    const { revision, ...rest } = old as ReadingSession & { revision: number };
+    const record = { ...rest, date: f.date, pages, activeSegments, ...(sp !== undefined ? { startingPage: sp } : {}), ...(ep !== undefined ? { endingPage: ep } : {}), notes: f.notes.trim() || undefined };
+    setBusy(true); setError('');
     try { await saveWhimsyRecord(supabase(), 'sessions', { record: record as never, expectedRevision: revision, commandId: crypto.randomUUID() }); onSaved(); onClose(); }
     catch (e) { setError(e instanceof Error ? e.message : 'The session could not be saved.'); }
+    finally { setBusy(false); }
   }
   return (
-    <MuseDrawer visible title="Reading session" onClose={onClose} onDone={save}>
-      <View style={{ flexDirection: 'row', gap: 8 }}>
-        <View style={{ flex: 1 }}><Field label="From page" keyboardType="number-pad" value={f.start} onChangeText={(t) => setF({ ...f, start: t.replace(/\D/g, '') })} /></View>
-        <View style={{ flex: 1 }}><Field label="To page" keyboardType="number-pad" value={f.end} onChangeText={(t) => setF({ ...f, end: t.replace(/\D/g, '') })} /></View>
-        <View style={{ flex: 1 }}><Field label="Minutes" keyboardType="number-pad" value={f.minutes} onChangeText={(t) => setF({ ...f, minutes: t.replace(/\D/g, '') })} /></View>
+    <MuseModal visible title="Edit session" onClose={onClose}>
+      <View style={{ gap: 12 }}>
+        <DateField label="Day" value={f.date} onChange={(d) => d && setF({ ...f, date: d })} />
+        <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-end' }}>
+          <View style={{ flex: 1 }}><TimeField label="Start time" required value={f.time || '12:00'} onChange={(t) => setF({ ...f, time: t ?? '12:00' })} /></View>
+          <View style={{ flex: 1 }}><Field label="Active minutes" keyboardType="number-pad" value={f.minutes} onChangeText={(t) => setF({ ...f, minutes: t.replace(/\D/g, '') })} /></View>
+        </View>
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <View style={{ flex: 1 }}><Field label="From page" keyboardType="number-pad" value={f.start} onChangeText={(t) => setF({ ...f, start: t.replace(/\D/g, '') })} /></View>
+          <View style={{ flex: 1 }}><Field label="To page" keyboardType="number-pad" value={f.end} onChangeText={(t) => setF({ ...f, end: t.replace(/\D/g, '') })} /></View>
+        </View>
+        {!f.start || !f.end ? <Field label="Pages" keyboardType="number-pad" value={f.pages} onChangeText={(t) => setF({ ...f, pages: t.replace(/\D/g, '') })} /> : null}
+        <Field label="Notes" multiline value={f.notes} onChangeText={(notes) => setF({ ...f, notes })} maxLength={2000} />
+        {error ? <Text variant="meta" tone="urgency">{error}</Text> : null}
+        <Button label={busy ? 'Saving…' : 'Save session'} disabled={busy} onPress={save} />
+        <Button kind="danger" label="Delete session" onPress={() => Alert.alert('Delete this session?', 'Its minutes and pages leave your history.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: () => void deleteWhimsyRecord(supabase(), 'sessions', session.id, (session as ReadingSession & { revision: number }).revision, crypto.randomUUID()).then(() => { onSaved(); onClose(); }).catch((e: unknown) => setError(e instanceof Error ? e.message : 'The session could not be deleted.')) }])} />
       </View>
-      {!f.start || !f.end ? <Field label="Pages" keyboardType="number-pad" value={f.pages} onChangeText={(t) => setF({ ...f, pages: t.replace(/\D/g, '') })} /> : null}
-      <Field label="Notes" multiline value={f.notes} onChangeText={(notes) => setF({ ...f, notes })} maxLength={2000} />
-      {error ? <Text variant="meta" tone="urgency">{error}</Text> : null}
-      <Button label="Save session" onPress={save} />
-      <Button kind="danger" label="Delete session" onPress={() => Alert.alert('Delete this session?', 'Its minutes and pages leave your history.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: () => void deleteWhimsyRecord(supabase(), 'sessions', session.id, (session as ReadingSession & { revision: number }).revision, crypto.randomUUID()).then(() => { onSaved(); onClose(); }).catch(() => setError('Not deleted.')) }])} />
-    </MuseDrawer>
+    </MuseModal>
   );
 }
 

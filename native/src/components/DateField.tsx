@@ -36,7 +36,7 @@ export function DateField({ label: title, value, onChange, optional, emptyLabel 
 }
 
 /** HH:MM local time, optional. */
-export function TimeField({ label: title, value, onChange }: { label: string; value?: string; onChange: (v: string | undefined) => void }) {
+export function TimeField({ label: title, value, onChange, required }: { label: string; value?: string; onChange: (v: string | undefined) => void; /** no Clear: a time is always set */ required?: boolean }) {
   const ink = useInk();
   const { theme } = useTheme();
   const date = new Date(2000, 0, 1, Number(value?.slice(0, 2) ?? 9), Number(value?.slice(3, 5) ?? 0));
@@ -50,7 +50,7 @@ export function TimeField({ label: title, value, onChange }: { label: string; va
         ) : (
           <Chip label="Add a time" onPress={() => onChange('09:00')} />
         )}
-        {value ? <Chip label="Clear" onPress={() => onChange(undefined)} /> : null}
+        {value && !required ? <Chip label="Clear" onPress={() => onChange(undefined)} /> : null}
       </View>
     </View>
   );
