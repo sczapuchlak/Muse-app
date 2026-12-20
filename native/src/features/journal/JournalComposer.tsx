@@ -48,11 +48,11 @@ export function JournalDock({onSend,onPhotos,onMic,sendLabel,canSend,busy=false,
 }
 
 /** The blank page's composer: the writing line, then the dock under a hairline. */
-export function JournalComposer({value,onChange,onSend,onPhotos,label,placeholder,tone=5,busy=false,photoBusy=false,photoCount=0,status}:{value:string;onChange:(text:string)=>void;onSend:()=>void;onPhotos:()=>void;label:string;placeholder:string;tone?:number;busy?:boolean;photoBusy?:boolean;photoCount?:number;status?:string}){
+export function JournalComposer({value,onChange,onSend,onPhotos,label,placeholder,tone=5,busy=false,photoBusy=false,photoCount=0,status,pinDock=false}:{value:string;onChange:(text:string)=>void;onSend:()=>void;onPhotos:()=>void;label:string;placeholder:string;tone?:number;busy?:boolean;photoBusy?:boolean;photoCount?:number;status?:string;/** .mj-live-compose on a phone: the dock sits at the bottom of the page, above the bottom bar */pinDock?:boolean}){
  const ink=useInk(),input=React.useRef<React.ComponentRef<typeof TextInput>>(null),[dictation,setDictation]=useState(false);
- return <View style={{gap:12}}>
+ return <View style={{gap:12,...(pinDock?{flex:1}:{})}}>
   <JournalWriter ref={input} value={value} onChange={t=>{setDictation(false);onChange(t);}} label={label} placeholder={placeholder} tone={tone}/>
-  <View style={{borderTopWidth:1,borderColor:withAlpha(ink.text,.12),paddingTop:10}}>
+  <View style={{borderTopWidth:1,borderColor:withAlpha(ink.text,.12),paddingTop:10,...(pinDock?{marginTop:'auto'}:{})}}>
    <JournalDock onSend={onSend} onPhotos={onPhotos} onMic={()=>{input.current?.focus();setDictation(true);}} sendLabel="Send" canSend={!!value.trim()||photoCount>0} busy={busy} photoBusy={photoBusy} photoCount={photoCount} hint={dictation?'Use the microphone on your keyboard to dictate.':status}/>
   </View>
  </View>;
