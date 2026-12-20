@@ -6,7 +6,7 @@ import { Text } from '@native/components/Text';
 import { IconTile } from '@native/components/Icon';
 import { tap } from '@native/components/Controls';
 import { rem, webRadius } from '@native/components/MusePrimitives';
-import { useTheme, type MuseTheme } from '@native/theme/ThemeProvider';
+import { CardColors, useTheme, type MuseTheme } from '@native/theme/ThemeProvider';
 import { InCard, withAlpha } from '@native/theme/ink';
 import type { MuseTone } from '@native/theme/mark';
 import { fonts } from '@native/theme/tokens';
@@ -48,7 +48,7 @@ export function DailyCard({ tone, children, style, sky = true,fill=false }: { to
             {sky ? <SkyField w={size.w} h={size.h} ink={aura ?? c.secondary} text={c.text} /> : null}
           </Svg>
         ) : null}
-        <InCard.Provider value>{children}</InCard.Provider>
+        <CardColors><InCard.Provider value>{children}</InCard.Provider></CardColors>
       </View>
     </LinearGradient>
   );

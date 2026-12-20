@@ -9,7 +9,7 @@ import { rem } from '@native/components/MusePrimitives';
 import { stores, useModule } from '@native/data/stores';
 import { supabase } from '@native/lib/supabase';
 import { PREVIEW } from '@native/data/preview';
-import { useTheme } from '@native/theme/ThemeProvider';
+import { cardColors, useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
 import { openModule } from '@native/navigation/openModule';
 
@@ -36,7 +36,7 @@ function useListsForDue() {
  * two lists — never a list of items. Items linked to a Planner task are left out (the task already shows there).
  */
 export function SpacesDueLine({ date }: { date: string }) {
-  const { theme } = useTheme();
+  const theme = cardColors(useTheme().theme);
   const c = theme.c;
   const s = useListsForDue();
   const [view] = useModule(stores.planner);

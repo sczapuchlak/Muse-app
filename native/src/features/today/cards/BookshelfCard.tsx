@@ -12,7 +12,7 @@ import { Sheet } from '@native/components/Screen';
 import { MuseButton, mixColor, rem } from '@native/components/MusePrimitives';
 import { useProfile } from '@native/data/session';
 import { supabase } from '@native/lib/supabase';
-import { useTheme } from '@native/theme/ThemeProvider';
+import { cardColors, useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
 import { loadBooks, useBooks } from '@native/features/books/shared';
 import { pauseTimer, resumeTimer, closeTimer, startTimer, useReadingTimer } from '@native/features/books/ReadingTimer';
@@ -20,7 +20,7 @@ import { CardDescription, CardHeading, DailyCard, GhostButton } from '../DailyCa
 
 /** Bookshelf.tsx BookCover: the cover image at 2:3, or ✦ and the title on a quiet card when there is none. */
 export function BookCover({ book, width }: { book: Pick<Book, 'title' | 'coverUrl'>; width: number }) {
-  const { theme } = useTheme();
+  const theme = cardColors(useTheme().theme);
   const c = theme.c;
   const [failed, setFailed] = useState(false);
   const ok = !!book.coverUrl && validCoverUrl(book.coverUrl) && !failed;
@@ -39,7 +39,7 @@ export function BookCover({ book, width }: { book: Pick<Book, 'title' | 'coverUr
  * settings button chooses which current read is featured (saved on the bookshelf widget record).
  */
 export function BookshelfCard({ date }: { date: string }) {
-  const { theme } = useTheme();
+  const theme = cardColors(useTheme().theme);
   const c = theme.c;
   const profile = useProfile();
   const books = useBooks();

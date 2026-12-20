@@ -6,7 +6,7 @@ import { Icon } from './Icon';
 import { tap } from './Controls';
 import { Backdrop } from './Backdrop';
 import { MuseButton, rem, webRadius } from './MusePrimitives';
-import { useTheme } from '@native/theme/ThemeProvider';
+import { CardColors, cardColors, useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
 
 /**
@@ -15,11 +15,11 @@ import { fonts } from '@native/theme/tokens';
  * `onDone`, the drawer ends in the web's .modal-actions footer: Cancel and the primary action.
  */
 export function MuseDrawer({ visible, title, onClose, children, onDone, doneLabel = 'Save', doneDisabled, scrollEnabled = true, cancelLabel = 'Cancel', footer, extraAction, compact }: { visible: boolean; title: string; onClose: () => void; children: React.ReactNode; onDone?: () => void; doneLabel?: string; doneDisabled?: boolean; scrollEnabled?: boolean; cancelLabel?: string; /** shown above the footer buttons (a summary or a problem) */ footer?: React.ReactNode; /** a secondary button between Cancel and the primary action */ extraAction?: { label: string; onPress: () => void }; /** a bottom panel sized to its content (short choices), not a full page */ compact?: boolean }) {
-  const { theme } = useTheme();
-  const c = theme.c;
+  const { theme: page } = useTheme();
+  const theme = cardColors(page), c = theme.c;
   const insets = useSafeAreaInsets();
   if (compact) return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}><CardColors>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={{ flex: 1 }}><Backdrop label={`Close ${title}`} onPress={onClose} amount={0.45} /></View>
         <View style={{ maxHeight: '85%', backgroundColor: c.surfaceRaised, borderTopLeftRadius: 22, borderTopRightRadius: 22, borderWidth: 1, borderBottomWidth: 0, borderColor: c.border, overflow: 'hidden', paddingBottom: onDone ? 0 : insets.bottom }}>
@@ -42,11 +42,11 @@ export function MuseDrawer({ visible, title, onClose, children, onDone, doneLabe
               </View>
             ) : null}
         </View>
-      </KeyboardAvoidingView>
+      </KeyboardAvoidingView></CardColors>
     </Modal>
   );
   return (
-    <Modal visible={visible} animationType="slide" presentationStyle={Platform.OS === 'ios' ? 'pageSheet' : undefined} onRequestClose={onClose}>
+    <Modal visible={visible} animationType="slide" presentationStyle={Platform.OS === 'ios' ? 'pageSheet' : undefined} onRequestClose={onClose}><CardColors>
       <View style={{ flex: 1, backgroundColor: c.background }}>
         <View style={{ flex: 1, backgroundColor: c.surfaceRaised }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingHorizontal: 16, paddingTop: Platform.OS === 'ios' ? 14 : 12 + insets.top, paddingBottom: 12, borderBottomWidth: 1, borderColor: c.divider }}>
@@ -70,7 +70,7 @@ export function MuseDrawer({ visible, title, onClose, children, onDone, doneLabe
             ) : null}
           </KeyboardAvoidingView>
         </View>
-      </View>
+      </View></CardColors>
     </Modal>
   );
 }

@@ -2,7 +2,7 @@ import React from 'react';
 import { Tabs } from 'expo-router';
 import { Pressable, View, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useTheme } from '@native/theme/ThemeProvider';
+import { cardColors, useTheme } from '@native/theme/ThemeProvider';
 import { Icon } from '@native/components/Icon';
 import { Text } from '@native/components/Text';
 import Svg, { Path } from 'react-native-svg';
@@ -31,7 +31,8 @@ type BarProps = Parameters<NonNullable<React.ComponentProps<typeof Tabs>['tabBar
  */
 function TabBar({ state, navigateToTab }: BarProps) {
   React.useEffect(() => { registerTabNavigator((name) => { const r = state.routes.find((x) => x.name === name || x.name === `${name}/index`); if (!r) return false; navigateToTab(r.key); return true; }); }, [state.routes, navigateToTab]);
-  const { theme } = useTheme();
+  // Astral's bar is the cream surface, so its labels use the card inks (surfaces.css #12); other themes unchanged.
+  const theme = cardColors(useTheme().theme);
   const [more, setMore] = useState(false);
   const prefs = useNavPrefs();
   const insets = useSafeAreaInsets();

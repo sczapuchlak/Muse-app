@@ -13,7 +13,7 @@ import { MuseButton, MuseStar, mixColor, rem } from '@native/components/MusePrim
 import { useProfile } from '@native/data/session';
 import { PREVIEW } from '@native/data/preview';
 import { supabase } from '@native/lib/supabase';
-import { useTheme, type MuseTheme } from '@native/theme/ThemeProvider';
+import { cardColors, useTheme, type MuseTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
 import { openModule } from '@native/navigation/openModule';
 import { requestForecast } from '@native/features/whimsy/observatory/data';
@@ -44,7 +44,7 @@ export function signColor(theme: MuseTheme, sign: ZodiacSign) {
 const LIGHT_SIGN_THEMES = new Set<string>(['iridescent', 'solstice', 'issya-bday', 'bubblegum-baby', 'nightbloom', 'all-american-girl']);
 /** ZodiacTile: the glyph on a flat tinted square in the sign's colour (sm 28px / md 44px). */
 export function ZodiacTile({ sign, size = 'md' }: { sign: ZodiacSign | null; size?: 'sm' | 'md' | 'lg' }) {
-  const { theme } = useTheme();
+  const theme = cardColors(useTheme().theme);
   const color = sign ? signColor(theme, sign) : chartOf(theme, 5);
   // ZodiacGlyph.css: the glyph is deepened on light themes (l ≤ .45, c ≥ .13) and lifted elsewhere (l ≥ .8) so it never reads dull.
   const ink = LIGHT_SIGN_THEMES.has(theme.id) ? oklchAdjust(color, (l, c) => [Math.min(l, 0.45), Math.max(c, 0.13)]) : oklchAdjust(color, (l, c) => [Math.max(l, 0.8), c]);
@@ -83,7 +83,7 @@ function SourceWords({ text, style }: { text: string; style: object }) {
  * Preferences and the CosmyDay attribution. Another day never shows a forecast: it says what was (not) kept.
  */
 export function CosmicForecastCard({ date, today }: { date: string; today: string }) {
-  const { theme } = useTheme();
+  const theme = cardColors(useTheme().theme);
   const c = theme.c;
   const profile = useProfile();
   const prefs = useCosmic();

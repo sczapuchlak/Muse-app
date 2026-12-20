@@ -14,7 +14,7 @@ import { MuseButton, MuseStar, TOUCH, rem, webRadius } from '@native/components/
 import { stores, useModule } from '@native/data/stores';
 import { useDay } from '@native/data/hooks';
 import { useProfile } from '@native/data/session';
-import { useTheme } from '@native/theme/ThemeProvider';
+import { cardColors, useTheme } from '@native/theme/ThemeProvider';
 import { withAlpha } from '@native/theme/ink';
 import { fonts } from '@native/theme/tokens';
 import { CardDescription, CardHeading, DailyCard, chartOf } from '../DailyCard';
@@ -41,7 +41,7 @@ function PriorityStars({ lit, aligned }: { lit: number; aligned: boolean }) {
  * the add form. Saves through the Daily store and the Planner store exactly as the web does.
  */
 export function PrioritiesCard({ date }: { date: string }) {
-  const { theme } = useTheme();
+  const theme = cardColors(useTheme().theme);
   const c = theme.c;
   const profile = useProfile();
   const { day, store, patch, status } = useDay(date);
@@ -145,7 +145,7 @@ export function PrioritiesCard({ date }: { date: string }) {
 
 /** PriorityTaskLink's popover as a native sheet: linked task status, complete/reopen, search and pick a Planner task. */
 function LinkSheet({ priority, linkedIds, onClose, onLink, onComplete, busy }: { priority: DailyPriority | null; linkedIds: string[]; onClose: () => void; onLink: (id: string) => void; onComplete: (v: boolean) => void; busy: boolean }) {
-  const { theme } = useTheme();
+  const theme = cardColors(useTheme().theme);
   const c = theme.c;
   const [view] = useModule(stores.planner);
   const [query, setQuery] = useState('');

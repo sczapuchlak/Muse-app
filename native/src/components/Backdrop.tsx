@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { useTheme } from '@native/theme/ThemeProvider';
+import { generatedThemes } from '@native/theme/themes.generated';
 import { withAlpha } from '@native/theme/ink';
 
 /**
@@ -13,7 +14,7 @@ export function Backdrop({ onPress, label, amount = 0.4 }: { onPress: () => void
   return (
     <Pressable accessibilityLabel={label} onPress={onPress} style={StyleSheet.absoluteFill}>
       <BlurView intensity={14} tint="default" style={StyleSheet.absoluteFill} />
-      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: withAlpha(theme.c.background, amount) }]} />
+      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: withAlpha(generatedThemes[theme.id].colors.background, amount) }]} />
     </Pressable>
   );
 }

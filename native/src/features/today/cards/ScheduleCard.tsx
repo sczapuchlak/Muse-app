@@ -14,7 +14,7 @@ import { Sheet } from '@native/components/Screen';
 import { TimeField } from '@native/components/DateField';
 import { ChoiceMenu, TOUCH, rem } from '@native/components/MusePrimitives';
 import { stores, useModule } from '@native/data/stores';
-import { useTheme } from '@native/theme/ThemeProvider';
+import { cardColors, useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
 import { openModule } from '@native/navigation/openModule';
 import { useGoogleEvents } from '@native/data/google';
@@ -27,7 +27,7 @@ const WORKSPACE_KEY = 'muse.daily.workspace';
 
 /** .muse-plan-heading h3 */
 function PlanHead({ title, children }: { title: string; children?: React.ReactNode }) {
-  const { theme } = useTheme();
+  const theme = cardColors(useTheme().theme);
   return <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}><Text accessibilityRole="header" style={{ fontFamily: fonts.uiSemibold, fontSize: rem(0.67), letterSpacing: rem(0.67) * 0.1, textTransform: 'uppercase', color: theme.c.muted }}>{title}</Text>{children}</View>;
 }
 
@@ -37,7 +37,7 @@ function PlanHead({ title, children }: { title: string; children?: React.ReactNo
  * drawn sun-and-moon empty state. Same Planner store and recurrence projection as Muse Web.
  */
 export function ScheduleCard({ date, priorityTaskIds }: { date: string; priorityTaskIds: string[] }) {
-  const { theme } = useTheme();
+  const theme = cardColors(useTheme().theme);
   const c = theme.c;
   const [view, store] = useModule(stores.planner);
   const state = view.state;
@@ -97,7 +97,7 @@ export function ScheduleCard({ date, priorityTaskIds }: { date: string; priority
 }
 
 function EventLine({ event, first, onGoogle }: { event: DayEvent; first: boolean; onGoogle: (e: DayEvent) => void }) {
-  const { theme } = useTheme();
+  const theme = cardColors(useTheme().theme);
   const c = theme.c;
   const canceled = event.status === 'canceled', tentative = event.status === 'tentative';
   return (
@@ -111,10 +111,10 @@ function EventLine({ event, first, onGoogle }: { event: DayEvent; first: boolean
     </Pressable>
   );
 }
-function Sub({ children }: { children: string }) { const { theme } = useTheme(); return <Text numberOfLines={2} style={{ marginTop: 2, fontFamily: fonts.ui, fontSize: rem(0.75), color: theme.c.muted }}>{children}</Text>; }
+function Sub({ children }: { children: string }) { const theme = cardColors(useTheme().theme); return <Text numberOfLines={2} style={{ marginTop: 2, fontFamily: fonts.ui, fontSize: rem(0.75), color: theme.c.muted }}>{children}</Text>; }
 
 function TaskLine({ task, first, onToggle }: { task: PlannedTask; first: boolean; onToggle: () => void }) {
-  const { theme } = useTheme();
+  const theme = cardColors(useTheme().theme);
   const c = theme.c;
   return (
     <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: task.complete }} accessibilityLabel={`Complete task: ${task.title}`} onPress={() => { if (!task.complete) success(); else tap(); onToggle(); }}

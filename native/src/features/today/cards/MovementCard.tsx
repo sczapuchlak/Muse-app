@@ -17,7 +17,7 @@ import { stores, useModule } from '@native/data/stores';
 import { useProfile } from '@native/data/session';
 import { PREVIEW } from '@native/data/preview';
 import { supabase } from '@native/lib/supabase';
-import { useTheme } from '@native/theme/ThemeProvider';
+import { cardColors, useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
 import { CardHeading, DailyCard } from '../DailyCard';
 import { TextButton } from '../controls';
@@ -30,7 +30,7 @@ const starters = sampleMovementTypes.filter((t) => t.source === 'starter');
  * Same Wellness store actions as the web, composed against the latest optimistic state.
  */
 export function MovementCard({ date }: { date: string }) {
-  const { theme } = useTheme();
+  const theme = cardColors(useTheme().theme);
   const c = theme.c;
   const [view, store] = useModule(stores.wellness);
   const state = view.state;
@@ -134,7 +134,7 @@ export function MovementCard({ date }: { date: string }) {
 }
 
 function NameSheet({ visible, initial, title, onSave, onClose }: { visible: boolean; initial: string; title: string; onSave: (n: string) => string | null; onClose: () => void }) {
-  const { theme } = useTheme();
+  const theme = cardColors(useTheme().theme);
   const [name, setName] = useState(initial), [error, setError] = useState('');
   useEffect(() => { if (visible) { setName(initial); setError(''); } }, [visible, initial]);
   const save = () => { const e = onSave(name); if (e) setError(e); };
@@ -148,7 +148,7 @@ function NameSheet({ visible, initial, title, onSave, onClose }: { visible: bool
 
 /** Optional minutes for one completed activity. Blank means unknown, never zero. */
 function Duration({ name, value, disabled, onSave }: { name: string; value: number | null; disabled: boolean; onSave: (v: number | null) => void }) {
-  const { theme } = useTheme();
+  const theme = cardColors(useTheme().theme);
   const [draft, setDraft] = useState(value === null ? '' : String(value));
   const parsed = draft.trim() === '' ? null : Number(draft), valid = parsed === null || (Number.isInteger(parsed) && parsed >= 1 && parsed <= 1440);
   const commit = () => { if (valid && parsed !== value) onSave(parsed); };
@@ -163,7 +163,7 @@ function Duration({ name, value, disabled, onSave }: { name: string; value: numb
 
 /** components/steps/StepsArea.tsx: type the day's steps, see them against the daily goal (editorial count, 10px bar). */
 function StepsArea({ date }: { date: string }) {
-  const { theme } = useTheme();
+  const theme = cardColors(useTheme().theme);
   const c = theme.c;
   const profile = useProfile();
   const client = () => supabase() as never;

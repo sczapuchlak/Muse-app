@@ -13,7 +13,7 @@ import { Icon } from '@native/components/Icon';
 import { MUSE_STAR_PATH, MuseButton, MuseStar, mixColor, rem } from '@native/components/MusePrimitives';
 import { supabase } from '@native/lib/supabase';
 import { PREVIEW } from '@native/data/preview';
-import { useTheme } from '@native/theme/ThemeProvider';
+import { cardColors, useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
 import { openModule } from '@native/navigation/openModule';
 import { useBooks } from '@native/features/books/shared';
@@ -21,7 +21,7 @@ import { CardDescription, CardHeading, DailyCard, GhostButton } from '../DailyCa
 
 /** Dreamscapes / Daily Fortune use a plain .muse-card-header: the title with a small prismatic star. */
 function StarTitle({ title }: { title: string }) {
-  const { theme } = useTheme();
+  const theme = cardColors(useTheme().theme);
   return <View accessibilityRole="header" style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Text style={{ fontFamily: fonts.editorial, fontSize: rem(1.18), color: theme.c.text }}>{title}</Text><MuseStar size={15} /></View>;
 }
 
@@ -57,7 +57,7 @@ export function FortuneCard({ date }: { date: string }) {
 type Chapter = { id: string; title: string; word: string; startsOn: string | null; endsOn: string | null; mantras: string[] } | null;
 /** components/envision/compass/stories/ChapterDayviewWidget.tsx: opt-in primary Chapter — title, word, a featured mantra. */
 export function ChapterCard() {
-  const { theme } = useTheme();
+  const theme = cardColors(useTheme().theme);
   const c = theme.c;
   const [view, setView] = useState<Chapter>(null);
   useEffect(() => {
@@ -91,7 +91,7 @@ export function ChapterCard() {
 const weekdayLetter = (d: string) => new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`)).slice(0, 1);
 /** components/journal/JournalArt.tsx WeekConstellation: the week as a rising arc of stars, lit on written days. */
 export function WeekConstellation({ days, written, today, width }: { days: string[]; written: ReadonlySet<string>; today: string; width?: number }) {
-  const { theme } = useTheme();
+  const theme = cardColors(useTheme().theme);
   const c = theme.c;
   const pts = days.map((_, i) => ({ x: 14 + i * 32, y: 40 - Math.sin((i / 6) * Math.PI) * 22 + (i % 2 ? 4 : -2) }));
   const lit = days.map((d) => written.has(d));
@@ -118,7 +118,7 @@ export function WeekConstellation({ days, written, today, width }: { days: strin
  * with its flame, the week constellation, and Keep writing / Open entry / New entry / Start writing. Never shows words.
  */
 export function JournalCard({ date }: { date: string }) {
-  const { theme } = useTheme();
+  const theme = cardColors(useTheme().theme);
   const c = theme.c;
   const [view, setView] = useState<{ today: { id: string; status: string }[]; written: Set<string> } | null>(null);
   useEffect(() => {

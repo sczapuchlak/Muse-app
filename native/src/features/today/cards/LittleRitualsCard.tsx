@@ -7,7 +7,7 @@ import { Icon } from '@native/components/Icon';
 import { tap } from '@native/components/Controls';
 import { mixColor, rem } from '@native/components/MusePrimitives';
 import { stores, useModule } from '@native/data/stores';
-import { useTheme } from '@native/theme/ThemeProvider';
+import { cardColors, useTheme } from '@native/theme/ThemeProvider';
 import { accentColor } from '@native/theme/accent';
 import { fonts } from '@native/theme/tokens';
 import { openModule } from '@native/navigation/openModule';
@@ -21,7 +21,7 @@ import { RitualEntryEditor, RitualWeekCell } from '@native/features/rituals/Ritu
  * "n of m daily · k weekly" count; the drawn candle empty state; View Rituals pill.
  */
 export function LittleRitualsCard({ date, today }: { date: string; today: string }) {
-  const { theme } = useTheme();
+  const theme = cardColors(useTheme().theme);
   const c = theme.c;
   const [view] = useModule(stores.rituals);
   const state = view.state;

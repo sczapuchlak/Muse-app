@@ -7,7 +7,7 @@ import { tap } from '@native/components/Controls';
 import { rem } from '@native/components/MusePrimitives';
 import { stores, useModule } from '@native/data/stores';
 import { openModule } from '@native/navigation/openModule';
-import { useTheme } from '@native/theme/ThemeProvider';
+import { cardColors, useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
 import { CardHeading, DailyCard, GhostButton, ModuleBadge } from '../DailyCard';
 import { EditableText } from '../controls';
@@ -23,7 +23,7 @@ const format = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
  * and the nutrition total shows only when switched on in Arrange (off by default). Same Wellness store and meal actions as Muse Web.
  */
 export function MealsCard({ date }: { date: string }) {
-  const { theme } = useTheme();
+  const theme = cardColors(useTheme().theme);
   const c = theme.c;
   const [view, store] = useModule(stores.wellness);
   const state = view.state, totals = useMealTotals();
@@ -66,7 +66,7 @@ export function MealsCard({ date }: { date: string }) {
 
 /** components/nourish/DailyNutrition.tsx, compact: the first two known totals, only when a meal has nutrition. */
 function CompactNutrition({ date }: { date: string }) {
-  const { theme } = useTheme();
+  const theme = cardColors(useTheme().theme);
   const c = theme.c;
   const [view] = useModule(stores.wellness);
   const meals = mealsFor(view.state, date);

@@ -7,7 +7,7 @@ import { tap } from '@native/components/Controls';
 import { Sheet } from '@native/components/Screen';
 import { MuseButton, rem } from '@native/components/MusePrimitives';
 import { useDay } from '@native/data/hooks';
-import { useTheme } from '@native/theme/ThemeProvider';
+import { cardColors, useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
 import { CardHeading, DailyCard, chartOf } from '../DailyCard';
 import { DailyArt } from '../DailyArt';
@@ -20,7 +20,7 @@ const graphemes = (s: string) => { const Seg = (Intl as unknown as { Segmenter?:
  * up to three, picking one already chosen removes it, a tapped tile is replaced) and saves only on Done.
  */
 export function DayInThreeCard({ date }: { date: string }) {
-  const { theme } = useTheme();
+  const theme = cardColors(useTheme().theme);
   const c = theme.c;
   const { day, patch } = useDay(date);
   const values = day.record?.day_in_three ?? [];

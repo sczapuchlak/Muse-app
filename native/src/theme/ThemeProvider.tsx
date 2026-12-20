@@ -41,3 +41,29 @@ export function ThemeScope({ id, children }: { id: string | null | undefined; ch
 }
 /** Shorthand for the active colors. */
 export const useColors = () => useContext(ThemeContext).theme.c;
+
+/** #rrggbb + alpha → rgba (local copy; ink.ts imports this file). */
+const alpha = (hex: string, a: number) => { const m = /^#([0-9a-f]{6})$/i.exec(hex); if (!m) return hex; const n = parseInt(m[1]!, 16); return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`; };
+/**
+ * app/surfaces.css (#12 Midnight Ballerina / Astral): every card, panel, sheet, modal, drawer, popover and the
+ * navigation is a light cream surface on the night sky, so inside them --foreground becomes the card ink and the
+ * muted, link, chart, icon, divider and control colours switch to their card versions. Other themes are unchanged.
+ */
+export function cardColors(theme: MuseTheme): MuseTheme {
+  if (theme.id !== 'astral') return theme;
+  const c = theme.c, ink = c.cardInk;
+  return { ...theme, dark: false, c: { ...c,
+    text: ink, muted: c.cardMuted, background: '#f6efe2', selectedText: ink, navText: c.cardAccent, navIcon: c.cardAccent, link: c.cardAccent, info: c.cardAccent, focus: c.cardAccent, selectedBorder: c.cardAccent,
+    inkPrimary: c.cardAccent, inkSecondary: c.cardAccent, inkPop: c.cardAccent, urgency: c.cardAccent,
+    chart1: c.cardChart1, chart2: c.cardChart2, chart3: c.cardChart3, chart4: c.cardChart4, chart5: c.cardChart5, chart6: c.cardChart6, chart7: c.cardChart7, chart8: c.cardChart8,
+    icon1: c.cardIcon1, icon2: c.cardIcon2, icon3: c.cardIcon3,
+    surfaceSubtle: 'rgba(255,255,255,0.32)', surfaceControl: 'rgba(255,255,255,0.58)',
+    divider: alpha(ink, 0.15), border: alpha(ink, 0.2),
+  } };
+}
+/** Wrap a card-like surface's contents so they read with Astral's card colours (a no-op in every other theme). */
+export function CardColors({ children }: { children: React.ReactNode }) {
+  const outer = useContext(ThemeContext);
+  const value = useMemo<Ctx>(() => { const t = cardColors(outer.theme); return t === outer.theme ? outer : { ...outer, theme: t }; }, [outer]);
+  return value === outer ? <>{children}</> : <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+}

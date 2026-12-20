@@ -11,7 +11,7 @@ import { MUSE_STAR_PATH, MuseStar, mixColor, rem } from '@native/components/Muse
 import Svg, { Path } from 'react-native-svg';
 import { useDay } from '@native/data/hooks';
 import { useMemory } from '@native/data/memories';
-import { useTheme } from '@native/theme/ThemeProvider';
+import { cardColors, useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
 import { CardHeading, DailyCard } from '../DailyCard';
 import { EmojiButton, TextButton } from '../controls';
@@ -22,7 +22,7 @@ import { EmojiButton, TextButton } from '../controls';
  * for all, low/high endpoints; then Little Moment, which saves on its own.
  */
 export function DayPulseCard({ date }: { date: string }) {
-  const { theme } = useTheme();
+  const theme = cardColors(useTheme().theme);
   const c = theme.c;
   const { day, patch } = useDay(date);
   const values: Record<PulseSignal, number | null> = { energy: day.record?.energy ?? null, stress: day.record?.stress ?? null, overallDay: day.record?.overall_day ?? null };
@@ -39,7 +39,7 @@ export function DayPulseCard({ date }: { date: string }) {
 }
 
 function PulseControl({ signal, value, onChange }: { signal: typeof pulseSignals[number]; value: number | null; onChange: (v: number | null) => void }) {
-  const { theme } = useTheme();
+  const theme = cardColors(useTheme().theme);
   const c = theme.c;
   const aqua = c.edge1, purple = c.edge2, pink = c.edge3, lavender = mixColor(c.edge2, 0.6, '#ffffff');
   const stops = signal.id === 'energy' ? [aqua, purple] : signal.id === 'stress' ? [lavender, pink] : [aqua, purple, pink];
@@ -76,7 +76,7 @@ function PulseControl({ signal, value, onChange }: { signal: typeof pulseSignals
 }
 /** The point star in the signal's highlight colour. */
 function StarIn({ color }: { color: string }) {
-  const { theme } = useTheme();
+  const theme = cardColors(useTheme().theme);
   return <View style={{ shadowColor: theme.c.edge, shadowOpacity: 1, shadowRadius: 3 }}><TintedStar color={color} /></View>;
 }
 function TintedStar({ color }: { color: string }) {
@@ -85,7 +85,7 @@ function TintedStar({ color }: { color: string }) {
 
 /** components/memories/LittleMoment.tsx: the day's one memory, saved on its own. */
 function LittleMoment({ date }: { date: string }) {
-  const { theme } = useTheme();
+  const theme = cardColors(useTheme().theme);
   const c = theme.c;
   const { memory, loaded, save, remove } = useMemory(date);
   const [draft, setDraft] = useState<{ body: string; emoji: string | null } | null>(null);

@@ -15,7 +15,7 @@ import { success, tap } from '@native/components/Controls';
 import { MuseButton, TOUCH, mixColor, rem, webRadius } from '@native/components/MusePrimitives';
 import { useDay } from '@native/data/hooks';
 import { useProfile } from '@native/data/session';
-import { useTheme } from '@native/theme/ThemeProvider';
+import { cardColors, useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
 import { CardHeading, DailyCard } from '../DailyCard';
 
@@ -31,7 +31,7 @@ const quadrantName: Record<EmotionQuadrant, string> = { yellow: 'Bright', red: '
  * halo, joined by a thin gradient thread — with each step's content indented 42px.
  */
 function Step({ n, last = false, children }: { n: number; last?: boolean; children: React.ReactNode }) {
-  const { theme } = useTheme();
+  const theme = cardColors(useTheme().theme);
   const c = theme.c;
   return (
     <View style={{ paddingLeft: 42, paddingBottom: last ? 0 : 18 }}>
@@ -66,7 +66,7 @@ function useMood(date: string) {
  * feelings, Another prompt, and the reflection saved on the same check-in.
  */
 export function MoodCard({ date }: { date: string }) {
-  const { theme } = useTheme();
+  const theme = cardColors(useTheme().theme);
   const c = theme.c;
   const mood = useMood(date);
   const [, feelingLibrary] = useModule(stores.feelings);
@@ -134,7 +134,7 @@ export function MoodCard({ date }: { date: string }) {
 }
 
 function MoodWhy({ date, mood, feelings }: { date: string; mood: ReturnType<typeof useMood>; feelings: string[] }) {
-  const { theme } = useTheme();
+  const theme = cardColors(useTheme().theme);
   const c = theme.c;
   const { record, period, snapshot, update } = mood;
   const [turn, setTurn] = useState(0);
@@ -170,7 +170,7 @@ type Anchor = { x: number; y: number; w: number; h: number };
  * and a footer with + Create "…" and Done. It opens below the button, or above it when there is more room there.
  */
 function InfluencePanel({ anchor, onClose, influences, chosen, onToggle, onCreate }: { anchor: Anchor | null; onClose: () => void; influences: { id: string; name: string }[]; chosen: string[]; onToggle: (id: string) => void; onCreate: (name: string) => Promise<void> }) {
-  const { theme } = useTheme();
+  const theme = cardColors(useTheme().theme);
   const c = theme.c;
   const win = useWindowDimensions(), insets = useSafeAreaInsets();
   const [query, setQuery] = useState(''), [error, setError] = useState(''), [creating, setCreating] = useState(false), [height, setHeight] = useState(0), [keyboard, setKeyboard] = useState(0);

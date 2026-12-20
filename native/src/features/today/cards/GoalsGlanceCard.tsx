@@ -10,7 +10,7 @@ import { stores, useModule } from '@native/data/stores';
 import { useProfile } from '@native/data/session';
 import { supabase } from '@native/lib/supabase';
 import { PREVIEW } from '@native/data/preview';
-import { useTheme } from '@native/theme/ThemeProvider';
+import { cardColors, useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
 import { CardHeading, DailyCard, GhostButton } from '../DailyCard';
 
@@ -34,7 +34,7 @@ function useDailyGoalsPreference(enabled: boolean) {
  * Insights preference allows it; reads the same records and logs nothing.
  */
 export function GoalsGlanceCard({ date, today }: { date: string; today: string }) {
-  const { theme } = useTheme();
+  const theme = cardColors(useTheme().theme);
   const c = theme.c;
   const profile = useProfile();
   const [view] = useModule(stores.wellness);

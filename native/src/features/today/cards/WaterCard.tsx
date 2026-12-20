@@ -10,7 +10,7 @@ import { Sheet } from '@native/components/Screen';
 import { AchievementBadge } from '@native/components/AchievementStar';
 import { MuseButton, TOUCH, mixColor, rem, webRadius } from '@native/components/MusePrimitives';
 import { stores, useModule } from '@native/data/stores';
-import { useTheme } from '@native/theme/ThemeProvider';
+import { cardColors, useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
 import { CardHeading, DailyCard, GhostButton } from '../DailyCard';
 
@@ -23,7 +23,7 @@ type Editor = 'add' | 'edit' | 'goal' | 'manage' | null;
  * the goal and quick-add amounts. Same Wellness store and actions as Muse Web.
  */
 export function WaterCard({ date }: { date: string }) {
-  const { theme } = useTheme();
+  const theme = cardColors(useTheme().theme);
   const c = theme.c;
   const [view, store] = useModule(stores.wellness);
   const state = view.state;
@@ -105,7 +105,7 @@ const field = (c: { divider: string; surfaceSubtle: string; text: string }) => (
 
 /** WaterAmountForm: add a custom amount, set today's total, or change the goal. */
 function AmountSheet({ mode, unit, initial, onApply, onClose }: { mode: 'add' | 'edit' | 'goal' | null; unit: string; initial: number; onApply: (n: number) => string | null; onClose: () => void }) {
-  const { theme } = useTheme();
+  const theme = cardColors(useTheme().theme);
   const [value, setValue] = useState(''), [error, setError] = useState('');
   useEffect(() => { if (mode) { setValue(mode === 'add' ? '' : String(initial)); setError(''); } }, [mode, initial]);
   const submit = () => { const n = Number(value); if (value === '' || !Number.isFinite(n) || n < 0) { setError('Enter an amount.'); return; } const e = onApply(n); if (e) setError(e); };
@@ -120,7 +120,7 @@ function AmountSheet({ mode, unit, initial, onApply, onClose }: { mode: 'add' | 
 
 /** WaterManager: the daily goal and each quick-add amount; positive and distinct. */
 function ManageSheet({ visible, goal, quickAdds, unit, onSave, onClose }: { visible: boolean; goal: number; quickAdds: readonly number[]; unit: string; onSave: (g: number, a: number[]) => void; onClose: () => void }) {
-  const { theme } = useTheme();
+  const theme = cardColors(useTheme().theme);
   const [target, setTarget] = useState(String(goal)), [amounts, setAmounts] = useState(quickAdds.map(String)), [error, setError] = useState('');
   useEffect(() => { if (visible) { setTarget(String(goal)); setAmounts(quickAdds.map(String)); setError(''); } }, [visible, goal, quickAdds]);
   const save = () => {

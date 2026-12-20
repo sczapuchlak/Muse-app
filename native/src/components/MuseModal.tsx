@@ -7,7 +7,7 @@ import { tap } from './Controls';
 import { recordTouch } from './touchAnchor';
 import { Backdrop } from './Backdrop';
 import { MuseButton, rem, webRadius } from './MusePrimitives';
-import { useTheme } from '@native/theme/ThemeProvider';
+import { CardColors, cardColors, useTheme } from '@native/theme/ThemeProvider';
 import { withAlpha } from '@native/theme/ink';
 import { fonts } from '@native/theme/tokens';
 
@@ -20,8 +20,8 @@ import { fonts } from '@native/theme/tokens';
  * footer: Cancel and the primary action.
  */
 export function MuseModal({ visible, title, onClose, children, onDone, doneLabel = 'Save', doneDisabled, cancelLabel = 'Cancel', scrollEnabled = true, size = 'auto', footer, extraAction }: { visible: boolean; title?: string; onClose: () => void; children: React.ReactNode; onDone?: () => void; doneLabel?: string; doneDisabled?: boolean; cancelLabel?: string; scrollEnabled?: boolean; size?: 'auto' | 'tall'; /** a secondary button between Cancel and the primary action */ extraAction?: { label: string; onPress: () => void }; footer?: React.ReactNode }) {
-  const { theme } = useTheme();
-  const c = theme.c;
+  const { theme: page } = useTheme();
+  const theme = cardColors(page), c = theme.c;
   const win = useWindowDimensions(), insets = useSafeAreaInsets();
   const maxHeight = win.height - 24 - insets.top - insets.bottom;
   const tall = size === 'tall';
@@ -30,6 +30,7 @@ export function MuseModal({ visible, title, onClose, children, onDone, doneLabel
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={{ flex: 1, paddingTop: insets.top + 12, paddingBottom: tall ? 8 + insets.bottom : insets.bottom + 12, paddingHorizontal: 8, justifyContent: tall ? 'flex-end' : 'center' }}>
           <Backdrop label={`Close ${title ?? 'dialog'}`} onPress={onClose} />
+          <CardColors>
           <View accessibilityViewIsModal onStartShouldSetResponderCapture={recordTouch} style={{ width: '100%', maxHeight: tall ? undefined : maxHeight, height: tall ? Math.min(win.height * 0.9, maxHeight) : undefined, padding: 16, borderRadius: webRadius.card, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceRaised, shadowColor: '#000', shadowOpacity: theme.dark ? 0.45 : 0.18, shadowRadius: 24, shadowOffset: { width: 0, height: 12 }, elevation: 10 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 16, marginBottom: 16 }}>
               {title ? <Text accessibilityRole="header" numberOfLines={2} style={{ flex: 1, minWidth: 0, fontFamily: fonts.uiSemibold, fontSize: rem(1.05), color: c.text }}>{title}</Text> : null}
@@ -50,6 +51,7 @@ export function MuseModal({ visible, title, onClose, children, onDone, doneLabel
               </View>
             ) : footer ? <View style={{ paddingTop: 16 }}>{footer}</View> : null}
           </View>
+          </CardColors>
         </View>
       </KeyboardAvoidingView>
     </Modal>

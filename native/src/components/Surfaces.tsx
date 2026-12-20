@@ -4,7 +4,7 @@ import { Image } from 'expo-image';
 import { CssGradient } from './CssGradient';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Defs, RadialGradient, Rect, Stop, Path } from 'react-native-svg';
-import { useTheme } from '@native/theme/ThemeProvider';
+import { CardColors, useTheme } from '@native/theme/ThemeProvider';
 import { layout, radius } from '@native/theme/tokens';
 import { InCard, useInk } from '@native/theme/ink';
 
@@ -77,7 +77,7 @@ type CardProps = {
 export function Card({ children, style, pad = layout.cardPad, edge = 'gradient', onPress, accessibilityLabel }: CardProps) {
   const { theme } = useTheme();
   const inner = (
-    <View style={{ backgroundColor: theme.c.surface, borderRadius: radius.lg - 1, padding: pad }}><InCard.Provider value>{children}</InCard.Provider></View>
+    <View style={{ backgroundColor: theme.c.surface, borderRadius: radius.lg - 1, padding: pad }}><CardColors><InCard.Provider value>{children}</InCard.Provider></CardColors></View>
   );
   const shell = edge === 'gradient' ? (
     <LinearGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={[{ borderRadius: radius.lg, padding: 1 }, shadow(theme.dark), style]}>
