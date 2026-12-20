@@ -7,7 +7,7 @@ import { changeEmojiDraft } from '@/lib/daily-expression';
 import { Text } from './Text';
 import { Icon } from './Icon';
 import { tap } from './Controls';
-import { Sheet } from './Screen';
+import { GlassPopover } from './GlassPopover';
 import { ChoiceMenu, rem, webRadius } from './MusePrimitives';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
@@ -40,9 +40,10 @@ export function ThreeEmojiField({ values, onChange, label = 'Book in Three Emoji
         style={({ pressed }) => ({ alignSelf: 'flex-start', minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, borderRadius: webRadius.control, borderWidth: 1, borderColor: pressed ? c.selectedBorder : c.border, backgroundColor: c.surfaceControl })}>
         {values.length ? values.map((v, i) => <Text key={i} style={{ fontSize: 24, lineHeight: 30 }}>{v}</Text>) : <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.86), color: c.text }}>Choose up to three emojis</Text>}
       </Pressable>
-      <Sheet popover visible={open} title={label} onClose={() => setOpen(false)} onDone={() => setOpen(false)} doneLabel="Done">
+      {/* Pinned to the top so the search keyboard never covers it (her Dec 20 ask). */}
+      <GlassPopover placement="top" visible={open} title={label} onClose={() => setOpen(false)} onDone={() => setOpen(false)} doneLabel="Done">
         {open ? <EmojiResults values={values} onChange={onChange} /> : null}
-      </Sheet>
+      </GlassPopover>
     </View>
   );
 }

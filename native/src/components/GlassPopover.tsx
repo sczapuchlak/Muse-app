@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BlurView } from 'expo-blur';
 import { Text } from './Text';
@@ -19,7 +19,7 @@ import { placePopover, popoverBounds } from '@/lib/popover-layout';
  * The trigger is the last tap (touchAnchor), so callers don't need to measure.
  * Her Dec 18 ask: every popover and dropdown blurs and dims the page behind it (the web's have no backdrop).
  */
-export function GlassPopover({ visible, title, onClose, children, bare, onDone, doneLabel = 'Save', doneDisabled, scrollEnabled = true, blurBehind = true }: { /** her Dec 10 ask for Notifications: blur and dim the page behind the panel so it doesn't blend in */ blurBehind?: boolean; visible: boolean; title?: string; onClose: () => void; children: React.ReactNode; bare?: boolean; onDone?: () => void; doneLabel?: string; doneDisabled?: boolean; scrollEnabled?: boolean }) {
+export function GlassPopover({ visible, title, onClose, children, bare, onDone, doneLabel = 'Save', doneDisabled, scrollEnabled = true, blurBehind = true, placement = 'anchor' }: { /** 'top': pinned under the status bar and kept above the keyboard (pickers with a search box). */ placement?: 'anchor' | 'top'; /** her Dec 10 ask for Notifications: blur and dim the page behind the panel so it doesn't blend in */ blurBehind?: boolean; visible: boolean; title?: string; onClose: () => void; children: React.ReactNode; bare?: boolean; onDone?: () => void; doneLabel?: string; doneDisabled?: boolean; scrollEnabled?: boolean }) {
   const { theme } = useTheme();
   const c = theme.c;
   const win = useWindowDimensions(), insets = useSafeAreaInsets();
@@ -31,14 +31,17 @@ export function GlassPopover({ visible, title, onClose, children, bare, onDone, 
   // the tap sits mid-trigger: treat the trigger as a 40px row around it
   const y = anchor?.y ?? 0, box = { left: 12, right: win.width - 12, top: y - 20, bottom: y + 20 };
   const place = placePopover(box, bounds, win.width, Math.max(height, 1), 'start');
-  const maxHeight = Math.min(560, place.maxHeight);
+  const [kb, setKb] = useState(0);
+  useEffect(() => { if (placement !== 'top' || !visible) return; const a = Keyboard.addListener('keyboardWillShow', (e) => setKb(e.endCoordinates.height)), b = Keyboard.addListener('keyboardWillHide', () => setKb(0)); return () => { a.remove(); b.remove(); }; }, [placement, visible]);
+  const top = placement === 'top' ? insets.top + 8 : place.top;
+  const maxHeight = placement === 'top' ? Math.max(200, win.height - top - (kb ? kb + 8 : insets.bottom + 12)) : Math.min(560, place.maxHeight);
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         {blurBehind ? <BlurView pointerEvents="none" intensity={28} tint={theme.dark ? 'dark' : 'light'} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: theme.dark ? 'rgba(0,0,0,.28)' : 'rgba(30,20,40,.14)' }} /> : null}
         <Pressable accessibilityLabel={`Close ${title ?? 'menu'}`} onPress={onClose} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
         <View accessibilityViewIsModal onStartShouldSetResponderCapture={recordTouch} onLayout={(e) => { const h = e.nativeEvent.layout.height; if (Math.abs(h - height) > 1 && h < maxHeight + 2) setHeight(h); }}
-          style={{ position: 'absolute', left: bounds.left, width: bounds.right - bounds.left, top: height ? place.top : -10000, maxHeight, padding: 16, borderRadius: 16, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceRaised, shadowColor: '#000', shadowOpacity: theme.dark ? 0.45 : 0.16, shadowRadius: 22, shadowOffset: { width: 0, height: 10 }, elevation: 8, overflow: 'hidden' }}>
+          style={{ position: 'absolute', left: bounds.left, width: bounds.right - bounds.left, top: height || placement === 'top' ? top : -10000, maxHeight, padding: 16, borderRadius: 16, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceRaised, shadowColor: '#000', shadowOpacity: theme.dark ? 0.45 : 0.16, shadowRadius: 22, shadowOffset: { width: 0, height: 10 }, elevation: 8, overflow: 'hidden' }}>
           {!bare ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 8 }}>
               <Text numberOfLines={1} style={{ flex: 1, minWidth: 0, fontFamily: fonts.ui, fontSize: rem(0.72), color: c.muted }}>{title}</Text>
