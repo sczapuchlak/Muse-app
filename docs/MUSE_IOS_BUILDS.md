@@ -11,7 +11,7 @@ Personal app (Stephanie, 2026-12-18). One codebase (`native/`), one Expo project
 | Expo Go on the laptop | Expo Go's own | whatever `native/.env.local` says (Staging) | none |
 | Muse Production web | `hellomuse.life` | Production | n/a |
 | Muse Staging web | `muse-staging-khaki.vercel.app` | Staging | n/a |
-| **Muse Original** web | `muse-original.vercel.app` (behind Vercel sign-in) | Production | frozen |
+| **Muse Original** web | `https://original.hellomuse.life` (Vercel project `muse-original`, no Git connection; built from tag `muse-original`; sign in with "Email me a code") | Production (public keys only: no AI, Google sync or book search) | frozen |
 
 The two apps have different bundle identifiers, so both can sit on the iPhone at once.
 
