@@ -62,7 +62,7 @@ function Wash({ w, h, primary, secondary }: { w: number; h: number; primary: str
 
 function NavBtn({ label, glyph, disabled, onPress, height = 44 }: { label: string; glyph: string; disabled?: boolean; onPress: () => void; height?: number }) {
   const { theme } = useTheme();
-  return <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={disabled} onPress={onPress} style={{ width: 32, height, borderRadius: 10, borderWidth: 1, borderColor: theme.c.border, backgroundColor: 'rgba(255,255,255,0.55)', alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.4 : 1 }}>
+  return <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={disabled} onPress={onPress} style={{ width: 32, height, borderRadius: 10, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceControl, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.4 : 1 }}>
     <Text style={{ fontFamily: fonts.ui, fontSize: 17.6, lineHeight: 26.4, color: theme.c.cardInk }}>{glyph}</Text>
   </Pressable>;
 }

@@ -76,7 +76,7 @@ export function SessionHistory({ sessions, books, onEdit, onDelete }: { sessions
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
             <ChoiceMenu label="Book" value={bookId} options={bookOptions} onSelect={(id) => { setBookId(id); setLimit(PAGE); }} style={{ maxWidth: 170 }} />
-            <Pressable accessibilityRole="button" accessibilityState={{ expanded: datesOpen }} onPress={() => setDatesOpen(!datesOpen)} style={{ height: 40, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, borderRadius: 999, ...pill, backgroundColor: 'rgba(255,255,255,0.55)' }}>
+            <Pressable accessibilityRole="button" accessibilityState={{ expanded: datesOpen }} onPress={() => setDatesOpen(!datesOpen)} style={{ height: 40, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, borderRadius: 999, ...pill, backgroundColor: c.surfaceControl }}>
               <Text style={{ fontSize: 15 }}>📅</Text><Text style={{ fontFamily: fonts.ui, fontSize: 13.76, color: c.cardInk }}>{from || to ? `${from ? dateLabel(from) : 'Start'} – ${to ? dateLabel(to) : 'today'}` : 'Dates'}</Text>
             </Pressable>
           </View>
@@ -89,7 +89,7 @@ export function SessionHistory({ sessions, books, onEdit, onDelete }: { sessions
         {!sessions.length ? <Text style={{ fontFamily: fonts.ui, fontSize: 14, color: c.cardMuted }}>Saved sessions will be listed here.</Text> : !rows.length ? <Text style={{ fontFamily: fonts.ui, fontSize: 14, color: c.cardMuted }}>No sessions match these filters.</Text> : (
           <View style={{ gap: 8 }}>
             {rows.slice(limit - PAGE, limit).map((s) => { const d = new Date(`${s.date}T12:00:00Z`); const book = books.find((b) => b.id === s.bookId); return (
-              <View key={s.id} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10, paddingVertical: 8, paddingHorizontal: 10, borderRadius: 15, ...pill, backgroundColor: 'rgba(255,255,255,0.86)' }}>
+              <View key={s.id} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10, paddingVertical: 8, paddingHorizontal: 10, borderRadius: 15, ...pill, backgroundColor: c.surfaceSubtle }}>
                 {/* Production's .muse-history-date: 160deg aqua→primary wash (her call: every session, logged ones too) */}
                 <LinearGradient colors={[mixColor(c.secondary, 0.22), mixColor(c.primary, 0.16)]} start={{ x: 0.33, y: 0 }} end={{ x: 0.67, y: 1 }} style={{ width: 42, height: 48, borderRadius: 11, alignItems: 'center', justifyContent: 'center' }}>
                   <Text style={{ fontFamily: fonts.uiBold, fontSize: 9.6, lineHeight: 14.4, letterSpacing: 0.8, textTransform: 'uppercase', color: c.cardMuted }}>{new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'UTC' }).format(d)}</Text>
@@ -108,7 +108,7 @@ export function SessionHistory({ sessions, books, onEdit, onDelete }: { sessions
                     <Pressable accessibilityRole="button" onPress={() => { setMenu(null); onDelete(s); }} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingHorizontal: 10, borderRadius: 10, ...pill, backgroundColor: c.surfaceControl }}><Icon name="trash" size={15} color={c.cardInk} /><Text style={{ fontSize: 13, color: c.cardInk }}>Delete</Text></Pressable>
                   </View> : null}
                 </View>
-                <Pressable accessibilityRole="button" accessibilityLabel={`Session ${dateLabel(s.date)} ${title(s.bookId)}: edit or delete`} onPress={() => setMenu(menu === s.id ? null : s.id)} style={{ width: 34, height: 34, borderRadius: 17, ...pill, backgroundColor: 'rgba(255,255,255,0.55)', alignItems: 'center', justifyContent: 'center' }}>
+                <Pressable accessibilityRole="button" accessibilityLabel={`Session ${dateLabel(s.date)} ${title(s.bookId)}: edit or delete`} onPress={() => setMenu(menu === s.id ? null : s.id)} style={{ width: 34, height: 34, borderRadius: 17, ...pill, backgroundColor: c.surfaceControl, alignItems: 'center', justifyContent: 'center' }}>
                   <Text style={{ fontSize: 17.6, lineHeight: 18, color: c.cardInk }}>⋯</Text>
                 </Pressable>
               </View>); })}
@@ -116,7 +116,7 @@ export function SessionHistory({ sessions, books, onEdit, onDelete }: { sessions
         )}
         {rows.length > PAGE ? <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 7 }}>
           <Text style={{ marginRight: 4, fontFamily: fonts.uiSemibold, fontSize: 11.52, color: c.cardMuted, fontVariant: ['tabular-nums'] }}>{limit - PAGE + 1}–{Math.min(rows.length, limit)} of {rows.length}</Text>
-          {[-1, 1].map((dir) => { const off = dir < 0 ? limit <= PAGE : limit >= rows.length; return <Pressable key={dir} accessibilityRole="button" accessibilityLabel={dir < 0 ? 'Newer sessions' : 'Older sessions'} disabled={off} onPress={() => setLimit(limit + dir * PAGE)} style={{ width: 32, height: 32, borderRadius: 10, ...pill, backgroundColor: 'rgba(255,255,255,0.55)', alignItems: 'center', justifyContent: 'center', opacity: off ? 0.45 : 1 }}>
+          {[-1, 1].map((dir) => { const off = dir < 0 ? limit <= PAGE : limit >= rows.length; return <Pressable key={dir} accessibilityRole="button" accessibilityLabel={dir < 0 ? 'Newer sessions' : 'Older sessions'} disabled={off} onPress={() => setLimit(limit + dir * PAGE)} style={{ width: 32, height: 32, borderRadius: 10, ...pill, backgroundColor: c.surfaceControl, alignItems: 'center', justifyContent: 'center', opacity: off ? 0.45 : 1 }}>
             <View style={{ transform: [{ rotate: dir < 0 ? '90deg' : '-90deg' }] }}><Icon name="chevron" size={15} color={c.cardInk} /></View>
           </Pressable>; })}
         </View> : null}

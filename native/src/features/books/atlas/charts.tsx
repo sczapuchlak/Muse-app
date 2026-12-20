@@ -112,7 +112,7 @@ export function BooksAMonth({ books, year, onOpenBook, width }: { books: Book[];
   const months = monthsOf(year), best = Math.max(0, ...months.map((m) => events.filter((e) => e.completion.finishedOn.startsWith(m)).length));
   return (
     <ChartPanel title="Books a month" sub={`${year} · ${events.length} finished`} width={width}
-      right={events.length ? <Pressable accessibilityRole="button" onPress={() => setAllBooks(true)} style={{ paddingVertical: 4, paddingHorizontal: 10, borderRadius: 999, borderWidth: 1, borderColor: c.border, backgroundColor: 'rgba(255,255,255,0.55)' }}><Text style={{ fontFamily: fonts.ui, fontSize: 14, color: c.cardInk }}>See all</Text></Pressable> : null}>
+      right={events.length ? <Pressable accessibilityRole="button" onPress={() => setAllBooks(true)} style={{ paddingVertical: 4, paddingHorizontal: 10, borderRadius: 999, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceControl }}><Text style={{ fontFamily: fonts.ui, fontSize: 14, color: c.cardInk }}>See all</Text></Pressable> : null}>
       {!events.length ? <Text style={{ fontFamily: fonts.ui, fontSize: 14, color: c.cardMuted }}>Books you finish in {year} gather here, month by month.</Text> : (
         <View accessibilityLabel={`Books finished each month of ${year}`} style={{ height: 132, flexDirection: 'row', alignItems: 'flex-end' }}>
           <LinearGradient colors={[c.secondary, c.primary]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ position: 'absolute', left: '4%', right: '4%', bottom: 23.5, height: 2, borderRadius: 2 }} />

@@ -93,14 +93,17 @@ export function MonthShelf({ books, today, onOpenBook, fixedYear, onMonth, title
     {!events.length ? <Muted>Nothing finished in {year} yet.</Muted> : <>
       <Muted>{events.length} {events.length === 1 ? 'book' : 'books'} finished{most > 0 ? ` · best month: ${monthName(months[counts.indexOf(most)]!)}, ${most}` : ''}</Muted>
       <View accessibilityLabel={`Books finished each month of ${year}`} style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 14 }}>
-        {months.map((m, k) => { const list = events.filter((e) => e.completion.finishedOn?.startsWith(m)), shown = list.slice(-4);
+        {months.map((m, k) => { const list = events.filter((e) => e.completion.finishedOn?.startsWith(m)), shown = list.slice(-3), more = list.length - shown.length; // three covers a month; the rest behind +N (her Dec 20 ask)
           return <View key={m} style={{ width: `${100 / 6}%`, paddingHorizontal: 3, alignItems: 'center', justifyContent: 'flex-end', gap: 2 }}>
             <View style={{ width: '100%', maxWidth: 48, minHeight: 44, justifyContent: 'flex-end', gap: 3, paddingBottom: 4 }}>
-              {list.length > shown.length ? <View style={{ alignSelf: 'center', paddingHorizontal: 7, paddingVertical: 1, borderRadius: 999, backgroundColor: mixColor(c.primary, 0.18) }}><Text style={{ fontFamily: fonts.uiBold, fontSize: 11, color: c.text }}>+{list.length - shown.length}</Text></View> : null}
               {shown.map((e, i) => <Pressable key={`${e.book.id}-${i}`} accessibilityRole="button" accessibilityLabel={e.book.title} onPress={() => onOpenBook?.(e.book.id)}
                 style={{ width: '100%', aspectRatio: 2 / 3, borderTopLeftRadius: 3, borderBottomLeftRadius: 3, borderTopRightRadius: 5, borderBottomRightRadius: 5, overflow: 'hidden', shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 2.5, shadowOffset: { width: 1, height: 2 } }}>
                 <FillCover book={e.book} />
                 {isFavoriteRead(e.book, e.completion) ? <View style={{ position: 'absolute', right: 2, top: 2, width: 13, height: 13, borderRadius: 7, backgroundColor: c.primary, alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.4, shadowRadius: 1.5, shadowOffset: { width: 0, height: 1 } }}><HeartGlyph size={8} color="#ffffff" /></View> : null}
+                {i === 0 && more > 0 ? <Pressable accessibilityRole="button" accessibilityLabel={`${more} more finished in ${monthName(m)}. Show all`} hitSlop={8} onPress={() => onMonth?.(m)}
+                  style={{ position: 'absolute', top: 2, left: 2, paddingHorizontal: 6, paddingVertical: 1, borderRadius: 999, backgroundColor: c.primary, shadowColor: '#000', shadowOpacity: 0.45, shadowRadius: 2, shadowOffset: { width: 0, height: 1 } }}>
+                  <Text style={{ fontFamily: fonts.uiBold, fontSize: 10.5, lineHeight: 14, color: '#ffffff' }}>+{more}</Text>
+                </Pressable> : null}
               </Pressable>)}
             </View>
             {onMonth && counts[k] ? <Pressable accessibilityRole="button" accessibilityLabel={`${monthName(m)} ${year}: ${counts[k]} finished. Show the books`} hitSlop={6} onPress={() => onMonth(m)} style={{ marginTop: 6, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 999, backgroundColor: mixColor(c.primary, 0.16) }}><Text style={{ fontFamily: fonts.uiBold, fontSize: 11.52, lineHeight: 17.28, color: c.text }}>{shortMonth(m)}</Text></Pressable> : <Text style={{ marginTop: 6, fontFamily: fonts.ui, fontSize: 10.56, lineHeight: 15.84, color: c.muted }}>{shortMonth(m)}</Text>}

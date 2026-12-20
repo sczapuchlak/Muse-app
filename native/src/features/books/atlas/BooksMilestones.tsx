@@ -66,7 +66,7 @@ export function BooksMilestones({ books, sessions, range, label, onOpenBook, tod
     <Panel title="Book superlatives" gap={10} right={<Text style={{ fontSize: 11.52, lineHeight: 17.28, color: c.muted }}>{plural(sup.finishedBooks, 'book')} finished {label}</Text>}>
       {/* .muse-sup-feature: a soft primary glow from the top-left corner behind the cover and its tag. */}
       <Pressable accessibilityRole={sup.longest ? 'button' : undefined} disabled={!sup.longest} onPress={() => sup.longest && onOpenBook?.(sup.longest.book.id)}
-        style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 12, borderRadius: 18, borderWidth: 1, borderColor: mixColor(c.primary, 0.55, c.border), backgroundColor: 'rgba(255,255,255,.32)', overflow: 'hidden' }}>
+        style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 12, borderRadius: 18, borderWidth: 1, borderColor: mixColor(c.primary, 0.55, c.border), backgroundColor: c.surfaceSubtle, overflow: 'hidden' }}>
         <CssGradient css={`radial-gradient(90% 120% at 0% 0%, ${mixColor(c.primary, 0.18, 'transparent')}, transparent 70%)`} style={{ position: 'absolute', inset: 0 }} />
         {sup.longest ? <View style={{ borderTopLeftRadius: 3, borderBottomLeftRadius: 3, borderTopRightRadius: 7, borderBottomRightRadius: 7, boxShadow: '3px 6px 16px rgba(0,0,0,.35)' }}><BookCover book={sup.longest.book} width={78} radius={5} /></View> : null}
         <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
