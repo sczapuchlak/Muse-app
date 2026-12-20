@@ -9,7 +9,6 @@ import type { ReadingGoal, ReadingSession } from '@/lib/whimsy/models';
 import { saveWhimsyRecord, deleteWhimsyRecord } from '@/lib/whimsy/persistence';
 import { challengeFor } from '@/lib/whimsy/reading-challenge';
 import { activeDailyGoal, withTarget, DAILY_PRESETS } from '@/lib/whimsy/daily-goal';
-import { MuseDrawer } from '@native/components/MuseDrawer';
 import { MuseModal } from '@native/components/MuseModal';
 import { DateField, TimeField } from '@native/components/DateField';
 import { localReadingInstant } from '@/lib/whimsy/books';
@@ -90,7 +89,7 @@ export function GoalSheet({ visible, goals, today, initial = 'ideas', onClose, o
   const tf = (t: Kind) => (t === 'year' ? 'Year' : t === 'month' ? 'Month' : 'Every day');
   const ideas = goalIdeas(today, plannedNow);
   return (
-    <MuseDrawer compact visible={visible} title={editing ? 'Edit goal' : 'New goal'} onClose={onClose}>
+    <MuseModal visible={visible} title={editing ? 'Edit goal' : 'New goal'} onClose={onClose}>
       {!draft ? (
         <>
           <View><Text style={{ fontFamily: fonts.editorial, fontSize: rem(1.4), color: c.text }}>Start from an idea</Text><Text style={{ fontFamily: fonts.ui, fontSize: rem(0.88), color: c.muted, marginTop: 2 }}>You can edit these</Text></View>
@@ -133,7 +132,7 @@ export function GoalSheet({ visible, goals, today, initial = 'ideas', onClose, o
           </View>
         </View>
       )}
-    </MuseDrawer>
+    </MuseModal>
   );
 }
 
@@ -221,7 +220,7 @@ export function DailyGoalSheet({ goals, today, onClose, onSaved }: { goals: Read
     finally { setBusy(false); }
   }
   return (
-    <MuseDrawer compact visible title="Daily reading goal" onClose={onClose}>
+    <MuseModal visible title="Daily reading goal" onClose={onClose}>
       <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.86), lineHeight: rem(0.86) * 1.45, color: c.muted }}>How many minutes would feel good most days? Time comes from your saved sessions. Past days keep the goal they had.</Text>
       <View accessibilityLabel="Minutes per day" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {DAILY_PRESETS.map((n) => { const on = customNumber === null && value === n; return (
@@ -243,7 +242,7 @@ export function DailyGoalSheet({ goals, today, onClose, onSaved }: { goals: Read
         <MuseButton label="Cancel" style={{ paddingHorizontal: 18 }} onPress={onClose} />
         {existing ? <Pressable accessibilityRole="button" disabled={busy} onPress={() => void remove()} style={{ paddingHorizontal: 6, minHeight: 44, justifyContent: 'center' }}><Text style={{ fontFamily: fonts.uiSemibold, fontSize: rem(0.84), color: c.primary }}>Remove daily goal</Text></Pressable> : null}
       </View>
-    </MuseDrawer>
+    </MuseModal>
   );
 }
 

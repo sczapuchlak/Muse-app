@@ -16,7 +16,7 @@ import { Icon, type IconName } from '@native/components/Icon';
 import { Button, Field, tap } from '@native/components/Controls';
 import { ChoiceMenu, MuseButton, mixColor } from '@native/components/MusePrimitives';
 import { LinearGradient } from 'expo-linear-gradient';
-import { MuseDrawer } from '@native/components/MuseDrawer';
+import { MuseModal } from '@native/components/MuseModal';
 import { DateField } from '@native/components/DateField';
 import { Empty } from '@native/components/Feedback';
 import { useTheme } from '@native/theme/ThemeProvider';
@@ -484,7 +484,7 @@ export function Library({ records, today, onAdd }: { records: WhimsyRecords; tod
         </View>
       ) : null}
 
-      <MuseDrawer visible={filtersOpen} title="Filters" onClose={() => setFiltersOpen(false)} doneLabel={`Show ${filtered.length.toLocaleString()}`} onDone={() => setFiltersOpen(false)}>
+      <MuseModal visible={filtersOpen} title="Filters" onClose={() => setFiltersOpen(false)} doneLabel={`Show ${filtered.length.toLocaleString()}`} onDone={() => setFiltersOpen(false)}>
         <Text variant="eyebrow" tone="muted">Show</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           <Pill label="All books" count={bookCount} on={!statusFilter && !favoriteOnly} onPress={() => { setStatusFilter(''); setFavoriteOnly(false); }} lead={<Icon name="openbook" size={14} />} />
@@ -504,7 +504,7 @@ export function Library({ records, today, onAdd }: { records: WhimsyRecords; tod
           <View style={{ flex: 1 }}><DateField label="Finished on or after" optional emptyLabel="Any date" value={completedAfter || undefined} onChange={(v) => setCompletedAfter(v ?? '')} /></View>
         </View>
         <Button kind="secondary" label="Clear all" disabled={!activeCount && !search} onPress={clearFilters} />
-      </MuseDrawer>
+      </MuseModal>
 
       <AddToPlanSheet visible={planOpen} books={items.filter((i) => selectedIds.includes(i.id)).map((i) => ({ id: i.id, title: i.title }))} today={today} onClose={() => { setPlanOpen(false); setSelecting(false); setSelectedIds([]); }} />
     </LinearGradient>
@@ -533,7 +533,7 @@ export function BooksSettingsSheet({ visible, onClose, records, reload }: { visi
     try { await savePrefsNow(draft); onClose(); } catch (e) { setPrefError(e instanceof Error ? e.message : 'Preferences could not be saved.'); } finally { setPrefBusy(false); }
   }
   return (
-      <MuseDrawer visible={visible} title="Settings" onClose={onClose} doneLabel={prefBusy ? 'Saving…' : 'Save'} doneDisabled={prefBusy} onDone={() => void savePrefs()}>
+      <MuseModal visible={visible} title="Settings" onClose={onClose} doneLabel={prefBusy ? 'Saving…' : 'Save'} doneDisabled={prefBusy} onDone={() => void savePrefs()}>
         <Text variant="section">Library</Text>
         <View style={{ gap: 4 }}><Text variant="meta" tone="muted">Cover size</Text><ChoiceMenu label="Default cover size" value={draft.density} options={densityChoices.map(([id, label]) => ({ id, label }))} onSelect={(id) => setDraft({ ...draft, density: id })} /></View>
         <Text variant="section">Books</Text>
@@ -543,7 +543,7 @@ export function BooksSettingsSheet({ visible, onClose, records, reload }: { visi
         </View>
         <View style={{ gap: 2 }}><Text variant="heading">Import, export & reading data</Text><Text variant="meta" tone="muted">Goodreads and CSV import, a full library export, and import history. File import and export open in Muse on the web (they need the file picker and server import).</Text></View>
         {prefError ? <Text variant="meta" color={theme.c.moodRed}>{prefError}</Text> : null}
-      </MuseDrawer>
+      </MuseModal>
   );
 }
 

@@ -11,7 +11,7 @@ import { fullBookRecord } from '@/lib/books/finish';
 import { acceptableRating } from '@/lib/books/completion';
 import { BOOK_STATUS_ORDER, BOOK_STATUS_SHORT } from '@/lib/books/status';
 import { metadataSource, type BookCandidate } from '@/lib/books/metadata';
-import { MuseDrawer } from '@native/components/MuseDrawer';
+import { MuseModal } from '@native/components/MuseModal';
 import { Text } from '@native/components/Text';
 import { Button, Chip, Field, Segmented } from '@native/components/Controls';
 import { DateField } from '@native/components/DateField';
@@ -28,9 +28,9 @@ const num = (v: string) => (v.trim() ? Number(v) : undefined);
  */
 export function BookEditor({ book, visible, onClose, onSaved }: { book: Book | null; visible: boolean; onClose: () => void; onSaved: () => void }) {
   return (
-    <MuseDrawer visible={visible} title={book ? 'Edit book' : 'Add a book'} onClose={onClose}>
+    <MuseModal size="tall" visible={visible} title={book ? 'Edit book' : 'Add a book'} onClose={onClose}>
       {visible ? <BookForm book={book} onClose={onClose} onSaved={onSaved} /> : null}
-    </MuseDrawer>
+    </MuseModal>
   );
 }
 

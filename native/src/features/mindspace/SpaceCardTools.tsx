@@ -7,7 +7,7 @@ import { applyLookPreset, cardFromTemplate, lookPresets, presetOf, templateField
 import { Text, type MuseTextProps } from '@native/components/Text';
 import { Icon, IconTile } from '@native/components/Icon';
 import { MuseButton, TOUCH, mixColor, parseColor, rem } from '@native/components/MusePrimitives';
-import { MuseDrawer } from '@native/components/MuseDrawer';
+import { MuseModal } from '@native/components/MuseModal';
 import { Segmented, tap } from '@native/components/Controls';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { accentColor } from '@native/theme/accent';
@@ -157,12 +157,12 @@ export function SaveTemplateButton({ card, open: start, onDone }: { card: CardDa
   return <>
     {start ? null : <MuseButton label="Save as card template" onPress={() => { setName(card.template?.name ?? (card.title || presetOf(card.preset).label)); setDone(''); setOpen(true); }} />}
     {done && !start ? <Text style={{ fontFamily: fonts.ui, fontSize: 13, color: c.success }}>{done}</Text> : null}
-    <MuseDrawer visible={open} title="Save as card template" onClose={() => setOpen(false)} onDone={() => void save()} doneLabel="Save template" doneDisabled={s.busy}>
+    <MuseModal visible={open} title="Save as card template" onClose={() => setOpen(false)} onDone={() => void save()} doneLabel="Save template" doneDisabled={s.busy}>
       <View style={{ gap: 8 }}>
         <Text style={{ fontFamily: fonts.ui, fontSize: 14, color: c.muted }}>Its fields, layout and look are saved, without what you wrote. It appears in Add to this space, in every space.</Text>
         <TextInput accessibilityLabel="Template name" value={name} onChangeText={setName} maxLength={80} placeholder="Template name" placeholderTextColor={c.muted} style={{ minHeight: TOUCH, borderRadius: 12, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceControl, paddingHorizontal: 12, fontFamily: fonts.ui, fontSize: 16, color: c.text }} />
       </View>
-    </MuseDrawer>
+    </MuseModal>
   </>;
 }
 
@@ -174,7 +174,7 @@ export function TemplateManager({ visible, onClose }: { visible: boolean; onClos
   const mine = [...s.cardTemplates].sort((a, b) => a.position - b.position || a.name.localeCompare(b.name));
   const move = (t: CardTemplate, by: -1 | 1) => { const i = mine.indexOf(t), other = mine[i + by]; if (!other) return; void updateCardTemplate(t.id, { position: other.position }).then(() => updateCardTemplate(other.id, { position: t.position })); };
   return (
-    <MuseDrawer visible={visible} title="My card templates" onClose={() => { setEditing(null); setConfirm(null); onClose(); }} cancelLabel="Done">
+    <MuseModal visible={visible} title="My card templates" onClose={() => { setEditing(null); setConfirm(null); onClose(); }} cancelLabel="Done">
       <View style={{ gap: 10 }}>
         <Text style={{ fontFamily: fonts.ui, fontSize: 14, color: c.muted }}>Templates you saved from your own cards. Changing or deleting one never changes cards already made.</Text>
         {!mine.length ? <Text style={{ fontFamily: fonts.ui, fontSize: 14, color: c.text }}>No card templates yet.</Text> : null}
@@ -200,6 +200,6 @@ export function TemplateManager({ visible, onClose }: { visible: boolean; onClos
           </View>
         ); })}
       </View>
-    </MuseDrawer>
+    </MuseModal>
   );
 }

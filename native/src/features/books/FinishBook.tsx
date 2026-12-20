@@ -8,7 +8,7 @@ import { bookPosition } from '@/lib/whimsy/books';
 import { blankRow, completionSummary, isBlankRow, occupiedSegments, placeRowMinutes, suggestedDates, validateDates, validateRows, type DateSource, type RowIssue, type SessionRow } from '@/lib/books/completion';
 import type { ReadingPlan } from '@/lib/books/finish';
 import { dateLabel } from '@/lib/dates';
-import { MuseDrawer } from '@native/components/MuseDrawer';
+import { MuseModal } from '@native/components/MuseModal';
 import { Text } from '@native/components/Text';
 import { Icon } from '@native/components/Icon';
 import { DateField } from '@native/components/DateField';
@@ -142,7 +142,7 @@ export function FinishBook({ book, today, timeZone, busy, error, context, sessio
   const field = { minHeight: 44, paddingHorizontal: 12, borderRadius: webRadius.control, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceControl, color: c.text, fontFamily: fonts.ui, fontSize: 16 };
 
   return (
-    <MuseDrawer visible title={title} onClose={onClose} onDone={() => save(false)} doneDisabled={busy}
+    <MuseModal size="tall" visible title={title} onClose={onClose} onDone={() => save(false)} doneDisabled={busy}
       doneLabel={busy ? 'Saving…' : willFinish ? 'Save as Finished' : parsed.length > 1 ? `Save ${parsed.length} sessions` : 'Save sessions'}
       cancelLabel={context === 'last-page' ? 'Not finished yet' : context === 'timer' ? 'Back to the sitting' : 'Cancel'}
       extraAction={(context === 'shelf' || context === 'last-page') && mode === 'dates' ? { label: 'Skip details', onPress: () => save(true) } : undefined}
@@ -221,6 +221,6 @@ export function FinishBook({ book, today, timeZone, busy, error, context, sessio
       </> : null}
 
       {finishShown.v && willFinish && finishShown.v.slice(0, 7) !== today.slice(0, 7) ? small(`It counts in ${new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${finishShown.v}T12:00:00Z`))}, when you finished it.`) : null}
-    </MuseDrawer>
+    </MuseModal>
   );
 }

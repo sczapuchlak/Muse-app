@@ -17,7 +17,7 @@ import { Linking } from 'react-native';
 import { webOrigin } from '@native/lib/supabase';
 import { IconButton } from '@native/components/Controls';
 import { Screen, Section } from '@native/components/Screen';
-import { MuseDrawer } from '@native/components/MuseDrawer';
+import { MuseModal } from '@native/components/MuseModal';
 import { FinishBook } from './FinishBook';
 import { promptFinish } from './FinishPrompt';
 import { Card, Divider } from '@native/components/Surfaces';
@@ -109,7 +109,7 @@ export function LogSheet({ visible, book, sessions, onClose }: { visible: boolea
       void saveReadingPlan(supabase(), { book, plan, sessions, timeZone: profile.timeZone, today }).then(() => loadBooks(true)).then(() => { setSeveral(false); onClose(); })
         .catch((e: unknown) => { const m = (e as { message?: unknown } | null)?.message; setError(typeof m === 'string' && m ? m : 'Those sessions didn’t save. Nothing was changed.'); }).finally(() => setBusy(false)); }} />;
   return (
-    <MuseDrawer visible={visible} title="Log reading" onClose={onClose} onDone={save} doneLabel={busy ? 'Saving…' : 'Save session'} doneDisabled={busy || (!endPage.trim() && !minutes.trim())}>
+    <MuseModal visible={visible} title="Log reading" onClose={onClose} onDone={save} doneLabel={busy ? 'Saving…' : 'Save session'} doneDisabled={busy || (!endPage.trim() && !minutes.trim())}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
         <Text variant="meta" tone="muted">Starting from page {start}{book.totalPages ? ` of ${book.totalPages}` : ''}.</Text>
         <Pressable accessibilityRole="button" onPress={() => setSeveral(true)} hitSlop={6} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><Icon name="plus" size={14} color={theme.c.primary} /><Text variant="meta" color={theme.c.primary}>Log several sessions at once</Text></Pressable>
@@ -120,6 +120,6 @@ export function LogSheet({ visible, book, sessions, onClose }: { visible: boolea
         <View style={{ flex: 1 }}><Field label="Minutes" keyboardType="number-pad" value={minutes} onChangeText={(t) => setMinutes(t.replace(/\D/g, ''))} /></View>
       </View>
       {error ? <Text variant="meta" tone="urgency">{error}</Text> : null}
-    </MuseDrawer>
+    </MuseModal>
   );
 }

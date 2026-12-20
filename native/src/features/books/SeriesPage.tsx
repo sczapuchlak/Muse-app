@@ -18,7 +18,7 @@ import { Icon } from '@native/components/Icon';
 import { Segmented, tap } from '@native/components/Controls';
 import { ChoiceMenu, MuseButton, TOUCH, mixColor, rem } from '@native/components/MusePrimitives';
 import { OverflowMenu } from '@native/components/OverflowMenu';
-import { MuseDrawer } from '@native/components/MuseDrawer';
+import { MuseModal } from '@native/components/MuseModal';
 import { Empty, Loading } from '@native/components/Feedback';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
@@ -539,7 +539,7 @@ function CorrectInstallments({ visible, series, members, books, onClose }: { vis
     </View>
   ) : null;
   return (
-    <MuseDrawer visible={visible} title="Correct installments" onClose={() => { setForm(null); onClose(); }} cancelLabel="Done">
+    <MuseModal visible={visible} title="Correct installments" onClose={() => { setForm(null); onClose(); }} cancelLabel="Done">
       <View style={{ gap: 10 }}>
         <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.84), color: c.muted }}>Corrections are yours: refreshing from the catalog keeps them.</Text>
         {note ? <Text accessibilityRole="text" style={{ fontFamily: fonts.uiMedium, fontSize: rem(0.84), color: c.success }}>{note}</Text> : null}
@@ -575,6 +575,6 @@ function CorrectInstallments({ visible, series, members, books, onClose }: { vis
           </View>)}
         </View> : null}
       </View>
-    </MuseDrawer>
+    </MuseModal>
   );
 }

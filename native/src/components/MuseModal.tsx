@@ -19,7 +19,7 @@ import { fonts } from '@native/theme/tokens';
  * shell: 90% of the height, anchored 8px from the bottom. With `onDone`, the modal ends in the .modal-actions
  * footer: Cancel and the primary action.
  */
-export function MuseModal({ visible, title, onClose, children, onDone, doneLabel = 'Save', doneDisabled, cancelLabel = 'Cancel', scrollEnabled = true, size = 'auto', footer }: { visible: boolean; title?: string; onClose: () => void; children: React.ReactNode; onDone?: () => void; doneLabel?: string; doneDisabled?: boolean; cancelLabel?: string; scrollEnabled?: boolean; size?: 'auto' | 'tall'; footer?: React.ReactNode }) {
+export function MuseModal({ visible, title, onClose, children, onDone, doneLabel = 'Save', doneDisabled, cancelLabel = 'Cancel', scrollEnabled = true, size = 'auto', footer, extraAction }: { visible: boolean; title?: string; onClose: () => void; children: React.ReactNode; onDone?: () => void; doneLabel?: string; doneDisabled?: boolean; cancelLabel?: string; scrollEnabled?: boolean; size?: 'auto' | 'tall'; /** a secondary button between Cancel and the primary action */ extraAction?: { label: string; onPress: () => void }; footer?: React.ReactNode }) {
   const { theme } = useTheme();
   const c = theme.c;
   const win = useWindowDimensions(), insets = useSafeAreaInsets();
@@ -44,6 +44,7 @@ export function MuseModal({ visible, title, onClose, children, onDone, doneLabel
                 {footer}
                 <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 8 }}>
                   <MuseButton label={cancelLabel} onPress={onClose} style={{ paddingHorizontal: 18 }} />
+                  {extraAction ? <MuseButton label={extraAction.label} onPress={extraAction.onPress} style={{ paddingHorizontal: 18 }} /> : null}
                   <MuseButton label={doneLabel} primary disabled={doneDisabled} onPress={onDone} style={{ paddingHorizontal: 18 }} />
                 </View>
               </View>

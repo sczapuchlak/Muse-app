@@ -17,7 +17,7 @@ import { streakDetail } from '@/lib/whimsy/reading-streak';
 import { Text } from '@native/components/Text';
 import { Icon } from '@native/components/Icon';
 import { tap } from '@native/components/Controls';
-import { MuseDrawer } from '@native/components/MuseDrawer';
+import { MuseModal } from '@native/components/MuseModal';
 import { OverflowMenu, type OverflowAction } from '@native/components/OverflowMenu';
 import { DraggableList } from '@native/components/DraggableList';
 import { ChoiceMenu, GradientText, MuseButton, TOUCH, mixColor, rem } from '@native/components/MusePrimitives';
@@ -550,7 +550,7 @@ function AddBooksSheet({ label, books, planned, onAdd, onClose, destination }: {
   const fresh = picked.filter((id) => !planned.has(id));
   const w = Math.floor((win.width - 32 - 20) / 3);
   return (
-    <MuseDrawer visible title={destination ? 'Add books' : `Add to ${label}`} onClose={onClose}>
+    <MuseModal visible title={destination ? 'Add books' : `Add to ${label}`} onClose={onClose}>
       {destination ? <View style={{ gap: 6 }}><Text style={{ fontFamily: fonts.ui, fontSize: rem(0.72), color: c.muted }}>Plan them for</Text>{destination}</View> : null}
       {suggestions.length ? <View style={{ gap: 6 }}>
         <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.72), color: c.muted }}>From your shelf</Text>
@@ -584,6 +584,6 @@ function AddBooksSheet({ label, books, planned, onAdd, onClose, destination }: {
         <MuseButton label={fresh.length ? `Add ${fresh.length} ${fresh.length === 1 ? 'book' : 'books'} to ${label}` : 'Choose books to add'} primary disabled={!fresh.length} onPress={() => { onAdd(fresh); onClose(); }} />
         <MuseButton label="Cancel" onPress={onClose} />
       </View>
-    </MuseDrawer>
+    </MuseModal>
   );
 }

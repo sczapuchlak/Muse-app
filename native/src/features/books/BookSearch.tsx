@@ -8,7 +8,7 @@ import { addDiscoveredBook, discoveredBookDraft, distinctEditions, existingLibra
 import { saveReadingPlan } from '@/lib/books/finish';
 import type { BookLookup, BookSeriesHit, SeriesHit } from '@/lib/books/series-discovery';
 import { bookSeriesPrimary } from '@/lib/collections/models';
-import { MuseDrawer } from '@native/components/MuseDrawer';
+import { MuseModal } from '@native/components/MuseModal';
 import { Text } from '@native/components/Text';
 import { Icon } from '@native/components/Icon';
 import { tap } from '@native/components/Controls';
@@ -244,7 +244,7 @@ export function AddBookSheet({ visible, books, sessions = [], onClose }: { visib
     onSave={({ plan }) => void saveFinished(finishing, plan)} onClose={() => { setFinishing(null); setFinishError(''); }} />;
   const title = stage.kind === 'edition' ? 'Which edition?' : 'Add a book';
   return (
-    <MuseDrawer visible={visible} title={title} onClose={stage.kind === 'search' ? close : () => setStage({ kind: 'search' })}>
+    <MuseModal size="tall" visible={visible} title={title} onClose={stage.kind === 'search' ? close : () => setStage({ kind: 'search' })}>
       {stage.kind === 'edition' ? <EditionChoice pick={stage.pick} onChoose={(e, s) => void chooseEdition(stage.pick, e, s)} onCancel={() => setStage({ kind: 'search' })} />
         : stage.kind === 'review' ? (
           <>
@@ -371,7 +371,7 @@ export function AddBookSheet({ visible, books, sessions = [], onClose }: { visib
             </Pressable>
           </>
         )}
-    </MuseDrawer>
+    </MuseModal>
   );
 }
 
