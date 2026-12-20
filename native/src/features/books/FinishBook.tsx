@@ -17,6 +17,7 @@ import { ChoiceMenu, mixColor, rem, webRadius } from '@native/components/MusePri
 import { useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
 import { SessionRows } from './SessionRows';
+import { ThreeEmojiField } from '@native/components/EmojiPicker';
 import { Heart } from './StreakPanel';
 
 /** Where Finish Book was opened (the web's FinishContext). */
@@ -26,7 +27,6 @@ export type FinishSave = { plan: ReadingPlan };
 const yearDate = (date: string) => `${dateLabel(date)}, ${date.slice(0, 4)}`;
 const sourceText: Record<DateSource, string> = { none: '', entered: '', sessions: 'From your sessions', book: 'From this book', today: 'Today', timer: 'From this sitting' };
 const minutesText = (s: number) => { const m = Math.round(s / 60); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`; };
-const graphemes = (t: string) => [...new Intl.Segmenter('en', { granularity: 'grapheme' }).segment(t.replace(/\s/g, ''))].map((x) => x.segment);
 
 /** .muse-segmented on a phone: equal pills, the chosen one in the theme's selected gradient. */
 function Seg<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: readonly [T, string][]; onChange: (v: T) => void }) {
@@ -96,7 +96,7 @@ export function FinishBook({ book, today, timeZone, busy, error, context, sessio
   const [start, setStart] = useState<{ v: string; s: DateSource }>(target === 'current' && book.startedOn ? { v: book.startedOn, s: 'book' } : { v: '', s: 'none' });
   const [finish, setFinish] = useState<{ v: string; s: DateSource }>(historical ? { v: '', s: 'none' } : { v: today, s: 'today' });
   const [pages, setPages] = useState(book.totalPages ? String(book.totalPages) : '');
-  const [rating, setRating] = useState<number | null>(draft.rating ?? null), [emojis, setEmojis] = useState((reread || target === 'past' ? [] : book.reviewEmojis ?? []).join('')), [review, setReview] = useState(draft.review ?? ''), [favorite, setFavorite] = useState(false);
+  const [rating, setRating] = useState<number | null>(draft.rating ?? null), [emojis, setEmojis] = useState<string[]>(reread || target === 'past' ? [] : book.reviewEmojis ?? []), [review, setReview] = useState(draft.review ?? ''), [favorite, setFavorite] = useState(false);
   const [logRead, setLogRead] = useState(() => reads.at(-1)?.id ?? '');
   const totalPages = /^\d+$/.test(pages.trim()) && Number(pages) > 0 ? Number(pages) : undefined;
   const readId = context === 'log' ? logRead : target === 'current' ? openReadId(book) : undefined;
@@ -119,7 +119,7 @@ export function FinishBook({ book, today, timeZone, busy, error, context, sessio
 
   function save(skip = false) {
     setAttempted(true); if (blocking || busy) return;
-    const reviewEmojis = graphemes(emojis).slice(0, 3);
+    const reviewEmojis = emojis.slice(0, 3);
     const opinion = skip ? { ...draft, reviewEmojis: reread || target === 'past' ? [] : book.reviewEmojis ?? [] } : { ...(rating ? { rating } : {}), ...(review.trim() ? { review: review.trim() } : {}), reviewEmojis, ...(favorite ? { favorite: true } : {}) };
     const plan: ReadingPlan = willFinish ? { target, startedOn: startShown.v || undefined, finishedOn: finishShown.v, opinion, ...(totalPages && totalPages !== book.totalPages ? { totalPages } : {}), rows: parsed }
       : { target: 'log', rows: parsed, logReadId: logRead, ...(totalPages && totalPages !== book.totalPages ? { totalPages } : {}) };
@@ -211,11 +211,7 @@ export function FinishBook({ book, today, timeZone, busy, error, context, sessio
 
       {willFinish ? <>
         <HalfStarRating value={rating} onChange={setRating} />
-        <View style={{ gap: 5 }}>
-          <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.82), color: c.text }}>Book in Three Emojis <Text style={{ fontSize: rem(0.72), color: c.muted }}>optional</Text></Text>
-          {small('Tell the story in up to three little symbols.')}
-          <TextInput accessibilityLabel="Book in Three Emojis" value={emojis} placeholder="Choose up to three emojis" placeholderTextColor={c.muted} onChangeText={(t) => setEmojis(graphemes(t).slice(0, 3).join(''))} style={[field, { fontSize: emojis ? 22 : 16 }]} />
-        </View>
+        <ThreeEmojiField values={emojis} onChange={setEmojis} />
         {toggle(favorite, () => setFavorite((v) => !v), <Heart filled={favorite} size={22} />, favorite ? 'A favourite in your reading log' : 'Mark as a favourite in my reading log',
           finishShown.v ? `It joins your favourites for ${finishShown.v.slice(0, 4)} in the Atlas.` : 'It joins your favourites for the year you finished it.')}
         <View style={{ gap: 5 }}>

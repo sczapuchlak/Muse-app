@@ -21,6 +21,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { SubTabs } from '@native/components/SubTabs';
 import { MuseDrawer } from '@native/components/MuseDrawer';
 import { FinishBook } from './FinishBook';
+import { ThreeEmojiField } from '@native/components/EmojiPicker';
 import { openSeries } from './SeriesPage';
 import { DateField } from '@native/components/DateField';
 import { Empty, Loading } from '@native/components/Feedback';
@@ -398,7 +399,7 @@ export function BookPage() {
 function ReadHistory({ book: saved, sessions, today, onEditSession, onSaveEmojis, onSaveFavorite }: { book: Book; sessions: ReadingSession[]; today: string; onEditSession: (s: ReadingSession) => void; onSaveEmojis: (readId: string, emojis: string[]) => Promise<unknown>; onSaveFavorite: (readId: string, favorite: boolean) => Promise<unknown> }) {
   const { theme } = useTheme();
   const ink = useInk();
-  const [editing, setEditing] = useState<{ id: string; emojis: string } | null>(null);
+  const [editing, setEditing] = useState<{ id: string; emojis: string[] } | null>(null);
   const book = preserveOpinions(saved);
   const reads = bookReads(book);
   const unlinked = unlinkedSessions(book, sessions);
@@ -421,14 +422,14 @@ function ReadHistory({ book: saved, sessions, today, onEditSession, onSaveEmojis
             {opinion.review ? <Text variant="quote" style={{ fontSize: 14, lineHeight: 20 }}>{opinion.review}</Text> : null}
             {read.completion ? (editing?.id === read.id ? (
               <View style={{ gap: 6 }}>
-                <Field placeholder="Up to 3 emojis" value={editing.emojis} onChangeText={(v) => setEditing({ id: read.id, emojis: v })} />
+                <ThreeEmojiField values={editing.emojis} onChange={(v) => setEditing({ id: read.id, emojis: v })} />
                 <View style={{ flexDirection: 'row', gap: 6 }}>
-                  <Button compact label="Save emojis" onPress={() => { const list = [...new Intl.Segmenter('en', { granularity: 'grapheme' }).segment(editing.emojis.replace(/\s/g, ''))].map((x) => x.segment).slice(0, 3); void onSaveEmojis(read.id, list).then(() => setEditing(null)); }} />
+                  <Button compact label="Save emojis" onPress={() => { void onSaveEmojis(read.id, editing.emojis.slice(0, 3)).then(() => setEditing(null)); }} />
                   <Button compact kind="secondary" label="Cancel" onPress={() => setEditing(null)} />
                 </View>
               </View>
             ) : (
-              <Pressable accessibilityRole="button" onPress={() => setEditing({ id: read.id, emojis: (opinion.emojis ?? []).join('') })}><Text variant="label" tone="link">{opinion.emojis?.length ? `${opinion.emojis.join(' ')}  · Edit emojis` : 'Add emojis'}</Text></Pressable>
+              <Pressable accessibilityRole="button" onPress={() => setEditing({ id: read.id, emojis: [...(opinion.emojis ?? [])] })}><Text variant="label" tone="link">{opinion.emojis?.length ? `${opinion.emojis.join(' ')}  · Edit emojis` : 'Add emojis'}</Text></Pressable>
             )) : null}
             <Text variant="meta" tone="muted">{[`${st.sessions} ${st.sessions === 1 ? 'session' : 'sessions'}`, clock(st.seconds), `${st.pages} pages`, st.pagesPerHour ? `${Math.round(st.pagesPerHour)} pages/hr` : null, st.calendarDays ? `${st.calendarDays} days` : null].filter(Boolean).join(' · ')}</Text>
           </View>
