@@ -59,7 +59,7 @@ export function SpaceLibraryCard({list,stat,onOpen,onSettings,onPin}:{list:MuseL
    <View style={{height:118}}>
     {list.cover?<PrivatePhoto path={list.cover.image.thumbnailPath} height={118}/>:<SpaceScene colors={colors} seed={list.id} kind={kind} height={118}/>}
     <View style={{position:'absolute',bottom:-18,left:16,width:52,height:52,borderRadius:16,borderWidth:1,borderColor:withAlpha(accent,.55),backgroundColor:withAlpha(c.surface,.95),alignItems:'center',justifyContent:'center',shadowColor:'#000',shadowOpacity:.25,shadowRadius:9,shadowOffset:{width:0,height:8}}}>{list.icon?<Text style={{fontSize:26.4,lineHeight:32}}>{list.icon}</Text>:<Text style={{fontSize:22,color:accent}}>✦</Text>}</View>
-    {list.pinned?<View style={{position:'absolute',top:10,right:10,flexDirection:'row',alignItems:'center',gap:4,paddingVertical:3,paddingHorizontal:8,borderRadius:99,backgroundColor:'rgba(255,255,255,.8)'}}><Icon name="pin" size={11} color={ink}/><Text style={{fontFamily:fonts.uiSemibold,fontSize:11,color:ink}}>Pinned</Text></View>:null}
+    {list.pinned?<View style={{position:'absolute',top:10,right:10,flexDirection:'row',alignItems:'center',gap:4,paddingVertical:3,paddingHorizontal:8,borderRadius:99,backgroundColor:c.surfaceRaised}}><Icon name="pin" size={11} color={ink}/><Text style={{fontFamily:fonts.uiSemibold,fontSize:11,color:ink}}>Pinned</Text></View>:null}
    </View>
    <View style={{paddingTop:36,paddingLeft:22,paddingRight:18,gap:4}}>
     <Text style={{fontFamily:fonts.uiBold,fontSize:10.56,lineHeight:15.8,letterSpacing:1.2,textTransform:'uppercase',color:muted}}>{list.isTemplate?'Template':stat.trip?'Trip':list.preset==='scheduled'?'Routine':list.preset==='project'?'Space':'Checklist'}</Text>

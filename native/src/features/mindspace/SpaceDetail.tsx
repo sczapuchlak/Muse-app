@@ -209,7 +209,7 @@ export function SpaceScreen(){
   </View>;
  };
 
- const chip=(icon:string|null,label:React.ReactNode,key:string)=><View key={key} style={{flexDirection:'row',alignItems:'center',gap:5,paddingVertical:3,paddingHorizontal:10,borderRadius:999,backgroundColor:'rgba(255,255,255,.55)'}}>{icon?<Icon name={icon} size={12} color={c.cardMuted}/>:null}<Text style={{fontFamily:fonts.uiSemibold,fontSize:11.52,lineHeight:17.28,color:c.cardMuted}}>{label}</Text></View>;
+ const chip=(icon:string|null,label:React.ReactNode,key:string)=><View key={key} style={{flexDirection:'row',alignItems:'center',gap:5,paddingVertical:3,paddingHorizontal:10,borderRadius:999,backgroundColor:c.surfaceControl}}>{icon?<Icon name={icon} size={12} color={c.cardMuted}/>:null}<Text style={{fontFamily:fonts.uiSemibold,fontSize:11.52,lineHeight:17.28,color:c.cardMuted}}>{label}</Text></View>;
  const tool=(label:string,value:string,options:{id:string;label:string}[],onSelect:(v:string)=>void)=><ChoiceMenu variant="tool" label={label} value={value} options={options} onSelect={onSelect} style={{flex:1,minWidth:0}}/>;
 
  return <Screen title="Mindspace" back toolbar={<MindspaceNav current="spaces"/>} scroll={false}>
@@ -271,7 +271,7 @@ export function SpaceScreen(){
       return <Pressable key={sec.id} accessibilityRole="button" accessibilityLabel={`Jump to ${sec.title}`} onPress={()=>{const y=offsets.current.get(sec.id);if(y!==undefined)scroller.current?.scrollTo({y:Math.max(0,y-64),animated:true});}} style={({pressed})=>({flexDirection:'row',alignItems:'center',gap:8,paddingVertical:5,paddingLeft:6,paddingRight:12,borderRadius:13,backgroundColor:pressed?mixColor(c.primary,.1):'transparent'})}>
        <IconTile name={sectionGlyph(bl,its.length)} size={26} tone={((i%8)+1) as 1}/>
        <Text style={{fontFamily:fonts.uiSemibold,fontSize:12.48,lineHeight:18.72,color:c.cardMuted}}>{sec.title}</Text>
-       {count>0?<Text style={{paddingVertical:1,paddingHorizontal:6,borderRadius:999,overflow:'hidden',backgroundColor:'rgba(255,255,255,.55)',fontFamily:fonts.uiSemibold,fontSize:10.56,lineHeight:15.84,color:c.cardMuted}}>{count}</Text>:null}
+       {count>0?<Text style={{paddingVertical:1,paddingHorizontal:6,borderRadius:999,overflow:'hidden',backgroundColor:c.surfaceControl,fontFamily:fonts.uiSemibold,fontSize:10.56,lineHeight:15.84,color:c.cardMuted}}>{count}</Text>:null}
       </Pressable>;})}
     </ScrollView>
    </View>:<View/>}
