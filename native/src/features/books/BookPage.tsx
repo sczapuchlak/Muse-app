@@ -123,9 +123,9 @@ export function BookPage() {
   const positionText = primary && primary.member.position_known ? `#${Number(primary.member.sequence)}${isPrimary && shelf?.primaryCount ? ` of ${shelf.primaryCount}` : ''}` : primary ? 'Part of' : '';
   const reload = () => { void loadBooks(true); };
 
-  async function run(task: () => Promise<unknown>, done?: string) {
-    if (busy) return; setBusy(true); setError(''); setMessage('');
-    try { await task(); await loadBooks(true); if (done) setMessage(done); } catch (e) { setError(e instanceof Error ? e.message : 'That change didn’t save.'); } finally { setBusy(false); }
+  async function run(task: () => Promise<unknown>, done?: string): Promise<boolean> {
+    if (busy) return false; setBusy(true); setError(''); setMessage('');
+    try { await task(); await loadBooks(true); if (done) setMessage(done); return true; } catch (e) { setError(e instanceof Error ? e.message : 'That change didn’t save.'); return false; } finally { setBusy(false); }
   }
   function move(next: Book['status']) {
     if (!book || next === book.status) return;
@@ -396,10 +396,10 @@ export function BookPage() {
 
 /** BookSittingChoice (panel variant): start a sitting, open-ended or with a target of minutes. */
 /** ReadHistory: each read with its dates, rating, review, emojis, favourite and statistics; unlinked sessions after. */
-function ReadHistory({ book: saved, sessions, today, onEditSession, onSaveEmojis, onSaveFavorite }: { book: Book; sessions: ReadingSession[]; today: string; onEditSession: (s: ReadingSession) => void; onSaveEmojis: (readId: string, emojis: string[]) => Promise<unknown>; onSaveFavorite: (readId: string, favorite: boolean) => Promise<unknown> }) {
+function ReadHistory({ book: saved, sessions, today, onEditSession, onSaveEmojis, onSaveFavorite }: { book: Book; sessions: ReadingSession[]; today: string; onEditSession: (s: ReadingSession) => void; onSaveEmojis: (readId: string, emojis: string[]) => Promise<boolean>; onSaveFavorite: (readId: string, favorite: boolean) => Promise<unknown> }) {
   const { theme } = useTheme();
   const ink = useInk();
-  const [editing, setEditing] = useState<{ id: string; emojis: string[] } | null>(null);
+  const [editing, setEditing] = useState<{ id: string; emojis: string[] } | null>(null), [saving, setSaving] = useState(false), [saveError, setSaveError] = useState('');
   const book = preserveOpinions(saved);
   const reads = bookReads(book);
   const unlinked = unlinkedSessions(book, sessions);
@@ -422,11 +422,12 @@ function ReadHistory({ book: saved, sessions, today, onEditSession, onSaveEmojis
             {opinion.review ? <Text variant="quote" style={{ fontSize: 14, lineHeight: 20 }}>{opinion.review}</Text> : null}
             {read.completion ? (editing?.id === read.id ? (
               <View style={{ gap: 6 }}>
-                <ThreeEmojiField values={editing.emojis} onChange={(v) => setEditing({ id: read.id, emojis: v })} />
+                <ThreeEmojiField values={editing.emojis} onChange={(v) => setEditing({ id: read.id, emojis: v.slice(0, 3) })} />
                 <View style={{ flexDirection: 'row', gap: 6 }}>
-                  <Button compact label="Save emojis" onPress={() => { void onSaveEmojis(read.id, editing.emojis.slice(0, 3)).then(() => setEditing(null)); }} />
-                  <Button compact kind="secondary" label="Cancel" onPress={() => setEditing(null)} />
+                  <Button compact label={saving ? 'Saving…' : 'Save emojis'} disabled={saving} onPress={() => { setSaving(true); setSaveError(''); void onSaveEmojis(read.id, editing.emojis.slice(0, 3)).then((ok) => { if (ok) setEditing(null); else setSaveError('Those emojis didn’t save. Try again.'); }).finally(() => setSaving(false)); }} />
+                  <Button compact kind="secondary" label="Cancel" onPress={() => { setEditing(null); setSaveError(''); }} />
                 </View>
+                {saveError ? <Text variant="meta" tone="urgency">{saveError}</Text> : null}
               </View>
             ) : (
               <Pressable accessibilityRole="button" onPress={() => setEditing({ id: read.id, emojis: [...(opinion.emojis ?? [])] })}><Text variant="label" tone="link">{opinion.emojis?.length ? `${opinion.emojis.join(' ')}  · Edit emojis` : 'Add emojis'}</Text></Pressable>
