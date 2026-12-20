@@ -39,6 +39,8 @@ import { ReadingTimerCard, SittingChoice, startTimer, useReadingTimer } from './
 import { AddToPlanSheet } from './PlacePicker';
 import { LibCover, MenuButton, RatingStars, STATUS_COLOR, StatusDot, useCollections, loadCollections } from './Library';
 import { openStreamShare, streamComposerReady } from '@native/features/stream-share/ShareToStream';
+import { ShareBookCard } from './share/ShareBookCard';
+import { shareableReads } from '@/lib/books/finish-card';
 
 type Tab = 'sessions' | 'journal' | 'reads' | 'details';
 const duration = (s: number) => (s >= 3600 ? `${Math.floor(s / 3600)} hr ${Math.round((s % 3600) / 60)} min` : `${Math.max(1, Math.round(s / 60))} min`);
@@ -85,7 +87,7 @@ export function BookPage() {
   const [tab, setTab] = useState<Tab>('sessions');
   const [aboutOpen, setAboutOpen] = useState(false);
   const [editing, setEditing] = useState(false);
-  const [logging, setLogging] = useState(false);
+  const [logging, setLogging] = useState(false), [sharing, setSharing] = useState(false);
   const [planOpen, setPlanOpen] = useState(false);
   const [editSession, setEditSession] = useState<ReadingSession | null>(null);
   const [finishing, setFinishing] = useState<'current' | 'past' | null>(null);
@@ -249,11 +251,11 @@ export function BookPage() {
           ) : null}
           {!timer && timerView.loaded ? <SittingChoice books={books} sessions={sessions} goals={records.goals} today={today} heading={finished ? 'Read it again?' : undefined} busy={busy} onStart={(m) => void run(() => startTimer(book, sessions, today, profile.timeZone, reload, m))} /> : null}
           {!timerView.loaded ? <Text variant="meta" tone="muted">Checking for an open sitting…</Text> : null}
-          {/* .muse-book-panel-actions: ghost buttons. Production's "Share progress" opens the Share book Story composer, which native doesn't have yet. */}
-          <View style={{ flexDirection: 'row', gap: 8 }}>
-            {([['plus', 'Log reading', () => setLogging(true)], ['edit', 'Write a thought', () => setTab('journal')]] as const).map(([icon, label, onPress]) => (
-              <Pressable key={label} accessibilityRole="button" onPress={onPress} style={({ pressed }) => ({ flex: 1, minHeight: 40, paddingVertical: 8, paddingHorizontal: 12, borderRadius: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, backgroundColor: pressed ? theme.c.washSecondary : 'transparent' })}>
-                <Icon name={icon} size={15} color={theme.c.cardInk} /><Text style={{ fontFamily: fonts.ui, fontSize: 13.44, color: theme.c.cardInk }}>{label}</Text>
+          {/* .muse-book-panel-actions: ghost buttons — Log reading, Share (or Share progress) when a read can be shared, Write a thought. */}
+          <View style={{ flexDirection: 'row', gap: 6 }}>
+            {([['plus', 'Log reading', () => setLogging(true)], ...(shareableReads(book).length ? [['share', book.status === 'finished' ? 'Share' : 'Share progress', () => setSharing(true)] as const] : []), ['edit', 'Write a thought', () => setTab('journal')]] as const).map(([icon, label, onPress]) => (
+              <Pressable key={label} accessibilityRole="button" onPress={onPress} style={({ pressed }) => ({ flex: 1, minHeight: 40, paddingVertical: 8, paddingHorizontal: 6, borderRadius: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, backgroundColor: pressed ? theme.c.washSecondary : 'transparent' })}>
+                <Icon name={icon} size={15} color={theme.c.cardInk} /><Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} style={{ flexShrink: 1, fontFamily: fonts.ui, fontSize: 13.44, color: theme.c.cardInk }}>{label}</Text>
               </Pressable>
             ))}
           </View>
@@ -387,6 +389,7 @@ export function BookPage() {
 
       <BookEditor book={book} visible={editing} onClose={() => setEditing(false)} onSaved={reload} />
       <LogSheet visible={logging} book={book} sessions={sessions} onClose={() => setLogging(false)} />
+      {sharing ? <ShareBookCard book={book} sessions={sessions} today={today} onClose={() => setSharing(false)} /> : null}
       <SessionSheet session={editSession} onClose={() => setEditSession(null)} onSaved={reload} />
       <AddToPlanSheet visible={planOpen} books={[book]} today={today} onClose={() => setPlanOpen(false)} />
       {finishing ? <FinishSheet book={book} sessions={sessions} today={today} timeZone={profile.timeZone} target={finishing} onClose={() => setFinishing(null)} onSaved={(text) => { setFinishing(null); setMessage(text); reload(); }} /> : null}
