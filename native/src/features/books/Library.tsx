@@ -25,6 +25,10 @@ import { fonts, layout } from '@native/theme/tokens';
 import { supabase } from '@native/lib/supabase';
 import { currentProfile } from '@native/data/stores';
 import { AddToPlanSheet, Arrow } from './PlacePicker';
+import { exportBookLibrary } from '@/lib/books/import-export';
+import { Directory, File, Paths } from 'expo-file-system';
+import * as Sharing from 'expo-sharing';
+import { randomUUID } from 'expo-crypto';
 
 /** ReadingPlans.css :root — the status palette shared by plans, filters and Library badges. */
 export const STATUS_COLOR: Record<BookStatus, { tone: string; ink: string }> = {
@@ -541,7 +545,7 @@ export function BooksSettingsSheet({ visible, onClose, records, reload }: { visi
           <View style={{ flex: 1 }}><Text variant="body">Show my current read on the Daily Edit</Text><Text variant="meta" tone="muted">Saves right away</Text></View>
           <Switch value={!!booksWidget?.enabled} disabled={widgetBusy} onValueChange={(v) => void toggleWidget(v)} trackColor={{ true: theme.c.selectedBorder }} />
         </View>
-        <View style={{ gap: 2 }}><Text variant="heading">Import, export & reading data</Text><Text variant="meta" tone="muted">Goodreads and CSV import, a full library export, and import history. File import and export open in Muse on the web (they need the file picker and server import).</Text></View>
+        <LibraryExport />
         {prefError ? <Text variant="meta" color={theme.c.moodRed}>{prefError}</Text> : null}
       </MuseModal>
   );
@@ -552,3 +556,36 @@ function GridGlyph({ color }: { color: string }) {
   return <View style={{ width: 15, height: 15, flexDirection: 'row', flexWrap: 'wrap', gap: 2 }}>{[0, 1, 2, 3].map((i) => <View key={i} style={{ width: 6.5, height: 6.5, borderRadius: 1.5, borderWidth: 1.5, borderColor: color }} />)}</View>;
 }
 
+
+/**
+ * Books settings → Export (components/books/BooksSettings.tsx screen 'export'): the same Library CSV and reading-archive
+ * ZIP, built by lib/books/import-export on this phone and handed to the share sheet (Save to Files, AirDrop, Mail).
+ */
+function LibraryExport() {
+  const { theme } = useTheme();
+  const [busy, setBusy] = React.useState<'csv' | 'zip' | null>(null), [error, setError] = React.useState(''), [done, setDone] = React.useState('');
+  const run = async (full: boolean) => {
+    if (busy) return; setBusy(full ? 'zip' : 'csv'); setError(''); setDone('');
+    const folder = new Directory(Paths.cache, `muse-export-${randomUUID()}`);
+    try {
+      const data = await exportBookLibrary(supabase() as never, currentProfile().id, full);
+      folder.create();
+      const name = `muse-library-${new Date().toISOString().slice(0, 10)}.${full ? 'zip' : 'csv'}`, file = new File(folder, name);
+      file.write(data as string | Uint8Array);
+      await Sharing.shareAsync(file.uri, { mimeType: full ? 'application/zip' : 'text/csv', UTI: full ? 'public.zip-archive' : 'public.comma-separated-values-text', dialogTitle: name });
+      setDone('Ready ✦ Save it to Files or send it anywhere.');
+    } catch (e) { const m = (e as { message?: unknown } | null)?.message; setError(typeof m === 'string' && m ? m : 'The export couldn’t be prepared. Try again.'); }
+    finally { try { folder.delete(); } catch { /* temporary */ } setBusy(null); }
+  };
+  return (
+    <View style={{ gap: 10 }}>
+      <View style={{ gap: 2 }}><Text variant="heading">Import, export & reading data</Text><Text variant="meta" tone="muted">Take your Library with you. CSV contains current book details. The reading archive adds separate CSVs for reads, sessions, journal, series, collections and attributed import history. It excludes unsaved timers, goals and artwork files. Only the Library CSV supports reimport; the archive is not a full account restore.</Text></View>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        <Button label={busy === 'csv' ? 'Preparing download…' : 'Download Library CSV'} disabled={!!busy} onPress={() => void run(false)} />
+        <Button label={busy === 'zip' ? 'Preparing download…' : 'Download reading archive (ZIP)'} kind="secondary" disabled={!!busy} onPress={() => void run(true)} />
+      </View>
+      {error ? <Text variant="meta" color={theme.c.moodRed}>{error}</Text> : done ? <Text variant="meta" tone="muted">{done}</Text> : null}
+      <Text variant="meta" tone="muted">Goodreads and CSV import arrive with the next Muse app update (it needs the iPhone file picker). Until then, import from Books → Settings on hellomuse.life, even on your phone.</Text>
+    </View>
+  );
+}
