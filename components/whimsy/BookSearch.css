@@ -108,3 +108,4 @@
 /* Three add choices (To Be Read · Reading now · Read) share the row on a phone without clipping. */
 @media(max-width:560px){.muse-book-result-action .muse-quick-add>button{min-width:0;padding:0 8px;gap:5px;font-size:.76rem}}
 @media(max-width:420px){.muse-book-result-action{padding-left:0}}
+.muse-book-search-more{width:100%;margin-top:var(--space-3);justify-content:center}.muse-book-result-comic{color:var(--accent-secondary,var(--text-muted));font-weight:600}

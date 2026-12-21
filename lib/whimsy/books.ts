@@ -54,10 +54,10 @@ export const genreKey=(genre:string)=>canonicalGenre(genre).toLocaleLowerCase('e
 export function todayForReading(zone:string){if(!validTimeZone(zone))throw Error('Set your IANA timezone before recording reading.');return todayInTimeZone(zone);}
 
 /** Optional lookup metadata (ISBN, publisher, publication date, description, source), carried through every book write. */
-export function bookMetadataFields(book:Pick<Book,'isbn'|'publisher'|'publishedDate'|'description'|'metadataSource'>){
- return {...(book.isbn?{isbn:book.isbn}:{}),...(book.publisher?{publisher:book.publisher}:{}),...(book.publishedDate?{publishedDate:book.publishedDate}:{}),...(book.description?{description:book.description}:{}),...(book.metadataSource?{metadataSource:book.metadataSource}:{})};
+export function bookMetadataFields(book:Pick<Book,'isbn'|'publisher'|'publishedDate'|'description'|'metadataSource'>&Partial<Pick<Book,'comic'>>){
+ return {...(book.comic?{comic:book.comic}:{}),...(book.isbn?{isbn:book.isbn}:{}),...(book.publisher?{publisher:book.publisher}:{}),...(book.publishedDate?{publishedDate:book.publishedDate}:{}),...(book.description?{description:book.description}:{}),...(book.metadataSource?{metadataSource:book.metadataSource}:{})};
 }
 /** Everything a book write must carry besides the edited fields, so nothing is silently dropped. */
-export function bookCarryFields(book:Pick<Book,'isbn'|'publisher'|'publishedDate'|'description'|'metadataSource'|'completions'|'archivedAt'|'cycleId'|'unassignedRating'|'unassignedReview'>&Partial<Pick<Book,'unassignedEmojis'|'favorite'>>){
+export function bookCarryFields(book:Pick<Book,'isbn'|'publisher'|'publishedDate'|'description'|'metadataSource'|'completions'|'archivedAt'|'cycleId'|'unassignedRating'|'unassignedReview'>&Partial<Pick<Book,'unassignedEmojis'|'favorite'|'comic'>>){
  return {...bookMetadataFields(book),...(book.completions?.length?{completions:book.completions}:{}),...(book.archivedAt?{archivedAt:book.archivedAt}:{}),...(book.favorite?{favorite:true}:{}),...(book.cycleId?{cycleId:book.cycleId}:{}),...(book.unassignedRating!==undefined?{unassignedRating:book.unassignedRating}:{}),...(book.unassignedReview?{unassignedReview:book.unassignedReview}:{}),...(book.unassignedEmojis?.length?{unassignedEmojis:book.unassignedEmojis}:{})};
 }
