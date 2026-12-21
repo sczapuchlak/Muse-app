@@ -25,6 +25,8 @@ import {BookSittingChoice} from './BookSittingChoice';
 import {ReadHistory} from './ReadHistory';
 import {AddToSeries} from './AddToSeries';
 import {useBookCatalog} from './useBookCatalog';
+import {bookComic,comicPanel,publisherCollection,sequentialSeries} from '@/lib/books/comics';
+import {ComicPanelSection} from '@/components/books/ComicPanel';
 import './BookDetail.css';
 import './BookPage.css';
 
@@ -77,7 +79,9 @@ export function BookPage(props:BookPageProps){
  const isPrimary=!!shelf?.primary.some(e=>e.book?.id===book.id);
  const seriesKey=primary?primary.series.id:null;
  // "#3 of 7" only for a primary book; a novella keeps its own position ("#0.5") without a denominator.
- const positionText=primary&&primary.member.position_known?`#${Number(primary.member.sequence)}${isPrimary&&shelf?.primaryCount?` of ${shelf.primaryCount}`:''}`:primary?'Part of':'';
+ // A publisher's numbered line or a collected edition's catalog slot is a shelf number, not a reading order.
+ const ordered=primary?sequentialSeries(primary.series.title,bookComic(book)):true,comic=comicPanel(book,books);
+ const positionText=primary&&!ordered?'Listed in':primary&&primary.member.position_known?`#${Number(primary.member.sequence)}${isPrimary&&shelf?.primaryCount?` of ${shelf.primaryCount}`:''}`:primary?'Part of':'';
 
  const year=yearOf(book.publishedDate),facts=[year,book.publisher,book.totalPages?`${book.totalPages} pages`:null,book.format?formatLabel[book.format]:null].filter(Boolean) as string[];
  const genres=(book.genre??'').split(',').map(g=>g.trim()).filter(Boolean);
@@ -106,20 +110,20 @@ export function BookPage(props:BookPageProps){
 
  const seriesSection=primary&&shelf?<section className="muse-book-series-section" aria-labelledby="book-series-heading">
   <header className="muse-book-series-head">
-   <div><span className="small-label">{positionText?`${positionText} in the series${isPrimary?'':' · additional work'}`:'The series'}</span><h2 id="book-series-heading"><Link href={seriesHref(seriesKey!,`book:${book.id}`)} onClick={event=>{if(event.metaKey||event.ctrlKey)return;event.preventDefault();openSeries();}}>{primary.series.title}</Link></h2></div>
-   <div className="muse-book-series-chips">{shelf.primaryCount>0&&<span className="muse-book-chip" data-tone="accent">{shelf.primaryCount} primary {shelf.primaryCount===1?'book':'books'}</span>}{shelf.additional.length>0&&<span className="muse-book-chip">+{shelf.additional.length} additional {shelf.additional.length===1?'work':'works'}</span>}{seriesCompletion(shelf).badge?<span className="muse-book-chip" data-tone="done"><MuseIcon name="check" size={12}/>{seriesCompletion(shelf).badge}</span>:<span className="muse-book-chip">{shelf.readCount} of {shelf.primaryCount} read</span>}</div>
+   <div><span className="small-label">{!ordered?(publisherCollection(primary.series.title)?'Publisher collection · No required reading order':'Listed in this catalog series · No required reading order'):positionText?`${positionText} in the series${isPrimary?'':' · additional work'}`:'The series'}</span><h2 id="book-series-heading"><Link href={seriesHref(seriesKey!,`book:${book.id}`)} onClick={event=>{if(event.metaKey||event.ctrlKey)return;event.preventDefault();openSeries();}}>{primary.series.title}</Link></h2></div>
+   <div className="muse-book-series-chips">{shelf.primaryCount>0&&<span className="muse-book-chip" data-tone="accent">{ordered?`${shelf.primaryCount} primary ${shelf.primaryCount===1?'book':'books'}`:`${shelf.primaryCount+shelf.additional.length} listed`}</span>}{shelf.additional.length>0&&<span className="muse-book-chip">+{shelf.additional.length} additional {shelf.additional.length===1?'work':'works'}</span>}{!ordered?null:seriesCompletion(shelf).badge?<span className="muse-book-chip" data-tone="done"><MuseIcon name="check" size={12}/>{seriesCompletion(shelf).badge}</span>:<span className="muse-book-chip">{shelf.readCount} of {shelf.primaryCount} read</span>}</div>
   </header>
-  <div className="muse-book-series-meter" role="meter" aria-label={`${primary.series.title} progress`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={shelf.percent}><span style={{width:`${shelf.percent}%`}}/></div>
+  {ordered&&<div className="muse-book-series-meter" role="meter" aria-label={`${primary.series.title} progress`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={shelf.percent}><span style={{width:`${shelf.percent}%`}}/></div>}
   <ol ref={stripRef} className="muse-book-series-strip" aria-label={`${primary.series.title}, in reading order`}>{strip.map(entry=>{const current=entry.book?.id===book.id;return <li key={entry.key} data-current={current||undefined} data-state={entry.state}>
    <button type="button" onClick={()=>openEntry(entry)} disabled={current} aria-label={`${entry.positionLabel?`${entry.positionLabel} `:''}${entry.title}, ${current?'this book':shelfStateLabel[entry.state]}`}>
     <SeriesCover title={entry.title} coverUrl={entry.coverUrl} color={entry.coverColor} ghost={!entry.book} size="sm"/>
-    {entry.positionLabel&&<span className="muse-book-series-badge-pos">{entry.positionLabel}</span>}
+    {entry.positionLabel&&ordered&&<span className="muse-book-series-badge-pos">{entry.positionLabel}</span>}
     {entry.state==='read'&&<span className="muse-book-series-mark" data-mark="read" aria-hidden="true"><MuseIcon name="check" size={12}/></span>}
     {entry.state==='reading'&&!current&&<span className="muse-book-series-mark" data-mark="reading" aria-hidden="true"/>}
    </button>
    {(current||entry.state!=='missing')&&<span className="muse-book-series-caption">{current?'This book':entry.state==='upcoming'&&entry.year?`Coming ${entry.year}`:shelfStateLabel[entry.state]}</span>}
   </li>;})}</ol>
-  <div className="muse-book-series-foot">{shelf.next&&shelf.next.book?.id!==book.id&&<p>Next in order: <strong>{shelf.next.title}</strong>{!shelf.next.book&&' · not on your shelf yet'}</p>}<button type="button" className="text-button" onClick={openSeries}>View full series <MuseIcon name="arrow" size={14}/></button></div>
+  <div className="muse-book-series-foot">{ordered&&shelf.next&&shelf.next.book?.id!==book.id&&<p>Next in order: <strong>{shelf.next.title}</strong>{!shelf.next.book&&' · not on your shelf yet'}</p>}<button type="button" className="text-button" onClick={openSeries}>View full series <MuseIcon name="arrow" size={14}/></button></div>
  </section>:catalog.state==='checking'?<section className="muse-book-series-section" aria-busy="true" aria-label="Looking for this book’s series"><span className="small-label">Looking for this book’s series…</span><div className="muse-book-series-strip muse-skeleton-strip" aria-hidden="true">{[0,1,2,3,4].map(i=><span key={i}/>)}</div></section>:null;
 
  return <BookAtmosphere book={book}><article className="muse-book-page" aria-labelledby="book-page-title">
@@ -127,7 +131,7 @@ export function BookPage(props:BookPageProps){
   <header className="muse-book-page-hero">
    <div className="muse-book-page-cover">{props.cover}</div>
    <div className="muse-book-page-identity">
-    {primary&&<button type="button" className="muse-book-page-series-chip" onClick={openSeries}><MuseIcon name="series" size={14}/>{positionText} {positionText==='Part of'?'':'·'} {primary.series.title}</button>}
+    {primary&&<button type="button" className="muse-book-page-series-chip" onClick={openSeries}><MuseIcon name="series" size={14}/>{positionText} {positionText==='Part of'||positionText==='Listed in'?'':'·'} {primary.series.title}</button>}
     {!primary&&catalog.state==='checking'&&<span className="muse-book-page-series-chip" data-loading="true" aria-hidden="true">Finding series…</span>}
     <h1 id="book-page-title" className="type-title">{book.title}</h1>
     <p className="muse-book-page-author">{book.author?<>by <strong>{book.author}</strong></>:'Author not recorded'}</p>
@@ -187,6 +191,7 @@ export function BookPage(props:BookPageProps){
      :catalog.state==='checking'?<div className="muse-skeleton-lines" aria-busy="true" aria-label="Looking for a synopsis"><span/><span/><span/></div>
      :<p className="muse-book-about-empty">No synopsis is available from the catalog for this edition. <button type="button" className="text-button" onClick={props.onEdit}>Add your own</button></p>}
    </section>
+   {comic&&<ComicPanelSection panel={comic} publisherCollection={primary&&publisherCollection(primary.series.title)?primary.series.title:null} onOpen={id=>open(bookHref(id,`book:${book.id}`),book.title)} onEdit={props.onEdit}/>}
    {seriesSection}
   </div>
   {active&&!panelVisible&&<div className="muse-book-miniplayer" role="region" aria-label="Reading session"><span className="muse-book-session-dot" aria-hidden="true"/><strong className="type-numeric">{clock?.label}</strong><span>{sessionLabel}</span>{['running','paused'].includes(timer!.phase)?<button type="button" className="muse-button button-primary" disabled={busy} onClick={()=>props.onTimer(timer!.phase==='paused'?'resume':'pause')} aria-label={timer!.phase==='paused'?'Resume reading':'Pause reading'}><MuseIcon name={timer!.phase==='paused'?'play':'pause'} size={16}/></button>:<button type="button" className="text-button" onClick={()=>panelRef.current?.scrollIntoView({behavior:'smooth',block:'center'})}>Check in</button>}</div>}
