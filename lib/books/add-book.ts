@@ -84,7 +84,7 @@ export function discoveredBookDraft(ctx:Pick<Context,'today'|'books'>,{candidate
  // A book not yet started has no start date: empty strings would be rejected as dates, so they are omitted.
  const reads=Object.fromEntries(Object.entries(cycle).filter(([,value])=>value!==''&&value!==undefined)) as typeof cycle;
  const source=chosen?{...metadataSource(chosen),...(hardcoverId?{hardcoverId,enrichedAt:now}:{})}:{provider:'hardcover' as const,importedAt:now,...(hardcoverId?{hardcoverId,enrichedAt:now}:{})};
- const record={id,title:enriched.title,author:enriched.author,genre:enriched.genre,coverUrl:enriched.coverUrl,format:fields.format||'physical',...(enriched.totalPages?{totalPages:enriched.totalPages}:{}),startingPage:0,currentPage:0,positionUpdatedAt:now,positionDate:ctx.today,...reads,reviewEmojis:reads.reviewEmojis??[],...bookCarryFields({isbn:fields.isbn,publisher:fields.publisher,publishedDate:enriched.publishedDate||undefined,description:enriched.description||undefined,metadataSource:source})};
+ const record={id,title:enriched.title,author:enriched.author,genre:enriched.genre,coverUrl:enriched.coverUrl,format:fields.format||'physical',...(enriched.totalPages?{totalPages:enriched.totalPages}:{}),startingPage:0,currentPage:0,positionUpdatedAt:now,positionDate:ctx.today,...reads,reviewEmojis:reads.reviewEmojis??[],...bookCarryFields({...(candidate.comic?{comic:candidate.comic}:{}),isbn:fields.isbn,publisher:fields.publisher,publishedDate:enriched.publishedDate||undefined,description:enriched.description||undefined,metadataSource:source})};
  return {record,draft:{...record,userId:'',revision:0,createdAt:now,updatedAt:now} as unknown as Book};
 }
 

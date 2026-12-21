@@ -4,6 +4,7 @@
  * and missing information stays missing rather than guessed.
  */
 import {genrePresets} from '@/lib/collections/genres';
+import {detectComic,type ComicDetails} from './comics';
 
 export type BookFormat='physical'|'ebook'|'audiobook';
 export type BookProvider='google-books'|'open-library';
@@ -14,6 +15,10 @@ export type BookCandidate={
  isbn13?:string;isbn10?:string;formatLabel?:string;format?:BookFormat;language?:string;
  coverUrl?:string;thumbnailUrl?:string;description?:string;genres:string[];
  volumeId?:string;workKey?:string;editionKey?:string;editionCount?:number;
+ /** The provider's subtitle, kept apart; comics show it as part of the title ("Doctor Doom: Books of Doom"). */
+ subtitle?:string;
+ /** Comic publication type and verified contents (lib/books/comics). Absent for ordinary books. */
+ comic?:ComicDetails;
 };
 export type BookMetadataSource={provider:BookProvider|'hardcover';volumeId?:string;workKey?:string;editionKey?:string;importedAt:string;/** Hardcover work id, recorded when the catalog confidently matches this book (#136). */hardcoverId?:string;/** When catalog enrichment last checked this book. */enrichedAt?:string};
 
@@ -88,15 +93,27 @@ const languageName=(code:unknown)=>typeof code==='string'?languages[code.replace
 type Json=Record<string,unknown>;
 const obj=(value:unknown):Json=>value&&typeof value==='object'&&!Array.isArray(value)?value as Json:{};
 
+/**
+ * Comics are known by their full title ("Doctor Doom: Books of Doom" — the bare "Doctor Doom" names a dozen
+ * books). Ordinary books keep the provider's title, since novel subtitles are often marketing copy.
+ */
+function comicTitle(title:string,subtitle:string|undefined,comic:ComicDetails|undefined){
+ if(!subtitle||!comic||title.toLowerCase().includes(subtitle.toLowerCase()))return title;
+ const sub=/^[a-z]/.test(subtitle)?subtitle[0].toUpperCase()+subtitle.slice(1):subtitle;
+ return `${title}: ${sub}`.slice(0,MAX_FIELD);
+}
+
 /** Google Books volume → candidate. A volume is a single edition, so its page count is edition-specific. */
 export function fromGoogleVolume(raw:unknown):BookCandidate|undefined{
  const item=obj(raw),info=obj(item.volumeInfo),id=str(item.id,80),title=str(info.title);if(!id||!title)return undefined;
  const ids=Array.isArray(info.industryIdentifiers)?info.industryIdentifiers.map(obj):[];
  const isbn13=ids.map(x=>str(x.identifier,20)).find(v=>v&&validIsbn13(v)),isbn10=ids.map(x=>str(x.identifier,20)).find(v=>v&&validIsbn10(v));
  const images=obj(info.imageLinks),thumb=safeCoverUrl(images.thumbnail??images.smallThumbnail),publishedDate=normalizePublishedDate(info.publishedDate);
- return {key:`google-books:${id}`,provider:'google-books',volumeId:id,title,authors:strings(info.authors).slice(0,6),publishedDate,year:yearOf(publishedDate),publisher:str(info.publisher),pageCount:positiveInt(info.pageCount),
+ const subtitle=str(info.subtitle),description=typeof info.description==='string'?plainText(info.description)||undefined:undefined,categories=strings(info.categories);
+ const comic=detectComic({title,subtitle,description,categories,pageCount:positiveInt(info.pageCount)});
+ return {key:`google-books:${id}`,provider:'google-books',volumeId:id,title:comicTitle(title,subtitle,comic),...(subtitle?{subtitle}:{}),...(comic?{comic}:{}),authors:strings(info.authors).slice(0,6),publishedDate,year:yearOf(publishedDate),publisher:str(info.publisher),pageCount:positiveInt(info.pageCount),
   isbn13:isbn13?isbnDigits(isbn13):isbn10?isbn10To13(isbn10):undefined,isbn10:isbn10?isbnDigits(isbn10):undefined,language:languageName(info.language),
-  coverUrl:thumb,thumbnailUrl:safeCoverUrl(images.smallThumbnail)??thumb,description:typeof info.description==='string'?plainText(info.description)||undefined:undefined,genres:mapGenres(strings(info.categories))};
+  coverUrl:thumb,thumbnailUrl:safeCoverUrl(images.smallThumbnail)??thumb,description,genres:mapGenres(categories)};
 }
 
 /** Open Library search doc → candidate. Work-level medians are never used as edition page counts. */
@@ -105,8 +122,9 @@ export function fromOpenLibraryDoc(raw:unknown):BookCandidate|undefined{
  const edition=obj((Array.isArray(obj(doc.editions).docs)?obj(doc.editions).docs as unknown[]:[])[0]);
  const isbns=strings(edition.isbn),isbn13=isbns.find(validIsbn13)??isbns.map(v=>validIsbn10(v)?isbn10To13(v):undefined).find(Boolean),isbn10=isbns.find(validIsbn10);
  const cover=typeof edition.cover_i==='number'&&edition.cover_i>0?edition.cover_i:doc.cover_i,publishedDate=normalizePublishedDate(strings(edition.publish_date)[0]);
- const editionKey=str(edition.key,60);
- return {key:`open-library:${editionKey??workKey}`,provider:'open-library',workKey,editionKey,title:str(edition.title)??title,authors:strings(doc.author_name).slice(0,6),publishedDate,year:yearOf(publishedDate)??(typeof doc.first_publish_year==='number'?String(doc.first_publish_year):undefined),
+ const editionKey=str(edition.key,60),subtitle=str(edition.subtitle),baseTitle=str(edition.title)??title,subjects=strings(doc.subject).slice(0,30);
+ const comic=detectComic({title:baseTitle,subtitle,categories:subjects,pageCount:positiveInt(edition.number_of_pages)});
+ return {key:`open-library:${editionKey??workKey}`,provider:'open-library',workKey,editionKey,title:comicTitle(baseTitle,subtitle,comic),...(subtitle?{subtitle}:{}),...(comic?{comic}:{}),authors:strings(doc.author_name).slice(0,6),publishedDate,year:yearOf(publishedDate)??(typeof doc.first_publish_year==='number'?String(doc.first_publish_year):undefined),
   publisher:strings(edition.publishers)[0],pageCount:positiveInt(edition.number_of_pages),isbn13,isbn10,...mapFormat(edition.physical_format),language:languageName(strings(edition.language)[0]),
   coverUrl:openLibraryCover(cover,'L'),thumbnailUrl:openLibraryCover(cover,'M'),genres:mapGenres(strings(doc.subject).slice(0,30)),editionCount:positiveInt(doc.edition_count)};
 }
@@ -115,8 +133,9 @@ export function fromOpenLibraryDoc(raw:unknown):BookCandidate|undefined{
 export function fromOpenLibraryEdition(raw:unknown,work:{title?:string;authors?:string[];workKey?:string}={}):BookCandidate|undefined{
  const e=obj(raw),editionKey=str(e.key,60),title=str(e.title)??work.title;if(!editionKey||!title)return undefined;
  const isbn13=strings(e.isbn_13).find(validIsbn13),isbn10=strings(e.isbn_10).find(validIsbn10),cover=(Array.isArray(e.covers)?e.covers:[]).find(id=>typeof id==='number'&&id>0);
- const publishedDate=normalizePublishedDate(e.publish_date),languagesList=Array.isArray(e.languages)?e.languages.map(obj):[];
- return {key:`open-library:${editionKey}`,provider:'open-library',workKey:work.workKey??str(obj((Array.isArray(e.works)?e.works:[])[0]).key,60),editionKey,title,authors:work.authors??[],publishedDate,year:yearOf(publishedDate),
+ const publishedDate=normalizePublishedDate(e.publish_date),languagesList=Array.isArray(e.languages)?e.languages.map(obj):[],subtitle=str(e.subtitle);
+ const comic=detectComic({title,subtitle,pageCount:positiveInt(e.number_of_pages)});
+ return {key:`open-library:${editionKey}`,provider:'open-library',workKey:work.workKey??str(obj((Array.isArray(e.works)?e.works:[])[0]).key,60),editionKey,title:comicTitle(title,subtitle,comic),...(subtitle?{subtitle}:{}),...(comic?{comic}:{}),authors:work.authors??[],publishedDate,year:yearOf(publishedDate),
   publisher:strings(e.publishers)[0],pageCount:positiveInt(e.number_of_pages),isbn13:isbn13?isbnDigits(isbn13):isbn10?isbn10To13(isbn10):undefined,isbn10:isbn10?isbnDigits(isbn10):undefined,
   ...mapFormat(e.physical_format),language:languageName(languagesList[0]?.key),coverUrl:openLibraryCover(cover,'L'),thumbnailUrl:openLibraryCover(cover,'M'),genres:[]};
 }
@@ -124,7 +143,7 @@ export function fromOpenLibraryEdition(raw:unknown,work:{title?:string;authors?:
 const norm=(value:string)=>value.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 const identity=(c:BookCandidate)=>`${norm(c.title)}|${norm(c.authors[0]??'')}`;
 /** Primary results first; later sources only add books not already present (same ISBN or same title + first author). */
-export function mergeCandidates(groups:BookCandidate[][],limit=8){
+export function mergeCandidates(groups:BookCandidate[][],limit=Infinity){
  const out:BookCandidate[]=[],isbns=new Set<string>(),books=new Set<string>();
  for(const group of groups)for(const c of group){
   if((c.isbn13&&isbns.has(c.isbn13))||books.has(identity(c)))continue;
@@ -151,7 +170,7 @@ export function candidateFields(c:BookCandidate):Partial<ImportFields>{
  if(c.isbn13??c.isbn10)fields.isbn=c.isbn13??c.isbn10;
  if(c.publisher)fields.publisher=c.publisher;
  if(c.publishedDate)fields.publishedDate=c.publishedDate;
- if(c.description)fields.description=c.description;
+  if(c.description)fields.description=c.description;
  return fields;
 }
 /**

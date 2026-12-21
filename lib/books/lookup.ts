@@ -2,16 +2,20 @@
  * Server-side book lookup. Google Books is primary (requires GOOGLE_BOOKS_API_KEY, read only on the server);
  * Open Library is the keyless fallback and the edition source. Never import this module from client code.
  */
+import {rankCandidates} from './search-rank';
 import {plainText,fromGoogleVolume,fromOpenLibraryDoc,fromOpenLibraryEdition,mergeCandidates,queryIsbn,sortEditions,type BookCandidate,type BookProvider} from './metadata';
 
 export type Fetcher=(url:string,init:{signal:AbortSignal;headers?:Record<string,string>})=>Promise<{ok:boolean;status:number;json():Promise<unknown>}>;
 export type ProviderStatus='ok'|'empty'|'unavailable'|'not-configured';
-export type SearchResult={results:BookCandidate[];providers:Partial<Record<BookProvider,ProviderStatus>>;attribution:string[]};
+/** One page of results. `hasMore` is true while either provider reports further matches. */
+export type SearchResult={results:BookCandidate[];providers:Partial<Record<BookProvider,ProviderStatus>>;attribution:string[];page:number;hasMore:boolean};
+/** Results each provider returns per page; pages after the first are appended by the client. */
+export const SEARCH_PAGE_SIZE=20,MAX_SEARCH_PAGES=5;
 export type EditionsResult={editions:BookCandidate[];status:ProviderStatus;description?:string};
 
 const OPEN_LIBRARY='https://openlibrary.org',GOOGLE='https://www.googleapis.com/books/v1/volumes';
 const USER_AGENT='Muse personal reading journal (book lookup)';
-const SEARCH_FIELDS='key,title,author_name,first_publish_year,cover_i,edition_count,subject,editions,editions.key,editions.title,editions.isbn,editions.publish_date,editions.publishers,editions.number_of_pages,editions.cover_i,editions.physical_format,editions.language';
+const SEARCH_FIELDS='key,title,author_name,first_publish_year,cover_i,edition_count,subject,editions,editions.key,editions.title,editions.subtitle,editions.isbn,editions.publish_date,editions.publishers,editions.number_of_pages,editions.cover_i,editions.physical_format,editions.language';
 
 export function createBookLookup({fetcher=fetch as unknown as Fetcher,googleKey=()=>process.env.GOOGLE_BOOKS_API_KEY,timeoutMs=6000,ttlMs=10*60_000,maxEntries=200,now=()=>Date.now()}:{fetcher?:Fetcher;googleKey?:()=>string|undefined;timeoutMs?:number;ttlMs?:number;maxEntries?:number;now?:()=>number}={}){
  const cache=new Map<string,{at:number;value:unknown}>();
@@ -24,29 +28,34 @@ export function createBookLookup({fetcher=fetch as unknown as Fetcher,googleKey=
   try{const response=await fetcher(url,{signal:controller.signal,headers});if(response.status===404)return null;if(!response.ok)throw Error(`status ${response.status}`);return await response.json();}
   finally{clearTimeout(timer);}
  }
- async function google(query:string,isbn?:string):Promise<{status:ProviderStatus;results:BookCandidate[]}>{
-  const key=googleKey()?.trim();if(!key)return {status:'not-configured',results:[]};
+ async function google(query:string,isbn:string|undefined,page:number):Promise<{status:ProviderStatus;results:BookCandidate[];more:boolean}>{
+  const key=googleKey()?.trim();if(!key)return {status:'not-configured',results:[],more:false};
   try{
-   const params=new URLSearchParams({q:isbn?`isbn:${isbn}`:query,maxResults:'12',printType:'books',key});
+   const params=new URLSearchParams({q:isbn?`isbn:${isbn}`:query,maxResults:String(SEARCH_PAGE_SIZE),startIndex:String(page*SEARCH_PAGE_SIZE),printType:'books',key});
    const data=await getJson(`${GOOGLE}?${params}`),items=Array.isArray((data as {items?:unknown})?.items)?(data as {items:unknown[]}).items:[];
-   const results=items.map(fromGoogleVolume).filter((c):c is BookCandidate=>!!c);return {status:results.length?'ok':'empty',results};
-  }catch{return {status:'unavailable',results:[]};}
+   const total=typeof (data as {totalItems?:unknown})?.totalItems==='number'?(data as {totalItems:number}).totalItems:0;
+   const results=items.map(fromGoogleVolume).filter((c):c is BookCandidate=>!!c);return {status:results.length?'ok':'empty',results,more:!isbn&&items.length>0&&total>(page+1)*SEARCH_PAGE_SIZE};
+  }catch{return {status:'unavailable',results:[],more:false};}
  }
- async function openLibrary(query:string,isbn?:string):Promise<{status:ProviderStatus;results:BookCandidate[]}>{
+ async function openLibrary(query:string,isbn:string|undefined,page:number):Promise<{status:ProviderStatus;results:BookCandidate[];more:boolean}>{
   try{
-   const params=new URLSearchParams({fields:SEARCH_FIELDS,limit:'12'});params.set(isbn?'isbn':'q',isbn??query);
+   const params=new URLSearchParams({fields:SEARCH_FIELDS,limit:String(SEARCH_PAGE_SIZE),page:String(page+1)});params.set(isbn?'isbn':'q',isbn??query);
    const data=await getJson(`${OPEN_LIBRARY}/search.json?${params}`,{'User-Agent':USER_AGENT}),docs=Array.isArray((data as {docs?:unknown})?.docs)?(data as {docs:unknown[]}).docs:[];
-   const results=docs.map(fromOpenLibraryDoc).filter((c):c is BookCandidate=>!!c);return {status:results.length?'ok':'empty',results};
-  }catch{return {status:'unavailable',results:[]};}
+   const found=typeof (data as {numFound?:unknown})?.numFound==='number'?(data as {numFound:number}).numFound:0;
+   const results=docs.map(fromOpenLibraryDoc).filter((c):c is BookCandidate=>!!c);return {status:results.length?'ok':'empty',results,more:!isbn&&docs.length>0&&found>(page+1)*SEARCH_PAGE_SIZE};
+  }catch{return {status:'unavailable',results:[],more:false};}
  }
- /** Both providers run in parallel; Google's results lead and Open Library only adds books not already listed. */
- async function search(rawQuery:string):Promise<SearchResult>{
-  const query=rawQuery.trim().replace(/\s+/g,' '),isbn=queryIsbn(query);
-  return cached(`search:${(isbn??query).toLowerCase()}`,async()=>{
-   const [g,o]=await Promise.all([google(query,isbn),openLibrary(query,isbn)]);
-   const results=mergeCandidates([g.results,o.results]);
+ /**
+  * Both providers run in parallel for one page; duplicates (same ISBN, or same title and first author) merge,
+  * Google's record winning, then the page is re-ranked by relevance to the reader's words (lib/books/search-rank).
+  */
+ async function search(rawQuery:string,rawPage=0):Promise<SearchResult>{
+  const query=rawQuery.trim().replace(/\s+/g,' '),isbn=queryIsbn(query),page=Math.max(0,Math.min(MAX_SEARCH_PAGES-1,Math.floor(rawPage)||0));
+  return cached(`search:${page}:${(isbn??query).toLowerCase()}`,async()=>{
+   const [g,o]=await Promise.all([google(query,isbn,page),openLibrary(query,isbn,page)]);
+   const results=rankCandidates(query,mergeCandidates([g.results,o.results]));
    const attribution=[...(results.some(r=>r.provider==='google-books')?['Google Books']:[]),...(results.some(r=>r.provider==='open-library')?['Open Library']:[])];
-   return {results,providers:{'google-books':g.status,'open-library':o.status},attribution};
+   return {results,providers:{'google-books':g.status,'open-library':o.status},attribution,page,hasMore:page<MAX_SEARCH_PAGES-1&&(g.more||o.more)};
   },value=>value.results.length>0);
  }
  /** Editions for an Open Library work, found directly or through an ISBN. */

@@ -8,6 +8,7 @@ import { addDiscoveredBook, discoveredBookDraft, distinctEditions, existingLibra
 import { saveReadingPlan } from '@/lib/books/finish';
 import type { BookLookup, BookSeriesHit, SeriesHit } from '@/lib/books/series-discovery';
 import { bookSeriesPrimary } from '@/lib/collections/models';
+import { comicSummary, sequentialSeries } from '@/lib/books/comics';
 import { MuseDrawer } from '@native/components/MuseDrawer';
 import { Text } from '@native/components/Text';
 import { Icon } from '@native/components/Icon';
@@ -45,12 +46,20 @@ async function post<T>(path: string, body: Record<string, unknown>, signal?: Abo
 const chipMemo = new Map<string, BookSeriesHit[]>();
 
 /** .muse-book-search-thumb: a remote cover, or the title's first letter on the secondary wash. */
-function Thumb({ src, title, w }: { src?: string; title: string; w: number }) {
+/**
+ * A result cover. Search providers' small previews often don't exist (Google's smallThumbnail, Open Library's
+ * medium size), while the full cover saved on adding does — so each listed source is tried in turn.
+ */
+function Thumb({ src, fallback, title, w }: { src?: string; fallback?: string; title: string; w: number }) {
   const { theme: { c } } = useTheme();
-  const [failed, setFailed] = useState(false);
+  const sources = [src, fallback].filter((u, i, a): u is string => !!u && a.indexOf(u) === i);
+  const [tried, setTried] = useState(0);
+  const failed = tried >= sources.length;
+  const setFailed = () => setTried((n) => n + 1);
+  src = sources[tried];
   return (
     <View style={{ width: w, height: w * 1.5, borderTopLeftRadius: 4, borderBottomLeftRadius: 4, borderTopRightRadius: 6, borderBottomRightRadius: 6, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: mixColor(c.secondary, 0.18, c.surfaceControl) }}>
-      {src && !failed ? <Image source={{ uri: src }} onError={() => setFailed(true)} style={{ width: '100%', height: '100%' }} accessibilityIgnoresInvertColors />
+      {src && !failed ? <Image source={{ uri: src }} key={src} onError={setFailed} style={{ width: '100%', height: '100%' }} accessibilityIgnoresInvertColors />
         : <Text style={{ fontFamily: fonts.editorialSemibold, fontSize: rem(1.1), color: c.primary }}>{title.slice(0, 1) || '✦'}</Text>}
       <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 2, backgroundColor: 'rgba(0,0,0,.12)' }} />
     </View>
@@ -85,7 +94,7 @@ function QuickAdd({ label, busy, disabled, onAdd }: { label: string; busy: boole
   );
 }
 
-type Search = { status: 'idle' | 'loading' | 'done' | 'error'; results: BookCandidate[]; message?: string; attribution: string[] };
+type Search = { status: 'idle' | 'loading' | 'done' | 'error'; results: BookCandidate[]; message?: string; attribution: string[]; page?: number; hasMore?: boolean; more?: 'loading' | 'error' };
 type EditionPick = { candidate: BookCandidate; editions: BookCandidate[]; status: QuickStatus; lookup: BookLookup | null };
 type Stage = { kind: 'search' } | { kind: 'edition'; pick: EditionPick } | { kind: 'review'; book: BookCandidate | null; status: QuickStatus; editions: BookCandidate[]; loading: boolean; failed: boolean; edition: string | null };
 
@@ -135,13 +144,26 @@ export function AddBookSheet({ visible, books, sessions = [], onClose }: { visib
     }, DEBOUNCE_MS);
     return () => { clearTimeout(timer); ctl.abort(); };
   }, [query]);
+  /** The next page of results, appended; books already listed (same ISBN, key, or title and author) are skipped. */
+  function loadMore() {
+    const term = query.trim(), page = (search.page ?? 0) + 1;
+    if (!search.hasMore || search.more === 'loading' || term.length < MIN_QUERY) return;
+    const ctl = new AbortController(); abort.current = ctl; setSearch((s) => ({ ...s, more: 'loading' }));
+    post<{ results: BookCandidate[]; hasMore?: boolean }>('/api/books/search', { query: term, page }, ctl.signal)
+      .then((d) => { if (ctl.signal.aborted) return; setSearch((s) => {
+        const seen = new Set(s.results.flatMap((b) => [b.key, b.isbn13 ?? '', `${b.title.toLowerCase()}|${(b.authors[0] ?? '').toLowerCase()}`]).filter(Boolean));
+        const next = (Array.isArray(d.results) ? d.results : []).filter((b) => !seen.has(b.key) && !(b.isbn13 && seen.has(b.isbn13)) && !seen.has(`${b.title.toLowerCase()}|${(b.authors[0] ?? '').toLowerCase()}`));
+        return { ...s, results: [...s.results, ...next], page, hasMore: d.hasMore === true, more: undefined };
+      }); })
+      .catch(() => { if (!ctl.signal.aborted) setSearch((s) => ({ ...s, more: 'error' })); });
+  }
   function changeQuery(value: string) {
     setQuery(value); setExpanded(null); if (debounce.current) clearTimeout(debounce.current); abort.current?.abort();
     const term = value.trim(); if (term.length < MIN_QUERY) { setSearch({ status: 'idle', results: [], attribution: [] }); return; }
     debounce.current = setTimeout(() => {
       const ctl = new AbortController(); abort.current = ctl; setSearch((s) => ({ ...s, status: 'loading' }));
-      post<{ results: BookCandidate[]; attribution: string[] }>('/api/books/search', { query: term }, ctl.signal)
-        .then((d) => { if (!ctl.signal.aborted) setSearch({ status: 'done', results: Array.isArray(d.results) ? d.results : [], attribution: Array.isArray(d.attribution) ? d.attribution : [] }); })
+      post<{ results: BookCandidate[]; attribution: string[]; hasMore?: boolean }>('/api/books/search', { query: term }, ctl.signal)
+        .then((d) => { if (!ctl.signal.aborted) setSearch({ status: 'done', results: Array.isArray(d.results) ? d.results : [], attribution: Array.isArray(d.attribution) ? d.attribution : [], page: 0, hasMore: d.hasMore === true }); })
         .catch((e) => { if (!ctl.signal.aborted) setSearch({ status: 'error', results: [], attribution: [], message: e instanceof Error ? e.message : 'Book search is unavailable right now.' }); });
     }, DEBOUNCE_MS);
   }
@@ -250,7 +272,7 @@ export function AddBookSheet({ visible, books, sessions = [], onClose }: { visib
           <>
             {stage.book ? (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 14, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceSubtle }}>
-                <Thumb src={stage.book.thumbnailUrl ?? stage.book.coverUrl} title={stage.book.title} w={48} />
+                <Thumb src={stage.book.coverUrl ?? stage.book.thumbnailUrl} fallback={stage.book.thumbnailUrl} title={stage.book.title} w={48} />
                 <View style={{ flex: 1, minWidth: 0, gap: 3 }}><Text numberOfLines={2} style={{ fontFamily: fonts.editorialSemibold, fontSize: rem(1), color: c.text }}>{stage.book.title}</Text><Text numberOfLines={1} style={{ fontFamily: fonts.ui, fontSize: rem(0.84), color: c.muted }}>{stage.book.authors.join(', ') || 'Author not listed'}</Text></View>
                 <Pressable accessibilityRole="button" onPress={() => setStage({ kind: 'search' })} hitSlop={8}><Text style={{ fontFamily: fonts.uiSemibold, fontSize: rem(0.8), color: c.primary }}>Back to results</Text></Pressable>
               </View>
@@ -263,7 +285,7 @@ export function AddBookSheet({ visible, books, sessions = [], onClose }: { visib
                   {stage.editions.map((e) => { const on = stage.edition === e.key; return (
                     <Pressable key={e.key} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={`${e.title}, ${editionLine(e)}`} onPress={() => { tap(); setStage((s) => s.kind === 'review' && s.book ? { ...s, edition: e.key, book: withEdition(s.book, e) } : s); }}
                       style={{ width: 84, alignItems: 'center', gap: 4, paddingVertical: 8, paddingHorizontal: 6, borderRadius: 10, borderWidth: 1, borderColor: on ? c.selectedBorder : c.border, backgroundColor: on ? mixColor(c.primary, 0.12, c.surfaceControl) : c.surfaceControl, borderBottomWidth: on ? 3 : 1, borderBottomColor: on ? c.secondary : c.border }}>
-                      <Thumb src={e.thumbnailUrl} title={e.title} w={48} />
+                      <Thumb src={e.coverUrl ?? e.thumbnailUrl} fallback={e.thumbnailUrl} title={e.title} w={48} />
                       <Text numberOfLines={1} style={{ fontFamily: fonts.ui, fontSize: rem(0.72), color: c.text }}>{e.formatLabel ?? 'Edition'}</Text>
                       <Text numberOfLines={1} style={{ fontFamily: fonts.ui, fontSize: rem(0.66), color: c.muted }}>{[e.year, e.pageCount ? `${e.pageCount} pp` : undefined].filter(Boolean).join(' · ') || 'Details not listed'}</Text>
                     </Pressable>); })}
@@ -334,7 +356,7 @@ export function AddBookSheet({ visible, books, sessions = [], onClose }: { visib
                   return (
                     <View key={book.key} style={{ gap: 8, paddingVertical: 12, borderBottomWidth: 1, borderColor: c.border }}>
                       <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={() => setExpanded(open ? null : book.key)} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 4, margin: -4, borderRadius: 12, backgroundColor: pressed ? mixColor(c.text, 0.05) : 'transparent' })}>
-                        <Thumb src={book.thumbnailUrl ?? book.coverUrl} title={book.title} w={48} />
+                        <Thumb src={book.coverUrl ?? book.thumbnailUrl} fallback={book.thumbnailUrl} title={book.title} w={48} />
                         <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
                           <Highlight text={book.title} query={term} style={{ fontFamily: fonts.editorialSemibold, fontSize: rem(1), lineHeight: rem(1) * 1.22, color: c.text }} />
                           <Text numberOfLines={1} style={{ fontFamily: fonts.ui, fontSize: rem(0.84), color: c.muted }}>{book.authors.length ? `by ${book.authors.join(', ')}` : 'Author not listed'}</Text>
@@ -346,9 +368,10 @@ export function AddBookSheet({ visible, books, sessions = [], onClose }: { visib
                           <Icon name="check" size={14} color={c.success} /><Text style={{ fontFamily: fonts.uiSemibold, fontSize: rem(0.78), color: c.text }}>On your shelf</Text>
                         </Pressable>
                       ) : <QuickAdd label={book.title} busy={pending === book.key} disabled={!!pending && pending !== book.key} onAdd={(s) => void quick(book, s)} />}
+                      {book.comic ? <Text style={{ fontFamily: fonts.uiMedium, fontSize: rem(0.76), color: c.secondary }}>{comicSummary(book.comic)}</Text> : null}
                       {saved.length || hits.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-                        {saved.map(({ m, s }) => badge(m.id, `${m.position_known ? `#${Number(m.sequence)}${s!.catalog_primary_count && Number.isInteger(Number(m.sequence)) ? ` of ${s!.catalog_primary_count}` : ''} in ` : ''}${s!.title}`, s!.id))}
-                        {hits.slice(0, 1).map((h) => badge(`${h.bookId}:${h.series.id}`, `${h.position !== null ? `#${h.position}${h.series.primaryCount !== null && Number.isInteger(h.position) ? ` of ${h.series.primaryCount}` : ''} in ` : 'Part of '}${h.series.title}`, savedSeriesFor({ source: h.series.source, id: h.series.id, title: h.series.title }, collections.records.series)?.id ?? catalogSeriesKey(h.series.source, h.series.id)))}
+                        {saved.map(({ m, s }) => badge(m.id, `${m.position_known && sequentialSeries(s!.title, book.comic) ? `#${Number(m.sequence)}${s!.catalog_primary_count && Number.isInteger(Number(m.sequence)) ? ` of ${s!.catalog_primary_count}` : ''} in ` : ''}${s!.title}`, s!.id))}
+                        {hits.slice(0, 1).map((h) => badge(`${h.bookId}:${h.series.id}`, `${h.position !== null && sequentialSeries(h.series.title, book.comic) ? `#${h.position}${h.series.primaryCount !== null && Number.isInteger(h.position) ? ` of ${h.series.primaryCount}` : ''} in ` : sequentialSeries(h.series.title, book.comic) ? 'Part of ' : 'Listed in '}${h.series.title}`, savedSeriesFor({ source: h.series.source, id: h.series.id, title: h.series.title }, collections.records.series)?.id ?? catalogSeriesKey(h.series.source, h.series.id)))}
                       </View> : null}
                       {open ? (
                         <View style={{ gap: 10, paddingVertical: 12, paddingHorizontal: 14, borderLeftWidth: 2, borderColor: mixColor(c.secondary, 0.55), borderTopRightRadius: 12, borderBottomRightRadius: 12, backgroundColor: mixColor(c.secondary, 0.06, c.surfaceSubtle) }}>
@@ -363,6 +386,11 @@ export function AddBookSheet({ visible, books, sessions = [], onClose }: { visib
                     </View>
                   );
                 })}
+                {search.hasMore || search.more === 'error' ? <Pressable accessibilityRole="button" accessibilityLabel="Show more results" disabled={search.more === 'loading'} onPress={() => { tap(); loadMore(); }}
+                  style={({ pressed }) => ({ marginTop: 10, minHeight: 44, borderRadius: 999, borderWidth: 1, borderColor: c.border, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8, backgroundColor: pressed ? c.washSecondary : c.surfaceControl })}>
+                  {search.more === 'loading' ? <ActivityIndicator size="small" color={c.primary} /> : null}
+                  <Text style={{ fontFamily: fonts.uiSemibold, fontSize: rem(0.84), color: c.text }}>{search.more === 'loading' ? 'Finding more…' : search.more === 'error' ? 'Couldn’t load more. Try again' : 'Show more results'}</Text>
+                </Pressable> : null}
               </View>
             ) : null}
             {tab === 'books' && search.attribution.length && search.results.length ? <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.72), color: c.muted }}>Book data from {search.attribution.join(' and ')}</Text> : null}
