@@ -93,11 +93,11 @@ function fakeFetch(routes){
  return {fetcher,calls};
 }
 const ok=json=>({ok:true,status:200,json:async()=>json});
-test('Google Books leads, Open Library fills in, and the key stays server-side',async()=>{
+test('Google Books and Open Library both contribute, ranked by relevance; the key stays server-side',async()=>{
  const {fetcher,calls}=fakeFetch([[/googleapis/,ok({items:[googleVolume]})],[/openlibrary\.org\/search/,ok({docs:[olDoc]})]]);
  const lookup=createBookLookup({fetcher,googleKey:()=>'secret-key'});
  const result=await lookup.search('court');
- assert.deepEqual(result.results.map(r=>r.provider),['google-books','open-library']);assert.deepEqual(result.attribution,['Google Books','Open Library']);
+ assert.deepEqual(result.results.map(r=>r.provider).sort(),['google-books','open-library']);assert.equal(result.results[0].title,'A Court of Wings and Ruin');assert.deepEqual(result.attribution,['Google Books','Open Library']);
  assert.ok(calls.some(u=>u.includes('key=secret-key')&&u.startsWith('https://www.googleapis.com/')));assert.ok(!JSON.stringify(result).includes('secret-key'));
  await lookup.search('court');assert.equal(calls.length,2,'second identical search is cached');
  const isbn=await lookup.search('978-1-61963-448-0');assert.ok(calls.some(u=>u.includes('q=isbn%3A9781619634480')));assert.ok(calls.some(u=>u.includes('isbn=9781619634480')));assert.ok(isbn.results.length>0);

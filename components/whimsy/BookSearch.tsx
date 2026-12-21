@@ -1,6 +1,7 @@
 'use client';
 import {Fragment,useEffect,useId,useRef,useState,type ReactNode} from 'react';
 import {sameEdition,withEdition,type BookCandidate} from '@/lib/books/metadata';
+import {comicSummary,sequentialSeries} from '@/lib/books/comics';
 import type {BookSeriesHit,SeriesHit} from '@/lib/books/series-discovery';
 import {useSeriesSearch,type CatalogSearch} from '@/components/collections/SeriesSearchResults';
 import {seriesBadgesForResult} from '@/lib/books/series-search';
@@ -16,7 +17,7 @@ import {MuseSearch} from '@/components/design/MuseSearch';
 import {MuseIcon} from '../MuseIcon';
 import './BookSearch.css';
 
-type SearchState={status:'idle'|'loading'|'done'|'error';results:BookCandidate[];message?:string;attribution:string[]};
+type SearchState={status:'idle'|'loading'|'done'|'error';results:BookCandidate[];message?:string;attribution:string[];page?:number;hasMore?:boolean;more?:'loading'|'error'};
 type EditionState={status:'idle'|'loading'|'done'|'error';editions:BookCandidate[]};
 type Tab='books'|'series';
 type Snapshot={at:number;query:string;tab:Tab;search:SearchState;catalog:CatalogSearch;expanded:string|null};
@@ -32,11 +33,12 @@ async function post<T>(url:string,body:unknown,signal:AbortSignal):Promise<T>{
  const data=await response.json().catch(()=>({}));if(!response.ok)throw Error(typeof data?.error==='string'?data.error:'Book search is unavailable right now.');return data as T;
 }
 /** Thumbnails are untrusted remote images: lazy, no referrer, and a quiet fallback when they fail. */
-function Thumb({src,title,size}:{src?:string;title:string;size:'result'|'edition'}){
- const [failed,setFailed]=useState(false);
+function Thumb({src,fallback,title,size}:{src?:string;fallback?:string;title:string;size:'result'|'edition'}){
+ // Providers' small previews are often missing while the full cover exists, so each source is tried in turn.
+ const sources=[src,fallback].filter((u,i,a):u is string=>!!u&&a.indexOf(u)===i),[tried,setTried]=useState(0),failed=tried>=sources.length,setFailed=(_:boolean)=>setTried(n=>n+1);src=sources[tried];
  return <span className={`muse-book-search-thumb muse-book-search-thumb-${size}`} aria-hidden="true">{src&&!failed?
   // eslint-disable-next-line @next/next/no-img-element
-  <img src={src} alt="" loading="lazy" referrerPolicy="no-referrer" onError={()=>setFailed(true)}/>:<span>{title.slice(0,1)||'✦'}</span>}</span>;
+  <img key={src} src={src} alt="" loading="lazy" referrerPolicy="no-referrer" onError={()=>setFailed(true)}/>:<span>{title.slice(0,1)||'✦'}</span>}</span>;
 }
 /** A small edition cover for the editor's cover choices. */
 export function CoverThumb({src}:{src:string}){
@@ -78,14 +80,23 @@ export function BookSearch({stage,onImport,onEditions,onManual,onReview,onBackTo
  useEffect(()=>()=>{if(debounce.current)clearTimeout(debounce.current);searchAbort.current?.abort();editionAbort.current?.abort();},[]);
  useEffect(()=>{if(stage==='search'&&!initial?.query)inputRef.current?.focus({preventScroll:true});},[stage,initial]);
  useEffect(()=>{try{sessionStorage.setItem(SNAPSHOT_KEY,JSON.stringify({at:Date.now(),query,tab,search:{...search,status:search.status==='loading'?'idle':search.status},catalog:catalog.data,expanded}));}catch{/* the search simply starts fresh */}},[query,tab,search,catalog.data,expanded]);
+ /** The next page, appended; books already listed (same key, ISBN, or title and author) are skipped. */
+ function loadMore(){
+  const term=query.trim(),page=(search.page??0)+1;if(!search.hasMore||search.more==='loading'||term.length<MIN_QUERY)return;
+  const controller=new AbortController();searchAbort.current=controller;setSearch(s=>({...s,more:'loading'}));
+  post<{results:BookCandidate[];hasMore?:boolean}>('/api/books/search',{query:term,page},controller.signal)
+   .then(data=>{if(controller.signal.aborted)return;setSearch(s=>{const id=(b:BookCandidate)=>`${b.title.toLowerCase()}|${(b.authors[0]??'').toLowerCase()}`,seen=new Set(s.results.flatMap(b=>[b.key,b.isbn13??'',id(b)]).filter(Boolean));
+    const next=(Array.isArray(data.results)?data.results:[]).filter(b=>!seen.has(b.key)&&!(b.isbn13&&seen.has(b.isbn13))&&!seen.has(id(b)));return {...s,results:[...s.results,...next],page,hasMore:data.hasMore===true,more:undefined};});})
+   .catch(()=>{if(!controller.signal.aborted)setSearch(s=>({...s,more:'error'}));});
+ }
  /** Debounced from typing; a newer query cancels the older request so stale results never replace fresh ones. */
  function changeQuery(value:string){
   setQuery(value);setExpanded(null);if(debounce.current)clearTimeout(debounce.current);searchAbort.current?.abort();
   const term=value.trim();if(term.length<MIN_QUERY){setSearch({status:'idle',results:[],attribution:[]});return;}
   debounce.current=setTimeout(()=>{
    const controller=new AbortController();searchAbort.current=controller;setSearch(current=>({...current,status:'loading'}));
-   post<{results:BookCandidate[];attribution:string[]}>('/api/books/search',{query:term},controller.signal)
-    .then(data=>{if(!controller.signal.aborted)setSearch({status:'done',results:Array.isArray(data.results)?data.results:[],attribution:Array.isArray(data.attribution)?data.attribution:[]});})
+   post<{results:BookCandidate[];attribution:string[];hasMore?:boolean}>('/api/books/search',{query:term},controller.signal)
+    .then(data=>{if(!controller.signal.aborted)setSearch({status:'done',results:Array.isArray(data.results)?data.results:[],attribution:Array.isArray(data.attribution)?data.attribution:[],page:0,hasMore:data.hasMore===true});})
     .catch(error=>{if(!controller.signal.aborted)setSearch({status:'error',results:[],attribution:[],message:error instanceof Error?error.message:'Book search is unavailable right now.'});});
   },DEBOUNCE_MS);
  }
@@ -111,7 +122,7 @@ export function BookSearch({stage,onImport,onEditions,onManual,onReview,onBackTo
  const status=search.status==='loading'?'Searching…':search.status==='error'?search.message??'Book search is unavailable right now.':search.status==='done'?(search.results.length?'':'No books match yet. Try the author, a shorter title, or an ISBN.'):term&&!ready?'Keep typing…':'';
 
  if(stage==='review')return <section className="muse-book-search" data-stage="review" aria-label="Your chosen book">
-  {chosen&&<div className="muse-book-search-chosen"><Thumb src={chosen.thumbnailUrl??chosen.coverUrl} title={chosen.title} size="result"/><span className="muse-book-search-copy"><strong>{chosen.title}</strong><span>{chosen.authors.join(', ')||'Author not listed'}</span></span><button type="button" className="text-button" onClick={()=>{setChosen(null);setEditions({status:'idle',editions:[]});onBackToSearch();}}>Back to results</button></div>}
+  {chosen&&<div className="muse-book-search-chosen"><Thumb src={chosen.coverUrl??chosen.thumbnailUrl} fallback={chosen.thumbnailUrl} title={chosen.title} size="result"/><span className="muse-book-search-copy"><strong>{chosen.title}</strong><span>{chosen.authors.join(', ')||'Author not listed'}</span></span><button type="button" className="text-button" onClick={()=>{setChosen(null);setEditions({status:'idle',editions:[]});onBackToSearch();}}>Back to results</button></div>}
   {chosen&&editions.status==='loading'&&<p className="small-label" role="status">Looking for other editions…</p>}
   {chosen&&editions.editions.length>1&&<div className="muse-book-editions" role="group" aria-label="Choose an edition"><p className="small-label">Choose an edition <span>· covers, pages and ISBN follow your choice</span></p>
    <div className="muse-book-editions-row">{editions.editions.map(e=><button key={e.key} type="button" className="muse-book-edition muse-edge" aria-pressed={edition===e.key} aria-label={`${e.title}, ${editionLine(e)}`} onClick={()=>chooseEdition(e)}><Thumb src={e.thumbnailUrl} title={e.title} size="edition"/><span>{e.formatLabel??'Edition'}</span><small>{[e.year,e.pageCount?`${e.pageCount} pp`:undefined].filter(Boolean).join(' · ')||'Details not listed'}</small></button>)}</div></div>}
@@ -134,21 +145,23 @@ export function BookSearch({stage,onImport,onEditions,onManual,onReview,onBackTo
     return <li key={book.key} className="muse-book-result" data-expanded={open||undefined}>
      <div className="muse-book-result-row">
       <button type="button" className="muse-book-result-main" aria-expanded={open} onClick={()=>setExpanded(open?null:book.key)}>
-       <Thumb src={book.thumbnailUrl??book.coverUrl} title={book.title} size="result"/>
+       <Thumb src={book.coverUrl??book.thumbnailUrl} fallback={book.thumbnailUrl} title={book.title} size="result"/>
        <span className="muse-book-search-copy">
         <strong><Highlight text={book.title} query={term}/></strong>
         <span>{book.authors.length?`by ${book.authors.join(', ')}`:'Author not listed'}</span>
         {facts(book)&&<small>{facts(book)}</small>}
+        {book.comic&&<small className="muse-book-result-comic">{comicSummary(book.comic)}</small>}
        </span>
       </button>
       <span className="muse-book-result-action">{owned?<button type="button" className="muse-book-result-owned" onClick={()=>onOpenBook(owned.id)}><MuseIcon name="check" size={14}/>On your shelf</button>:<QuickAddButton label={book.title} busy={quickPending===book.key} disabled={!!quickPending&&quickPending!==book.key} onAdd={status=>onQuickAdd(book,status,hits[0])}/>}</span>
      </div>
-     {(saved.length>0||hits.length>0)&&<div className="muse-book-result-series">{saved.map(({member,series})=><button key={member.id} type="button" className="muse-search-series-badge" onClick={()=>onOpenSeries(series!.id,series!.title)}><MuseIcon name="series" size={13}/>{member.position_known?`#${Number(member.sequence)}${series!.catalog_primary_count&&Number.isInteger(Number(member.sequence))?` of ${series!.catalog_primary_count}`:''} in `:''}{series!.title}</button>)}{hits.slice(0,1).map(hit=><button key={`${hit.bookId}:${hit.series.id}`} type="button" className="muse-search-series-badge" onClick={()=>openHit(hit.series)}><MuseIcon name="series" size={13}/>{hit.position!==null?`#${hit.position}${hit.series.primaryCount!==null&&Number.isInteger(hit.position)?` of ${hit.series.primaryCount}`:''} in `:'Part of '}{hit.series.title}</button>)}</div>}
+     {(saved.length>0||hits.length>0)&&<div className="muse-book-result-series">{saved.map(({member,series})=><button key={member.id} type="button" className="muse-search-series-badge" onClick={()=>onOpenSeries(series!.id,series!.title)}><MuseIcon name="series" size={13}/>{member.position_known&&sequentialSeries(series!.title,book.comic)?`#${Number(member.sequence)}${series!.catalog_primary_count&&Number.isInteger(Number(member.sequence))?` of ${series!.catalog_primary_count}`:''} in `:''}{series!.title}</button>)}{hits.slice(0,1).map(hit=><button key={`${hit.bookId}:${hit.series.id}`} type="button" className="muse-search-series-badge" onClick={()=>openHit(hit.series)}><MuseIcon name="series" size={13}/>{hit.position!==null&&sequentialSeries(hit.series.title,book.comic)?`#${hit.position}${hit.series.primaryCount!==null&&Number.isInteger(hit.position)?` of ${hit.series.primaryCount}`:''} in `:sequentialSeries(hit.series.title,book.comic)?'Part of ':'Listed in '}{hit.series.title}</button>)}</div>}
      {open&&<div className="muse-book-result-preview">
       {book.description?<p className="type-reading">{book.description.length>420?`${book.description.slice(0,420).replace(/\s+\S*$/,'')}…`:book.description}</p>:<p className="muse-book-result-preview-empty">No synopsis from this source. You can add one after saving.</p>}
       <div className="muse-book-result-preview-actions">{book.editionCount&&book.editionCount>1?<span className="small-label">{book.editionCount} editions</span>:null}{!owned&&<button type="button" className="muse-button button-ghost" onClick={()=>review(book)}>Add with details…</button>}</div>
      </div>}
     </li>;})}</ul>}
+   {ready&&search.results.length>0&&(search.hasMore||search.more==='error')&&<button type="button" className="muse-button muse-book-search-more" disabled={search.more==='loading'} onClick={loadMore}>{search.more==='loading'?'Finding more…':search.more==='error'?'Couldn’t load more. Try again':'Show more results'}</button>}
    {search.attribution.length>0&&search.results.length>0&&<p className="small-label muse-book-search-credit">Book data from {search.attribution.join(' and ')}{catalog.bookSeries.length?' · series from Hardcover':''}</p>}
   </>}
   {tab==='series'&&ready&&<>
