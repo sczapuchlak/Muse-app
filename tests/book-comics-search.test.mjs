@@ -79,3 +79,24 @@ test('manual contributors need an explicit role; stored values are validated',()
  assert.equal(c.cleanComic({type:'novel'}),undefined);
  assert.deepEqual(c.cleanComic({type:'collected',issues:[{series:'X',from:3,to:1},{series:'Books of Doom',from:1,to:6}],contributors:[{name:'A',role:'wizard'}],source:'manual'}),{type:'collected',issues:[{series:'Books of Doom',from:1,to:6}],source:'manual'});
 });
+
+test('comic panel: contents, read-through across editions, and older books inferred from their description',()=>{
+ const desc='Doom rises. Collects Books of Doom #1-6.';
+ const trade={id:'t',title:'Doctor Doom: Books of Doom',status:'reading',description:desc};
+ const i1={id:'a',title:'Books of Doom #1',status:'finished',comic:{type:'issue',issues:[{series:'Books of Doom',from:1,to:1}],source:'description'}};
+ const i2={id:'b',title:'Books of Doom #2',status:'finished',comic:{type:'issue',issues:[{series:'Books of Doom',from:2,to:2}],source:'description'}};
+ const novel={id:'n',title:'A Court of Thorns and Roses',status:'finished',description:'A huntress.'};
+ const p=c.comicPanel(trade,[trade,i1,i2,novel]);
+ assert.equal(p.type,'collected');assert.equal(p.total,6);assert.equal(p.read,2);assert.equal(p.status,'2 of 6 issues read');
+ assert.deepEqual(p.runs[0].tiles.map(t=>t.read),[true,true,false,false,false,false]);
+ assert.equal(p.runs[0].tiles[0].via[0].title,'Books of Doom #1');
+ assert.deepEqual(p.related.map(r=>r.id).sort(),['a','b']);
+ assert.equal(c.comicPanel(novel,[novel]),null);
+ // Finishing the edition: "Edition finished"; the issue reads as read through it.
+ const done={...trade,status:'finished'};
+ assert.equal(c.comicPanel(done,[done]).status,'Edition finished');
+ assert.equal(c.comicPanel(i1,[done,i1]).runs[0].tiles[0].via[0].title,'Doctor Doom: Books of Doom');
+ // Unlinked contents stay unlinked.
+ const off={...trade,comic:{type:'collected',unlinked:true,source:'manual'}};
+ assert.equal(c.comicPanel(off,[off]).total,0);
+});

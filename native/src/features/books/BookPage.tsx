@@ -41,6 +41,8 @@ import { LibCover, MenuButton, RatingStars, STATUS_COLOR, StatusDot, useCollecti
 import { openStreamShare, streamComposerReady } from '@native/features/stream-share/ShareToStream';
 import { ShareBookCard } from './share/ShareBookCard';
 import { shareableReads } from '@/lib/books/finish-card';
+import { bookComic, comicPanel, publisherCollection, sequentialSeries } from '@/lib/books/comics';
+import { ComicPanelCard } from './ComicPanel';
 
 type Tab = 'sessions' | 'journal' | 'reads' | 'details';
 const duration = (s: number) => (s >= 3600 ? `${Math.floor(s / 3600)} hr ${Math.round((s % 3600) / 60)} min` : `${Math.max(1, Math.round(s / 60))} min`);
@@ -122,7 +124,12 @@ export function BookPage() {
   const current = shelf?.additional.find((e) => e.book?.id === book.id);
   const strip = shelf ? (current ? [...shelf.primary, current].sort((a, b) => (a.position ?? 999) - (b.position ?? 999)) : shelf.primary) : [];
   const isPrimary = !!shelf?.primary.some((e) => e.book?.id === book.id);
-  const positionText = primary && primary.member.position_known ? `#${Number(primary.member.sequence)}${isPrimary && shelf?.primaryCount ? ` of ${shelf.primaryCount}` : ''}` : primary ? 'Part of' : '';
+  // A publisher's numbered line (e.g. a graphic novel collection) or a collected edition's catalog slot is a shelf
+  // number, not a reading order: it reads "Listed in …" and drops "Next in order" and series progress.
+  const comic = bookComic(book);
+  const ordered = primary ? sequentialSeries(primary.series.title, comic) : true;
+  const panel = comicPanel(book, books);
+  const positionText = primary && !ordered ? 'Listed in' : primary && primary.member.position_known ? `#${Number(primary.member.sequence)}${isPrimary && shelf?.primaryCount ? ` of ${shelf.primaryCount}` : ''}` : primary ? 'Part of' : '';
   const reload = () => { void loadBooks(true); };
 
   async function run(task: () => Promise<unknown>, done?: string): Promise<boolean> {
@@ -186,7 +193,7 @@ export function BookPage() {
         <View style={{ flex: 1, gap: 7, minWidth: 0, paddingBottom: 6 }}>
           {primary ? (
             <Pressable accessibilityRole="button" onPress={() => { if (seriesKey) openSeries(seriesKey); }} style={{ flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', paddingHorizontal: 9, paddingVertical: 3, borderRadius: 99, backgroundColor: withAlpha(theme.c.primary, 0.14) }}>
-              <Icon name="series" size={13} color={theme.c.selectedText} /><Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: fonts.uiSemibold, fontSize: 11.5, color: theme.c.selectedText }}>{positionText} {positionText === 'Part of' ? '' : '·'} {primary.series.title}</Text>
+              <Icon name="series" size={13} color={theme.c.selectedText} /><Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: fonts.uiSemibold, fontSize: 11.5, color: theme.c.selectedText }}>{positionText} {positionText === 'Part of' || positionText === 'Listed in' ? '' : '·'} {primary.series.title}</Text>
             </Pressable>
           ) : null}
           <Text style={{ fontFamily: fonts.editorialTitle, fontSize: 28.86, lineHeight: 31.17, letterSpacing: -0.72, color: theme.c.cardInk }}>{book.title}</Text>
@@ -262,6 +269,8 @@ export function BookPage() {
         </View>
       </Card>
 
+      {panel ? <ComicPanelCard panel={panel} publisherCollection={primary && publisherCollection(primary.series.title) ? primary.series.title : null} onEdit={() => setEditing(true)} /> : null}
+
       {/* About + series (Production places it before the tabs) */}
       <Card>
         <LinearGradient colors={[mixColor(theme.c.secondary, 0.09), 'rgba(0,0,0,0)']} locations={[0, 0.6]} start={{ x: 0.18, y: 0.12 }} end={{ x: 0.82, y: 0.88 }} style={{ gap: 12, padding: 18, borderRadius: 20, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceSubtle }}>
@@ -280,28 +289,28 @@ export function BookPage() {
         <View style={{ gap: 8 }}>
           {primary && shelf ? (
             <View style={{ gap: 8, marginTop: 6 }}>
-              <Text variant="eyebrow" tone="muted">{positionText ? `${positionText} in the series${isPrimary ? '' : ' · additional work'}` : 'The series'}</Text>
+              <Text variant="eyebrow" tone="muted">{!ordered ? (publisherCollection(primary.series.title) ? 'Publisher collection · No required reading order' : 'Listed in this catalog series · No required reading order') : positionText ? `${positionText} in the series${isPrimary ? '' : ' · additional work'}` : 'The series'}</Text>
               <Text variant="section" onPress={() => openSeries(primary.series.id)}>{primary.series.title} <Text variant="label" tone="link">→</Text></Text>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>
-                {shelf.primaryCount > 0 ? <BookChip tone="accent" label={`${shelf.primaryCount} primary ${shelf.primaryCount === 1 ? 'book' : 'books'}`} /> : null}
+                {shelf.primaryCount > 0 ? <BookChip tone="accent" label={ordered ? `${shelf.primaryCount} primary ${shelf.primaryCount === 1 ? 'book' : 'books'}` : `${shelf.primaryCount + shelf.additional.length} listed`} /> : null}
                 {shelf.additional.length ? <BookChip label={`+${shelf.additional.length} additional ${shelf.additional.length === 1 ? 'work' : 'works'}`} /> : null}
-                {seriesCompletion(shelf).badge ? <BookChip tone="done" label={`✓ ${seriesCompletion(shelf).badge}`} /> : <BookChip label={`${shelf.readCount} of ${shelf.primaryCount} read`} />}
+                {!ordered ? null : seriesCompletion(shelf).badge ? <BookChip tone="done" label={`✓ ${seriesCompletion(shelf).badge}`} /> : <BookChip label={`${shelf.readCount} of ${shelf.primaryCount} read`} />}
               </View>
-              <View style={{ height: 5, borderRadius: 3, backgroundColor: ink.fill, overflow: 'hidden' }}><View style={{ width: `${shelf.percent}%`, height: 5, backgroundColor: theme.c.primary }} /></View>
+              {ordered ? <View style={{ height: 5, borderRadius: 3, backgroundColor: ink.fill, overflow: 'hidden' }}><View style={{ width: `${shelf.percent}%`, height: 5, backgroundColor: theme.c.primary }} /></View> : null}
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingVertical: 4 }}>
                 {strip.map((entry) => {
                   const here = entry.book?.id === book.id;
                   return (
                     <Pressable key={entry.key} disabled={here} onPress={() => openEntry(entry)} accessibilityLabel={`${entry.positionLabel ? `${entry.positionLabel} ` : ''}${entry.title}, ${here ? 'this book' : shelfStateLabel[entry.state]}`} style={{ width: 62, gap: 3, opacity: entry.book ? 1 : 0.55 }}>
                       <View style={{ borderWidth: here ? 2 : 0, borderColor: theme.c.selectedBorder, borderRadius: 9 }}><LibCover book={{ title: entry.title, coverUrl: entry.coverUrl }} width={here ? 58 : 62} /></View>
-                      {entry.positionLabel ? <Text style={{ position: 'absolute', top: 3, left: 3, fontFamily: fonts.uiBold, fontSize: 10, color: '#fff', backgroundColor: 'rgba(0,0,0,.55)', paddingHorizontal: 4, borderRadius: 6, overflow: 'hidden' }}>{entry.positionLabel}</Text> : null}
+                      {entry.positionLabel && ordered ? <Text style={{ position: 'absolute', top: 3, left: 3, fontFamily: fonts.uiBold, fontSize: 10, color: '#fff', backgroundColor: 'rgba(0,0,0,.55)', paddingHorizontal: 4, borderRadius: 6, overflow: 'hidden' }}>{entry.positionLabel}</Text> : null}
                       {entry.state === 'read' ? <View style={{ position: 'absolute', top: 3, right: 3, width: 18, height: 18, borderRadius: 9, backgroundColor: STATUS_COLOR.finished.tone, alignItems: 'center', justifyContent: 'center' }}><Icon name="check" size={11} color={STATUS_COLOR.finished.ink} strokeWidth={2.6} /></View> : null}
                       {here || entry.state !== 'missing' ? <Text numberOfLines={2} style={{ fontFamily: fonts.uiMedium, fontSize: 10, color: theme.c.muted }}>{here ? 'This book' : entry.state === 'upcoming' && entry.year ? `Coming ${entry.year}` : shelfStateLabel[entry.state]}</Text> : null}
                     </Pressable>
                   );
                 })}
               </ScrollView>
-              {shelf.next && shelf.next.book?.id !== book.id ? <Text variant="meta" tone="muted">Next in order: <Text style={{ fontFamily: fonts.uiSemibold, color: theme.c.text }}>{shelf.next.title}</Text>{!shelf.next.book ? ' · not on your shelf yet' : ''}</Text> : null}
+              {ordered && shelf.next && shelf.next.book?.id !== book.id ? <Text variant="meta" tone="muted">Next in order: <Text style={{ fontFamily: fonts.uiSemibold, color: theme.c.text }}>{shelf.next.title}</Text>{!shelf.next.book ? ' · not on your shelf yet' : ''}</Text> : null}
             </View>
           ) : null}
         </View>

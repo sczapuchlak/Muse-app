@@ -182,3 +182,42 @@ export function comicSummary(c?:ComicDetails){
 export const publisherCollection=(seriesName:string)=>/\b(?:collection|library|essentials?|masterworks|omnibus|epic|treasury|archives?|classics?|ultimate collection|graphic novels?)\b/i.test(seriesName);
 /** Whether a catalog series position should read as a reading order for this book. */
 export const sequentialSeries=(seriesName:string,comic?:ComicDetails)=>!publisherCollection(seriesName)&&!isCollection(comic);
+
+/**
+ * The comic details to show for a stored book: what was saved, or — for a book added before comic detection —
+ * what its own stored description verifies ("Collects Books of Doom #1–6"). Nothing is saved by showing it.
+ */
+export function bookComic(book:{title:string;description?:string;genre?:string;totalPages?:number;comic?:ComicDetails}):ComicDetails|undefined{
+ if(book.comic)return book.comic;
+ const found=detectComic({title:book.title,description:book.description,categories:book.genre?book.genre.split(','):[],pageCount:book.totalPages});
+ // Only verified contents (from the description) are inferred for older books; a bare guess stays off the page.
+ return found&&verifiedIssues(found).length?found:undefined;
+}
+
+export type ComicIssueTile={key:string;label:string;read:boolean;via:{id:string;title:string}[]};
+export type ComicPanel={
+ type:ComicPublicationType;summary:string;runsText:string;
+ /** Issue tiles per run, capped at 60 overall; `truncated` says more exist. */
+ runs:{series:string;label?:string;from:number;to:number;tiles:ComicIssueTile[]}[];truncated:boolean;
+ total:number;read:number;allRead:boolean;editionFinished:boolean;
+ /** "Edition finished" · "All included issues read" · "3 of 6 issues read" · "" */
+ status:string;
+ /** Other editions in the library sharing content with this one. */
+ related:{id:string;title:string;type:ComicPublicationType}[];
+ contributors:ComicContributor[];unlinked:boolean;
+};
+/** Everything the book page's comic panel needs, from the library alone. Ordinary books return null. */
+export function comicPanel<B extends ReadableBook&{description?:string;genre?:string;totalPages?:number}>(book:B,books:B[]):ComicPanel|null{
+ const comic=bookComic(book);if(!comic)return null;
+ const withComic=books.map(b=>{const c=bookComic(b);return c===b.comic?b:{...b,comic:c};});
+ const self={...book,comic};
+ const index=comicReadingIndex(withComic.some(b=>b.id===book.id)?withComic:[...withComic,self]);
+ const contents=index.contents(self),runsList=verifiedIssues(comic);
+ let left=60;
+ const runs=runsList.map(r=>{const tiles:ComicIssueTile[]=[];for(let n=r.from;n<=r.to&&left>0;n++,left--){const key=issueKey(r.series,n,r.label);const via=(index.readVia.get(key)??[]);tiles.push({key,label:`#${n}`,read:via.length>0,via:via.filter(v=>v.id!==book.id)});}return {series:r.series,...(r.label?{label:r.label}:{}),from:r.from,to:r.to,tiles};});
+ const shown=runs.reduce((s,r)=>s+r.tiles.length,0);
+ const status=!contents.total?(contents.editionFinished?'Edition finished':'')
+  :contents.editionFinished?'Edition finished':contents.allRead?'All included issues read':contents.read?`${contents.read} of ${contents.total} issues read`:'';
+ return {type:comic.type,summary:comicSummary(comic),runsText:formatRuns(runsList),runs,truncated:shown<contents.total,total:contents.total,read:contents.read,allRead:contents.allRead,editionFinished:contents.editionFinished,status,
+  related:index.related(self),contributors:comic.contributors??[],unlinked:!!comic.unlinked};
+}

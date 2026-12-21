@@ -28,6 +28,7 @@ import { useProfile } from '@native/data/session';
 import { useToday } from '@native/data/hooks';
 import { loadBooks, useBooks } from './shared';
 import { loadCollections, useCollections } from './Library';
+import { publisherCollection } from '@/lib/books/comics';
 import { FinishBook } from './FinishBook';
 
 const longDate = (iso: string) => { const d = new Date(`${iso}T12:00:00Z`); return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' }); };
@@ -311,6 +312,10 @@ export function SeriesPage() {
   const { series } = view, description = series.description?.trim() ?? '';
   const statusChip = series.catalog_completed === true || series.conclusion_state === 'concluded' ? { label: 'All books published', tone: 'done' as const } : shelf.upcomingCount ? { label: shelf.nextRelease?.releaseDate ? `Next: ${longDate(shelf.nextRelease.releaseDate)}` : 'More to come', tone: 'upcoming' as const } : series.conclusion_state === 'ongoing' || series.catalog_completed === false ? { label: 'Ongoing', tone: 'upcoming' as const } : null;
   const core = seriesCompletion(shelf), basisNote = primaryBasisNote(shelf);
+  // A publisher's numbered line (Marvel's Mightiest Heroes Graphic Novel Collection, Epic Collection…) has shelf
+  // numbers, not a reading order: no Next in order, no series progress, no "primary books".
+  const pub = publisherCollection(series.title), listed = shelf.primary.length + shelf.additional.length + shelf.collections.length;
+  const libraryCount = [...shelf.primary, ...shelf.additional, ...shelf.collections].filter((e) => e.book).length, readHere = [...shelf.primary, ...shelf.additional, ...shelf.collections].filter((e) => e.state === 'read').length;
   const meta = (e: ShelfEntry) => [e.year, e.pages ? `${e.pages} pages` : null, e.author && e.author !== shelf.authors ? e.author : null].filter(Boolean).join(' · ');
   const starButton = (e: ShelfEntry, size = 17) => (
     <Pressable accessibilityRole="button" accessibilityState={{ selected: e.starred }} accessibilityLabel={e.starred ? `Remove ${e.title} from Want to read` : `Want to read ${e.title}`} disabled={busy} onPress={() => { tap(); void star(e); }}
@@ -373,8 +378,9 @@ export function SeriesPage() {
         <Text variant="display" style={{ fontSize: 26, lineHeight: 30 }}>{series.title}</Text>
         {shelf.authors || shelf.firstYear ? <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.92), color: c.muted }}>{shelf.authors ? <>by <Text style={{ fontFamily: fonts.uiSemibold, color: c.text }}>{shelf.authors}</Text></> : null}{shelf.firstYear ? `${shelf.authors ? ' · ' : ''}since ${shelf.firstYear}` : ''}</Text> : null}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 }}>
-          <Chip tone="accent" icon="series" label={`${shelf.primaryCount} primary ${shelf.primaryCount === 1 ? 'book' : 'books'}`} />
-          {shelf.additional.length ? <Chip label={`+${shelf.additional.length} additional ${shelf.additional.length === 1 ? 'work' : 'works'}`} /> : null}
+          {pub ? <Chip tone="accent" icon="series" label="Publisher collection" /> : <Chip tone="accent" icon="series" label={`${shelf.primaryCount} primary ${shelf.primaryCount === 1 ? 'book' : 'books'}`} />}
+          {pub ? <Chip label={`${listed} volumes listed`} /> : null}
+          {!pub && shelf.additional.length ? <Chip label={`+${shelf.additional.length} additional ${shelf.additional.length === 1 ? 'work' : 'works'}`} /> : null}
           {statusChip ? <Chip tone={statusChip.tone} label={statusChip.label} /> : null}
           {!saved ? <Chip tone="quiet" label="From the catalog" /> : null}
         </View>
@@ -383,7 +389,7 @@ export function SeriesPage() {
           {description.length > 110 ? <Text variant="label" tone="link" onPress={() => setDescOpen(!descOpen)}>{descOpen ? 'Show less' : 'Read more →'}</Text> : null}
         </View> : null}
       </View>
-      <Shelf entries={shelf.primary} nextKey={shelf.next?.key} label={`${series.title}: ${owned} of ${shelf.primary.length} primary books on your shelf`}
+      <Shelf entries={shelf.primary} nextKey={pub ? undefined : shelf.next?.key} label={`${series.title}: ${owned} of ${shelf.primary.length} primary books on your shelf`}
         onSelect={(e) => { if (e.book) openBook(e.book.id); else setNotice({ text: `${e.positionLabel ? `${e.positionLabel} · ` : ''}${e.title} isn’t on your shelf yet. Add it below.` }); }} />
 
       {notice || problem ? <View accessibilityRole={problem ? 'alert' : undefined} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 14, borderWidth: 1, borderColor: problem ? mixColor(c.urgency, 0.5) : c.border, backgroundColor: problem ? mixColor(c.urgency, 0.1) : c.surfaceRaised }}>
@@ -391,8 +397,16 @@ export function SeriesPage() {
         {!problem && notice?.book ? <Text variant="label" tone="link" onPress={() => { const b = notice.book!; setNotice(null); openBook(b.id); }}>Open</Text> : null}
       </View> : null}
 
-      {/* Progress */}
-      <Card>
+      {/* Progress (a publisher collection has none: its volumes stand alone) */}
+      {pub ? (
+        <Card>
+          <View style={{ gap: 8 }}>
+            <Text variant="eyebrow" tone="muted">Publisher collection · No required reading order</Text>
+            <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.88), lineHeight: rem(0.88) * 1.5, color: c.text }}>A publisher’s numbered line of standalone volumes. Its numbers are shelf numbers, so read them in any order; Muse doesn’t track a next book or progress here.</Text>
+            <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.84), color: c.muted }}><Text style={{ fontFamily: fonts.uiBold, color: c.text }}>{libraryCount}</Text> in your library · <Text style={{ fontFamily: fonts.uiBold, color: c.text }}>{readHere}</Text> read</Text>
+          </View>
+        </Card>
+      ) : <Card>
         <View style={{ gap: 10 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <Text variant="eyebrow" tone="muted">Primary series</Text>
@@ -426,12 +440,14 @@ export function SeriesPage() {
         </View>
       </Card>
 
+      }
+
       {/* Primary series */}
       <Card>
         <View style={{ gap: 8 }}>
           <View style={{ gap: 3 }}>
-            <Text variant="section">Primary series{count(shelf.primaryCount)}</Text>
-            <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.82), color: c.muted }}>The main books in reading order. Series progress follows these.</Text>
+            <Text variant="section">{pub ? 'Volumes' : 'Primary series'}{count(shelf.primaryCount)}</Text>
+            <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.82), color: c.muted }}>{pub ? 'Numbered by the publisher. Each volume stands alone.' : 'The main books in reading order. Series progress follows these.'}</Text>
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
             <View style={{ width: 150 }}><Segmented value={layout} options={[{ value: 'list', label: 'List' }, { value: 'grid', label: 'Grid' }]} onChange={setLayout} /></View>
