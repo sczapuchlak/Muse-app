@@ -100,3 +100,17 @@ test('comic panel: contents, read-through across editions, and older books infer
  const off={...trade,comic:{type:'collected',unlinked:true,source:'manual'}};
  assert.equal(c.comicPanel(off,[off]).total,0);
 });
+
+test('comics count as the Comics genre in reading statistics, whatever the catalog tagged',()=>{
+ const b=load('lib/whimsy/books'),g=load('lib/collections/genres'),meta=load('lib/books/metadata');
+ for(const v of ['Graphic Novel','graphic novels','Comics & Graphic Novels','comic books'])assert.equal(g.canonicalGenre(v),'Comics',v);
+ // An older book tagged by the catalog as YA / sci-fi, whose description says what it collects.
+ assert.deepEqual(b.bookGenres({title:'Doctor Doom',genre:'Young Adult, Science Fiction',description:'Collects Books of Doom #1-6.'}),['Young Adult','Science Fiction','Comics']);
+ // A stored comic counts once, even when Comics is also written in its genres.
+ assert.deepEqual(b.bookGenres({title:'X',genre:'Comics, Superhero',comic:{type:'issue'}}),['Comics','Superhero']);
+ // A novel is unchanged.
+ assert.deepEqual(b.bookGenres({title:'A Court of Thorns and Roses',genre:'Fantasy, Romance'}),['Fantasy','Romance']);
+ // New comics from search carry Comics first, even behind a long category list.
+ const doom=meta.fromGoogleVolume({id:'v',volumeInfo:{title:'Doctor Doom',subtitle:'Books Of Doom',categories:['Young Adult Fiction / Science Fiction','Fiction / Fantasy','Fiction / Romance','Fiction / Horror','Fiction / Thrillers'],description:'Collects Books of Doom #1-6.'}});
+ assert.equal(doom.genres[0],'Comics');assert.ok(doom.genres.length<=4);
+});
