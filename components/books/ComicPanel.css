@@ -1,0 +1,16 @@
+/* Book page comic panel (Dec 2026): sits under About this book, in the same card. */
+.muse-book-comic{display:grid;gap:.7rem;margin-top:1.4rem;padding-top:1.2rem;border-top:1px solid var(--glass-border)}
+.muse-book-comic>header{display:flex;align-items:center;justify-content:space-between;gap:.6rem}
+.muse-book-comic .muse-book-page-section-title{margin:0}
+.muse-book-comic-runs{margin:0;font-weight:600}
+.muse-book-comic-count,.muse-book-comic-series{margin:0;color:var(--text-muted);font-size:.82rem}
+.muse-book-comic-count strong,.muse-book-comic-series strong,.muse-book-comic-group strong{color:var(--foreground);font-weight:700}
+.muse-book-comic-run{display:grid;gap:.45rem}
+.muse-book-comic-issues{display:flex;flex-wrap:wrap;gap:.4rem;margin:0;padding:0;list-style:none}
+.muse-book-comic-issues li{display:inline-flex;align-items:center;justify-content:center;gap:.2rem;min-width:2.6rem;height:2.1rem;padding:0 .5rem;border:1px solid var(--glass-border);border-radius:.6rem;background:color-mix(in srgb,var(--surface-control) 60%,transparent);font-weight:600;font-size:.8rem}
+.muse-book-comic-issues li[data-read]{border-color:color-mix(in srgb,var(--success-primary) 55%,transparent);background:color-mix(in srgb,var(--success-primary) 14%,transparent)}
+.muse-book-comic-issues li[data-read] svg{color:var(--success-primary)}
+.muse-book-comic-group{display:grid;gap:.3rem}
+.muse-book-comic-group ul{display:grid;gap:.2rem;margin:0;padding:0;list-style:none;color:var(--text-muted);font-size:.86rem}
+.muse-book-comic-group p{margin:0;color:var(--text-muted);font-size:.86rem}
+.muse-book-comic>.text-button{justify-self:start}

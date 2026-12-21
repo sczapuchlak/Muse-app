@@ -22,6 +22,7 @@ import {collectionsChanged,useCollectionsData} from './CollectionsData';
 import {SeriesCover} from './SeriesCover';
 import {BookSpines,BookSpinesSkeleton,type SpineEntry} from './BookSpines';
 import {SeriesLibrary} from './SeriesLibrary';
+import {publisherCollection} from '@/lib/books/comics';
 import '@/components/whimsy/BookPage.css';
 import './SeriesPage.css';
 
@@ -160,6 +161,9 @@ export function SeriesRoute({seriesKey}:{seriesKey:string}){
  }
  const spineEntries:SpineEntry[]=spines.map(e=>({key:e.key,title:e.title,positionLabel:e.positionLabel,coverUrl:e.coverUrl,coverColor:e.coverColor,owned:!!e.book,state:e.state}));
  const core=seriesCompletion(shelf);
+ // A publisher's numbered line (Marvel's Mightiest Heroes Graphic Novel Collection, Epic Collection…) has shelf
+ // numbers, not a reading order: no Next in order, no series progress, no "primary books".
+ const pub=publisherCollection(series.title),everything=[...shelf.primary,...shelf.additional,...shelf.collections];
  const layoutToggle=<div className="muse-segmented muse-series-layout" role="group" aria-label="Show books as"><button type="button" aria-pressed={layout==='list'} onClick={()=>setLayout('list')}>List</button><button type="button" aria-pressed={layout==='grid'} onClick={()=>setLayout('grid')}>Grid</button></div>;
 
  return <main className="muse-page muse-series-route">
@@ -168,13 +172,13 @@ export function SeriesRoute({seriesKey}:{seriesKey:string}){
    <div className="muse-series-page-identity muse-series-page-head">
    <h1 className="type-title">{series.title}</h1>
    <p className="muse-book-page-author">{shelf.authors?<>by <strong>{shelf.authors}</strong></>:null}{shelf.firstYear?<span className="muse-series-page-since">{shelf.authors?' · ':''}since {shelf.firstYear}</span>:null}</p>
-    <div className="muse-series-page-chips"><span className="muse-book-chip" data-tone="accent"><MuseIcon name="series" size={13}/>{shelf.primaryCount} primary {shelf.primaryCount===1?'book':'books'}</span>{shelf.additional.length>0&&<span className="muse-book-chip">+{shelf.additional.length} additional {shelf.additional.length===1?'work':'works'}</span>}{statusChip&&<span className="muse-book-chip" data-tone={statusChip.tone}>{statusChip.label}</span>}{!saved&&<span className="muse-book-chip" data-tone="quiet">From the catalog</span>}</div>
+    <div className="muse-series-page-chips">{pub?<><span className="muse-book-chip" data-tone="accent"><MuseIcon name="series" size={13}/>Publisher collection</span><span className="muse-book-chip">{everything.length} volumes listed</span></>:<span className="muse-book-chip" data-tone="accent"><MuseIcon name="series" size={13}/>{shelf.primaryCount} primary {shelf.primaryCount===1?'book':'books'}</span>}{!pub&&shelf.additional.length>0&&<span className="muse-book-chip">+{shelf.additional.length} additional {shelf.additional.length===1?'work':'works'}</span>}{statusChip&&<span className="muse-book-chip" data-tone={statusChip.tone}>{statusChip.label}</span>}{!saved&&<span className="muse-book-chip" data-tone="quiet">From the catalog</span>}</div>
    {description&&<SeriesDescription text={description}/>}
    </div>
    <div className="muse-series-shelf" role="img" style={{'--count':spines.length,'--spine-w-d':`${spineWidth}px`} as CSSProperties} aria-label={`${series.title}: ${spines.filter(e=>e.book).length} of ${spines.length} primary books on your shelf`}>
     <span className="muse-series-shelf-backdrop" aria-hidden="true"/>
     <ShelfStrand/>
-    <BookSpines entries={spineEntries} nextKey={shelf.next?.key} onSelect={selectSpine}/>
+    <BookSpines entries={spineEntries} nextKey={pub?undefined:shelf.next?.key} onSelect={selectSpine}/>
     <span className="muse-series-shelf-plant" aria-hidden="true"/>
     <span className="muse-series-shelf-ledge" aria-hidden="true"/>
    </div>
@@ -183,7 +187,7 @@ export function SeriesRoute({seriesKey}:{seriesKey:string}){
   <div className="muse-series-columns">
    <div className="muse-series-col-main">
   <section className="muse-card muse-series-page-order" data-layout={layout} aria-labelledby="series-order-heading">
-   <header className="muse-series-page-order-head"><div><h2 id="series-order-heading" className="muse-book-page-section-title">Primary series <span className="muse-series-page-section-count type-numeric">{shelf.primaryCount}</span></h2><p>The main books in reading order. Series progress follows these.</p></div>
+   <header className="muse-series-page-order-head"><div><h2 id="series-order-heading" className="muse-book-page-section-title">{pub?'Volumes':'Primary series'} <span className="muse-series-page-section-count type-numeric">{shelf.primaryCount}</span></h2><p>{pub?'Numbered by the publisher. Each volume stands alone.':'The main books in reading order. Series progress follows these.'}</p></div>
     <div className="muse-series-page-tools">{layoutToggle}{saved&&<><button ref={menuAnchor} type="button" className="muse-button button-ghost" aria-haspopup="menu" aria-expanded={menuOpen} onClick={()=>setMenuOpen(v=>!v)}>Manage <MuseIcon name="chevron" size={14}/></button>
     <GlassPopover id="series-manage" label="Manage series" open={menuOpen} anchorRef={menuAnchor} onClose={()=>setMenuOpen(false)} width={250} bare><div className="popover-choice-list">
      {saved.catalog_source&&<button type="button" className="popover-choice" disabled={busy} onClick={()=>{setMenuOpen(false);void refresh();}}><span><MuseIcon name="undo" size={14}/> Refresh from catalog</span></button>}
@@ -196,7 +200,11 @@ export function SeriesRoute({seriesKey}:{seriesKey:string}){
   {shelf.collections.length>0&&<section className="muse-card muse-series-page-order muse-series-page-bundles" data-layout={layout} aria-label="Collections and box sets"><details className="muse-series-page-collections"><summary><span className="muse-book-page-section-title">Collections &amp; box sets</span> <span className="muse-series-page-section-count type-numeric">{shelf.collections.length}</span><small>Bundles and collected editions. Never counted toward progress.</small></summary>{list(shelf.collections,'Collections and box sets')}</details></section>}
    </div>
    <div className="muse-series-col-side">
-   <aside className="muse-card muse-series-page-progress" aria-label="Your progress" data-complete={core.complete||undefined}>
+   {pub?<aside className="muse-card muse-series-page-progress" aria-label="Publisher collection">
+    <div className="muse-series-progress-head"><span className="small-label">Publisher collection · No required reading order</span></div>
+    <p className="muse-series-page-owned">A publisher’s numbered line of standalone volumes. Its numbers are shelf numbers, so read them in any order; Muse doesn’t track a next book or progress here.</p>
+    <p className="muse-series-page-owned"><strong>{everything.filter(e=>e.book).length}</strong> in your library · <strong>{everything.filter(e=>e.state==='read').length}</strong> read</p>
+   </aside>:<aside className="muse-card muse-series-page-progress" aria-label="Your progress" data-complete={core.complete||undefined}>
     <div className="muse-series-progress-head"><span className="small-label">Primary series</span>{core.badge&&<span className="muse-series-core-badge" data-tone={core.all?'all':core.complete?'core':'caught-up'}><MuseIcon name="check" size={13}/>{core.badge}</span>}</div>
     <div className="muse-series-page-count"><strong className="type-numeric">{shelf.readCount}</strong><span>of {shelf.primaryCount} read</span><em className="type-numeric">{shelf.percent}%</em></div>
     <div className="muse-book-series-meter" data-complete={core.complete||undefined} role="meter" aria-label={`Primary series progress: ${shelf.readCount} of ${shelf.primaryCount} read`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={shelf.percent}><span style={{width:`${shelf.percent}%`}}/></div>
@@ -205,7 +213,7 @@ export function SeriesRoute({seriesKey}:{seriesKey:string}){
     {shelf.additional.length>0&&<div className="muse-series-progress-extra"><div><strong>Additional works</strong><small>{shelf.additionalReadCount} of {shelf.additional.length} read · prequels, novellas and companions</small></div><div className="muse-series-progress-mini"><div className="muse-book-series-meter" data-tone="optional" role="meter" aria-label={`Additional works: ${shelf.additionalReadCount} of ${shelf.additional.length} read`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(shelf.additionalReadCount/shelf.additional.length*100)}><span style={{width:`${Math.round(shelf.additionalReadCount/shelf.additional.length*100)}%`}}/></div><small>Optional</small></div></div>}
     {shelf.collections.length>0&&<div className="muse-series-progress-extra"><div><strong>Collections &amp; box sets</strong><small>Bundles and collected editions</small></div><span className="muse-book-chip">Not counted</span></div>}
     {!core.complete&&!core.caughtUp&&shelf.next?<div className="muse-series-page-next"><span className="small-label">Next in order</span><div><SeriesCover title={shelf.next.title} coverUrl={shelf.next.coverUrl} color={shelf.next.coverColor} ghost={!shelf.next.book} size="sm"/><span><strong className="type-title">{shelf.next.title}</strong><small>{shelf.next.book?shelfStateLabel[shelf.next.state]:'Not on your shelf yet'}</small></span></div>{shelf.next.book?<button type="button" className="muse-button button-primary" onClick={()=>openBook(shelf.next!.book!.id)}>Open book</button>:<button type="button" className="muse-button button-primary" disabled={!!quick.pending} onClick={()=>void add(shelf.next!,'planned')}>{quick.pending===shelf.next.key?'Adding…':'Add to Want to Read'}</button>}</div>:null}
-   </aside>
+   </aside>}
   {shelf.additional.length>0&&<section className="muse-card muse-series-page-order muse-series-page-additional" data-layout={layout} data-total={shelf.additional.length} aria-labelledby="series-additional-heading">
    <header className="muse-series-page-order-head"><div><h2 id="series-additional-heading" className="muse-book-page-section-title">Additional works <span className="muse-series-page-section-count type-numeric">{shelf.additional.length}</span></h2><p>Prequels, novellas and companion stories, at their place in the order. Tracked on their own; they don’t change series progress.</p></div><span className="muse-book-chip">{shelf.additionalReadCount} of {shelf.additional.length} read</span></header>
    {layout==='grid'?list(shelf.additional,'Additional works'):(()=>{const pages=Math.max(1,Math.ceil(shelf.additional.length/addSize)),at=Math.min(addPage,pages-1),from=at*addSize;return <>{list(shelf.additional.slice(from,from+addSize),'Additional works')}{pages>1&&<nav className="muse-series-additional-nav" aria-label="Additional works pages"><span className="small-label type-numeric">{from+1}–{Math.min(shelf.additional.length,from+addSize)} of {shelf.additional.length}</span><button type="button" className="muse-button button-ghost" aria-label="Previous additional works" disabled={at===0} onClick={()=>setAddPage(at-1)}><MuseIcon name="chevron" size={15}/></button><button type="button" className="muse-button button-ghost" aria-label="Next additional works" disabled={at>=pages-1} onClick={()=>setAddPage(at+1)}><MuseIcon name="chevron" size={15}/></button></nav>}</>;})()}

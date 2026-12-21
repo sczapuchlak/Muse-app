@@ -79,7 +79,9 @@ export function mapFormat(label:unknown):{format?:BookFormat;formatLabel?:string
  return {formatLabel};
 }
 
-const genreAliases:[RegExp,string][]=[[/romantasy|fantasy romance|romantic fantasy|fantasy \/ romantic/,'Romantasy'],[/young adult|juvenile fiction|\bya\b/,'Young Adult'],[/science fiction|sci-fi/,'Science Fiction'],[/historical romance/,'Historical Romance'],[/contemporary romance/,'Contemporary Romance'],[/historical fiction|fiction \/ historical/,'Historical Fiction'],[/literary/,'Literary Fiction'],[/biography/,'Biography'],[/memoir/,'Memoir'],[/self-help/,'Self-Help'],[/graphic novel|comics/,'Graphic Novel'],[/poetry/,'Poetry'],[/thriller|suspense/,'Thriller'],[/mystery|detective/,'Mystery'],[/horror/,'Horror'],[/fantasy/,'Fantasy'],[/romance/,'Romance']];
+const genreAliases:[RegExp,string][]=[[/romantasy|fantasy romance|romantic fantasy|fantasy \/ romantic/,'Romantasy'],[/young adult|juvenile fiction|\bya\b/,'Young Adult'],[/science fiction|sci-fi/,'Science Fiction'],[/historical romance/,'Historical Romance'],[/contemporary romance/,'Contemporary Romance'],[/historical fiction|fiction \/ historical/,'Historical Fiction'],[/literary/,'Literary Fiction'],[/biography/,'Biography'],[/memoir/,'Memoir'],[/self-help/,'Self-Help'],[/graphic novel|comics?\b|superhero/,'Comics'],[/poetry/,'Poetry'],[/thriller|suspense/,'Thriller'],[/mystery|detective/,'Mystery'],[/horror/,'Horror'],[/fantasy/,'Fantasy'],[/romance/,'Romance']];
+/** A detected comic always carries the Comics genre, first, so a long category list can't crowd it out. */
+const withComics=(genres:string[],comic:ComicDetails|undefined)=>comic&&!genres.includes('Comics')?['Comics',...genres].slice(0,4):genres;
 /** Maps source categories onto Muse's existing book genres only; unfamiliar categories are dropped. */
 export function mapGenres(categories:string[]){
  const presets=new Set(genrePresets.book),found:string[]=[];
@@ -113,7 +115,7 @@ export function fromGoogleVolume(raw:unknown):BookCandidate|undefined{
  const comic=detectComic({title,subtitle,description,categories,pageCount:positiveInt(info.pageCount)});
  return {key:`google-books:${id}`,provider:'google-books',volumeId:id,title:comicTitle(title,subtitle,comic),...(subtitle?{subtitle}:{}),...(comic?{comic}:{}),authors:strings(info.authors).slice(0,6),publishedDate,year:yearOf(publishedDate),publisher:str(info.publisher),pageCount:positiveInt(info.pageCount),
   isbn13:isbn13?isbnDigits(isbn13):isbn10?isbn10To13(isbn10):undefined,isbn10:isbn10?isbnDigits(isbn10):undefined,language:languageName(info.language),
-  coverUrl:thumb,thumbnailUrl:safeCoverUrl(images.smallThumbnail)??thumb,description,genres:mapGenres(categories)};
+  coverUrl:thumb,thumbnailUrl:safeCoverUrl(images.smallThumbnail)??thumb,description,genres:withComics(mapGenres(categories),comic)};
 }
 
 /** Open Library search doc → candidate. Work-level medians are never used as edition page counts. */
@@ -126,7 +128,7 @@ export function fromOpenLibraryDoc(raw:unknown):BookCandidate|undefined{
  const comic=detectComic({title:baseTitle,subtitle,categories:subjects,pageCount:positiveInt(edition.number_of_pages)});
  return {key:`open-library:${editionKey??workKey}`,provider:'open-library',workKey,editionKey,title:comicTitle(baseTitle,subtitle,comic),...(subtitle?{subtitle}:{}),...(comic?{comic}:{}),authors:strings(doc.author_name).slice(0,6),publishedDate,year:yearOf(publishedDate)??(typeof doc.first_publish_year==='number'?String(doc.first_publish_year):undefined),
   publisher:strings(edition.publishers)[0],pageCount:positiveInt(edition.number_of_pages),isbn13,isbn10,...mapFormat(edition.physical_format),language:languageName(strings(edition.language)[0]),
-  coverUrl:openLibraryCover(cover,'L'),thumbnailUrl:openLibraryCover(cover,'M'),genres:mapGenres(strings(doc.subject).slice(0,30)),editionCount:positiveInt(doc.edition_count)};
+  coverUrl:openLibraryCover(cover,'L'),thumbnailUrl:openLibraryCover(cover,'M'),genres:withComics(mapGenres(strings(doc.subject).slice(0,30)),comic),editionCount:positiveInt(doc.edition_count)};
 }
 
 /** Open Library edition record (from /works/{id}/editions.json or /isbn/{isbn}.json) → candidate. */

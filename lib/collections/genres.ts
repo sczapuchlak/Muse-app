@@ -4,7 +4,7 @@ import type {MediaKind} from '@/lib/collections/models';
 export type GenreKind='book'|MediaKind;
 const common=['Fantasy','Romance','Science Fiction','Mystery','Thriller','Horror','Adventure','Comedy','Drama','Historical','Nonfiction'];
 export const genrePresets:Record<GenreKind,string[]>={
- book:[...common,'Romantasy','Contemporary Romance','Historical Romance','Historical Fiction','Literary Fiction','Contemporary Fiction','Young Adult','Biography','Memoir','History','Self-Help','Graphic Novel','Poetry'],
+ book:[...common,'Romantasy','Contemporary Romance','Historical Romance','Historical Fiction','Literary Fiction','Contemporary Fiction','Young Adult','Biography','Memoir','History','Self-Help','Comics','Poetry'],
  movie:[...common,'Action','Animation','Documentary','Family','Musical','Crime','War','Western'],
  tv:[...common,'Animation','Documentary','Reality','Crime','Sitcom','Miniseries','Family'],
  album:['Pop','Rock','Indie','Alternative','Hip-Hop','R&B','Country','Folk','Electronic','Dance','Jazz','Classical','Soundtrack','Metal','Punk','Soul','K-Pop','Latin','Singer-Songwriter'],
@@ -29,7 +29,8 @@ const aliasTable:Record<string,string[]>={
  'Young Adult':['young adult','ya','ya fiction','young-adult'],
  'Literary Fiction':['literary fiction','lit fic','litfic','literary'],
  'Historical Fiction':['historical fiction','hist fic','histfic','historical novel'],
- 'Graphic Novel':['graphic novel','graphic novels','comics','comic'],
+ // Comics (Dec 2026, was 'Graphic Novel'): one genre for comics, graphic novels, collected editions and omnibuses.
+ 'Comics':['graphic novel','graphic novels','comics','comic','comic book','comic books','comics & graphic novels','comics and graphic novels','superhero comics'],
  'Self-Help':['self-help','self help','selfhelp'],
  'Biography':['biography','biographies','bio'],
  'Memoir':['memoir','memoirs'],

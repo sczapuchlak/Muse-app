@@ -3,6 +3,7 @@ import {readingByDay} from './integrations';
 import type {Book,ReadingGoal,ReadingSession} from './models';
 import {averageSessionSeconds,bookCompletions,completionsIn,readingPace} from './reading-stats';
 import {canonicalGenre} from '@/lib/collections/genres';
+import {bookComic,type ComicDetails} from '@/lib/books/comics';
 
 /** Reading Desk is a projection of the library, never a second set of books. */
 export const activeReadingBooks=(books:readonly Book[])=>books.filter(book=>book.status==='reading'&&!book.archivedAt);
@@ -48,7 +49,10 @@ export function parseEmojiReview(value:string){if(!value.trim())return [];const 
 export const emojiKey=(emoji:string)=>emoji.replace(/️/g,'');
 /** A book's genres from the comma-separated field, trimmed, de-duplicated case-insensitively, in the order written. */
 /** A book's genres for statistics: aliases resolved to one canonical label each (Sci-Fi and Science Fiction count once). The stored genre text is untouched. */
-export function bookGenres(book:Pick<Book,'genre'>){const seen=new Set<string>();return (book.genre??'').split(',').map(v=>canonicalGenre(v)).filter(v=>{const key=genreKey(v);if(!v||seen.has(key))return false;seen.add(key);return true;});}
+export function bookGenres(book:Pick<Book,'genre'>&{title?:string;description?:string;totalPages?:number;comic?:ComicDetails}){const seen=new Set<string>();
+ // A comic counts as Comics even when its catalog genres say Science Fiction or Young Adult (stored text untouched).
+ const comic=book.comic??(book.title?bookComic({...book,title:book.title}):undefined);
+ return [...(book.genre??'').split(','),...(comic?['Comics']:[])].map(v=>canonicalGenre(v)).filter(v=>{const key=genreKey(v);if(!v||seen.has(key))return false;seen.add(key);return true;});}
 /** Grouping key for genre statistics: the canonical genre, case-insensitive and whitespace-normalized. */
 export const genreKey=(genre:string)=>canonicalGenre(genre).toLocaleLowerCase('en');
 export function todayForReading(zone:string){if(!validTimeZone(zone))throw Error('Set your IANA timezone before recording reading.');return todayInTimeZone(zone);}
