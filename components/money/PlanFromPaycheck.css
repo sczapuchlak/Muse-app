@@ -26,3 +26,49 @@
 .muse-plan .muse-money-allocation-identity>.muse-ledger-name{flex:0 1 auto;overflow:hidden;overflow-wrap:normal;text-overflow:ellipsis;white-space:nowrap}
 .muse-plan .muse-money-allocation-identity>.muse-choice-menu{flex:0 2 auto;max-width:150px}
 .muse-plan .muse-money-allocation-title>small{line-height:1.7}
+
+/* The plan as one table, laid out like Recurring's board (recurring/RecurringBoard.css): a column header, full-width
+   rows separated by hairlines, 10 to a page. Each row's left stripe is its category colour. */
+.muse-plan-table{--plan-cols:minmax(160px,1fr) 176px 104px 128px 96px 104px 112px 36px;--rec-good:#2fbf7f;--rec-wait:#f2a33a;display:grid;gap:6px;min-width:0}
+.muse-plan-table .muse-entry-carousel-bar{padding:0 4px;color:var(--text-muted);font-size:.78rem}
+.muse-plan-columns,.muse-plan-row{display:grid;grid-template-columns:var(--plan-cols);align-items:center;column-gap:10px}
+.muse-plan-columns{padding:4px 10px 6px 20px;color:var(--text-muted);font-size:.66rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.muse-plan-columns [data-num]{text-align:right}
+.muse-plan-columns>:nth-child(4){padding-left:0}
+.muse-plan-rows{margin:0;padding:0;list-style:none;border:1px solid var(--divider);border-radius:16px;overflow:clip}
+.muse-plan-row{position:relative;min-height:52px;padding:4px 10px 4px 20px;border-top:1px solid var(--divider);transition:background .15s}
+.muse-plan-row:first-child{border-top:0}
+.muse-plan-row:hover{background:color-mix(in srgb,var(--foreground) 5%,transparent)}
+.muse-plan-row::before{content:"";position:absolute;left:8px;top:10px;bottom:10px;width:4px;border-radius:4px;background:var(--money-accent,var(--glass-border))}
+.muse-plan-name{display:grid;gap:1px;min-width:0}
+.muse-plan-name-line{display:flex;align-items:center;gap:8px;min-width:0}
+.muse-plan-name .muse-ledger-name{overflow:hidden;min-width:0;padding:4px 0;border:0;background:none;color:var(--foreground);font:inherit;font-weight:600;font-size:.97rem;text-align:left;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.muse-plan-name .muse-plan-origin{margin-right:0}
+.muse-plan-name>small{overflow:hidden;color:var(--text-muted);font-size:.76rem;text-overflow:ellipsis;white-space:nowrap}
+.muse-plan-category{min-width:0}
+.muse-plan-category .muse-choice-trigger{max-width:100%}
+.muse-plan-due{font-size:.9rem;white-space:nowrap}
+.muse-plan-due time{font-family:var(--font-editorial);font-weight:600;font-size:1.02rem}
+.muse-plan-due small{color:var(--text-muted);font-size:.82rem}
+.muse-plan-row[data-status=overdue] .muse-plan-due time{color:var(--urgency-ink)}
+.muse-plan-status{display:flex;align-items:center;min-width:0}
+.muse-plan-amount{display:block;text-align:right;white-space:nowrap;font-family:var(--font-editorial);font-weight:600;font-size:1.02rem}
+.muse-plan-amount[data-unset]{color:var(--text-muted);font:500 .82rem var(--font-ui)}
+.muse-plan-amount small{color:var(--text-muted);font:400 .76rem var(--font-ui)}
+.muse-plan-row .muse-money-mobile-label,.muse-plan-vs-inline{display:none}
+.muse-plan-vs{text-align:right;white-space:nowrap;color:var(--text-muted);font-size:.82rem}
+.muse-plan-vs[data-tone=over]{color:var(--urgency-ink);font-weight:600}
+.muse-plan-name .muse-ledger-name:focus-visible,.muse-entry-carousel-arrows button:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+/* Narrower: Vs plan moves under Actual, then the weekday goes. */
+@container muse-content (max-width:1080px){.muse-plan-table{--plan-cols:minmax(140px,1fr) 160px 76px 124px 92px 112px 36px}.muse-plan-columns>:nth-child(7),.muse-plan-vs,.muse-plan-due small{display:none}.muse-plan-vs-inline{display:block;color:var(--text-muted);font:400 .74rem var(--font-ui)}.muse-plan-name .muse-plan-origin>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.muse-plan-name .muse-plan-origin{flex:none;padding-inline:6px}}
+/* Phone: the name has the first line to itself; category and status, then due, planned and actual; the ⋯ beside them. */
+@container muse-content (max-width:700px){
+ .muse-plan-columns{display:none}
+ .muse-plan-row{grid-template-columns:minmax(0,1fr) auto auto 36px;grid-template-areas:"name name name menu" "cat cat status menu" "due planned actual menu";gap:6px 12px;padding:9px 6px 9px 20px}
+ .muse-plan-row>:nth-child(1){grid-area:name}.muse-plan-row>:nth-child(2){grid-area:cat}.muse-plan-row>:nth-child(3){grid-area:due}.muse-plan-row>:nth-child(4){grid-area:status;justify-content:flex-end} .muse-plan-name .muse-plan-origin>span{position:static;width:auto;height:auto;overflow:visible;clip-path:none}.muse-plan-name .muse-plan-origin{padding-inline:8px}
+ .muse-plan-row>:nth-child(5){grid-area:planned}.muse-plan-row>:nth-child(6){grid-area:actual}.muse-plan-row>:nth-child(8){grid-area:menu}
+ .muse-plan-row .muse-money-mobile-label{display:block;font:700 .58rem var(--font-ui);letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted)}
+ .muse-plan-amount{font-size:.95rem}.muse-plan-row .muse-plan-vs-inline{display:none}
+ .muse-plan-category .muse-choice-trigger{max-width:min(100%,220px)}
+}
+@media (prefers-reduced-motion:reduce){.muse-plan-row{transition:none}}

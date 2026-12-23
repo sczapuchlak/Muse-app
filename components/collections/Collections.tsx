@@ -20,7 +20,7 @@ import {useWhimsyData} from '@/components/whimsy/WhimsyData';
 import {CoverGlow} from '@/components/whimsy/BookAtmosphere';
 import {canonicalItems,mediaStatusLabels,seriesProgress,type CanonicalItem,type MediaKind} from '@/lib/collections/models';
 import {browseLibrary,collectionSortIds} from '@/lib/collections/library-browse';
-import {pageItems,type PageSize} from '@/lib/collections/pagination';
+import {pageItems,type PageSize,type RowChoice} from '@/lib/collections/pagination';
 import {usePagination} from './usePagination';
 import {PaginationControls} from './PaginationControls';
 import {collectionSorts,defaultCollectionsPreferences,readCollectionsPreferences,saveCollectionsPreferences,type CollectionSort,type CollectionsPreferences,type LibraryDensity} from '@/lib/collections/preferences';
@@ -136,7 +136,9 @@ export function Collections(){
  const advancedCount=Number(!!genreFilter)+Number(!!ratingFilter)+Number(!!tagFilter)+Number(!!seriesFilter)+Number(favoriteOnly)+Number(!!addedAfter)+Number(!!completedAfter);
  const filtered=useMemo(()=>browseLibrary(statusFilter==='archived'?archivedItems:items,{kind:kindFilter,status:statusFilter,genre:genreFilter,rating:ratingFilter,tag:tagFilter,seriesIds,favoriteOnly,addedAfter,completedAfter,search:deferredSearch},sort,seriesNamesByItem),[statusFilter,archivedItems,items,kindFilter,genreFilter,ratingFilter,tagFilter,seriesIds,favoriteOnly,addedAfter,completedAfter,deferredSearch,sort,seriesNamesByItem]);
  const ready=prefsReady&&status.loaded&&collection.loaded&&view==='overview';
- const pager=usePagination({total:filtered.length,resetKey:visibleKey,ready,url:true,sizeStorageKey:'muse.library.pageSize'}),pageSlice=pageItems(filtered,pager.window);
+ // The gallery pages in whole rows of the columns it actually shows (measured below); the list keeps item counts.
+ const [galleryColumns,setGalleryColumns]=useState<number|null>(null);
+ const pager=usePagination({total:filtered.length,resetKey:visibleKey,ready,url:true,sizeStorageKey:'muse.library.pageSize',rowsStorageKey:'muse.library.pageRows',columns:preferences.density==='list'?undefined:galleryColumns}),pageSlice=pageItems(filtered,pager.window);
  /** Filters live in the URL (replaceState) so opening a Book and coming back restores them, with page and size. */
  useEffect(()=>{
   if(!ready)return;
@@ -173,7 +175,18 @@ export function Collections(){
  const noun=kindFilter==='book'?'books':kindFilter==='all'?'items':kindFilter==='tv'?'shows':kindFilter==='album'?'albums':kindFilter==='game'?'games':'movies';
  const changePage=useCallback((page:number)=>{setPagerPage(page);requestAnimationFrame(()=>listTop.current?.scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'}));},[setPagerPage]);
  const changeSize=useCallback((size:PageSize)=>{setPagerSize(size);requestAnimationFrame(()=>listTop.current?.scrollIntoView({block:'start',behavior:'instant'}));},[setPagerSize]);
- const pagedLibrary=<div className="muse-collections-library-page muse-lib" data-layout={mode} data-view={listView?'list':'gallery'} ref={listTop}><PaginationControls window={pager.window} noun={noun} position="top" label="Library" onPage={changePage} onSize={changeSize}/>{cards(pageSlice)}<PaginationControls window={pager.window} noun={noun} position="bottom" label="Library" onPage={changePage} onSize={changeSize}/></div>;
+ const {setRows:setPagerRows}=pager;
+ const changeRows=useCallback((rows:RowChoice)=>{setPagerRows(rows);requestAnimationFrame(()=>listTop.current?.scrollIntoView({block:'start',behavior:'instant'}));},[setPagerRows]);
+ const hasCards=pageSlice.length>0;
+ // Columns as the grid lays them out right now (auto-fill at this width and density, fixed 3 or 2 on a phone).
+ useEffect(()=>{
+  if(listView||!hasCards)return;
+  const grid=listTop.current?.querySelector<HTMLElement>('.muse-lib-grid');if(!grid)return;
+  const measure=()=>{const n=getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length;if(n>0)setGalleryColumns(c=>c===n?c:n);};
+  measure();const observer=new ResizeObserver(measure);observer.observe(grid);return()=>observer.disconnect();
+ },[listView,hasCards,preferences.density]);
+ const rowsMenu=pager.rows!==null&&pager.columns?{value:pager.rows,columns:pager.columns,onRows:changeRows}:undefined;
+ const pagedLibrary=<div className="muse-collections-library-page muse-lib" data-layout={mode} data-view={listView?'list':'gallery'} ref={listTop}><PaginationControls window={pager.window} noun={noun} position="top" label="Library" onPage={changePage} onSize={changeSize} rows={rowsMenu}/>{cards(pageSlice)}<PaginationControls window={pager.window} noun={noun} position="bottom" label="Library" onPage={changePage} onSize={changeSize} rows={rowsMenu}/></div>;
  /** Books settings (the Daily Edit Bookshelf widget and Goodreads import) live in the Books toolbar, not on the Reading Desk. */
  const booksWidget=whimsy?.widgets.find(w=>w.experience==='bookshelf');
  async function toggleBooksWidget(enabled:boolean){if(widgetBusy)return;setWidgetBusy(true);try{await saveWhimsyRecord(client,'widgets',{record:{id:booksWidget?.id??crypto.randomUUID(),experience:'bookshelf',enabled,...bookshelfWidgetExtras(booksWidget)},expectedRevision:booksWidget?.revision??0,commandId:crypto.randomUUID()});await retryWhimsy();}catch(error){setPreferenceError(error instanceof Error?error.message:'Books settings could not be saved.');}finally{setWidgetBusy(false);}}

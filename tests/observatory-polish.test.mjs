@@ -1,5 +1,6 @@
 import {dailyFixture,dailyTestTree} from './daily-fixtures.mjs';
 import test from 'node:test';
+import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import React from 'react';
 import {renderWithWellness as renderToStaticMarkup} from './wellness-render.mjs';
@@ -86,7 +87,8 @@ test('grocery removal is reversible without changing identity, quantity, note or
 test('allocation identity contains an inline category chip and readable dates with no underlined name controls',()=>{
  const {MoneyAllocationRow}=load('components/money/MoneyAllocationRow'),{MoneyContext}=load('components/money/MoneyStore'),{moneySample}=load('lib/money-sample');
  const allocation=moneySample.allocations.find((item)=>item.dueDate),html=renderToStaticMarkup(React.createElement(MoneyContext.Provider,{value:moneyFixture(moneySample)},React.createElement(MoneyAllocationRow,{allocation,today:'2026-10-30',onOpen(){}})));
- assert.ok(html.includes('muse-money-allocation-identity'));assert.ok(html.includes('data-variant="chip"'));assert.ok(!html.includes(`>${allocation.dueDate}<`));assert.ok(html.includes('muse-money-ledger-number'));
+ assert.ok(html.includes('muse-plan-category'));assert.ok(html.includes('data-variant="chip"'));assert.ok(!html.includes(`>${allocation.dueDate}<`));assert.ok(html.includes('muse-plan-amount'));
+ assert.doesNotMatch(readFileSync(new URL('../components/money/PlanFromPaycheck.css',import.meta.url),'utf8'),/muse-ledger-name:hover\{text-decoration:underline/);
 });
 
 test('Cosmic Forecast preference restores, switches immediately and survives denied writes in-session',()=>{
