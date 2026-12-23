@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { CoverImage } from '@native/components/CoverImage';
 import { Image, Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Polygon, Polyline } from 'react-native-svg';
@@ -120,7 +121,7 @@ export function BooksAMonth({ books, year, onOpenBook, width }: { books: Book[];
             <View key={m} style={{ flex: 1, height: '100%', alignItems: 'center', justifyContent: 'flex-end', gap: 6 }}>
               {last ? <Pressable accessibilityRole="button" accessibilityLabel={`${monthLabel(m)}: ${list.length} finished. Show the books`} onPress={() => list.length > 1 ? setOpenMonth(m) : onOpenBook?.(last.book.id)}
                 style={{ width: 8, aspectRatio: 2 / 3, borderTopLeftRadius: 2, borderBottomLeftRadius: 2, borderTopRightRadius: 4, borderBottomRightRadius: 4, overflow: 'hidden', backgroundColor: c.surfaceControl, boxShadow: '1px 3px 8px rgba(0,0,0,0.4)' }}>
-                {last.book.coverUrl ? <Image source={{ uri: last.book.coverUrl }} style={{ width: '100%', height: '100%' }} /> : null}
+                {last.book.coverUrl ? <CoverImage uri={last.book.coverUrl} style={{ width: '100%', height: '100%' }} /> : null}
                 {list.length > 1 ? <View style={{ position: 'absolute', right: -6, top: -6, minWidth: 16, height: 16, paddingHorizontal: 3, borderRadius: 999, backgroundColor: c.primary, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 9.6, color: '#fff' }}>{list.length}</Text></View> : null}
               </Pressable> : null}
               <View style={{ width: on ? 12 : 9, height: on ? 12 : 9, borderRadius: 6, marginBottom: 1, backgroundColor: on ? (top ? c.pop : c.primary) : mixColor(c.cardInk, 0.3, c.surface), ...(on ? { boxShadow: `0 0 0 3px ${mixColor(c.primary, 0.25)}` } : null) }} />

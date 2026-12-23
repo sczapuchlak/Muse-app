@@ -1,7 +1,8 @@
 import { bookPosition } from '@/lib/whimsy/books';
+import { CoverImage } from '@native/components/CoverImage';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Image, Pressable, ScrollView, View } from 'react-native';
-import { mixColor } from '@native/components/MusePrimitives';
+import { mixColor, rem } from '@native/components/MusePrimitives';
 import { router } from 'expo-router';
 import type { Book, ReadingSession } from '@/lib/whimsy/models';
 import type { WhimsyRecords } from '@/lib/whimsy/persistence';
@@ -172,7 +173,7 @@ function Thumb({ book, w = 30 }: { book?: Book; w?: number }) {
   const { theme } = useTheme();
   return (
     <View style={{ width: w, height: w * 1.5, borderTopLeftRadius: 2, borderBottomLeftRadius: 2, borderTopRightRadius: 4, borderBottomRightRadius: 4, overflow: 'hidden', backgroundColor: theme.c.surfaceControl, shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 3, shadowOffset: { width: 1, height: 2 } }}>
-      {book?.coverUrl ? <Image source={{ uri: book.coverUrl }} style={{ width: '100%', height: '100%' }} /> : null}
+      <CoverImage uri={book?.coverUrl} style={{ width: '100%', height: '100%' }} />
     </View>
   );
 }
@@ -233,7 +234,7 @@ function GoalsCompact({ year, month, yearP, monthP, daily, onNewGoal, onAddGoal,
           style={{ marginTop: 6, gap: 6, paddingVertical: 10, paddingLeft: 10, paddingRight: 14, borderRadius: 16, borderWidth: 1, borderColor: mixColor(c.primary, 0.35, c.border), backgroundColor: withAlpha(c.primary, 0.06) }}>
           <View style={row}>
             <GoalIcon icon="timer" />{copy('Today')}
-            <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 3 }}><GradientCount n={daily.minutes} /><Text style={{ fontFamily: fonts.ui, fontSize: 13.4, color: c.cardMuted }}>/ {daily.target} min{daily.minutes >= daily.target ? ' ✦' : ''}</Text></View>
+            <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 3 }}>{/* DailyGoal.css .muse-daily-count: baseline row. The SVG count aligns by its box bottom; its digits sit 20% of the box (1.15 × 1.4rem) higher, so it moves down by that much. */}<View style={{ transform: [{ translateY: rem(1.4) * 1.15 * 0.2 }] }}><GradientCount n={daily.minutes} /></View><Text style={{ fontFamily: fonts.ui, fontSize: 13.4, color: c.cardMuted }}>/ {daily.target} min{daily.minutes >= daily.target ? ' ✦' : ''}</Text></View>
           </View>
           <View style={{ marginLeft: 44 }}><Meter value={daily.minutes / daily.target} /></View>
         </Pressable>
@@ -270,8 +271,8 @@ function UpNextCompact({ items, month, onPlan, onSpin }: { items: UpItem[]; mont
           {shown.map((i, n) => { const m = monthInk(c, i.kind === 'month' ? i.period : month).m; return (
             <Pressable key={i.book.id} accessibilityLabel={`${page * 4 + n + 1}. ${i.book.title}`} onPress={() => open(i.book.id)} style={{ flex: 1, gap: 3 }}>
               <View style={[corner, { aspectRatio: 2 / 3, marginBottom: 6, overflow: 'hidden', shadowColor: '#000', shadowOpacity: 0.5, shadowRadius: 9, shadowOffset: { width: 3, height: 8 } }]}>
-                {i.book.coverUrl ? <Image source={{ uri: i.book.coverUrl }} style={{ width: '100%', height: '100%' }} />
-                  : <ExpoGradient colors={[mixColor(m, 0.32, c.surfaceControl), c.surfaceControl]} start={{ x: 0.33, y: 0 }} end={{ x: 0.67, y: 1 }} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 8 }}><Text center numberOfLines={4} style={{ fontFamily: fonts.editorial, fontSize: 11.8, color: c.cardInk }}>{i.book.title}</Text></ExpoGradient>}
+                <CoverImage uri={i.book.coverUrl} style={{ width: '100%', height: '100%' }}
+                  fallback={<ExpoGradient colors={[mixColor(m, 0.32, c.surfaceControl), c.surfaceControl]} start={{ x: 0.33, y: 0 }} end={{ x: 0.67, y: 1 }} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 8 }}><Text center numberOfLines={4} style={{ fontFamily: fonts.editorial, fontSize: 11.8, color: c.cardInk }}>{i.book.title}</Text></ExpoGradient>} />
                 {tag(page === 0 && n === 0 ? 'Next' : i.kind === 'month' ? monthShort(i.period) : 'Anytime', page === 0 && n === 0)}
               </View>
               <Text numberOfLines={1} style={{ fontFamily: fonts.editorial, fontSize: 12.8, lineHeight: 15, color: c.cardInk }}>{i.book.title}</Text>

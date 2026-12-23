@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { CoverImage } from '@native/components/CoverImage';
 import { Image, Pressable, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Circle } from 'react-native-svg';
@@ -81,8 +82,8 @@ export function ChallengeCard({ books, sessions, goals, today, onEditChallenge, 
           <View accessibilityLabel={`${p.done} finished reads of ${p.target}`} style={{ flexDirection: 'row', gap: 8, paddingBottom: 4 }}>
             {Array.from({ length: Math.min(Math.min(Math.max(p.target, p.done), 60), p.done, 4) }, (_, i) => { const r = p.reads[p.reads.length - 1 - i]!; return (
               <Pressable key={r.readId} accessibilityRole="button" accessibilityLabel={`${i + 1}. ${r.title}${r.reread ? ', reread' : ''}, finished ${r.finishedOn}`} onPress={() => onOpenBook?.(r.bookId)} style={{ flex: 1, aspectRatio: 54 / 80, borderRadius: 6, overflow: 'hidden' }}>
-                {r.coverUrl ? <Image source={{ uri: r.coverUrl }} style={{ width: '100%', height: '100%' }} accessibilityIgnoresInvertColors />
-                  : <LinearGradient colors={[c.secondary, c.primary]} start={{ x: 0.33, y: 0.03 }} end={{ x: 0.67, y: 0.97 }} style={{ flex: 1, padding: 4, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontFamily: fonts.editorialBoldItalic, fontSize: 8.8, lineHeight: 10.56, color: '#fff', textAlign: 'center' }}>{r.title}</Text></LinearGradient>}
+                <CoverImage uri={r.coverUrl} style={{ width: '100%', height: '100%' }}
+                  fallback={<LinearGradient colors={[c.secondary, c.primary]} start={{ x: 0.33, y: 0.03 }} end={{ x: 0.67, y: 0.97 }} style={{ flex: 1, padding: 4, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontFamily: fonts.editorialBoldItalic, fontSize: 8.8, lineHeight: 10.56, color: '#fff', textAlign: 'center' }}>{r.title}</Text></LinearGradient>} />
               </Pressable>); })}
             {p.done > 4 || p.remaining > 0 ? <View accessibilityLabel={p.done > 4 ? `and ${p.done - 4} more finished` : `${p.remaining} still to come`} style={{ flex: 1, aspectRatio: 54 / 80, borderWidth: 1, borderStyle: 'dashed', borderColor: mixColor(c.cardInk, 0.26), borderTopLeftRadius: 4, borderBottomLeftRadius: 4, borderTopRightRadius: 7, borderBottomRightRadius: 7, backgroundColor: mixColor(c.cardInk, 0.04), alignItems: 'center', justifyContent: 'center' }}>
               <Text style={{ fontFamily: fonts.editorialSemibold, fontSize: 16, lineHeight: 16, color: c.cardInk, fontVariant: ['tabular-nums'] }}>+{p.done > 4 ? p.done - 4 : p.remaining}</Text>

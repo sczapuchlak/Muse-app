@@ -1,11 +1,12 @@
 import React, { memo, useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { CoverImage } from '@native/components/CoverImage';
 import { Dimensions, Image, Modal, Pressable, Switch, TextInput, View, useWindowDimensions } from 'react-native';
 import { router } from 'expo-router';
 import type { Book, ReadingSession } from '@/lib/whimsy/models';
 import type { WhimsyRecords } from '@/lib/whimsy/persistence';
 import { bookshelfWidgetExtras, saveWhimsyRecord } from '@/lib/whimsy/persistence';
 import { BOOK_STATUS_LABEL, BOOK_STATUS_ORDER, type BookStatus } from '@/lib/books/status';
-import { bookPosition } from '@/lib/whimsy/books';
+import { bookPosition, validCoverUrl } from '@/lib/whimsy/books';
 import { canonicalItems, emptyCollections, seriesProgress, type CanonicalItem, type CollectionsSnapshot } from '@/lib/collections/models';
 import { readCollections } from '@/lib/collections/persistence';
 import { browseLibrary } from '@/lib/collections/library-browse';
@@ -95,7 +96,7 @@ export function LibCover({ book, width, tone, radius }: { book: { title: string;
   const [failed, setFailed] = useState(false);
   const h = width * 1.5;
   const r = radius !== undefined ? { borderRadius: radius } : { borderTopLeftRadius: 4, borderBottomLeftRadius: 4, borderTopRightRadius: 9, borderBottomRightRadius: 9 };
-  if (book.coverUrl && !failed) return <Image source={{ uri: book.coverUrl }} onError={() => setFailed(true)} resizeMode="cover" style={{ width, height: h, ...r }} accessibilityIgnoresInvertColors />;
+  if (book.coverUrl && !failed && validCoverUrl(book.coverUrl)) return <CoverImage uri={book.coverUrl} onError={() => setFailed(true)} style={{ width, height: h, ...r }} />;
   if (tone) return (
     <LinearGradient colors={[mixColor(tone, 0.35, c.surfaceControl), c.surfaceControl]} start={{ x: 0.33, y: 0 }} end={{ x: 0.67, y: 1 }} style={{ width, height: h, ...r, alignItems: 'center', justifyContent: 'center', padding: 8 }}>
       <Text numberOfLines={5} center style={{ fontFamily: fonts.editorial, fontSize: Math.min(12.8, Math.max(9, width / 6)), lineHeight: Math.min(15.5, Math.max(11, width / 5)), color: theme.c.text }}>{book.title}</Text>
@@ -128,7 +129,7 @@ const LibraryTile = memo(function LibraryTile({ item, width, onOpen, selected }:
       onPress={() => { tap(); onOpen(item); }} style={({ pressed }) => ({ width, borderRadius: 18, borderWidth: 1, borderColor: withAlpha(ink, 0.09), overflow: 'hidden', transform: [{ translateY: pressed ? -3 : 0 }] })}>
       {hasCover ? (
         <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: withAlpha(ink, 0.04) }}>
-          <Image source={{ uri: item.book!.coverUrl! }} blurRadius={28} resizeMode="cover" style={{ position: 'absolute', top: -20, left: -20, right: -20, bottom: -20, opacity: 0.72 }} />
+          <CoverImage uri={item.book!.coverUrl} blurRadius={28} style={{ position: 'absolute', top: -20, left: -20, right: -20, bottom: -20, opacity: 0.72 }} />
         </View>
       ) : <LinearGradient colors={[withAlpha(c.primary, 0.16), withAlpha(c.secondary, 0.08)]} start={{ x: 0.41, y: 0 }} end={{ x: 0.59, y: 1 }} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />}
       <View style={{ paddingTop: 10, paddingHorizontal: 10, paddingBottom: 12, gap: 4 }}>

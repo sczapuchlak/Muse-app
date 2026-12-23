@@ -1,4 +1,5 @@
 // Shared Books pieces (data cache, covers, logging), split out of BooksScreen to break import cycles.
+import { CoverImage } from '@native/components/CoverImage';
 import React, { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { AppState, FlatList, Image, Pressable, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -72,8 +73,8 @@ export const progressOf = (b: Book, sessions: readonly ReadingSession[]) => { co
 
 export function Cover({ book, size = 48 }: { book: Book; size?: number }) {
   const ink = useInk();
-  return book.coverUrl ? <Image source={{ uri: book.coverUrl }} style={{ width: size, height: size * 1.5, borderRadius: 4 }} accessibilityIgnoresInvertColors />
-    : <View style={{ width: size, height: size * 1.5, borderRadius: 4, backgroundColor: ink.fill, borderWidth: 1, borderColor: ink.line, alignItems: 'center', justifyContent: 'center', padding: 3 }}><Text variant="meta" numberOfLines={3} center style={{ fontSize: 9 }}>{book.title}</Text></View>;
+  return <CoverImage uri={book.coverUrl} style={{ width: size, height: size * 1.5, borderRadius: 4 }}
+    fallback={<View style={{ width: size, height: size * 1.5, borderRadius: 4, backgroundColor: ink.fill, borderWidth: 1, borderColor: ink.line, alignItems: 'center', justifyContent: 'center', padding: 3 }}><Text variant="meta" numberOfLines={3} center style={{ fontSize: 9 }}>{book.title}</Text></View>} />;
 }
 
 

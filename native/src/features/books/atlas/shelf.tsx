@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { CoverImage } from '@native/components/CoverImage';
 import { Image, Pressable, View } from 'react-native';
 import { Card } from '@native/components/Surfaces';
 import type { Book } from '@/lib/whimsy/models';
@@ -116,8 +117,8 @@ export function MonthShelf({ books, today, onOpenBook, fixedYear, onMonth, title
 /** A cover that fills its (2:3) box. */
 function FillCover({ book }: { book: Book }) {
   const { theme } = useTheme();
-  return book.coverUrl ? <Image source={{ uri: book.coverUrl }} style={{ width: '100%', height: '100%' }} accessibilityIgnoresInvertColors />
-    : <View style={{ flex: 1, backgroundColor: theme.c.surfaceControl, alignItems: 'center', justifyContent: 'center', padding: 1 }}><Text numberOfLines={3} style={{ fontSize: 6.5, textAlign: 'center', color: theme.c.text }}>{book.title.slice(0, 22)}</Text></View>;
+  return <CoverImage uri={book.coverUrl} style={{ width: '100%', height: '100%' }}
+    fallback={<View style={{ flex: 1, backgroundColor: theme.c.surfaceControl, alignItems: 'center', justifyContent: 'center', padding: 1 }}><Text numberOfLines={3} style={{ fontSize: 6.5, textAlign: 'center', color: theme.c.text }}>{book.title.slice(0, 22)}</Text></View>} />;
 }
 
 /** BooksOfYear MonthBooksModal: the books finished in one month, as a cover grid. */

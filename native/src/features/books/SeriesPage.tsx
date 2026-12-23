@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { CoverImage } from '@native/components/CoverImage';
 import { ActivityIndicator, Image, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -49,14 +50,13 @@ export const openSeries = (key: string) => router.push(`/books/series/${encodeUR
 /** .muse-series-cover: artwork, or a designed cover with the title on the catalog colour; ghosts recede with a dashed edge. */
 function SeriesCover({ title, coverUrl, color, ghost, width }: { title: string; coverUrl: string | null; color?: string | null; ghost?: boolean; width: number }) {
   const { theme: { c } } = useTheme();
-  const [failed, setFailed] = useState(false);
   const tint = color ?? c.primary;
   const face = (
     <View style={{ width, height: width * 1.5, borderTopLeftRadius: 5, borderBottomLeftRadius: 5, borderTopRightRadius: 8, borderBottomRightRadius: 8, overflow: 'hidden', backgroundColor: mixColor(color ?? c.secondary, 0.7, '#14101f') }}>
-      {coverUrl && !failed ? <Image source={{ uri: coverUrl }} onError={() => setFailed(true)} style={{ width: '100%', height: '100%' }} accessibilityIgnoresInvertColors />
-        : <LinearGradient colors={[mixColor(tint, 0.88, '#ffffff'), mixColor(color ?? c.secondary, 0.7, '#0d0b16')]} start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: 1 }} style={{ flex: 1, justifyContent: 'flex-end', padding: width * 0.1 }}>
+      <CoverImage uri={coverUrl} style={{ width: '100%', height: '100%' }} fallback={
+        <LinearGradient colors={[mixColor(tint, 0.88, '#ffffff'), mixColor(color ?? c.secondary, 0.7, '#0d0b16')]} start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: 1 }} style={{ flex: 1, justifyContent: 'flex-end', padding: width * 0.1 }}>
           <Text numberOfLines={5} style={{ fontFamily: fonts.editorialSemibold, fontSize: Math.max(7, width / 7), lineHeight: Math.max(8, width / 6.2), color: '#fffaf4' }}>{title}</Text>
-        </LinearGradient>}
+        </LinearGradient>} />
       <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 3, backgroundColor: 'rgba(0,0,0,.18)' }} />
     </View>
   );
@@ -86,7 +86,7 @@ function Shelf({ entries, nextKey, onSelect, label }: { entries: ShelfEntry[]; n
               style={{ width: W, height: h, transform: [{ translateY: lift }], opacity: owned ? 1 : next ? 0.62 : 0.55, borderRadius: 4, borderBottomLeftRadius: 2, borderBottomRightRadius: 2, borderWidth: next ? 2 : owned ? 0 : 1, borderStyle: !owned && !next ? 'dashed' : 'solid', borderColor: next ? c.primary : mixColor(c.text, 0.4), shadowColor: next ? c.primary : '#000', shadowOpacity: next ? 0.3 : 0.3, shadowRadius: next ? 11 : 6, shadowOffset: { width: 2, height: next ? 14 : 6 } }}>
               <View style={{ flex: 1, borderRadius: 3, overflow: 'hidden' }}>
                 <LinearGradient colors={[mixColor(e.coverColor ?? c.primary, 0.85, '#ffffff'), mixColor(e.coverColor ?? c.secondary, 0.8, '#100c1c')]} start={{ x: 0.3, y: 0 }} end={{ x: 0.7, y: 1 }} style={{ position: 'absolute', inset: 0 } as never} />
-                {e.coverUrl ? <Image source={{ uri: e.coverUrl }} resizeMode="cover" style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0 }} /> : null}
+                {e.coverUrl ? <CoverImage uri={e.coverUrl} style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0 }} /> : null}
                 <LinearGradient pointerEvents="none" colors={['rgba(0,0,0,.18)', 'rgba(0,0,0,.42)']} style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0 }} />
                 <LinearGradient pointerEvents="none" colors={['rgba(0,0,0,.34)', 'rgba(0,0,0,.08)', 'rgba(255,255,255,.16)', 'rgba(0,0,0,.08)', 'rgba(0,0,0,.28)']} locations={[0, 0.18, 0.32, 0.48, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0 }} />
                 {e.positionLabel ? <Text style={{ marginTop: 'auto', marginBottom: 4, alignSelf: 'center', fontFamily: fonts.uiBold, fontSize: rem(0.6), color: '#fff8f0', opacity: 0.92 }}>{e.positionLabel.slice(1)}</Text> : null}

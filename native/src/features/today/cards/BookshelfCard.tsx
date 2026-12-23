@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { CoverImage } from '@native/components/CoverImage';
 import { Animated, Image, Pressable, View } from 'react-native';
 import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -22,12 +23,11 @@ import { CardDescription, CardHeading, DailyCard, GhostButton } from '../DailyCa
 export function BookCover({ book, width }: { book: Pick<Book, 'title' | 'coverUrl'>; width: number }) {
   const theme = cardColors(useTheme().theme);
   const c = theme.c;
-  const [failed, setFailed] = useState(false);
-  const ok = !!book.coverUrl && validCoverUrl(book.coverUrl) && !failed;
+  const ok = !!book.coverUrl && validCoverUrl(book.coverUrl);
   return (
     <View style={{ width, aspectRatio: 2 / 3, borderTopLeftRadius: 5, borderBottomLeftRadius: 5, borderTopRightRadius: 8, borderBottomRightRadius: 8, overflow: 'hidden', backgroundColor: c.surfaceControl, borderWidth: ok ? 0 : 1, borderColor: c.border }}>
-      {ok ? <Image source={{ uri: book.coverUrl! }} onError={() => setFailed(true)} style={{ width: '100%', height: '100%' }} resizeMode="cover" accessibilityIgnoresInvertColors />
-        : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 6, gap: 4 }}><Text style={{ color: c.secondary }}>✦</Text><Text numberOfLines={4} style={{ textAlign: 'center', fontFamily: fonts.editorial, fontSize: Math.max(9, width / 8), color: c.text }}>{book.title}</Text></View>}
+      <CoverImage uri={book.coverUrl} style={{ width: '100%', height: '100%' }}
+        fallback={<View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 6, gap: 4 }}><Text style={{ color: c.secondary }}>✦</Text><Text numberOfLines={4} style={{ textAlign: 'center', fontFamily: fonts.editorial, fontSize: Math.max(9, width / 8), color: c.text }}>{book.title}</Text></View>} />
     </View>
   );
 }

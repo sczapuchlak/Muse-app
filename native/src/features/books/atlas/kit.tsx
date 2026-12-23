@@ -1,4 +1,5 @@
 import React from 'react';
+import { CoverImage } from '@native/components/CoverImage';
 import { SectionBoundary } from '@native/components/SectionBoundary';
 import { Image, Platform, Pressable, View, type ViewStyle } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Path, Stop } from 'react-native-svg';
@@ -138,7 +139,6 @@ export const coverShadow: ViewStyle = Platform.OS === 'web' ? ({ filter: 'drop-s
 /** CoverCalendar Cover inside a fixed box: the cover image, or the title card when there is none. */
 export function BookCover({ book, width, radius = 4 }: { book: Pick<Book, 'title' | 'coverUrl'> | undefined; width: number; radius?: number }) {
   const { theme } = useTheme();
-  return book?.coverUrl ? <Image source={{ uri: book.coverUrl }} style={{ width, height: width * 1.5, borderRadius: radius }} accessibilityIgnoresInvertColors />
-    // A blank cover as Production lays it out: the title in Fraunces at 0.62rem, at the top, 4px in.
-    : <View style={{ width, height: width * 1.5, borderRadius: radius, backgroundColor: theme.c.surfaceControl, alignItems: 'center', justifyContent: 'flex-start', padding: 4, overflow: 'hidden' }}><Text numberOfLines={4} style={{ fontFamily: fonts.editorial, fontSize: width < 40 ? 7 : 9.92, lineHeight: width < 40 ? 7.7 : 10.91, textAlign: 'center', color: theme.c.cardInk }}>{book?.title?.slice(0, 22) ?? 'Book'}</Text></View>;
+  // A blank cover as Production lays it out: the title in Fraunces at 0.62rem, at the top, 4px in.
+  return <CoverImage uri={book?.coverUrl} style={{ width, height: width * 1.5, borderRadius: radius }} fallback={<View style={{ width, height: width * 1.5, borderRadius: radius, backgroundColor: theme.c.surfaceControl, alignItems: 'center', justifyContent: 'flex-start', padding: 4, overflow: 'hidden' }}><Text numberOfLines={4} style={{ fontFamily: fonts.editorial, fontSize: width < 40 ? 7 : 9.92, lineHeight: width < 40 ? 7.7 : 10.91, textAlign: 'center', color: theme.c.cardInk }}>{book?.title?.slice(0, 22) ?? 'Book'}</Text></View>} />;
 }

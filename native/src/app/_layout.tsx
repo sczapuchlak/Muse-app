@@ -17,6 +17,7 @@ import { FinishPrompt } from '@native/features/books/FinishPrompt';
 import { RunnerModal } from '@native/features/routines/Runner';
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
+SplashScreen.setOptions({ duration: 250, fade: true });
 
 /**
  * Renderer selection. Native React Native screens are the default interface. The WebView recovery (f96de8c–35c95b8)
@@ -35,7 +36,7 @@ function Signed() {
 
 function NativeShell() {
   const { theme, ready } = useTheme();
-  useEffect(() => { if (ready) void SplashScreen.hideAsync().catch(() => undefined); }, [ready]);
+  // The splash is hidden by SessionGate once Today, sign-in or an error can show (data/session.tsx).
   if (!ready) return null;
   return (
     <>

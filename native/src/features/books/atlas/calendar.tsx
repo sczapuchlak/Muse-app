@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { CoverImage } from '@native/components/CoverImage';
 import { Image, Pressable, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
@@ -26,9 +27,7 @@ const SPARKS: [number, number, number][] = [[0.08, 0.22, 6], [0.23, 0.7, 4], [0.
 /** .muse-cal-cover-blank / img: the cover, or the title in the editorial face when there is none. */
 export function CalCover({ book, size = 9.92, top }: { book: Pick<Book, 'title' | 'coverUrl'> | undefined; size?: number; /** title at the top, as an unsized blank cover lays out */ top?: boolean }) {
   const { theme } = useTheme();
-  const [failed, setFailed] = useState<string | null>(null);
-  if (book?.coverUrl && validCoverUrl(book.coverUrl) && failed !== book.coverUrl) return <Image source={{ uri: book.coverUrl }} resizeMode="contain" onError={() => setFailed(book.coverUrl ?? null)} style={{ width: '100%', height: '100%', borderRadius: 3 }} accessibilityIgnoresInvertColors />;
-  return <View style={{ flex: 1, alignItems: 'center', justifyContent: top ? 'flex-start' : 'center', padding: 4, overflow: 'hidden' }}><Text style={{ fontFamily: fonts.editorial, fontSize: size, lineHeight: size * 1.1, textAlign: 'center', color: theme.c.cardInk }}>{book?.title?.slice(0, 22) ?? 'Book'}</Text></View>;
+  return <CoverImage uri={book?.coverUrl} contentFit="contain" style={{ width: '100%', height: '100%', borderRadius: 3 }} fallback={<View style={{ flex: 1, alignItems: 'center', justifyContent: top ? 'flex-start' : 'center', padding: 4, overflow: 'hidden' }}><Text style={{ fontFamily: fonts.editorial, fontSize: size, lineHeight: size * 1.1, textAlign: 'center', color: theme.c.cardInk }}>{book?.title?.slice(0, 22) ?? 'Book'}</Text></View>} />;
 }
 
 function SeasonHead({ season, children }: { season: (typeof SEASON)[number]; children: React.ReactNode }) {

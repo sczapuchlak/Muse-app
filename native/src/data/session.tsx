@@ -4,6 +4,7 @@ import {SampleDataTools} from './SampleDataTools';
 import {SafeAreaInsetsContext,useSafeAreaInsets} from 'react-native-safe-area-context';
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { AppState, View } from 'react-native';
+import * as SplashScreen from 'expo-splash-screen';
 import type { Session } from '@supabase/supabase-js';
 import { backendConfigured, supabase } from '@native/lib/supabase';
 import { startRegistry, clearRegistry } from './stores';
@@ -16,7 +17,20 @@ import { SignIn } from '@native/features/auth/SignIn';
 export type Profile = { id: string; firstName: string; timeZone: string; email: string };
 const profileListeners=new Set<(p:Profile)=>void>();
 /** Apply only a confirmed save from the account owner; existing records keep their capture timezone. */
-export function applySavedProfile(p:Profile){startRegistry({id:p.id,firstName:p.firstName,timeZone:p.timeZone});for(const listener of profileListeners)listener(p);}
+export function applySavedProfile(p:Profile){startRegistry({id:p.id,firstName:p.firstName,timeZone:p.timeZone});cacheProfile(p);for(const listener of profileListeners)listener(p);}
+
+/**
+ * The last confirmed profile on this device, so a returning reader opens straight into Muse; the row is still read
+ * from Supabase on every launch and replaces it. Only identity fields (name, time zone, email), never tokens.
+ */
+const PROFILE_KEY='muse.profile';
+async function readCachedProfile(userId:string):Promise<Profile|null>{try{const raw=await AsyncStorage.getItem(PROFILE_KEY);const p=raw?JSON.parse(raw) as Profile:null;return p&&p.id===userId&&typeof p.timeZone==='string'?p:null;}catch{return null;}}
+function cacheProfile(p:Profile){void AsyncStorage.setItem(PROFILE_KEY,JSON.stringify(p)).catch(()=>undefined);}
+const forgetProfile=()=>AsyncStorage.removeItem(PROFILE_KEY).catch(()=>undefined);
+
+/** The launch splash stays up until Muse can show a real screen (Today, sign-in or an error), never a spinner page. */
+const revealApp=()=>void SplashScreen.hideAsync().catch(()=>undefined);
+function useReveal(settled:boolean){useEffect(()=>{if(settled)revealApp();},[settled]);}
 const ProfileContext = createContext<Profile | null>(null);
 export function useProfile(): Profile {
   const p = useContext(ProfileContext);
@@ -30,6 +44,8 @@ const deviceZone = () => { try { return Intl.DateTimeFormat().resolvedOptions().
 export function SessionGate({ children }: { children: React.ReactNode }) {
   const insets=useSafeAreaInsets();
   const [ready,setReady]=useState(!SAMPLE_TOOLS);
+  // A slow or stalled network never holds the splash forever: after a few seconds the loading screen shows instead.
+  useEffect(()=>{const t=setTimeout(revealApp,6000);return()=>clearTimeout(t);},[]);
   useEffect(()=>{if(!SAMPLE_TOOLS)return;void AsyncStorage.getItem(SAMPLE_MODE_KEY).then(initializeSampleMode).finally(()=>setReady(true));},[]);
   if(!ready)return <Centered><Loading label="Opening Muse…"/></Centered>;
   const content=PREVIEW?<PreviewGate>{children}</PreviewGate>:<LiveSessionGate>{children}</LiveSessionGate>;
@@ -39,6 +55,7 @@ export function SessionGate({ children }: { children: React.ReactNode }) {
 /** Development preview only: a local profile and in-memory stores (src/data/preview.ts). */
 function PreviewGate({ children }: { children: React.ReactNode }) {
   const [profile,setProfile] = useState<Profile>(() => { const p = { id: 'preview', firstName: 'Stephanie', timeZone: deviceZone(), email: '' }; startRegistry({ id: p.id, firstName: p.firstName, timeZone: p.timeZone }); return p; });
+  useReveal(true);
   useEffect(()=>{const update=(p:Profile)=>setProfile(old=>old?.id===p.id?p:old);profileListeners.add(update);return()=>{profileListeners.delete(update);};},[]);
   return <ProfileContext.Provider value={profile}>{children}</ProfileContext.Provider>;
 }
@@ -62,23 +79,32 @@ function LiveSessionGate({ children }: { children: React.ReactNode }) {
 
   const userId = session?.user.id;
   useEffect(() => {
-    if (!userId || !session) { setProfile(null); clearRegistry(); stopHealth(); return; }
+    if (!userId || !session) { setProfile(null); clearRegistry(); stopHealth(); if (session === null) void forgetProfile(); return; }
     let alive = true;
     setError('');
     // Never await other Supabase calls inside the auth callback; this effect runs after it.
-    void supabase().from('profiles').select('*').eq('id', userId).single().then(({ data, error: e }) => {
+    void (async () => {
+      // The profile this device last confirmed opens Muse at once; the fresh row below replaces it if it changed.
+      const cached = await readCachedProfile(userId);
       if (!alive) return;
-      if (e || !data) { setError('Your private profile could not be loaded. Check your connection and try again.'); return; }
+      if (cached) { startRegistry({ id: cached.id, firstName: cached.firstName, timeZone: cached.timeZone }); void startHealth(cached.id); setProfile(cached); }
+      const { data, error: e } = await supabase().from('profiles').select('*').eq('id', userId).single();
+      if (!alive) return;
+      // Offline with a remembered profile: keep going; each screen shows its own connection state.
+      if (e || !data) { if (!cached) setError('Your private profile could not be loaded. Check your connection and try again.'); return; }
       const row = data as { first_name?: string | null; time_zone?: string | null };
       const p: Profile = { id: userId, firstName: row.first_name ?? '', timeZone: row.time_zone || deviceZone(), email: session.user.email ?? '' };
+      cacheProfile(p);
+      if (!cached) void startHealth(p.id);
+      if (cached && cached.firstName === p.firstName && cached.timeZone === p.timeZone && cached.email === p.email) return;
       startRegistry({ id: p.id, firstName: p.firstName, timeZone: p.timeZone });
-      void startHealth(p.id);
       setProfile(p);
-    });
+    })();
     return () => { alive = false; };
   }, [userId, attempt]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(()=>{const update=(p:Profile)=>setProfile(old=>old?.id===p.id?p:old);profileListeners.add(update);return()=>{profileListeners.delete(update);};},[]);
+  useReveal(!backendConfigured() || session === null || !!error || (!!profile && !!session && profile.id === session.user.id));
   if (!backendConfigured()) return <Centered><Text variant="title" center>Muse isn’t configured</Text><Text variant="body" tone="muted" center>Add EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY to native/.env.local (see .env.example), then restart Expo.</Text></Centered>;
   if (session === undefined) return <Centered><Loading label="Opening Muse…" /></Centered>;
   if (!session) return <SignIn />;
@@ -92,4 +118,4 @@ function Centered({ children }: { children: React.ReactNode }) {
   return <View style={{ flex: 1, justifyContent: 'center', padding: 24, gap: 12 }}><Atmosphere />{children}</View>;
 }
 
-export async function signOut() { await supabase().auth.signOut(); }
+export async function signOut() { await forgetProfile(); await supabase().auth.signOut(); }

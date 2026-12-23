@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { CoverImage } from '@native/components/CoverImage';
 import { Image, Pressable, TextInput, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import type { Book, ReadingSession } from '@/lib/whimsy/models';
@@ -153,8 +154,8 @@ export function FinishBook({ book, today, timeZone, busy, error, context, sessio
         {showAll && blocking ? <Text accessibilityRole="alert" style={{ fontFamily: fonts.ui, fontSize: rem(0.74), color: c.text }}>Check the highlighted fields above.</Text> : null}
       </View>}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 12, borderRadius: 14, borderWidth: 1, borderColor: c.border, backgroundColor: mixColor(c.primary, 0.06) }}>
-        {book.coverUrl ? <Image source={{ uri: book.coverUrl }} style={{ width: 56, height: 84, borderRadius: 6 }} accessibilityIgnoresInvertColors />
-          : <View style={{ width: 56, height: 84, borderRadius: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: mixColor(c.secondary, 0.18, c.surfaceControl) }}><Text style={{ fontFamily: fonts.editorialSemibold, fontSize: rem(1.4), color: c.primary }}>{book.title.slice(0, 1)}</Text></View>}
+        <CoverImage uri={book.coverUrl} style={{ width: 56, height: 84, borderRadius: 6 }}
+          fallback={<View style={{ width: 56, height: 84, borderRadius: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: mixColor(c.secondary, 0.18, c.surfaceControl) }}><Text style={{ fontFamily: fonts.editorialSemibold, fontSize: rem(1.4), color: c.primary }}>{book.title.slice(0, 1)}</Text></View>} />
         <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
           <Text style={{ fontFamily: fonts.editorialSemibold, fontSize: rem(1.05), color: c.text }}>{book.title}</Text>
           {book.author ? <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.84), color: c.muted }}>{book.author}</Text> : null}

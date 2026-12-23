@@ -27,25 +27,35 @@ function baseTheme(t: (typeof generatedThemes)[ThemeId]): MuseTheme {
 export const THEME_KEY = 'muse.theme';
 const DEFAULT: ThemeId = 'iridescent';
 
-type Ctx = { theme: MuseTheme; setTheme: (id: ThemeId) => void; ready: boolean };
+type Ctx = { theme: MuseTheme; setTheme: (id: ThemeId) => void; ready: boolean; /** this device has a saved theme */ saved?: boolean };
 const ThemeContext = createContext<Ctx>({ theme: toTheme(generatedThemes[DEFAULT]), setTheme: () => {}, ready: false });
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [id, setId] = useState<ThemeId>(DEFAULT);
   const [ready, setReady] = useState(false);
+  const [saved, setSaved] = useState(false);
   useEffect(() => {
     AsyncStorage.getItem(THEME_KEY)
-      .then((v) => { if (v && v in generatedThemes) setId(v as ThemeId); })
+      .then((v) => { if (v && v in generatedThemes) { setId(v as ThemeId); setSaved(true); } })
       .finally(() => setReady(true));
   }, []);
   const value = useMemo<Ctx>(() => ({
     theme: toTheme(generatedThemes[id]),
     ready,
-    setTheme: (next) => { setId(next); void AsyncStorage.setItem(THEME_KEY, next); },
-  }), [id, ready]);
+    saved,
+    setTheme: (next) => { setId(next); setSaved(true); void AsyncStorage.setItem(THEME_KEY, next); },
+  }), [id, ready, saved]);
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 export const useTheme = () => useContext(ThemeContext);
+
+/** lib/auth/login-appearance.ts: sign-in uses this device's saved theme, else Disco Damage. It never saves a choice. */
+export const LOGIN_FALLBACK_THEME: ThemeId = 'disco-damage';
+export function LoginTheme({ children }: { children: React.ReactNode }) {
+  const ctx = useContext(ThemeContext);
+  const value = useMemo<Ctx>(() => (ctx.saved ? ctx : { ...ctx, theme: toTheme(generatedThemes[LOGIN_FALLBACK_THEME]) }), [ctx]);
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+}
 /** lib/theme-override useThemeOverride: a subtree (a profile, a friend's page) shown in another theme; the app's own theme is untouched. */
 export function ThemeScope({ id, children }: { id: string | null | undefined; children: React.ReactNode }) {
   const outer = useContext(ThemeContext);
