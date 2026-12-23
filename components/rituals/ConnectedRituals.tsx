@@ -29,15 +29,24 @@ export function ConnectedRitualsProvider({timeZone,children}:{timeZone:string;ch
  const needsJournal=connected.some(r=>r.connection!.metric==='journal-days');
  const [journal,setJournal]=useState<ProgressSources['journal']>();
  useEffect(()=>{if(!needsJournal)return;let live=true;const client=createMuseBrowserClient();void journalDays(client,'2000-01-01').then(days=>{if(live)setJournal({days});}).catch(()=>undefined);return()=>{live=false;};},[needsJournal]);
+ // Apple Health: Muse for iPhone saves one total per day and Health type (health_daily_metrics); the web only reads
+ // the types a ritual is connected to, a page at a time (the API returns at most 1000 rows per request).
+ const healthKeys=[...new Set(connected.filter(r=>r.connection!.metric==='health'&&r.connection!.typeId).map(r=>r.connection!.typeId!))].sort().join('|');
+ const [health,setHealth]=useState<ProgressSources['health']>();
+ useEffect(()=>{if(!healthKeys)return;let live=true;const client=createMuseBrowserClient();void (async()=>{
+  const days:{date:string;metric:string;value:number}[]=[];
+  for(let from=0;;from+=1000){const {data,error}=await client.from('health_daily_metrics').select('local_date,metric,value').in('metric',healthKeys.split('|')).order('local_date').range(from,from+999);if(error)throw error;for(const r of data)days.push({date:r.local_date,metric:r.metric,value:Number(r.value)});if(data.length<1000)break;}
+  if(live)setHealth({days});
+ })().catch(()=>undefined);return()=>{live=false;};},[healthKeys]);
  const wellnessState=wellness.status.loaded&&!wellness.status.error?wellness.state:undefined;
  const plannerState=planner.status?.loaded&&!planner.status.error?planner.state:undefined;
  const records=whimsy.status.loaded&&!whimsy.status.error?whimsy.records:null;
  const value=useMemo<View>(()=>{
-  const sources:ProgressSources={timeZone,wellness:wellnessState,planner:plannerState,reading:records?{sessions:records.sessions,books:records.books}:undefined,journal};
+  const sources:ProgressSources={timeZone,wellness:wellnessState,planner:plannerState,reading:records?{sessions:records.sessions,books:records.books}:undefined,journal,health};
   if(!state.rituals.some(r=>r.connection)||!today)return {state,derived:new Map(),sources,today,issues:[],waiting:false};
   const result=withConnections(state,sources,today);
   return {state:result.state,derived:result.derived,sources,today,issues:result.issues,waiting:result.unavailable};
- },[state,wellnessState,plannerState,records,today,timeZone,journal]);
+ },[state,wellnessState,plannerState,records,today,timeZone,journal,health]);
  return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 
