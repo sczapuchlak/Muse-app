@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {createElement as h} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {load,root} from './helpers.mjs';
-const {PAGE_SIZES,DEFAULT_PAGE_SIZE,parsePage,parsePageSize,pageCount,clampPage,pageWindow,pageItems,pageAfterResize,pageButtons}=load('lib/collections/pagination');
+const {PAGE_SIZES,DEFAULT_PAGE_SIZE,ROW_CHOICES,DEFAULT_ROWS,parseRows,rowsForSize,parsePage,parsePageSize,pageCount,clampPage,pageWindow,pageItems,pageAfterResize,pageButtons}=load('lib/collections/pagination');
 const {browseLibrary}=load('lib/collections/library-browse');
 const {PaginationControls}=load('components/collections/PaginationControls');
 
@@ -15,6 +15,19 @@ const filters={kind:'all',status:'',genre:'',rating:'',tag:'',seriesIds:null,fav
 test('page sizes are 12, 24, 48 and 96 with 24 as the default',()=>{
  assert.deepEqual([...PAGE_SIZES],[12,24,48,96]);assert.equal(DEFAULT_PAGE_SIZE,24);
  assert.equal(parsePageSize('48'),48);assert.equal(parsePageSize('50'),24);assert.equal(parsePageSize(null),24);assert.equal(parsePageSize('abc',12),12);
+});
+test('gallery pages are whole rows: 2, 4, 8 or 16 rows, 4 by default, so a page never ends on a partial row',()=>{
+ assert.deepEqual([...ROW_CHOICES],[2,4,8,16]);assert.equal(DEFAULT_ROWS,4);
+ assert.equal(parseRows('8'),8);assert.equal(parseRows('5'),null);assert.equal(parseRows(null),null);assert.equal(parseRows('',4),4);
+ for(const columns of [1,2,3,5,6,7,8,9])for(const rows of ROW_CHOICES){const size=rows*columns,w=pageWindow(1200,2,size);assert.equal(pageItems(library,w).length%columns,0);}
+ assert.equal(DEFAULT_ROWS*7,28);
+});
+test('an earlier per-page choice becomes the nearest number of rows at this width',()=>{
+ assert.equal(rowsForSize(24,7),4);assert.equal(rowsForSize(24,2),16);assert.equal(rowsForSize(12,6),2);assert.equal(rowsForSize(48,7),8);assert.equal(rowsForSize(96,7),16);
+ assert.equal(rowsForSize(24,8),4);assert.equal(rowsForSize(12,0),16);
+});
+test('a column change keeps the first visible card: page 4 of 28 starts at book 85, which is on page 4 of 24 (books 73–96)',()=>{
+ assert.equal(pageAfterResize(3,28,24),3);assert.equal(pageAfterResize(4,28,24),4);assert.equal(pageAfterResize(4,24,28),3);
 });
 test('page numbers from a URL are safe',()=>{
  assert.equal(parsePage('3'),3);for(const bad of [null,'','0','-2','1.5','abc'])assert.equal(parsePage(bad),1);
@@ -77,6 +90,14 @@ test('controls show the range, total and page, and render at the top and bottom'
  assert.match(renderToStaticMarkup(h(PaginationControls,{window:pageWindow(1,1,24),noun:'books',position:'top',label:'Library',onPage:noop,onSize:noop})),/of 1 book</);
 });
 
+test('in the gallery the page-size menu offers rows and says how many cards each holds at this width',()=>{
+ const noop=()=>{},w=pageWindow(684,1,28);
+ const top=renderToStaticMarkup(h(PaginationControls,{window:w,noun:'books',position:'top',label:'Library',onPage:noop,onSize:noop,rows:{value:4,columns:7,onRows:noop}}));
+ assert.match(top,/4 rows/);assert.match(top,/rows per page, top/);assert.match(top,/1–28/);assert.match(top,/Page 1 of 25/);
+ const list=renderToStaticMarkup(h(PaginationControls,{window:pageWindow(684,1,24),noun:'books',position:'top',label:'Library',onPage:noop,onSize:noop}));assert.doesNotMatch(list,/rows/);
+ const source=readFileSync(root+'/components/collections/Collections.tsx','utf8');assert.match(source,/gridTemplateColumns/);assert.match(source,/ResizeObserver/);assert.match(source,/rowsStorageKey:'muse\.library\.pageRows'/);
+ const hook=readFileSync(root+'/components/collections/usePagination.ts','utf8');assert.match(hook,/params\.set\('rows'/);
+});
 test('the Library renders one page of cards, keeps its state in the URL, and restores scroll',()=>{
  const source=readFileSync(root+'/components/collections/Collections.tsx','utf8');
  assert.match(source,/cards\(pageSlice\)/);assert.doesNotMatch(source,/cards\(filtered\)/);assert.doesNotMatch(source,/Show more/);

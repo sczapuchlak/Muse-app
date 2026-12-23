@@ -7,6 +7,19 @@ export type PageSize=(typeof PAGE_SIZES)[number];
 export const DEFAULT_PAGE_SIZE:PageSize=24;
 
 export const isPageSize=(value:unknown):value is PageSize=>PAGE_SIZES.includes(value as PageSize);
+
+/**
+ * Gallery pages are whole rows: a page holds rows × the columns the grid actually shows at this width, so it never
+ * ends on a partial row (the grid fits as many columns as the width allows, 2 on a phone, 7 or more on a laptop).
+ */
+export const ROW_CHOICES=[2,4,8,16] as const;
+export type RowChoice=(typeof ROW_CHOICES)[number];
+export const DEFAULT_ROWS:RowChoice=4;
+export const isRowChoice=(value:unknown):value is RowChoice=>ROW_CHOICES.includes(value as RowChoice);
+/** A saved or URL row count, or `fallback` when it is missing or not one of the choices. */
+export function parseRows(value:string|null|undefined,fallback:RowChoice|null=null):RowChoice|null{if(value==null||value==='')return fallback;const n=Number(value);return isRowChoice(n)?n:fallback;}
+/** An earlier per-page count (12, 24, 48 or 96) as the nearest whole-row choice at this width; a tie keeps more rows. */
+export function rowsForSize(size:number,columns:number):RowChoice{const cols=Math.max(1,Math.floor(columns));return ROW_CHOICES.reduce<RowChoice>((best,r)=>Math.abs(r*cols-size)<=Math.abs(best*cols-size)?r:best,ROW_CHOICES[0]);}
 /** A saved or URL page size, or the default when it is missing or not one of the supported sizes. */
 export function parsePageSize(value:string|null|undefined,fallback:PageSize=DEFAULT_PAGE_SIZE):PageSize{const n=Number(value);return isPageSize(n)?n:fallback;}
 /** A 1-based page number from a URL; anything that is not a positive whole number is page 1. */
