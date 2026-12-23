@@ -14,7 +14,7 @@ import {movementCategory,type MovementCategory} from './movement';
  * Wellness goals, connected Rituals, Insights and future Goals/Recaps all evaluate these same series with their own
  * targets and periods; none of them copies or stores the source records.
  */
-export type ProgressMetric='journal-days'|'water'|'workouts'|'workout-minutes'|'reading-minutes'|'reading-pages'|'books-finished'|'tasks-completed'|'nutrition-protein'|'nutrition-calories'|'nutrition-carbs'|'nutrition-fat';
+export type ProgressMetric='journal-days'|'water'|'workouts'|'workout-minutes'|'reading-minutes'|'reading-pages'|'books-finished'|'tasks-completed'|'nutrition-protein'|'nutrition-calories'|'nutrition-carbs'|'nutrition-fat'|'health';
 export type MetricSpec={metric:ProgressMetric;category?:MovementCategory;typeId?:string;unit?:WaterUnit};
 export type ProgressSources={
  timeZone:string;
@@ -23,12 +23,14 @@ export type ProgressSources={
  planner?:Pick<PlannerState,'tasks'|'completionHistory'>;
  /** Journal: local dates with at least one saved message of your own (read from journal_days; nothing copied). */
  journal?:{days:readonly {date:string;messages:number}[]};
+ /** Apple Health: one total per local date and Health type (health_daily_metrics, read on iPhone). */
+ health?:{days:readonly {date:string;metric:string;value:number}[]};
 };
 /** One local date. `recorded` means a source record exists; `complete` means every record carried the measured field. */
 export type DayMeasure={date:string;value:number;recordIds:string[];recorded:boolean;complete:boolean};
 export type MeasureResult={days:Map<string,DayMeasure>;available:boolean;issue?:string};
 
-export const metricInfo:Record<ProgressMetric,{label:string;unit:string;owner:'Wellness'|'Collections'|'Planner'|'Journal';kind:'count'|'quantity'|'duration'}>={
+export const metricInfo:Record<ProgressMetric,{label:string;unit:string;owner:'Wellness'|'Collections'|'Planner'|'Journal'|'Apple Health';kind:'count'|'quantity'|'duration'}>={
  water:{label:'Water',unit:'oz',owner:'Wellness',kind:'quantity'},
  'journal-days':{label:'Journaled',unit:'days',owner:'Journal',kind:'count'},
  workouts:{label:'Workouts',unit:'sessions',owner:'Wellness',kind:'count'},
@@ -41,6 +43,7 @@ export const metricInfo:Record<ProgressMetric,{label:string;unit:string;owner:'W
  'nutrition-calories':{label:'Calories',unit:'kcal',owner:'Wellness',kind:'quantity'},
  'nutrition-carbs':{label:'Carbs',unit:'g',owner:'Wellness',kind:'quantity'},
  'nutrition-fat':{label:'Fat',unit:'g',owner:'Wellness',kind:'quantity'},
+ health:{label:'Apple Health',unit:'',owner:'Apple Health',kind:'quantity'},
 };
 
 const ML_PER_OZ=29.5735295625;
@@ -109,6 +112,11 @@ export function measureDays(spec:MetricSpec,sources:ProgressSources):MeasureResu
   // Completed journaling: at least one saved message of your own that local day. No word count, no AI reply needed.
   if(!sources.journal)return {days,available:false};
   for(const d of sources.journal.days)if(d.messages>0)add(days,d.date,1,`journal/${d.date}`);
+  return {days,available:true};
+ }
+ case 'health':{
+  if(!sources.health||!spec.typeId)return {days,available:false};
+  for(const d of sources.health.days)if(d.metric===spec.typeId&&d.value>0)add(days,d.date,d.value,`health/${d.metric}/${d.date}`);
   return {days,available:true};
  }
  case 'tasks-completed':{
