@@ -10,6 +10,7 @@ import { playSound } from "@/lib/muse-sound";
 import { useRituals } from "./RitualStore";
 import { useRitualView } from "./ConnectedRituals";
 import { connectionLabel, connectionUnit } from "@/lib/ritual-connections";
+import { lockedByConnection } from "@/lib/ritual-connection-rules";
 
 /** Values inside a 44px orb stay short: 8,000 reads as 8K. The full value is in the cell's label. */
 const orbValue=(value:number)=>new Intl.NumberFormat("en-US",{notation:value>=1000?"compact":"standard",maximumFractionDigits:value>=1000?1:2}).format(value);
@@ -18,7 +19,7 @@ export function RitualWeekCell({ ritual, date, today, selected, onEditEntry }: {
   const view = useRitualView();
   const cell = ritualCell(view.state, ritual, date, today);
   const derived = view.derived.get(`${ritual.id}/${date}`);
-  const connected = !!ritual.connection && (date >= ritual.connection.since || !!derived);
+  const connected = lockedByConnection(ritual, date) || (!!derived && ritual.connection?.metric !== "health");
   const { trigger, effect } = useRitualFeedback();
   const category = ritual.type === "category" ? ritual.categories?.find((c) => c.id === view.state.entries.find((e) => e.ritualId === ritual.id && e.date === date)?.category) : undefined;
   const statusLabel = ritual.type === "category" && cell.status === "complete" ? (category?.label ?? "logged") : cell.status === "unscheduled" ? "not scheduled" : cell.status === "upcoming" ? "upcoming" : cell.status === "missed" ? ritual.type === "weekly-target" ? "no session recorded; weekly goal tracked separately" : "explicitly missed" : cell.status === "unknown" ? "not logged; unknown" : cell.status === "available" ? "available to log; weekly goal" : cell.status === "complete" ? `complete${ritual.type === "checkbox" ? "" : `: ${cell.value} of ${ritual.goal} ${ritual.unit}`}` : cell.status === "partial" ? `partial: ${cell.value} of ${ritual.goal} ${ritual.unit}` : cell.status === "logged" ? `${cell.value} ${ritual.unit} logged toward the weekly goal` : "not logged yet";

@@ -1,4 +1,4 @@
-import {validConnection,type RitualConnection} from './ritual-connection-rules';
+import {lockedByConnection,validConnection,type RitualConnection} from './ritual-connection-rules';
 import {validAccent,validGradient,type AccentColor,type CustomGradient} from "./appearance-values";
 import { shiftDate, validDate, weekDates } from "./dates";
 import type { MuseIconName } from "@/components/MuseIcon";
@@ -210,7 +210,7 @@ export function ritualReducer(state: RitualState, action: RitualAction): RitualS
     case "entry/set": {
       const ritual = state.rituals.find((entry) => entry.id === action.ritualId);
       if (!ritual || !validDate(action.date) || !validDate(action.today) || action.date > action.today || !ritualOpportunity(state,ritual,action.date)) return state;
-      if (ritual.connection && action.date >= ritual.connection.since) return state; // Connected values are read-only; edit the source record.
+      if (lockedByConnection(ritual, action.date)) return state; // Connected values are read-only (edit the source record); Apple Health days can be checked off yourself.
       if (action.value !== null && (!Number.isFinite(action.value) || action.value < 0 || ((ritual.type === "checkbox" || ritual.type === "category") && ![0, 1].includes(action.value)) || (ritual.type === "weekly-target" && !Number.isInteger(action.value)))) return state;
       const rest = state.entries.filter((entry) => entry.ritualId !== ritual.id || entry.date !== action.date);
       const next = { ...state, entries: action.value === null ? rest : [...rest, { id: `${ritual.id}/${action.date}`, ritualId: ritual.id, date: action.date, value: action.value, ...(action.value === 0 ? { outcome: "missed" as const } : {}), updatedAt: action.now }] };

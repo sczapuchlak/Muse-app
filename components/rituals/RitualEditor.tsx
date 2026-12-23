@@ -13,7 +13,7 @@ import { metricInfo } from "@/lib/progress/engine";
 import { movementCategories, movementCategoryLabels, type MovementCategory } from "@/lib/progress/movement";
 import {ShareToStream} from '../stream/ShareToStream';
 
-const sourceLabels: Record<ConnectionMetric, string> = { water: "Water", workouts: "Workouts", "workout-minutes": "Workout minutes", "reading-minutes": "Reading time", "reading-pages": "Pages read", "books-finished": "Books finished", "tasks-completed": "Tasks completed", "journal-days": "Journal days" };
+const sourceLabels: Record<ConnectionMetric, string> = { water: "Water", workouts: "Workouts", "workout-minutes": "Workout minutes", "reading-minutes": "Reading time", "reading-pages": "Pages read", "books-finished": "Books finished", "tasks-completed": "Tasks completed", "journal-days": "Journal days", health: "Apple Health" };
 const defaultThreshold: Partial<Record<ConnectionMetric, number>> = { water: defaultWaterSettings.goal, "workout-minutes": 20, "reading-minutes": 20, "reading-pages": 10 };
 const sameConnection = (a?: RitualConnection | null, b?: RitualConnection | null) => JSON.stringify(a ? { ...a, since: "" } : null) === JSON.stringify(b ? { ...b, since: "" } : null);
 
@@ -51,6 +51,8 @@ export function RitualEditor({ initial, groupId: presetGroup, date, returnFocus,
   const movementTypes = wellness.state.types.filter((item) => !item.archived);
   function connection(since: string): RitualConnection | null {
     if (mode === "manual" || !state.connectionsEnabled) return null;
+    // Apple Health connections are made on iPhone, where Health can be read; the web keeps them exactly as saved.
+    if (initial?.connection?.metric === "health") return { ...initial.connection };
     const next: RitualConnection = { metric: chosenMetric, since };
     if (chosenMetric === "workouts" || chosenMetric === "workout-minutes") { if (scope.startsWith("type:")) next.typeId = scope.slice(5); else if (scope.startsWith("category:")) next.category = scope.slice(9) as MovementCategory; }
     if (chosenMetric === "water") { next.unit = waterUnit; if (followGoal) next.followGoal = true; }
