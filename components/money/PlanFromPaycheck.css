@@ -51,7 +51,10 @@
 .muse-plan-due time{font-family:var(--font-editorial);font-weight:600;font-size:1.02rem}
 .muse-plan-due small{color:var(--text-muted);font-size:.82rem}
 .muse-plan-row[data-status=overdue] .muse-plan-due time{color:var(--urgency-ink)}
-.muse-plan-status{display:flex;align-items:center;min-width:0}
+.muse-plan-state{display:flex;align-items:center;min-width:0}
+.muse-plan-state .muse-rec-state{max-width:100%}
+.muse-plan-state .muse-rec-state>span{overflow:hidden;text-overflow:ellipsis}
+.muse-plan-state .muse-rec-state[data-state=none]{border-style:dashed;background:none;color:var(--text-muted);font-weight:500}
 .muse-plan-amount{display:block;text-align:right;white-space:nowrap;font-family:var(--font-editorial);font-weight:600;font-size:1.02rem}
 .muse-plan-amount[data-unset]{color:var(--text-muted);font:500 .82rem var(--font-ui)}
 .muse-plan-amount small{color:var(--text-muted);font:400 .76rem var(--font-ui)}
