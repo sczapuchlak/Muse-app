@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useSyncExternalStore } from 'react';
 import { Alert, AppState, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
+import { useIsFocused } from 'expo-router';
 import type { Book, ReadingSession } from '@/lib/whimsy/models';
 import type { ReadingTimer } from '@/lib/whimsy/books';
 import { bookPosition, closeRunningSegment, effectiveTimerSegments, sittingClock, resolveReadingProgress } from '@/lib/whimsy/books';
@@ -95,12 +96,18 @@ export function ReadingTimerCard({ books, sessions, onBooks }: { books: Book[]; 
   const [mode, setMode] = useState<'position' | 'pages'>('position');
   const [value, setValue] = useState('');
   const [notes, setNotes] = useState('');
+  // The save sheet opens when a sitting ends and can always be closed: the sitting stays "Ready to save" on the card.
+  // Only the card on the screen in front presents it (the Dashboard stays mounted under a pushed book page).
+  const focused = useIsFocused();
+  const [checkInClosed, setCheckInClosed] = useState<string | null>(null);
   useEffect(() => { if (v.timer?.phase !== 'running') return; const id = setInterval(() => setTick(Date.now()), 1000); return () => clearInterval(id); }, [v.timer?.phase]);
   const t = v.timer; if (!t) return v.error ? <Text variant="meta" tone="urgency">{v.error}</Text> : null;
   const book = books.find((b) => b.id === t.bookId);
   const clock = sittingClock(t, tick);
   const stretch = unconfirmedLongStretch(t, tick);
   const ending = t.phase === 'finishing' || t.phase === 'saving';
+  const checkInOpen = ending && !!book && focused && checkInClosed !== `${t.sessionId}:${t.phase}`;
+  const closeCheckIn = () => setCheckInClosed(`${t.sessionId}:${t.phase}`);
   const askStretch = (then: () => void) => stretch ? Alert.alert('Were you reading the whole time?', `This sitting ran ${Math.round(stretch.seconds / 60)} minutes without a pause.`, [
     { text: 'Yes, keep it', onPress: () => void keepStretch(stretch.start).then(then) },
     { text: 'I stopped after 30 min', onPress: () => void trimStretch(stretch, 30).then(then) },
@@ -121,9 +128,15 @@ export function ReadingTimerCard({ books, sessions, onBooks }: { books: Book[]; 
           <Button compact kind="secondary" style={{ flex: 1 }} label="End sitting" onPress={() => askStretch(() => void closeTimer())} />
           <Button compact kind="ghost" label="Discard" onPress={() => Alert.alert('Discard this session?', 'Nothing from this sitting is saved; a status change it made is restored.', [{ text: 'Keep it', style: 'cancel' }, { text: 'Discard', style: 'destructive', onPress: () => void discardTimer(onBooks) }])} />
         </View>
-      ) : null}
+      ) : (
+        <View style={{ flexDirection: 'row', gap: 6, marginTop: 8 }}>
+          <Button compact style={{ flex: 1 }} label="Save session" icon="bookmark" busy={v.busy} onPress={() => setCheckInClosed(null)} />
+          {t.phase !== 'saving' ? <Button compact kind="secondary" style={{ flex: 1 }} label="Keep reading" icon="play" onPress={() => void resumeTimer()} /> : null}
+          {t.phase !== 'saving' ? <Button compact kind="ghost" label="Discard" onPress={() => Alert.alert('Discard this session?', 'Nothing from this sitting is saved; a status change it made is restored.', [{ text: 'Keep it', style: 'cancel' }, { text: 'Discard', style: 'destructive', onPress: () => void discardTimer(onBooks) }])} /> : null}
+        </View>
+      )}
       {v.error ? <Text variant="meta" tone="urgency">{v.error}</Text> : null}
-      <Sheet visible={ending && !!book} title="A little more of the story explored" onClose={() => undefined} onDone={() => book && void saveSitting(book, sessions, mode, Number(value || 0), notes, onBooks)} doneLabel="Save" doneDisabled={v.busy || (!value && t.phase !== 'saving')}>
+      <Sheet visible={checkInOpen} title="A little more of the story explored" onClose={closeCheckIn} onDone={() => book && void saveSitting(book, sessions, mode, Number(value || 0), notes, onBooks)} doneLabel="Save" doneDisabled={v.busy || (!value && t.phase !== 'saving')}>
         <Text variant="meta" tone="muted">{clock.label} · started on page {t.startingPage ?? 0}</Text>
         {t.phase !== 'saving' ? <>
           <Segmented value={mode} onChange={setMode} options={[{ value: 'position', label: 'I’m on page' }, { value: 'pages', label: 'Pages read' }]} />
