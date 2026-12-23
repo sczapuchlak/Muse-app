@@ -2854,6 +2854,34 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"health_daily_metrics": {
+                  Row: {
+                    "created_at": string,"local_date": string,"metric": string,"revision": number,"sample_count": number,"sources": string[],"synced_at": string,"time_zone": string,"unit": string,"updated_at": string,"user_id": string,"value": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"local_date": string,"metric": string,"revision"?: number,"sample_count"?: number,"sources"?: string[],"synced_at"?: string,"time_zone"?: string,"unit": string,"updated_at"?: string,"user_id"?: string,"value": number
+                  }
+                  Update: {
+                    "created_at"?: string,"local_date"?: string,"metric"?: string,"revision"?: number,"sample_count"?: number,"sources"?: string[],"synced_at"?: string,"time_zone"?: string,"unit"?: string,"updated_at"?: string,"user_id"?: string,"value"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"health_settings": {
+                  Row: {
+                    "metrics": string[],"updated_at": string,"user_id": string,"water_direction": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "metrics"?: string[],"updated_at"?: string,"user_id"?: string,"water_direction"?: string
+                  }
+                  Update: {
+                    "metrics"?: string[],"updated_at"?: string,"user_id"?: string,"water_direction"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"nutrition_settings": {
                   Row: {
                     "calories": number | null,"carbs": number | null,"fat": number | null,"protein": number | null,"shown": boolean,"updated_at": string,"user_id": string
