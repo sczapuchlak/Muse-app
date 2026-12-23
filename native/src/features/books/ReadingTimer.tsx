@@ -2,6 +2,7 @@ import React, { useEffect, useState, useSyncExternalStore } from 'react';
 import { Alert, AppState, Pressable, TextInput, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Haptics from 'expo-haptics';
+import { useIsFocused } from 'expo-router';
 import type { Book, ReadingSession } from '@/lib/whimsy/models';
 import type { ReadingTimer } from '@/lib/whimsy/books';
 import { bookPosition, closeRunningSegment, effectiveTimerSegments, sittingClock, resolveReadingProgress, localReadingInstant, goalProgress, goalWindow } from '@/lib/whimsy/books';
@@ -150,6 +151,10 @@ export function ReadingTimerCard({ books, sessions, onBooks }: { books: Book[]; 
   const [recovery, setRecovery] = useState<{ reason: 'pause' | 'finish'; stretch: NonNullable<ReturnType<typeof unconfirmedLongStretch>> } | null>(null);
   const [note, setNote] = useState('');
   const celebrate = useCelebrate();
+  // The save sheet opens when a sitting ends and can always be closed: the sitting stays "Ready to save" on the card.
+  // Only the card on the screen in front presents it (the Dashboard stays mounted under a pushed book page).
+  const focused = useIsFocused();
+  const [checkInClosed, setCheckInClosed] = useState<string | null>(null);
   useEffect(() => { if (v.timer?.phase !== 'running') return; const id = setInterval(() => setTick(Date.now()), 1000); return () => clearInterval(id); }, [v.timer?.phase]);
   const t = v.timer;
   const book = t ? books.find((b) => b.id === t.bookId) : undefined;
@@ -165,6 +170,8 @@ export function ReadingTimerCard({ books, sessions, onBooks }: { books: Book[]; 
     void AsyncStorage.getItem(key).then((seen) => { if (seen === 'reached') return; void AsyncStorage.setItem(key, 'reached'); celebrate({ kind: 'starburst', stars: 4, key, message: 'Your reading target is here. Keep going if the chapter calls.', detail: 'Your timer is now counting overtime.' }); void gentleReadingHaptic(); }).catch(() => undefined);
   }, [t?.sessionId, t?.targetMinutes, t?.phase, clock.elapsed >= (t?.targetMinutes ?? Infinity) * 60, !!recovery, !!stretch]);
   if (!t) return v.error ? <Text variant="meta" tone="urgency">{v.error}</Text> : null;
+  const checkInOpen = ending && !!book && focused && checkInClosed !== `${t.sessionId}:${t.phase}`;
+  const closeCheckIn = () => setCheckInClosed(`${t.sessionId}:${t.phase}`);
   return (
     <Card>
       <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
@@ -181,11 +188,17 @@ export function ReadingTimerCard({ books, sessions, onBooks }: { books: Book[]; 
           <Button compact kind="secondary" style={{ flex: 1 }} label="End sitting" onPress={() => askStretch('finish', () => void closeTimer())} />
           <Button compact kind="ghost" label="Discard" onPress={() => Alert.alert('Discard this session?', 'Nothing from this sitting is saved; a status change it made is restored.', [{ text: 'Keep it', style: 'cancel' }, { text: 'Discard', style: 'destructive', onPress: () => void discardTimer(onBooks) }])} />
         </View>
-      ) : null}
+      ) : (
+        <View style={{ flexDirection: 'row', gap: 6, marginTop: 8 }}>
+          <Button compact style={{ flex: 1 }} label="Save session" icon="bookmark" busy={v.busy} onPress={() => setCheckInClosed(null)} />
+          {t.phase !== 'saving' ? <Button compact kind="secondary" style={{ flex: 1 }} label="Keep reading" icon="play" onPress={() => void resumeTimer()} /> : null}
+          {t.phase !== 'saving' ? <Button compact kind="ghost" label="Discard" onPress={() => Alert.alert('Discard this session?', 'Nothing from this sitting is saved; a status change it made is restored.', [{ text: 'Keep it', style: 'cancel' }, { text: 'Discard', style: 'destructive', onPress: () => void discardTimer(onBooks) }])} /> : null}
+        </View>
+      )}
       {v.error ? <Text variant="meta" tone="urgency">{v.error}</Text> : null}
       {note ? <Text variant="meta" tone="muted">{note}</Text> : null}
       {recovery ? <TimerRecovery key={`${recovery.stretch.start}:${recovery.stretch.open}`} stretch={recovery.stretch} timeZone={t.timeZone} bookTitle={book?.title ?? 'this book'} busy={v.busy} onClose={() => setRecovery(null)} onResolve={(r) => { const reason = recovery.reason; void resolveStretch(recovery.stretch, r, reason).then((out) => { if (!out) return; if ('next' in out && out.next) setRecovery({ reason: 'finish', stretch: out.next }); else { setRecovery(null); if ('message' in out && out.message) setNote(out.message); } }); }} /> : null}
-      <MuseModal visible={ending && !!book} title="A little more of the story explored" onClose={() => undefined} onDone={() => book && void saveSitting(book, sessions, mode, Number(value || 0), notes, onBooks)} doneLabel="Save" doneDisabled={v.busy || (!value && t.phase !== 'saving')}>
+      <MuseModal visible={checkInOpen} title="A little more of the story explored" onClose={closeCheckIn} onDone={() => book && void saveSitting(book, sessions, mode, Number(value || 0), notes, onBooks)} doneLabel="Save" doneDisabled={v.busy || (!value && t.phase !== 'saving')}>
         <Text variant="meta" tone="muted">{clock.label} · started on page {t.startingPage ?? 0}</Text>
         {t.phase !== 'saving' ? <>
           <Segmented value={mode} onChange={setMode} options={[{ value: 'position', label: 'I’m on page' }, { value: 'pages', label: 'Pages read' }]} />
