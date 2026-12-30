@@ -800,6 +800,7 @@
 .muse-space-tree-row[data-current] .muse-space-tree-open{background:var(--selected-background);box-shadow:inset 0 0 0 1px var(--selected-border);font-weight:650}
 .muse-space-tree-icon{display:grid;place-items:center;flex:none;width:20px;font-size:1rem;color:var(--list-accent,var(--accent-primary))}
 .muse-space-tree-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.muse-space-tree-private{display:inline-grid;flex:none;color:var(--text-muted)}
 .muse-space-tree-add{display:grid;place-items:center;flex:none;width:26px;height:26px;padding:0;border:0;border-radius:8px;background:none;color:var(--text-muted);cursor:pointer;opacity:0;transition:opacity .15s}
 .muse-space-tree-row:is(:hover,:focus-within) .muse-space-tree-add{opacity:1}
 .muse-space-tree-add:hover{background:var(--surface-hover);color:var(--foreground)}
@@ -1255,3 +1256,37 @@ button.muse-space-tile-icon{cursor:pointer}
 .muse-space-tile[data-kind=card] .muse-space-card:not([data-border]),.muse-space-tile[data-kind=mirror] .muse-space-card:not([data-border]){box-shadow:inset 3px 0 0 var(--list-accent,var(--accent-primary))}
 /* Sections on a Space page wear the space's accent too, unless one was chosen for that section. */
 .muse-space .muse-list-section:not([style*="--section-accent"]){--section-accent:var(--list-accent,var(--accent-primary))}
+
+/* ── Sharing (Dec 30): the Share dialog, and the page a visitor sees ── */
+.muse-share{display:grid;gap:14px}
+.muse-share>p{margin:0}
+.muse-share-pages{display:grid;gap:2px;margin:0;padding:10px 14px;border:1px solid var(--glass-border);border-radius:14px}
+.muse-share-pages legend{padding:0 6px;font-size:.76rem;font-weight:700;color:var(--text-muted)}
+.muse-share-theme{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.muse-share-kept{display:grid;gap:6px;padding:12px 14px;border:1px solid var(--glass-border);border-radius:14px;background:var(--surface-control);font-size:.88rem}
+.muse-share-kept strong{display:flex;align-items:center;gap:7px}
+.muse-share-kept :is(ul,p){margin:0}
+.muse-share-kept ul{padding-left:1.2em}
+.muse-share-links h3{margin:6px 0 8px;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase}
+.muse-share-links ul{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.muse-share-links li{display:grid;gap:8px;padding:12px 14px;border:1px solid var(--glass-border);border-radius:14px}
+.muse-share-links li>div{display:grid;gap:2px}
+.muse-share-links small{color:var(--text-muted);font-size:.78rem}
+.muse-share-links input{width:100%;min-width:0;font-size:.82rem}
+.muse-share-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.muse-app-shell.muse-shared-shell[data-rail]{--muse-rail-width:0px}
+/* No bottom bar here, so none of the fade or space it needs. */
+.muse-app-shell.muse-shared-shell::after{content:none}
+.muse-shared-shell .muse-app-main:not(#\#){margin-left:0;padding-left:0}
+.muse-shared-page{max-width:1240px;margin-inline:auto}
+.muse-shared-page .muse-list-title{margin:0}
+.muse-shared-page .muse-list-desc{margin:4px 0 0}
+.muse-shared-icon .muse-emoji-trigger{display:grid;place-items:center;cursor:default}
+.muse-space-prose li>.muse-card-check-box{flex:none;margin-top:.25em}
+.muse-space-prose li[data-checked=true]>.muse-card-check-box{background:var(--list-accent,var(--chart-1));border-color:transparent}
+.muse-shared-still{cursor:default}
+.muse-shared-private{display:flex;align-items:center;gap:8px;margin:0;padding:14px 16px;border:1px dashed var(--glass-border);border-radius:18px;color:var(--text-muted);font-size:.86rem}
+.muse-shared-empty{color:var(--text-muted);text-align:center}
+.muse-shared-gone{display:grid;place-content:center;justify-items:center;gap:10px;min-height:70vh;text-align:center}
+.muse-shared-gone h1{margin:0;font-family:var(--font-editorial);font-size:2rem;font-weight:500;font-style:italic}
+.muse-shared-gone p{max-width:42ch;margin:0;color:var(--text-muted)}

@@ -33,7 +33,7 @@ export function SpaceCrumbs({ list, folder, pages, pageId, onLibrary, onFolder, 
 type Drop = { id: string; where: "before" | "after" | "inside" } | null;
 
 /** The page tree: the main page, then every page in order. Drag to reorder or nest; each page's menu does the same without dragging. */
-export function PageTree({ list, pages, pageId, onPage }: { list: MuseList; pages: SpacePage[]; pageId: string | null; onPage: (id: string | null) => void }) {
+export function PageTree({ list, pages, pageId, onPage, readOnly, homeless }: { list: MuseList; pages: SpacePage[]; pageId: string | null; onPage: (id: string | null) => void; /** Shared pages: browse only. */ readOnly?: boolean; /** The link opens one page, so there is no main page to list. */ homeless?: boolean }) {
   const rows = useMemo(() => pageTree(pages, list.id), [pages, list.id]);
   const [closed, setClosed] = useState<Set<string>>(new Set()), [drag, setDrag] = useState<string | null>(null), [drop, setDrop] = useState<Drop>(null), [renaming, setRenaming] = useState<string | null>(null);
   const hasKids = (id: string) => pages.some((p) => p.parentId === id);
@@ -55,31 +55,31 @@ export function PageTree({ list, pages, pageId, onPage }: { list: MuseList; page
   };
   const tree = <div className="muse-space-tree-body">
     <ul className="muse-space-tree-list" role="tree" aria-label={`Pages in ${list.title}`}>
-      <li role="treeitem" aria-selected={!pageId} aria-level={1} className="muse-space-tree-row" data-current={!pageId || undefined} data-depth={0}>
+      {!homeless && <li role="treeitem" aria-selected={!pageId} aria-level={1} className="muse-space-tree-row" data-current={!pageId || undefined} data-depth={0}>
         {renaming === "home" ? <InlineText className="muse-space-tree-rename" value={homeTitle(list)} max={80} label="Main page name" editing onSave={(t) => updateList(list.id, { homeTitle: t || null })} onDone={() => setRenaming(null)} />
-          : <button type="button" className="muse-space-tree-open" onClick={() => onPage(null)} onDoubleClick={() => list.homeTitle !== undefined && setRenaming("home")}><span className="muse-space-tree-icon" aria-hidden="true">{list.icon ? <EmojiGlyph value={list.icon} /> : <MuseIcon name="home" size={14} />}</span><span className="muse-space-tree-name">{homeTitle(list)}</span></button>}
-      </li>
+          : <button type="button" className="muse-space-tree-open" onClick={() => onPage(null)} onDoubleClick={() => !readOnly && list.homeTitle !== undefined && setRenaming("home")}><span className="muse-space-tree-icon" aria-hidden="true">{list.icon ? <EmojiGlyph value={list.icon} /> : <MuseIcon name="home" size={14} />}</span><span className="muse-space-tree-name">{homeTitle(list)}</span></button>}
+      </li>}
       {rows.filter(({ page }) => !hidden(page)).map(({ page: p, depth }) => {
         const kids = hasKids(p.id), open = !closed.has(p.id);
         return <li key={p.id} role="treeitem" aria-level={depth + 1} aria-selected={pageId === p.id} aria-expanded={kids ? open : undefined} className="muse-space-tree-row" data-depth={depth} data-current={pageId === p.id || undefined}
           data-drop={drop?.id === p.id ? drop.where : undefined} data-dragging={drag === p.id || undefined}
-          draggable={renaming !== p.id} onDragStart={(e) => { e.dataTransfer.setData("text/muse-page", p.id); e.dataTransfer.effectAllowed = "move"; setDrag(p.id); }} onDragEnd={() => { setDrag(null); setDrop(null); }}
+          draggable={!readOnly && renaming !== p.id} onDragStart={(e) => { e.dataTransfer.setData("text/muse-page", p.id); e.dataTransfer.effectAllowed = "move"; setDrag(p.id); }} onDragEnd={() => { setDrag(null); setDrop(null); }}
           onDragOver={(e) => { const d = zone(e, p); if (d) { e.preventDefault(); e.dataTransfer.dropEffect = "move"; } setDrop(d); }} onDragLeave={() => setDrop((d) => d?.id === p.id ? null : d)}
           onDrop={(e) => { e.preventDefault(); const d = zone(e, p); setDrop(null); setDrag(null); if (d) dropOn(p, d); }}>
           {kids ? <button type="button" className="muse-space-tree-toggle" aria-label={`${open ? "Collapse" : "Expand"} ${p.title}`} aria-expanded={open} onClick={() => setClosed((c) => { const n = new Set(c); if (open) n.add(p.id); else n.delete(p.id); return n; })}><span data-open={open || undefined}><MuseIcon name="chevron" size={12} /></span></button> : <span className="muse-space-tree-toggle" aria-hidden="true" />}
           {renaming === p.id ? <InlineText className="muse-space-tree-rename" value={p.title} max={120} label="Page name" editing onSave={(t) => updatePage(p.id, { title: t || "Untitled page" })} onDone={() => setRenaming(null)} />
-            : <button type="button" className="muse-space-tree-open" onClick={() => onPage(p.id)} onDoubleClick={() => setRenaming(p.id)}><span className="muse-space-tree-icon" aria-hidden="true">{p.icon ? <EmojiGlyph value={p.icon} /> : <MuseIcon name="page" size={14} />}</span><span className="muse-space-tree-name">{p.title}</span></button>}
-          {depth < PAGE_DEPTH && <button type="button" className="muse-space-tree-add" aria-label={`Add a subpage to ${p.title}`} title="Add a subpage" onClick={() => void add(p.id)}><MuseIcon name="plus" size={12} /></button>}
+            : <button type="button" className="muse-space-tree-open" onClick={() => onPage(p.id)} onDoubleClick={() => !readOnly && setRenaming(p.id)}><span className="muse-space-tree-icon" aria-hidden="true">{p.icon ? <EmojiGlyph value={p.icon} /> : <MuseIcon name="page" size={14} />}</span><span className="muse-space-tree-name">{p.title}</span>{!readOnly && p.shareHidden && <span className="muse-space-tree-private" title="Left out of shared links"><MuseIcon name="eye-off" size={12} /><span className="sr-only">Left out of shared links</span></span>}</button>}
+          {!readOnly && depth < PAGE_DEPTH && <button type="button" className="muse-space-tree-add" aria-label={`Add a subpage to ${p.title}`} title="Add a subpage" onClick={() => void add(p.id)}><MuseIcon name="plus" size={12} /></button>}
         </li>;
       })}
     </ul>
-    <button type="button" className="muse-space-tree-new" onClick={() => void add(null)}><MuseIcon name="plus" size={13} />Add page</button>
+    {!readOnly && <button type="button" className="muse-space-tree-new" onClick={() => void add(null)}><MuseIcon name="plus" size={13} />Add page</button>}
   </div>;
   return <aside className="muse-space-tree" aria-label="Pages">
     <p className="muse-kicker muse-space-tree-kicker">{list.title}</p>
     {/* Phones: the tree folds into one button that says where you are. */}
     <details className="muse-space-tree-fold">
-      <summary><MuseIcon name="layers" size={14} /><span>Pages · {rows.length + 1}</span><b>{current ? current.title : homeTitle(list)}</b><MuseIcon name="chevron" size={12} /></summary>
+      <summary><MuseIcon name="layers" size={14} /><span>Pages · {rows.length + (homeless ? 0 : 1)}</span><b>{current ? current.title : homeTitle(list)}</b><MuseIcon name="chevron" size={12} /></summary>
       {tree}
     </details>
     <div className="muse-space-tree-wide">{tree}</div>
@@ -87,7 +87,7 @@ export function PageTree({ list, pages, pageId, onPage }: { list: MuseList; page
 }
 
 /** A page's own header: icon, name, a line about it, and its options. */
-export function PageHero({ list, pages, page, onPage, today }: { list: MuseList; pages: SpacePage[]; page: SpacePage; onPage: (id: string | null) => void; today: string }) {
+export function PageHero({ list, pages, page, onPage, today, onShare }: { onShare?: () => void; list: MuseList; pages: SpacePage[]; page: SpacePage; onPage: (id: string | null) => void; today: string }) {
   const [menu, setMenu] = useState(false), [renaming, setRenaming] = useState(false), [moving, setMoving] = useState(false), [confirm, setConfirm] = useState(false), [savingTpl, setSavingTpl] = useState(false), more = useRef<HTMLButtonElement>(null);
   const depth = pageDepth(pages, page.id), kids = pages.filter((p) => p.parentId === page.id).length, sibs = pages.filter((p) => p.parentId === page.parentId).sort((a, b) => a.position - b.position), at = sibs.findIndex((p) => p.id === page.id);
   const act = (fn: () => unknown) => { setMenu(false); void fn(); };
@@ -109,6 +109,7 @@ export function PageHero({ list, pages, page, onPage, today }: { list: MuseList;
         {at < sibs.length - 1 && <button type="button" className="popover-choice" onClick={() => act(() => movePageBy(page.id, 1))}><span><span className="muse-list-icon-down" aria-hidden="true"><MuseIcon name="arrow" size={15} /></span>Move down</span></button>}
         <button type="button" className="popover-choice" onClick={() => { setMenu(false); setMoving(true); }}><span><MuseIcon name="layers" size={15} />Move to…</span></button>
         <button type="button" className="popover-choice" title="An independent copy of this page and its subpages" onClick={() => act(async () => { const id = await duplicatePage(page.id, today); if (id) onPage(id); })}><span><MuseIcon name="columns" size={15} />Duplicate page</span></button>
+        {onShare && <button type="button" className="popover-choice" data-act="share" onClick={() => { setMenu(false); onShare(); }}><span><MuseIcon name="share" size={15} />Share this page…</span></button>}
         <button type="button" className="popover-choice" data-act="save-template" onClick={() => { setMenu(false); setSavingTpl(true); }}><span><MuseIcon name="bookmark" size={15} />Save as template…</span></button>
         <button type="button" className="popover-choice" data-destructive onClick={() => { setMenu(false); setConfirm(true); }}><span><MuseIcon name="trash" size={15} />Delete page…</span></button>
       </div>

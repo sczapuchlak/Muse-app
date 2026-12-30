@@ -3900,6 +3900,9 @@ isOneToOne: false
                 }
           }
           Functions: {
+"note_space_share_view": { Args: { "hash": string }; Returns: undefined },
+"open_space_share": { Args: { "hash": string }; Returns: Json },
+"space_share_gate": { Args: { "hash": string }; Returns: Json },
 "correct_journal_message": { Args: { "p_body": string,"p_id": string }; Returns: {
               "body": string,
 "companion_version_id": string | null,

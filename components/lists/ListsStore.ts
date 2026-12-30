@@ -6,7 +6,7 @@ import { canMovePage, copyBundle, folderFromRow, pageDepth, PAGE_DEPTH, itemFrom
 import { blockFromRow, imagesOfBlock, presetOf, templateFromRow, type CardTemplate, type BlockData, type BlockKind, type BlockWidth, type CardData, type ListBlock, type SpaceImage } from "@/lib/lists/blocks";
 import { areaView, blockOfItem, isVirtualId } from "@/lib/lists/areas";
 import { uploadBoardImage, boardImageBucket } from "@/lib/data/constellation-images";
-import { anchorFor, periodFor, schedulePresets, type ListEvent, type ListSchedule } from "@/lib/lists/schedule";
+import { anchorFor, eventFromRow, periodFor, schedulePresets, type ListEvent, type ListSchedule } from "@/lib/lists/schedule";
 import { shiftDate } from "@/lib/dates";
 import { blankData, capture, instantiate, spaceTemplateFromRow, standalone, templateHeight, templateImages, type SpaceTemplate, type TemplateKind } from "@/lib/lists/templates";
 
@@ -27,9 +27,6 @@ const subscribe = (l: () => void) => { listeners.add(l); return () => listeners.
 const uuid = () => crypto.randomUUID();
 const now = () => new Date().toISOString();
 
-const eventFromRow = (r: Record<string, unknown>): ListEvent => ({ id: String(r.id), itemId: String(r.item_id), listId: String(r.list_id), kind: r.kind as ListEvent["kind"],
-  periodStart: String(r.period_start), periodEnd: String(r.period_end), movedTo: (r.moved_to as string) ?? undefined, occurredOn: (r.occurred_on as string) ?? undefined,
-  recordedAt: String(r.recorded_at), source: (r.source as ListEvent["source"]) ?? "list" });
 const listRow = (l: MuseList) => ({ id: l.id, title: l.title.trim(), description: l.description, icon: l.icon, accent: l.accent, preset: l.preset, is_template: l.isTemplate, pinned: l.pinned,
   archived_at: l.archivedAt, start_date: l.startDate, end_date: l.endDate, fields: l.fields, table_view: l.tableView, section_columns: l.columns, item_group: l.itemGroup, item_sort: l.itemSort, show_in_daily: l.showInDaily, show_in_agenda: l.showInAgenda,
   aspiration_id: l.aspirationId, position: l.position, ...(l.folderId !== undefined ? { folder_id: l.folderId } : {}), ...(l.homeTitle !== undefined ? { home_title: l.homeTitle?.trim() || null } : {}), ...(l.cover !== undefined ? { cover: l.cover } : {}), ...(l.sectionTiles !== undefined ? { section_tiles: l.sectionTiles } : {}), ...(l.paint !== undefined ? { paint: l.paint as unknown as Json } : {}), ...(l.scene !== undefined ? { scene: l.scene } : {}) });
@@ -41,7 +38,20 @@ const itemRow = (i: ListItem) => ({ id: i.id, list_id: i.listId, section_id: i.s
 const mirrorsLast = (bs: ListBlock[]) => [...bs.filter((b) => b.kind !== "mirror"), ...bs.filter((b) => b.kind === "mirror")];
 const blockRow = (b: ListBlock) => ({ id: b.id, list_id: b.listId, ...(b.pageId !== undefined ? { page_id: b.pageId } : {}), section_id: b.sectionId, ...(b.sourceId ? { source_block_id: b.sourceId } : {}), kind: b.kind, position: b.position, width: b.width, data: b.data as unknown as NonNullable<Json> });
 const missingTable = (e: { code?: string } | null) => !!e && ["PGRST205", "42P01"].includes(String(e.code));
-const pageRow = (p: SpacePage) => ({ id: p.id, list_id: p.listId, parent_id: p.parentId, title: p.title.trim().slice(0, 120) || "Untitled page", icon: p.icon, description: p.description?.trim() || null, cover: p.cover as unknown as Json, paint: p.paint as unknown as Json, position: p.position, ...(p.shareHidden !== undefined ? { share_hidden: p.shareHidden } : {}) });
+const pageRow = (p: SpacePage) => ({ id: p.id, list_id: p.listId, parent_id: p.parentId, title: p.title.trim().slice(0, 120) || "Untitled page", icon: p.icon, description: p.description?.trim() || null, cover: p.cover as unknown as Json, paint: p.paint as unknown as Json, position: p.position });
+/**
+ * New pages, then what the database decided about sharing them: a page added to a space with a live link starts left out
+ * of it. A copy of a left-out page stays left out. Other saves never send the flag, so a stale tab can't share a page.
+ */
+async function insertPages(pages: SpacePage[]) {
+  await writePages(() => db().from("space_pages").insert(pages.map((p) => ({ ...pageRow(p), ...(p.shareHidden ? { share_hidden: true } : {}) }))).select("*"));
+}
+async function writePages(run: () => PromiseLike<{ data: { id: string; share_hidden?: boolean }[] | null; error: unknown }>) {
+  let made: { id: string; share_hidden?: boolean }[] = [];
+  await write(async () => { const r = await run(); made = r.data ?? []; return r; });
+  const flag = new Map(made.flatMap((r) => typeof r.share_hidden === "boolean" ? [[r.id, r.share_hidden] as const] : []));
+  if (flag.size) emit({ pages: snap.pages.map((p) => flag.has(p.id) ? { ...p, shareHidden: flag.get(p.id) } : p) });
+}
 const folderRow = (f: SpaceFolder) => ({ id: f.id, title: f.title.trim().slice(0, 80) || "Folder", icon: f.icon, paint: f.paint as unknown as Json, ...(f.cover !== undefined ? { cover: f.cover as unknown as Json } : {}), ...(f.scene !== undefined ? { scene: f.scene } : {}), position: f.position });
 /** New content on a page records which page (only once the database knows about pages). */
 const onPage = (page: string | null) => snap.pagesReady ? { pageId: page } : {};
@@ -103,7 +113,7 @@ async function insertBundle(b: ListBundle) {
   if (created.error) { emit({ error: "That change didn’t save. Your spaces were refreshed from what’s saved." }); await loadLists(true); throw created.error; }
   if (created.data) { const fresh = listFromRow(created.data); emit({ lists: snap.lists.map((l) => l.id === fresh.id ? fresh : l) }); }
   const pages = snap.pagesReady && b.pages?.length ? pageTree(b.pages, b.list.id).map((x) => x.page) : [];
-  if (pages.length) { emit({ pages: [...snap.pages, ...pages] }); await write(() => db().from("space_pages").insert(pages.map(pageRow))); }
+  if (pages.length) { emit({ pages: [...snap.pages, ...pages] }); await insertPages(pages); }
   if (b.sections.length) await write(() => db().from("list_sections").insert(b.sections.map(sectionRow)));
   if (blocks.length) await write(() => db().from("list_blocks").insert(mirrorsLast(blocks).map(blockRow)));
   if (b.items.length) await write(() => db().from("list_items").insert(b.items.map(itemRow)));
@@ -415,14 +425,14 @@ export async function addPage(listId: string, parentId: string | null, title: st
   if (parentId && !canMovePage([...snap.pages, { id: "new", listId, parentId, title: "", icon: null, description: null, cover: null, paint: null, position: 0, createdAt: "", updatedAt: "" }], "new", parentId)) { emit({ error: "Pages can nest up to five levels." }); throw Error("too deep"); }
   const stamp = now(), p: SpacePage = { id: uuid(), listId, parentId, title: title.trim().slice(0, 120) || "Untitled page", icon: extra.icon ?? null, description: extra.description ?? null, cover: null, paint: null, position: siblingPages(listId, parentId).length, createdAt: stamp, updatedAt: stamp };
   emit({ pages: [...snap.pages, p] });
-  await write(() => db().from("space_pages").insert(pageRow(p)));
+  await insertPages([p]);
   return p.id;
 }
 export async function updatePage(id: string, patch: Partial<Pick<SpacePage, "title" | "icon" | "description" | "cover" | "paint" | "shareHidden">>) {
   const cur = snap.pages.find((p) => p.id === id); if (!cur) return;
   const next = { ...cur, ...patch, updatedAt: now() };
   emit({ pages: snap.pages.map((p) => p.id === id ? next : p) });
-  await write(() => db().from("space_pages").update(pageRow(next)).eq("id", id));
+  await write(() => db().from("space_pages").update({ ...pageRow(next), ...(patch.shareHidden !== undefined ? { share_hidden: patch.shareHidden } : {}) }).eq("id", id));
 }
 /** Move a page under another page (or to the top level) at an index among its new siblings. */
 export async function movePage(id: string, parentId: string | null, index: number) {
@@ -436,7 +446,7 @@ export async function movePage(id: string, parentId: string | null, index: numbe
   emit({ pages: snap.pages.map((p) => changed.find((c) => c.id === p.id) ?? p) });
   // The moved page first, so its new parent is in place before its siblings renumber.
   const moved = changed.find((p) => p.id === id);
-  if (moved) await write(() => db().from("space_pages").update({ parent_id: moved.parentId, position: moved.position }).eq("id", id));
+  if (moved) await writePages(() => db().from("space_pages").update({ parent_id: moved.parentId, position: moved.position }).eq("id", id).select("*"));
   const rest = changed.filter((p) => p.id !== id);
   if (rest.length) await write(() => db().from("space_pages").upsert(rest.map(pageRow)));
 }
@@ -485,7 +495,7 @@ export async function duplicatePage(id: string, today: string) {
     completedAt: null, completedOn: null, linkKind: null, linkId: null, schedule: i.schedule ? { ...i.schedule, anchor: today, since: today } : null, createdAt: stamp, updatedAt: stamp }; });
   emit({ pages: [...snap.pages.map((p) => shifted.find((x) => x.id === p.id) ?? p), ...pages], sections: [...snap.sections, ...sections], blocks: [...snap.blocks, ...blocks], items: [...snap.items, ...items] });
   if (shifted.length) await write(() => db().from("space_pages").upsert(shifted.map(pageRow)));
-  await write(() => db().from("space_pages").insert(pages.map(pageRow)));
+  await insertPages(pages);
   if (sections.length) await write(() => db().from("list_sections").insert(sections.map(sectionRow)));
   if (blocks.length) await write(() => db().from("list_blocks").insert(mirrorsLast(blocks).map(blockRow)));
   if (items.length) await write(() => db().from("list_items").insert(items.map(itemRow)));
@@ -661,7 +671,7 @@ export async function applySpaceTemplate(id: string, listId: string, pageId: str
   const blocks = snap.blocksReady ? made.blocks : [];
   const pages = made.pages.length ? pageTree(made.pages, listId).map((x) => x.page) : [];
   emit({ pages: [...snap.pages, ...pages], sections: [...snap.sections, ...made.sections], blocks: [...snap.blocks, ...blocks], items: [...snap.items, ...made.items] });
-  if (pages.length) await write(() => db().from("space_pages").insert(pages.map(pageRow)));
+  if (pages.length) await insertPages(pages);
   if (made.sections.length) await write(() => db().from("list_sections").insert(made.sections.map(sectionRow)));
   if (blocks.length) await write(() => db().from("list_blocks").insert(mirrorsLast(blocks).map(blockRow)));
   if (made.items.length) await write(() => db().from("list_items").insert(made.items.map(itemRow)));

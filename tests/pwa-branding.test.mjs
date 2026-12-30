@@ -40,6 +40,6 @@ test('root metadata declares icons, standalone Apple support, and no service wor
 test('proxy lets install assets through while private routes remain protected',()=>{
  const source=readFileSync(resolve(root,'proxy.ts'),'utf8'),pattern=source.match(/matcher:\["([^"]+)"\]/)[1].replace(/\\\\/g,'\\');
  const matched=path=>new RegExp(`^${pattern}$`).test(path);
- for(const path of ['/manifest.webmanifest','/icon-192.png','/icon-512.png','/icon-maskable-512.png','/apple-touch-icon.png','/favicon-16x16.png','/favicon-32x32.png','/favicon.ico'])assert.equal(matched(path),false,path);
- for(const path of ['/','/collections','/settings','/login','/icon-999.png','/apple-touch-icon.png.evil','/manifest.webmanifest/x'])assert.equal(matched(path),true,path);
+ for(const path of ['/manifest.webmanifest','/icon-192.png','/icon-512.png','/icon-maskable-512.png','/apple-touch-icon.png','/favicon-16x16.png','/favicon-32x32.png','/favicon.ico','/themes/pretty-toxic.webp'])assert.equal(matched(path),false,path);
+ for(const path of ['/','/collections','/settings','/login','/icon-999.png','/apple-touch-icon.png.evil','/manifest.webmanifest/x','/themes','/themes/x/journal','/themes/a.webp/x'])assert.equal(matched(path),true,path);
 });

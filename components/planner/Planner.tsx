@@ -4,9 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { dateLabel, shiftDate } from "@/lib/dates";
 import { dailyEditSample } from "@/lib/daily-edit-data";
-import { parsePlannerTab, visiblePlannerTabs } from "@/lib/agenda";
-import { Reflections } from "./reflections/Reflections";
-import { Intentions } from "./intentions/Intentions";
+import { movedToEnvision, parsePlannerTab, plannerTabs } from "@/lib/agenda";
 import { Agenda } from "./Agenda";
 import { MuseSectionNav } from "../MuseSectionNav";
 import { PLANNING_WINDOW_DAYS, emptyPlannerFilters, filterPlannerTasks, formatPlannedMinutes, validDate, type PlannerFilters as Filters } from "@/lib/planner";
@@ -42,6 +40,9 @@ export function Planner() {
   const requestedDate = query.get("date");
   const tab = parsePlannerTab(query.get("view"));
   const router = useRouter();
+  // Links kept from before the move (next.config.ts redirects a full load; this covers moving between pages in the app).
+  const moved = movedToEnvision(query.get("view"));
+  useEffect(() => { if (moved) router.replace(`/envision?${query}`, { scroll: false }); }, [moved, query, router]);
   useEffect(() => { if (validDate(requestedDate)) setDate(requestedDate); }, [requestedDate, setDate]);
   const [workspaceId, setWorkspace] = useState("");
   const [filters, setFilters] = useState<Filters>(emptyPlannerFilters);
@@ -85,11 +86,11 @@ export function Planner() {
 
   return <main className="muse-page muse-planner-page" data-task-density={density}>
     <MusePageHeader title="Planner"/>
-    <MuseSectionNav label="Planner views" current={tab} items={visiblePlannerTabs.map((t) => ({ id: t.id, label: t.label, href: `/planner?${t.id === "tasks" ? "" : `view=${t.id}&`}date=${date}` }))}/>
+    {/* With only Tasks on offer there is nothing to switch between; Agenda (hidden, still linked) shows the way back. */}
+    {tab === "agenda" && <MuseSectionNav label="Planner views" current={tab} items={plannerTabs.map((t) => ({ id: t.id, label: t.label, href: `/planner?${t.id === "tasks" ? "" : `view=${t.id}&`}date=${date}` }))}/>}
     <PlannerCapture>{tab === "agenda" && <Agenda date={date} today={today} onDate={changeDate} onOpen={openTask} workspaceId={workspaceFilter || undefined}/>}
-    {tab === "intentions" && <Intentions date={date} today={today} onDate={changeDate} requestedPeriod={query.get("period")} />}
-    {tab === "reflections" && <Reflections date={date} today={today} onDate={changeDate} userId={profile.id} requestedPeriod={query.get("period")} />}
-    {tab === "tasks" && <>{utilities()}
+    {moved && <p className="small-label" role="status">Opening Envision…</p>}
+    {tab === "tasks" && !moved && <>{utilities()}
     {tasksView === "running" && <RunningList tasks={filtered} weekOf={date} today={today} timeZone={profile.timeZone} workspaceId={workspaceFilter} onWorkspaceChange={(id)=>{setWorkspace(id);setFilters((current)=>({...current,groupId:""}));}}
       search={search} onSearch={setSearch} filters={activeFilters} onFilter={setFilters} priorityIds={priorityIds} onOpen={openTask} onAnnounce={setAnnouncement}/>}
     {tasksView === "board" && <><div className="muse-planner-mobile-week"><WeekNavigator selectedDate={date} timeZone={profile.timeZone} onChange={(next) => { changeDate(next); setMobileView("day"); }} /></div>

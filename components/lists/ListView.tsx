@@ -37,6 +37,7 @@ import { MusePaintPicker } from "../MusePaintPicker";
 import { LookArt, LookEditor, NO_SCENE, autoScene, sceneFacts, sceneFor } from "./SpaceLook";
 import { CoverSettings, JourneyRibbon, SpaceNav, blockAnchor, countdown, sectionAnchor } from "./SpaceHero";
 import { InlineText } from "./InlineText";
+import { ShareDialog } from "./ShareDialog";
 import { TileHead, type HeadChoice } from "./TileHead";
 import { PageHero, PageTree, SpaceCrumbs, SubpageCards } from "./SpacePages";
 import "./Spaces.css";
@@ -77,7 +78,7 @@ export function ListView({ listId, pageId: askedPage = null, today, onBack, onOp
   // #12: display-only grouping and sorting; "My order" by section is the saved manual order (and the only drag mode).
   const manual = list.itemGroup === "section" && list.itemSort === "manual";
   const order = (xs: ListItem[]) => sortItems(xs, list.itemSort, (id) => eventsOf.get(id) ?? [], today);
-  const [editing, setEditing] = useState<string | null>(null), [addingContent, setAddingContent] = useState(false), [usingTpl, setUsingTpl] = useState(false);
+  const [editing, setEditing] = useState<string | null>(null), [addingContent, setAddingContent] = useState(false), [usingTpl, setUsingTpl] = useState(false), [sharing, setSharing] = useState(false);
   // Blocks move by dragging their handle onto another block (or onto a section), on any section of the page.
   const blockEls = useRef(new Map<string, HTMLElement>()), blockOrigin = useRef({ x: 0, y: 0 });
   const [bdrag, setBdrag] = useState<{ id: string; x: number; y: number; over: string | null } | null>(null), bdragId = bdrag?.id ?? null;
@@ -130,7 +131,7 @@ export function ListView({ listId, pageId: askedPage = null, today, onBack, onOp
     <div className="muse-space-layout" data-tree={hasPages || undefined}>
     {hasPages && <PageTree list={list} pages={pages} pageId={pageId} onPage={goPage} />}
     <div className="muse-space-main">
-    {page ? <PageHero list={list} pages={pages} page={page} onPage={goPage} today={today} /> : <div className="muse-list-hero" data-cover={list.cover || (list.scene !== undefined && list.scene !== NO_SCENE) ? true : undefined}>
+    {page ? <PageHero list={list} pages={pages} page={page} onPage={goPage} today={today} onShare={list.isTemplate ? undefined : () => setSharing(true)} /> : <div className="muse-list-hero" data-cover={list.cover || (list.scene !== undefined && list.scene !== NO_SCENE) ? true : undefined}>
     {list.cover ? <div className="muse-space-cover" style={{ "--focus": `${list.cover.focus}%` } as CSSProperties} aria-hidden="true"><SpaceImg image={list.cover.image} alt="" /></div>
       : list.scene !== undefined && list.scene !== NO_SCENE && <div className="muse-space-cover muse-space-cover-scene" style={spaceVars(list)} aria-hidden="true"><LookArt scene={sceneFor(list, b.blocks)} seed={list.id} wide /></div>}
     <header className="muse-list-head">
@@ -147,6 +148,7 @@ export function ListView({ listId, pageId: askedPage = null, today, onBack, onOp
           {kinds.photos > 0 && <span>{kinds.photos} photo{kinds.photos === 1 ? "" : "s"}</span>}{kinds.links > 0 && <span>{kinds.links} link{kinds.links === 1 ? "" : "s"}</span>}
         </p>}
       </div>
+      {!list.isTemplate && <button type="button" className="muse-button muse-lists-icon muse-space-share" aria-label="Share this space" title="Share a read-only link" onClick={() => setSharing(true)}><MuseIcon name="share" size={16} /></button>}
       <button ref={settingsAnchor} type="button" className="muse-button muse-lists-icon" aria-label="Space settings" aria-expanded={settings} onClick={() => setSettings(true)}><MuseIcon name="settings" size={16} /></button>
     </header>
     {/* Nov 30: the space's score (Rituals' week score style) replaces the corner star art and the loose bar. */}
@@ -196,6 +198,7 @@ export function ListView({ listId, pageId: askedPage = null, today, onBack, onOp
     {addingContent && <AddContentDialog sections={[...(rootBlocks.length || !b.sections.length ? [{ id: null, title: b.sections.length ? "Top of the page" : "This page" }] : []), ...b.sections.map((x) => ({ id: x.id, title: x.title }))]}
       defaultSection={b.sections.at(-1)?.id ?? null} onClose={() => setAddingContent(false)}
       onAdd={(sid, c) => { setAddingContent(false); void addBlock(list.id, sid, c.kind, c.data, { width: !sid && (c.kind === "note" || c.kind === "checklist") ? "half" : c.width, page: pageId, sourceId: c.sourceId }).then((id) => { if (c.kind !== "checklist" && c.kind !== "images" && c.kind !== "mirror") setEditing(id); requestAnimationFrame(() => document.getElementById(blockAnchor(id))?.scrollIntoView({ block: "center", behavior: "smooth" })); }).catch(() => undefined); }} />}
+    {sharing && <ShareDialog list={list} pageId={pageId} today={today} onClose={() => setSharing(false)} />}
     <TemplateManager />
     <CardLibrary onManage={() => openTemplateManager()} />
     <GlassPopover id="list-settings" label="Space settings" open={settings} anchorRef={settingsAnchor} onClose={() => setSettings(false)} width={380}>

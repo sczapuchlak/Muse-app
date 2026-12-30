@@ -16,6 +16,9 @@ const nextConfig: NextConfig = {
     return [
       { source: "/rituals", has: [{ type: "query", key: "view", value: "aspirations" }], destination: "/envision", permanent: false },
       { source: "/rituals", has: [{ type: "query", key: "view", value: "bucket" }], destination: "/envision", permanent: false },
+      // Dec 30: Intentions and Reflections moved from Planner into Envision (view, period and date pass through).
+      { source: "/planner", has: [{ type: "query", key: "view", value: "intentions" }], destination: "/envision", permanent: false },
+      { source: "/planner", has: [{ type: "query", key: "view", value: "reflections" }], destination: "/envision", permanent: false },
     ];
   },
   partialPrefetching: true,

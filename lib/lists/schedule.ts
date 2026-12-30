@@ -143,3 +143,8 @@ export const schedulePresets: { id: string; label: string; rule: (anchor: string
   { id: "semiannual", label: "Twice a year", rule: () => ({ freq: "monthly", interval: 6 }) },
   { id: "yearly", label: "Yearly", rule: () => ({ freq: "yearly", interval: 1 }) },
 ];
+
+/** One saved history row. */
+export const eventFromRow = (r: Record<string, unknown>): ListEvent => ({ id: String(r.id), itemId: String(r.item_id), listId: String(r.list_id), kind: r.kind as ListEvent["kind"],
+  periodStart: String(r.period_start), periodEnd: String(r.period_end), movedTo: (r.moved_to as string) ?? undefined, occurredOn: (r.occurred_on as string) ?? undefined,
+  recordedAt: String(r.recorded_at), source: (r.source as ListEvent["source"]) ?? "list" });

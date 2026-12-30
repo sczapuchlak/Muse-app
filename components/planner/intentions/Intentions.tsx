@@ -19,6 +19,7 @@ import { useVisionBoards } from "../../envision/vision/useVisionBoards";
 import { LazyPreview } from "../../envision/vision/BoardThumb";
 import { useCompassChoices, choiceNoun, discoveryHref } from "../../envision/compass/useCompassChoices";
 import { periodLabel } from "@/lib/vision-boards/model";
+import { isHidden } from "@/lib/module-visibility";
 import { MuseChoiceMenu } from "../../MuseChoiceMenu";
 import { PromptLibrary } from "./PromptLibrary";
 import { MuseIcon } from "../../MuseIcon";
@@ -33,7 +34,7 @@ const uid = () => crypto.randomUUID();
 const periodKey = "muse.intentions.period";
 
 /**
- * Planner → Intentions (#117): the "before" to Reflections' "after". One page per week, month, quarter or year,
+ * Envision → My Growth → Intentions (#117; moved from Planner Dec 30): the "before" to Reflections' "after". One page per week, month, quarter or year,
  * written before living it. Everything is optional; an empty period is simply an empty period.
  */
 export function Intentions({ date, today, onDate, requestedPeriod }: { date: string; today: string; onDate: (d: string) => void; requestedPeriod?: string | null }) {
@@ -137,7 +138,7 @@ function ReflectionsLink({ range, client }: { range: IntentionRange; client: () 
     readReview(client(), range.period as "week" | "month" | "year", range.start).then((r) => { if (live) setExists(!!r); }).catch(() => { if (live) setExists(null); });
     return () => { live = false; }; }, [client, range.period, range.start, reflectable]);
   if (!reflectable) return <p className="muse-intentions-pair muse-reflections-quiet">Reflections are kept by week, month and year, so a quarter has no matching reflection.</p>;
-  const href = `/planner?view=reflections&period=${range.period}&date=${range.start}`;
+  const href = `/envision?view=reflections&period=${range.period}&date=${range.start}`;
   return <p className="muse-intentions-pair"><span className="muse-reflections-quiet">After</span><Link className="muse-reflections-pill" href={href}>{exists ? `Read your ${intentionName(range)} reflection` : `Reflect on ${intentionName(range)}`} <MuseIcon name="arrow" size={14} /></Link></p>;
 }
 
@@ -218,7 +219,7 @@ function Chapter({ page, range, today, tense, status, change, saveNow, client, g
     {!arranging && hiddenCount > 0 && <p className="muse-reflections-quiet">{hiddenCount} hidden {hiddenCount === 1 ? "section keeps its" : "sections keep their"} words. <button type="button" className="text-button" onClick={() => { setEditing(true); setArranging(true); }}>Arrange sections</button> to show {hiddenCount === 1 ? "it" : "them"}.</p>}
     {arranging && <div className="muse-reflections-add">
       {page.sections.length < MAX_SECTIONS && (adding
-        ? <div className="muse-reflections-library" role="group" aria-label="Add a section">{sectionKinds.map((k) => <button key={k.key} type="button" onClick={() => { setSections((list) => [...list, newSection(k.key as SectionKindKey, uid())], 0); setAdding(false); }}><span aria-hidden="true">{k.emoji}</span><strong>{k.title}</strong><small>{k.hint}</small></button>)}</div>
+        ? <div className="muse-reflections-library" role="group" aria-label="Add a section">{sectionKinds.filter((k) => k.type !== "compass" || !isHidden("inner-compass")).map((k) => <button key={k.key} type="button" onClick={() => { setSections((list) => [...list, newSection(k.key as SectionKindKey, uid())], 0); setAdding(false); }}><span aria-hidden="true">{k.emoji}</span><strong>{k.title}</strong><small>{k.hint}</small></button>)}</div>
         : <button type="button" className="muse-reflections-add-trigger" onClick={() => setAdding(true)}><MuseIcon name="plus" size={16} />Add a section</button>)}
       {confirm === "page" ? <div className="muse-reflections-confirm" role="alertdialog" aria-label="Clear this page">
         <p><strong>Clear the whole {range.period}’s page?</strong> {pageHasContent(page.sections) ? "Everything written here is deleted." : "It has nothing written yet."} Your aspirations, rituals, dreams, tasks and events stay exactly as they are.</p>

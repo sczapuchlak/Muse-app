@@ -1,4 +1,5 @@
 'use client';
+import {Level10Pill} from './Level10Insights';
 import {useAreaStories,hasStories} from '../compass/stories/useAreaStoryCounts';
 import Link from 'next/link';
 import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
@@ -176,7 +177,7 @@ export function Aspirations(){
   {!established?<AtlasWelcome year={planYear} stars={stars} existing={aspirations.length} draft={!!atlas.plans.find(p=>p.year===planYear)?.ritual_started_at} onDesign={()=>setRitualYear(planYear)} onBuild={()=>void buildMyself()}/>
   :<>
    <AtlasHero lens={lens} plan={lensYear?plan:undefined} counts={atlasCounts(inLensAll)} stars={stars} ritual={ritual} onAdd={()=>setEditing(blankAspiration(today))} boardHref={plan?.vision_board_id?`/envision?view=vision-boards&board=${plan.vision_board_id}`:undefined}/>
-   <AtlasToolbar lens={lens} years={years} onLens={setLens} search={search} onSearch={setSearch} status={statusFilter} onStatus={setStatusFilter} quarter={quarter} onQuarter={setQuarter}/>
+   <AtlasToolbar lens={lens} years={years} onLens={setLens} search={search} onSearch={setSearch} status={statusFilter} onStatus={setStatusFilter} quarter={quarter} onQuarter={setQuarter} insights={<Level10Pill year={Math.min(lensYear??Infinity,Number(today.slice(0,4)))} today={today} areas={areas}/>}/>
    {challengeView&&<article className="muse-lifeatlas-suggest"><MuseMark icon="openbook" tone={3}/><div><p className="muse-kicker">From Books · updates automatically</p><h3>{lensYear} Reading Challenge</h3><p className="type-numeric">{challengeView.done} of {challengeView.target} books{challengeView.reached?' · complete':''}</p></div>
     <button type="button" className="muse-button" onClick={()=>setEditing({...blankAspiration(today),title:`Read ${challengeView.target} books in ${lensYear}`,icon:'📚',progressKind:'connected',connection:{kind:'reading-challenge',year:String(lensYear)},targetDate:`${lensYear}-12-31`})}>Make it an aspiration</button></article>}
    {awaiting.length>0&&<AtlasArea id="awaiting" kind="awaiting" glyph="map" tone={7} numeral="✦" label="Waiting for a Life Area" whisper="Choose where each of these belongs. You decide; nothing is sorted for you."
@@ -194,7 +195,7 @@ export function Aspirations(){
      <MuseMark icon={voice.glyph} tone={areaTone(area.position)}/><span><strong>{area.label}</strong><small>{voice.whisper}</small></span><span className="muse-lifeatlas-open-plus" aria-hidden="true">+</span><span className="sr-only">Add an aspiration</span></button>;}}/></section>}
    {achieved.length>0&&statusFilter!=='archived'&&<section className="muse-lifeatlas-shelf" data-kind="achieved" aria-labelledby="muse-lifeatlas-achieved-title"><div className="muse-lifeatlas-shelf-head"><h3 id="muse-lifeatlas-achieved-title">{lens.kind==='year'?`Achieved in your ${lens.year}`:'Achieved'}</h3><p className="small-label">Kept here for good: the record of what you did.</p></div>
     {achieved.length<=4?<div className="muse-lifeatlas-trophies" role="list" aria-label="Achieved aspirations">{achieved.map(a=><div role="listitem" key={a.id}>{trophy(a)}</div>)}</div>:<EntryCarousel items={achieved} label="Achieved aspirations" minWidth={220} itemKey={a=>a.id} describe={a=>a.title} render={a=>trophy(a)}/>}</section>}
-   <p className="muse-lifeatlas-footnote small-label"><MuseIcon name="info" size={13}/> Life Areas are shared with <Link href="/planner?view=reflections">Reflections</Link>. Your Level 10 ratings there stay separate from what you achieve here.</p>
+   <p className="muse-lifeatlas-footnote small-label"><MuseIcon name="info" size={13}/> Life Areas are shared with <Link href="/envision?view=reflections">Reflections</Link>. Your Level 10 ratings there stay separate from what you achieve here.</p>
   </>}
   {overlays}
  </section>;

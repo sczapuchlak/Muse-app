@@ -10,6 +10,7 @@ import { useSpacePalette } from "./useSpacePalette";
 import { fieldRoles, roleOf, templateFields, type FieldRole } from "@/lib/lists/blocks";
 import { BLOCK_LIMITS, PREVIEW_MAX, applyLookPreset, lookPresets, placeBlocks, type CardLook, cardDisplays, cardIsEmpty, previewFields, type CardDisplay, clock, dayLabel, fieldValue, money, nextDay, nightsBetween, placeholderFor, presetOf, safeHref, siteName, type CardData, type CardField, type CardFieldType, type CardPreset } from "@/lib/lists/blocks";
 import { SpaceImg, usePhotoUpload } from "./SpaceMedia";
+import { isCostField, isPrivateField } from "@/lib/lists/share";
 import { CardIcon, IconChooser } from "./CardIcon";
 export { CardIcon };
 
@@ -334,8 +335,8 @@ function FieldMeta({ f, onChange }: { f: EditField; onChange: (patch: Partial<Ed
     <label><span>Used for</span><select value={f.role ?? ""} aria-label={`What ${f.label} is used for`} onChange={(e) => onChange({ role: (e.target.value || undefined) as FieldRole | undefined }, true)}>
       <option value="">{inferred ? `Automatic (${fieldRoles.find((r) => r.id === inferred)!.label})` : "Nothing special"}</option>
       {fieldRoles.map((r) => <option key={r.id} value={r.id}>{r.label} · {r.detail}</option>)}</select></label>
-    <button type="button" className="muse-space-sensitive" aria-pressed={!!f.sensitive} title={f.sensitive ? "Hidden from shared links" : "Shown on shared links"} onClick={() => onChange({ sensitive: f.sensitive ? undefined : true }, true)}>
-      <MuseIcon name={f.sensitive ? "eye-off" : "eye"} size={13} />{f.sensitive ? "Private" : "Shareable"}</button>
+    {(() => { const hidden = isPrivateField(f); return <button type="button" className="muse-space-sensitive" aria-pressed={hidden} title={hidden ? "Hidden from shared links" : isCostField(f) ? "On shared links only when you include costs" : "Shown on shared links"} onClick={() => onChange({ sensitive: !hidden }, true)}>
+      <MuseIcon name={hidden ? "eye-off" : "eye"} size={13} />{hidden ? "Private" : "Shareable"}</button>; })()}
   </div>;
 }
 

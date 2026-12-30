@@ -1,6 +1,6 @@
 import { navigation } from "@/lib/navigation";
 import {whimsyExperiences} from '@/lib/whimsy/models';
-const destinations = new Set([...navigation.map(item => item.href),...whimsyExperiences.map(id=>`/whimsy/${id}`),'/mood','/friends','/profile/customize','/appearance/atelier','/atelier','/preview/spaces-2']);
+const destinations = new Set([...navigation.map(item => item.href),...whimsyExperiences.map(id=>`/whimsy/${id}`),'/mood','/friends','/profile/customize','/appearance/atelier','/atelier']);
 const base = "http://muse.local";
 /** Return paths never escape the app, target auth endpoints, or become protocol-relative. */
 export function safeReturnPath(input: unknown): string {
@@ -10,6 +10,11 @@ export function safeReturnPath(input: unknown): string {
     if (url.origin !== base || !destinations.has(url.pathname)) return "/";
     return `${url.pathname}${url.search}${url.hash}`;
   } catch { return "/"; }
+}
+/** Read-only shared pages (Spaces): `/s/<token>` and its photos. The token is the only key; nothing else under /s opens. */
+export function sharedPagePath(path: string): { token: string; photo: boolean } | null {
+  const m = /^\/s\/([A-Za-z0-9_-]{43})(\/photo\/[A-Za-z0-9_-]{1,1024})?$/.exec(path);
+  return m ? { token: m[1], photo: !!m[2] } : null;
 }
 export function isPublicAuthPath(path: string) {
   return (
