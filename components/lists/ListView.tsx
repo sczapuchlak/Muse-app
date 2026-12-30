@@ -37,7 +37,7 @@ import { MusePaintPicker } from "../MusePaintPicker";
 import { LookArt, LookEditor, NO_SCENE, autoScene, sceneFacts, sceneFor } from "./SpaceLook";
 import { CoverSettings, JourneyRibbon, SpaceNav, blockAnchor, countdown, sectionAnchor } from "./SpaceHero";
 import { InlineText } from "./InlineText";
-import { TileHead } from "./TileHead";
+import { TileHead, type HeadChoice } from "./TileHead";
 import { PageHero, PageTree, SpaceCrumbs, SubpageCards } from "./SpacePages";
 import "./Spaces.css";
 
@@ -493,7 +493,7 @@ function BlockItem({ ctx, block, span, items, first, last, number }: { ctx: RowC
     moveTo: (sid: string | null) => void real().then((id) => moveBlock(id, sid, 9999)),
     duplicate: block.kind === "checklist" ? undefined : () => void duplicateBlock(block.id),
     rename: block.kind === "checklist" ? (t: string) => void real().then((id) => patchBlock(id, { title: t || undefined })) : undefined,
-    icon: block.kind === "checklist" ? (icon: string) => void real().then((id) => patchBlock(id, { icon })) : undefined,
+    head: ["note", "checklist", "images", "widget", "card"].includes(block.kind) ? (h: HeadChoice) => void real().then((id) => patchBlock(id, h)) : undefined,
     display: block.kind === "card" ? (d: CardDisplay) => void updateBlock(block.id, { data: { ...(block.data as CardData), display: d === "card" ? undefined : d }, ...(d === "row" ? { width: "full" as const } : {}) }) : undefined,
     saveTemplate: block.kind === "card" ? () => setSavingTemplate(true) : undefined,
     mirror: block.kind === "card" || (block.kind === "mirror" && source) ? () => setMirroring(true) : undefined,
@@ -513,8 +513,8 @@ function BlockItem({ ctx, block, span, items, first, last, number }: { ctx: RowC
   } else if (block.kind === "note") {
     // Only the writing is saved from the editor: the name and icon are saved on their own.
     const nd = block.data as NoteData;
-    body = <>{(nd.title || nd.icon || editing) && <TileHead icon={nd.icon} glyph="quill" tone={6} title={nd.title ?? ""} placeholder="Name this note" label="Note name"
-      onIcon={(icon) => patchBlock(block.id, { icon })} onTitle={(t) => patchBlock(block.id, { title: t || undefined })} />}
+    body = <>{(nd.title || nd.icon || editing) && <TileHead icon={nd.icon} head={editing && nd.head === "none" ? "standard" : nd.head} glyph="quill" tone={6} title={nd.title ?? ""} placeholder="Name this note" label="Note name"
+      onHead={(h) => patchBlock(block.id, h)} onTitle={(t) => patchBlock(block.id, { title: t || undefined })} />}
       <SpaceNote data={nd} editing={editing} label={`Note in ${ctx.list.title}`} onEditing={setEditing} onSave={(d) => patchBlock(block.id, { doc: d.doc, text: d.text })} /></>;
   }
   else if (block.kind === "card") body = <><SpaceCard blockId={block.id} data={block.data as CardData} editing={editing} number={number} spaceStyle={spaceVars(ctx.list)} onEditing={setEditing} onSave={save} /><MirrorNote cardId={block.id} /></>;

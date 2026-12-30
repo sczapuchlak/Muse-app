@@ -1233,8 +1233,21 @@ li[data-done]>.muse-card-check-box{background:var(--list-accent,var(--chart-1));
 /* Dec 30 (her ask): one header look for every tile on a page — the section header (icon tile, name in small caps)
    and the space's accent stripe on the left, whether it holds writing, a card or a group of cards. */
 .muse-space-tile-head{margin:-2px 0 6px;padding-right:34px}
-.muse-space-tile-head .muse-list-section-icon[data-mark]{background:none;box-shadow:none}
-.muse-space-tile-head span.muse-list-section-icon{cursor:default}
+.muse-space-tile-icon{flex:none;display:grid;place-items:center;padding:0;border:0;border-radius:11px;background:none;line-height:1}
+button.muse-space-tile-icon{cursor:pointer}
+.muse-space-tile-head{gap:10px}
+/* One tile's own header choice: a large editorial name (cards use the same lettering). */
+.muse-space-tile-head[data-head=large] .muse-list-section-title,.muse-space-card[data-head=large] .muse-space-card-titles strong{font-family:var(--font-editorial);font-size:1.5rem;font-weight:500;font-style:italic;letter-spacing:0;line-height:1.2;text-transform:none;white-space:normal}
+.muse-space-headopts{display:grid;gap:12px}
+.muse-space-headopts-styles{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:6px}
+.muse-space-headopts-styles button{display:grid;justify-items:center;gap:6px;padding:8px 4px;border:1px solid var(--glass-border);border-radius:12px;background:var(--surface-control);color:var(--text);font-size:.72rem;font-weight:600;cursor:pointer}
+.muse-space-headopts-styles button[aria-pressed=true]{border-color:var(--selected-border);background:var(--selected-background)}
+.muse-space-headopts-styles span{display:flex;align-items:center;justify-content:center;gap:5px;height:26px}
+.muse-space-headopts-styles i{width:16px;height:16px;border-radius:5px;background:linear-gradient(135deg,var(--accent-primary),var(--accent-secondary))}
+.muse-space-headopts-styles b{font-size:.78rem;letter-spacing:.06em}
+.muse-space-headopts-styles [data-style=large] b{font-family:var(--font-editorial);font-size:1.2rem;font-weight:500;font-style:italic;letter-spacing:0}
+.muse-space-headopts-styles [data-style=none] span::before{content:"";width:28px;height:0;border-top:2px dashed var(--text-muted)}
+.muse-space-headopts .muse-space-icon-grid{max-height:220px;overflow:auto}
 .muse-space-tile-head [data-empty]{color:var(--text-muted)}
 .muse-space-widget>.muse-space-tile-head [data-empty]{font-style:normal;color:var(--text)}
 .muse-space-tile>.muse-space-cell .muse-space-widget{box-shadow:inset 3px 0 0 var(--list-accent,var(--accent-primary))}

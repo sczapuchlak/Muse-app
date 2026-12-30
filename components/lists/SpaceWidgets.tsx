@@ -102,7 +102,7 @@ export function WidgetBlock({ block, editing, onEditing, today, spaceStyle }: { 
   const save = (patch: Partial<WidgetData>) => void updateBlock(block.id, { data: { ...w, ...patch } });
   const [open, setOpen] = useState<Rec | null>(null);
   return <section className="muse-space-widget" data-type={w.type} aria-label={w.title || k.label}>
-    <TileHead icon={w.icon} glyph={k.icon} tone={k.tone} title={w.title ?? ""} placeholder={k.label} label={`${k.label} name`} max={120} onIcon={(icon) => save({ icon })} onTitle={(t) => save({ title: t || undefined })}>
+    <TileHead icon={w.icon} head={w.head} glyph={k.icon} tone={k.tone} title={w.title ?? ""} placeholder={k.label} label={`${k.label} name`} max={120} onHead={save} onTitle={(t) => save({ title: t || undefined })}>
       <span className="muse-space-widget-scope">{w.scope === "space" ? "Whole space" : "This page"} · {recs.length} {recs.length === 1 ? "card" : "cards"}</span>
     </TileHead>
     {editing && <WidgetSettings w={w} recs={recs} onSave={save} onDone={() => onEditing(false)} />}
