@@ -127,12 +127,16 @@ export function normalizeData(kind: BlockKind, raw: unknown): BlockData {
     case "heading": return { text: str(d.text, BLOCK_LIMITS.heading), style: d.style === "text" || d.style === "divider" ? d.style : "title" };
     case "card": {
       const preset = presetOf(typeof d.preset === "string" ? d.preset : "info").id;
-      const fields = Array.isArray(d.fields) ? (d.fields as CardField[]).filter((f) => f && typeof f.id === "string").slice(0, BLOCK_LIMITS.fields).map((f) => ({ id: f.id.slice(0, 40), label: str(f.label, BLOCK_LIMITS.fieldLabel) || "Detail",
-        type: (cardFieldTypes.includes(f.type) ? f.type : "text") as CardFieldType, value: str(f.value, f.type === "longtext" ? BLOCK_LIMITS.longValue : BLOCK_LIMITS.fieldValue),
-        ...(Array.isArray(f.options) ? { options: f.options.filter((o) => typeof o === "string").slice(0, 12).map((o) => o.slice(0, 40)) } : {}),
+      // Forward compatible (Spaces 2.0): keys and field types this version doesn't know are KEPT, so editing a newer
+      // card here never strips what this version can't show (an unknown type reads as text but is saved as it was).
+      const fields = Array.isArray(d.fields) ? (d.fields as CardField[]).filter((f) => f && typeof f.id === "string").slice(0, BLOCK_LIMITS.fields).map((f) => ({ ...f, id: f.id.slice(0, 40), label: str(f.label, BLOCK_LIMITS.fieldLabel) || "Detail",
+        type: (cardFieldTypes.includes(f.type) || (typeof f.type === "string" && /^[a-z]{2,20}$/.test(f.type)) ? f.type : "text") as CardFieldType, value: str(f.value, f.type === "longtext" ? BLOCK_LIMITS.longValue : BLOCK_LIMITS.fieldValue),
+        ...(Array.isArray(f.options) ? { options: f.options.filter((o) => typeof o === "string").slice(0, 24).map((o) => o.slice(0, 40)) } : {}),
         ...(f.width === "half" || f.width === "full" ? { width: f.width } : {}) })) : newCard(preset).fields;
       const ids = new Set(fields.map((f) => f.id)), t = d.template as CardData["template"];
-      return { preset, title: str(d.title, BLOCK_LIMITS.title), fields, image: img(d.image),
+      const known = new Set(["preset", "title", "fields", "image", "icon", "aside", "look", "display", "preview", "template"]);
+      const extra = Object.fromEntries(Object.entries(d).filter(([k]) => !known.has(k)));
+      return { ...extra, preset, title: str(d.title, BLOCK_LIMITS.title), fields, image: img(d.image),
         ...(validIcon(d.icon) ? { icon: d.icon as string } : {}),
         ...(typeof d.aside === "string" && ids.has(d.aside) ? { aside: d.aside } : {}),
         ...(validLook(d.look) ? { look: validLook(d.look)! } : {}),
