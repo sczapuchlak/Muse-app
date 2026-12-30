@@ -20,7 +20,11 @@ import {LookTile} from './SpaceCardTools';
 import {TableRead} from './SpaceCardParts';
 import {SpaceInformation} from './SpaceInformation';
 import {MirrorTag,TileHead} from './SpaceTile';
-import {addMirror,patchBlock,useSpaces} from './spacesStore';
+import {addMirror,changeCard,patchBlock,useSpaces} from './spacesStore';
+import {rowsOf} from '@/lib/lists/collections';
+import {CollectionSettings,CollectionView,newCollection,rowCount} from './SpaceCollection';
+import {WeeklyHighlights} from './SpaceWeekly';
+import {ConnectView} from './SpaceConnect';
 
 /** components/lists/SpaceWidgets.tsx: mirrors, the card finder and the five widgets, with the Project Board. */
 export const widgetKinds:{type:WidgetType;label:string;detail:string;icon:IconName;tone:number}[]=[
@@ -29,7 +33,14 @@ export const widgetKinds:{type:WidgetType;label:string;detail:string;icon:IconNa
  {type:'table',label:'Data table',detail:'Cards as sortable rows',icon:'checklist',tone:5},
  {type:'budget',label:'Budget',detail:'Adds up card costs',icon:'wallet',tone:1},
  {type:'countdown',label:'Countdown',detail:'Days to the next date',icon:'sparkle',tone:2},
+ {type:'collection',label:'Collection',detail:'Your own table or tiles',icon:'columns',tone:4},
+ {type:'weekly',label:'Weekly highlights',detail:'One win, memory, gratitude',icon:'sparkle',tone:7},
+ {type:'connect',label:'From Envision',detail:'A board or Atlas year',icon:'compass',tone:6},
 ];
+/** Widgets with content of their own: they don't read the page's cards. */
+const ownContent=(t:WidgetType)=>t==='collection'||t==='weekly'||t==='connect';
+/** What a newly added widget starts as (SpaceTemplates.tsx). */
+export const newWidget=(type:WidgetType):WidgetData=>type==='collection'?newCollection():type==='connect'?{type,ref:{kind:'vision-board'}}:{type};
 export const kindOf=(t:WidgetType)=>widgetKinds.find(k=>k.type===t)??widgetKinds[2];
 export const openSpace=(id:string,page?:string|null)=>router.push({pathname:'/spaces/[id]',params:page?{id,page}:{id}});
 
@@ -42,7 +53,7 @@ const useEmpty=()=>{const {theme:{c}}=useTheme();return (t:string)=><Text style=
 export function MirrorBlock({block,accent,onEdit,menu}:{block:ListBlock;accent:string;onEdit:(source:ListBlock)=>void;menu:React.ReactNode}){
  const {blocks}=useSpaces(),{theme:{c}}=useTheme(),place=usePlace(),src=blocks.find(b=>b.id===block.sourceId&&b.kind==='card');
  if(!src)return <View style={{flexDirection:'row',alignItems:'center',gap:8,paddingVertical:10,paddingHorizontal:12,borderRadius:14,borderWidth:1,borderStyle:'dashed',borderColor:c.border}}><Icon name="link" size={13} color={c.cardMuted}/><Text style={{flex:1,fontFamily:fonts.ui,fontSize:13,color:c.cardMuted}}>The original card isn’t available any more.</Text>{menu}</View>;
- return <View style={{gap:6}}><SpaceInformation data={src.data as CardData} accent={accent} onEdit={()=>onEdit(src)} menu={menu}/><MirrorTag accent={accent} label={`Mirror · original in ${place(src)}`} onPress={()=>openSpace(src.listId,src.pageId)}/></View>;
+ return <View style={{gap:6}}><SpaceInformation data={src.data as CardData} accent={accent} onEdit={()=>onEdit(src)} menu={menu} onParts={fn=>void changeCard(src.id,x=>({...x,parts:fn(x.parts??[])}))}/><MirrorTag accent={accent} label={`Mirror · original in ${place(src)}`} onPress={()=>openSpace(src.listId,src.pageId)}/></View>;
 }
 
 /** Under an original card: where else it shows. */
@@ -92,20 +103,22 @@ export function WidgetBlock({block,editing,onEditing,today,paint,onOpen,menu}:{b
  const recs=useMemo(()=>recordsFor(blocks,block,w.scope),[blocks,block,w.scope]),save=(patch:Partial<WidgetData>)=>patchBlock(block.id,patch),open=(r:Rec)=>onOpen(r.id);
  return <View style={{gap:10,padding:12,borderRadius:18,borderWidth:1,borderColor:c.border,backgroundColor:mixColor(c.surfaceRaised,.92)}}>
   <TileHead icon={w.icon} head={w.head} glyph={k.icon} tone={k.tone} title={w.title??''} placeholder={k.label} label={`${k.label} name`} max={120} onHead={save} onTitle={t=>save({title:t||undefined})} menu={menu}>
-   <Text style={{fontFamily:fonts.ui,fontSize:11.5,color:c.cardMuted}}>{w.scope==='space'?'Whole space':'This page'} · {recs.length} {recs.length===1?'card':'cards'}</Text></TileHead>
+   <Text style={{fontFamily:fonts.ui,fontSize:11.5,color:c.cardMuted}}>{w.type==='collection'?rowCount(rowsOf(blocks,block.listId,w.collection).length,w.noun):w.type==='weekly'?'Kept in Reflections':w.type==='connect'?'Lives in Envision':`${w.scope==='space'?'Whole space':'This page'} · ${recs.length} ${recs.length===1?'card':'cards'}`}</Text></TileHead>
   {w.type==='itinerary'?<ItineraryView recs={recs} accent={accent} onOpen={open}/>:w.type==='budget'?<BudgetView recs={recs} goal={w.budget} paint={paint}/>:w.type==='countdown'?<CountdownView recs={recs} today={today} target={w.target} paint={paint}/>
-   :w.type==='table'?<TableWidget recs={recs} fields={w.fields} onOpen={open}/>:w.type==='board'?<Board w={w} recs={recs} accent={accent} onSave={save} onOpen={open}/>:null}
-  {!recs.length&&w.type!=='countdown'?empty(`No cards ${w.scope==='space'?'in this space':'on this page'} yet. Add cards (or mirrors of cards) and they appear here.`):null}
-  <Sheet popover visible={editing} title={`${k.label} settings`} onClose={()=>onEditing(false)}>{editing?<WidgetSettings w={w} recs={recs} onSave={save}/>:null}</Sheet>
+   :w.type==='table'?<TableWidget recs={recs} fields={w.fields} onOpen={open}/>:w.type==='board'?<Board w={w} recs={recs} accent={accent} onSave={save} onOpen={open}/>
+   :w.type==='collection'?<CollectionView block={block} accent={accent} onOpenPage={page=>openSpace(block.listId,page)} onBuild={onOpen}/>:w.type==='weekly'?<WeeklyHighlights key={w.year} year={w.year??Number(today.slice(0,4))} today={today} paint={paint}/>:w.type==='connect'?<ConnectView w={w} today={today} onSave={save}/>:null}
+  {!recs.length&&w.type!=='countdown'&&!ownContent(w.type)?empty(`No cards ${w.scope==='space'?'in this space':'on this page'} yet. Add cards (or mirrors of cards) and they appear here.`):null}
+  <Sheet popover visible={editing} title={`${k.label} settings`} onClose={()=>onEditing(false)}>{editing?w.type==='collection'?<CollectionSettings block={block} onSave={save}/>:<WidgetSettings w={w} recs={recs} onSave={save}/>:null}</Sheet>
  </View>;
 }
 
 function WidgetSettings({w,recs,onSave}:{w:WidgetData;recs:Rec[];onSave:(p:Partial<WidgetData>)=>unknown}){
- const {theme:{c}}=useTheme(),labels=[...new Set(recs.flatMap(r=>r.data.fields.map(f=>f.label)))].slice(0,30),chosen=tableColumns(recs,w.fields),[title,setTitle]=useState(w.title??''),[goal,setGoal]=useState(w.budget??'');
+ const {theme:{c}}=useTheme(),labels=[...new Set(recs.flatMap(r=>r.data.fields.map(f=>f.label)))].slice(0,30),chosen=tableColumns(recs,w.fields),[title,setTitle]=useState(w.title??''),[goal,setGoal]=useState(w.budget??''),[year,setYear]=useState(String(w.year??new Date().getFullYear()));
  const lbl=(t:string)=><Text style={{fontFamily:fonts.ui,fontSize:12.48,color:c.muted}}>{t}</Text>,input={minHeight:42,paddingHorizontal:12,borderRadius:12,borderWidth:1,borderColor:c.border,backgroundColor:c.surfaceControl,fontFamily:fonts.ui,fontSize:15,color:c.text} as const;
  return <View style={{gap:10}}>
   <View style={{gap:4}}>{lbl('Title')}<TextInput accessibilityLabel="Title" value={title} maxLength={120} placeholder={kindOf(w.type).label} placeholderTextColor={c.muted} onChangeText={setTitle} onEndEditing={()=>onSave({title:title.trim()||undefined})} returnKeyType="done" style={input}/></View>
-  <View style={{gap:4}}>{lbl('Reads cards from')}<MuseSegmented label="Reads cards from" value={w.scope==='space'?'space':'page'} options={[{id:'page',label:'This page'},{id:'space',label:'Whole space'}]} onChange={v=>onSave({scope:v==='space'?'space':undefined})}/></View>
+  {ownContent(w.type)?null:<View style={{gap:4}}>{lbl('Reads cards from')}<MuseSegmented label="Reads cards from" value={w.scope==='space'?'space':'page'} options={[{id:'page',label:'This page'},{id:'space',label:'Whole space'}]} onChange={v=>onSave({scope:v==='space'?'space':undefined})}/></View>}
+  {w.type==='weekly'?<View style={{gap:4}}>{lbl('Year')}<TextInput accessibilityLabel="Year" value={year} keyboardType="number-pad" maxLength={4} onChangeText={setYear} onEndEditing={()=>{const y=Number(year);if(Number.isInteger(y)&&y>1900&&y<2200)onSave({year:y});}} style={input}/></View>:null}
   {w.type==='budget'?<View style={{gap:4}}>{lbl('Budget')}<TextInput accessibilityLabel="Budget" value={goal} keyboardType="decimal-pad" placeholder="3200" placeholderTextColor={c.muted} onChangeText={setGoal} onEndEditing={()=>onSave({budget:goal.trim()||undefined})} style={input}/></View>:null}
   {w.type==='countdown'?<View style={{gap:4}}><DateField label="Count down to" optional value={w.target} onChange={d=>onSave({target:d||undefined})}/>{lbl('Leave empty for the next dated card.')}</View>:null}
   {w.type==='table'&&labels.length?<View style={{gap:6}}>{lbl('Columns')}<View style={{flexDirection:'row',flexWrap:'wrap',gap:6}}>{labels.map(l=>{const on=chosen.includes(l);return <MuseButton key={l} height={34} label={l} selected={on} onPress={()=>onSave({fields:on?chosen.filter(x=>x!==l):[...chosen,l].slice(0,8)})}/>;})}</View></View>:null}

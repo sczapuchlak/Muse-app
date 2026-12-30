@@ -2,13 +2,14 @@ import React,{useState} from 'react';
 import {Linking,Pressable,View} from 'react-native';
 import {LinearGradient} from 'expo-linear-gradient';
 import Svg,{Path,Rect} from 'react-native-svg';
-import {cardIsEmpty,clock,dayLabel,fieldValue,money,nextDay,nightsBetween,placeBlocks,presetOf,previewFields,safeHref,siteName,type CardData,type CardField} from '@/lib/lists/blocks';
+import {cardIsEmpty,clock,dayLabel,fieldValue,money,nextDay,nightsBetween,placeBlocks,presetOf,previewFields,safeHref,siteName,type CardData,type CardField,type CardPart} from '@/lib/lists/blocks';
 import {Icon} from '@native/components/Icon';
 import {IconButton} from '@native/components/Controls';
 import {mixColor} from '@native/components/MusePrimitives';
 import {useTheme} from '@native/theme/ThemeProvider';
 import {fonts} from '@native/theme/tokens';
 import {CardPartsView} from './SpaceCardParts';
+import {openEnvision} from '@native/features/envision/openEnvision';
 import {PrivatePhoto} from './media';
 import {CardText,LookFrame,LookTile,PaintLayer} from './SpaceCardTools';
 
@@ -31,6 +32,7 @@ function Value({f}:{f:CardField}){
  if(f.type==='tags')return <View style={{flexDirection:'row',flexWrap:'wrap',gap:5,marginTop:2}}>{tagsOf(v).map(t=><StatusChip key={t} f={f} value={t}/>)}</View>;
  if(f.type==='rating'){const n=Math.max(0,Math.min(5,Math.round(Number(v)||0)));return <CardText accessibilityLabel={`${n} of 5`} style={{fontSize:15,lineHeight:20,letterSpacing:1.2,color:c.primary}}>{'★'.repeat(n)}<CardText style={{color:mixColor(c.cardMuted,.35)}}>{'★'.repeat(5-n)}</CardText></CardText>;}
  if(f.type==='url'){const href=safeHref(v);return href?link(`${siteName(href)} ↗`,href):<CardText style={body}>{v}</CardText>;}
+ if(f.type==='aspiration')return f.ref?<CardText accessibilityRole="link" onPress={()=>openEnvision(`/envision?open=${f.ref}`)} style={[body,{color:c.link}]}>{v}</CardText>:<CardText style={body}>{v}</CardText>;
  if(f.type==='location')return <View><CardText selectable style={body}>{v}</CardText>{link('Open in Maps ↗',`https://maps.apple.com/?q=${encodeURIComponent(v)}`)}</View>;
  if(f.type==='phone'&&/\d/.test(v))return link(v,`tel:${v.replace(/[^\d+]/g,'')}`);
  if(f.type==='email'&&/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v))return link(v,`mailto:${v}`);
@@ -42,7 +44,7 @@ function Value({f}:{f:CardField}){
  * shows its nights, a measurement is drawn), then anything the shape doesn't place as labelled details, long notes, and
  * its body parts. Shown full, collapsible (header and preview) or as one compact row; all three are the same record.
  */
-export function SpaceInformation({data,onEdit,accent:given,menu,number}:{data:CardData;onEdit:()=>void;accent?:string;/** the block's ⋯ menu (BlockShell); without it the ⋯ opens the editor */menu?:React.ReactNode;/** Places are numbered in order. */number?:number}){
+export function SpaceInformation({data,onEdit,accent:given,menu,number,bare,onParts}:{data:CardData;/** Inside another frame already: no border of its own. */bare?:boolean;/** On the owner's page: tick and compare lists without opening the editor. */onParts?:(update:(parts:CardPart[])=>CardPart[])=>void;onEdit:()=>void;accent?:string;/** the block's ⋯ menu (BlockShell); without it the ⋯ opens the editor */menu?:React.ReactNode;/** Places are numbered in order. */number?:number}){
  const {theme}=useTheme(),c=theme.c,accent=given??c.primary,p=presetOf(data.preset),[open,setOpen]=useState(false),icon=data.icon??p.icon,kicker=data.template?.name||p.label,art=icon==='none'?p.icon:icon;
  // .muse-space-card-ghost: 1.5px dashed in the space accent at 35%, min 74px, mark + bold title + detail, a muted plus.
  if(cardIsEmpty(data))return <View style={{justifyContent:'center'}}><Pressable accessibilityRole="button" accessibilityLabel={`Add ${data.template?data.template.name:p.add.toLowerCase()} details`} onPress={onEdit} style={({pressed})=>({minHeight:74,borderWidth:1.5,borderStyle:pressed?'solid':'dashed',borderColor:mixColor(accent,.35,c.border),borderRadius:16,paddingVertical:12,paddingHorizontal:14,flexDirection:'row',alignItems:'center',gap:12,backgroundColor:pressed?mixColor(accent,.07,'transparent'):'transparent'})}><LookTile icon={art} size={36} tone={p.tone}/><View style={{flex:1,minWidth:0}}><CardText style={{fontFamily:fonts.uiBold,fontSize:14.4,lineHeight:20}}>Add {data.template?data.template.name:p.add.toLowerCase()} details</CardText><CardText tone="muted" style={{fontSize:12.2,lineHeight:17}}>{data.template?'From your template':p.detail}</CardText></View>{menu?<View style={{width:28}}/>:<Icon name="plus" size={16} color={c.muted}/>}</Pressable>{menu?<View style={{position:'absolute',right:12}}>{menu}</View>:null}</View>;
@@ -91,7 +93,8 @@ export function SpaceInformation({data,onEdit,accent:given,menu,number}:{data:Ca
  const laidOut=rest.some(f=>f.width),cells=laidOut?placeBlocks(rest.map(f=>({...f,width:f.width==='half'?'half' as const:'full' as const}))):rest.map(f=>({...f,span:(f.value.length>26||f.type==='location'||f.type==='tags'?2:1) as 1|2}));
  const pin=number!==undefined?<View style={{width:28,height:28,borderTopLeftRadius:14,borderTopRightRadius:14,borderBottomRightRadius:14,borderBottomLeftRadius:4,transform:[{rotate:'-45deg'}],alignItems:'center',justifyContent:'center',backgroundColor:accent}}><CardText style={{transform:[{rotate:'45deg'}],fontFamily:fonts.uiBold,fontSize:13,color:'#fff'}}>{number}</CardText></View>:null;
  const big=data.head==='large'&&!!data.title;
- return <LookFrame look={data.look}>
+ const Frame=bare?BareFrame:LookFrame;
+ return <Frame look={data.look}>
   {data.image&&!closed?<View><PrivatePhoto path={data.image.path} alt={data.image.caption??data.title} height={168}/>{pin?<View style={{position:'absolute',left:10,bottom:10}}>{pin}</View>:null}</View>:null}
   <View style={{padding:12,gap:8}}>
    <View style={{flexDirection:'row',gap:9,alignItems:'center'}}>
@@ -110,8 +113,9 @@ export function SpaceInformation({data,onEdit,accent:given,menu,number}:{data:Ca
     {waiting.length?<Pressable accessibilityRole="button" onPress={onEdit} style={({pressed})=>({flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:6,paddingVertical:8,paddingHorizontal:10,borderWidth:1,borderStyle:'dashed',borderColor:pressed?c.selectedBorder:c.border,borderRadius:12})}><Icon name="plus" size={12} color={c.muted}/><CardText tone="muted" style={{fontSize:12.8,lineHeight:18,flexShrink:1}}>Add {waiting.map(f=>f.label.toLowerCase()).join(', ')}</CardText></Pressable>:null}
     {cells.length?<View style={{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between',rowGap:9}}>{cells.map(f=><View key={f.id} style={{width:f.span===2?'100%':'48%',gap:1}}><CardText tone="cardMuted" style={{fontFamily:fonts.uiExtraBold,fontSize:9.92,lineHeight:14,letterSpacing:1.19,textTransform:'uppercase'}}>{f.label}</CardText><Value f={f}/></View>)}</View>:null}
     {notes.map(f=><View key={f.id} style={{gap:2}}><CardText tone="cardMuted" style={{fontFamily:fonts.uiExtraBold,fontSize:9.92,letterSpacing:1.19,textTransform:'uppercase'}}>{f.label}</CardText><CardText selectable style={{fontSize:14.08,lineHeight:21.1}}>{f.value}</CardText></View>)}
-    {data.parts?.length?<CardPartsView parts={data.parts} accent={accent}/>:null}
+    {data.parts?.length?<CardPartsView parts={data.parts} accent={accent} onParts={onParts}/>:null}
    </>}
   </View>
- </LookFrame>;
+ </Frame>;
 }
+const BareFrame=({children}:{look?:CardData['look'];children:React.ReactNode})=><View style={{marginHorizontal:-12}}>{children}</View>;

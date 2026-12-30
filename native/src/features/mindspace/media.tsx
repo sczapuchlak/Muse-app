@@ -25,8 +25,9 @@ export async function pickPrivatePhoto(userId:string,recordId:string):Promise<Bo
  await upload(path,main);await upload(thumbnailPath,small);
  return {id,path,thumbnailPath,name:(asset.fileName??'Photo').slice(0,200),alt:'',width:image.width,height:image.height,mime:'image/webp'};
 }
-export function PrivatePhoto({path,alt='',height=150}:{path:string;alt?:string;height?:number}){
+export function PrivatePhoto({path,alt='',height=150,backdrop,focus=50}:{path:string;alt?:string;height?:number;/** Fills its parent behind other content (a header or tile): no corners, no words while it loads. */backdrop?:boolean;/** Which part shows when it is cropped, percent from the top. */focus?:number}){
  const [uri,setUri]=useState(''),[error,setError]=useState(false),[attempt,setAttempt]=useState(0);
  useEffect(()=>{let live=true;setUri('');setError(false);if(/^(file:|blob:|data:)/.test(path)){setUri(path);return;}void supabase().storage.from(bucket).createSignedUrl(path,300).then(({data,error})=>{if(live){if(error)setError(true);else setUri(data.signedUrl);}}).catch(()=>{if(live)setError(true);});return()=>{live=false;};},[path,attempt]);
+ if(backdrop)return uri&&!error?<Image source={{uri}} accessible={false} contentFit="cover" contentPosition={{left:'50%',top:`${focus}%`}} style={{position:'absolute',top:0,right:0,bottom:0,left:0}} onError={()=>setError(true)}/>:null;
  return error?<MuseButton label="Retry photo" onPress={()=>setAttempt(n=>n+1)}/>:uri?<Image source={{uri}} accessibilityLabel={alt||'Photo'} contentFit="cover" style={{width:'100%',height,borderRadius:12}} onError={()=>setError(true)}/>:error?<MuseButton label="Retry photo" onPress={()=>setAttempt(n=>n+1)}/>:<View style={{height,justifyContent:'center'}}><Text variant="meta" tone="muted">Loading photo…</Text></View>;
 }

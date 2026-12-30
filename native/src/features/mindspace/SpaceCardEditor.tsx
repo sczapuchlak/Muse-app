@@ -13,10 +13,11 @@ import {AppearanceEditor,LookTile,SaveTemplateButton} from './SpaceCardTools';
 import {SpaceInformation,StatusChip,tagsOf} from './SpaceInformation';
 import {HeaderOptions} from './SpaceTile';
 import {CardPartsEditor} from './SpaceCardParts';
+import {AspirationField} from './SpaceFields';
 import {isCostField,isPrivateField} from '@/lib/lists/share';
 import {PaintPicker} from '@native/features/futurelog/marks';
 
-const fieldTypes:{id:CardFieldType;label:string}[]=[{id:'text',label:'Text'},{id:'longtext',label:'Long text'},{id:'date',label:'Date'},{id:'time',label:'Time'},{id:'number',label:'Number'},{id:'money',label:'Amount'},{id:'url',label:'Link'},{id:'choice',label:'Status'},{id:'checkbox',label:'Checkbox'},{id:'rating',label:'Rating'},{id:'tags',label:'Tags'},{id:'location',label:'Location'},{id:'phone',label:'Phone'},{id:'email',label:'Email'}];
+const fieldTypes:{id:CardFieldType;label:string}[]=[{id:'text',label:'Text'},{id:'longtext',label:'Long text'},{id:'date',label:'Date'},{id:'time',label:'Time'},{id:'number',label:'Number'},{id:'money',label:'Amount'},{id:'url',label:'Link'},{id:'choice',label:'Status'},{id:'checkbox',label:'Checkbox'},{id:'rating',label:'Rating'},{id:'tags',label:'Tags'},{id:'location',label:'Location'},{id:'phone',label:'Phone'},{id:'email',label:'Email'},{id:'aspiration',label:'Life Atlas link'}];
 
 /**
  * CardEditor (components/lists/SpaceCards.tsx) in Production's order: the card's mark and kind, a live Preview, the
@@ -81,6 +82,7 @@ export function SpaceCardEditor({data,onChange,onPhoto,busy,template}:{data:Card
     {template?null:f.type==='checkbox'?<Pressable accessibilityRole="checkbox" accessibilityState={{checked:f.value==='true'}} onPress={()=>setField(f.id,{value:f.value==='true'?'':'true'})} style={{flexDirection:'row',alignItems:'center',gap:10,minHeight:32}}><View style={{width:18,height:18,borderRadius:4,borderWidth:1.5,borderColor:f.value==='true'?c.primary:mixColor(c.text,.35),backgroundColor:f.value==='true'?c.primary:'transparent',alignItems:'center',justifyContent:'center'}}>{f.value==='true'?<Icon name="check" size={12} color="#fff" strokeWidth={2.6}/>:null}</View><Text style={{fontFamily:fonts.ui,fontSize:14,color:c.text}}>{f.label}</Text></Pressable>
      :f.type==='rating'?<View accessibilityRole="radiogroup" accessibilityLabel={f.label} style={{flexDirection:'row',gap:2}}>{[1,2,3,4,5].map(n=><Pressable key={n} accessibilityRole="radio" accessibilityLabel={`${n} of 5`} accessibilityState={{checked:Number(f.value)===n}} onPress={()=>setField(f.id,{value:Number(f.value)===n?'':String(n)})} style={{width:40,height:40,alignItems:'center',justifyContent:'center'}}><Text style={{fontSize:22,lineHeight:27,color:Number(f.value)>=n?c.primary:mixColor(c.muted,.5)}}>★</Text></Pressable>)}</View>
      :f.type==='tags'?tags(f)
+     :f.type==='aspiration'?<AspirationField value={f.value} linked={f.ref} label={f.label} onChange={(value,ref)=>setField(f.id,{value,ref})}/>
      :f.type==='date'?<DateField label={f.label} hideLabel optional value={f.value||undefined} onChange={d=>setField(f.id,{value:d??''})}/>
      :f.type==='choice'?<ChoiceMenu variant="tool" label={f.label} value={f.value} options={[{id:'',label:'Not set'},...(f.options??[]).map(o=>({id:o,label:o}))]} onSelect={value=>setField(f.id,{value})}/>
      :<TextInput accessibilityLabel={f.label} value={f.value} multiline={f.type==='longtext'} maxLength={f.type==='longtext'?BLOCK_LIMITS.longValue:BLOCK_LIMITS.fieldValue} keyboardType={f.type==='number'||f.type==='money'?'decimal-pad':f.type==='url'?'url':f.type==='phone'?'phone-pad':f.type==='email'?'email-address':'default'} autoCapitalize={f.type==='url'||f.type==='email'?'none':'sentences'}

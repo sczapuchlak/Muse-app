@@ -25,7 +25,7 @@ const isTab = (v?: string): v is Tab => envisionTabs.some((t) => t.id === v);
  * the sections you came through, then leaves. Inner Compass is hidden, not removed: a link still opens it. Every write goes through the web's revision-checked persistence modules.
  */
 export function EnvisionScreen() {
-  const params = useLocalSearchParams<{ view?: string; realm?: string; space?: string; d?: string; chapter?: string; experience?: string; collection?: string; area?: string; board?: string; period?: string; date?: string }>();
+  const params = useLocalSearchParams<{ view?: string; realm?: string; space?: string; d?: string; chapter?: string; experience?: string; collection?: string; area?: string; board?: string; period?: string; date?: string; open?: string; year?: string }>();
   const [tab, setTab] = useState<Tab>(isTab(params.view) ? params.view : 'aspirations');
   const sel = useSelectedDate(), today = useToday();
   // Links to a period (Intentions ↔ Reflections, Life Atlas) arrive as ?view=…&period=…&date=….
@@ -38,7 +38,7 @@ export function EnvisionScreen() {
   const goTo = useCallback((view: Tab, next: Record<string, string> = {}, from?: { insights?: number }) => {
     const was = here.current; // read now: the updater below runs after the next render
     setTrail((t) => remember(t, { ...was, ...from }, view)); setInsights(null); setTab(view);
-    router.setParams({ realm: '', space: '', d: '', chapter: '', experience: '', collection: '', area: '', board: '', period: '', date: '', ...next, view });
+    router.setParams({ realm: '', space: '', d: '', chapter: '', experience: '', collection: '', area: '', board: '', open: '', year: '', period: '', date: '', ...next, view });
     if (/^\d{4}-\d{2}-\d{2}$/.test(next.date ?? '')) setDate.current(next.date!);
   }, []);
   useFocusEffect(useCallback(() => {
@@ -49,14 +49,14 @@ export function EnvisionScreen() {
   const back = () => {
     if (!last) return false;
     setTrail(trail.slice(0, -1)); setInsights(last.insights ?? null); setTab(last.view); if (last.date) sel.set(last.date);
-    router.setParams({ realm: '', space: '', d: '', chapter: '', experience: '', collection: '', area: '', board: '', period: last.period ?? '', date: last.date ?? '', view: last.view });
+    router.setParams({ realm: '', space: '', d: '', chapter: '', experience: '', collection: '', area: '', board: '', open: '', year: '', period: last.period ?? '', date: last.date ?? '', view: last.view });
     return true;
   };
   const tabs = visibleEnvisionTabs.some((t) => t.id === tab) ? visibleEnvisionTabs : [...visibleEnvisionTabs, ...envisionTabs.filter((t) => t.id === tab)];
   const scroll=useRef<ScrollViewInstance>(null);
   return (
     <Screen title="Envision" scrollViewRef={scroll} back onBack={back} backLabel={last ? `Back to ${placeName(last)}` : 'Back'} toolbar={<ModuleNav ns="envision" value={tab} onChange={(t) => goTo(t)} tabs={tabs.map((t) => ({ id: t.id, label: t.label, icon: icons[t.id] }))} />}>
-      {tab === 'aspirations' ? <LifeAtlas today={today} openInsights={insights} focusAreaId={params.area || undefined} onFocusArea={y=>scroll.current?.scrollTo({y:Math.max(0,y-8),animated:false})} onOpenStory={(kind, id) => goTo('inner-compass', { realm: kind === 'chapter' ? 'chapters' : 'experiences', chapter: kind === 'chapter' && id ? id : '', experience: kind === 'experience' && id ? id : '' })} />
+      {tab === 'aspirations' ? <LifeAtlas today={today} openInsights={insights} openAspiration={params.open || undefined} openYear={Number(params.year) || undefined} focusAreaId={params.area || undefined} onFocusArea={y=>scroll.current?.scrollTo({y:Math.max(0,y-8),animated:false})} onOpenStory={(kind, id) => goTo('inner-compass', { realm: kind === 'chapter' ? 'chapters' : 'experiences', chapter: kind === 'chapter' && id ? id : '', experience: kind === 'experience' && id ? id : '' })} />
         : tab === 'vision-boards' ? <VisionBoards today={today} openId={params.board || null} onOpen={(id) => router.setParams({ view: 'vision-boards', board: id ?? '' })} />
         : tab === 'bucket' ? <BucketList today={today} />
         : tab === 'intentions' ? <Intentions date={sel.date} today={sel.today} onDate={sel.set} requestedPeriod={params.view === 'intentions' ? params.period : null} />

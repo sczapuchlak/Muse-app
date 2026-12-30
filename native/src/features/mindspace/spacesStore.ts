@@ -241,4 +241,9 @@ async function seedPages(){
  for(const b of cards)await saveBlock(b);
  await saveBlock({...base,id:uuid(),pageId:plan,kind:'note',position:0,data:{title:'Sample · Packing thoughts',head:'large',text:'Light layers and comfortable shoes.'}});
  await addMirror(cards[0].id,trip.id,null,memories);if(home)await addMirror(cards[0].id,home.id,null,null);
+ const today=day,year=Number(day.slice(0,4))+(day.slice(5,7)==='12'?1:0);
+ await createList({starterId:'year-ahead',title:`${year}: The Year Ahead`,today,year,board:null});
+ const coven=await createList({starterId:'coven',title:'Sample · The Coven',today});
+ if(coven){const first=await addPage(coven,null,'Sample · January Gathering',{icon:'🌙',description:'Wolf moon'});for(const m of ['February','March','April','May','June','July','August','September','October','November','December'])await addPage(coven,null,`Sample · ${m} Gathering`,{icon:'✨'});if(first)await addPage(coven,first,'Sample · Altar notes');}
+ await createList({starterId:'blank',title:'Sample · Empty space',today});
 }

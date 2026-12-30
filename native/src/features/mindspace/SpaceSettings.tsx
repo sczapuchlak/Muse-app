@@ -42,7 +42,7 @@ export function SpaceSettings({list,today,visible,onClose,onDetails,onTemplates,
    <View style={{gap:8}}>
     <MuseButton label="Name, icon and description" onPress={()=>{onClose();onDetails();}}/>
     <LookEditor seed={list.id} accent={list.accent} paint={list.paint} scene={list.scene} autoScene={sceneFor({...list,scene:null},s.blocks.filter(b=>b.listId===list.id))} cover={list.cover} photoOwner={list.id} allowNone
-     onPaint={(paint,accent)=>update({paint,...(accent?{accent}:{})})} onScene={scene=>update({scene})} onCover={cover=>update({cover})}/>
+     onPaint={(paint,accent)=>update({paint,...(accent?{accent}:{})})} onScene={(scene,dropPhoto)=>update({scene,...(dropPhoto?{cover:null}:{})})} onCover={cover=>update({cover})}/>
     {s.pagesReady&&!list.isTemplate&&list.folderId!==undefined?<View style={{gap:4}}>{label('Folder')}
      <ChoiceMenu variant="tool" label="Folder" value={list.folderId??''} options={[{id:'',label:'Not in a folder'},...[...s.folders].sort((a,b)=>a.position-b.position).map(f=>({id:f.id,label:`${f.icon?`${f.icon} `:''}${f.title}`})),{id:'new',label:'New folder…'}]} onSelect={v=>v==='new'?setFolderName(''):void moveListToFolder(list.id,v||null)}/>
      {folderName!==null?<TextInput autoFocus accessibilityLabel="New folder name" value={folderName} maxLength={80} placeholder="Folder name" placeholderTextColor={c.muted} returnKeyType="done" onChangeText={setFolderName} onSubmitEditing={async()=>{const t=folderName.trim();setFolderName(null);if(!t)return;const f=await createFolder(t);if(f)await moveListToFolder(list.id,f);}} style={input}/>:null}</View>:null}

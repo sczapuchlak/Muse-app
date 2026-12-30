@@ -1,7 +1,7 @@
 import React,{useState} from 'react';
 import {Pressable,TextInput,View} from 'react-native';
 import {LinearGradient} from 'expo-linear-gradient';
-import type {MuseList,SpaceFolder} from '@/lib/lists/model';
+import type {PageView,SpaceFolder} from '@/lib/lists/model';
 import {Text} from '@native/components/Text';
 import {Icon} from '@native/components/Icon';
 import {Sheet} from '@native/components/Screen';
@@ -11,38 +11,40 @@ import {useTheme} from '@native/theme/ThemeProvider';
 import {fonts} from '@native/theme/tokens';
 import {PrivatePhoto} from './media';
 import {spacePaint} from './paint';
-import {SpaceScene} from './SpaceScene';
+import {tap} from '@native/components/Controls';
+import {SpaceArt,SpaceHead} from './SpaceHead';
 import {LookEditor,NO_SCENE} from './SpaceLook';
 import {createFolder,moveFolderBy,updateFolder,useSpaces} from './spacesStore';
 
-/** components/lists/SpaceFolders.tsx: the row of folder tiles, two across on a phone, and a folder's own header. */
+/** components/lists/SpaceFolders.tsx: folders sit in the library grid as soft dashed stacks, and a folder opens under the same compact header as a space. */
 const sceneOf=(f:SpaceFolder)=>f.scene&&f.scene!==NO_SCENE?f.scene:'space',plural=(n:number)=>`${n} space${n===1?'':'s'}`;
-export function FolderTiles({folders,inFolder,onOpen}:{folders:SpaceFolder[];inFolder:(id:string)=>MuseList[];onOpen:(id:string)=>void}){
- const {theme}=useTheme(),c=theme.c,[naming,setNaming]=useState<string|null>(null),make=()=>{const t=naming?.trim();setNaming(null);if(t)void createFolder(t);};
- return <View accessibilityLabel="Folders" style={{flexDirection:'row',flexWrap:'wrap',gap:10}}>
-  {folders.map(f=>{const n=inFolder(f.id).length,colors=spacePaint(theme,'primary',f.paint);return <Pressable key={f.id} accessibilityRole="button" accessibilityLabel={`Open folder ${f.title}, ${plural(n)}`} onPress={()=>onOpen(f.id)} style={({pressed})=>({width:'47%',flexGrow:1,maxWidth:'50%',minHeight:92,padding:12,justifyContent:'flex-end',gap:2,borderRadius:18,borderWidth:1,borderColor:pressed?c.selectedBorder:c.border,backgroundColor:mixColor(colors[0],.1,c.surface)})}>
-   <View style={{width:54,height:34,marginBottom:8,marginTop:6}}>{[[12,-7,8,.45],[6,-3.5,4,.7],[0,0,0,1]].map(([x,y,r,o],i)=><View key={i} style={{position:'absolute',left:0,top:0,width:42,height:34,borderRadius:10,overflow:'hidden',opacity:o,transform:[{translateX:x},{translateY:y},{rotate:`${r}deg`}]}}><LinearGradient colors={colors} start={{x:0,y:0}} end={{x:1,y:1}} style={{flex:1,alignItems:'center',justifyContent:'center'}}>{i===2?f.cover?<View style={{width:42}}><PrivatePhoto path={f.cover.image.thumbnailPath||f.cover.image.path} height={34}/></View>:f.icon?<Text style={{fontSize:18,lineHeight:23}}>{f.icon}</Text>:null:null}</LinearGradient></View>)}</View>
-   <Text numberOfLines={1} style={{fontFamily:fonts.editorialSemibold,fontSize:16.5,lineHeight:20,color:c.cardInk}}>{f.title}</Text><Text style={{fontFamily:fonts.ui,fontSize:12.2,color:c.cardMuted}}>{n?plural(n):'Empty'}</Text></Pressable>;})}
-  {naming===null?<Pressable accessibilityRole="button" accessibilityLabel="New folder" onPress={()=>setNaming('')} style={{width:'47%',flexGrow:1,maxWidth:folders.length%2?'50%':undefined,minHeight:folders.length%2?92:48,alignItems:'center',justifyContent:'center',flexDirection:folders.length%2?'column':'row',gap:6,borderRadius:18,borderWidth:1,borderStyle:'dashed',borderColor:c.border}}><Icon name="plus" size={15} color={c.muted}/><Text style={{fontFamily:fonts.uiSemibold,fontSize:14,color:c.muted}}>New folder</Text></Pressable>
-   :<View style={{width:'47%',flexGrow:1,minHeight:52,justifyContent:'center',padding:8,borderRadius:18,borderWidth:1,borderStyle:'dashed',borderColor:c.selectedBorder}}><TextInput autoFocus accessibilityLabel="New folder name" value={naming} maxLength={80} placeholder="Folder name" placeholderTextColor={c.muted} returnKeyType="done" onChangeText={setNaming} onSubmitEditing={make} onBlur={make} style={{minHeight:40,paddingHorizontal:8,fontFamily:fonts.uiSemibold,fontSize:16,color:c.text}}/></View>}
+export function FolderTile({folder:f,count:n,view,onOpen}:{folder:SpaceFolder;count:number;view:PageView;onOpen:()=>void}){
+ const {theme}=useTheme(),c=theme.c,colors=spacePaint(theme,'primary',f.paint),list=view==='list',[w,h]=list?[38,28]:view==='compact'?[42,32]:[56,42];
+ return <Pressable accessibilityRole="button" accessibilityLabel={`Open folder ${f.title}, ${plural(n)}`} onPress={()=>{tap();onOpen();}} style={({pressed})=>({flex:1,flexDirection:list?'row':'column',alignItems:'center',justifyContent:list?'flex-start':'center',gap:list?12:view==='compact'?7:12,minHeight:list?62:view==='compact'?104:150,paddingVertical:list?6:12,paddingHorizontal:list?6:10,borderRadius:view==='compact'?16:20,borderWidth:1.5,borderStyle:'dashed',borderColor:mixColor(colors[0],.55,c.border),backgroundColor:mixColor(colors[0],pressed?.16:.07,c.surface)})}>
+  <View style={{width:list?72:w+14,alignItems:'center'}}><View style={{width:w,height:h,marginTop:8,marginRight:list?8:14}}>{[[14,-8,9,.4],[7,-4,5,.65],[0,0,0,1]].map(([x,y,r,o],i)=><View key={i} style={{position:'absolute',top:0,left:0,width:w,height:h,borderRadius:list?8:12,overflow:'hidden',opacity:o,transform:[{translateX:x*w/56},{translateY:y*h/42},{rotate:`${r}deg`}]}}><LinearGradient colors={colors} start={{x:0,y:0}} end={{x:1,y:1}} style={{flex:1,alignItems:'center',justifyContent:'center'}}>{i<2?null:f.cover?<PrivatePhoto backdrop path={f.cover.image.thumbnailPath} focus={f.cover.focus}/>:f.icon?<Text style={{fontSize:h*.5,lineHeight:h*.64}}>{f.icon}</Text>:null}</LinearGradient></View>)}</View></View>
+  <View style={list?{flex:1,minWidth:0,gap:2}:{alignSelf:'stretch',gap:3}}><Text numberOfLines={list?1:2} style={{fontFamily:fonts.uiSemibold,fontSize:view==='compact'?12.5:16,lineHeight:view==='compact'?15.6:20,textAlign:list?'left':'center',color:c.cardInk}}>{f.title}</Text>{view==='compact'?null:<Text numberOfLines={1} style={{fontFamily:fonts.ui,fontSize:13,lineHeight:17.6,textAlign:list?'left':'center',color:c.cardMuted}}>Folder · {n?plural(n):'empty'}</Text>}</View>
+ </Pressable>;
+}
+/** The last tile: a new space, and (in the library) a new folder. */
+export function NewTile({folders,view,onNew}:{folders:boolean;view:PageView;onNew:()=>void}){
+ const {theme:{c}}=useTheme(),[naming,setNaming]=useState<string|null>(null),list=view==='list',make=()=>{const t=naming?.trim();setNaming(null);if(t)void createFolder(t);};
+ return <View style={{flex:1,flexDirection:list?'row':'column',alignItems:'center',justifyContent:'center',gap:list?14:6,minHeight:list?60:view==='compact'?104:150,padding:8,borderRadius:view==='compact'?16:20,borderWidth:1.5,borderStyle:'dashed',borderColor:mixColor(c.primary,.55,c.border),backgroundColor:mixColor(c.primary,.05,c.surface)}}>
+  <Pressable accessibilityRole="button" onPress={()=>{tap();onNew();}} style={{minHeight:44,flexDirection:list?'row':'column',alignItems:'center',justifyContent:'center',gap:view==='compact'?3:8,paddingHorizontal:8}}><Icon name="plus" size={view==='grid'?24:18} color={c.cardInk}/><Text style={{fontFamily:fonts.uiSemibold,fontSize:view==='compact'?12.5:15,color:c.cardInk}}>New space</Text></Pressable>
+  {!folders?null:naming===null?<Pressable accessibilityRole="button" accessibilityLabel="New folder" onPress={()=>setNaming('')} style={{minHeight:36,flexDirection:'row',alignItems:'center',gap:6,paddingHorizontal:6}}><Icon name="folder" size={14} color={c.cardMuted}/><Text style={{fontFamily:fonts.uiSemibold,fontSize:view==='compact'?11.5:13.4,color:c.cardMuted}}>New folder</Text></Pressable>
+   :<TextInput autoFocus accessibilityLabel="New folder name" value={naming} maxLength={80} placeholder="Folder name" placeholderTextColor={c.muted} returnKeyType="done" onChangeText={setNaming} onSubmitEditing={make} onBlur={make} style={{alignSelf:'stretch',flexGrow:list?1:0,minHeight:40,paddingHorizontal:10,borderRadius:10,borderWidth:1,borderColor:c.selectedBorder,backgroundColor:c.surfaceControl,fontFamily:fonts.ui,fontSize:16,color:c.text}}/>}
  </View>;
 }
 
 export function FolderHero({folder,count,onBack,onDelete}:{folder:SpaceFolder;count:number;onBack:()=>void;onDelete:()=>void}){
- const {theme}=useTheme(),c=theme.c,s=useSpaces(),colors=spacePaint(theme,'primary',folder.paint),[editing,setEditing]=useState(false),[name,setName]=useState(folder.title),band=folder.scene!==NO_SCENE||!!folder.cover;
+ const {theme}=useTheme(),c=theme.c,s=useSpaces(),[editing,setEditing]=useState(false),[name,setName]=useState(folder.title),edit=()=>{setName(folder.title);setEditing(true);};
  const saveName=()=>{const t=name.trim();if(t&&t!==folder.title)void updateFolder(folder.id,{title:t});},order=[...s.folders].sort((a,b)=>a.position-b.position),at=order.findIndex(f=>f.id===folder.id);
- return <View style={{borderWidth:1,borderColor:c.border,borderRadius:20,overflow:'hidden',backgroundColor:mixColor(c.surface,.88)}}>
-  {band?<View style={{height:84,overflow:'hidden'}}>{folder.cover?<PrivatePhoto path={folder.cover.image.path} height={84}/>:<SpaceScene seed={folder.id} kind={sceneOf(folder)} colors={colors} height={84}/>}</View>:null}
-  <View style={{padding:12,gap:8}}>
-   <Pressable accessibilityRole="link" accessibilityLabel="Back to all spaces" hitSlop={8} onPress={onBack} style={{alignSelf:'flex-start'}}><Text style={{fontFamily:fonts.uiMedium,fontSize:13,color:c.link}}>← All spaces</Text></Pressable>
-   <View style={{flexDirection:'row',alignItems:'center',gap:12}}><LinearGradient colors={colors} start={{x:0,y:0}} end={{x:1,y:1}} style={{width:46,height:46,borderRadius:15,alignItems:'center',justifyContent:'center'}}>{folder.icon?<Text style={{fontSize:24,lineHeight:30}}>{folder.icon}</Text>:<Icon name="folder" size={20} color="#fff"/>}</LinearGradient>
-    <View style={{flex:1,minWidth:0}}><Text style={{fontFamily:fonts.uiSemibold,fontSize:10.5,letterSpacing:1.4,textTransform:'uppercase',color:c.inkPrimary}}>Folder</Text><Text accessibilityRole="header" style={{fontFamily:fonts.editorial,fontSize:23,lineHeight:27,color:c.cardInk}}>{folder.title}</Text><Text style={{fontFamily:fonts.ui,fontSize:12.2,color:c.cardMuted}}>{count?plural(count):'Empty for now'}</Text></View></View>
-   <View style={{flexDirection:'row',gap:8}}><MuseButton height={36} label="Edit folder" onPress={()=>{setName(folder.title);setEditing(true);}}/><MuseButton height={36} label="Delete" onPress={onDelete}/></View>
-  </View>
+ return <View style={{gap:8}}>
+  <View accessibilityLabel="Breadcrumb" style={{flexDirection:'row',alignItems:'center',gap:6}}><Pressable accessibilityRole="link" onPress={onBack} hitSlop={8} style={{minHeight:30,justifyContent:'center'}}><Text style={{fontFamily:fonts.uiMedium,fontSize:13,color:c.muted}}>Spaces</Text></Pressable><Text style={{fontSize:13,color:c.muted}}>›</Text><Text numberOfLines={1} style={{flexShrink:1,fontFamily:fonts.uiSemibold,fontSize:13,color:c.text}}>{folder.title}</Text></View>
+  <SpaceHead accent={spacePaint(theme,'primary',folder.paint)[0]} art={folder.scene!==NO_SCENE||folder.cover?<SpaceArt wide cover={folder.cover} scene={sceneOf(folder)} seed={folder.id} accent="primary" paint={folder.paint}/>:undefined} icon={folder.icon} glyph="folder" iconLabel="Folder icon" title={folder.title} description={`Folder · ${count?plural(count):'empty for now'}`} menuLabel={folder.title} menu={[{id:'edit',icon:'edit',label:'Edit folder',onSelect:edit},{id:'delete',icon:'trash',label:'Delete folder…',onSelect:onDelete}]}/>
   <Sheet visible={editing} title="Edit folder" onClose={()=>{saveName();setEditing(false);}}>
    <View style={{flexDirection:'row',alignItems:'center',gap:10}}><View style={{width:46,height:46,borderRadius:13,borderWidth:1,borderColor:c.border,alignItems:'center',justifyContent:'center'}}><EmojiButton value={folder.icon} label="Folder icon" onChange={icon=>void updateFolder(folder.id,{icon})} hideClear/></View><TextInput accessibilityLabel="Name" value={name} maxLength={80} onChangeText={setName} onEndEditing={saveName} returnKeyType="done" style={{flex:1,minHeight:46,paddingHorizontal:12,borderRadius:12,borderWidth:1,borderColor:c.border,backgroundColor:c.surfaceControl,fontFamily:fonts.uiSemibold,fontSize:16,color:c.text}}/></View>
    {folder.icon?<MuseButton height={34} label="Remove icon" onPress={()=>void updateFolder(folder.id,{icon:null})} style={{alignSelf:'flex-start'}}/>:null}
-   <LookEditor seed={folder.id} accent="primary" paint={folder.paint} scene={folder.scene} autoScene="space" cover={folder.cover} photoOwner={folder.id} allowNone onPaint={(paint,accent)=>void updateFolder(folder.id,{paint:paint??(accent&&accent!=='primary'?{kind:'solid',color:accent}:null)})} onScene={scene=>void updateFolder(folder.id,{scene})} onCover={cover=>void updateFolder(folder.id,{cover})}/>
+   <LookEditor seed={folder.id} accent="primary" paint={folder.paint} scene={folder.scene} autoScene="space" cover={folder.cover} photoOwner={folder.id} allowNone onPaint={(paint,accent)=>void updateFolder(folder.id,{paint:paint??(accent&&accent!=='primary'?{kind:'solid',color:accent}:null)})} onScene={(scene,dropPhoto)=>void updateFolder(folder.id,{scene,...(dropPhoto?{cover:null}:{})})} onCover={cover=>void updateFolder(folder.id,{cover})}/>
    {order.length>1?<View style={{flexDirection:'row',gap:8}}><MuseButton style={{flex:1}} label="Move earlier" disabled={at<=0||s.busy} onPress={()=>void moveFolderBy(folder.id,-1)}/><MuseButton style={{flex:1}} label="Move later" disabled={at>=order.length-1||s.busy} onPress={()=>void moveFolderBy(folder.id,1)}/></View>:null}
    {s.error?<Text variant="meta" tone="urgency">{s.error}</Text>:null}
    <MuseButton primary label="Done" onPress={()=>{saveName();setEditing(false);}}/>

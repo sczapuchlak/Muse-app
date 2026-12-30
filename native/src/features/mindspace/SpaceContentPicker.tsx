@@ -7,7 +7,7 @@ import {mixColor} from '@native/components/MusePrimitives';
 import {useTheme} from '@native/theme/ThemeProvider';
 import {fonts} from '@native/theme/tokens';
 import {LookTile} from './SpaceCardTools';
-import {CardFinder,widgetKinds} from './SpaceWidgets';
+import {CardFinder,newWidget,widgetKinds} from './SpaceWidgets';
 
 type Tone=1|2|3|4|5|6|7|8;
 export type AddChoice={kind:BlockKind;data:BlockData;width:BlockWidth;/** The card a mirror shows. */sourceId?:string};
@@ -46,8 +46,8 @@ export function SpaceContentPicker({onPick,onCards}:{onPick:(c:AddChoice)=>void;
  return <View style={{gap:6}}>
   {label('Write & collect')}
   {grid(basics.map(b=>tile(b.id,b.icon,b.tone,b.label,b.detail,()=>onPick(b.make()))))}
-  {label('Widgets · read the cards on this page')}
-  {grid(<>{widgetKinds.map(w=>tile(w.type,w.icon,w.tone as Tone,w.label,w.detail,()=>onPick({kind:'widget',data:{type:w.type},width:w.type==='budget'||w.type==='countdown'?'half':'full'})))}{tile('mirror','link',4,'Mirror a card','Show a card from anywhere',()=>setView('mirror'))}</>)}
+  {label('Widgets')}
+  {grid(<>{widgetKinds.map(w=>tile(w.type,w.icon,w.tone as Tone,w.label,w.detail,()=>onPick({kind:'widget',data:newWidget(w.type),width:w.type==='budget'||w.type==='countdown'||w.type==='connect'?'half':'full'})))}{tile('mirror','link',4,'Mirror a card','Show a card from anywhere',()=>setView('mirror'))}</>)}
   {label('Information cards')}
   {action('cards','layers',5,'Cards','Starter cards, My Cards, favorites and recent.',onCards,true,true)}
  </View>;

@@ -19,6 +19,11 @@ import {pickPrivatePhoto,PrivatePhoto} from './media';
 import {copyList,createList,saveList,saveSection,saveBlock,deleteSection,deleteBlock,updateItem,deleteItem,recordEvent,clearEvent,spacesSnapshot,useSpaces,moveBlockBy,moveSection} from './spacesStore';
 import {SpaceCardEditor} from './SpaceCardEditor';
 import {fonts} from '@native/theme/tokens';
+import {suggestedYear} from '@/lib/lists/starterBuild';
+import type {IconName} from '@native/components/Icon';
+import {SpaceArt,TileGrid} from './SpaceHead';
+import {sceneFor} from './SpaceLook';
+import {YearSetup,makeYearBoard,type BoardChoice} from './SpaceConnect';
 
 export function SpaceEditor({initial,today,onClose,onCreated}:{initial:MuseList|'new';today:string;onClose:()=>void;onCreated:(id:string)=>void}){
  const s=useSpaces(),[title,setTitle]=useState(initial==='new'?'':initial.title),[starter,setStarter]=useState('blank'),[draft,setDraft]=useState(initial==='new'?null:initial),[busy,setBusy]=useState(false),[error,setError]=useState('');const p=useProfile();
@@ -62,36 +67,34 @@ export function BlockEditor({block,onClose}:{block:ListBlock;onClose:()=>void}){
  * own templates after the starters. The name is optional: a blank one takes the starter's title.
  */
 export function NewSpace({today,onClose,onCreated}:{today:string;onClose:()=>void;onCreated:(id:string)=>void}){
- const s=useSpaces(),{theme}=useTheme(),ink=useInk(),c=theme.c,[title,setTitle]=useState(''),[pick,setPick]=useState('starter:checklist'),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const s=useSpaces(),{theme}=useTheme(),ink=useInk(),c=theme.c,[title,setTitle]=useState(''),[pick,setPick]=useState('starter:checklist'),[year,setYear]=useState(String(suggestedYear(today))),[choice,setChoice]=useState<BoardChoice>({kind:'later'}),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const mine=s.lists.filter(l=>l.isTemplate&&!l.archivedAt),win=useWindowDimensions();
- const submit=async()=>{if(busy)return;setBusy(true);setError('');try{const [kind,id]=pick.split(':');const src=mine.find(t=>t.id===id);
-  const made=kind==='template'&&src?await copyList(id!,{title:title.trim()||src.title,isTemplate:false,today}):await createList({starterId:id!,title:title.trim()||undefined,today});
+ const submit=async()=>{if(busy)return;setBusy(true);setError('');try{const [kind,id]=pick.split(':');const src=mine.find(t=>t.id===id);let board:{id:string;name:string}|null=null;
+  if(asks&&badYear){setError('Choose a year first.');return;}
+  // The board is made first; if the space then can't be, the board is still there to connect.
+  if(asks&&choice.kind==='use')board={id:choice.id,name:choice.name};else if(asks&&choice.kind==='new'){const b=await makeYearBoard(Number(year));if(!b){setError('The Vision Board didn’t save. Try again, or choose “Decide later”.');return;}board={id:b.id,name:b.title};setChoice({kind:'use',...board});}
+  const made=kind==='template'&&src?await copyList(id!,{title:title.trim()||src.title,isTemplate:false,today}):await createList({starterId:id!,title:title.trim()||undefined,today,...(asks?{year:Number(year),board}:{})});
   if(typeof made==='string'){onClose();onCreated(made);}else setError('That space didn’t save. Please try again.');}catch{setError('That space didn’t save. Please try again.');}finally{setBusy(false);}};
- const tile=(value:string,label:string,detail:string,mark:string,tone:number,peek?:string)=>{const on=pick===value;return <Pressable key={value} accessibilityRole="radio" accessibilityState={{checked:on}} accessibilityLabel={`${label}. ${detail}`} onPress={()=>setPick(value)}
-  style={{flexDirection:'row',alignItems:'flex-start',gap:12,padding:14,borderRadius:16,borderWidth:1,borderColor:on?c.selectedBorder:c.border,overflow:'hidden',...(on?{shadowColor:c.selectedBorder,shadowOpacity:.35,shadowRadius:12,shadowOffset:{width:0,height:10}}:null)}}>
-  {on&&theme.selected?<LinearGradient colors={theme.selected.colors} locations={theme.selected.locations} start={theme.selected.start} end={theme.selected.end} style={{position:'absolute',inset:0}}/>:null}
-  <View style={{marginTop:1}}><IconTile name={mark} tone={(((tone-1)%8)+8)%8+1 as 1} size={40}/></View>
-  <View style={{flex:1,minWidth:0,gap:4}}>
-   <Text numberOfLines={1} style={{fontFamily:fonts.editorialSemibold??fonts.editorial,fontSize:17.3,lineHeight:20.7,color:ink.text,paddingRight:on?20:0}}>{label}</Text>
-   <Text numberOfLines={2} style={{fontSize:12.5,lineHeight:17.5,color:ink.muted}}>{detail}</Text>
-   {peek?<Text numberOfLines={1} style={{marginTop:2,fontFamily:fonts.uiSemibold,fontSize:10.9,letterSpacing:.2,color:mixColor(c.chart1,.6,ink.muted)}}>{peek}</Text>:null}
-  </View>
-  {on?<View style={{position:'absolute',top:10,right:10,width:18,height:18,borderRadius:9,backgroundColor:c.selectedBorder,alignItems:'center',justifyContent:'center'}}><Icon name="check" size={11} color="#fff" strokeWidth={3}/></View>:null}
- </Pressable>;};
+ const picked=starters.find(x=>`starter:${x.id}`===pick),asks=!!picked?.forYear,badYear=asks&&!(Number(year)>1900&&Number(year)<2200);
+ const tile=(value:string,label:string,detail:string,art:React.ReactNode,mark:React.ReactNode)=>{const on=pick===value;return <Pressable key={value} accessibilityRole="radio" accessibilityState={{checked:on}} accessibilityLabel={`${label}. ${detail}`} onPress={()=>setPick(value)} style={{flex:1,borderRadius:16,borderWidth:on?2:1,borderColor:on?c.selectedBorder:c.border,overflow:'hidden',backgroundColor:c.surface}}>
+  <View style={{width:'100%',aspectRatio:2.1,overflow:'hidden'}}>{art}</View><View style={{position:'absolute',top:8,left:8,width:30,height:30,borderRadius:9,alignItems:'center',justifyContent:'center',backgroundColor:'rgba(16,9,22,.5)'}}>{mark}</View>
+  <View style={{padding:10,gap:3}}><Text numberOfLines={1} style={{fontFamily:fonts.editorialSemibold,fontSize:15.4,lineHeight:19,color:c.text}}>{label}</Text><Text numberOfLines={2} style={{fontFamily:fonts.ui,fontSize:12,lineHeight:16,color:c.muted}}>{detail}</Text></View>
+  {on?<View style={{position:'absolute',top:8,right:8,width:22,height:22,borderRadius:11,backgroundColor:c.selectedBorder,alignItems:'center',justifyContent:'center'}}><Icon name="check" size={12} color="#fff" strokeWidth={3}/></View>:null}</Pressable>;};
  return <Sheet visible title="New space" onClose={onClose}>
   <View style={{gap:10}}>
    <Text style={{fontFamily:fonts.uiMedium,fontSize:13,color:ink.text}}>Name</Text>
-   <TextInput accessibilityLabel="Name" value={title} onChangeText={setTitle} maxLength={120} placeholder="Japan 2027, Apartment glow-up, Groceries…" placeholderTextColor={ink.muted}
+   <TextInput accessibilityLabel="Name" value={title} onChangeText={setTitle} maxLength={120} placeholder={asks?`${year}: The Year Ahead`:"Japan 2027, Apartment glow-up, Groceries…"} placeholderTextColor={ink.muted}
     style={{minHeight:46,paddingHorizontal:14,borderWidth:1.5,borderColor:c.border,borderRadius:14,backgroundColor:c.surfaceControl??c.surface,fontFamily:fonts.ui,fontSize:16,color:ink.text}}/>
    <Text style={{fontFamily:fonts.uiMedium,fontSize:13,color:ink.text}}>Start from</Text>
    <ScrollView style={{maxHeight:Math.max(240,Math.min(470,win.height*.85-260))}} contentContainerStyle={{gap:10,padding:2}} nestedScrollEnabled>
-    {starters.map(st=>tile(`starter:${st.id}`,st.id==='blank'?'Blank space':st.title,st.description,st.mark,st.tone,st.sections.length?st.sections.map(x=>x.title).slice(0,5).join(' · ')+(st.sections.length>5?' …':''):undefined))}
-    {mine.map(t=>tile(`template:${t.id}`,t.title,'Your template','bookmark',3))}
+    <TileGrid cols={2} gap={10} label="Start from">{[...starters.map(st=>tile(`starter:${st.id}`,st.id==='blank'?'Blank space':st.title,st.description,<SpaceArt scene={st.scene??'space'} seed={st.id} accent={st.accent} paint={st.paint}/>,st.icon?<Text style={{fontSize:16,lineHeight:21}}>{st.icon}</Text>:<Icon name={st.mark as IconName} size={15} color="#fff"/>)),
+     ...mine.map(t=>tile(`template:${t.id}`,t.title,'Your template',<SpaceArt cover={t.cover} scene={sceneFor(t,s.blocks.filter(b=>b.listId===t.id))} seed={t.id} accent={t.accent} paint={t.paint}/>,t.icon?<Text style={{fontSize:16,lineHeight:21}}>{t.icon}</Text>:<Icon name="bookmark" size={15} color="#fff"/>))]}</TileGrid>
    </ScrollView>
+   {asks?<YearSetup year={year} onYear={setYear} choice={choice} onChoice={setChoice}/>:null}
    <Text variant="meta" tone="muted">Everything can be added, renamed, rearranged or removed afterwards.</Text>
    {error||s.error?<Text variant="meta" tone="urgency" accessibilityRole="alert">{error||s.error}</Text>:null}
    <View style={{flexDirection:'row',flexWrap:'wrap',gap:8,marginTop:4}}>
-    <MuseButton label={busy?'Creating…':'Create space'} disabled={busy||s.busy} onPress={()=>void submit()}/>
+    <MuseButton label={busy?'Creating…':'Create space'} disabled={busy||s.busy||badYear} onPress={()=>void submit()}/>
     <Pressable accessibilityRole="button" onPress={onClose} style={{minHeight:44,paddingHorizontal:14,justifyContent:'center',borderRadius:12}}><Text style={{fontFamily:fonts.uiMedium,fontSize:14,color:ink.text}}>Cancel</Text></Pressable>
    </View>
   </View>

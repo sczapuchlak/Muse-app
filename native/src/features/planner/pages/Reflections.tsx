@@ -22,6 +22,8 @@ import { fonts } from '@native/theme/tokens';
 import { useBoardImage } from '@native/features/envision/vision/BoardPreview';
 import { go } from '@native/features/envision/compass/stories/parts';
 import { AddItem, Confirm, IconBtn, Kicker, PageToolbar, Pill, Quiet } from './kit';
+import { useFocusEffect } from 'expo-router';
+import { previewReviews } from '../weeklyReviews';
 import { previewAreas, previewRatings, previewReview } from './preview-data';
 import { useAddPhotos } from '@native/features/private-images/useAddPhotos';
 import { removePrivateImages } from '@native/features/private-images/pickPrivateImages';
@@ -38,7 +40,7 @@ const isPeriod = (v: unknown): v is ReflectionPeriod => periods.some((p) => p.id
 const fmtShort = (d: string) => new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`));
 
 // Preview keeps every write in memory.
-const reviews = new Map<string, Review | null>();
+const reviews = previewReviews;
 let areasMem: LifeArea[] | null = null;
 const ratingsMem = new Map<string, LifeRating[]>();
 const api = {
@@ -92,6 +94,9 @@ function PeriodBook({ period, start: periodStart, end, today }: { period: Reflec
   useEffect(() => { let live = true;
     api.read(period, periodStart).then((r) => { if (live) { saved.current = r; setReview(r); } }).catch((e) => { if (live) { setReview(null); setError(e instanceof Error ? e.message : 'Reflections couldn’t load.'); } });
     return () => { live = false; }; }, [period, periodStart]);
+  // Coming back to an open page: pick up what a Space's Weekly highlights wrote meanwhile, unless something here is still unsaved.
+  const looked = useRef(false);
+  useFocusEffect(useCallback(() => { if (!looked.current) { looked.current = true; return; } let live = true; void queue.current.then(() => api.read(period, periodStart)).then((r) => { if (live && r && !timer.current && !pending.current && r.revision > (saved.current?.revision ?? -1)) { saved.current = r; setReview(r); } }).catch(() => undefined); return () => { live = false; }; }, [period, periodStart]));
 
   const persist = useCallback((next: Review) => { queue.current = queue.current.then(async () => { setStatus('Saving…');
     try { const out = await api.save({ ...next, revision: saved.current?.revision ?? 0 }); saved.current = out; setReview((c) => c && c.id === out.id ? { ...c, revision: out.revision } : c); setStatus('Saved'); }

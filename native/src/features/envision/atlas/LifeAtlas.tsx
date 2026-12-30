@@ -47,7 +47,7 @@ const longDate = (d: string) => new Intl.DateTimeFormat('en-US', { month: 'long'
  * Undated) is a lens over the same records; the ten Life Areas hold the actual aspirations, each expandable in place;
  * Design My Year is a guided editor for the same Atlas. Connected progress is read from its owner, never copied.
  */
-export function LifeAtlas({ today, openInsights, onOpenStory,focusAreaId,onFocusArea }: { today: string; /** Level 10 Insights open on this year (coming back to it). */ openInsights?: number | null; focusAreaId?:string;onFocusArea?:(y:number)=>void; onOpenStory?: (kind: 'chapter' | 'experience', id: string | null) => void }) {
+export function LifeAtlas({ today, openInsights, openAspiration, openYear, onOpenStory,focusAreaId,onFocusArea }: { today: string; /** A link to one aspiration, or to a year (from a Space). */ openAspiration?: string; openYear?: number; /** Level 10 Insights open on this year (coming back to it). */ openInsights?: number | null; focusAreaId?:string;onFocusArea?:(y:number)=>void; onOpenStory?: (kind: 'chapter' | 'experience', id: string | null) => void }) {
   const s = useAtlas();
   const { view: ritualView, sources } = useRitualView();
   const ritualState = ritualView.state;
@@ -70,6 +70,8 @@ export function LifeAtlas({ today, openInsights, onOpenStory,focusAreaId,onFocus
   const [insightsYear, setInsightsYear] = useState<number | null>(openInsights ?? null);
   useEffect(() => { if (lens || !s.atlasLoaded||focusAreaId) return; setLensState(keptLens ?? { kind: 'year', year: Number(today.slice(0, 4)) }); }, [lens, today, s.atlasLoaded,focusAreaId]);
   const setLens = (l: Lens) => { setLensState(l); setQuarter(null); keptLens = l; };
+  useEffect(() => { if (openYear) setLens({ kind: 'year', year: openYear }); }, [openYear]);
+  useEffect(() => { if (openAspiration) setOpenId(openAspiration); }, [openAspiration]);
 
   const focusedArea=useRef(''),activatedArea=useRef('');
   useEffect(()=>{if(!focusAreaId){activatedArea.current='';focusedArea.current='';return;}if(!s.atlasLoaded||activatedArea.current===focusAreaId)return;focusedArea.current='';activatedArea.current=focusAreaId;const area=s.areas.find(a=>a.id===focusAreaId&&!a.archived);if(!area){setNotice('This Life Area is no longer available.');return;}setLensState({kind:'all'});setSearch('');setStatusFilter('all');setQuarter(null);setOpenedEmpty(ids=>ids.includes(focusAreaId)?ids:[...ids,focusAreaId]);},[focusAreaId,s.atlasLoaded,s.areas]);

@@ -1,4 +1,7 @@
 import React,{useId} from 'react';
+import {Image} from 'expo-image';
+import {artFocus,isArt} from '@/lib/lists/art';
+import {artFiles} from './spaceArt';
 import Svg,{Defs,LinearGradient,RadialGradient,Stop,Rect,Circle,Path,G} from 'react-native-svg';
 import {useTheme} from '@native/theme/ThemeProvider';
 import {mixColor} from '@native/components/MusePrimitives';
@@ -17,7 +20,12 @@ function hill(y: number, amp: number, phase: number) {
  * the space's own colours: a rich sky, a glowing sun (or moon), three rolling hills in deepening tones, and one detail
  * for its kind. Seeded by the space id so no two are the same. Decorative; the card's words carry the meaning.
  */
-export function SpaceScene({ kind, seed,colors,height=110 }: { kind: string; seed: string;colors:[string,string,...string[]];height?:number }) {
+export function SpaceScene(props: { kind: string; seed: string;colors:[string,string,...string[]];height?:number|`${number}%`;/** The full-size picture, for headers. */wide?:boolean }) {
+  // A bundled picture (lib/lists/art.ts) keeps its own colours; every other scene is drawn in the space's.
+  if(isArt(props.kind)&&artFiles[props.kind])return <Image source={artFiles[props.kind][props.wide?'wide':'small']} contentFit="cover" contentPosition={{left:'50%',top:`${artFocus(props.kind)}%`}} style={{width:'100%',height:props.height??110}} accessible={false}/>;
+  return <DrawnScene {...props}/>;
+}
+function DrawnScene({ kind, seed,colors,height=110 }: { kind: string; seed: string;colors:[string,string,...string[]];height?:number|`${number}%` }) {
   const {theme}=useTheme(),[a,b]=colors;
   const id = useId().replace(/:/g, ""), h = hash(seed), sunX = 70 + (h % 260), sunY = 30 + (h >> 4) % 14, p = (h >> 8) % 2;
   return <Svg width="100%" height={height} viewBox="0 0 400 120" preserveAspectRatio="xMidYMid slice" pointerEvents="none">
