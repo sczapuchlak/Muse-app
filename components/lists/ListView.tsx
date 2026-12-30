@@ -459,7 +459,7 @@ function BlockItem({ ctx, block, span, items, first, last, number }: { ctx: RowC
       <QuickAdd listId={ctx.list.id} sectionId={block.sectionId} blockId={block.id} pageId={ctx.pageId} />
     </div>;
   } else if (block.kind === "note") body = <SpaceNote data={block.data as NoteData} editing={editing} label={`Note in ${ctx.list.title}`} onEditing={setEditing} onSave={save} />;
-  else if (block.kind === "card") body = <SpaceCard blockId={block.id} data={block.data as CardData} editing={editing} number={number} onEditing={setEditing} onSave={save} />;
+  else if (block.kind === "card") body = <SpaceCard blockId={block.id} data={block.data as CardData} editing={editing} number={number} spaceStyle={spaceVars(ctx.list)} onEditing={setEditing} onSave={save} />;
   else if (block.kind === "images") body = <ImagesBlock blockId={block.id} data={block.data as ImagesData} editing={editing} onEditing={setEditing} onSave={save} />;
   else if (block.kind === "link") body = <LinkBlock key={editing ? "e" : "r"} blockId={block.id} data={block.data as LinkData} editing={editing} onEditing={setEditing} onSave={save} />;
   else if (block.kind === "heading") body = <HeadingBlock key={editing ? "e" : "r"} data={block.data as HeadingData} editing={editing} onEditing={setEditing} onSave={save} />;

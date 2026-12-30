@@ -21,7 +21,11 @@ test('Spaces links: only http(s) ever becomes clickable; bare addresses become h
 test('Spaces cards: presets only choose starting fields; any stored shape reads safely',()=>{
  const c=B.newCard('flight');assert.ok(c.fields.some(f=>f.id==='from')&&c.fields.every(f=>f.value===''));assert.ok(B.cardIsEmpty(c));
  const odd=B.normalizeData('card',{preset:'nope',fields:[{id:'x',label:'',type:'weird',value:7},{nolabel:true}]});
- assert.equal(odd.preset,'info');assert.equal(odd.fields.length,1);assert.equal(odd.fields[0].type,'text');assert.equal(odd.fields[0].label,'Detail');
+ assert.equal(odd.preset,'info');assert.equal(odd.fields.length,1);assert.equal(odd.fields[0].label,'Detail');
+ // A field type from a newer Muse is kept (so re-saving here doesn't erase it); anything malformed still reads as text.
+ assert.equal(odd.fields[0].type,'weird');assert.equal(B.normalizeData('card',{fields:[{id:'y',label:'Y',type:'<b>'}]}).fields[0].type,'text');
+ const rich=B.normalizeData('card',{title:'T',fields:[],future:1,parts:[{id:'t',kind:'table',columns:[{id:'a',label:'A'}],rows:[{id:'r',cells:{a:'1',zz:'gone'}}]},{id:'c',kind:'checklist',items:[{id:'i',text:'x',done:true}]},{id:'n',kind:'sticker',x:1},{kind:'table'}]});
+ assert.equal(rich.future,1);assert.deepEqual(rich.parts.map(p=>p.kind),['table','checklist','sticker']);assert.deepEqual(rich.parts[0].rows[0].cells,{a:'1'});assert.ok(!B.cardIsEmpty({...rich,title:''}));
  assert.equal(B.clock('15:15'),'3:15 PM');assert.ok(B.nextDay('15:15','11:10'));assert.equal(B.nightsBetween('2027-10-11','2027-10-13'),2);
  const costs=B.cardCosts([block('a',{kind:'card',data:{preset:'flight',title:'',fields:[{id:'cost',type:'money',value:'612.40'}]}}),block('b',{kind:'card',data:{preset:'stay',title:'',fields:[{id:'cost',type:'money',value:'$88.50'}]}})]);
  assert.equal(Math.round(costs.total*100),70090);assert.equal(costs.count,2);
