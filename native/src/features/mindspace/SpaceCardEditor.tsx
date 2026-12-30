@@ -1,8 +1,8 @@
 import React,{useState} from 'react';
 import {Pressable,TextInput,View} from 'react-native';
-import {BLOCK_LIMITS,PREVIEW_MAX,cardDisplays,cardIcons,cardIsEmpty,placeholderFor,presetOf,type CardData,type CardDisplay,type CardField,type CardFieldType} from '@/lib/lists/blocks';
+import {BLOCK_LIMITS,PREVIEW_MAX,cardDisplays,cardIsEmpty,fieldRoles,headStyles,placeholderFor,presetOf,roleOf,type CardData,type CardDisplay,type CardField,type CardFieldType} from '@/lib/lists/blocks';
 import {Text} from '@native/components/Text';
-import {Icon,IconTile,type IconName} from '@native/components/Icon';
+import {Icon,type IconName} from '@native/components/Icon';
 import {ChoiceMenu,MuseButton,mixColor} from '@native/components/MusePrimitives';
 import {MuseSegmented} from '@native/components/MuseSegmented';
 import {DateField} from '@native/components/DateField';
@@ -10,10 +10,13 @@ import {useTheme} from '@native/theme/ThemeProvider';
 import {fonts} from '@native/theme/tokens';
 import {PrivatePhoto} from './media';
 import {AppearanceEditor,LookTile,SaveTemplateButton} from './SpaceCardTools';
-import {SpaceInformation} from './SpaceInformation';
+import {SpaceInformation,StatusChip,tagsOf} from './SpaceInformation';
+import {HeaderOptions} from './SpaceTile';
+import {CardPartsEditor} from './SpaceCardParts';
+import {isCostField,isPrivateField} from '@/lib/lists/share';
+import {PaintPicker} from '@native/features/futurelog/marks';
 
-const fieldTypes:{id:CardFieldType;label:string}[]=[{id:'text',label:'Text'},{id:'longtext',label:'Long text'},{id:'date',label:'Date'},{id:'time',label:'Time'},{id:'number',label:'Number'},{id:'money',label:'Amount'},{id:'url',label:'Link'},{id:'choice',label:'Status'},{id:'checkbox',label:'Checkbox'}];
-type Tone=1|2|3|4|5|6|7|8;
+const fieldTypes:{id:CardFieldType;label:string}[]=[{id:'text',label:'Text'},{id:'longtext',label:'Long text'},{id:'date',label:'Date'},{id:'time',label:'Time'},{id:'number',label:'Number'},{id:'money',label:'Amount'},{id:'url',label:'Link'},{id:'choice',label:'Status'},{id:'checkbox',label:'Checkbox'},{id:'rating',label:'Rating'},{id:'tags',label:'Tags'},{id:'location',label:'Location'},{id:'phone',label:'Phone'},{id:'email',label:'Email'}];
 
 /**
  * CardEditor (components/lists/SpaceCards.tsx) in Production's order: the card's mark and kind, a live Preview, the
@@ -22,7 +25,7 @@ type Tone=1|2|3|4|5|6|7|8;
  */
 export function SpaceCardEditor({data,onChange,onPhoto,busy}:{data:CardData;onChange:(next:CardData)=>void;onPhoto:()=>void;busy:boolean}){
  const {theme}=useTheme(),c=theme.c,p=presetOf(data.preset);
- const [picking,setPicking]=useState(false),[adding,setAdding]=useState({label:'',type:'text' as CardFieldType});
+ const [colouring,setColouring]=useState<string|null>(null),[tagging,setTagging]=useState<Record<string,string>>({}),[adding,setAdding]=useState({label:'',type:'text' as CardFieldType});
  const preview=data.preview??[],byId=new Map(data.fields.map(f=>[f.id,f]));
  const set=(patch:Partial<CardData>)=>onChange({...data,...patch});
  const setField=(id:string,patch:Partial<CardField>)=>set({fields:data.fields.map(f=>f.id===id?{...f,...patch}:f)});
@@ -30,7 +33,7 @@ export function SpaceCardEditor({data,onChange,onPhoto,busy}:{data:CardData;onCh
  const togglePreview=(id:string)=>{const next=preview.includes(id)?preview.filter(x=>x!==id):preview.length>=PREVIEW_MAX?preview:[...preview,id];set({preview:next.length?next:undefined});};
  const addField=()=>{const label=adding.label.trim();if(!label||data.fields.length>=BLOCK_LIMITS.fields)return;
   const base=label.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30)||'field',id=data.fields.some(f=>f.id===base)?`${base}-${Date.now().toString(36).slice(-4)}`:base;
-  set({fields:[...data.fields,{id,label:label.slice(0,BLOCK_LIMITS.fieldLabel),type:adding.type,value:'',...(adding.type==='choice'?{options:['To do','Done']}:{})}]});setAdding({label:'',type:'text'});};
+  set({fields:[...data.fields,{id,label:label.slice(0,BLOCK_LIMITS.fieldLabel),type:adding.type,value:'',...(adding.type==='choice'?{options:['To do','Done']}:adding.type==='tags'?{options:[]}:{})}]});setAdding({label:'',type:'text'});};
  const icon=data.icon??p.icon;
  const lbl=(t:string,small?:string)=><Text style={{fontFamily:fonts.ui,fontSize:12.48,color:c.muted}}>{t}{small?<Text style={{fontSize:11,color:c.muted}}>  {small}</Text>:null}</Text>;
  const input={minHeight:38,paddingHorizontal:10,paddingVertical:8,borderRadius:10,borderWidth:1,borderColor:c.border,backgroundColor:c.surfaceControl,fontFamily:fonts.ui,fontSize:14,color:c.text} as const;
@@ -38,20 +41,23 @@ export function SpaceCardEditor({data,onChange,onPhoto,busy}:{data:CardData;onCh
   style={({pressed})=>({width:30,height:30,borderRadius:8,alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:opts.on?c.selectedBorder:'transparent',backgroundColor:opts.on?mixColor(c.primary,.12):pressed?c.washSecondary:'transparent',opacity:opts.disabled?.35:1})}>
   <View style={opts.rotate?{transform:[{rotate:`${opts.rotate}deg`}]}:undefined}><Icon name={name} size={13} color={opts.on?c.selectedText:c.muted}/></View></Pressable>;
 
+ // What a field is for (widgets read it), and whether shared links may show it (FieldMeta).
+ const meta=(f:CardField)=>{const inferred=roleOf(f),hidden=isPrivateField(f);return <View style={{flexDirection:'row',alignItems:'center',gap:8}}>
+  <ChoiceMenu variant="tool" label={`What ${f.label} is used for`} value={f.role??''} options={[{id:'',label:inferred?`Automatic (${fieldRoles.find(r=>r.id===inferred)!.label})`:'Nothing special'},...fieldRoles.map(r=>({id:r.id as string,label:`${r.label} · ${r.detail}`}))]} onSelect={v=>setField(f.id,{role:(v||undefined) as CardField['role']})} style={{flex:1}}/>
+  <Pressable accessibilityRole="switch" accessibilityLabel={`${f.label} is private`} accessibilityState={{checked:hidden}} accessibilityHint={hidden?'Hidden from shared links':isCostField(f)?'On shared links only when you include costs':'Shown on shared links'} hitSlop={6} onPress={()=>setField(f.id,{sensitive:!hidden})} style={{flexDirection:'row',alignItems:'center',gap:5,minHeight:34}}><Icon name={hidden?'eye-off':'eye'} size={13} color={c.muted}/><Text style={{fontFamily:fonts.uiSemibold,fontSize:12,color:hidden?c.text:c.muted}}>{hidden?'Private':'Shareable'}</Text></Pressable></View>;};
+ const colours=(f:CardField)=>{const open=colouring?.startsWith(`${f.id}:`)?colouring.slice(f.id.length+1):null;return <View style={{gap:6}}><View style={{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:6}}>{lbl('Colours')}{(f.options??[]).map(o=><Pressable key={o} accessibilityRole="button" accessibilityLabel={`Colour for ${o}`} accessibilityState={{expanded:open===o}} hitSlop={5} onPress={()=>setColouring(open===o?null:`${f.id}:${o}`)}><StatusChip f={f} value={o}/></Pressable>)}</View>
+  {open?<><PaintPicker label={`Colour for ${open}`} value={f.colors?.[open]??{kind:'solid',color:'primary'}} onChange={p=>setField(f.id,{colors:{...f.colors,[open]:p}})}/>{f.colors?.[open]?<MuseButton height={34} label="Use the theme colour" onPress={()=>{const next={...f.colors};delete next[open];setField(f.id,{colors:Object.keys(next).length?next:undefined});}} style={{alignSelf:'flex-start'}}/>:null}</>:null}</View>;};
+ const tags=(f:CardField)=>{const mine=tagsOf(f.value),add=(t:string)=>{const v=t.replace(/,/g,'').trim().slice(0,40);setTagging(x=>({...x,[f.id]:''}));if(v&&!mine.includes(v))setField(f.id,{value:[...mine,v].join(', ')});};return <View style={{gap:6}}>
+  {mine.length?<View style={{flexDirection:'row',flexWrap:'wrap',gap:6}}>{mine.map(t=><Pressable key={t} accessibilityRole="button" accessibilityLabel={`Remove ${t}`} hitSlop={5} onPress={()=>setField(f.id,{value:mine.filter(x=>x!==t).join(', ')})} style={{flexDirection:'row',alignItems:'center',gap:2}}><StatusChip f={f} value={t}/><Icon name="close" size={10} color={c.muted}/></Pressable>)}</View>:null}
+  <TextInput accessibilityLabel={`Add a tag to ${f.label}`} value={tagging[f.id]??''} placeholder="Add a tag" placeholderTextColor={c.muted} returnKeyType="done" onChangeText={t=>t.endsWith(',')?add(t):setTagging(x=>({...x,[f.id]:t}))} onSubmitEditing={()=>add(tagging[f.id]??'')} onBlur={()=>add(tagging[f.id]??'')} style={input}/>
+  <View style={{flexDirection:'row',flexWrap:'wrap',gap:12}}>{(f.options??[]).filter(o=>!mine.includes(o)).slice(0,8).map(o=><Text key={o} accessibilityRole="button" onPress={()=>add(o)} style={{fontFamily:fonts.uiSemibold,fontSize:13,color:c.link}}>+ {o}</Text>)}</View></View>;};
+
  return <View style={{gap:12}}>
   <View style={{flexDirection:'row',alignItems:'center',gap:10}}>{icon==='none'?null:<LookTile look={data.look} icon={icon} tone={p.tone} size={30}/>}<Text style={{fontFamily:fonts.uiExtraBold,fontSize:10.24,letterSpacing:1.33,textTransform:'uppercase',color:c.muted}}>{data.template?.name||p.label}</Text></View>
   {!cardIsEmpty(data)?<View style={{gap:4}}>{lbl('Preview')}<View pointerEvents="none"><SpaceInformation data={data} onEdit={()=>{}}/></View></View>:null}
   <View style={{gap:4}}>{lbl(p.titleLabel)}<TextInput accessibilityLabel={p.titleLabel} value={data.title} maxLength={BLOCK_LIMITS.title} placeholder={p.titlePlaceholder} placeholderTextColor={c.muted} onChangeText={title=>set({title})} style={input}/></View>
   <View style={{gap:4}}>{lbl('Shows as')}<MuseSegmented label="Shows as" value={data.display??'card'} options={cardDisplays.map(d=>({id:d.id,label:d.label}))} onChange={(d:CardDisplay)=>set({display:d==='card'?undefined:d})}/></View>
-  <View style={{gap:6}}>{lbl('Icon')}
-   <View style={{flexDirection:'row',alignItems:'center',gap:8,flexWrap:'wrap'}}>
-    <Pressable accessibilityRole="button" accessibilityLabel="Choose a Muse icon" accessibilityState={{expanded:picking}} onPress={()=>setPicking(!picking)} style={{flexDirection:'row',alignItems:'center',gap:6,minHeight:40,paddingHorizontal:8,borderRadius:12,borderWidth:1,borderColor:picking?c.selectedBorder:c.border,backgroundColor:c.surfaceControl}}>
-     {icon==='none'?<Text style={{fontFamily:fonts.ui,fontSize:13,color:c.muted}}>None</Text>:<LookTile look={data.look} icon={icon} tone={3} size={26}/>}<Icon name="chevron" size={12} color={c.muted}/></Pressable>
-    <TextInput accessibilityLabel="Use an emoji" placeholder="😊 Emoji" placeholderTextColor={c.muted} value={/^[a-z-]+$/.test(icon)?'':icon} maxLength={8} onChangeText={t=>{const e=t.trim();if(e)set({icon:e});}} style={[input,{width:96,textAlign:'center'}]}/>
-    <Pressable accessibilityRole="button" accessibilityState={{selected:icon==='none'}} onPress={()=>set({icon:'none'})} hitSlop={6}><Text style={{fontFamily:fonts.uiSemibold,fontSize:13,color:c.link}}>No icon</Text></Pressable>
-   </View>
-   {picking?<View accessibilityRole="radiogroup" accessibilityLabel="Icons" style={{flexDirection:'row',flexWrap:'wrap',gap:6}}>{cardIcons.map((i,k)=><Pressable key={i} accessibilityRole="radio" accessibilityLabel={i} accessibilityState={{selected:icon===i}} onPress={()=>{set({icon:i});setPicking(false);}} style={{padding:4,borderRadius:10,borderWidth:1,borderColor:icon===i?c.selectedBorder:'transparent'}}><IconTile name={i as IconName} size={26} tone={((k%8)+1) as Tone}/></Pressable>)}</View>:null}
-  </View>
+  <View style={{gap:6}}>{lbl('Header and icon')}<HeaderOptions value={{icon:data.icon,head:data.head}} glyph={p.icon} styles={headStyles.filter(h=>h.id!=='none')} closed onChange={set}/></View>
   <AppearanceEditor look={data.look} onChange={look=>set({look})}/>
   <View style={{gap:4}}>{lbl('Right of the title')}<ChoiceMenu variant="tool" label="Right of the title" value={data.aside??''} options={[{id:'',label:'Nothing'},...data.fields.filter(f=>f.type!=='longtext').map(f=>({id:f.id,label:f.label}))]} onSelect={v=>set({aside:v||undefined})}/></View>
 
@@ -68,11 +74,15 @@ export function SpaceCardEditor({data,onChange,onPhoto,busy}:{data:CardData;onCh
      {mini('arrow',`Move ${f.label} down`,()=>set({fields:swap(data.fields,i,i+1)}),{disabled:i===data.fields.length-1,rotate:90})}
      {mini('close',`Remove the ${f.label} field`,()=>set({fields:data.fields.filter(x=>x.id!==f.id),preview:preview.filter(x=>x!==f.id).length?preview.filter(x=>x!==f.id):undefined}))}
     </View>
-    {f.type==='choice'?<TextInput accessibilityLabel={`Choices for ${f.label}`} placeholder="Choices, comma separated" placeholderTextColor={c.muted} value={(f.options??[]).join(', ')} onChangeText={t=>setField(f.id,{options:t.split(',').map(o=>o.trim()).filter(Boolean).slice(0,12)})} style={input}/>:null}
+    {meta(f)}
+    {f.type==='choice'||f.type==='tags'?<TextInput accessibilityLabel={`Choices for ${f.label}`} placeholder={f.type==='tags'?'Suggested tags, comma separated':'Choices, comma separated'} placeholderTextColor={c.muted} defaultValue={(f.options??[]).join(', ')} onEndEditing={e=>setField(f.id,{options:e.nativeEvent.text.split(',').map(o=>o.trim()).filter(Boolean).slice(0,24)})} style={input}/>:null}
+    {(f.type==='choice'||f.type==='tags')&&f.options?.length?colours(f):null}
     {f.type==='checkbox'?<Pressable accessibilityRole="checkbox" accessibilityState={{checked:f.value==='true'}} onPress={()=>setField(f.id,{value:f.value==='true'?'':'true'})} style={{flexDirection:'row',alignItems:'center',gap:10,minHeight:32}}><View style={{width:18,height:18,borderRadius:4,borderWidth:1.5,borderColor:f.value==='true'?c.primary:mixColor(c.text,.35),backgroundColor:f.value==='true'?c.primary:'transparent',alignItems:'center',justifyContent:'center'}}>{f.value==='true'?<Icon name="check" size={12} color="#fff" strokeWidth={2.6}/>:null}</View><Text style={{fontFamily:fonts.ui,fontSize:14,color:c.text}}>{f.label}</Text></Pressable>
+     :f.type==='rating'?<View accessibilityRole="radiogroup" accessibilityLabel={f.label} style={{flexDirection:'row',gap:2}}>{[1,2,3,4,5].map(n=><Pressable key={n} accessibilityRole="radio" accessibilityLabel={`${n} of 5`} accessibilityState={{checked:Number(f.value)===n}} onPress={()=>setField(f.id,{value:Number(f.value)===n?'':String(n)})} style={{width:40,height:40,alignItems:'center',justifyContent:'center'}}><Text style={{fontSize:22,lineHeight:27,color:Number(f.value)>=n?c.primary:mixColor(c.muted,.5)}}>★</Text></Pressable>)}</View>
+     :f.type==='tags'?tags(f)
      :f.type==='date'?<DateField label={f.label} hideLabel optional value={f.value||undefined} onChange={d=>setField(f.id,{value:d??''})}/>
      :f.type==='choice'?<ChoiceMenu variant="tool" label={f.label} value={f.value} options={[{id:'',label:'Not set'},...(f.options??[]).map(o=>({id:o,label:o}))]} onSelect={value=>setField(f.id,{value})}/>
-     :<TextInput accessibilityLabel={f.label} value={f.value} multiline={f.type==='longtext'} maxLength={f.type==='longtext'?BLOCK_LIMITS.longValue:BLOCK_LIMITS.fieldValue} keyboardType={f.type==='number'||f.type==='money'?'decimal-pad':f.type==='url'?'url':'default'} autoCapitalize={f.type==='url'?'none':'sentences'}
+     :<TextInput accessibilityLabel={f.label} value={f.value} multiline={f.type==='longtext'} maxLength={f.type==='longtext'?BLOCK_LIMITS.longValue:BLOCK_LIMITS.fieldValue} keyboardType={f.type==='number'||f.type==='money'?'decimal-pad':f.type==='url'?'url':f.type==='phone'?'phone-pad':f.type==='email'?'email-address':'default'} autoCapitalize={f.type==='url'||f.type==='email'?'none':'sentences'}
        placeholder={placeholderFor(data.preset,f.id)??(f.type==='money'?'0.00':f.type==='url'?'https://…':f.type==='time'?'09:30':'')} placeholderTextColor={c.muted} onChangeText={value=>setField(f.id,{value})} style={[input,f.type==='longtext'?{minHeight:72,textAlignVertical:'top'}:null]}/>}
    </View>)}
    {data.fields.length<BLOCK_LIMITS.fields?<View style={{gap:6}}>
@@ -90,6 +100,8 @@ export function SpaceCardEditor({data,onChange,onPhoto,busy}:{data:CardData;onCh
      {mini('arrow',`Move ${byId.get(id)?.label} later in the preview`,()=>set({preview:swap(preview,i,i+1)}),{disabled:i===preview.length-1})}</View>)}</View>:null}
    </View>
   </View>
+
+  <View style={{gap:6}}>{lbl('Content','below the fields')}<CardPartsEditor accent={c.primary} parts={data.parts??[]} onChange={update=>{const parts=update(data.parts??[]);set({parts:parts.length?parts:undefined});}}/></View>
 
   <View style={{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:8}}>
    {data.image?<><View style={{width:64,borderRadius:10,overflow:'hidden'}}><PrivatePhoto path={data.image.path} height={48}/></View><MuseButton accessibilityLabel="Remove photo" onPress={()=>set({image:undefined})}><Icon name="close" size={13} color={c.text}/><Text style={{fontFamily:fonts.uiMedium,fontSize:12.8,color:c.text}}>Remove photo</Text></MuseButton></>

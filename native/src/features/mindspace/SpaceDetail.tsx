@@ -6,9 +6,9 @@ import {LinearGradient} from 'expo-linear-gradient';
 import Svg,{Defs,RadialGradient,Rect,Stop} from 'react-native-svg';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {areaView} from '@/lib/lists/areas';
-import {isDone,listAccents,progress,type ListSection,type ListItem} from '@/lib/lists/model';
+import {isDone,listAccents,pageDepth,PAGE_DEPTH,progress,type ListSection,type ListItem} from '@/lib/lists/model';
 import {OverflowMenu,type OverflowAction} from '@native/components/OverflowMenu';
-import {cardCosts,money,newCard,presetOf,safeHref,sectionGlyph,docText,type CardData,type ListBlock,type BlockKind} from '@/lib/lists/blocks';
+import {cardCosts,money,newCard,presetOf,safeHref,sectionGlyph,docText,headStyles,type CardData,type ListBlock,type BlockKind,type WidgetData} from '@/lib/lists/blocks';
 import {frequencyGroups,itemGroups,itemSorts,sortItems,type ItemGroup,type ItemSort} from '@/lib/lists/order';
 import {itemHistory,periodFor,plannedOn,scheduleState} from '@/lib/lists/schedule';
 import {shiftDate} from '@/lib/dates';
@@ -17,7 +17,7 @@ import {effectiveEvents,linkedTask,toggleViaPlanner} from '@/components/lists/ta
 import {Screen,Sheet} from '@native/components/Screen';
 import {Divider} from '@native/components/Surfaces';
 import {Text} from '@native/components/Text';
-import {Icon,IconTile} from '@native/components/Icon';
+import {Icon,IconTile,type IconName} from '@native/components/Icon';
 import {ChoiceMenu,MuseButton,mixColor} from '@native/components/MusePrimitives';
 import {Empty,ErrorState,Loading} from '@native/components/Feedback';
 import {useToday} from '@native/data/hooks';
@@ -34,7 +34,15 @@ import {SpaceContentPicker} from './SpaceContentPicker';
 import {PrivatePhoto} from './media';
 import {BlockEditor,SectionEditor,SpaceEditor,SpaceItemEditor} from './SpacesForms';
 import {SaveTemplateButton,TemplateManager} from './SpaceCardTools';
-import {addItem,copyList,deleteList,deleteSection,loadSpaces,moveList,moveSection,saveBlock,saveList,saveSection,deleteBlock,duplicateBlock,duplicateSection,moveBlockBy,moveBlockTo,removeEvent,toggleItem,useSpaces} from './spacesStore';
+import {MirrorBlock,MirrorDialog,MirrorNote,WidgetBlock,kindOf,openSpace} from './SpaceWidgets';
+import {PageHero,PageTree,SpaceCrumbs,SubpageCards} from './SpacePages';
+import {HeaderOptions,TileHead,type HeadChoice} from './SpaceTile';
+import {SavePieceTemplate,UsePieceTemplate} from './SpaceTemplates';
+import {SpaceCardLibrary} from './SpaceCardLibrary';
+import {ShareDialog} from './SpaceShare';
+import {NO_SCENE,sceneFor} from './SpaceLook';
+import {SpaceScene} from './SpaceScene';
+import {addItem,deleteSection,loadSpaces,moveSection,saveBlock,saveList,saveSection,deleteBlock,duplicateBlock,duplicateSection,moveBlockBy,moveBlockTo,removeEvent,toggleItem,useSpaces,addPage,patchBlock,realBlockId} from './spacesStore';
 
 type View_='all'|'week'|'due'|'history';
 const weekdayShort=(d:string)=>new Intl.DateTimeFormat('en-US',{weekday:'short',timeZone:'UTC'}).format(new Date(`${d}T12:00:00Z`));
@@ -53,18 +61,23 @@ function countdown(start:string|null|undefined,end:string|null|undefined,today:s
 /**
  * One space (components/lists/ListView.tsx at phone width, Spaces.css "Dec 4, phones"): ← All spaces; the compact hero
  * (icon tile, title, one-line description, chips, settings, the score); Group and Sort sharing one row; the section strip;
- * each section as a card with its colour down the left edge, its blocks and "Add content"; then a new section and
- * "Add content" at the foot.
+ * each section as a card with its colour down the left edge, its blocks and "Add content". Spaces 2.0: breadcrumbs, the
+ * folding page tree, a page's own hero and subpage cards; "+ Add" holds content, cards, sections, pages and templates.
  */
 export function SpaceScreen(){
- const {id}=useLocalSearchParams<{id:string}>(),s=useSpaces(),today=useToday(),[planner,plannerStore]=useModule(stores.planner),{theme}=useTheme(),c=theme.c,insets=useSafeAreaInsets();
+ const {id,page:asked}=useLocalSearchParams<{id:string;page?:string}>(),s=useSpaces(),today=useToday(),[planner,plannerStore]=useModule(stores.planner),{theme}=useTheme(),c=theme.c,insets=useSafeAreaInsets();
  const [templates,setTemplates]=useState(false),[view,setView]=useState<View_>('all'),[settings,setSettings]=useState(false),[manage,setManage]=useState(false),[section,setSection]=useState<ListSection|null>(null),[item,setItem]=useState<ListItem|null>(null),[block,setBlock]=useState<ListBlock|null>(null),[addBlock,setAddBlock]=useState<string|null|undefined>(undefined),[addInto,setAddInto]=useState(false),[moving,setMoving]=useState<ListBlock|null>(null),[templateFrom,setTemplateFrom]=useState<CardData|null>(null);
+ const [widget,setWidget]=useState<string|null>(null),[mirroring,setMirroring]=useState<string|null>(null),[heading,setHeading]=useState<string|null>(null),[naming,setNaming]=useState(false),[library,setLibrary]=useState(false),[usingTpl,setUsingTpl]=useState(false),[sharing,setSharing]=useState(false),[savingSection,setSavingSection]=useState<ListSection|null>(null);
  const [adding,setAdding]=useState<Record<string,string>>({}),[newSection,setNewSection]=useState(''),[links,setLinks]=useState<Record<string,string>>({}),[heroSize,setHeroSize]=useState({w:0,h:0});
  const scroller=useRef<React.ComponentRef<typeof ScrollView>>(null),offsets=useRef(new Map<string,number>());
  const list=s.lists.find(l=>l.id===id);
  if(!s.loaded&&!s.error)return <Screen title="Space" back><Loading/></Screen>;
  if(!list)return <Screen title="Space" back>{s.error?<ErrorState message={s.error} onRetry={()=>void loadSpaces()}/>:<Empty icon="notes" title="This space is gone"/>}</Screen>;
- const sections=s.sections.filter(sec=>sec.listId===id).sort((a,b)=>a.position-b.position),allItems=s.items.filter(i=>i.listId===id),blocks=s.blocks.filter(b=>b.listId===id);
+ // Spaces 2.0: everything below reads this page only. Anything in a section follows its section's page.
+ const pages=s.pages.filter(p=>p.listId===id),page=asked?pages.find(p=>p.id===asked)??null:null,pageId=page?.id??null,folder=s.folders.find(f=>f.id===list.folderId)??null;
+ const sectionPage=new Map(s.sections.filter(x=>x.listId===id).map(x=>[x.id,x.pageId??null])),here=(x:{listId:string;sectionId:string|null;pageId?:string|null})=>x.listId===id&&(x.sectionId&&sectionPage.has(x.sectionId)?sectionPage.get(x.sectionId)!:x.pageId??null)===pageId;
+ const sections=s.sections.filter(sec=>sec.listId===id&&(sec.pageId??null)===pageId).sort((a,b)=>a.position-b.position),allItems=s.items.filter(here),blocks=s.blocks.filter(here),onThisPage=s.pagesReady?{pageId}:{};
+ const goPage=(to:string|null)=>{if(to!==pageId)openSpace(list.id,to);},canSubpage=!!pageId&&pageDepth(pages,pageId)<PAGE_DEPTH;
  const eventsOf=(i:ListItem)=>effectiveEvents(i,s.events,planner.state),order=(xs:ListItem[])=>sortItems(xs,list.itemSort,i=>eventsOf(allItems.find(it=>it.id===i)!),today),ready=s.loaded&&!s.error&&!s.busy;
  const paint=spacePaint(theme,list.accent,list.paint),accent=paint[0],accent2=paint[1]??mixColor(accent,.45,c.secondary);
  const prog=progress(allItems.filter(i=>i.linkKind!=='task'),s.events,today),pct=prog.total?prog.done/prog.total*100:0;
@@ -79,8 +92,8 @@ export function SpaceScreen(){
    else if(!it.completedAt&&it.dueDate){if(it.dueDate<today)g['Missed or overdue'].push(it);else if(it.dueDate===today)g['Due now'].push(it);else if(it.dueDate<=soon)g['Coming up'].push(it);}}
   return Object.entries(g).filter(([,x])=>x.length);})();
  const historyRows=view==='history'?allItems.filter(i=>i.schedule).flatMap(it=>itemHistory(it.schedule!,eventsOf(it),today,20).map(h=>({...h,item:it}))).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,60):[];
- const showTiles=pageView&&sections.length>0&&(list.sectionTiles??sections.length>=3);
- const newBlock=(sectionId:string|null,kind:BlockKind,data:any):ListBlock=>{const stamp=new Date().toISOString();return {id:crypto.randomUUID(),listId:list.id,sectionId,kind,width:'full',position:blocks.filter(b=>b.sectionId===sectionId).length,data,createdAt:stamp,updatedAt:stamp};};
+ const allBlocks=s.blocks.filter(b=>b.listId===id),showTiles=pageView&&sections.length>0&&(list.sectionTiles??sections.length>=3);
+ const newBlock=(sectionId:string|null,kind:BlockKind,data:any):ListBlock=>{const stamp=new Date().toISOString();return {id:crypto.randomUUID(),listId:list.id,...onThisPage,sectionId,kind,width:'full',position:blocks.filter(b=>b.sectionId===sectionId).length,data,createdAt:stamp,updatedAt:stamp};};
 
  // ── one row of a checklist (ItemRow): a square tick in the space's colour, the title, and its chips
  const itemRow=(it:ListItem,last:boolean)=>{
@@ -104,35 +117,40 @@ export function SpaceScreen(){
  };
  // ── "+ Add an item" (QuickAdd): a bare input after a bold +
  const quickAdd=(key:string,sectionId:string|null,blockId?:string)=>{
-  const submit=async()=>{const text=adding[key]?.trim();if(!text)return;setAdding(a=>({...a,[key]:''}));await addItem(list.id,sectionId,text,blockId);};
+  const submit=async()=>{const text=adding[key]?.trim();if(!text)return;setAdding(a=>({...a,[key]:''}));await addItem(list.id,sectionId,text,blockId,pageId);};
   return <View style={{flexDirection:'row',alignItems:'center',gap:8}}><Text style={{width:32,textAlign:'center',fontFamily:fonts.uiBold,fontSize:14,color:accent}}>+</Text>
    <TextInput accessibilityLabel="Add an item" placeholder="Add an item" placeholderTextColor={c.cardMuted} value={adding[key]??''} onChangeText={t=>setAdding(a=>({...a,[key]:t}))} onSubmitEditing={()=>void submit()} returnKeyType="done" style={{flex:1,minHeight:34,paddingVertical:1,paddingHorizontal:2,fontFamily:fonts.ui,fontSize:14.08,color:c.cardInk}}/></View>;
  };
  // ── block tools: on a touch screen Production keeps them visible at .75 in the block's corner
  // ── a block's one ⋯ (BlockShell's GlassPopover): edit, side by side / full width, move, move to section, shows as, duplicate, save as template, delete
  const tools=(b:ListBlock,inline?:boolean)=>{
-  if(b.virtual||b.kind==='checklist')return null;
-  const area=blocks.filter(x=>x.sectionId===b.sectionId).sort((x,y)=>x.position-y.position),k=area.findIndex(x=>x.id===b.id),card=b.kind==='card'?b.data as CardData:null;
+  const area=blocks.filter(x=>x.sectionId===b.sectionId).sort((x,y)=>x.position-y.position),k=area.findIndex(x=>x.id===b.id),card=b.kind==='card'?b.data as CardData:null,mirror=b.kind==='mirror',src=mirror?s.blocks.find(x=>x.id===b.sourceId):undefined,list_=b.kind==='checklist',name=mirror?'mirror':b.kind==='images'?'photos':b.kind;
+  const real=async(go:(rid:string)=>unknown)=>{const rid=await realBlockId(b.id,list.id,b.sectionId,pageId);if(rid)await go(rid);},count=list_?allItems.filter(i=>i.sectionId===b.sectionId&&(i.blockId===b.id||!i.blockId)).length:0;
   const acts:OverflowAction[]=[
-   {id:'edit',icon:'edit',label:'Edit',onSelect:()=>setBlock(b)},
-   ...(b.kind!=='heading'?[{id:'width',icon:'columns',label:b.width==='half'?'Full width':'Side by side',onSelect:()=>void saveBlock({...b,width:b.width==='half'?'full':'half',updatedAt:new Date().toISOString()})}]:[]),
-   ...(k>0?[{id:'up',icon:'arrow',iconRotate:-90,label:'Move up',onSelect:()=>void moveBlockBy(b.id,-1)}]:[]),
-   ...(k<area.length-1?[{id:'down',icon:'arrow',iconRotate:90,label:'Move down',onSelect:()=>void moveBlockBy(b.id,1)}]:[]),
-   {id:'moveto',icon:'sort',label:'Move to section…',onSelect:()=>setMoving(b)},
-   {id:'dup',icon:'sparkle',label:card?'Duplicate card (with its details)':'Duplicate',onSelect:()=>void duplicateBlock(b.id)},
+   ...(list_||(mirror&&!src)?[]:[{id:'edit',icon:'edit',label:'Edit',onSelect:()=>b.kind==='widget'?setWidget(b.id):setBlock(src??b)}]),
+   ...(['note','checklist','images','widget','card'].includes(b.kind)?[{id:'head',icon:'sparkle',label:list_&&!(b.data as any).title?'Name and icon…':'Header and icon…',onSelect:()=>void real(setHeading)}]:[]),
+   ...(b.kind!=='heading'&&!b.virtual?[{id:'width',icon:'columns',label:b.width==='half'?'Full width':'Side by side',onSelect:()=>void real(rid=>{const cur=rid===b.id?b:null;if(cur)return saveBlock({...cur,width:cur.width==='half'?'full':'half',updatedAt:new Date().toISOString()});})}]:[]),
+   ...(k>0&&!b.virtual?[{id:'up',icon:'arrow',iconRotate:-90,label:'Move up',onSelect:()=>void moveBlockBy(b.id,-1)}]:[]),
+   ...(k>=0&&k<area.length-1?[{id:'down',icon:'arrow',iconRotate:90,label:'Move down',onSelect:()=>void moveBlockBy(b.id,1)}]:[]),
+   ...(b.virtual?[]:[{id:'moveto',icon:'sort',label:'Move to section…',onSelect:()=>setMoving(b)}]),
+   ...(card||src?[{id:'mirror',icon:'link',label:'Mirror to another place…',onSelect:()=>setMirroring(src?.id??b.id)}]:[]),
+   ...(src?[{id:'orig',icon:'page',label:'Go to the original',onSelect:()=>openSpace(src.listId,src.pageId)}]:[]),
+   ...(list_||(mirror&&!src)?[]:[{id:'dup',icon:'sparkle',label:card?'Duplicate (separate copy)':mirror?'Make a separate copy':'Duplicate',onSelect:()=>void duplicateBlock(b.id)}]),
    ...(card?[{id:'tpl',icon:'bookmark',label:'Save as card template…',onSelect:()=>setTemplateFrom(card)}]:[]),
-   {id:'delete',icon:'trash',label:'Delete',destructive:true,onSelect:()=>void deleteBlock(b.id)},
+   ...(b.virtual?[]:[{id:'delete',icon:'trash',label:mirror?'Remove mirror':list_&&count?`Delete checklist and its ${count} item${count===1?'':'s'}`:'Delete',destructive:true,onSelect:()=>void deleteBlock(b.id)}]),
   ];
-  return <View style={inline?undefined:{position:'absolute',top:4,right:4,zIndex:4}}><OverflowMenu label={`this ${card?'card':b.kind}`} width={264} actions={acts}
+  return <View style={inline?undefined:{position:'absolute',top:4,right:4,zIndex:4}}><OverflowMenu label={`this ${name}`} width={264} actions={acts}
    slot={card?{after:'moveto',render:close=><View accessibilityRole="radiogroup" accessibilityLabel="Shows as" style={{flexDirection:'row',gap:2,marginTop:2,marginHorizontal:4,marginBottom:4,padding:2,borderRadius:10,backgroundColor:c.surfaceControl}}>{([['card','Full card'],['collapsible','Collapsible'],['row','Compact row']] as const).map(([v,l])=>{const on=(card.display??'card')===v;return <Pressable key={v} accessibilityRole="radio" accessibilityState={{selected:on}} onPress={()=>{close();void saveBlock({...b,data:{...card,display:v==='card'?undefined:v},...(v==='row'?{width:'full' as const}:{}),updatedAt:new Date().toISOString()});}} style={{flex:1,minHeight:30,paddingHorizontal:6,borderRadius:8,alignItems:'center',justifyContent:'center',backgroundColor:on?c.surface:'transparent',boxShadow:on?`0 1px 3px ${mixColor(c.text,.15)}`:undefined}}><Text numberOfLines={1} style={{fontFamily:fonts.uiBold,fontSize:11.52,color:on?c.text:c.muted}}>{l}</Text></Pressable>;})}</View>}:undefined}
-   trigger={(open,isOpen)=><Pressable accessibilityRole="button" accessibilityLabel={`Options for this ${card?'card':b.kind}`} accessibilityState={{expanded:isOpen}} hitSlop={6} onPress={open} style={{width:28,height:28,borderRadius:8,alignItems:'center',justifyContent:'center',backgroundColor:isOpen?c.washSecondary:'transparent'}}><Icon name="more" size={16} color={card?c.primary:c.cardMuted}/></Pressable>}/></View>;
+   trigger={(open,isOpen)=><Pressable accessibilityRole="button" accessibilityLabel={`Options for this ${name}`} accessibilityState={{expanded:isOpen}} hitSlop={6} onPress={open} style={{width:28,height:28,borderRadius:8,alignItems:'center',justifyContent:'center',backgroundColor:isOpen?c.washSecondary:'transparent'}}><Icon name="more" size={16} color={card?c.primary:c.cardMuted}/></Pressable>}/></View>;
  };
  const renderBlock=(b:ListBlock,items:ListItem[])=>{
-  const d=b.data as any;
-  if(b.kind==='card')return <SpaceInformation key={b.id} data={d as CardData} accent={accent} onEdit={()=>setBlock(b)} menu={tools(b,true)}/>;
-  if(b.kind==='checklist'){const sorted=order(items);return <View key={b.id} style={{gap:0}}>{d.title?<Text style={{fontFamily:fonts.uiExtraBold,fontSize:11.52,lineHeight:17.28,letterSpacing:1.15,textTransform:'uppercase',color:c.cardMuted,marginBottom:6}}>{d.title}</Text>:null}{sorted.map((it,i)=>itemRow(it,i===sorted.length-1))}{quickAdd(b.id,b.sectionId,b.virtual?undefined:b.id)}</View>;}
+  const d=b.data as any,head=(h:HeadChoice)=>patchBlock(b.id,h),rename=(title:string)=>patchBlock(b.id,{title:title||undefined});
+  if(b.kind==='mirror')return <MirrorBlock key={b.id} block={b} accent={accent} onEdit={setBlock} menu={tools(b,true)}/>;
+  if(b.kind==='widget')return <WidgetBlock key={b.id} block={b} today={today} paint={paint} editing={widget===b.id} onEditing={v=>setWidget(v?b.id:null)} menu={tools(b,true)} onOpen={cid=>{const x=s.blocks.find(y=>y.id===cid);if(x)setBlock(x);}}/>;
+  if(b.kind==='card')return <View key={b.id} style={{gap:6}}><SpaceInformation data={d as CardData} accent={accent} onEdit={()=>setBlock(b)} menu={tools(b,true)}/><MirrorNote cardId={b.id} accent={accent}/></View>;
+  if(b.kind==='checklist'){const sorted=order(items);return <View key={b.id} style={{gap:0}}>{d.title||d.icon?<TileHead icon={d.icon} head={d.head} glyph="checklist" tone={2} title={d.title??''} placeholder="Checklist name" label="Checklist name" onHead={head} onTitle={rename} menu={tools(b,true)}/>:sorted.length?tools(b):null}{sorted.map((it,i)=>itemRow(it,i===sorted.length-1))}{quickAdd(b.id,b.sectionId,b.virtual?undefined:b.id)}</View>;}
   if(b.kind==='images'){const images=d.images??[];return <View key={b.id} style={{gap:8}}>
-   <Text style={{fontFamily:fonts.uiExtraBold,fontSize:11.52,lineHeight:17.28,letterSpacing:1.15,textTransform:'uppercase',color:c.cardMuted}}>{d.title||'Inspiration'}</Text>{tools(b)}
+   {d.title||d.icon?<TileHead icon={d.icon} head={d.head} glyph="camera" tone={1} title={d.title??''} placeholder="Name these photos" label="Photos name" onHead={head} onTitle={rename} menu={tools(b,true)}/>:tools(b)}
    {images.length?<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:10}}>{images.map((image:any)=><View key={image.id} style={{width:220,gap:6}}><PrivatePhoto path={image.path} alt={image.caption??''}/>{image.caption?<Text variant="meta" tone="muted">{image.caption}</Text>:null}</View>)}</ScrollView>
     :<Pressable accessibilityRole="button" accessibilityLabel="Add photos" onPress={()=>setBlock(b)} style={{alignItems:'center',gap:4,paddingVertical:22,paddingHorizontal:14,borderRadius:16,borderWidth:1.5,borderStyle:'dashed',borderColor:mixColor(accent,.35,c.border)}}>
      <View style={{width:92,height:56,marginBottom:4}}>{([[c.chart5,c.chart2,-14,-20],[c.chart1,c.chart3,0,0],[c.chart4,c.chart6,12,20]] as const).map(([a,z,rot,dx],i)=><View key={i} style={{position:'absolute',top:6,left:28,width:36,height:42,borderRadius:5,padding:4,paddingBottom:8,backgroundColor:c.surface,boxShadow:`0 0 0 1px ${c.border}, 0 6px 12px -8px ${c.cardInk}`,transform:[{rotate:`${rot}deg`},{translateX:dx}]}}><LinearGradient colors={[a??c.primary,z??c.secondary]} start={{x:.33,y:.03}} end={{x:.67,y:.97}} style={{flex:1,borderRadius:2}}/></View>)}</View>
@@ -145,11 +163,11 @@ export function SpaceScreen(){
     return <View key={b.id} style={{gap:8,paddingVertical:10,paddingHorizontal:12,borderRadius:16,borderWidth:1,borderColor:c.border,backgroundColor:mixColor(c.surface,.62),boxShadow:'inset 0 1px 0 rgba(255,255,255,.3)'}}>{tools(b)}
      <View style={{flexDirection:'row',alignItems:'center',gap:8,minHeight:46,paddingHorizontal:12,borderRadius:12,borderWidth:1,borderColor:c.border,backgroundColor:c.surfaceControl,marginRight:30}}><Icon name="link" size={15} color={c.cardMuted}/>
       <TextInput accessibilityLabel="Paste a link" autoCapitalize="none" keyboardType="url" placeholder="Paste a link: Instagram, Pinterest, a shop…" placeholderTextColor={c.cardMuted} value={links[b.id]??''} onChangeText={t=>setLinks(x=>({...x,[b.id]:t}))} onSubmitEditing={save} onEndEditing={save} style={{flex:1,minHeight:44,fontFamily:fonts.ui,fontSize:14.08,color:c.cardInk}}/></View></View>;}
-   return <Pressable key={b.id} accessibilityRole="link" onPress={()=>{const url=safeHref(d.url);if(url)void Linking.openURL(url);}} style={{flexDirection:'row',alignItems:'center',gap:12,paddingVertical:10,paddingLeft:10,paddingRight:14,borderRadius:16,borderWidth:1,borderColor:c.border,backgroundColor:c.surfaceSubtle}}>{tools(b)}
-    <View style={{flex:1,gap:2,paddingRight:40}}><Text numberOfLines={2} style={{fontFamily:fonts.editorial,fontSize:16,lineHeight:20,color:c.cardInk}}>{d.title||d.url}</Text>{d.note?<Text numberOfLines={2} style={{fontFamily:fonts.ui,fontSize:13.44,color:c.cardInk}}>{d.note}</Text>:null}<Text numberOfLines={1} style={{fontFamily:fonts.ui,fontSize:11.52,color:c.cardMuted}}>↗ {d.url}</Text></View></Pressable>;
+   return <View key={b.id}><Pressable accessibilityRole="link" onPress={()=>{const url=safeHref(d.url);if(url)void Linking.openURL(url);}} style={{flexDirection:'row',alignItems:'center',gap:12,paddingVertical:10,paddingLeft:10,paddingRight:14,borderRadius:16,borderWidth:1,borderColor:c.border,backgroundColor:c.surfaceSubtle}}>
+    <View style={{flex:1,gap:2,paddingRight:40}}><Text numberOfLines={2} style={{fontFamily:fonts.editorial,fontSize:16,lineHeight:20,color:c.cardInk}}>{d.title||d.url}</Text>{d.note?<Text numberOfLines={2} style={{fontFamily:fonts.ui,fontSize:13.44,color:c.cardInk}}>{d.note}</Text>:null}<Text numberOfLines={1} style={{fontFamily:fonts.ui,fontSize:11.52,color:c.cardMuted}}>↗ {d.url}</Text></View></Pressable>{tools(b)}</View>;
   }
-  if(b.kind==='note')return <View key={b.id}>{d.doc?<SpaceProse doc={d.doc} accent={accent} onEdit={()=>setBlock(b)}/>:d.text?.trim()?<Pressable accessibilityRole="button" accessibilityLabel="Edit note" onPress={()=>setBlock(b)}><Text style={{fontSize:15.2,lineHeight:25,color:c.cardInk}}>{d.text}</Text></Pressable>:<SpaceProse accent={accent} onEdit={()=>setBlock(b)}/>}</View>;
-  if(b.kind==='heading')return d.style==='divider'?<Divider key={b.id}/>:<Pressable key={b.id} onPress={()=>setBlock(b)}><Text style={{fontFamily:fonts.editorial,fontSize:18,color:c.cardInk}}>{d.text}</Text></Pressable>;
+  if(b.kind==='note')return <View key={b.id} style={{gap:6}}>{d.title||d.icon?<TileHead icon={d.icon} head={d.head} glyph="quill" tone={6} title={d.title??''} placeholder="Name this note" label="Note name" onHead={head} onTitle={rename} menu={tools(b,true)}/>:tools(b)}{d.doc?<SpaceProse doc={d.doc} accent={accent} onEdit={()=>setBlock(b)}/>:d.text?.trim()?<Pressable accessibilityRole="button" accessibilityLabel="Edit note" onPress={()=>setBlock(b)}><Text style={{fontSize:15.2,lineHeight:25,color:c.cardInk}}>{d.text}</Text></Pressable>:<SpaceProse accent={accent} onEdit={()=>setBlock(b)}/>}</View>;
+  if(b.kind==='heading')return d.style==='divider'?<View key={b.id} style={{minHeight:30,justifyContent:'center',paddingRight:36}}><Divider/>{tools(b)}</View>:<View key={b.id}><Pressable accessibilityRole="button" accessibilityHint="Edit heading" onPress={()=>setBlock(b)} style={{minHeight:32,justifyContent:'center',paddingRight:36}}><Text style={{fontFamily:fonts.editorial,fontSize:18,color:c.cardInk}}>{d.text}</Text></Pressable>{tools(b)}</View>;
   return null;
  };
  // ── "+ Add content" and "+ Another …" (AddBlock)
@@ -171,6 +189,7 @@ export function SpaceScreen(){
    {id:'desc',icon:'edit',label:sec.description?'Edit description':'Add a description',onSelect:()=>setSection(sec)},
    ...(i>0?[{id:'up',icon:'arrow',iconRotate:-90,label:'Move up',onSelect:()=>void moveSection(sec.id,-1)}]:[]),
    ...(i<sections.length-1?[{id:'down',icon:'arrow',iconRotate:90,label:'Move down',onSelect:()=>void moveSection(sec.id,1)}]:[]),
+   ...(s.spaceTemplatesReady?[{id:'tpl',icon:'bookmark',label:'Save as template…',onSelect:()=>setSavingSection(sec)}]:[]),
    ...(s.blocksReady?[{id:'dup',icon:'columns',label:'Duplicate structure',onSelect:()=>void duplicateSection(sec.id,false,today)},{id:'dupc',icon:'sparkle',label:'Duplicate with content',onSelect:()=>void duplicateSection(sec.id,true,today)}]:[]),
    {id:'delete',icon:'trash',label:'Delete section',destructive:true,onSelect:()=>void deleteSection(sec.id)},
   ];
@@ -185,7 +204,7 @@ export function SpaceScreen(){
  const sectionCard=(sec:ListSection|null,items:ListItem[],i:number,title?:string)=>{
   const sorted=order(items),p=progress(sorted,sorted.flatMap(it=>eventsOf(it)),today),done=p.total>0&&p.done===p.total,collapsed=!!sec?.collapsed;
   const edgeA=sec?.accent?accentColor(theme,sec.accent):accent,edgeB=sec?.accent?mixColor(edgeA,.45,c.secondary):accent2,rootAlone=!sec&&!title&&!sections.length,pageMode=!title&&list.itemGroup==='section';
-  const area=pageMode?areaView(list.id,sec?.id??null,s.blocks,items,!!sec||!sections.length):null;
+  const area=pageMode?areaView(list.id,sec?.id??null,blocks,items,!!sec||!sections.length):null;
   return <View key={sec?.id??title??'root'} onLayout={e=>{if(sec)offsets.current.set(sec.id,e.nativeEvent.layout.y);}}>
    <LinearGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{borderRadius:18,padding:1}}>
     <View style={{borderRadius:17,backgroundColor:c.surface,overflow:'hidden',paddingTop:rootAlone?6:12,paddingRight:12,paddingBottom:10,paddingLeft:rootAlone?12:20,gap:6}}>
@@ -209,6 +228,7 @@ export function SpaceScreen(){
   </View>;
  };
 
+ const headed=heading?blocks.find(b=>b.id===heading):undefined;
  const chip=(icon:string|null,label:React.ReactNode,key:string)=><View key={key} style={{flexDirection:'row',alignItems:'center',gap:5,paddingVertical:3,paddingHorizontal:10,borderRadius:999,backgroundColor:c.surfaceControl}}>{icon?<Icon name={icon} size={12} color={c.cardMuted}/>:null}<Text style={{fontFamily:fonts.uiSemibold,fontSize:11.52,lineHeight:17.28,color:c.cardMuted}}>{label}</Text></View>;
  const tool=(label:string,value:string,options:{id:string;label:string}[],onSelect:(v:string)=>void)=><ChoiceMenu variant="tool" label={label} value={value} options={options} onSelect={onSelect} style={{flex:1,minWidth:0}}/>;
 
@@ -219,11 +239,12 @@ export function SpaceScreen(){
    refreshControl={<RefreshControl refreshing={false} onRefresh={()=>void loadSpaces()} tintColor={c.navIcon}/>}>
    {/* 0: ← All spaces (and any error / saving line) */}
    <View style={{gap:4}}>
-    <Pressable accessibilityRole="link" onPress={()=>router.canGoBack()?router.back():router.replace('/mindspace/spaces')} style={{alignSelf:'flex-start',minHeight:44,justifyContent:'center',paddingHorizontal:8,marginLeft:-8,marginVertical:-12}}><Text style={{fontFamily:fonts.ui,fontSize:12,color:c.link,textDecorationLine:'underline'}}>← All spaces</Text></Pressable>
+    <SpaceCrumbs list={list} folder={folder} pages={pages} pageId={pageId} onLibrary={()=>router.navigate('/mindspace/spaces')} onFolder={f=>router.navigate({pathname:'/mindspace/spaces',params:{folder:f}})} onPage={goPage}/>
+    {s.pagesReady&&pages.length?<PageTree list={list} pages={pages} pageId={pageId} onPage={goPage}/>:null}
     {s.error?<ErrorState message={s.error} onRetry={()=>void loadSpaces()}/>:null}{s.busy?<Text variant="meta" tone="muted">Saving…</Text>:null}
    </View>
    {/* 1: the hero */}
-   <LinearGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{borderRadius:20,padding:1,boxShadow:'0 8px 28px rgba(40,60,50,.12)'}}>
+   {page?<PageHero key={page.id} list={list} pages={pages} page={page} accent={accent} today={today} onPage={goPage} onShare={list.isTemplate?undefined:()=>setSharing(true)}/>:<LinearGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{borderRadius:20,padding:1,boxShadow:'0 8px 28px rgba(40,60,50,.12)'}}>
     <View onLayout={e=>setHeroSize({w:e.nativeEvent.layout.width,h:e.nativeEvent.layout.height})} style={{borderRadius:19,backgroundColor:c.surface,paddingVertical:12,paddingHorizontal:14,gap:8,overflow:'hidden'}}>
      {heroSize.w?<Svg pointerEvents="none" width={heroSize.w} height={heroSize.h} style={{position:'absolute',left:0,top:0}}>
       <Defs>
@@ -232,13 +253,13 @@ export function SpaceScreen(){
       </Defs>
       <Rect x={0} y={0} width={heroSize.w} height={heroSize.h} fill="url(#hw1)"/><Rect x={0} y={0} width={heroSize.w} height={heroSize.h} fill="url(#hw2)"/>
      </Svg>:null}
-     {list.cover?<PrivatePhoto path={list.cover.image.path} height={120}/>:null}
+     {list.cover?<PrivatePhoto path={list.cover.image.path} height={120}/>:list.scene!==undefined&&list.scene!==NO_SCENE?<View style={{height:92,marginTop:-12,marginHorizontal:-14,overflow:'hidden'}}><SpaceScene seed={list.id} kind={sceneFor(list,allBlocks)} colors={paint} height={92}/></View>:null}
      <View style={{flexDirection:'row',alignItems:'center',gap:10}}>
       <Pressable accessibilityRole="button" accessibilityLabel={list.icon?`Space icon: ${list.icon}`:'Space icon'} onPress={()=>setSettings(true)} style={{width:44,height:44,borderRadius:13,alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:mixColor(accent,.45),overflow:'hidden',boxShadow:`0 12px 26px -14px ${accent}, inset 0 1px 0 rgba(255,255,255,.45)`}}>
        <LinearGradient colors={[mixColor(accent,.3,'#ffffff'),mixColor(accent,.16,'#ffffff')]} start={{x:.25,y:.07}} end={{x:.75,y:.93}} style={{position:'absolute',left:0,top:0,right:0,bottom:0}}/>
        {list.icon?<Text style={{fontSize:22.4,lineHeight:28}}>{list.icon}</Text>:<Icon name="plus" size={15} color={c.cardInk}/>}
       </Pressable>
-      <View style={{flex:1,minWidth:0,gap:1,paddingRight:44}}>
+      <View style={{flex:1,minWidth:0,gap:1,paddingRight:list.isTemplate?44:78}}>
        <Text style={{fontFamily:fonts.editorialItalic,fontSize:23.2,lineHeight:25.52,color:c.cardInk}}>{list.title}</Text>
        {list.description?<Text numberOfLines={1} style={{fontFamily:fonts.ui,fontSize:12.8,lineHeight:19.2,color:c.cardMuted}}>{list.description}</Text>:<Text accessibilityRole="button" onPress={()=>setSettings(true)} style={{fontFamily:fonts.ui,fontStyle:'italic',fontSize:12.8,lineHeight:19.2,color:c.cardMuted}}>Add a description</Text>}
        {list.startDate||costs.count>0||kinds.cards+kinds.notes+kinds.photos+kinds.links>0?<View style={{flexDirection:'row',flexWrap:'wrap',gap:6,marginTop:2}}>
@@ -248,6 +269,7 @@ export function SpaceScreen(){
         {kinds.photos?chip(null,`${kinds.photos} photo${kinds.photos===1?'':'s'}`,'photos'):null}{kinds.links?chip(null,`${kinds.links} link${kinds.links===1?'':'s'}`,'links'):null}
        </View>:null}
       </View>
+      {!list.isTemplate?<Pressable accessibilityRole="button" accessibilityLabel="Share this space" onPress={()=>setSharing(true)} style={{position:'absolute',top:-2,right:38,width:32,height:32,borderRadius:10,borderWidth:1,borderColor:c.border,backgroundColor:'rgba(255,255,255,.32)',alignItems:'center',justifyContent:'center'}}><Icon name="share" size={16} color={c.cardInk}/></Pressable>:null}
       <Pressable accessibilityRole="button" accessibilityLabel="Space settings" onPress={()=>setManage(true)} style={{position:'absolute',top:-2,right:0,width:32,height:32,borderRadius:10,borderWidth:1,borderColor:c.border,backgroundColor:'rgba(255,255,255,.32)',alignItems:'center',justifyContent:'center'}}><Icon name="settings" size={16} color={c.cardInk}/></Pressable>
      </View>
      {prog.total>0?<View style={{marginTop:2,paddingTop:8,borderTopWidth:1,borderColor:c.divider,gap:4}}>
@@ -255,11 +277,18 @@ export function SpaceScreen(){
       <View accessibilityRole="progressbar" accessibilityValue={{min:0,max:100,now:Math.round(pct)}} style={{height:5,borderRadius:999,backgroundColor:mixColor(c.cardInk,.12),overflow:'hidden'}}>{pct?<LinearGradient colors={paint.length>2?paint:[accent,c.secondary]} start={{x:0,y:0}} end={{x:1,y:0}} style={{width:`${pct}%`,height:5,borderRadius:999}}/>:null}</View>
      </View>:null}
     </View>
-   </LinearGradient>
+   </LinearGradient>}
    {/* 2: views (only for scheduled spaces), then Group and Sort sharing one row */}
    <View style={{gap:8}}>
+    <SubpageCards pages={pages} parentId={pageId} listId={list.id} paint={paint} onPage={goPage}/>
     {scheduled?<View style={{flexDirection:'row',gap:6}}>{(['all','week','due','history'] as View_[]).map((v,k)=><SolidChip key={v} index={k} on={view===v} label={v==='all'?'Page':v==='week'?'This week':v==='due'?'Due':'History'} onPress={()=>setView(v)}/>)}</View>:null}
     {view==='all'?<View style={{flexDirection:'row',gap:8}}>
+     <OverflowMenu label="this page" width={270} actions={[
+      ...(s.blocksReady?[{id:'content',icon:'plus' as IconName,label:'Content: note, checklist, photos, widget',onSelect:()=>{setAddInto(true);setAddBlock(sections.at(-1)?.id??null);}},{id:'card',icon:'layers' as IconName,label:'Card: starter cards and yours',onSelect:()=>setLibrary(true)}]:[]),
+      {id:'section',icon:'columns',label:'Section',onSelect:()=>{setNewSection('');setNaming(true);}},
+      ...(s.pagesReady?[{id:'page',icon:'page' as IconName,label:'Page',onSelect:()=>void addPage(list.id,null,'Untitled page').then(p=>{if(p)goPage(p);})},...(canSubpage?[{id:'sub',icon:'page' as IconName,label:'Subpage here',onSelect:()=>void addPage(list.id,pageId,'Untitled page').then(p=>{if(p)goPage(p);})}]:[])]:[]),
+      ...(s.blocksReady&&s.spaceTemplatesReady?[{id:'tpl',icon:'bookmark' as IconName,label:'From a template',onSelect:()=>setUsingTpl(true)}]:[])]}
+      trigger={(open,isOpen)=><Pressable accessibilityRole="button" accessibilityLabel="Add to this page" accessibilityState={{expanded:isOpen}} hitSlop={5} disabled={!ready} onPress={open} style={({pressed})=>({flexDirection:'row',alignItems:'center',gap:6,height:34,paddingHorizontal:14,borderRadius:10,backgroundColor:c.action,opacity:pressed?.8:1})}><Icon name="plus" size={14} color={c.onAccent}/><Text style={{fontFamily:fonts.uiSemibold,fontSize:13.4,color:c.onAccent}}>Add</Text></Pressable>}/>
      {tool('Group by',list.itemGroup,itemGroups.map(g=>({id:g.id,label:`Group: ${g.label}`})),v=>void saveList({...list,itemGroup:v as ItemGroup,updatedAt:new Date().toISOString()}))}
      {tool('Sort by',list.itemSort,itemSorts.map(g=>({id:g.id,label:`Sort: ${g.label}`})),v=>void saveList({...list,itemSort:v as ItemSort,updatedAt:new Date().toISOString()}))}
     </View>:null}
@@ -274,23 +303,13 @@ export function SpaceScreen(){
        {count>0?<Text style={{paddingVertical:1,paddingHorizontal:6,borderRadius:999,overflow:'hidden',backgroundColor:c.surfaceControl,fontFamily:fonts.uiSemibold,fontSize:10.56,lineHeight:15.84,color:c.cardMuted}}>{count}</Text>:null}
       </Pressable>;})}
     </ScrollView>
-   </View>:<View/>}
+   </View>:<View style={{marginTop:-12}}/>}
    {/* 4: the page */}
    {view==='all'?<View style={{gap:12}}>
     {list.itemGroup==='section'?<>
      {unsorted.length>0||rootBlocks.length>0||sections.length===0?sectionCard(null,unsorted,-1):null}
      {sections.map((sec,i)=>sectionCard(sec,allItems.filter(it=>it.sectionId===sec.id),i))}
     </>:list.itemGroup==='frequency'?frequencyGroups(allItems).map((g,i)=>sectionCard(null,g.items,i,g.label)):sectionCard(null,allItems,0,'All items')}
-    {/* New section + Add content (.muse-space-page-add, phone: stacked) */}
-    <View style={{gap:10}}>
-     <View style={{justifyContent:'center'}}>
-      <Text pointerEvents="none" style={{position:'absolute',left:18,zIndex:1,fontFamily:fonts.uiSemibold,fontSize:19.2,color:accent}}>+</Text>
-      <TextInput accessibilityLabel="Add a section" placeholder="New section: Monday, Kitchen, Clothing…" placeholderTextColor={c.cardMuted} value={newSection} onChangeText={setNewSection} returnKeyType="done"
-       onSubmitEditing={()=>{const t=newSection.trim();if(!t||!ready)return;setNewSection('');void saveSection({id:crypto.randomUUID(),listId:list.id,title:t,description:null,icon:null,accent:null,position:sections.length,collapsed:false});}}
-       style={{minHeight:52,paddingVertical:14,paddingRight:18,paddingLeft:44,borderRadius:18,borderWidth:1.5,borderStyle:'dashed',borderColor:mixColor(accent,.45,c.border),backgroundColor:mixColor(c.surface,.6),fontFamily:fonts.ui,fontSize:14.72,color:c.cardInk}}/>
-     </View>
-     {s.blocksReady?<Pressable accessibilityRole="button" disabled={!ready} onPress={()=>{setAddInto(true);setAddBlock(sections.at(-1)?.id??null);}} style={({pressed})=>({minHeight:44,borderRadius:18,borderWidth:1,borderColor:c.border,backgroundColor:pressed?c.washSecondary:'rgba(255,255,255,.32)',flexDirection:'row',alignItems:'center',justifyContent:'center',gap:6})}><Icon name="plus" size={14} color={c.cardInk}/><Text style={{fontFamily:fonts.uiMedium,fontSize:12.8,color:c.cardInk}}>Add content</Text></Pressable>:null}
-    </View>
    </View>
    :view==='week'?<View style={{gap:6}}>{weekDays.map(d=>{const on=allItems.filter(i=>i.schedule?plannedOn(i.schedule,eventsOf(i),d):i.dueDate===d);return <View key={d} accessibilityLabel={d} style={{gap:4,padding:8,borderWidth:1,borderColor:d===today?c.selectedBorder:c.border,borderRadius:12,backgroundColor:c.surface}}><Text style={{fontFamily:fonts.ui,fontSize:12,letterSpacing:.72,textTransform:'uppercase',color:c.muted}}>{weekdayShort(d)} {Number(d.slice(8))}</Text>{on.length?<View>{on.map((it,k)=>itemRow(it,k===on.length-1))}</View>:null}</View>;})}
     <View style={{gap:4,padding:8,borderWidth:1,borderColor:c.border,borderRadius:12,backgroundColor:c.surface}}><Text style={{fontFamily:fonts.ui,fontSize:12,letterSpacing:.72,textTransform:'uppercase',color:c.muted}}>Any day this week</Text>{anytime.length?<View>{anytime.map((it,k)=>itemRow(it,k===anytime.length-1))}</View>:<Text style={{fontFamily:fonts.ui,fontSize:11.52,color:c.muted}}>Nothing flexible this week.</Text>}</View></View>
@@ -303,10 +322,20 @@ export function SpaceScreen(){
   {templateFrom?<SaveTemplateButton card={templateFrom} open onDone={()=>setTemplateFrom(null)}/>:null}
   <SpaceSettings list={list} today={today} visible={manage} onClose={()=>setManage(false)} onDetails={()=>setSettings(true)} onTemplates={()=>setTemplates(true)}/>
   {settings?<SpaceEditor initial={list} today={today} onClose={()=>setSettings(false)} onCreated={()=>{}}/>:null}{section?<SectionEditor key={section.id} section={section} onClose={()=>setSection(null)}/>:null}{item?<SpaceItemEditor key={item.id} item={item} list={list} today={today} onClose={()=>setItem(null)}/>:null}{block?<BlockEditor key={block.id} block={block} onClose={()=>setBlock(null)}/>:null}
+  <Sheet popover visible={naming} title="New section" onClose={()=>setNaming(false)} doneLabel="Add" doneDisabled={!newSection.trim()||!ready} onDone={async()=>{const t=newSection.trim();if(t&&await saveSection({id:crypto.randomUUID(),listId:list.id,...onThisPage,title:t,description:null,icon:null,accent:null,position:(sections.at(-1)?.position??-1)+1,collapsed:false})){setNaming(false);setNewSection('');}}}>
+   <TextInput autoFocus accessibilityLabel="New section name" value={newSection} maxLength={80} onChangeText={setNewSection} placeholder="Monday, Kitchen, Clothing…" placeholderTextColor={c.muted} style={{minHeight:46,paddingHorizontal:12,borderRadius:12,borderWidth:1,borderColor:c.border,backgroundColor:c.surfaceControl,fontFamily:fonts.ui,fontSize:16,color:c.text}}/></Sheet>
+  <Sheet popover visible={!!headed} title="Header and icon" onClose={()=>setHeading(null)}>{headed?<>
+   {headed.kind!=='card'?<TextInput key={headed.id} accessibilityLabel="Name" defaultValue={(headed.data as any).title??''} maxLength={80} placeholder="Name (optional)" placeholderTextColor={c.muted} returnKeyType="done" onEndEditing={e=>{const t=e.nativeEvent.text.trim();if(t!==((headed.data as any).title??''))void patchBlock(headed.id,{title:t||undefined});}} style={{minHeight:44,paddingHorizontal:12,borderRadius:12,borderWidth:1,borderColor:c.border,backgroundColor:c.surfaceControl,fontFamily:fonts.ui,fontSize:16,color:c.text}}/>:null}
+   <HeaderOptions value={{icon:(headed.data as any).icon,head:(headed.data as any).head}} glyph={headed.kind==='card'?presetOf((headed.data as CardData).preset).icon:headed.kind==='widget'?kindOf((headed.data as WidgetData).type).icon:headed.kind==='note'?'quill':headed.kind==='images'?'camera':'checklist'} styles={headed.kind==='card'?headStyles.filter(h=>h.id!=='none'):undefined} onChange={h=>void patchBlock(headed.id,h)}/></>:null}</Sheet>
+  {mirroring?<MirrorDialog cardId={mirroring} onClose={()=>setMirroring(null)}/>:null}
+  {sharing?<ShareDialog list={list} pageId={pageId} today={today} onClose={()=>setSharing(false)}/>:null}
+  {savingSection?<SavePieceTemplate kind="section" sourceId={savingSection.id} suggested={savingSection.title} onClose={()=>setSavingSection(null)}/>:null}
+  {usingTpl?<UsePieceTemplate listId={list.id} pageId={pageId} canSubpage={canSubpage} today={today} onClose={()=>setUsingTpl(false)} onDone={made=>{setUsingTpl(false);if(made.kind==='page')goPage(made.id);}}/>:null}
+  <Sheet visible={library} title="Add a card" onClose={()=>setLibrary(false)}>{library?<SpaceCardLibrary onManage={()=>{setLibrary(false);setTemplates(true);}} onPick={card=>{setLibrary(false);setBlock({...newBlock(null,'card',card),width:card.display==='row'?'full':presetOf(card.preset).width});}}/>:null}</Sheet>
   <TemplateManager visible={templates} onClose={()=>setTemplates(false)}/>
   <Sheet popover={!addInto} visible={addBlock!==undefined} title={addInto?'Add content':'Add content to this section'} onClose={()=>setAddBlock(undefined)}>
    {addInto?<View style={{gap:3}}><Text style={{fontFamily:fonts.ui,fontSize:12.48,color:c.muted}}>Into</Text><ChoiceMenu variant="tool" label="Into" value={addBlock??''} options={[...(rootBlocks.length||!sections.length?[{id:'',label:sections.length?'Top of the page':'This page'}]:[]),...sections.map(x=>({id:x.id,label:x.title}))]} onSelect={v=>setAddBlock(v||null)}/></View>:null}
-   <SpaceContentPicker onManage={()=>{setAddBlock(undefined);setTemplates(true);}} onPick={choice=>{const b={...newBlock(addBlock??null,choice.kind,choice.data),width:choice.width};setAddBlock(undefined);if(choice.kind==='checklist'||choice.kind==='images')void saveBlock(b);else setBlock(b);}}/>
+   <SpaceContentPicker onManage={()=>{setAddBlock(undefined);setTemplates(true);}} onPick={choice=>{const b={...newBlock(addBlock??null,choice.kind,choice.data),width:choice.width,...(choice.sourceId?{sourceId:choice.sourceId}:{})};setAddBlock(undefined);if(['checklist','images','mirror','widget'].includes(choice.kind))void saveBlock(b);else setBlock(b);}}/>
   </Sheet>
  </Screen>;
 }

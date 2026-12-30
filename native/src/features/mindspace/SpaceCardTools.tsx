@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, TextInput, View, type StyleProp, type TextStyle 
 import { LinearGradient } from 'expo-linear-gradient';
 import type { Paint } from '@/lib/planner-customization';
 import { isHexColor, type AccentColor } from '@/lib/appearance-values';
-import { applyLookPreset, cardFromTemplate, lookPresets, presetOf, templateFields, type CardData, type CardLook, type CardTemplate } from '@/lib/lists/blocks';
+import { applyLookPreset, cardFromTemplate, cardIcons, lookPresets, presetOf, templateFields, type CardData, type CardLook, type CardTemplate } from '@/lib/lists/blocks';
 import { Text, type MuseTextProps } from '@native/components/Text';
 import { Icon, IconTile } from '@native/components/Icon';
 import { MuseButton, TOUCH, mixColor, parseColor, rem } from '@native/components/MusePrimitives';
@@ -32,7 +32,7 @@ export function CardText(props: MuseTextProps) {
 const channel = (v: number) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; };
 const lum = (hex: string) => { const p = parseColor(hex); return p ? 0.2126 * channel(p[0]) + 0.7152 * channel(p[1]) + 0.0722 * channel(p[2]) : null; };
 
-function PaintLayer({ paint, radius, opacity = 1, vertical }: { paint: Paint; radius: number; opacity?: number; vertical?: boolean }) {
+export function PaintLayer({ paint, radius, opacity = 1, vertical }: { paint: Paint; radius: number; opacity?: number; vertical?: boolean }) {
   const { theme } = useTheme();
   if (paint.kind === 'solid') return <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: radius, opacity, backgroundColor: accentColor(theme, paint.color) }} />;
   return <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: radius, opacity, overflow: 'hidden' }}><GradientFill gradient={vertical ? { ...paint.gradient, angle: 180 } : paint.gradient} radius={radius} /></View>;
@@ -58,10 +58,16 @@ export function LookFrame({ look, radius = 16, style, children }: { look?: CardL
   if (!full) return body;
   return <View style={{ borderRadius: radius }}><PaintLayer paint={look.border!} radius={radius} />{body}</View>;
 }
+function EmojiTile({ icon, size, bg }: { icon: string; size: number; bg?: Paint }) {
+  const { theme: { c } } = useTheme();
+  return <View style={{ width: size, height: size, borderRadius: size * 0.32, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: mixColor(c.chart1 ?? c.primary, 0.16, c.surfaceControl) }}>{bg ? <PaintLayer paint={bg} radius={size * 0.32} /> : null}<Text style={{ fontSize: size * 0.54, lineHeight: size * 0.72 }}>{icon}</Text></View>;
+}
 /** The card's tile: the preset glyph on its gradient, or on the look's own "Emoji tile" paint. */
 export function LookTile({ icon, tone, size, look }: { icon: string; tone: number; size: number; look?: CardLook }) {
   // An illustration from the website's icon chooser: art:<material>:<category>.
   if (icon.startsWith('art:')) { const [, key, category] = icon.split(':'); return <MaterialArt refKey={key || undefined} category={category || undefined} size={Math.round(size * 0.76)} tile={size} radius={size * 0.32} />; }
+  // An emoji sits on its own soft tile (.muse-space-emoji), never on the gradient a Muse glyph wears.
+  if (!(cardIcons as readonly string[]).includes(icon) && /[^\x00-\x7f]/.test(icon)) return <EmojiTile icon={icon} size={size} bg={look?.iconBg} />;
   if (!look?.iconBg) return <IconTile name={icon} tone={tone as MuseTone} size={size} />;
   return <View style={{ width: size, height: size, borderRadius: size * 0.32, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}><PaintLayer paint={look.iconBg} radius={size * 0.32} /><Icon name={icon} glyph size={Math.round(size * 0.55)} color="#ffffff" strokeWidth={2} /></View>;
 }

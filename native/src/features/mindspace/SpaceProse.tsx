@@ -1,5 +1,5 @@
 import React from 'react';
-import {Pressable,View} from 'react-native';
+import {Pressable,ScrollView,View} from 'react-native';
 import type {JSONContent} from '@tiptap/core';
 import {docText} from '@/lib/lists/blocks';
 import {Text} from '@native/components/Text';
@@ -14,9 +14,10 @@ import {fonts} from '@native/theme/tokens';
  * body .95rem/1.65, editorial headings (h1 1.65rem italic, h2 1.3rem, h3 1.06rem in the space accent at 55%), bullets in
  * the accent. A note with no words is the dashed "Write something here" button.
  */
-export function SpaceProse({doc,accent,onEdit}:{doc?:JSONContent;accent:string;onEdit:()=>void}){
+export function SpaceProse({doc,accent,onEdit}:{doc?:JSONContent;accent:string;/** Without it the note only reads (card parts). */onEdit?:()=>void}){
  const {theme}=useTheme(),ink=useInk(),c=theme.c;
  const blank=!doc||!docText(doc).trim()&&!JSON.stringify(doc).includes('"table"');
+ if(blank&&!onEdit)return null;
  if(blank)return <Pressable accessibilityRole="button" onPress={onEdit} style={({pressed})=>({flexDirection:'row',alignItems:'center',gap:8,minHeight:54,paddingHorizontal:14,borderWidth:1,borderStyle:'dashed',borderColor:pressed?c.selectedBorder:c.border,borderRadius:14})}>
   <Icon name="edit" size={15} color={ink.muted}/><Text style={{fontSize:13.8,color:ink.muted}}>Write something here</Text></Pressable>;
  const inline=(nodes:JSONContent[]|undefined,base:object)=>(nodes??[]).map((n,i)=>{if(n.type==='hardBreak')return '\n';const m=new Set((n.marks??[]).map(x=>x.type));
@@ -30,7 +31,15 @@ export function SpaceProse({doc,accent,onEdit}:{doc?:JSONContent;accent:string;o
    <Text style={[body,{color:n.type==='orderedList'?ink.text:accent}]}>{n.type==='orderedList'?`${j+1}.`:n.type==='taskList'?(li.attrs?.checked?'☑':'☐'):'•'}</Text>
    <View style={{flex:1}}>{(li.content??[]).map((x,k)=>block(x,k,true))}</View></View>)}</View>;
   if(n.type==='blockquote')return <View key={i} style={{borderLeftWidth:2,borderColor:accent,paddingLeft:12,marginVertical:4}}>{(n.content??[]).map((x,k)=>block(x,k,true))}</View>;
+  if(n.type==='table')return <NoteTable key={i} node={n} cell={x=>(x.content??[]).map((y,k)=>block(y,k,true))}/>;
   if(n.type==='horizontalRule')return <View key={i} style={{height:1,backgroundColor:c.divider,marginVertical:10}}/>;
   return n.content?<View key={i}>{n.content.map((x,k)=>block(x,k,k===0))}</View>:null;};
- return <Pressable accessibilityRole="button" accessibilityLabel="Edit note" onPress={onEdit}><View>{(doc?.content??[]).map((n,i)=>block(n,i,i===0))}</View></Pressable>;
+ const body_=<View>{(doc?.content??[]).map((n,i)=>block(n,i,i===0))}</View>;
+ return onEdit?<Pressable accessibilityRole="button" accessibilityLabel="Edit note" onPress={onEdit}>{body_}</Pressable>:body_;
+}
+/** A table inside a note: its header row tinted, scrolling sideways when it has more than three columns. */
+function NoteTable({node,cell}:{node:JSONContent;cell:(n:JSONContent)=>React.ReactNode}){
+ const {theme:{c}}=useTheme(),rows=node.content??[],cols=Math.max(1,...rows.map(r=>(r.content??[]).reduce((n,x)=>n+(x.attrs?.colspan??1),0))),w=cols>3?116:undefined;
+ const grid=<View style={{borderWidth:1,borderColor:c.border,borderRadius:10,overflow:'hidden',...(w?null:{width:'100%' as const})}}>{rows.map((r,ri)=><View key={ri} style={{flexDirection:'row',borderTopWidth:ri?1:0,borderColor:c.border}}>{(r.content??[]).map((x,ci)=>{const span=x.attrs?.colspan??1;return <View key={ci} style={{...(w?{width:w*span}:{flex:span}),paddingHorizontal:8,paddingVertical:3,borderLeftWidth:ci?1:0,borderColor:c.border,backgroundColor:x.type==='tableHeader'?c.surfaceControl:'transparent'}}>{cell(x)}</View>;})}</View>)}</View>;
+ return <View style={{marginVertical:8}}>{w?<ScrollView horizontal nestedScrollEnabled showsHorizontalScrollIndicator={false}>{grid}</ScrollView>:grid}</View>;
 }

@@ -23,7 +23,13 @@ test('renaming or reordering a card template keeps what this version cannot show
  const t=clean(B.templateFromRow(row));assert.equal(t.icon,row.icon);assert.deepEqual(t.fields,row.fields);assert.deepEqual(t.parts,row.display.parts);assert.equal(t.display,'row');
  const store=readFileSync(resolve(root,'native/src/features/mindspace/spacesStore.ts'),'utf8');assert.match(store,/parts:t\.parts/);
 });
-test('mirrors, widgets and anything newer never load as notes, so they can never be rewritten',()=>{
+test('kinds newer than this app never load as notes, and pages and mirrors are written back whole',()=>{
  const store=readFileSync(resolve(root,'native/src/features/mindspace/spacesStore.ts'),'utf8');
- assert.match(store,/\.filter\(knownKind\)|knownKind\(/);assert.match(store,/filter\(onMain\)/);
+ assert.match(store,/\.filter\(knownKind\)|knownKind\(/);
+ for(const column of ['page_id','source_block_id','folder_id','home_title','scene'])assert.ok(store.includes(`${column}:`),column);
+});
+test('the space page reads one page at a time, so subpage content never mixes into the main page',()=>{
+ const page=readFileSync(resolve(root,'native/src/features/mindspace/SpaceDetail.tsx'),'utf8');
+ assert.match(page,/s\.items\.filter\(here\)/);assert.match(page,/s\.blocks\.filter\(here\)/);assert.match(page,/\(sec\.pageId\?\?null\)===pageId/);
+ assert.match(page,/addItem\(list\.id,sectionId,text,blockId,pageId\)/);assert.equal((page.match(/\.\.\.onThisPage/g)??[]).length>=2,true);
 });

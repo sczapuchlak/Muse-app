@@ -9,23 +9,21 @@ import {Icon} from '@native/components/Icon';
 import {ChoiceMenu,MuseButton,mixColor} from '@native/components/MusePrimitives';
 import {MuseSegmented} from '@native/components/MuseSegmented';
 import {DateField} from '@native/components/DateField';
-import {PaintPicker} from '@native/features/futurelog/marks';
 import {useAtlas} from '@native/features/envision/atlas/store';
-import {useProfile} from '@native/data/session';
 import {useTheme} from '@native/theme/ThemeProvider';
 import {accentColor} from '@native/theme/accent';
 import {fonts} from '@native/theme/tokens';
-import {pickPrivatePhoto,PrivatePhoto} from './media';
-import {copyList,deleteList,moveList,resetChecklist,saveList,useSpaces} from './spacesStore';
+import {LookEditor,sceneFor} from './SpaceLook';
+import {copyList,createFolder,deleteList,moveList,moveListToFolder,resetChecklist,saveList,useSpaces} from './spacesStore';
 
 /**
  * ListSettings in components/lists/ListView.tsx, opened from the hero's settings button as Production's
- * GlassPopover "Space settings": cover photo, section tiles, colour, dates, fields, show elsewhere, the aspiration it
+ * GlassPopover "Space settings": the look (vibe, colour or photo), folder, section tiles, dates, fields, show elsewhere, the aspiration it
  * supports, then the plain action list (reset, duplicate, save as template, archive, delete…). Changes save as you go.
  */
-export function SpaceSettings({list,today,visible,onClose,onDetails,onTemplates}:{list:MuseList;today:string;visible:boolean;onClose:()=>void;/** name, icon and description (edited inline on the web) */onDetails:()=>void;onTemplates:()=>void}){
- const {theme}=useTheme(),c=theme.c,s=useSpaces(),profile=useProfile(),atlas=useAtlas();
- const [field,setField]=useState({name:'',type:'text' as ListField['type'],options:''}),[confirm,setConfirm]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
+export function SpaceSettings({list,today,visible,onClose,onDetails,onTemplates,fromLibrary}:{list:MuseList;today:string;visible:boolean;onClose:()=>void;/** name, icon and description (edited inline on the web) */onDetails:()=>void;onTemplates:()=>void;/** Opened from a library card, so there is no space page to leave. */fromLibrary?:boolean}){
+ const {theme}=useTheme(),c=theme.c,s=useSpaces(),atlas=useAtlas();
+ const [field,setField]=useState({name:'',type:'text' as ListField['type'],options:''}),[confirm,setConfirm]=useState(false),[folderName,setFolderName]=useState<string|null>(null);
  const ready=s.loaded&&!s.error&&!s.busy;
  const update=(patch:Partial<MuseList>)=>void saveList({...list,...patch,updatedAt:new Date().toISOString()});
  const label=(t:string)=><Text style={{fontFamily:fonts.ui,fontSize:12.48,color:c.muted,marginBottom:-2}}>{t}</Text>;
@@ -37,24 +35,20 @@ export function SpaceSettings({list,today,visible,onClose,onDetails,onTemplates}
   const id=name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30)||'field',unique=list.fields.some(f=>f.id===id)?`${id}-${list.fields.length+1}`:id;
   const def:ListField={id:unique,name:name.slice(0,40),type:field.type,...(field.type==='select'?{options:field.options.split(',').map(o=>o.trim()).filter(Boolean).slice(0,20)}:{})};
   update({fields:[...list.fields,def]});setField({name:'',type:'text',options:''});};
- const cover=async()=>{setBusy(true);setError('');try{const image=await pickPrivatePhoto(profile.id,list.id);if(image)update({cover:{image,focus:list.cover?.focus??50}});}catch(e){setError(e instanceof Error?e.message:'Photo could not be added.');}finally{setBusy(false);}};
- const ghost=(icon:string,text:string,onPress:()=>void,disabled:boolean)=><MuseButton key={text} accessibilityLabel={text} disabled={disabled} onPress={onPress} style={{alignSelf:'flex-start'}}><Icon name={icon} size={14} color={c.text}/><Text style={{fontFamily:fonts.uiMedium,fontSize:12.8,color:c.text}}>{text}</Text></MuseButton>;
  const input={minHeight:38,paddingHorizontal:10,borderRadius:10,borderWidth:1,borderColor:c.border,backgroundColor:c.surfaceControl,fontFamily:fonts.ui,fontSize:13.6,color:c.text} as const;
 
  return <>
   <Sheet popover visible={visible&&!confirm} title="Space settings" onClose={onClose}>
    <View style={{gap:8}}>
     <MuseButton label="Name, icon and description" onPress={()=>{onClose();onDetails();}}/>
-    {list.cover!==undefined?<View style={{gap:8}}>{label('Cover photo')}
-     {list.cover?<><View style={{borderRadius:12,overflow:'hidden'}}><PrivatePhoto path={list.cover.image.path} height={96}/></View>
-      <View style={{flexDirection:'row',alignItems:'center',gap:8}}><Text style={{fontFamily:fonts.ui,fontSize:11.84,color:c.muted}}>Framing</Text>
-       {[['Top',0],['Middle',50],['Bottom',100]].map(([t,v])=><MuseButton key={t} label={t as string} selected={list.cover!.focus===v} height={32} onPress={()=>update({cover:{...list.cover!,focus:v as number}})}/>)}</View>
-      <View style={{flexDirection:'row',gap:8}}>{ghost('photo',busy?'Adding…':'Change',()=>void cover(),busy||!ready)}{ghost('close','Remove',()=>update({cover:null}),!ready)}</View></>
-     :ghost('photo',busy?'Adding…':'Add a cover photo',()=>void cover(),busy||!ready)}
-     {error?<Text variant="meta" tone="urgency">{error}</Text>:null}</View>:null}
+    <LookEditor seed={list.id} accent={list.accent} paint={list.paint} scene={list.scene} autoScene={sceneFor({...list,scene:null},s.blocks.filter(b=>b.listId===list.id))} cover={list.cover} photoOwner={list.id} allowNone
+     onPaint={(paint,accent)=>update({paint,...(accent?{accent}:{})})} onScene={scene=>update({scene})} onCover={cover=>update({cover})}/>
+    {s.pagesReady&&!list.isTemplate&&list.folderId!==undefined?<View style={{gap:4}}>{label('Folder')}
+     <ChoiceMenu variant="tool" label="Folder" value={list.folderId??''} options={[{id:'',label:'Not in a folder'},...[...s.folders].sort((a,b)=>a.position-b.position).map(f=>({id:f.id,label:`${f.icon?`${f.icon} `:''}${f.title}`})),{id:'new',label:'New folder…'}]} onSelect={v=>v==='new'?setFolderName(''):void moveListToFolder(list.id,v||null)}/>
+     {folderName!==null?<TextInput autoFocus accessibilityLabel="New folder name" value={folderName} maxLength={80} placeholder="Folder name" placeholderTextColor={c.muted} returnKeyType="done" onChangeText={setFolderName} onSubmitEditing={async()=>{const t=folderName.trim();setFolderName(null);if(!t)return;const f=await createFolder(t);if(f)await moveListToFolder(list.id,f);}} style={input}/>:null}</View>:null}
     {list.sectionTiles!==undefined?<View style={{gap:8}}>{label('Section tiles at the top')}
      <MuseSegmented label="Section tiles at the top" value={list.sectionTiles===null?'auto':list.sectionTiles?'always':'hidden'} options={[{id:'auto',label:'Automatic'},{id:'always',label:'Always'},{id:'hidden',label:'Hidden'}]} onChange={v=>update({sectionTiles:v==='auto'?null:v==='always'})}/></View>:null}
-    {list.paint!==undefined?<PaintPicker label="Colour" value={list.paint??{kind:'solid',color:list.accent}} onChange={p=>update(!p||(p.kind==='solid'&&(listAccents as readonly string[]).includes(p.color))?{paint:null,...(p?.kind==='solid'?{accent:p.color as MuseList['accent']}:{})}:{paint:p})}/>
+    {list.paint!==undefined?null
      :<View style={{gap:8}}>{label('Colour')}<View accessibilityRole="radiogroup" accessibilityLabel="Space colour" style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>{listAccents.map(a=><Pressable key={a} accessibilityRole="radio" accessibilityLabel={a} accessibilityState={{selected:list.accent===a}} hitSlop={6} onPress={()=>update({accent:a})} style={{width:26,height:26,borderRadius:13,backgroundColor:accentColor(theme,a),borderWidth:2,borderColor:list.accent===a?c.background:'transparent',boxShadow:list.accent===a?`0 0 0 2px ${c.selectedBorder}`:`0 0 0 1px ${c.border}`}}/>)}</View></View>}
     <View style={{flexDirection:'row',gap:8}}>
      <View style={{flex:1}}><DateField label="Starts" optional value={list.startDate??undefined} onChange={d=>update({startDate:d??null})}/></View>
@@ -85,14 +79,14 @@ export function SpaceSettings({list,today,visible,onClose,onDetails,onTemplates}
      {row('My card templates',()=>{onClose();onTemplates();})}
      {row('Move earlier in Spaces',()=>void moveList(list.id,-1))}
      {row('Move later in Spaces',()=>void moveList(list.id,1))}
-     {row(list.archivedAt?'Restore':'Archive',()=>{update({archivedAt:list.archivedAt?null:new Date().toISOString()});onClose();if(!list.archivedAt)router.back();})}
+     {row(list.archivedAt?'Restore':'Archive',()=>{update({archivedAt:list.archivedAt?null:new Date().toISOString()});onClose();if(!list.archivedAt&&!fromLibrary)router.back();})}
      {row('Delete space…',()=>setConfirm(true),true)}
     </View>
    </View>
   </Sheet>
   <Sheet visible={confirm} title={`Delete “${list.title}”?`} onClose={()=>setConfirm(false)}>
    <Text style={{fontFamily:fonts.ui,fontSize:14.4,lineHeight:22,color:c.text}}>This permanently deletes the space: its sections, notes, cards, photos, items and history. Linked Planner tasks stay in the Planner.</Text>
-   <View style={{flexDirection:'row',gap:8}}><MuseButton primary label="Delete space" disabled={!ready} onPress={async()=>{setConfirm(false);onClose();if(await deleteList(list.id))router.back();}}/><MuseButton label="Keep it" onPress={()=>setConfirm(false)}/></View>
+   <View style={{flexDirection:'row',gap:8}}><MuseButton primary label="Delete space" disabled={!ready} onPress={async()=>{setConfirm(false);onClose();if(await deleteList(list.id)&&!fromLibrary)router.back();}}/><MuseButton label="Keep it" onPress={()=>setConfirm(false)}/></View>
   </Sheet>
  </>;
 }
