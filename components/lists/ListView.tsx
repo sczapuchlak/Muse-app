@@ -1,4 +1,5 @@
 "use client";
+import { SavePieceTemplate, UsePieceTemplate } from "./SpacePieceTemplates";
 import { MuseChoiceMenu } from "../MuseChoiceMenu";
 import { frequencyGroups, itemGroups, itemSorts, sortItems, type ItemGroup, type ItemSort } from "@/lib/lists/order";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type DragEvent, type FormEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
@@ -74,7 +75,7 @@ export function ListView({ listId, pageId: askedPage = null, today, onBack, onOp
   // #12: display-only grouping and sorting; "My order" by section is the saved manual order (and the only drag mode).
   const manual = list.itemGroup === "section" && list.itemSort === "manual";
   const order = (xs: ListItem[]) => sortItems(xs, list.itemSort, (id) => eventsOf.get(id) ?? [], today);
-  const [editing, setEditing] = useState<string | null>(null), [addingContent, setAddingContent] = useState(false);
+  const [editing, setEditing] = useState<string | null>(null), [addingContent, setAddingContent] = useState(false), [usingTpl, setUsingTpl] = useState(false);
   // Blocks move by dragging their handle onto another block (or onto a section), on any section of the page.
   const blockEls = useRef(new Map<string, HTMLElement>()), blockOrigin = useRef({ x: 0, y: 0 });
   const [bdrag, setBdrag] = useState<{ id: string; x: number; y: number; over: string | null } | null>(null), bdragId = bdrag?.id ?? null;
@@ -156,7 +157,10 @@ export function ListView({ listId, pageId: askedPage = null, today, onBack, onOp
       </div> : <span />}
       {view === "all" && <AddMenu listId={list.id} pageId={pageId} canSubpage={!!pageId && pageDepth(s.pages, pageId) < PAGE_DEPTH} blocks={s.blocksReady} pages={s.pagesReady}
         onContent={() => setAddingContent(true)} onCard={(card) => void addBlock(list.id, null, "card", card, { width: card.display === "row" ? "full" : presetOf(card.preset).width, page: pageId }).then((id) => { setEditing(id); }).catch(() => undefined)}
-        onPage={(parent) => void addPage(list.id, parent, "Untitled page").then((id) => goPage(id)).catch(() => undefined)} />}
+        onPage={(parent) => void addPage(list.id, parent, "Untitled page").then((id) => goPage(id)).catch(() => undefined)}
+        onTemplate={s.blocksReady && s.spaceTemplatesReady ? () => setUsingTpl(true) : undefined} />}
+      {usingTpl && <UsePieceTemplate listId={list.id} pageId={pageId} canSubpage={!!pageId && pageDepth(s.pages, pageId) < PAGE_DEPTH} pages={s.pagesReady} today={today}
+        onClose={() => setUsingTpl(false)} onDone={(made) => { setUsingTpl(false); if (made.kind === "page") goPage(made.id); }} />}
       {view === "all" && !(list.tableView && list.fields.length > 0) && <div className="muse-list-arrange">
         <MuseChoiceMenu label="Group by" valueLabel={`Group: ${itemGroups.find((g) => g.id === list.itemGroup)!.label}`} options={itemGroups} selectedIds={[list.itemGroup]} onSelect={(id) => void updateList(list.id, { itemGroup: id as ItemGroup })} />
         <MuseChoiceMenu label="Sort by" valueLabel={`Sort: ${itemSorts.find((g) => g.id === list.itemSort)!.label}`} options={itemSorts} selectedIds={[list.itemSort]} onSelect={(id) => void updateList(list.id, { itemSort: id as ItemSort })} />
@@ -209,7 +213,7 @@ type SectionDrag = { active: boolean; over: boolean; offset?: { x: number; y: nu
  */
 function SectionBlock({ ctx, section, items, first, last, title, drag }: { ctx: RowCtx; section: ListSection | null; items: ListItem[]; first?: boolean; last?: boolean; /** A display group (frequency / all items) instead of a section. */ title?: string; drag?: SectionDrag }) {
   const [over, setOver] = useState(false), [confirm, setConfirm] = useState<HTMLElement | null>(null);
-  const [menu, setMenu] = useState(false), [picker, setPicker] = useState(false), [editDesc, setEditDesc] = useState(false), [addOpen, setAddOpen] = useState(false), more = useRef<HTMLButtonElement>(null);
+  const [menu, setMenu] = useState(false), [picker, setPicker] = useState(false), [editDesc, setEditDesc] = useState(false), [addOpen, setAddOpen] = useState(false), [savingTpl, setSavingTpl] = useState(false), more = useRef<HTMLButtonElement>(null);
   const sorted = ctx.order(items), prog = progress(sorted, sorted.flatMap((i) => ctx.eventsOf.get(i.id) ?? []), ctx.today);
   const collapsed = !!section?.collapsed;
   const onDrop = (e: DragEvent) => { e.preventDefault(); setOver(false); const id = e.dataTransfer.getData("text/muse-list-item"); if (id) void moveItem(id, section?.id ?? null, sorted.length); };
@@ -255,10 +259,12 @@ function SectionBlock({ ctx, section, items, first, last, title, drag }: { ctx: 
         {ctx.blocksReady && <>
           <button type="button" className="popover-choice" title="Same blocks, layout and card fields, with nothing filled in" onClick={() => { setMenu(false); void duplicateSection(section.id, false, ctx.today); }}><span><MuseIcon name="columns" size={15} />Duplicate structure</span></button>
           <button type="button" className="popover-choice" title="An independent copy of everything written here; ticks and history start fresh" onClick={() => { setMenu(false); void duplicateSection(section.id, true, ctx.today); }}><span><MuseIcon name="sparkle" size={15} />Duplicate with content</span></button>
+          <button type="button" className="popover-choice" data-act="save-template" onClick={() => { setMenu(false); setSavingTpl(true); }}><span><MuseIcon name="bookmark" size={15} />Save as template…</span></button>
         </>}
         <button type="button" className="popover-choice" data-destructive onClick={() => { setMenu(false); setConfirm(more.current); }}><span><MuseIcon name="trash" size={15} />Delete section…</span></button>
       </div>
     </GlassPopover>}
+    {savingTpl && section && <SavePieceTemplate kind="section" sourceId={section.id} suggested={section.title} onClose={() => setSavingTpl(false)} />}
     {section && <EmojiPicker open={picker} anchorRef={more} onClose={() => setPicker(false)} onSelect={(icon) => { setPicker(false); void updateSection(section.id, { icon }); }} label={`Icon for ${section.title}`} />}
     {confirm && section && <MuseModal id={`section-delete-${section.id}`} label="Delete section?" returnFocus={confirm} onClose={() => setConfirm(null)}>
       <h2>Delete “{section.title}”?</h2><p>{(() => { const nb = ctx.blocks.filter((x) => x.sectionId === section.id && x.kind !== "checklist").length; return `Its ${items.length} item${items.length === 1 ? "" : "s"}${nb ? ` and ${nb} block${nb === 1 ? "" : "s"}` : ""} move to the top of the page. Nothing else is deleted.`; })()}</p>
@@ -298,7 +304,7 @@ function QuickAdd({ listId, sectionId, blockId, pageId = null }: { listId: strin
  * The one place to add (her Dec 30 ask): a "+" beside Group and Sort with content, a starter card, a section and pages.
  * Sections keep their own "+ Add content" for adding right where you are.
  */
-function AddMenu({ listId, pageId, canSubpage, blocks, pages, onContent, onCard, onPage }: { listId: string; pageId: string | null; canSubpage: boolean; blocks: boolean; pages: boolean; onContent: () => void; onCard: (card: CardData) => void; onPage: (parent: string | null) => void }) {
+function AddMenu({ listId, pageId, canSubpage, blocks, pages, onContent, onCard, onPage, onTemplate }: { listId: string; pageId: string | null; canSubpage: boolean; blocks: boolean; pages: boolean; onContent: () => void; onCard: (card: CardData) => void; onPage: (parent: string | null) => void; onTemplate?: () => void }) {
   const [open, setOpen] = useState(false), [naming, setNaming] = useState(false), [text, setText] = useState(""), anchor = useRef<HTMLButtonElement>(null);
   const done = () => { setOpen(false); setNaming(false); setText(""); };
   const section = (e: FormEvent) => { e.preventDefault(); const t = text.trim(); if (!t) return; done(); void addSection(listId, t, pageId); };
@@ -312,6 +318,7 @@ function AddMenu({ listId, pageId, canSubpage, blocks, pages, onContent, onCard,
           : <button type="button" role="menuitem" className="popover-choice" data-add="section" onClick={() => setNaming(true)}><MuseIcon name="columns" size={15} /><span><b>Section</b><small>A titled group on this page</small></span></button>}
         {pages && <button type="button" role="menuitem" className="popover-choice" data-add="page" onClick={() => { done(); onPage(null); }}><MuseIcon name="page" size={15} /><span><b>Page</b><small>Itinerary, Packing, Memories…</small></span></button>}
         {pages && canSubpage && <button type="button" role="menuitem" className="popover-choice" data-add="subpage" onClick={() => { done(); onPage(pageId); }}><MuseIcon name="page" size={15} /><span><b>Subpage here</b><small>Inside this page</small></span></button>}
+        {onTemplate && <button type="button" role="menuitem" className="popover-choice" data-add="template" onClick={() => { done(); onTemplate(); }}><MuseIcon name="bookmark" size={15} /><span><b>From a template</b><small>A section or page you saved</small></span></button>}
       </div>
     </GlassPopover>
   </>;

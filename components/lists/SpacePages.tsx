@@ -4,6 +4,7 @@
  * pages and subpages, up to five levels. The tree sits beside the page on wide screens and folds into a "Pages" button
  * on phones; breadcrumbs always lead back up. Every page has the same tools as the main page.
  */
+import { SavePieceTemplate } from "./SpacePieceTemplates";
 import { useMemo, useRef, useState, type DragEvent } from "react";
 import { canMovePage, pageDepth, pageTrail, pageTree, PAGE_DEPTH, type MuseList, type SpaceFolder, type SpacePage } from "@/lib/lists/model";
 import { EmojiButton, EmojiGlyph } from "../EmojiPicker";
@@ -87,7 +88,7 @@ export function PageTree({ list, pages, pageId, onPage }: { list: MuseList; page
 
 /** A page's own header: icon, name, a line about it, and its options. */
 export function PageHero({ list, pages, page, onPage, today }: { list: MuseList; pages: SpacePage[]; page: SpacePage; onPage: (id: string | null) => void; today: string }) {
-  const [menu, setMenu] = useState(false), [renaming, setRenaming] = useState(false), [moving, setMoving] = useState(false), [confirm, setConfirm] = useState(false), more = useRef<HTMLButtonElement>(null);
+  const [menu, setMenu] = useState(false), [renaming, setRenaming] = useState(false), [moving, setMoving] = useState(false), [confirm, setConfirm] = useState(false), [savingTpl, setSavingTpl] = useState(false), more = useRef<HTMLButtonElement>(null);
   const depth = pageDepth(pages, page.id), kids = pages.filter((p) => p.parentId === page.id).length, sibs = pages.filter((p) => p.parentId === page.parentId).sort((a, b) => a.position - b.position), at = sibs.findIndex((p) => p.id === page.id);
   const act = (fn: () => unknown) => { setMenu(false); void fn(); };
   return <div className="muse-list-hero muse-page-hero">
@@ -108,9 +109,11 @@ export function PageHero({ list, pages, page, onPage, today }: { list: MuseList;
         {at < sibs.length - 1 && <button type="button" className="popover-choice" onClick={() => act(() => movePageBy(page.id, 1))}><span><span className="muse-list-icon-down" aria-hidden="true"><MuseIcon name="arrow" size={15} /></span>Move down</span></button>}
         <button type="button" className="popover-choice" onClick={() => { setMenu(false); setMoving(true); }}><span><MuseIcon name="layers" size={15} />Move to…</span></button>
         <button type="button" className="popover-choice" title="An independent copy of this page and its subpages" onClick={() => act(async () => { const id = await duplicatePage(page.id, today); if (id) onPage(id); })}><span><MuseIcon name="columns" size={15} />Duplicate page</span></button>
+        <button type="button" className="popover-choice" data-act="save-template" onClick={() => { setMenu(false); setSavingTpl(true); }}><span><MuseIcon name="bookmark" size={15} />Save as template…</span></button>
         <button type="button" className="popover-choice" data-destructive onClick={() => { setMenu(false); setConfirm(true); }}><span><MuseIcon name="trash" size={15} />Delete page…</span></button>
       </div>
     </GlassPopover>
+    {savingTpl && <SavePieceTemplate kind="page" sourceId={page.id} suggested={page.title} onClose={() => setSavingTpl(false)} />}
     {moving && <MovePageDialog list={list} pages={pages} page={page} onClose={() => setMoving(false)} />}
     {confirm && <DeletePageDialog page={page} onClose={() => setConfirm(false)} onDeleted={() => onPage(page.parentId)} />}
   </div>;

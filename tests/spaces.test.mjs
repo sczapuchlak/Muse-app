@@ -114,7 +114,7 @@ test('Spaces starter cards: every starter is an ordinary card that survives norm
 });
 
 const W=load('lib/lists/widgets');
-const card=(id,fields,extra={})=>block(id,{kind:'card',pageId:null,data:{title:id,preset:'custom',fields,...(extra.data??{})},...extra});
+const card=(id,fields,{data,...extra}={})=>block(id,{kind:'card',pageId:null,data:{title:id,preset:'custom',fields,...(data??{})},...extra});
 const F=(id,label,type,value,role,options)=>({id,label,type,value,...(role?{role}:{}),...(options?{options}:{})});
 test('Spaces widgets: a mirrored card is one record, shown in both places',()=>{
  const a=card('a',[F('c','Cost','money','100','cost')]),m=block('m',{kind:'mirror',pageId:null,sourceId:'a',data:{}});
@@ -142,4 +142,39 @@ test('Spaces board: columns come from status choices; moving sets status and kee
  assert.equal(moved.fields.length,2);assert.equal(moved.fields[1].role,'status');assert.equal(moved.fields[1].value,'Doing');
  assert.equal(W.withStatus(recs[0].data,'Done',cols).fields[0].value,'Done');
  const order=W.reorder([],lanes,'b',cols[0].id,0);assert.deepEqual(order.slice(0,2),['b','a']);
+});
+
+const T=load('lib/lists/templates');
+const sec=(id,extra={})=>({id,listId:'L',pageId:null,title:id,icon:null,accent:null,position:0,collapsed:true,...extra});
+const pg=(id,parentId=null)=>({id,listId:'L',parentId,title:id,icon:null,description:null,cover:null,paint:null,position:0,createdAt:'',updatedAt:''});
+test('Spaces templates: "just the layout" keeps fields, looks and colours but nothing written; an outside mirror becomes its own card',()=>{
+ const look={paint:{kind:'gradient',from:'#ff00aa',to:'#00ffee',angle:135}};
+ const c=card('c',[F('s','Status','choice','Doing','status',['To do','Doing'])],{sectionId:'S1',data:{title:'Lisbon',look,parts:[{id:'t',kind:'table',columns:[{id:'a',label:'A'}],rows:[{id:'r',cells:{a:'x'}}]}]}});
+ const far=card('far',[F('n','Notes','text','secret')],{listId:'OTHER',sectionId:'Z'});
+ const m=block('m',{kind:'mirror',sectionId:'S1',sourceId:'far',data:{}});
+ const src={pages:[],sections:[sec('S1')],blocks:[c,m,far],items:[item('i1',{sectionId:'S1',completedAt:'2026-01-01'})]};
+ const bare=T.capture(src,'section','S1',false);
+ assert.equal(bare.blocks.length,2);assert.equal(bare.items.length,0);
+ const bc=bare.blocks.find(b=>b.id==='c');assert.equal(bc.data.title,'');assert.equal(bc.data.fields[0].value,'');assert.deepEqual(bc.data.fields[0].options,['To do','Doing']);
+ assert.deepEqual(bc.data.look,look);assert.deepEqual(bc.data.parts[0].rows[0].cells,{});
+ const bm=bare.blocks.find(b=>b.id==='m');assert.equal(bm.kind,'card');assert.equal(bm.sourceId,undefined);
+ const full=T.capture(src,'section','S1',true);
+ assert.equal(full.blocks.find(b=>b.id==='m').data.fields[0].value,'secret');assert.equal(full.items[0].completedAt,null);
+ // the snapshot is a copy: changing the source afterwards leaves it alone
+ c.data.title='Changed';assert.equal(full.blocks.find(b=>b.id==='c').data.title,'Lisbon');
+});
+test('Spaces templates: a page template carries its subpages and makes fresh, independent copies each time',()=>{
+ const src={pages:[pg('P'),pg('K','P'),pg('G','K')],sections:[sec('S',{pageId:'K'})],
+  blocks:[card('c',[F('d','Date','date','2027-05-14','date')],{sectionId:'S',pageId:'K'}),block('m',{kind:'mirror',sectionId:'S',pageId:'K',sourceId:'c',data:{}})],items:[]};
+ const t={kind:'page',name:'Trip day',payload:T.capture(src,'page','K',true)};
+ assert.equal(t.payload.pages.length,2);assert.equal(T.templateHeight(t.payload),2);
+ let n=0;const id=()=>`n${++n}`;
+ const a=T.instantiate(t,{listId:'L2',pageId:'X',position:3,today:'2027-01-01'},id),b=T.instantiate(t,{listId:'L2',pageId:null,position:0,today:'2027-01-01'},id);
+ const root=a.pages.find(p=>p.id===a.rootPageId);assert.equal(root.parentId,'X');assert.equal(root.position,3);assert.equal(root.title,'K');
+ assert.ok(a.pages.every(p=>p.listId==='L2'));assert.equal(a.sections[0].pageId,a.rootPageId);
+ const ac=a.blocks.find(x=>x.kind==='card'),am=a.blocks.find(x=>x.kind==='mirror');
+ assert.equal(am.sourceId,ac.id,'a mirror inside the template points at its own new copy');assert.equal(ac.sectionId,a.sections[0].id);
+ const ids=x=>[...x.pages,...x.sections,...x.blocks].map(y=>y.id);
+ assert.equal(new Set([...ids(a),...ids(b),'K','G','S','c','m']).size,ids(a).length+ids(b).length+5,'every copy has brand-new ids');
+ ac.data.title='only here';assert.notEqual(b.blocks.find(x=>x.kind==='card').data.title,'only here');
 });
