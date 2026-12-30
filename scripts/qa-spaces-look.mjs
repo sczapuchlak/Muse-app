@@ -52,7 +52,8 @@ try{
  ins('space_folders',{id:f3,user_id:userId,title:'Coven',icon:'🌙',position:2,scene:'routine',paint:{kind:'gradient',gradient:{colors:['#6366f1','#a855f7'],angle:135}}});
  const L=(title,folder,extra={})=>{const id=crypto.randomUUID();ins('lists',{id,user_id:userId,title,preset:'project',folder_id:folder,position:0,...extra});return id;};
  const portugal=L('Portugal',null,{description:'May 14 – 22 · Lisbon, Sintra, Porto',accent:'pop',scene:'trip'});
- L('✨ Apartment Glow Up ✨',null,{description:'Living room first',accent:'warm',scene:'home'});
+ const apt=L('✨ Apartment Glow Up ✨',null,{description:'Living room first',accent:'warm',scene:'home'});
+ for(const [t,i] of [['Rattan floor lamp',0],['Paint samples',1],['Rug',2]])ins('list_items',{id:crypto.randomUUID(),user_id:userId,list_id:apt,title:t,position:i});
  L('The Coven',null,{description:'Our gatherings',accent:'info',scene:'space'});
  L('Iceland',f1);L('New York',f1);L('The Coven gatherings',f3);
  for(const [t,i] of [['Itinerary',0],['Flights & Hotels',1],['Packing',2]])ins('space_pages',{id:crypto.randomUUID(),user_id:userId,list_id:portugal,title:t,position:i});
@@ -64,6 +65,7 @@ try{
   await go(`/spaces?folder=${f2}`,'!!document.querySelector(".muse-space-folder-hero")','empty folder');await shoot(`${tag}-3-folder-empty`);
   await click('.muse-space-folder-actions button','Edit folder');await until(()=>!!document.querySelector('#folder-edit'),'editor');await shoot(`${tag}-4-folder-editor`);
   await go(`/spaces?list=${portugal}`,'!!document.querySelector(".muse-list-hero")','space');await shoot(`${tag}-5-space`);
+  await go(`/spaces?list=${apt}`,'!!document.querySelector(".muse-space-score")','space with score');await shoot(`${tag}-5b-space-score`);
   await viewport(390,844,true);await go('/spaces','!!document.querySelector(".muse-space-folders")','phone library');await shoot(`${tag}-6-phone-library`);
   await go(`/spaces?folder=${f3}`,'!!document.querySelector(".muse-space-folder-hero")','phone folder');await shoot(`${tag}-7-phone-folder`);check(!(await overflow()),'phone folder has no sideways scroll');
  }

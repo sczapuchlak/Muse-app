@@ -12,10 +12,23 @@ export type BlockWidth = "full" | "half";
 
 /** A private image in the shared board bucket (`<owner>/<block or space id>/<hash>.<ext>`). */
 export type SpaceImage = { id: string; path: string; thumbnailPath: string; width: number; height: number; mime: string; caption?: string; alpha?: boolean };
-export type CardFieldType = "text" | "longtext" | "date" | "time" | "number" | "money" | "url" | "choice" | "checkbox";
-export const cardFieldTypes: CardFieldType[] = ["text", "longtext", "date", "time", "number", "money", "url", "choice", "checkbox"];
-/** `width` arranges the expanded card: "half" fields pair up side by side; unset keeps the automatic layout. */
-export type CardField = { id: string; label: string; type: CardFieldType; value: string; options?: string[]; width?: "half" | "full" };
+export type CardFieldType = "text" | "longtext" | "date" | "time" | "number" | "money" | "url" | "choice" | "checkbox" | "rating" | "tags" | "location" | "phone" | "email";
+export const cardFieldTypes: CardFieldType[] = ["text", "longtext", "date", "time", "number", "money", "url", "choice", "checkbox", "rating", "tags", "location", "phone", "email"];
+/**
+ * Spaces 2.0 field roles: what a field MEANS, so widgets can find it on any card (an itinerary reads `date`, a budget
+ * reads `cost`, a board reads `status`) without knowing the card's preset. Unset = inferred from the field (roleOf).
+ */
+export type FieldRole = "date" | "end" | "time" | "location" | "status" | "cost" | "person";
+export const fieldRoles: { id: FieldRole; label: string; detail: string }[] = [
+  { id: "date", label: "Date", detail: "Itinerary, calendar and timeline" }, { id: "end", label: "End date", detail: "Where a stay or trip ends" },
+  { id: "time", label: "Time", detail: "Orders a day" }, { id: "location", label: "Location", detail: "An address or place" },
+  { id: "status", label: "Status", detail: "Project board columns and progress" }, { id: "cost", label: "Cost", detail: "Budgets and totals" },
+  { id: "person", label: "Person", detail: "Who it's with or for" }];
+/**
+ * `width` arranges the expanded card: "half" fields pair up side by side; unset keeps the automatic layout.
+ * `sensitive` hides the field from shared links. `colors` paints status and tag options (any colour or gradient).
+ */
+export type CardField = { id: string; label: string; type: CardFieldType; value: string; options?: string[]; width?: "half" | "full"; role?: FieldRole; sensitive?: boolean; colors?: Record<string, Paint> };
 export type CardShape = "route" | "stay" | "place" | "item" | "measure" | "event" | "info";
 export type CardPreset = "flight" | "transit" | "stay" | "place" | "reservation" | "shopping" | "gift" | "measurement" | "info";
 
@@ -43,11 +56,23 @@ export const PREVIEW_MAX = 6;
 export type CardLook = { preset?: LookPreset; bg?: Paint; strength?: number; border?: Paint; placement?: "left" | "full" | "none"; iconBg?: Paint; title?: "standard" | "editorial" };
 export const lookPresets = ["minimal", "callout", "outline", "gradient", "editorial"] as const;
 export type LookPreset = typeof lookPresets[number];
-export type CardData = { preset: CardPreset; title: string; fields: CardField[]; image?: SpaceImage; icon?: string; display?: CardDisplay; preview?: string[]; /** A field shown on the right of the header (date, time, price…). */ aside?: string; look?: CardLook; template?: { id: string; name: string } };
+export type CardData = { preset: CardPreset; title: string; fields: CardField[]; /** Spaces 2.0 body parts (rich text, tables, checklists, galleries) below the fields. */ parts?: CardPart[]; image?: SpaceImage; icon?: string; display?: CardDisplay; preview?: string[]; /** A field shown on the right of the header (date, time, price…). */ aside?: string; look?: CardLook; template?: { id: string; name: string } };
 /** A reusable card structure the person saved (Spaces → My templates): field definitions without values. */
 export type CardTemplate = { id: string; name: string; preset: CardPreset; icon: string | null; fields: Omit<CardField, "value">[]; display: CardDisplay; preview: string[]; aside: string | null; look: CardLook | null; position: number; createdAt: string; updatedAt: string };
 /** Icons a card or card template can wear (the one gradient-tile style). */
 export const cardIcons = ["info", "home", "key", "plane", "compass", "map-pin", "calendar", "shopping", "gift", "columns", "utensils", "gem", "heart", "sparkle", "checklist", "quill", "camera", "palette", "wallet", "receipt", "music", "film", "leaf", "briefcase"] as const;
+/**
+ * Spaces 2.0: a card is header + fields + body. The body holds parts in any order, each full or half width. A table here
+ * is a small grid of text cells inside one card (not the data-table widget, which lists many cards).
+ */
+export type TableCol = { id: string; label: string };
+export type TableRow = { id: string; cells: Record<string, string> };
+export type CardPart =
+  | { id: string; kind: "text"; width?: BlockWidth; title?: string; doc?: JSONContent }
+  | { id: string; kind: "table"; width?: BlockWidth; title?: string; columns: TableCol[]; rows: TableRow[] }
+  | { id: string; kind: "checklist"; width?: BlockWidth; title?: string; items: { id: string; text: string; done: boolean }[] }
+  | { id: string; kind: "gallery"; width?: BlockWidth; title?: string; images: SpaceImage[] };
+export const PART_LIMITS = { parts: 12, columns: 8, rows: 60, cell: 500, items: 60 } as const;
 export type BlockData = ChecklistData | NoteData | ImagesData | LinkData | HeadingData | CardData;
 
 export type ListBlock = {
@@ -127,12 +152,19 @@ export function normalizeData(kind: BlockKind, raw: unknown): BlockData {
     case "heading": return { text: str(d.text, BLOCK_LIMITS.heading), style: d.style === "text" || d.style === "divider" ? d.style : "title" };
     case "card": {
       const preset = presetOf(typeof d.preset === "string" ? d.preset : "info").id;
-      const fields = Array.isArray(d.fields) ? (d.fields as CardField[]).filter((f) => f && typeof f.id === "string").slice(0, BLOCK_LIMITS.fields).map((f) => ({ id: f.id.slice(0, 40), label: str(f.label, BLOCK_LIMITS.fieldLabel) || "Detail",
-        type: (cardFieldTypes.includes(f.type) ? f.type : "text") as CardFieldType, value: str(f.value, f.type === "longtext" ? BLOCK_LIMITS.longValue : BLOCK_LIMITS.fieldValue),
-        ...(Array.isArray(f.options) ? { options: f.options.filter((o) => typeof o === "string").slice(0, 12).map((o) => o.slice(0, 40)) } : {}),
-        ...(f.width === "half" || f.width === "full" ? { width: f.width } : {}) })) : newCard(preset).fields;
+      // Forward compatible (Spaces 2.0): keys and field types this version doesn't know are KEPT, so an older app
+      // editing a newer card never strips what it can't show (an unknown type reads as text but is saved as it was).
+      const fields = Array.isArray(d.fields) ? (d.fields as CardField[]).filter((f) => f && typeof f.id === "string").slice(0, BLOCK_LIMITS.fields).map((f) => ({ ...f, id: f.id.slice(0, 40), label: str(f.label, BLOCK_LIMITS.fieldLabel) || "Detail",
+        type: (cardFieldTypes.includes(f.type) || (typeof f.type === "string" && /^[a-z]{2,20}$/.test(f.type)) ? f.type : "text") as CardFieldType, value: str(f.value, f.type === "longtext" ? BLOCK_LIMITS.longValue : BLOCK_LIMITS.fieldValue),
+        ...(Array.isArray(f.options) ? { options: f.options.filter((o) => typeof o === "string").slice(0, 24).map((o) => o.slice(0, 40)) } : {}),
+        ...(f.width === "half" || f.width === "full" ? { width: f.width } : {}),
+        ...(fieldRoles.some((r) => r.id === f.role) ? { role: f.role } : {}), ...(f.sensitive === true ? { sensitive: true } : {}),
+        ...(f.colors && typeof f.colors === "object" ? { colors: Object.fromEntries(Object.entries(f.colors).map(([k, v]) => [k.slice(0, 40), validPaint(v)]).filter((e): e is [string, Paint] => !!e[1]).slice(0, 24)) } : {}) })) : newCard(preset).fields;
       const ids = new Set(fields.map((f) => f.id)), t = d.template as CardData["template"];
-      return { preset, title: str(d.title, BLOCK_LIMITS.title), fields, image: img(d.image),
+      const known = new Set(["preset", "title", "fields", "image", "icon", "aside", "look", "display", "preview", "template", "parts"]);
+      const extra = Object.fromEntries(Object.entries(d).filter(([k]) => !known.has(k)));
+      return { ...extra, preset, title: str(d.title, BLOCK_LIMITS.title), fields, image: img(d.image),
+        ...(Array.isArray(d.parts) ? { parts: (d.parts as unknown[]).map((x) => validPart(x, img)).filter((x): x is CardPart => !!x).slice(0, PART_LIMITS.parts) } : {}),
         ...(validIcon(d.icon) ? { icon: d.icon as string } : {}),
         ...(typeof d.aside === "string" && ids.has(d.aside) ? { aside: d.aside } : {}),
         ...(validLook(d.look) ? { look: validLook(d.look)! } : {}),
@@ -141,6 +173,36 @@ export function normalizeData(kind: BlockKind, raw: unknown): BlockData {
         ...(t && typeof t.id === "string" ? { template: { id: t.id, name: str(t.name, 80) } } : {}) };
     }
   }
+}
+
+/** One body part, well formed (unknown kinds are dropped by this version's reader, never by an older one: see above). */
+function validPart(raw: unknown, img: (v: unknown) => SpaceImage | undefined): CardPart | null {
+  const o = raw as Record<string, unknown>; if (!o || typeof o !== "object" || typeof o.id !== "string") return null;
+  const base = { id: o.id.slice(0, 40), ...(o.width === "half" || o.width === "full" ? { width: o.width as BlockWidth } : {}), ...(typeof o.title === "string" && o.title.trim() ? { title: o.title.slice(0, BLOCK_LIMITS.title) } : {}) };
+  const s = (v: unknown, max: number) => typeof v === "string" ? v.slice(0, max) : "";
+  if (o.kind === "text") return { ...base, kind: "text", ...(o.doc && typeof o.doc === "object" && (o.doc as JSONContent).type === "doc" ? { doc: o.doc as JSONContent } : {}) };
+  if (o.kind === "table") {
+    const columns = (Array.isArray(o.columns) ? o.columns as TableCol[] : []).filter((c) => c && typeof c.id === "string").slice(0, PART_LIMITS.columns).map((c) => ({ id: c.id.slice(0, 40), label: s(c.label, 60) }));
+    const ids = new Set(columns.map((c) => c.id));
+    const rows = (Array.isArray(o.rows) ? o.rows as TableRow[] : []).filter((r) => r && typeof r.id === "string").slice(0, PART_LIMITS.rows).map((r) => ({ id: r.id.slice(0, 40), cells: Object.fromEntries(Object.entries(r.cells && typeof r.cells === "object" ? r.cells : {}).filter(([k]) => ids.has(k)).map(([k, v]) => [k, s(v, PART_LIMITS.cell)])) }));
+    return { ...base, kind: "table", columns, rows };
+  }
+  if (o.kind === "checklist") return { ...base, kind: "checklist", items: (Array.isArray(o.items) ? o.items as { id: string; text: string; done: boolean }[] : []).filter((i) => i && typeof i.id === "string").slice(0, PART_LIMITS.items).map((i) => ({ id: i.id.slice(0, 40), text: s(i.text, 300), done: i.done === true })) };
+  if (o.kind === "gallery") return { ...base, kind: "gallery", images: (Array.isArray(o.images) ? o.images : []).map(img).filter((x): x is SpaceImage => !!x).slice(0, BLOCK_LIMITS.images) };
+  // A part kind from a newer version is kept as it is (this version doesn't show it), so saving never removes it.
+  return typeof o.kind === "string" && /^[a-z]{2,20}$/.test(o.kind) ? o as unknown as CardPart : null;
+}
+
+/** The role a field plays: the one chosen, else read from its type and name. */
+export function roleOf(f: Pick<CardField, "id" | "type" | "role" | "label">): FieldRole | null {
+  if (f.role) return f.role;
+  const name = `${f.id} ${f.label}`.toLowerCase();
+  if (f.type === "date") return /check-?out|end|until|return/.test(name) ? "end" : "date";
+  if (f.type === "time") return "time";
+  if (f.type === "money") return "cost";
+  if (f.type === "location" || /\baddress\b/.test(name)) return "location";
+  if (f.type === "choice" && /status|stage|state/.test(name)) return "status";
+  return null;
 }
 
 /** Only web and mail links ever become clickable; anything else is shown as plain text. */

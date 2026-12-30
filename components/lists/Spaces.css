@@ -915,3 +915,18 @@ input.muse-space-block-title{all:revert;font:inherit;font-size:.8rem;min-height:
  .muse-space-folder-open{min-height:96px;padding:14px}
  .muse-space-folder-editor-name{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Dec 29 (her screenshot): with a header band, the score sits beside the title (not above the band), and the band is
+   about half the old height so the page starts sooner. */
+.muse-space .muse-list-hero[data-cover]>.muse-space-cover{grid-row:1;height:clamp(64px,7.5vw,96px)}
+.muse-space .muse-list-hero[data-cover]>.muse-list-head{grid-column:1;grid-row:2;margin-top:-26px}
+.muse-space .muse-list-hero[data-cover]>.muse-space-score{grid-column:2;grid-row:2;align-self:end}
+.muse-space .muse-list-hero[data-cover] .muse-list-titles{padding-top:30px}
+.muse-space .muse-list-hero[data-cover]:not(:has(.muse-space-score))>.muse-list-head{grid-column:1/-1}
+@container muse-content (max-width:640px){
+ .muse-space .muse-list-hero[data-cover]>.muse-list-head{grid-column:1/-1}
+ .muse-space .muse-list-hero[data-cover]>.muse-space-score{grid-column:1;grid-row:3}
+}
+.muse-space .muse-list-hero[data-cover]>.muse-list-head{position:static}
+.muse-space .muse-list-hero[data-cover]>.muse-list-head>.muse-list-icon{position:relative;z-index:2}
+.muse-space .muse-list-hero[data-cover]>.muse-list-head>.muse-lists-icon{top:10px;right:12px}
