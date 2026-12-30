@@ -54,7 +54,8 @@
 .muse-v0-hero-art{position:absolute;inset:0;opacity:.35;pointer-events:none}
 
 .muse-v0-hero .muse-list-head{position:relative}
-.muse-v0-mirror{position:relative;display:grid;gap:6px}
+.muse-v0-mirror{position:relative;display:grid;grid-template-rows:1fr auto;gap:6px;height:100%}
+.muse-v0-mirror>:first-child{height:100%;box-sizing:border-box}
 .muse-v0-mirror-tag{display:inline-flex;align-items:center;gap:5px;justify-self:start;padding:3px 8px;border-radius:999px;background:color-mix(in srgb,var(--list-accent) 14%,transparent);color:var(--text-muted);font:600 11px/1 var(--font-ui)}
 .muse-v0-widget{display:grid;gap:12px;padding:16px;border:1px solid var(--glass-border);border-radius:18px;background:var(--glass-background)}
 .muse-v0-widget .muse-kicker{margin:0}
@@ -75,7 +76,8 @@
 .muse-v0-subpage small{color:var(--text-muted)}
 
 /* 3 · builder */
-.muse-v0-builder{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr) minmax(0,1.3fr);gap:16px;align-items:stretch}
+.muse-v0-builder{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px;align-items:stretch}
+.muse-v0-builder-side{display:grid;grid-template-rows:auto 1fr;gap:16px;min-width:0}
 .muse-v0-fields{display:grid;gap:6px;margin:0;padding:0;list-style:none}
 .muse-v0-fields li{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 10px;border:1px solid var(--glass-border);border-radius:12px;background:var(--surface-control);color:var(--text-muted)}
 .muse-v0-fields strong{color:var(--foreground);font:600 14px/1 var(--font-ui)}
@@ -158,8 +160,6 @@
 
 /* iPad portrait and phones */
 @media (max-width:1100px){
-  .muse-v0-builder{grid-template-columns:1fr 1fr}
-  .muse-v0-builder>.muse-v0-pane:last-child{grid-column:1/-1}
   .muse-v0-share{grid-template-columns:1fr}
 }
 @media (max-width:820px){
@@ -193,3 +193,7 @@
    same two-to-one-column rule applies on phones. */
 .muse-v0 .muse-space{container-type:inline-size;container-name:space-section;min-width:0}
 .muse-v0,.muse-v0-stop,.muse-v0-stop>*,.muse-v0-space>*,.muse-v0-library>*{min-width:0}
+
+/* The live preview keeps its save button at the foot so both builder columns end together. */
+.muse-v0-builder>.muse-v0-pane[aria-label="Live preview"]{display:flex;flex-direction:column}
+.muse-v0-builder>.muse-v0-pane[aria-label="Live preview"]>.muse-button{margin-top:auto}

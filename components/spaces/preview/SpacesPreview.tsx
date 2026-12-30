@@ -119,7 +119,7 @@ function OverviewPage() {
     <Block span={1} kind="widget"><div className="muse-v0-widget muse-v0-countdown"><MuseProgressRing value={9} goal={14} size={72}><span>136</span></MuseProgressRing><div><p className="muse-kicker">Countdown</p><strong>136 days to Lisbon</strong><small>Packing 9 of 14 done</small></div></div></Block>
     <Block span={1} kind="widget"><div className="muse-v0-widget"><p className="muse-kicker">Budget</p><div className="muse-v0-budget"><MuseProgressRing value={1572} goal={3200} size={72}><span>49%</span></MuseProgressRing><div><strong>$1,572 of $3,200</strong><small>Flights $842 · Stays $690 · Tickets $40</small></div></div></div></Block>
     <Block span={1}><Mirror from="Flights & Hotels"><Card data={S.flight} /></Mirror></Block>
-    <Block span={1}><Mirror from="Flights & Hotels"><Card data={S.stay} display="collapsible" /></Mirror></Block>
+    <Block span={1}><Mirror from="Flights & Hotels"><Card data={S.stay} display="card" /></Mirror></Block>
     <Block kind="widget"><Itinerary /></Block>
   </div>;
 }
@@ -153,9 +153,9 @@ function LisbonPage() {
 /* 3 · The universal card builder */
 function Builder() {
   const fields = [["When", "Date", "date"], ["Time", "Time", "time"], ["Where", "Location", "location"], ["Host", "Person", ""], ["Status", "Status", "status"], ["Cost", "Money", "cost"], ["Notes", "Long text", ""]];
-  return <Stop id="builder" title="3 · The card builder" note="One builder for every card. Fields on the left, look in the middle, a live preview of the same card in its three views on the right.">
+  return <Stop id="builder" title="3 · The card builder" note="One builder for every card. Fields and look on the left, a live preview of the same card everywhere it shows on the right.">
     <div className="muse-v0-builder">
-      <section className="muse-v0-pane" aria-label="Fields"><p className="muse-kicker">Fields</p>
+      <div className="muse-v0-builder-side"><section className="muse-v0-pane" aria-label="Fields"><p className="muse-kicker">Fields</p>
         <ul className="muse-v0-fields">{fields.map(([label, type, role]) => <li key={label}><MuseIcon name="grip" size={13} /><strong>{label}</strong><span className="muse-v0-type">{type}</span>{role && <span className="muse-v0-role">{role}</span>}{label === "Cost" && <span className="muse-v0-lock" title="Sensitive: hidden from shared links"><MuseIcon name="eye-off" size={12} /></span>}</li>)}</ul>
         <button type="button" className="muse-button muse-edge"><MuseIcon name="plus" size={14} /> Add field</button>
         <p className="small-label">Roles feed widgets: <b>date</b> → Itinerary, Calendar · <b>cost</b> → Budget · <b>status</b> → Progress.</p></section>
@@ -164,9 +164,11 @@ function Builder() {
         <div className="muse-v0-swatches">{[1, 2, 3, 4, 5, 6, 7, 8].map((n) => <i key={n} style={{ background: `linear-gradient(135deg, var(--chart-${n}), var(--chart-${n % 8 + 1}))` }} />)}</div>
         <div className="muse-chip-row">{["Minimal", "Callout", "Outline", "Gradient", "Editorial"].map((x) => <button key={x} type="button" aria-pressed={x === "Minimal"}>{x}</button>)}</div>
         <p className="muse-kicker">Compact shows</p><div className="muse-chip-row">{["Where", "Time", "Status"].map((x) => <button key={x} type="button" aria-pressed>{x}</button>)}<button type="button">+</button></div></section>
+      </div>
       <section className="muse-v0-pane muse-list muse-space" style={accent("var(--chart-7)")} aria-label="Live preview">
-        <p className="muse-kicker">Live preview · one card, three views</p>
+        <p className="muse-kicker">Live preview · one card, everywhere it shows</p>
         {([["row", "Compact · in lists and widgets"], ["collapsible", "Expanded · on the page"], ["card", "Detail · everything"]] as [CardDisplay, string][]).map(([d, l]) => <div key={d} className="muse-v0-view"><p className="muse-v0-part-label">{l}</p><div className="muse-space-grid"><Block><Card data={S.builderCard} display={d} /></Block></div></div>)}
+        <div className="muse-v0-view"><p className="muse-v0-part-label">In a widget · the Itinerary picks it up from its date</p><div className="muse-v0-day"><header><strong>Sun 16</strong><small>Lisbon</small></header><ItinItem c={S.builderCard} /></div></div>
         <button type="button" className="muse-button button-primary">Save as my card</button></section>
     </div>
   </Stop>;
@@ -242,7 +244,7 @@ function Coven() {
 /* 7 · Sharing */
 function Share() {
   const [costs, setCosts] = useState(false), [subs, setSubs] = useState(true);
-  return <Stop id="share" title="7 · A shared link" note="Left: what you choose when sharing. Right: what a visitor without an account sees: your look, read-only, costs and sensitive fields hidden unless you turn them on.">
+  return <Stop id="share" title="7 · A shared link" note="What you choose when sharing, then what a visitor without an account sees: your look, read-only, costs and sensitive fields hidden unless you turn them on.">
     <div className="muse-v0-share">
       <section className="muse-v0-pane" aria-label="Share settings"><p className="muse-kicker">Share “Portugal”</p>
         <label className="muse-check-row"><input type="checkbox" checked readOnly />Anyone with the link can view</label>
