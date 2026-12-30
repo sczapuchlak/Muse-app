@@ -112,3 +112,34 @@ test('Spaces starter cards: every starter is an ordinary card that survives norm
  assert.ok(S.searchStarters('moon').some(s=>s.id==='ritual'));
  const codes=S.starterCard(S.starters.find(s=>s.id==='codes'));assert.ok(codes.fields.filter(f=>f.sensitive).length>=3);
 });
+
+const W=load('lib/lists/widgets');
+const card=(id,fields,extra={})=>block(id,{kind:'card',pageId:null,data:{title:id,preset:'custom',fields,...(extra.data??{})},...extra});
+const F=(id,label,type,value,role,options)=>({id,label,type,value,...(role?{role}:{}),...(options?{options}:{})});
+test('Spaces widgets: a mirrored card is one record, shown in both places',()=>{
+ const a=card('a',[F('c','Cost','money','100','cost')]),m=block('m',{kind:'mirror',pageId:null,sourceId:'a',data:{}});
+ const recs=W.recordsFor([a,m],{listId:'L',pageId:null},'space');
+ assert.equal(recs.length,1);assert.deepEqual(recs[0].shownAt.sort(),['a','m']);
+ assert.deepEqual(W.mirrorsOf([a,m],'a').map(b=>b.id),['m']);
+});
+test('Spaces widgets: budget counts one cost per card and itinerary sorts days',()=>{
+ const recs=W.recordsFor([
+  card('f',[F('d','Date','date','2027-05-14','date'),F('c','Cost','money','842','cost')]),
+  card('h',[F('d','Check-in','date','2027-05-14','date'),F('e','Check-out','date','2027-05-18','end'),F('c','Cost','money','690','cost')]),
+  card('x',[F('n','Notes','text','hi')]),
+ ],{listId:'L',pageId:null},'space');
+ const b=W.budget(recs,'2000');assert.equal(Math.round(b.total??b.spent??0),1532);
+ const it=W.itinerary(recs);assert.ok(it.days.length>=2);assert.equal(it.days[0].day,'2027-05-14');
+ assert.equal(W.daysBetween('2027-05-14','2027-05-18'),4);
+});
+test('Spaces board: columns come from status choices; moving sets status and keeps other fields',()=>{
+ const s=F('s','Status','choice','To do','status',['To do','Doing','Done']);
+ const recs=W.recordsFor([card('a',[s]),card('b',[{...s,value:'Done'}]),card('c',[F('n','Notes','text','x')])],{listId:'L',pageId:null},'space');
+ const cols=W.boardColumns(recs);assert.deepEqual(cols.map(c=>c.label),['To do','Doing','Done']);
+ const {lanes,loose}=W.boardLanes(recs,cols);
+ assert.deepEqual(lanes.get(cols[0].id).map(r=>r.id),['a']);assert.deepEqual(loose.map(r=>r.id),['c']);
+ const moved=W.withStatus(recs[2].data,'Doing',cols);
+ assert.equal(moved.fields.length,2);assert.equal(moved.fields[1].role,'status');assert.equal(moved.fields[1].value,'Doing');
+ assert.equal(W.withStatus(recs[0].data,'Done',cols).fields[0].value,'Done');
+ const order=W.reorder([],lanes,'b',cols[0].id,0);assert.deepEqual(order.slice(0,2),['b','a']);
+});

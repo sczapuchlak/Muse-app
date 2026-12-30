@@ -13,8 +13,11 @@ export type BlockActions = {
   edit?: () => void; width: (w: BlockWidth) => void; move: (by: -1 | 1) => void; moveTo: (sectionId: string | null) => void; duplicate?: () => void;
   rename?: (title: string) => void; remove: () => void;
   /** Cards: how it displays, and saving its structure as a reusable template. */ display?: (d: CardDisplay) => void; saveTemplate?: () => void;
+  /** Cards and mirrors: show this card somewhere else too (same record). */ mirror?: () => void;
+  /** Mirrors: where the original lives. */ original?: { text: string; href: string };
+  /** Cards: how many mirrors go if it's deleted. */ mirrors?: number;
 };
-const kindName: Record<BlockKind, string> = { checklist: "checklist", note: "note", images: "photos", link: "link", heading: "heading", card: "card" };
+const kindName: Record<BlockKind, string> = { checklist: "checklist", note: "note", images: "photos", link: "link", heading: "heading", card: "card", mirror: "mirror", widget: "widget" };
 
 /**
  * The frame around every block: its content first, with a quiet handle and one ⋯ menu (edit, side by side / full
@@ -52,16 +55,20 @@ export function BlockShell({ block, span, label, first, last, sections, itemCoun
         {!last && <button type="button" className="popover-choice" onClick={close(() => actions.move(1))}><span><span className="muse-list-icon-down"><MuseIcon name="arrow" size={15} /></span>Move down</span></button>}
         <button type="button" className="popover-choice" onClick={() => setMoving(true)}><span><MuseIcon name="sort" size={15} />Move to section…</span></button>
         {actions.display && <div className="muse-space-menu-display" role="group" aria-label="Shows as">{cardDisplays.map((d) => <button key={d.id} type="button" aria-pressed={((block.data as CardData).display ?? "card") === d.id} title={d.detail} onClick={close(() => actions.display!(d.id))}>{d.label}</button>)}</div>}
-        {actions.duplicate && <button type="button" className="popover-choice" onClick={close(actions.duplicate)}><span><MuseIcon name="sparkle" size={15} />{isCard ? "Duplicate card (with its details)" : "Duplicate"}</span></button>}
+        {actions.mirror && <button type="button" className="popover-choice" title="The same card in another place: edit either and both change" onClick={close(actions.mirror)}><span><MuseIcon name="link" size={15} />Mirror to another place…</span></button>}
+        {actions.original && <a className="popover-choice" href={actions.original.href} onClick={() => setMenu(false)}><span><MuseIcon name="page" size={15} />Go to the original</span></a>}
+        {actions.duplicate && <button type="button" className="popover-choice" title="A separate copy: editing it never changes the original" onClick={close(actions.duplicate)}><span><MuseIcon name="sparkle" size={15} />{isCard ? "Duplicate (separate copy)" : block.kind === "mirror" ? "Make a separate copy" : "Duplicate"}</span></button>}
         {actions.saveTemplate && <button type="button" className="popover-choice" onClick={close(actions.saveTemplate)}><span><MuseIcon name="bookmark" size={15} />Save as card template…</span></button>}
-        <button type="button" className="popover-choice" data-destructive onClick={() => { setMenu(false); setConfirm(more.current); }}><span><MuseIcon name="trash" size={15} />Delete…</span></button>
+        <button type="button" className="popover-choice" data-destructive onClick={() => { setMenu(false); setConfirm(more.current); }}><span><MuseIcon name="trash" size={15} />{block.kind === "mirror" ? "Remove mirror…" : "Delete…"}</span></button>
       </div>}
     </GlassPopover>
-    {confirm && <MuseModal id={`block-delete-${block.id}`} label={`Delete this ${kindName[block.kind]}?`} returnFocus={confirm} onClose={() => setConfirm(null)}>
-      <h2>Delete this {kindName[block.kind]}?</h2>
+    {confirm && <MuseModal id={`block-delete-${block.id}`} label={block.kind === "mirror" ? "Remove this mirror?" : `Delete this ${kindName[block.kind]}?`} returnFocus={confirm} onClose={() => setConfirm(null)}>
+      <h2>{block.kind === "mirror" ? "Remove this mirror?" : `Delete this ${kindName[block.kind]}?`}</h2>
       <p>{block.kind === "checklist" ? (itemCount ? `Its ${itemCount} item${itemCount === 1 ? "" : "s"} and their history are deleted too. Linked Planner tasks stay in the Planner.` : "It’s empty, so nothing else goes with it.")
-        : block.kind === "images" ? "Its photos are removed from this space." : "This can’t be undone."}</p>
-      <div className="muse-lists-modal-actions"><button type="button" className="muse-button" onClick={() => { setConfirm(null); actions.remove(); }}>Delete</button><button type="button" className="muse-button button-ghost" onClick={() => setConfirm(null)}>Keep it</button></div>
+        : block.kind === "images" ? "Its photos are removed from this space."
+        : block.kind === "mirror" ? `Only this mirror goes. The original card stays${actions.original ? ` in ${actions.original.text}` : ""}, as it is.`
+        : actions.mirrors ? `It also shows in ${actions.mirrors} other ${actions.mirrors === 1 ? "place" : "places"} as a mirror; ${actions.mirrors === 1 ? "that mirror goes" : "those mirrors go"} too. This can’t be undone.` : "This can’t be undone."}</p>
+      <div className="muse-lists-modal-actions"><button type="button" className="muse-button" onClick={() => { setConfirm(null); actions.remove(); }}>{block.kind === "mirror" ? "Remove mirror" : "Delete"}</button><button type="button" className="muse-button button-ghost" onClick={() => setConfirm(null)}>Keep it</button></div>
     </MuseModal>}
   </article>;
 }
@@ -90,11 +97,14 @@ export function HeadingBlock({ data, editing, onSave, onEditing }: { data: Headi
  * "+ Add content" at the end of a section: the shared picker (blocks, information cards, My templates). Cards of a kind
  * already here get an "Another …" shortcut. `open`/`onOpenChange` let the section ⋯ menu open the same picker.
  */
-export function AddBlock({ blocks, onAdd, empty, open: openProp, onOpenChange }: { blocks: ListBlock[]; onAdd: (c: AddChoice) => void; /** The section has nothing yet: say what can go here. */ empty?: boolean; open?: boolean; onOpenChange?: (v: boolean) => void }) {
+export function AddBlock({ blocks, onAdd, empty, open: openProp, onOpenChange, anchorRef }: { blocks: ListBlock[]; onAdd: (c: AddChoice) => void; /** The section has nothing yet: say what can go here. */ empty?: boolean; open?: boolean; onOpenChange?: (v: boolean) => void; /** Open from this button (the section ⋯) and show no row of its own. */ anchorRef?: React.RefObject<HTMLButtonElement | null> }) {
   const [own, setOwn] = useState(false), open = openProp ?? own, setOpen = (v: boolean) => { setOwn(v); onOpenChange?.(v); };
   const anchor = useRef<HTMLButtonElement>(null);
   const here = [...new Set(blocks.filter((b) => b.kind === "card" && !(b.data as CardData).template).map((b) => (b.data as CardData).preset))].slice(0, 2);
   const pick = (c: AddChoice) => { setOpen(false); onAdd(c); };
+  if (anchorRef) return <GlassPopover id="space-add" label="Add content to this section" open={open} anchorRef={anchorRef} onClose={() => setOpen(false)} width={460}>
+    {open && <ContentPicker onPick={pick} onManage={() => { setOpen(false); openTemplateManager(); }} />}
+  </GlassPopover>;
   return <>
     <span className="muse-space-add-row" data-empty={empty || undefined}>
       <button ref={anchor} type="button" className="muse-space-add" aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen(!open)}><MuseIcon name="plus" size={14} />Add content</button>

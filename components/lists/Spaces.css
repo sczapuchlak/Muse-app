@@ -1095,3 +1095,100 @@ li[data-done]>.muse-card-check-box{background:var(--list-accent,var(--chart-1));
 .muse-space-addmenu-list .popover-choice{justify-content:flex-start;width:100%;text-align:left}
 .muse-space-addmenu-list .popover-choice>svg,.muse-space-addmenu-list .popover-choice>.muse-icon{flex:none;width:18px}
 .muse-space-addmenu-list .popover-choice>span{flex:1;text-align:left}
+
+/* ── Mirrors (V0 "Mirror · lives on …") ─────────────────────────────────────────────────────────────────────────── */
+.muse-space-mirror{display:grid;gap:6px}
+.muse-space-mirror-tag{display:inline-flex;align-items:center;gap:5px;justify-self:start;margin-top:6px;padding:4px 10px;border:1px dashed color-mix(in srgb,var(--list-accent,var(--chart-1)) 55%,var(--glass-border));border-radius:999px;background:color-mix(in srgb,var(--list-accent,var(--chart-1)) 8%,transparent);color:var(--text-muted);font:600 11.5px/1.2 var(--font-ui);text-decoration:none;cursor:pointer}
+.muse-space-mirror-tag:hover{color:var(--foreground);border-style:solid}
+.muse-space-mirror-gone{display:flex;align-items:center;gap:6px;margin:0;padding:14px;border:1px dashed var(--glass-border);border-radius:16px;color:var(--text-muted)}
+.muse-space-mirror-list{display:grid;gap:4px;margin:8px 0 0;padding:0;list-style:none}
+.muse-space-mirror-list a{display:flex;align-items:center;gap:8px;min-height:36px;padding:0 10px;border-radius:10px;color:var(--foreground);text-decoration:none}
+.muse-space-mirror-list a:hover{background:var(--surface-hover)}
+.muse-mirror-explain{margin:0 0 12px;color:var(--text-muted);line-height:1.5}
+.muse-mirror-explain b{color:var(--foreground)}
+.muse-mirror-form{display:grid;gap:12px}
+.muse-card-finder{display:grid;gap:8px}
+.muse-card-finder ul{display:grid;gap:2px;max-height:320px;margin:0;padding:0;overflow-y:auto;list-style:none}
+.muse-card-finder li>button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:6px 8px;border-radius:12px;cursor:pointer}
+.muse-card-finder li>button:hover,.muse-card-finder li>button:focus-visible{background:var(--surface-hover)}
+.muse-card-finder li>button>span{display:grid;min-width:0}
+.muse-card-finder strong{font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.muse-card-finder small{color:var(--text-muted);font-size:.72rem}
+
+/* ── Widgets (V0 "Overview": countdown, budget, itinerary) ─────────────────────────────────────────────────────── */
+.muse-space-widget{display:grid;gap:12px;padding:16px;border:1px solid var(--glass-border);border-radius:18px;background:color-mix(in srgb,var(--surface-raised,var(--glass-background)) 92%,transparent);min-width:0}
+.muse-space-widget-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px}
+.muse-space-widget-head .muse-kicker{margin:0}
+.muse-space-widget-scope{color:var(--text-muted);font-size:12px}
+.muse-space-widget-empty{margin:0;color:var(--text-muted);font-size:13.5px;line-height:1.45}
+.muse-space-widget-settings{display:grid;gap:10px;padding:12px;border:1px solid var(--glass-border);border-radius:14px;background:var(--surface-control)}
+.muse-space-widget-settings .muse-space-done{justify-self:end}
+.muse-space-widget-cols{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0;padding:0;border:0}
+.muse-space-widget-cols legend{margin-bottom:6px;color:var(--text-muted);font:650 11px/1 var(--font-ui);letter-spacing:.07em;text-transform:uppercase}
+.muse-widget-countdown,.muse-space-budget-top{display:flex;align-items:center;gap:16px}
+.muse-widget-countdown-n{display:grid;place-items:center;min-width:72px;height:72px;padding:0 10px;border-radius:22px;background:var(--list-gradient,linear-gradient(135deg,var(--chart-1),var(--chart-2)));color:#fff;font:600 30px/1 var(--font-editorial);text-shadow:0 1px 3px rgb(0 0 0/.25)}
+.muse-widget-countdown strong,.muse-space-budget-top strong{display:block;font:600 17px/1.25 var(--font-editorial)}
+.muse-widget-countdown small,.muse-space-budget-top small{color:var(--text-muted)}
+.muse-space-budget{display:grid;gap:12px}
+.muse-space-budget-groups{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.muse-space-budget-groups li{display:grid;grid-template-columns:minmax(90px,1fr) 2fr auto;align-items:center;gap:10px;font-size:13px}
+.muse-space-budget-groups i{display:block;height:7px;border-radius:999px;background:color-mix(in srgb,var(--list-accent,var(--chart-1)) 14%,var(--surface-control));overflow:hidden}
+.muse-space-budget-groups b{display:block;height:100%;border-radius:inherit;background:var(--list-gradient,var(--list-accent,var(--chart-1)))}
+.muse-space-budget-groups em{font-style:normal;font-weight:650}
+.muse-space-itin-days{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.muse-space-itin-day{display:grid;align-content:start;gap:8px;padding:12px;border-radius:14px;background:color-mix(in srgb,var(--list-accent,var(--chart-1)) 7%,var(--surface-control))}
+.muse-space-itin-day header{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.muse-space-itin-day header strong{font:600 15px/1 var(--font-editorial)}
+.muse-space-itin-day header small{color:var(--text-muted)}
+.muse-space-itin{display:flex;align-items:center;gap:10px;width:100%;padding:8px;border:1px solid var(--glass-border);border-radius:12px;background:var(--surface-control);color:var(--foreground);text-align:left;cursor:pointer}
+.muse-space-itin:hover{border-color:var(--selected-border)}
+.muse-space-itin>span{display:grid;gap:2px;min-width:0}
+.muse-space-itin strong{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.muse-space-itin small{color:var(--text-muted);font-size:12px}
+.muse-space-datatable{display:grid;gap:8px}
+.muse-space-datatable .muse-card-table th button{all:unset;cursor:pointer}
+.muse-space-datatable tbody tr{cursor:pointer}
+.muse-space-datatable tbody tr:hover td{background:var(--surface-hover)}
+
+/* ── Project Board ─────────────────────────────────────────────────────────────────────────────────────────────── */
+.muse-board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px,1fr);gap:12px;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+.muse-board-lane{--lane:var(--list-accent,var(--chart-1));display:grid;grid-template-rows:auto 1fr;gap:8px;min-width:0;padding:10px;border-radius:16px;background:color-mix(in srgb,var(--surface-control) 85%,transparent);border:1px solid var(--glass-border);scroll-snap-align:start}
+.muse-board-lane[data-over]{border-color:var(--selected-border);background:var(--selected-background)}
+.muse-board-lane[data-loose]{--lane:var(--text-muted);opacity:.9}
+.muse-board-lane-head{display:flex;align-items:center;gap:8px;min-height:30px}
+.muse-board-lane-head>i{width:10px;height:10px;flex:none;border-radius:50%;background:var(--lane)}
+.muse-board-lane-head strong{flex:1;min-width:0;font:650 13.5px/1.2 var(--font-ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.muse-board-lane-head small{color:var(--text-muted);font-size:12px}
+.muse-board-lane-name{flex:1;min-width:0;min-height:28px;padding:0 6px}
+.muse-board-cards{display:grid;align-content:start;gap:6px;min-height:40px;margin:0;padding:0;list-style:none}
+.muse-board-cards>li{position:relative}
+.muse-board-cards>li[data-drop=before]::before,.muse-board-cards>li[data-drop=after]::after{content:"";position:absolute;left:4px;right:4px;height:3px;border-radius:3px;background:var(--lane)}
+.muse-board-cards>li[data-drop=before]::before{top:-5px}
+.muse-board-cards>li[data-drop=after]::after{bottom:-5px}
+.muse-board-card{position:relative;display:flex;align-items:center;border:1px solid var(--glass-border);border-left:4px solid var(--lane);border-radius:12px;background:var(--surface-raised,var(--glass-background));cursor:grab}
+.muse-board-card[data-dragging]{opacity:.45}
+.muse-board-card-open{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;flex:1;min-width:0;padding:9px 4px 9px 10px;cursor:pointer}
+.muse-board-card-open:focus-visible{outline:2px solid var(--focus-ring);border-radius:10px}
+.muse-board-card-open>span{display:grid;gap:2px;min-width:0}
+.muse-board-card-open strong{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.muse-board-card-open small{color:var(--text-muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.muse-board-card-move{margin-right:4px}
+.muse-board-dot{display:inline-block;width:10px;height:10px;margin-right:8px;border-radius:50%;background:var(--list-accent,var(--chart-1))}
+.muse-board-move-label{margin:4px 10px}
+.muse-board-paint{padding:12px}
+.muse-board-addcol{display:inline-flex;align-items:center;justify-content:center;gap:6px;align-self:start;min-width:120px;min-height:44px;border:1.5px dashed var(--glass-border);border-radius:16px;background:none;color:var(--text-muted);font:600 13px/1 var(--font-ui);cursor:pointer}
+.muse-board-addcol:hover{color:var(--foreground);border-color:var(--selected-border)}
+@media (max-width:560px){.muse-board{grid-auto-columns:82%}}
+
+/* Top-of-page tiles: each block is its own container on the page grid (no "Unsorted" box around them). */
+.muse-space-tile{min-width:0;display:grid;align-content:start}
+.muse-space-tile[data-wide]{grid-column:1/-1}
+.muse-space-tile>.muse-space-cell{display:grid}
+/* Writing, checklists, photos and links get the section surface; cards and widgets already are containers. */
+.muse-space-tile:is([data-kind=note],[data-kind=checklist],[data-kind=images],[data-kind=link])>.muse-space-cell>.muse-space-block{padding:14px 16px;border:1px solid var(--glass-border);border-radius:18px;
+ background:color-mix(in srgb,var(--glass-background) 78%,var(--background));box-shadow:inset 3px 0 0 var(--list-accent,var(--accent-primary))}
+.muse-space-tile[data-kind=heading]>.muse-space-cell>.muse-space-block{padding:4px 2px}
+.muse-space-tile>.muse-space-cell>.muse-space-block{height:100%}
+/* Widgets that share a narrow column wrap instead of overlapping. */
+.muse-widget-countdown,.muse-space-budget-top{flex-wrap:wrap}
+.muse-space-widget{container-type:inline-size}

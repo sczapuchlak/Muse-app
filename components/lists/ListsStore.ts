@@ -35,7 +35,9 @@ const listRow = (l: MuseList) => ({ id: l.id, title: l.title.trim(), description
 const sectionRow = (s: ListSection) => ({ id: s.id, list_id: s.listId, ...(s.pageId !== undefined ? { page_id: s.pageId } : {}), title: s.title.trim(), ...(s.description !== undefined ? { description: s.description?.trim() || null } : {}), icon: s.icon, accent: s.accent, position: s.position, collapsed: s.collapsed });
 const itemRow = (i: ListItem) => ({ id: i.id, list_id: i.listId, section_id: i.sectionId, title: i.title.trim(), notes: i.notes, position: i.position, priority: i.priority, due_date: i.dueDate,
   completed_at: i.completedAt, completed_on: i.completedOn, schedule: i.schedule, field_values: i.fieldValues, link_kind: i.linkKind, link_id: i.linkId, ...(i.blockId !== undefined ? { block_id: i.blockId } : {}), ...(i.pageId !== undefined ? { page_id: i.pageId } : {}) });
-const blockRow = (b: ListBlock) => ({ id: b.id, list_id: b.listId, ...(b.pageId !== undefined ? { page_id: b.pageId } : {}), section_id: b.sectionId, kind: b.kind, position: b.position, width: b.width, data: b.data as unknown as NonNullable<Json> });
+/** Originals before their mirrors, so a copied mirror's original exists when it's written. */
+const mirrorsLast = (bs: ListBlock[]) => [...bs.filter((b) => b.kind !== "mirror"), ...bs.filter((b) => b.kind === "mirror")];
+const blockRow = (b: ListBlock) => ({ id: b.id, list_id: b.listId, ...(b.pageId !== undefined ? { page_id: b.pageId } : {}), section_id: b.sectionId, ...(b.sourceId ? { source_block_id: b.sourceId } : {}), kind: b.kind, position: b.position, width: b.width, data: b.data as unknown as NonNullable<Json> });
 const missingTable = (e: { code?: string } | null) => !!e && ["PGRST205", "42P01"].includes(String(e.code));
 const pageRow = (p: SpacePage) => ({ id: p.id, list_id: p.listId, parent_id: p.parentId, title: p.title.trim().slice(0, 120) || "Untitled page", icon: p.icon, description: p.description?.trim() || null, cover: p.cover as unknown as Json, paint: p.paint as unknown as Json, position: p.position });
 const folderRow = (f: SpaceFolder) => ({ id: f.id, title: f.title.trim().slice(0, 80) || "Folder", icon: f.icon, paint: f.paint as unknown as Json, ...(f.cover !== undefined ? { cover: f.cover as unknown as Json } : {}), ...(f.scene !== undefined ? { scene: f.scene } : {}), position: f.position });
@@ -100,7 +102,7 @@ async function insertBundle(b: ListBundle) {
   const pages = snap.pagesReady && b.pages?.length ? pageTree(b.pages, b.list.id).map((x) => x.page) : [];
   if (pages.length) { emit({ pages: [...snap.pages, ...pages] }); await write(() => db().from("space_pages").insert(pages.map(pageRow))); }
   if (b.sections.length) await write(() => db().from("list_sections").insert(b.sections.map(sectionRow)));
-  if (blocks.length) await write(() => db().from("list_blocks").insert(blocks.map(blockRow)));
+  if (blocks.length) await write(() => db().from("list_blocks").insert(mirrorsLast(blocks).map(blockRow)));
   if (b.items.length) await write(() => db().from("list_items").insert(b.items.map(itemRow)));
   return b.list.id;
 }
@@ -236,11 +238,11 @@ async function saveBlocks(changed: ListBlock[]) { if (changed.length) await writ
 const renumber = (xs: ListBlock[]) => xs.map((x, k) => ({ ...x, position: k }));
 
 /** Add a block to an area at `index` (end by default). Older loose items get a real checklist first, so order holds. */
-export async function addBlock(listId: string, sectionId: string | null, kind: BlockKind, data: BlockData, opts: { width?: BlockWidth; index?: number; /** The page whose top area this goes in (sections know their own page). */ page?: string | null } = {}) {
+export async function addBlock(listId: string, sectionId: string | null, kind: BlockKind, data: BlockData, opts: { width?: BlockWidth; index?: number; /** The page whose top area this goes in (sections know their own page). */ page?: string | null; /** A mirror's original card. */ sourceId?: string } = {}) {
   if (!snap.blocksReady) { emit({ error: "Spaces need a quick update before this can save. Refresh in a minute." }); throw Error("blocks unavailable"); }
   const page = pageOfSection(sectionId, opts.page ?? null);
   if (kind !== "checklist") await ensureChecklist(listId, sectionId, false, page);
-  const stamp = now(), b: ListBlock = { id: uuid(), listId, ...onPage(page), sectionId, kind, position: 0, width: opts.width ?? "full", data, createdAt: stamp, updatedAt: stamp };
+  const stamp = now(), b: ListBlock = { id: uuid(), listId, ...onPage(page), sectionId, ...(opts.sourceId ? { sourceId: opts.sourceId } : {}), kind, position: 0, width: opts.width ?? "full", data, createdAt: stamp, updatedAt: stamp };
   const area = areaBlocks(listId, sectionId, page), before = new Map(area.map((x) => [x.id, x.position]));
   area.splice(Math.max(0, Math.min(opts.index ?? area.length, area.length)), 0, b);
   const re = renumber(area), mine = re.find((x) => x.id === b.id)!;
@@ -281,7 +283,8 @@ export async function updateBlock(id: string, patch: { data?: BlockData; width?:
 /** Delete a block. A checklist takes the items it shows with it (the confirmation says how many). Photos no longer used anywhere are removed. */
 export async function deleteBlock(id: string, itemIds: string[] = []) {
   const cur = snap.blocks.find((b) => b.id === id); if (!cur) return;
-  emit({ blocks: snap.blocks.filter((b) => b.id !== id), items: snap.items.filter((i) => !itemIds.includes(i.id)), events: snap.events.filter((e) => !itemIds.includes(e.itemId)) });
+  // A card's mirrors go with it (the database does the same); removing a mirror never touches its original.
+  emit({ blocks: snap.blocks.filter((b) => b.id !== id && b.sourceId !== id), items: snap.items.filter((i) => !itemIds.includes(i.id)), events: snap.events.filter((e) => !itemIds.includes(e.itemId)) });
   if (itemIds.length) await write(() => db().from("list_items").delete().in("id", itemIds));
   await write(() => db().from("list_blocks").delete().eq("id", id));
   await releaseImages(imagesOfBlock(cur));
@@ -290,7 +293,16 @@ export async function deleteBlock(id: string, itemIds: string[] = []) {
 export async function duplicateBlock(id: string) {
   const cur = snap.blocks.find((b) => b.id === id); if (!cur || cur.kind === "checklist") return null;
   const index = areaBlocks(cur.listId, cur.sectionId, pageOf(cur)).findIndex((b) => b.id === id) + 1;
+  // Duplicating a mirror makes an independent card from its original (a duplicate is always its own record).
+  if (cur.kind === "mirror") { const src = snap.blocks.find((b) => b.id === cur.sourceId && b.kind === "card"); if (!src) return null; return addBlock(cur.listId, cur.sectionId, "card", structuredClone(src.data), { width: cur.width, index, page: pageOf(cur) }); }
   return addBlock(cur.listId, cur.sectionId, cur.kind, structuredClone(cur.data), { width: cur.width, index, page: pageOf(cur) });
+}
+
+/** Show a card in another place: a mirror (same record; edits anywhere show everywhere). A mirror of a mirror shows its original. */
+export async function addMirror(sourceId: string, listId: string, sectionId: string | null, page: string | null) {
+  let src = snap.blocks.find((b) => b.id === sourceId); if (src?.kind === "mirror") src = snap.blocks.find((b) => b.id === src!.sourceId);
+  if (!src || src.kind !== "card") return null;
+  return addBlock(listId, sectionId, "mirror", {}, { width: src.width, page, sourceId: src.id });
 }
 
 /** Move a block to an area at an index (its checklist items travel with it). */
@@ -374,7 +386,7 @@ export async function duplicateSection(sectionId: string, withContent: boolean, 
     if (b.kind === "link") return { url: "" };
     return d;
   };
-  const blocks: ListBlock[] = srcBlocks.map((b) => ({ ...b, id: ids.get(b.id)!, ...(src.pageId !== undefined ? { pageId: pageOf(src) } : {}), sectionId: copy.id, data: blank(b), createdAt: stamp, updatedAt: stamp }));
+  const blocks: ListBlock[] = srcBlocks.map((b) => ({ ...b, id: ids.get(b.id)!, ...(b.sourceId ? { sourceId: ids.get(b.sourceId) ?? b.sourceId } : {}), ...(src.pageId !== undefined ? { pageId: pageOf(src) } : {}), sectionId: copy.id, data: blank(b), createdAt: stamp, updatedAt: stamp }));
   const listBlocks = snap.blocks.filter((b) => b.listId === src.listId);
   const items: ListItem[] = !withContent ? [] : snap.items.filter((i) => i.listId === src.listId && i.sectionId === sectionId).map((i) => {
     const shown = blockOfItem(i, listBlocks);
@@ -384,7 +396,7 @@ export async function duplicateSection(sectionId: string, withContent: boolean, 
   emit({ sections: [...snap.sections.map((x) => shifted.find((y) => y.id === x.id) ?? x), copy], blocks: [...snap.blocks, ...blocks], items: [...snap.items, ...items] });
   if (shifted.length) await write(() => db().from("list_sections").upsert(shifted.map(sectionRow)));
   await write(() => db().from("list_sections").insert(sectionRow(copy)));
-  if (blocks.length) await write(() => db().from("list_blocks").insert(blocks.map(blockRow)));
+  if (blocks.length) await write(() => db().from("list_blocks").insert(mirrorsLast(blocks).map(blockRow)));
   if (items.length) await write(() => db().from("list_items").insert(items.map(itemRow)));
   return copy.id;
 }
@@ -464,7 +476,7 @@ export async function duplicatePage(id: string, today: string) {
   const srcBlocks = snap.blocks.filter(on), blockIds = new Map(srcBlocks.map((b) => [b.id, uuid()]));
   const newPage = (x: { pageId?: string | null; sectionId: string | null }) => pageIds.get(x.sectionId ? pageOf(snap.sections.find((sec) => sec.id === x.sectionId)!) ?? "" : pageOf(x) ?? "") ?? null;
   const sections = secs.map((x) => ({ ...x, id: secIds.get(x.id)!, pageId: pageIds.get(pageOf(x)!)! }));
-  const blocks = srcBlocks.map((b) => ({ ...b, id: blockIds.get(b.id)!, pageId: newPage(b), sectionId: b.sectionId ? secIds.get(b.sectionId)! : null, data: structuredClone(b.data), createdAt: stamp, updatedAt: stamp }));
+  const blocks = srcBlocks.map((b) => ({ ...b, id: blockIds.get(b.id)!, ...(b.sourceId ? { sourceId: blockIds.get(b.sourceId) ?? b.sourceId } : {}), pageId: newPage(b), sectionId: b.sectionId ? secIds.get(b.sectionId)! : null, data: structuredClone(b.data), createdAt: stamp, updatedAt: stamp }));
   const listBlocks = snap.blocks.filter((b) => b.listId === cur.listId);
   const items = snap.items.filter(on).map((i) => { const shown = blockOfItem(i, listBlocks); return { ...i, id: uuid(), pageId: newPage(i), sectionId: i.sectionId ? secIds.get(i.sectionId)! : null, ...(i.blockId !== undefined || blockIds.has(shown) ? { blockId: blockIds.get(shown) ?? null } : {}),
     completedAt: null, completedOn: null, linkKind: null, linkId: null, schedule: i.schedule ? { ...i.schedule, anchor: today, since: today } : null, createdAt: stamp, updatedAt: stamp }; });
@@ -472,7 +484,7 @@ export async function duplicatePage(id: string, today: string) {
   if (shifted.length) await write(() => db().from("space_pages").upsert(shifted.map(pageRow)));
   await write(() => db().from("space_pages").insert(pages.map(pageRow)));
   if (sections.length) await write(() => db().from("list_sections").insert(sections.map(sectionRow)));
-  if (blocks.length) await write(() => db().from("list_blocks").insert(blocks.map(blockRow)));
+  if (blocks.length) await write(() => db().from("list_blocks").insert(mirrorsLast(blocks).map(blockRow)));
   if (items.length) await write(() => db().from("list_items").insert(items.map(itemRow)));
   return pageIds.get(id)!;
 }
