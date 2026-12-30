@@ -13,7 +13,6 @@ import { Text } from '@native/components/Text';
 import { Check, Chip, Field, IconButton, Button } from '@native/components/Controls';
 import { Empty, ErrorState, Loading, SaveStatus } from '@native/components/Feedback';
 import { stores, useModule, refresh } from '@native/data/stores';
-import { ModuleTabs, moduleTabs } from '@native/navigation/moduleTabs';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { accentColor } from '@native/theme/accent';
 import { withAlpha } from '@native/theme/ink';
@@ -49,7 +48,7 @@ export function MindspaceScreen() {
     </View>
   );
   return (
-    <Screen title="Mindspace" back scroll={false} toolbar={<ModuleTabs tabs={moduleTabs.mindspace} current="notes" />} actions={<><SaveStatus view={view} /><IconButton icon="plus" filled label="New note" onPress={create} /></>}>
+    <Screen title="Sticky Notes" back scroll={false} actions={<><SaveStatus view={view} /><IconButton icon="plus" filled label="New note" onPress={create} /></>}>
       {tagsOpen?<NoteTags onClose={()=>setTagsOpen(false)}/>:null}
       <FlatList
         data={view.loaded ? notes : []}

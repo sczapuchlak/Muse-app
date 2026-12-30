@@ -74,7 +74,7 @@ export function SpaceSettings({list,today,visible,onClose,onDetails,onTemplates,
      <ChoiceMenu variant="tool" label="Supports an aspiration" value={list.aspirationId??''} options={[{id:'',label:'None'},...atlas.aspirations.filter(a=>a.status!=='archived').map(a=>({id:a.id,label:a.title}))]} onSelect={v=>update({aspirationId:v||null})}/></View>
     <View style={{gap:2,marginTop:4}}>
      {row('Reset one-off checkboxes',()=>void resetChecklist(list.id))}
-     {row(list.isTemplate?'Use template':'Duplicate',()=>void copyList(list.id,{title:list.isTemplate?list.title:`${list.title} (copy)`,isTemplate:false,today}).then(id=>{onClose();if(id)router.push({pathname:'/mindspace/space/[id]',params:{id}});}))}
+     {row(list.isTemplate?'Use template':'Duplicate',()=>void copyList(list.id,{title:list.isTemplate?list.title:`${list.title} (copy)`,isTemplate:false,today}).then(id=>{onClose();if(id)router.push({pathname:'/spaces/[id]',params:{id}});}))}
      {!list.isTemplate?row('Save as template',()=>void copyList(list.id,{title:list.title,isTemplate:true,today}).then(()=>onClose())):null}
      {row('My card templates',()=>{onClose();onTemplates();})}
      {row('Move earlier in Spaces',()=>void moveList(list.id,-1))}

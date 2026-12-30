@@ -21,7 +21,7 @@ import { loadJournalCache } from '@native/features/journal/data';
 import { loadBooks } from '@native/features/books/shared';
 
 /** Every module screen inside (tabs) other than the four bar tabs (folders have their own Stack layout). */
-const MODULE_ROUTES = ['books', 'mindspace', 'rituals', 'routines', 'appearance', 'dreams', 'tarot', 'observatory', 'futurelog', 'fortunes', 'side-quests', 'envision', 'insights', 'intentions', 'reflections', 'money', 'mood', 'settings', 'wellness', 'stream', 'profile', 'friends', 'people'] as const;
+const MODULE_ROUTES = ['books', 'spaces', 'mindspace', 'rituals', 'routines', 'appearance', 'dreams', 'tarot', 'observatory', 'futurelog', 'fortunes', 'side-quests', 'envision', 'insights', 'intentions', 'reflections', 'money', 'mood', 'settings', 'wellness', 'stream', 'profile', 'friends', 'people'] as const;
 
 type BarProps = Parameters<NonNullable<React.ComponentProps<typeof Tabs>['tabBar']>>[0];
 

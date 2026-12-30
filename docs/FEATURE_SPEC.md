@@ -1416,6 +1416,8 @@ A single systemSmall Reading widget and a Lock Screen/Dynamic Island Live Activi
 
 ## Spaces 2.0 sharing and Envision My Growth (December 2026)
 
+**iPhone (implemented December 30, 2026; on Muse Dev, acceptance pending):** the app has the same Spaces structure, sharing and Envision layout. See [MUSE_NATIVE_HANDOFF](MUSE_NATIVE_HANDOFF.md).
+
 **Sharing:** Space header → Share. Create, copy, replace or turn off the link, and choose which pages it includes. The public page is `/s/<token>`: server rendered from `shareSnapshot` (`lib/lists/share.ts`), not indexed, strict CSP, photo addresses sealed for one hour. Migration `20270125000100_space_share_links.sql`; signed-in people can only see and add their own links, and the functions that open one are reachable by the server only. Checks: `tests/space-share.test.mjs`, `scripts/qa-space-share.mjs`.
 
 **Envision:** `/envision?view=intentions|reflections[&period=][&date=]`. **Level 10 Insights:** Life Atlas toolbar; maths in `lib/reflections/level10.ts`. Checks: `tests/level10-insights.test.mjs`, `scripts/qa-envision-growth.mjs`.

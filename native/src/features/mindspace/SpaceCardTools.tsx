@@ -15,7 +15,7 @@ import { accentColor } from '@native/theme/accent';
 import { fonts } from '@native/theme/tokens';
 import type { MuseTone } from '@native/theme/mark';
 import { GradientFill, PaintPicker } from '@native/features/futurelog/marks';
-import { createCardTemplate, deleteCardTemplate, updateCardTemplate, useSpaces } from './spacesStore';
+import { createCardTemplate, useSpaces } from './spacesStore';
 
 /* ── A card's look (components/lists/cardLook.ts + Spaces.css [data-painted]/[data-border]/[data-ink]) ── */
 
@@ -173,42 +173,4 @@ export function SaveTemplateButton({ card, open: start, onDone }: { card: CardDa
       </View>
     </MuseModal>
   </>;
-}
-
-/** Manage my card templates: rename, reorder or delete. Cards already made keep their own fields. */
-export function TemplateManager({ visible, onClose }: { visible: boolean; onClose: () => void }) {
-  const { theme: { c } } = useTheme();
-  const s = useSpaces();
-  const [editing, setEditing] = useState<{ id: string; name: string } | null>(null), [confirm, setConfirm] = useState<string | null>(null);
-  const mine = [...s.cardTemplates].sort((a, b) => a.position - b.position || a.name.localeCompare(b.name));
-  const move = (t: CardTemplate, by: -1 | 1) => { const i = mine.indexOf(t), other = mine[i + by]; if (!other) return; void updateCardTemplate(t.id, { position: other.position }).then(() => updateCardTemplate(other.id, { position: t.position })); };
-  return (
-    <MuseModal visible={visible} title="My card templates" onClose={() => { setEditing(null); setConfirm(null); onClose(); }} cancelLabel="Done">
-      <View style={{ gap: 10 }}>
-        <Text style={{ fontFamily: fonts.ui, fontSize: 14, color: c.muted }}>Templates you saved from your own cards. Changing or deleting one never changes cards already made.</Text>
-        {!mine.length ? <Text style={{ fontFamily: fonts.ui, fontSize: 14, color: c.text }}>No card templates yet.</Text> : null}
-        {mine.map((t, i) => { const p = presetOf(t.preset); return (
-          <View key={t.id} style={{ gap: 8, paddingTop: 10, borderTopWidth: i ? 1 : 0, borderColor: c.divider }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-              <LookTile icon={t.icon && t.icon !== 'none' ? t.icon : p.icon} tone={p.tone} size={28} />
-              <View style={{ flex: 1 }}><Text style={{ fontFamily: fonts.uiSemibold, fontSize: 15, color: c.text }}>{t.name}</Text><Text style={{ fontFamily: fonts.ui, fontSize: 12, color: c.muted }}>{p.label} · {t.fields.length} field{t.fields.length === 1 ? '' : 's'}</Text></View>
-              {confirm === t.id ? <>
-                <Text variant="label" tone="link" onPress={() => setConfirm(null)}>Keep</Text>
-                <Text variant="label" tone="urgency" onPress={() => { setConfirm(null); void deleteCardTemplate(t.id); }}>Delete</Text>
-              </> : <>
-                <Pressable accessibilityRole="button" accessibilityLabel={`Move ${t.name} up`} disabled={!i} onPress={() => move(t, -1)} style={{ width: 34, height: 34, alignItems: 'center', justifyContent: 'center', opacity: i ? 1 : 0.3 }}><View style={{ transform: [{ rotate: '180deg' }] }}><Icon name="chevron" size={15} color={c.text} /></View></Pressable>
-                <Pressable accessibilityRole="button" accessibilityLabel={`Move ${t.name} down`} disabled={i === mine.length - 1} onPress={() => move(t, 1)} style={{ width: 34, height: 34, alignItems: 'center', justifyContent: 'center', opacity: i === mine.length - 1 ? 0.3 : 1 }}><Icon name="chevron" size={15} color={c.text} /></Pressable>
-                <Pressable accessibilityRole="button" accessibilityLabel={`Rename ${t.name}`} onPress={() => setEditing({ id: t.id, name: t.name })} style={{ width: 34, height: 34, alignItems: 'center', justifyContent: 'center' }}><Icon name="edit" size={16} color={c.text} /></Pressable>
-                <Pressable accessibilityRole="button" accessibilityLabel={`Delete ${t.name}`} onPress={() => setConfirm(t.id)} style={{ width: 34, height: 34, alignItems: 'center', justifyContent: 'center' }}><Icon name="trash" size={16} color={c.muted} /></Pressable>
-              </>}
-            </View>
-            {editing?.id === t.id ? <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-              <TextInput accessibilityLabel="Template name" value={editing.name} onChangeText={(v) => setEditing({ id: t.id, name: v })} maxLength={80} style={{ flex: 1, minHeight: 40, borderRadius: 12, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceControl, paddingHorizontal: 12, fontFamily: fonts.ui, fontSize: 16, color: c.text }} />
-              <MuseButton primary height={40} label="Save" disabled={!editing.name.trim()} onPress={() => { void updateCardTemplate(t.id, { name: editing.name.trim() }); setEditing(null); }} />
-            </View> : null}
-          </View>
-        ); })}
-      </View>
-    </MuseModal>
-  );
 }

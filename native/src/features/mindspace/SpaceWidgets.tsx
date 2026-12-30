@@ -31,7 +31,7 @@ export const widgetKinds:{type:WidgetType;label:string;detail:string;icon:IconNa
  {type:'countdown',label:'Countdown',detail:'Days to the next date',icon:'sparkle',tone:2},
 ];
 export const kindOf=(t:WidgetType)=>widgetKinds.find(k=>k.type===t)??widgetKinds[2];
-export const openSpace=(id:string,page?:string|null)=>router.push({pathname:'/mindspace/space/[id]',params:page?{id,page}:{id}});
+export const openSpace=(id:string,page?:string|null)=>router.push({pathname:'/spaces/[id]',params:page?{id,page}:{id}});
 
 function usePlace(){const {lists,pages}=useSpaces();return (b:Pick<ListBlock,'listId'|'pageId'>)=>[lists.find(l=>l.id===b.listId)?.title??'A space',b.pageId?pages.find(p=>p.id===b.pageId)?.title:null].filter(Boolean).join(' › ');}
 const useEmpty=()=>{const {theme:{c}}=useTheme();return (t:string)=><Text style={{fontFamily:fonts.ui,fontSize:13,lineHeight:19,color:c.cardMuted}}>{t}</Text>;};

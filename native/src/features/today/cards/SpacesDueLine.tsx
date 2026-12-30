@@ -48,7 +48,7 @@ export function SpacesDueLine({ date }: { date: string }) {
   if (!due.length) return null;
   const total = due.reduce((n, d) => n + d.count, 0);
   return (
-    <Pressable accessibilityRole="link" onPress={() => openModule('/mindspace')} style={({ pressed }) => ({ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', gap: 6, marginTop: 6, paddingVertical: 6, paddingHorizontal: 10, borderRadius: 10, borderWidth: 1, borderStyle: 'dashed', borderColor: c.border, backgroundColor: pressed ? c.surfaceSubtle : 'transparent' })}>
+    <Pressable accessibilityRole="link" onPress={() => openModule('/spaces')} style={({ pressed }) => ({ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', gap: 6, marginTop: 6, paddingVertical: 6, paddingHorizontal: 10, borderRadius: 10, borderWidth: 1, borderStyle: 'dashed', borderColor: c.border, backgroundColor: pressed ? c.surfaceSubtle : 'transparent' })}>
       <Text style={{ color: c.primary, fontSize: rem(0.8) }}>✦</Text>
       <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.8), color: c.text }}>Spaces · {total} due</Text>
       <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.72), color: c.muted }}>{due.slice(0, 2).map((d) => `${d.list.title} ${d.count}`).join(' · ')}{due.length > 2 ? ` · +${due.length - 2}` : ''}</Text>

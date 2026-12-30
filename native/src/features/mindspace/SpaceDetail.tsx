@@ -26,14 +26,14 @@ import {fonts,layout} from '@native/theme/tokens';
 import {useTheme} from '@native/theme/ThemeProvider';
 import {accentColor} from '@native/theme/accent';
 import {spacePaint} from './paint';
-import {MindspaceNav} from './MindspaceNav';
 import {SpaceInformation} from './SpaceInformation';
 import {SolidChip} from './MindspaceArchive';
 import {SpaceSettings} from './SpaceSettings';
 import {SpaceContentPicker} from './SpaceContentPicker';
 import {PrivatePhoto} from './media';
 import {BlockEditor,SectionEditor,SpaceEditor,SpaceItemEditor} from './SpacesForms';
-import {SaveTemplateButton,TemplateManager} from './SpaceCardTools';
+import {SaveTemplateButton} from './SpaceCardTools';
+import {TemplateManager} from './SpaceTemplateManager';
 import {MirrorBlock,MirrorDialog,MirrorNote,WidgetBlock,kindOf,openSpace} from './SpaceWidgets';
 import {PageHero,PageTree,SpaceCrumbs,SubpageCards} from './SpacePages';
 import {HeaderOptions,TileHead,type HeadChoice} from './SpaceTile';
@@ -232,14 +232,14 @@ export function SpaceScreen(){
  const chip=(icon:string|null,label:React.ReactNode,key:string)=><View key={key} style={{flexDirection:'row',alignItems:'center',gap:5,paddingVertical:3,paddingHorizontal:10,borderRadius:999,backgroundColor:c.surfaceControl}}>{icon?<Icon name={icon} size={12} color={c.cardMuted}/>:null}<Text style={{fontFamily:fonts.uiSemibold,fontSize:11.52,lineHeight:17.28,color:c.cardMuted}}>{label}</Text></View>;
  const tool=(label:string,value:string,options:{id:string;label:string}[],onSelect:(v:string)=>void)=><ChoiceMenu variant="tool" label={label} value={value} options={options} onSelect={onSelect} style={{flex:1,minWidth:0}}/>;
 
- return <Screen title="Mindspace" back toolbar={<MindspaceNav current="spaces"/>} scroll={false}>
+ return <Screen title="Spaces" back scroll={false}>
   <KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS==='ios'?'padding':undefined}>
   <ScrollView ref={scroller} style={{flex:1}} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" stickyHeaderIndices={showTiles?[3]:undefined}
    contentContainerStyle={{paddingHorizontal:layout.gutter,paddingTop:2,paddingBottom:insets.bottom+16,gap:12}}
    refreshControl={<RefreshControl refreshing={false} onRefresh={()=>void loadSpaces()} tintColor={c.navIcon}/>}>
    {/* 0: ← All spaces (and any error / saving line) */}
    <View style={{gap:4}}>
-    <SpaceCrumbs list={list} folder={folder} pages={pages} pageId={pageId} onLibrary={()=>router.navigate('/mindspace/spaces')} onFolder={f=>router.navigate({pathname:'/mindspace/spaces',params:{folder:f}})} onPage={goPage}/>
+    <SpaceCrumbs list={list} folder={folder} pages={pages} pageId={pageId} onLibrary={()=>router.navigate('/spaces')} onFolder={f=>router.navigate({pathname:'/spaces',params:{folder:f}})} onPage={goPage}/>
     {s.pagesReady&&pages.length?<PageTree list={list} pages={pages} pageId={pageId} onPage={goPage}/>:null}
     {s.error?<ErrorState message={s.error} onRetry={()=>void loadSpaces()}/>:null}{s.busy?<Text variant="meta" tone="muted">Saving…</Text>:null}
    </View>

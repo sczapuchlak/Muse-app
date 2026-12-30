@@ -18,7 +18,7 @@ export const ALWAYS_ON = new Set(['daily', 'settings', 'profile']);
 /** Route name inside the (tabs) shell for each destination this app can open. */
 export const routeName: Record<string, string> = {
   daily: 'index', planner: 'planner', journal: 'journal', rituals: 'rituals', nourish: 'wellness', insights: 'insights',
-  envision: 'envision', money: 'money', notes: 'mindspace', collections: 'books', astrology: 'observatory', tarot: 'tarot',
+  envision: 'envision', money: 'money', spaces: 'spaces', notes: 'mindspace', collections: 'books', astrology: 'observatory', tarot: 'tarot',
   dreams: 'dreams', stream: 'stream', profile: 'profile', appearance: 'appearance', settings: 'settings',
 };
 /** Destinations that can sit on the bar: native screens that aren't app chrome (Settings, Appearance). */

@@ -1,5 +1,16 @@
 # Muse Native — recovery handoff
 
+## Spaces 2.0 and Envision on iPhone — December 30, 2026
+
+Branch `feat/native-reading-surfaces`. Implemented and checked in sample mode in a browser; **not yet checked on a physical iPhone**. Published to Muse Dev only. Muse Beta has the earlier Spaces safety fix, not this work; that needs Stephanie's go-ahead.
+
+- **Destinations:** Spaces (`/spaces`) and Sticky Notes (`/mindspace/board`) are separate, as on the web. Old `/mindspace/spaces` and `/mindspace/space/[id]` links redirect.
+- **Spaces** (`native/src/features/mindspace/`): folders (`SpaceFolders`), pages and subpages (`SpacePages`), page looks and scenes (`SpaceLook`), widgets, Project Board and mirrors (`SpaceWidgets`), section/page templates (`SpaceTemplates`), card templates with field editing (`SpaceTemplateManager`), starter cards (`SpaceCardLibrary`), tile headers (`SpaceTile`), card body parts (`SpaceCardParts`), read-only share links (`SpaceShare`).
+- **Notes** (`NoteDocument`, `NoteTableEditor`, `document.ts`): the web toolbar, H1–H3, theme colours, highlights, links, undo, and tables edited one cell at a time. `tests/native-note-editing.test.mjs` checks the result against the web editor's own schema. Merged cells can be written in, but their rows and columns can only be changed on the web.
+- **Envision:** My Vision / My Growth and Level 10 Insights; Intentions and Reflections moved out of Planner.
+- **Deliberate differences:** share links open the iOS share sheet (copying needs a clipboard module, so a new build). Side-by-side tiles stack, exactly as the web does at phone width. The browser preview shows plain text inside note fields; an iPhone draws the formatting.
+- **Check on a real iPhone:** typing in formatted notes (cursor position after Return and after applying a style), VoiceOver through a board, and one share link.
+
 ## Native React Native rebuild — December 7, 2026 (current direction)
 
 Stephanie's final directive supersedes the "hybrid only / compactness only" instructions below: the finished app must render Muse natively in React Native, using the recovered WebView experience as the **visual reference**, not the renderer. Same design, slightly tighter spacing; no redesign.

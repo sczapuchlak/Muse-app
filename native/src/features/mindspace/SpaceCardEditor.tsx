@@ -1,6 +1,6 @@
 import React,{useState} from 'react';
 import {Pressable,TextInput,View} from 'react-native';
-import {BLOCK_LIMITS,PREVIEW_MAX,cardDisplays,cardIsEmpty,fieldRoles,headStyles,placeholderFor,presetOf,roleOf,type CardData,type CardDisplay,type CardField,type CardFieldType} from '@/lib/lists/blocks';
+import {cardPresets,BLOCK_LIMITS,PREVIEW_MAX,cardDisplays,cardIsEmpty,fieldRoles,headStyles,placeholderFor,presetOf,roleOf,type CardData,type CardDisplay,type CardField,type CardFieldType} from '@/lib/lists/blocks';
 import {Text} from '@native/components/Text';
 import {Icon,type IconName} from '@native/components/Icon';
 import {ChoiceMenu,MuseButton,mixColor} from '@native/components/MusePrimitives';
@@ -23,7 +23,7 @@ const fieldTypes:{id:CardFieldType;label:string}[]=[{id:'text',label:'Text'},{id
  * title, Shows as + Icon (CardLook), Appearance, "Right of the title", the fields (name, type, side by side, show in
  * preview, reorder, remove, value), the preview order, then the photo and Save as card template.
  */
-export function SpaceCardEditor({data,onChange,onPhoto,busy}:{data:CardData;onChange:(next:CardData)=>void;onPhoto:()=>void;busy:boolean}){
+export function SpaceCardEditor({data,onChange,onPhoto,busy,template}:{data:CardData;onChange:(next:CardData)=>void;onPhoto?:()=>void;busy?:boolean;/** Editing a saved card template: its name, look and fields, never values, content or a photo. */template?:boolean}){
  const {theme}=useTheme(),c=theme.c,p=presetOf(data.preset);
  const [colouring,setColouring]=useState<string|null>(null),[tagging,setTagging]=useState<Record<string,string>>({}),[adding,setAdding]=useState({label:'',type:'text' as CardFieldType});
  const preview=data.preview??[],byId=new Map(data.fields.map(f=>[f.id,f]));
@@ -54,10 +54,11 @@ export function SpaceCardEditor({data,onChange,onPhoto,busy}:{data:CardData;onCh
 
  return <View style={{gap:12}}>
   <View style={{flexDirection:'row',alignItems:'center',gap:10}}>{icon==='none'?null:<LookTile look={data.look} icon={icon} tone={p.tone} size={30}/>}<Text style={{fontFamily:fonts.uiExtraBold,fontSize:10.24,letterSpacing:1.33,textTransform:'uppercase',color:c.muted}}>{data.template?.name||p.label}</Text></View>
-  {!cardIsEmpty(data)?<View style={{gap:4}}>{lbl('Preview')}<View pointerEvents="none"><SpaceInformation data={data} onEdit={()=>{}}/></View></View>:null}
-  <View style={{gap:4}}>{lbl(p.titleLabel)}<TextInput accessibilityLabel={p.titleLabel} value={data.title} maxLength={BLOCK_LIMITS.title} placeholder={p.titlePlaceholder} placeholderTextColor={c.muted} onChangeText={title=>set({title})} style={input}/></View>
+  {!template&&!cardIsEmpty(data)?<View style={{gap:4}}>{lbl('Preview')}<View pointerEvents="none"><SpaceInformation data={data} onEdit={()=>{}}/></View></View>:null}
+  <View style={{gap:4}}>{lbl(template?'Name':p.titleLabel)}<TextInput accessibilityLabel={template?'Template name':p.titleLabel} value={data.title} maxLength={template?80:BLOCK_LIMITS.title} placeholder={template?'Furniture details':p.titlePlaceholder} placeholderTextColor={c.muted} onChangeText={title=>set({title})} style={input}/></View>
+  {template?<View style={{gap:4}}>{lbl('Reads like')}<ChoiceMenu variant="tool" label="Reads like" value={data.preset} options={cardPresets.map(x=>({id:x.id,label:x.label}))} onSelect={preset=>set({preset})}/></View>:null}
   <View style={{gap:4}}>{lbl('Shows as')}<MuseSegmented label="Shows as" value={data.display??'card'} options={cardDisplays.map(d=>({id:d.id,label:d.label}))} onChange={(d:CardDisplay)=>set({display:d==='card'?undefined:d})}/></View>
-  <View style={{gap:6}}>{lbl('Header and icon')}<HeaderOptions value={{icon:data.icon,head:data.head}} glyph={p.icon} styles={headStyles.filter(h=>h.id!=='none')} closed onChange={set}/></View>
+  <View style={{gap:6}}>{lbl(template?'Icon':'Header and icon')}<HeaderOptions value={{icon:data.icon,head:data.head}} glyph={p.icon} styles={template?[]:headStyles.filter(h=>h.id!=='none')} closed onChange={set}/></View>
   <AppearanceEditor look={data.look} onChange={look=>set({look})}/>
   <View style={{gap:4}}>{lbl('Right of the title')}<ChoiceMenu variant="tool" label="Right of the title" value={data.aside??''} options={[{id:'',label:'Nothing'},...data.fields.filter(f=>f.type!=='longtext').map(f=>({id:f.id,label:f.label}))]} onSelect={v=>set({aside:v||undefined})}/></View>
 
@@ -77,7 +78,7 @@ export function SpaceCardEditor({data,onChange,onPhoto,busy}:{data:CardData;onCh
     {meta(f)}
     {f.type==='choice'||f.type==='tags'?<TextInput accessibilityLabel={`Choices for ${f.label}`} placeholder={f.type==='tags'?'Suggested tags, comma separated':'Choices, comma separated'} placeholderTextColor={c.muted} defaultValue={(f.options??[]).join(', ')} onEndEditing={e=>setField(f.id,{options:e.nativeEvent.text.split(',').map(o=>o.trim()).filter(Boolean).slice(0,24)})} style={input}/>:null}
     {(f.type==='choice'||f.type==='tags')&&f.options?.length?colours(f):null}
-    {f.type==='checkbox'?<Pressable accessibilityRole="checkbox" accessibilityState={{checked:f.value==='true'}} onPress={()=>setField(f.id,{value:f.value==='true'?'':'true'})} style={{flexDirection:'row',alignItems:'center',gap:10,minHeight:32}}><View style={{width:18,height:18,borderRadius:4,borderWidth:1.5,borderColor:f.value==='true'?c.primary:mixColor(c.text,.35),backgroundColor:f.value==='true'?c.primary:'transparent',alignItems:'center',justifyContent:'center'}}>{f.value==='true'?<Icon name="check" size={12} color="#fff" strokeWidth={2.6}/>:null}</View><Text style={{fontFamily:fonts.ui,fontSize:14,color:c.text}}>{f.label}</Text></Pressable>
+    {template?null:f.type==='checkbox'?<Pressable accessibilityRole="checkbox" accessibilityState={{checked:f.value==='true'}} onPress={()=>setField(f.id,{value:f.value==='true'?'':'true'})} style={{flexDirection:'row',alignItems:'center',gap:10,minHeight:32}}><View style={{width:18,height:18,borderRadius:4,borderWidth:1.5,borderColor:f.value==='true'?c.primary:mixColor(c.text,.35),backgroundColor:f.value==='true'?c.primary:'transparent',alignItems:'center',justifyContent:'center'}}>{f.value==='true'?<Icon name="check" size={12} color="#fff" strokeWidth={2.6}/>:null}</View><Text style={{fontFamily:fonts.ui,fontSize:14,color:c.text}}>{f.label}</Text></Pressable>
      :f.type==='rating'?<View accessibilityRole="radiogroup" accessibilityLabel={f.label} style={{flexDirection:'row',gap:2}}>{[1,2,3,4,5].map(n=><Pressable key={n} accessibilityRole="radio" accessibilityLabel={`${n} of 5`} accessibilityState={{checked:Number(f.value)===n}} onPress={()=>setField(f.id,{value:Number(f.value)===n?'':String(n)})} style={{width:40,height:40,alignItems:'center',justifyContent:'center'}}><Text style={{fontSize:22,lineHeight:27,color:Number(f.value)>=n?c.primary:mixColor(c.muted,.5)}}>★</Text></Pressable>)}</View>
      :f.type==='tags'?tags(f)
      :f.type==='date'?<DateField label={f.label} hideLabel optional value={f.value||undefined} onChange={d=>setField(f.id,{value:d??''})}/>
@@ -101,12 +102,12 @@ export function SpaceCardEditor({data,onChange,onPhoto,busy}:{data:CardData;onCh
    </View>
   </View>
 
-  <View style={{gap:6}}>{lbl('Content','below the fields')}<CardPartsEditor accent={c.primary} parts={data.parts??[]} onChange={update=>{const parts=update(data.parts??[]);set({parts:parts.length?parts:undefined});}}/></View>
+  {template?null:<><View style={{gap:6}}>{lbl('Content','below the fields')}<CardPartsEditor accent={c.primary} parts={data.parts??[]} onChange={update=>{const parts=update(data.parts??[]);set({parts:parts.length?parts:undefined});}}/></View>
 
   <View style={{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:8}}>
    {data.image?<><View style={{width:64,borderRadius:10,overflow:'hidden'}}><PrivatePhoto path={data.image.path} height={48}/></View><MuseButton accessibilityLabel="Remove photo" onPress={()=>set({image:undefined})}><Icon name="close" size={13} color={c.text}/><Text style={{fontFamily:fonts.uiMedium,fontSize:12.8,color:c.text}}>Remove photo</Text></MuseButton></>
     :<MuseButton accessibilityLabel="Add a photo" disabled={busy} onPress={onPhoto}><Icon name="photo" size={14} color={c.text}/><Text style={{fontFamily:fonts.uiMedium,fontSize:12.8,color:c.text}}>{busy?'Adding…':'Add a photo'}</Text></MuseButton>}
    <SaveTemplateButton card={data}/>
-  </View>
+  </View></>}
  </View>;
 }

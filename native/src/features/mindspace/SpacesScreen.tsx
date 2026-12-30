@@ -10,11 +10,10 @@ import {stores,useModule} from '@native/data/stores';
 import {useTheme} from '@native/theme/ThemeProvider';
 import {fonts} from '@native/theme/tokens';
 import {FilterPill,MindspaceArchive,SearchPlus} from './MindspaceArchive';
-import {MindspaceNav} from './MindspaceNav';
 import {FolderHero,FolderTiles} from './SpaceFolders';
 import {SpaceLibraryCard,spaceStat} from './SpacePresentation';
 import {SpaceSettings} from './SpaceSettings';
-import {TemplateManager} from './SpaceCardTools';
+import {TemplateManager} from './SpaceTemplateManager';
 import {PieceTemplateShelf} from './SpaceTemplates';
 import {NewSpace,SpaceEditor} from './SpacesForms';
 import {copyList,deleteFolder,loadSpaces,moveListToFolder,saveList,useSpaces} from './spacesStore';
@@ -31,7 +30,7 @@ export function SpacesScreen(){
   .filter(l=>searching||scope!=='active'||!s.pagesReady?true:folder?l.folderId===folder.id:!l.folderId||!s.folders.some(f=>f.id===l.folderId))
   .sort((a,b)=>Number(b.pinned)-Number(a.pinned)||(sort==='name'?a.title.localeCompare(b.title):sort==='due'?(stats.get(b.id)?.due??0)-(stats.get(a.id)?.due??0):b.updatedAt.localeCompare(a.updatedAt)));
  const counts={active:folder?inFolder(folder.id).length:s.lists.filter(l=>!l.isTemplate&&!l.archivedAt).length,templates:s.lists.filter(l=>l.isTemplate&&!l.archivedAt).length+s.spaceTemplates.length,archived:s.lists.filter(l=>l.archivedAt).length};
- return <Screen title="Mindspace" back toolbar={<MindspaceNav current="spaces"/>} onRefresh={()=>void loadSpaces()}>
+ return <Screen title="Spaces" back onRefresh={()=>void loadSpaces()}>
   {s.error?<ErrorState message={s.error} onRetry={()=>void loadSpaces()}/>:null}
   {/* Lists.tsx: one archive container — the Spaces hero, search with + beside it, the scopes with the small sort button on the same row, then the spaces */}
   <MindspaceArchive kicker="Spaces" title="A space for everything you’re planning" wash={theme.c.primary}>
@@ -43,11 +42,11 @@ export function SpacesScreen(){
    {folder&&!searching&&scope==='active'?<FolderHero key={folder.id} folder={folder} count={inFolder(folder.id).length} onBack={()=>setFolder(null)} onDelete={()=>setConfirm(true)}/>:null}
    {s.loaded&&s.pagesReady&&scope==='active'&&!searching&&!folder&&(s.lists.length||folders.length)?<FolderTiles folders={folders} inFolder={inFolder} onOpen={setFolder}/>:null}
    {!s.loaded&&!s.error?<Loading/>:null}
-   {lists.map(l=><View key={l.id} style={{gap:6}}><SpaceLibraryCard list={l} stat={stats.get(l.id)!} pages={s.pages.filter(p=>p.listId===l.id).length+1} onOpen={()=>router.push({pathname:'/mindspace/space/[id]',params:{id:l.id}})} onSettings={()=>{setDetails(false);setEditing(l.id);}} onPin={()=>void saveList({...l,pinned:!l.pinned,updatedAt:new Date().toISOString()})}/>{scope==='templates'?<MuseButton label="Use template" onPress={async()=>{const id=await copyList(l.id,{title:l.title,isTemplate:false,today});if(id)router.push({pathname:'/mindspace/space/[id]',params:{id}});}}/>:null}</View>)}
+   {lists.map(l=><View key={l.id} style={{gap:6}}><SpaceLibraryCard list={l} stat={stats.get(l.id)!} pages={s.pages.filter(p=>p.listId===l.id).length+1} onOpen={()=>router.push({pathname:'/spaces/[id]',params:{id:l.id}})} onSettings={()=>{setDetails(false);setEditing(l.id);}} onPin={()=>void saveList({...l,pinned:!l.pinned,updatedAt:new Date().toISOString()})}/>{scope==='templates'?<MuseButton label="Use template" onPress={async()=>{const id=await copyList(l.id,{title:l.title,isTemplate:false,today});if(id)router.push({pathname:'/spaces/[id]',params:{id}});}}/>:null}</View>)}
    {s.loaded&&!lists.length&&!(scope==='templates'&&s.spaceTemplates.length)&&!(scope==='active'&&!searching&&!folder&&folders.length)?<Empty icon="notes" title={folder&&!searching&&scope==='active'?`Nothing in ${folder.title} yet.`:query?'Nothing by that name':scope==='active'?'A space for everything you’re planning.':scope==='templates'?'No templates yet':'Nothing archived'} action={scope==='active'&&!query?{label:'New space',onPress:()=>setEditing('new')}:undefined}/>:null}
    {scope==='templates'&&s.loaded?<PieceTemplateShelf/>:null}
   </MindspaceArchive>
-  {editing==='new'?<NewSpace today={today} onClose={()=>setEditing(null)} onCreated={id=>{const f=folder?.id;void (f?moveListToFolder(id,f):Promise.resolve()).then(()=>router.push({pathname:'/mindspace/space/[id]',params:{id}}));}}/>:null}
+  {editing==='new'?<NewSpace today={today} onClose={()=>setEditing(null)} onCreated={id=>{const f=folder?.id;void (f?moveListToFolder(id,f):Promise.resolve()).then(()=>router.push({pathname:'/spaces/[id]',params:{id}}));}}/>:null}
   {chosen?<SpaceSettings list={chosen} today={today} visible={!details} onClose={()=>setEditing(null)} onDetails={()=>{setEditing(chosen.id);setDetails(true);}} onTemplates={()=>setTemplates(true)} fromLibrary/>:null}
   {chosen&&details?<SpaceEditor key={chosen.id} initial={chosen} today={today} onClose={()=>{setDetails(false);setEditing(null);}} onCreated={()=>{}}/>:null}
   <TemplateManager visible={templates} onClose={()=>setTemplates(false)}/>
