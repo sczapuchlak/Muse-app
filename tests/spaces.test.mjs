@@ -21,6 +21,7 @@ test('Spaces links: only http(s) ever becomes clickable; bare addresses become h
 test('Spaces cards: presets only choose starting fields; any stored shape reads safely',()=>{
  const c=B.newCard('flight');assert.ok(c.fields.some(f=>f.id==='from')&&c.fields.every(f=>f.value===''));assert.ok(B.cardIsEmpty(c));
  const odd=B.normalizeData('card',{preset:'nope',fields:[{id:'x',label:'',type:'weird',value:7},{nolabel:true}]});
+ assert.equal(odd.preset,'info');assert.equal(odd.fields.length,1);assert.equal(odd.fields[0].label,'Detail');
  assert.equal(odd.fields[0].type,'weird');assert.equal(B.normalizeData('card',{fields:[{id:'y',label:'Y',type:'<b>'}]}).fields[0].type,'text');
  assert.equal(B.clock('15:15'),'3:15 PM');assert.ok(B.nextDay('15:15','11:10'));assert.equal(B.nightsBetween('2027-10-11','2027-10-13'),2);
  const costs=B.cardCosts([block('a',{kind:'card',data:{preset:'flight',title:'',fields:[{id:'cost',type:'money',value:'612.40'}]}}),block('b',{kind:'card',data:{preset:'stay',title:'',fields:[{id:'cost',type:'money',value:'$88.50'}]}})]);
