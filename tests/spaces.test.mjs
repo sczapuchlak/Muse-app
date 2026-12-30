@@ -95,3 +95,20 @@ test('Spaces card looks: only safe paints are kept; presets keep chosen colours;
  assert.deepEqual(made.look,callout);made.look.border.gradient.colors[0]='#000000';assert.equal(t.look.border.gradient.colors[0],'#ff4fa3','a card never shares its look with the template');
  assert.equal(B.normalizeData('card',{...card,aside:'missing'}).aside,undefined,'a header field must exist on the card');
 });
+test('Spaces starter cards: every starter is an ordinary card that survives normalising; Planning and Growth are the deepest shelves',()=>{
+ const S=load('lib/lists/starters');
+ assert.equal(new Set(S.starters.map(s=>s.id)).size,S.starters.length);
+ assert.ok(S.starters.length>=70);
+ const per=c=>S.starters.filter(s=>s.cat===c).length;
+ for(const c of S.starterCategories)assert.ok(per(c)>=6,c);
+ assert.ok(per('Personal Growth')>=15&&per('Planning')>=12);
+ for(const s of S.starters){
+  const card=S.starterCard(s),again=B.normalizeData('card',JSON.parse(JSON.stringify(card)));
+  assert.deepEqual(again.fields.map(f=>[f.id,f.type,f.role,f.sensitive]),card.fields.map(f=>[f.id,f.type,f.role,f.sensitive]),s.id);
+  assert.equal((again.parts??[]).length,(card.parts??[]).length,s.id);
+  if(card.aside)assert.ok(card.fields.some(f=>f.id===card.aside),`${s.id} aside`);
+  for(const f of card.fields)if(f.role)assert.ok(B.fieldRoles.some(r=>r.id===f.role),`${s.id} role ${f.role}`);
+ }
+ assert.ok(S.searchStarters('moon').some(s=>s.id==='ritual'));
+ const codes=S.starterCard(S.starters.find(s=>s.id==='codes'));assert.ok(codes.fields.filter(f=>f.sensitive).length>=3);
+});

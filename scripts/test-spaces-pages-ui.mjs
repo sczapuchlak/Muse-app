@@ -69,7 +69,7 @@ try{
  await shoot('01-space-main');
 
  // ---- Add a page, rename it ----
- await click('.muse-space-page-add button','Add a page');
+ await click('.muse-space-addmenu',null);await until(()=>!!document.querySelector('[data-add=page]'),'add menu opens');await click('[data-add=page]',null);
  await until(()=>!!new URLSearchParams(location.search).get('page')&&!!document.querySelector('.muse-page-hero'),'new page opens');
  const itinerary=await param('page');
  await click('.muse-page-hero button.muse-list-title');await until(()=>!!document.querySelector('.muse-page-hero input.muse-inline-input'),'rename field');
@@ -96,7 +96,9 @@ try{
  // ---- Content on a subpage stays on that subpage ----
  await go(`/spaces?list=${listId}&page=${lisbon}`,'!!document.querySelector(".muse-page-hero")','Lisbon');
  check(await evaluate(()=>[...document.querySelectorAll('.muse-space-crumbs li')].map(l=>l.textContent.trim()).join('/')==='Spaces/Portugal/Itinerary/Lisbon'),'breadcrumbs: Spaces › Portugal › Itinerary › Lisbon');
- await setValue('input[aria-label="Add a section"]','Food');await enter('input[aria-label="Add a section"]');
+ await click('.muse-space-addmenu',null);await until(()=>!!document.querySelector('[data-add=section]'),'add menu');await click('[data-add=section]',null);
+ await until(()=>!!document.querySelector('input[aria-label="New section name"]'),'section name');await setValue('input[aria-label="New section name"]','Food');
+ await evaluate(()=>document.querySelector('.muse-space-addmenu-section').requestSubmit());
  await until(()=>[...document.querySelectorAll('.muse-list-section-title')].some(t=>t.textContent==='Food'),'section added');
  await setValue('.muse-list-section input[aria-label="Add an item"]','Pastéis de nata');await enter('.muse-list-section input[aria-label="Add an item"]');
  await until(()=>/Pastéis de nata/.test(document.querySelector('.muse-list-items')?.textContent??''),'item added');

@@ -80,10 +80,29 @@ try{
    check(saved.parts.length===4&&saved.parts[3].kind==='checklist','adding a checklist part saves');
    check(saved.fields.find(f=>f.id==='cost').sensitive===true&&saved.fields.find(f=>f.id==='status').colors.Booked.kind==='gradient','roles, privacy and option colours survive a save');
   }
+  await evaluate(()=>document.querySelector('.muse-modal-universal-close button')?.click());await until(()=>!document.querySelector('.muse-card-builder'),'builder closes');
+  await click('.muse-space-addmenu',null);await until(()=>!!document.querySelector('[data-add=card]'),'add menu');await shoot(`${tag}-7-add-menu`);
+  await click('[data-add=card]',null);await until(()=>!!document.querySelector('.muse-card-lib-item'),'library');
+  check(await evaluate(()=>document.querySelectorAll('.muse-card-lib-cats button').length===11),`${tag}: library has favourites, my cards, recent + 8 categories`);
+  await click('.muse-card-lib-cats button',null);
+  await evaluate(()=>[...document.querySelectorAll('.muse-card-lib-cats button')].find(b=>b.textContent.startsWith('Personal Growth')).click());await wait(200);
+  await evaluate(()=>document.querySelectorAll('.muse-card-lib-item')[1].click());await shoot(`${tag}-8-library-growth`);
+  await setValue('.muse-card-lib-search input','ritual');await wait(200);
+  check(await evaluate(()=>[...document.querySelectorAll('.muse-card-lib-item strong')].some(x=>x.textContent==='Ritual')),`${tag}: search finds Ritual`);
+  await evaluate(()=>document.querySelector('.muse-card-lib-star').click());
+  await evaluate(()=>{document.querySelector('.muse-card-lib-item').click();});await click('.muse-card-lib-foot .button-primary','Add card');
+  await until(()=>!!document.querySelector('.muse-card-builder'),'starter opens in the builder');
+  check(await evaluate(()=>document.querySelector('.muse-card-builder .muse-kicker').textContent.includes('Ritual')),`${tag}: the Ritual starter opens in the builder`);
+  await shoot(`${tag}-9-starter-builder`);
+  await evaluate(()=>document.querySelector('.muse-modal-universal-close button')?.click());await wait(800);
   await viewport(390,844,true);
   await go(`/spaces?list=${space}`,'!!document.querySelector(".muse-space-card")','phone space');await shoot(`${tag}-5-phone-card`,true);check(!(await overflow()),`${tag}: phone card has no sideways scroll`);
   await evaluate(()=>document.querySelector('.muse-space-card').dispatchEvent(new MouseEvent('dblclick',{bubbles:true})));
   await until(()=>!!document.querySelector('.muse-card-builder'),'phone builder');await shoot(`${tag}-6-phone-builder`);
+  await evaluate(()=>document.querySelector('.muse-modal-universal-close button')?.click());await wait(500);
+  await click('.muse-space-addmenu',null);await until(()=>!!document.querySelector('[data-add=card]'),'phone add menu');await click('[data-add=card]',null);
+  await until(()=>!!document.querySelector('.muse-card-lib-item'),'phone library');await shoot(`${tag}-10-phone-library`);
+  check(await evaluate(()=>[...document.querySelectorAll('.muse-card-part[data-width=half]')].every(p=>p.getBoundingClientRect().width>250)),`${tag}: half parts stack full width on a phone`);
  }
  check(errors.length===0,'no page errors'+(errors.length?`: ${errors.join(' | ')}`:''));
 }finally{

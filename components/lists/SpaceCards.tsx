@@ -193,7 +193,7 @@ function CardEditor({ blockId, data, spaceStyle, onSave, onDone }: { blockId: st
       <div className="muse-card-builder-side">
         <section className="muse-card-builder-pane" aria-label="Card">
           <p className="muse-kicker">Card · {draft.template?.name || p.label}</p>
-          <label className="muse-space-field" data-wide><span>{p.titleLabel}</span><input autoFocus value={draft.title} maxLength={BLOCK_LIMITS.title} placeholder={p.titlePlaceholder} onChange={(e) => change({ ...latest.current, title: e.target.value })} /></label>
+          <label className="muse-space-field" data-wide><span>{p.titleLabel}</span><input autoFocus value={draft.title} maxLength={BLOCK_LIMITS.title} placeholder={draft.template && draft.preset === "info" ? `Name this ${draft.template.name.toLowerCase()}` : p.titlePlaceholder} onChange={(e) => change({ ...latest.current, title: e.target.value })} /></label>
           <CardLook icon={draft.icon ?? p.icon} display={draft.display ?? "card"} onIcon={(icon) => change({ ...latest.current, icon }, true)} onDisplay={(display) => change({ ...latest.current, display: display === "card" ? undefined : display }, true)} />
           <AsideChoice fields={draft.fields} value={draft.aside} onChange={(aside) => change({ ...latest.current, aside }, true)} />
           <div className="muse-space-edit-foot">
