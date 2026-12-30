@@ -139,7 +139,7 @@ Envision remains the owner of aspirations and their journey; Envision → Reflec
 | Daily intention | Daily Edit | `daily_records` | Insights | separate from Intentions; never overwritten by them |
 | Space (formerly List) | Life → Spaces | `lists` (+ optional `cover`), `list_sections`, `list_blocks` (notes, cards, links, photos, headings, checklists), `list_items` (`block_id` = its checklist), `list_item_events`, `list_card_templates` (My card templates: field definitions only, usable in any space); photos in the private board bucket | Planner (linked tasks), Aspirations, Daily Edit / Agenda (opt-in summaries) | id; information cards are notes about a booking, never Money records or live travel data |
 | Space page | Life → Spaces | `space_pages` (tree, look, `share_hidden`) | The Space that owns it | id |
-| Space share link | Life → Spaces → Share | `space_share_links` (only a SHA-256 of the token) | A signed-out, read-only view of its Space; never a copy | id; server only |
+| Space share link | Life → Spaces → Share | `space_share_links` (only a SHA-256 of the token) | A signed-out, read-only view of its Space; never a copy | id |
 | Level 10 Insights | Envision → Aspirations → Life Atlas | none: calculated from Reflections' `life_ratings` when opened | — | derived, never stored |
 | Insights | Insights | none (derived) | none | reads other modules; stores nothing |
 | Book and reading journal (#135) | Collections → Books | `whimsy_books`, `book_journal_entries` | Reading Desk, Series, Daily Edit, Reading Atlas, Insights | book id; journal keeps a title snapshot and optional read/session references; session deletion retains writing |
