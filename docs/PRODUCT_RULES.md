@@ -2,6 +2,18 @@
 
 Approved product direction. Implementation status lives in FEATURE_SPEC.md.
 
+## Native recovery — approved direction, December 6, 2026
+
+Muse iPhone preserves the actual existing web application's hierarchy, layouts, features, themes, artwork and interactions. It is not a redesign or simplified companion. Compact spacing is permitted; compactness must not remove or reorganize content. Stephanie explicitly approved omitting the top Muse logo in native and extending the theme atmosphere across the whole screen; controls still respect device safe areas. The native Daily Edit greeting is “You are magic, {first name}.” (Stephanie’s requested copy: “You are magic, Stephanie.”), with the existing editorial style, original greeting size and inline stars; do not shrink it to force one line. Native calendars that pair a date picker with the shared Monday–Sunday strip place one pair of date-step arrows alongside that strip instead of repeating them around the date. Native bottom navigation stays fixed while scrolling and spans the full screen width, with its home-indicator padding inside the bar. These adaptations are native-only; Muse Web and Production remain unchanged. Technical implementation and verification status: [MUSE_NATIVE_HANDOFF](MUSE_NATIVE_HANDOFF.md).
+
+### Native mobile density refinements — approved from Stephanie’s screenshots
+
+- Keep Muse’s themes, glass, gradients, typefaces, artwork, section names and data behavior. Use the Riot Club screenshot as a density reference only, never as a replacement visual language. Tighten container padding, navigation tracks and unused header space; keep the dashboard greeting at its original size.
+- Planner day cards use the remaining viewport down to the persistent nav, with a small gap. More tasks may grow the document; do not crop them to force a fixed height.
+- Journal preferences belongs in the same full-width toolbar as journal, companion and New entry. The purple journal selector visibly says Journals; journal and companion selectors share the available row width, instead of an icon-only journal selector beside an oversized companion dropdown. An empty workspace fits the remaining phone viewport; longer writing/conversations grow naturally. The Journal week constellation keeps its full-width web proportions; do not shrink the drawing with a height cap to make the container compact. Mic/photo/Send stay in normal card flow, not sticky over earlier words. Very short viewports may scroll rather than hide content or controls.
+- Other module settings belongs across from the title at top right. Cosmic Profile is a compact top-right zodiac control with a readable Profile label; full details remain in its accessible label/title and original profile modal, and the header stars sit directly beside “Your little corner of the cosmos.” The extra “Local sky. Personal meaning.” line and its empty row are omitted on native.
+- Books keeps one featured Current read and two Also reading cards side by side in the existing paged carousel, with swipe and previous/next access. The card must not grow taller as the reading list grows. Life Atlas’s phone hero stacks its copy, constellation and three count cells so labels never overlap.
+
 “Be the muse of your own life.”
 
 “Your plans, your rituals, your feelings, your future.”
@@ -1152,7 +1164,9 @@ The full approved design is [SPACES_2_ENVISION_PROPOSAL](SPACES_2_ENVISION_PROPO
 - **Envision has two groups:** My Vision (Aspirations, Visions, Bucket List) and My Growth (Intentions, Reflections). Intentions and Reflections moved whole: same records, layouts and settings. `/planner?view=intentions` and `?view=reflections` redirect with their period and date.
 - **Planner is Tasks | Agenda.**
 - **Inner Compass is hidden, not removed.** It and its invitations leave navigation; its records, addresses and existing links keep working.
-- **Level 10 Insights** sits in the Life Atlas and is calculated from Reflections ratings. A missing rating is a gap, never a zero.
+- **On web and iPhone (Stephanie, Dec 30, 2026):** the two groups have no visible headings; all five sections share the standard one-row nav. Life Atlas opens on the calendar year, and years live in the filter menu, never as chips.
+- **Loose cards in a Space are never wrapped in an "Unsorted" container.** Named sections are only for content that belongs together.
+- **Level 10 Insights** sits in the Life Atlas and is calculated from Reflections ratings. It shows weeks, months, quarters, year to date, every area and past ratings. A missing rating is a gap, never a zero.
 
 ## Stream is hidden for now — approved by Stephanie, December 2026
 

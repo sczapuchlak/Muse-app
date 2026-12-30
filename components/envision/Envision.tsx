@@ -37,7 +37,7 @@ function EnvisionView() {
   const day = growth && validDate(requested) && applied !== requested ? requested : date || today, tabs = visibleEnvisionTabs.some((t) => t.id === view) ? visibleEnvisionTabs : [...visibleEnvisionTabs, ...envisionTabs.filter((t) => t.id === view)];
   return <main className="muse-page muse-envision-page">
     <MusePageHeader title="Envision" />
-    <MuseSectionNav label="Envision views" current={view} items={tabs.map((t) => ({ id: t.id, label: t.label, group: t.group, href: t.id === "aspirations" ? "/envision" : `/envision?view=${t.id}` }))} />
+    <MuseSectionNav label="Envision views" current={view} items={tabs.map((t) => ({ id: t.id, label: t.label, href: t.id === "aspirations" ? "/envision" : `/envision?view=${t.id}` }))} />
     {view === "aspirations" && <Aspirations />}
     {view === "vision-boards" && (today ? <VisionBoards today={today} /> : <p className="small-label" role="status">Loading…</p>)}
     {view === "bucket" && (today ? <BucketList today={today} /> : <p className="small-label" role="status">Loading…</p>)}
