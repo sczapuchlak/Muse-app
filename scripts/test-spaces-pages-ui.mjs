@@ -156,7 +156,7 @@ try{
  await click('.muse-lists-card-open');await until(()=>!!document.querySelector('.muse-list-hero'),'space from folder');
  check(await evaluate(()=>[...document.querySelectorAll('.muse-space-crumbs li')].map(l=>l.textContent.trim()).join('/')==='Spaces/Travel/Portugal'),'breadcrumbs include the folder');
  await click('.muse-space-crumbs button','Travel');await until(()=>!!document.querySelector('.muse-space-folder-hero'),'back to folder');
- await click('.muse-space-folder-hero button','Delete folder');await until(()=>!!document.querySelector('#folder-delete'),'folder delete dialog');
+ await click('.muse-space-folder-hero button','Delete');await until(()=>!!document.querySelector('#folder-delete'),'folder delete dialog');
  await click('#folder-delete button','Delete folder');await wait(800);
  check((await rows('lists',{id:listId})).length===1&&(await rows('lists',{id:listId}))[0].folder_id===null,'deleting a folder keeps its space');
 

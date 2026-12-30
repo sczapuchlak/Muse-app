@@ -21,12 +21,12 @@ import { MuseIcon } from "../MuseIcon";
 import { MuseProgressRing } from "../MuseProgressRing";
 import { MuseModal } from "../MuseModal";
 import { SaveIndicator } from "../SaveIndicator";
-import { copyList, createFolder, createList, deleteFolder, deleteList, moveListToFolder, updateFolder, updateList, useLists } from "./ListsStore";
-import { InlineText } from "./InlineText";
-import { EmojiButton, EmojiGlyph } from "../EmojiPicker";
+import { copyList, createFolder, createList, deleteFolder, deleteList, moveListToFolder, updateList, useLists } from "./ListsStore";
 import type { SpaceFolder } from "@/lib/lists/model";
 import { effectiveEvents } from "./taskLink";
 import { ListView } from "./ListView";
+import { FolderHero, FolderTiles } from "./SpaceFolders";
+import { NO_SCENE, autoScene } from "./SpaceLook";
 import "./Lists.css";
 
 type Scope = "active" | "templates" | "archived";
@@ -112,23 +112,15 @@ function ListsLibrary({ today, onOpen, folder, onFolder }: { today: string; onOp
     // Folders (Spaces 2.0): the library shows loose spaces and folder tiles; a folder shows its own spaces. Search looks everywhere.
     .filter((l) => query.trim() || scope !== "active" || !s.pagesReady ? true : folder ? l.folderId === folder.id : !l.folderId || !s.folders.some((f) => f.id === l.folderId))
     .sort((a, b) => Number(b.pinned) - Number(a.pinned) || (sort === "name" ? a.title.localeCompare(b.title) : sort === "due" ? (stats.get(b.id)?.due ?? 0) - (stats.get(a.id)?.due ?? 0) : b.updatedAt.localeCompare(a.updatedAt)));
-  const counts = { active: s.lists.filter((l) => !l.isTemplate && !l.archivedAt).length, templates: s.lists.filter((l) => l.isTemplate && !l.archivedAt).length, archived: s.lists.filter((l) => l.archivedAt).length };
+  const counts = { active: folder ? s.lists.filter((l) => l.folderId === folder.id && !l.isTemplate && !l.archivedAt).length : s.lists.filter((l) => !l.isTemplate && !l.archivedAt).length, templates: s.lists.filter((l) => l.isTemplate && !l.archivedAt).length, archived: s.lists.filter((l) => l.archivedAt).length };
 
   const folders = [...s.folders].sort((a, b) => a.position - b.position), inFolder = (id: string) => s.lists.filter((l) => l.folderId === id && !l.isTemplate && !l.archivedAt);
-  const [folderDrop, setFolderDrop] = useState<string | null>(null), [naming, setNaming] = useState<string | null>(null), [folderConfirm, setFolderConfirm] = useState(false);
+  const [folderConfirm, setFolderConfirm] = useState(false);
   const showFolders = s.pagesReady && scope === "active" && !query.trim() && !folder;
   return <section className="muse-lists" aria-label="Spaces">
     <div className="muse-journal-archive muse-lists-archive">
-    {folder ? <div className="muse-journal-hero muse-lists-hero muse-space-folder-hero" data-compact="">
-      <nav className="muse-space-crumbs" aria-label="Breadcrumb"><ol><li><button type="button" className="text-button" onClick={() => onFolder(null)}>Spaces</button></li><li><span aria-current="page">{folder.title}</span></li></ol></nav>
-      <div className="muse-space-folder-head">
-        <div className="muse-list-icon" data-empty={!folder.icon || undefined}><EmojiButton value={folder.icon} onChange={(icon) => void updateFolder(folder.id, { icon })} label="Folder icon" /></div>
-        <div className="muse-journal-hero-copy"><p className="muse-kicker">Folder</p>
-          <InlineText className="muse-journal-title muse-space-folder-title" value={folder.title} max={80} label="Folder name" onSave={(t) => updateFolder(folder.id, { title: t || folder.title })} />
-          <p>{inFolder(folder.id).length ? `${inFolder(folder.id).length} space${inFolder(folder.id).length === 1 ? "" : "s"}` : "Empty for now. Move a space here from its menu, or start a new one."}</p></div>
-        <button type="button" className="muse-button button-ghost" onClick={() => setFolderConfirm(true)}><MuseIcon name="trash" size={14} />Delete folder</button>
-      </div>
-    </div> : <div className="muse-journal-hero muse-lists-hero" data-compact="">
+    {folder ? <FolderHero folder={folder} count={inFolder(folder.id).length} onBack={() => onFolder(null)} onDelete={() => setFolderConfirm(true)} />
+     : <div className="muse-journal-hero muse-lists-hero" data-compact="">
       <div className="muse-journal-hero-copy">
         <p className="muse-kicker">Spaces</p>
         <h2 className="muse-journal-title">A space for everything you’re planning</h2>
@@ -137,7 +129,6 @@ function ListsLibrary({ today, onOpen, folder, onFolder }: { today: string; onOp
     </div>}
     <div className="muse-lists-toolbar">
       <label className="muse-search muse-edge muse-lists-search"><MuseIcon name="search" size={15} /><input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search spaces…" aria-label="Search spaces" /></label>
-      {s.pagesReady && !folder && <button type="button" className="muse-button muse-lists-icon muse-space-new-folder" aria-label="New folder" title="New folder" onClick={() => { setScope("active"); setNaming(""); }}><MuseIcon name="folder" size={16} /></button>}
       <button ref={newAnchor} type="button" className="muse-button button-primary muse-lists-new" aria-label="New space" title="New space" aria-haspopup="dialog" aria-expanded={creating} onClick={() => openNew()}><MuseIcon name="plus" size={16} /></button>
     </div>
     {/* Dec 4: search with + beside it (as on Sticky Board); scopes with a small sort button, so nothing takes its own row. */}
@@ -147,26 +138,11 @@ function ListsLibrary({ today, onOpen, folder, onFolder }: { today: string; onOp
       </div>
       <MuseChoiceMenu variant="icon" label="Sort spaces" valueLabel={sorts.find((x) => x.id === sort)!.label} options={sorts} selectedIds={[sort]} onSelect={(id) => setSort(id as Sort)} />
     </div>
-    {showFolders && s.loaded && (folders.length > 0 || naming !== null) && <ul className="muse-space-folders" aria-label="Folders">
-      {folders.map((f) => { const spaces = inFolder(f.id);
-        return <li key={f.id} className="muse-space-folder" data-drop={folderDrop === f.id || undefined}
-          onDragOver={(e) => { if (e.dataTransfer.types.includes("text/muse-space")) { e.preventDefault(); setFolderDrop(f.id); } }} onDragLeave={() => setFolderDrop(null)}
-          onDrop={(e) => { const id = e.dataTransfer.getData("text/muse-space"); setFolderDrop(null); if (id) { e.preventDefault(); void moveListToFolder(id, f.id); } }}>
-          <button type="button" className="muse-space-folder-open" onClick={() => onFolder(f.id)} aria-label={`Open folder ${f.title}, ${spaces.length} space${spaces.length === 1 ? "" : "s"}`}>
-            <span className="muse-space-folder-tab" aria-hidden="true" />
-            <span className="muse-space-folder-icon" aria-hidden="true">{f.icon ? <EmojiGlyph value={f.icon} /> : <MuseIcon name="folder" size={18} />}</span>
-            <span className="muse-space-folder-text"><strong>{f.title}</strong><small>{spaces.length ? `${spaces.length} space${spaces.length === 1 ? "" : "s"}` : "Empty"}</small></span>
-            <span className="muse-space-folder-peek" aria-hidden="true">{spaces.slice(0, 3).map((l) => <span key={l.id} style={spaceVars(l)}>{l.icon ?? "✦"}</span>)}</span>
-          </button>
-        </li>; })}
-      {naming !== null && <li className="muse-space-folder" data-new><form className="muse-space-folder-open" onSubmit={(e) => { e.preventDefault(); const t = naming.trim(); setNaming(null); if (t) void createFolder(t); }}>
-        <span className="muse-space-folder-icon" aria-hidden="true"><MuseIcon name="folder" size={18} /></span>
-        <input autoFocus value={naming} maxLength={80} placeholder="Folder name" aria-label="New folder name" onChange={(e) => setNaming(e.target.value)} onBlur={(e) => e.currentTarget.form?.requestSubmit()} onKeyDown={(e) => { if (e.key === "Escape") setNaming(null); }} />
-      </form></li>}
-    </ul>}
+    {showFolders && s.loaded && <FolderTiles folders={folders} inFolder={inFolder} onOpen={(id) => onFolder(id)} />}
     {!s.loaded ? <p className="small-label">Loading your spaces…</p> : s.error && !s.lists.length ? <p className="small-label" role="alert">{s.error}</p>
       : shown.length ? <ul className="muse-lists-grid">{shown.map((l) => <ListCard key={l.id} list={l} stat={stats.get(l.id)!} today={today} onOpen={() => onOpen(l.id)} />)}{scope === "active" && !query.trim() && shown.length % 3 !== 0 && <li className="muse-lists-invite-slot" style={{ "--ghost-3": 3 - shown.length % 3, "--ghost-2": 2 - shown.length % 2 } as CSSProperties}><MuseInviteCard count={shown.length} title="Start another space" note="A trip, a room, a routine, or just the next ten things." cta="New space" art={<DailyArt kind="priorities" />} onClick={() => openNew()} /></li>}</ul>
       : showFolders && folders.length && !query.trim() && scope === "active" ? null
+      : folder && scope === "active" && !query.trim() ? <div className="muse-empty-state muse-lists-empty muse-space-folder-empty" data-variant="editorial"><h3>Nothing in {folder.title} yet.</h3><p>Start a space here, or move one in from its ⋯ menu (or drag it onto the folder in the library).</p><button type="button" className="muse-button" onClick={() => openNew()}><MuseIcon name="plus" size={14} />New space in {folder.title}</button></div>
       : <div className="muse-empty-state muse-lists-empty" data-variant="editorial"><span className="muse-lists-empty-art" aria-hidden="true"><MuseMark icon="suitcase" tone={2} size="lg" /><MuseMark icon="checklist" tone={1} size="lg" /><MuseMark icon="basket" tone={4} size="lg" /></span><h3>{query ? "Nothing by that name" : scope === "active" ? "A space for everything you’re planning." : scope === "templates" ? "No templates yet" : "Nothing archived"}</h3><p>{query ? "No spaces match that search." : scope === "templates" ? "No templates yet. Open a space and choose Save as template." : scope === "archived" ? "Nothing archived." : "Start one for a trip, a room, a routine, groceries — anything."}</p>{scope === "active" && !query && <button type="button" className="muse-button" onClick={() => openNew()}>Create a space</button>}</div>}
     </div>
     {/* A centred dialog, so the gallery never runs off the bottom of the screen. */}
@@ -186,13 +162,13 @@ function ListCard({ list, stat, today, onOpen }: { list: MuseList; stat: CardSta
   const [menu, setMenu] = useState(false), [confirm, setConfirm] = useState<HTMLElement | null>(null), anchor = useRef<HTMLButtonElement>(null);
   const style = spaceVars(list);
   const act = async (fn: () => Promise<unknown>) => { setMenu(false); await fn(); };
-  const { folders, pagesReady } = useLists();
+  const { folders, pagesReady, pages } = useLists(), pageCount = pages.filter((p) => p.listId === list.id).length + 1, scene = list.scene && list.scene !== NO_SCENE ? list.scene : autoScene(list, stat);
   const [folderName, setFolderName] = useState<string | null>(null);
   return <li className="muse-lists-card" style={style} draggable={pagesReady && !list.isTemplate && folders.length > 0} onDragStart={(e) => { e.dataTransfer.setData("text/muse-space", list.id); e.dataTransfer.effectAllowed = "move"; }}>
     <i className="muse-space-card-edge" aria-hidden="true" />
     <button type="button" className="muse-lists-card-open" onClick={onOpen} aria-label={`Open ${list.title}`}>
-      <span className="muse-lists-cover" data-preset={list.preset} data-photo={list.cover ? true : undefined} aria-hidden="true">{list.cover ? <span className="muse-space-card-cover" style={{ "--focus": `${list.cover.focus}%` } as CSSProperties}><SpaceImg image={list.cover.image} thumb alt="" /></span> : <span className="muse-space-band"><SpaceScene seed={list.id} kind={list.isTemplate ? "template" : stat.trip ? "trip" : stat.home ? "home" : stat.gifts ? "gifts" : list.preset === "scheduled" ? "routine" : list.preset === "checklist" ? "checklist" : "space"} /></span>}{when && <span className="muse-space-countdown">{when}</span>}<span className="muse-lists-card-icon">{list.icon ?? "✦"}</span>{list.pinned && <span className="muse-lists-pinned"><MuseIcon name="pin" size={11} />Pinned</span>}</span>
-      <span className="muse-lists-card-text"><span className="muse-lists-kind">{list.isTemplate ? "Template" : stat.trip ? "Trip" : list.preset === "scheduled" ? "Routine" : list.preset === "project" ? "Space" : "Checklist"}</span><strong>{list.title}</strong>
+      <span className="muse-lists-cover" data-preset={list.preset} data-photo={list.cover ? true : undefined} aria-hidden="true">{list.cover ? <span className="muse-space-card-cover" style={{ "--focus": `${list.cover.focus}%` } as CSSProperties}><SpaceImg image={list.cover.image} thumb alt="" /></span> : <span className="muse-space-band"><SpaceScene seed={list.id} kind={scene} /></span>}{when && <span className="muse-space-countdown">{when}</span>}<span className="muse-lists-card-icon">{list.icon ?? "✦"}</span>{list.pinned && <span className="muse-lists-pinned"><MuseIcon name="pin" size={11} />Pinned</span>}</span>
+      <span className="muse-lists-card-text"><span className="muse-lists-kind">{list.isTemplate ? "Template" : stat.trip ? "Trip" : list.preset === "scheduled" ? "Routine" : list.preset === "project" ? "Space" : "Checklist"}{pagesReady && pageCount > 1 ? ` · ${pageCount} pages` : ""}</span><strong>{list.title}</strong>
         {list.description && <span className="muse-lists-desc">{list.description}</span>}</span>
       {stat.next.length > 0 ? <span className="muse-lists-next" data-lines={stat.asLines || undefined}>{stat.next.map((title, i) => <span key={i}><i />{title}</span>)}{stat.more > 0 ? <small>+{stat.more} more</small> : stat.more === 0 && stat.total - stat.done > stat.next.length && <small>+{stat.total - stat.done - stat.next.length} more</small>}</span>
         : stat.total ? <span className="muse-lists-next" data-empty>Everything here is done.</span>

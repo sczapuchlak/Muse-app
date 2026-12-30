@@ -21,6 +21,7 @@ export type MuseList = {
   fields: ListField[]; tableView: boolean; /** Section layout: 0 = auto, else 1–3 columns. */ columns: 0 | 1 | 2 | 3; itemGroup: import("./order").ItemGroup; itemSort: import("./order").ItemSort; showInDaily: boolean; showInAgenda: boolean; aspirationId: string | null;
   /** Optional cover photo (Spaces). Undefined when the database predates covers. */ cover?: SpaceCover | null;
   /** A custom colour or gradient for the space (shared paint picker); unset = `accent`. Undefined on an older database. */ paint?: Paint | null;
+  /** Spaces 2.0: the drawn header scene ("vibe") the owner picked; null = chosen from what the space holds. Undefined on an older database. */ scene?: string | null;
   /** Section tiles at the top: null = automatic (three or more sections), true/false = always / never. Undefined on an older database. */ sectionTiles?: boolean | null;
   /** Spaces 2.0: the folder it sits in, and the main page's name in the page tree (null = "Overview"). Undefined on an older database. */ folderId?: string | null; homeTitle?: string | null;
   position: number; createdAt: string; updatedAt: string;
@@ -28,7 +29,7 @@ export type MuseList = {
 /** Spaces 2.0: a page of a space. The main page is implicit (content whose `pageId` is null); these are the others. */
 export type SpacePage = { id: string; listId: string; parentId: string | null; title: string; icon: string | null; description: string | null; cover: SpaceCover | null; paint: Paint | null; position: number; createdAt: string; updatedAt: string };
 /** Spaces 2.0: a folder of spaces in the library. */
-export type SpaceFolder = { id: string; title: string; icon: string | null; paint: Paint | null; position: number; createdAt: string; updatedAt: string };
+export type SpaceFolder = { id: string; title: string; icon: string | null; paint: Paint | null; /** Undefined on a database before folder looks. */ cover?: SpaceCover | null; scene?: string | null; position: number; createdAt: string; updatedAt: string };
 /** Pages nest at most this many levels below the main page (the database enforces the same). */
 export const PAGE_DEPTH = 5;
 export type ListSection = { id: string; listId: string; /** Spaces 2.0: the page it's on (null = main page). Undefined on an older database. */ pageId?: string | null; title: string; /** A short line under the name (Nov 25). */ description?: string | null; icon: string | null; accent: ListAccent | null; position: number; collapsed: boolean };
@@ -74,7 +75,7 @@ export function listFromRow(r: Record<string, unknown>): MuseList {
     accent: (listAccents as readonly string[]).includes(String(r.accent)) ? r.accent as ListAccent : "primary", preset: (r.preset as ListPreset) ?? "checklist",
     isTemplate: !!r.is_template, pinned: !!r.pinned, archivedAt: (r.archived_at as string) ?? null, startDate: (r.start_date as string) ?? null, endDate: (r.end_date as string) ?? null,
     fields: Array.isArray(r.fields) ? r.fields as ListField[] : [], tableView: !!r.table_view, columns: ([0, 1, 2, 3].includes(Number(r.section_columns)) ? Number(r.section_columns) : 0) as MuseList["columns"], itemGroup: (["section", "frequency", "none"].includes(String(r.item_group)) ? r.item_group : "section") as MuseList["itemGroup"], itemSort: (["manual", "frequency", "due", "name"].includes(String(r.item_sort)) ? r.item_sort : "manual") as MuseList["itemSort"], showInDaily: !!r.show_in_daily, showInAgenda: !!r.show_in_agenda,
-    aspirationId: (r.aspiration_id as string) ?? null, ...("cover" in r ? { cover: validCover(r.cover) } : {}), ...("paint" in r ? { paint: validPaint(r.paint) ?? null } : {}), ...("section_tiles" in r ? { sectionTiles: typeof r.section_tiles === "boolean" ? r.section_tiles : null } : {}), ...("folder_id" in r ? { folderId: (r.folder_id as string) ?? null } : {}), ...("home_title" in r ? { homeTitle: (r.home_title as string) ?? null } : {}), position: Number(r.position ?? 0), createdAt: String(r.created_at ?? ""), updatedAt: String(r.updated_at ?? "") };
+    aspirationId: (r.aspiration_id as string) ?? null, ...("cover" in r ? { cover: validCover(r.cover) } : {}), ...("scene" in r ? { scene: validScene(r.scene) } : {}), ...("paint" in r ? { paint: validPaint(r.paint) ?? null } : {}), ...("section_tiles" in r ? { sectionTiles: typeof r.section_tiles === "boolean" ? r.section_tiles : null } : {}), ...("folder_id" in r ? { folderId: (r.folder_id as string) ?? null } : {}), ...("home_title" in r ? { homeTitle: (r.home_title as string) ?? null } : {}), position: Number(r.position ?? 0), createdAt: String(r.created_at ?? ""), updatedAt: String(r.updated_at ?? "") };
 }
 export function sectionFromRow(r: Record<string, unknown>): ListSection {
   return { id: String(r.id), listId: String(r.list_id), ...("page_id" in r ? { pageId: (r.page_id as string) ?? null } : {}), title: String(r.title), ...("description" in r ? { description: (r.description as string) ?? null } : {}), icon: (r.icon as string) ?? null, accent: (r.accent as ListAccent) ?? null, position: Number(r.position ?? 0), collapsed: !!r.collapsed };
@@ -86,8 +87,10 @@ export function pageFromRow(r: Record<string, unknown>): SpacePage {
   return { id: String(r.id), listId: String(r.list_id), parentId: (r.parent_id as string) ?? null, title: String(r.title), icon: (r.icon as string) ?? null, description: (r.description as string) ?? null,
     cover: validCover(r.cover), paint: validPaint(r.paint) ?? null, position: Number(r.position ?? 0), createdAt: String(r.created_at ?? ""), updatedAt: String(r.updated_at ?? "") };
 }
+/** A scene name as the database allows it (lowercase word), else null. */
+export const validScene = (v: unknown): string | null => typeof v === "string" && /^[a-z][a-z0-9-]{0,23}$/.test(v) ? v : null;
 export function folderFromRow(r: Record<string, unknown>): SpaceFolder {
-  return { id: String(r.id), title: String(r.title), icon: (r.icon as string) ?? null, paint: validPaint(r.paint) ?? null, position: Number(r.position ?? 0), createdAt: String(r.created_at ?? ""), updatedAt: String(r.updated_at ?? "") };
+  return { id: String(r.id), title: String(r.title), icon: (r.icon as string) ?? null, paint: validPaint(r.paint) ?? null, ...("cover" in r ? { cover: validCover(r.cover) } : {}), ...("scene" in r ? { scene: validScene(r.scene) } : {}), position: Number(r.position ?? 0), createdAt: String(r.created_at ?? ""), updatedAt: String(r.updated_at ?? "") };
 }
 
 /* ---------- Spaces 2.0: pages ---------- */
