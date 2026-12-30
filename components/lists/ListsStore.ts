@@ -44,8 +44,11 @@ const pageRow = (p: SpacePage) => ({ id: p.id, list_id: p.listId, parent_id: p.p
  * of it. A copy of a left-out page stays left out. Other saves never send the flag, so a stale tab can't share a page.
  */
 async function insertPages(pages: SpacePage[]) {
+  await writePages(() => db().from("space_pages").insert(pages.map((p) => ({ ...pageRow(p), ...(p.shareHidden ? { share_hidden: true } : {}) }))).select("*"));
+}
+async function writePages(run: () => PromiseLike<{ data: { id: string; share_hidden?: boolean }[] | null; error: unknown }>) {
   let made: { id: string; share_hidden?: boolean }[] = [];
-  await write(async () => { const r = await db().from("space_pages").insert(pages.map((p) => ({ ...pageRow(p), ...(p.shareHidden ? { share_hidden: true } : {}) }))).select("*"); made = r.data ?? []; return r; });
+  await write(async () => { const r = await run(); made = r.data ?? []; return r; });
   const flag = new Map(made.flatMap((r) => typeof r.share_hidden === "boolean" ? [[r.id, r.share_hidden] as const] : []));
   if (flag.size) emit({ pages: snap.pages.map((p) => flag.has(p.id) ? { ...p, shareHidden: flag.get(p.id) } : p) });
 }
@@ -443,7 +446,7 @@ export async function movePage(id: string, parentId: string | null, index: numbe
   emit({ pages: snap.pages.map((p) => changed.find((c) => c.id === p.id) ?? p) });
   // The moved page first, so its new parent is in place before its siblings renumber.
   const moved = changed.find((p) => p.id === id);
-  if (moved) await write(() => db().from("space_pages").update({ parent_id: moved.parentId, position: moved.position }).eq("id", id));
+  if (moved) await writePages(() => db().from("space_pages").update({ parent_id: moved.parentId, position: moved.position }).eq("id", id).select("*"));
   const rest = changed.filter((p) => p.id !== id);
   if (rest.length) await write(() => db().from("space_pages").upsert(rest.map(pageRow)));
 }

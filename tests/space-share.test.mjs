@@ -66,7 +66,7 @@ test('sharing one page: it says nothing about the space around it, and hidden pa
  for(const bad of [{archivedAt:'2027-01-01'},{isTemplate:true}])assert.equal(SH.shareSnapshot({...src,list:{...list,...bad}},{pageId:null,includeSubpages:true,showCosts:false},{photo:p=>p}),null);
 });
 test('sharing: private details are recognised by name, and the person has the last word',()=>{
- for(const label of ['Confirmation','Confirmation number','Booking reference','Seat','Door code','Gate code','Lockbox','Wi-Fi password','Passport number','Policy number','PIN','Membership ID'])assert.ok(SH.isPrivateField({id:'x',label}),label);
+ for(const label of ['Confirmation','Confirmation number','Booking reference','PNR','Record locator','Booking','Reservation','Seat','Door code','Gate code','Lockbox','Wi-Fi password','Passport number','Policy number','PIN','Membership ID'])assert.ok(SH.isPrivateField({id:'x',label}),label);
  for(const label of ['Author','Meaning','Address','Pinned','Notes','Status','Size','Zip code','Card stock'])assert.ok(!SH.isPrivateField({id:'x',label}),label);
  assert.ok(!SH.isPrivateField({id:'x',label:'Seat',sensitive:false}));assert.ok(SH.isPrivateField({id:'x',label:'Meaning',sensitive:true}));
  const f=B.normalizeData('card',{preset:'info',title:'x',fields:[F('a','Seat','text','1',{sensitive:false})]}).fields[0];assert.equal(f.sensitive,false,'“Shareable” is remembered');
@@ -82,4 +82,21 @@ test('sharing: the database keeps only a hash, owners only see and end their own
  assert.match(sql,/token_hash text not null unique check \(token_hash ~ '\^\[0-9a-f\]\{64\}\$'\)/);assert.match(sql,/enable row level security/);assert.match(sql,/revoke all on public\.space_share_links from public, anon/);
  assert.match(sql,/grant update \(revoked_at\)/);assert.doesNotMatch(sql,/to anon|grant[^;]*anon/i);
  for(const f of ['components/lists/SharedSpace.tsx','app/(shared)/s/[token]/page.tsx'])assert.doesNotMatch(readFileSync(f,'utf8'),/supabase|ListsStore/i,f);
+});
+test('sharing: only photos in the owner’s own folders are ever read with the server key',()=>{
+ const other='99999999-0000-4000-8000-0000000000bb',good=img(2).path;
+ assert.ok(SH.isPhotoPath(good,U));assert.ok(SH.isPhotoPath(img(2).thumbnailPath,U));assert.ok(!SH.isPhotoPath(good,other));
+ const bad=[`${U}/../${other}/b/c.jpg`,`${U}/../../other-bucket/v/c.jpg`,`${U}/../../../../../auth/v1/admin/users?x#.jpg`,`${U}/../../../../../rest/v1/lists?select=*#.jpg`,`${U}/${L}/..%2f..%2fx.jpg`,`${good}?x=.jpg`,`${good}#.jpg`,` ${good}`,`${good}\n`,`${U}\\${L}\\x.jpg`,`${U}//x.jpg`,null,{}];
+ for(const p of bad)assert.ok(!SH.isPhotoPath(p,U),String(p));
+ const {shared}=SH.shareSnapshot({...src,blocks:bad.map((p,i)=>({...blk(60+i,1,'note',{}),kind:'images',data:{images:[{...img(5),path:p}]}}))},{pageId:null,includeSubpages:true,showCosts:false},{photo:p=>p});
+ assert.equal(shared.blocks.length,0,'and they’re never offered in the first place');
+});
+test('sharing: a section’s content belongs to its section’s page, and tables and boards follow the same rules as fields',()=>{
+ const rows=(cells)=>[{id:'r1',cells}];
+ const extra=[blk(70,1,'note',{title:'SECRET note in a hidden section'},{sectionId:uuid(11)}),blk(71,null,'note',{title:'SECRET orphan'},{sectionId:uuid(888)}),blk(72,3,'note',{title:'Really in Out'},{sectionId:uuid(10)}),
+  blk(73,1,'card',{preset:'info',title:'Table',fields:[],parts:[{id:'t',kind:'table',columns:[{id:'a',label:'Hotel'},{id:'b',label:'Confirmation'},{id:'c',label:'Total cost'}],rows:rows({a:'Memmo',b:'SECRET-QX7',c:'4242'})}]}),
+  blk(74,null,'widget',{type:'board',scope:'space',columns:[{id:'x',label:'SECRET lane'},{id:'d',label:'Done'}]})];
+ const go=(x={})=>SH.shareSnapshot({...src,blocks:[...blocks,...extra],items:[item(80,1,'SECRET hidden-section item',{sectionId:uuid(11)})]},{pageId:null,includeSubpages:true,showCosts:false,...x},{photo:()=>'/x',ownHosts:['muse.example']});
+ const {shared,withheld}=go(),out=JSON.stringify(shared);assert.ok(!out.includes('SECRET'),out.slice(Math.max(0,out.indexOf('SECRET')-200),out.indexOf('SECRET')+60));assert.ok(!out.includes('4242'));assert.ok(out.includes('Memmo'));assert.ok(out.includes('Really in Out'));assert.ok(withheld.privateFields.includes('Confirmation'));
+ assert.ok(JSON.stringify(go({showCosts:true}).shared).includes('4242'));
 });

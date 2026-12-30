@@ -27,7 +27,7 @@ create table public.space_share_links (
 create index space_share_links_owner on public.space_share_links (user_id, list_id);
 
 alter table public.space_share_links enable row level security;
-revoke all on public.space_share_links from public, anon;
+revoke all on public.space_share_links from public, anon, authenticated, service_role;
 grant select, insert on public.space_share_links to authenticated;
 -- Owners may only revoke (set revoked_at); nothing else about a link changes after it's made.
 grant update (revoked_at) on public.space_share_links to authenticated;
@@ -49,6 +49,24 @@ begin
 end $$;
 revoke all on function public.space_page_starts_private() from public, anon, authenticated;
 create trigger space_page_starts_private before insert on public.space_pages for each row execute function public.space_page_starts_private();
+-- Moving a page never shares it by surprise: if its new place would open it on a live link that didn't open it before,
+-- it starts left out there too.
+create or replace function public.space_page_moves_private() returns trigger language plpgsql security definer set search_path = '' as $$
+declare was uuid[]; now_in uuid[]; was_hidden boolean; now_hidden boolean;
+begin
+ if new.share_hidden or new.parent_id is not distinct from old.parent_id then return new; end if;
+ with recursive up as (select p.id, p.parent_id, p.share_hidden from public.space_pages p where p.id = old.parent_id and p.user_id = new.user_id
+   union select p.id, p.parent_id, p.share_hidden from public.space_pages p join up on p.id = up.parent_id where p.user_id = new.user_id)
+  select coalesce(array_agg(id), '{}'), coalesce(bool_or(share_hidden), false) into was, was_hidden from up;
+ with recursive up as (select p.id, p.parent_id, p.share_hidden from public.space_pages p where p.id = new.parent_id and p.user_id = new.user_id
+   union select p.id, p.parent_id, p.share_hidden from public.space_pages p join up on p.id = up.parent_id where p.user_id = new.user_id)
+  select coalesce(array_agg(id), '{}'), coalesce(bool_or(share_hidden), false) into now_in, now_hidden from up;
+ if not now_hidden and exists (select 1 from public.space_share_links k where k.list_id = new.list_id and k.user_id = new.user_id and k.revoked_at is null and k.include_subpages
+   and (k.page_id is null or k.page_id = any(now_in)) and (was_hidden or not (k.page_id is null or k.page_id = any(was)))) then new.share_hidden := true; end if;
+ return new;
+end $$;
+revoke all on function public.space_page_moves_private() from public, anon, authenticated;
+create trigger space_page_moves_private before update of parent_id on public.space_pages for each row execute function public.space_page_moves_private();
 
 -- What Muse's server may read for a visitor: only the space behind a link that is on, found by its hash. The server
 -- key gets no access to the tables themselves, and nobody else may call these.

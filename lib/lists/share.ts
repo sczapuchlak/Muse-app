@@ -1,6 +1,6 @@
 import type { JSONContent } from "@tiptap/react";
 import { cardIsEmpty, docText, presetOf, roleOf, safeHref, type CardData, type CardField, type CardFieldType, type CardPart, type HeadingData, type ImagesData, type LinkData, type ListBlock, type NoteData, type SpaceCover, type SpaceImage, type WidgetData } from "./blocks";
-import { boardColumns, recordsFor, tableColumns } from "./widgets";
+import { DEFAULT_COLUMNS, boardColumns, recordsFor, tableColumns, valueFor } from "./widgets";
 import { pageOf, type ListItem, type ListSection, type MuseList, type SpacePage } from "./model";
 import type { Paint } from "../planner-customization";
 
@@ -22,13 +22,22 @@ export type Withheld = { privateFields: string[]; costs: number; notes: number; 
 
 /* ---------- Private and cost fields ---------- */
 
-const PRIVATE = /confirm|(booking|reservation|record|ticket|policy|account|passport|licen[cs]e|loyalty|member(ship)?|flyer|card)\s*(ref|reference|number|no\b|#|code|id\b)|booking ref|\bseats?\b|(door|gate|access|entry|alarm|lock ?box|key|security|pin)[ -]?code|lock ?box|pass ?(code|word|port)|\bpin\b|wi-?fi|\bssn\b|social security/i;
+const PRIVATE = /confirm|\bpnr\b|locator|^\s*(booking|reservation)\s*$|(booking|reservation|record|ticket|policy|account|passport|licen[cs]e|loyalty|member(ship)?|flyer|card)\s*(ref|reference|number|no\b|#|code|id\b)|booking ref|\bseats?\b|(door|gate|access|entry|alarm|lock ?box|key|security|pin)[ -]?code|lock ?box|pass ?(code|word|port)|\bpin\b|wi-?fi|\bssn\b|social security/i;
 /** Kept off shared links: what the person marked Private, and (unless they marked it Shareable) details that usually are. */
 export function isPrivateField(f: Pick<CardField, "id" | "label" | "sensitive">): boolean {
   if (typeof f.sensitive === "boolean") return f.sensitive;
   return PRIVATE.test(f.label) || /^(confirmation|seat|seats)$/.test(f.id);
 }
 export const isCostField = (f: Pick<CardField, "id" | "type" | "role" | "label">) => f.type === "money" || f.role === "cost" || roleOf(f) === "cost";
+
+/** Words that mean money at the head of a table column, where there's no field type to go by. */
+const COST_WORDS = /\b(costs?|prices?|total|subtotal|budget|amount|paid|spent|fees?|deposit|balance|owed|rent|salary|income)\b|[$€£¥]/i;
+/**
+ * A photo's own address in storage, exactly as Muse writes it: owner/holder/id.ext (or .thumb.ext). Saved data is only
+ * text, so anything else ("..", "?", another folder) is refused: this path is later read with the server's key.
+ */
+const PHOTO_PATH = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\/[0-9a-f-]{36}(?:\.thumb)?\.(?:webp|jpe?g|png|gif)$/;
+export const isPhotoPath = (path: unknown, owner?: string): path is string => typeof path === "string" && PHOTO_PATH.test(path) && (owner === undefined || path.startsWith(`${owner}/`));
 
 /* ---------- Which pages ---------- */
 
@@ -80,14 +89,17 @@ export function shareSnapshot(src: ShareSource, scope: ShareScope, opts: ShareOp
   const open = sharedPages(src.pages, scope); if (!open) return null;
   const own = (opts.ownHosts ?? []).map((h) => h.toLowerCase());
   const withheld: Withheld = { privateFields: [], costs: 0, notes: 0, mirrors: 0, pages: [], other: 0 };
-  const on = (x: { pageId?: string | null }) => open.ids.has(pageOf(x));
+  // What's in a section is on that section's page, whatever the row itself says (older apps don't fill in the page).
+  const sectionPage = new Map(src.sections.filter((s) => s.listId === list.id).map((s) => [s.id, pageOf(s)]));
+  const pageFor = (x: { pageId?: string | null; sectionId?: string | null }): string | null | undefined => x.sectionId ? sectionPage.get(x.sectionId) : pageOf(x);
+  const on = (x: { pageId?: string | null; sectionId?: string | null }) => { const p = pageFor(x); return p !== undefined && open.ids.has(p); };
 
   // New names for everything: a visitor never sees a database id.
   const names = new Map<string, string>(), counts = new Map<string, number>();
   const rename = (prefix: string, id: string) => { const k = `${prefix}:${id}`, known = names.get(k); if (known) return known; const n = (counts.get(prefix) ?? 0) + 1; counts.set(prefix, n); names.set(k, `${prefix}${n}`); return `${prefix}${n}`; };
   const pid = (id: string | null) => id === null ? null : rename("p", id);
 
-  const image = (im: SpaceImage | undefined): SpaceImage | undefined => im && im.path && im.thumbnailPath ? { id: rename("i", im.id), path: opts.photo(im.path), thumbnailPath: opts.photo(im.thumbnailPath), width: Number(im.width) || 0, height: Number(im.height) || 0, mime: "", ...(im.caption ? { caption: im.caption } : {}) } : undefined;
+  const image = (im: SpaceImage | undefined): SpaceImage | undefined => im && isPhotoPath(im.path) && isPhotoPath(im.thumbnailPath) ? { id: rename("i", im.id), path: opts.photo(im.path), thumbnailPath: opts.photo(im.thumbnailPath), width: Number(im.width) || 0, height: Number(im.height) || 0, mime: "", ...(im.caption ? { caption: im.caption } : {}) } : undefined;
   const images = (xs: SpaceImage[] | undefined) => (xs ?? []).map(image).filter((x): x is SpaceImage => !!x);
   const cover = (c: SpaceCover | null | undefined): SpaceCover | null => { const im = image(c?.image); return c && im ? { image: im, focus: c.focus } : null; };
   const paint = (p: Paint | null | undefined) => p ? structuredClone(p) : null;
@@ -98,7 +110,14 @@ export function shareSnapshot(src: ShareSource, scope: ShareScope, opts: ShareOp
     const base = { id: rename("x", p.id), ...(p.width ? { width: p.width } : {}), ...(p.title ? { title: p.title } : {}) };
     switch (p.kind) {
       case "text": { const d = doc(p.doc); return d ? { ...base, kind: "text", doc: d } : null; }
-      case "table": return { ...base, kind: "table", columns: p.columns.map((c) => ({ id: c.id, label: c.label })), rows: p.rows.map((r) => ({ id: r.id, cells: Object.fromEntries(p.columns.map((c) => [c.id, String(r.cells[c.id] ?? "")])) })) };
+      case "table": {
+        const columns = p.columns.filter((c) => {
+          if (isPrivateField({ id: "", label: c.label })) { if (!withheld.privateFields.includes(c.label)) withheld.privateFields.push(c.label); return false; }
+          if (!scope.showCosts && COST_WORDS.test(c.label)) { withheld.costs++; return false; }
+          return true;
+        });
+        return columns.length ? { ...base, kind: "table", columns: columns.map((c) => ({ id: c.id, label: c.label })), rows: p.rows.map((r) => ({ id: r.id, cells: Object.fromEntries(columns.map((c) => [c.id, String(r.cells[c.id] ?? "")])) })) } : null;
+      }
       case "checklist": return { ...base, kind: "checklist", items: p.items.map((i) => ({ id: i.id, text: i.text, done: i.done })) };
       case "gallery": { const g = images(p.images); return g.length ? { ...base, kind: "gallery", images: g } : null; }
       default: return null;
@@ -121,7 +140,7 @@ export function shareSnapshot(src: ShareSource, scope: ShareScope, opts: ShareOp
   // Cards first: mirrors and widgets may only ever point at a card that is itself shared.
   const mine = src.blocks.filter((b) => b.listId === list.id && on(b)), cards = new Map<string, CardData>();
   for (const b of mine) if (b.kind === "card") { const c = card(b.data as CardData); if (!cardIsEmpty(c)) cards.set(b.id, c); }
-  const frame = (b: ListBlock) => ({ id: rename("b", b.id), listId: "space", pageId: pid(pageOf(b)), sectionId: b.sectionId ? rename("s", b.sectionId) : null, position: b.position, width: b.width, createdAt: "", updatedAt: "" });
+  const frame = (b: ListBlock) => ({ id: rename("b", b.id), listId: "space", pageId: pid(pageFor(b) ?? null), sectionId: b.sectionId ? rename("s", b.sectionId) : null, position: b.position, width: b.width, createdAt: "", updatedAt: "" });
   const blocks: ListBlock[] = [];
   for (const b of mine) {
     if (b.kind === "widget") continue;
@@ -137,6 +156,8 @@ export function shareSnapshot(src: ShareSource, scope: ShareScope, opts: ShareOp
       default: withheld.other++;
     }
   }
+  // A whole-space board may have taken its columns from a card that isn't shared: only ones in use, or Muse's own, go out.
+  const laneShown = (recs: ReturnType<typeof recordsFor>, label: string) => { const l = label.toLowerCase(); return DEFAULT_COLUMNS.some((d) => d.toLowerCase() === l) || recs.some((r) => valueFor(r.data, "status").toLowerCase() === l); };
   // Widgets are worked out from the filtered cards only, so nothing hidden can show up in a total, a column or a date.
   const cardsOnly = blocks.slice();
   for (const b of mine) {
@@ -144,7 +165,7 @@ export function shareSnapshot(src: ShareSource, scope: ShareScope, opts: ShareOp
     const w = b.data as WidgetData; if (w.type === "budget" && !scope.showCosts) { withheld.costs++; continue; }
     const base = frame(b), recs = recordsFor(cardsOnly, base, w.scope), known = new Set(recs.map((r) => r.id));
     blocks.push({ ...base, kind: "widget", data: { type: w.type, ...(w.title ? { title: w.title } : {}), ...headKeys(w), ...(w.scope === "space" ? { scope: "space" as const } : {}),
-      ...(w.type === "board" ? { columns: boardColumns(recs, w.columns).map((c) => ({ id: c.id, label: c.label, ...(c.paint ? { paint: structuredClone(c.paint) } : {}) })), order: (w.order ?? []).filter((id) => cards.has(id)).map((id) => rename("b", id)).filter((id) => known.has(id)) } : {}),
+      ...(w.type === "board" ? { columns: boardColumns(recs, w.columns).filter((c) => w.scope !== "space" || laneShown(recs, c.label)).map((c) => ({ id: c.id, label: c.label, ...(c.paint ? { paint: structuredClone(c.paint) } : {}) })), order: (w.order ?? []).filter((id) => cards.has(id)).map((id) => rename("b", id)).filter((id) => known.has(id)) } : {}),
       ...(w.type === "table" ? { fields: tableColumns(recs, w.fields).filter((l) => recs.some((r) => r.data.fields.some((f) => f.label.toLowerCase() === l.toLowerCase()))) } : {}),
       ...(w.type === "countdown" && w.target ? { target: w.target } : {}), ...(w.type === "budget" && w.budget ? { budget: w.budget } : {}) } });
   }
@@ -153,7 +174,7 @@ export function shareSnapshot(src: ShareSource, scope: ShareScope, opts: ShareOp
   const pages = src.pages.filter((p) => p.listId === list.id && open.ids.has(p.id)).map((p): SpacePage => ({ id: pid(p.id)!, listId: "space", parentId: p.id === open.root ? null : pid(p.parentId), title: p.title, icon: p.icon, description: p.description, cover: cover(p.cover), paint: paint(p.paint), position: p.position, createdAt: "", updatedAt: "" }));
   withheld.pages = src.pages.filter((p) => p.listId === list.id && !open.ids.has(p.id)).map((p) => p.title);
   const sections = src.sections.filter((s) => s.listId === list.id && on(s)).map((s): ListSection => ({ id: rename("s", s.id), listId: "space", pageId: pid(pageOf(s)), title: s.title, description: s.description ?? null, icon: s.icon, accent: s.accent, position: s.position, collapsed: s.collapsed }));
-  const items = src.items.filter((i) => i.listId === list.id && on(i)).sort((a, b) => a.position - b.position).map((i): SharedItem => { if (i.notes?.trim()) withheld.notes++; return { id: rename("t", i.id), blockId: i.blockId ? rename("b", i.blockId) : null, sectionId: i.sectionId ? rename("s", i.sectionId) : null, pageId: pid(pageOf(i)), title: i.title, done: src.done(i) }; });
+  const items = src.items.filter((i) => i.listId === list.id && on(i)).sort((a, b) => a.position - b.position).map((i): SharedItem => { if (i.notes?.trim()) withheld.notes++; return { id: rename("t", i.id), blockId: i.blockId ? rename("b", i.blockId) : null, sectionId: i.sectionId ? rename("s", i.sectionId) : null, pageId: pid(pageFor(i) ?? null), title: i.title, done: src.done(i) }; });
   // A page link says nothing about the space around it: only its colours.
   const shared: MuseList = { id: "space", title: root ? root.title : list.title, description: root ? null : list.description, icon: root ? root.icon : list.icon, accent: list.accent, preset: "project", isTemplate: false, pinned: false, archivedAt: null,
     startDate: root ? null : list.startDate, endDate: root ? null : list.endDate, fields: [], tableView: false, columns: list.columns, itemGroup: "section", itemSort: "manual", showInDaily: false, showInAgenda: false, aspirationId: null,

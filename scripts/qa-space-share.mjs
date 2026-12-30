@@ -45,6 +45,11 @@ await withSpaceQa(async({origin,admin,sql,check,wait,send,evaluate,until,viewpor
  await until(()=>!!document.querySelectorAll('.muse-space-tree-private')[1],'new page starts left out');
  const fresh=(await rows('space_pages')).find(p=>![trip,hidden].includes(p.id));check(fresh.share_hidden===true,'a page added later starts left out of the link');
  sql(`update public.space_pages set title='SECRET new page' where id='${fresh.id}'`);check(!(await(await fetch(url)).text()).includes('SECRET'),'and isn’t on the shared page');
+ // Moving a page into a shared place doesn't share it by surprise; moving between shared places keeps it shared.
+ const kid=crypto.randomUUID(),free=crypto.randomUUID();ins('space_pages',{id:kid,user_id:userId,list_id:space,parent_id:hidden,title:'SECRET kid',position:0});ins('space_pages',{id:free,user_id:userId,list_id:space,title:'Open page',position:5});
+ sql(`update public.space_pages set share_hidden=false where id in ('${kid}','${free}')`);sql(`update public.space_pages set parent_id='${trip}' where id in ('${kid}','${free}')`);
+ const moved=await rows('space_pages');check(moved.find(p=>p.id===kid).share_hidden===true&&moved.find(p=>p.id===free).share_hidden===false,'a page moved out of a private one stays private; a shared one stays shared');
+ sql(`delete from public.space_pages where id in ('${kid}','${free}')`);
  // As a visitor's browser: cookies gone, their own theme kept
  await send('Network.enable');await send('Network.clearBrowserCookies');await evaluate(()=>localStorage.setItem('muse.theme','disco-damage'));
  await go(`/s/${token}`,'document.querySelectorAll(".muse-space-tile").length>4','visitor');await wait(900);

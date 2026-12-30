@@ -6,7 +6,7 @@ import { todayInTimeZone } from "@/lib/dates";
 import { blockFromRow } from "./blocks";
 import { isDone, itemFromRow, listFromRow, pageFromRow, sectionFromRow } from "./model";
 import { eventFromRow } from "./schedule";
-import { shareSnapshot, sharedPages, type SharedSpace } from "./share";
+import { isPhotoPath, shareSnapshot, sharedPages, type SharedSpace } from "./share";
 
 /**
  * Share links, server side. A link's token is a 256-bit HMAC of its random id under a key only this server has, so the
@@ -70,7 +70,7 @@ const TYPES: Record<string, string> = { jpg: "image/jpeg", jpeg: "image/jpeg", p
 export async function openSharePhoto(token: string, sealed: string): Promise<{ body: Blob; type: string } | null> {
   const found = await gate(token); if (!found) return null;
   const path = openPhoto(sealed, found.hash), type = path ? TYPES[path.split(".").pop()!.toLowerCase()] : undefined;
-  if (!path || !type || !path.startsWith(`${found.owner}/`)) return null;
+  if (!type || !isPhotoPath(path, found.owner)) return null;
   const { data, error } = await createMuseAdminClient().storage.from(BUCKET).download(path);
   return error || !data ? null : { body: data, type };
 }
