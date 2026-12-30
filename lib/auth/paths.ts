@@ -14,7 +14,7 @@ export function safeReturnPath(input: unknown): string {
 export function isPublicAuthPath(path: string) {
   return (
     path === "/login" ||
-    path === "/login-preview" || path === "/qa-v0" ||
+    path === "/login-preview" ||
     [
       "/auth/link",
       "/auth/verify",
