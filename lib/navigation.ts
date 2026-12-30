@@ -14,7 +14,8 @@ export const allDestinations: NavItem[] = [
   { id: "insights", label: "Insights", href: "/insights", icon: "chart", group: "Everyday", description: "A place to explore your patterns over time." },
   { id: "envision", label: "Envision", href: "/envision", icon: "envision", group: "Life", description: "A home for the life you're imagining: aspirations, Visions (boards and books) and your bucket list." },
   { id: "money", label: "Money", href: "/money", icon: "money", group: "Life", description: "A calmer view of your everyday finances." },
-  { id: "notes", label: "Mindspace", href: "/notes", icon: "brain", group: "Life", description: "Somewhere for the thoughts you want to keep." },
+  { id: "spaces", label: "Spaces", href: "/spaces", icon: "layers", group: "Life", description: "Folders, spaces and pages for everything you’re planning: trips, rooms, gatherings, projects." },
+  { id: "notes", label: "Sticky Notes", href: "/notes", icon: "notes", group: "Life", description: "Quick thoughts, lists and reminders, on colourful notes." },
   { id: "collections", label: "Books", href: "/collections", icon: "bookshelf", group: "Life", description: "Your reading life: what you're reading, your library and your Atlas." },
   { id: "astrology", label: "Astrology", href: "/whimsy/observatory", icon: "orbit", group: "Whimsy", description: "Your little corner of the cosmos." },
   { id: "tarot", label: "Tarot", href: "/whimsy/tarot", icon: "tarot", group: "Whimsy", description: "Cards, questions, and your own meanings." },
@@ -30,7 +31,7 @@ export const allDestinations: NavItem[] = [
 export const navigation: NavItem[] = allDestinations.filter((item) => !hiddenNavIds.has(item.id));
 export const desktopGroups = ["Everyday", "Life", "Whimsy"] as const;
 export const mobilePrimaryIds = ["daily", "planner", "journal"];
-export const mobileMoreIds = (["rituals", "nourish", "insights", "envision", "money", "notes", "collections", "astrology", "tarot", "dreams", "fortune-fun", "stream", "profile", "appearance", "settings"] as string[]).filter((id) => !hiddenNavIds.has(id));
+export const mobileMoreIds = (["rituals", "nourish", "insights", "envision", "money", "spaces", "notes", "collections", "astrology", "tarot", "dreams", "fortune-fun", "stream", "profile", "appearance", "settings"] as string[]).filter((id) => !hiddenNavIds.has(id));
 export function navItems(ids: string[]): NavItem[] { return ids.map((id) => navigation.find((item) => item.id === id)).filter((item): item is NavItem => Boolean(item)); }
 export function isActiveDestination(path: string, href: string): boolean { return href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`); }
 export function isActiveItem(path: string, item: Pick<NavItem, "href" | "matches">): boolean { return [item.href, ...(item.matches ?? [])].some((href) => isActiveDestination(path, href)); }

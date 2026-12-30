@@ -51,7 +51,7 @@ export const cardIcons = ["info", "home", "key", "plane", "compass", "map-pin", 
 export type BlockData = ChecklistData | NoteData | ImagesData | LinkData | HeadingData | CardData;
 
 export type ListBlock = {
-  id: string; listId: string; sectionId: string | null; kind: BlockKind; position: number; width: BlockWidth; data: BlockData;
+  id: string; listId: string; /** Spaces 2.0: the page it's on (null = main page). Undefined on an older database. */ pageId?: string | null; sectionId: string | null; kind: BlockKind; position: number; width: BlockWidth; data: BlockData;
   createdAt: string; updatedAt: string;
   /** A checklist shown for older items that were written before blocks existed; it becomes real when arranged. */
   virtual?: boolean;
@@ -111,7 +111,7 @@ export const cardIsEmpty = (card: CardData) => !card.title.trim() && card.fields
 
 export function blockFromRow(r: Record<string, unknown>): ListBlock {
   const kind = (blockKinds as readonly string[]).includes(String(r.kind)) ? r.kind as BlockKind : "note";
-  return { id: String(r.id), listId: String(r.list_id), sectionId: (r.section_id as string) ?? null, kind, position: Number(r.position ?? 0), width: r.width === "half" ? "half" : "full",
+  return { id: String(r.id), listId: String(r.list_id), ...("page_id" in r ? { pageId: (r.page_id as string) ?? null } : {}), sectionId: (r.section_id as string) ?? null, kind, position: Number(r.position ?? 0), width: r.width === "half" ? "half" : "full",
     data: normalizeData(kind, r.data), createdAt: String(r.created_at ?? ""), updatedAt: String(r.updated_at ?? "") };
 }
 /** Defensive: whatever is stored, the screen gets a well-formed payload for the kind. */
