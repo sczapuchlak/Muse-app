@@ -30,7 +30,7 @@ const eventFromRow = (r: Record<string, unknown>): ListEvent => ({ id: String(r.
   recordedAt: String(r.recorded_at), source: (r.source as ListEvent["source"]) ?? "list" });
 const listRow = (l: MuseList) => ({ id: l.id, title: l.title.trim(), description: l.description, icon: l.icon, accent: l.accent, preset: l.preset, is_template: l.isTemplate, pinned: l.pinned,
   archived_at: l.archivedAt, start_date: l.startDate, end_date: l.endDate, fields: l.fields, table_view: l.tableView, section_columns: l.columns, item_group: l.itemGroup, item_sort: l.itemSort, show_in_daily: l.showInDaily, show_in_agenda: l.showInAgenda,
-  aspiration_id: l.aspirationId, position: l.position, ...(l.folderId !== undefined ? { folder_id: l.folderId } : {}), ...(l.homeTitle !== undefined ? { home_title: l.homeTitle?.trim() || null } : {}), ...(l.cover !== undefined ? { cover: l.cover } : {}), ...(l.sectionTiles !== undefined ? { section_tiles: l.sectionTiles } : {}), ...(l.paint !== undefined ? { paint: l.paint as unknown as Json } : {}) });
+  aspiration_id: l.aspirationId, position: l.position, ...(l.folderId !== undefined ? { folder_id: l.folderId } : {}), ...(l.homeTitle !== undefined ? { home_title: l.homeTitle?.trim() || null } : {}), ...(l.cover !== undefined ? { cover: l.cover } : {}), ...(l.sectionTiles !== undefined ? { section_tiles: l.sectionTiles } : {}), ...(l.paint !== undefined ? { paint: l.paint as unknown as Json } : {}), ...(l.scene !== undefined ? { scene: l.scene } : {}) });
 /** `description` is sent only when set, so a database without the Nov 25 column still saves every other section. */
 const sectionRow = (s: ListSection) => ({ id: s.id, list_id: s.listId, ...(s.pageId !== undefined ? { page_id: s.pageId } : {}), title: s.title.trim(), ...(s.description !== undefined ? { description: s.description?.trim() || null } : {}), icon: s.icon, accent: s.accent, position: s.position, collapsed: s.collapsed });
 const itemRow = (i: ListItem) => ({ id: i.id, list_id: i.listId, section_id: i.sectionId, title: i.title.trim(), notes: i.notes, position: i.position, priority: i.priority, due_date: i.dueDate,
@@ -38,7 +38,7 @@ const itemRow = (i: ListItem) => ({ id: i.id, list_id: i.listId, section_id: i.s
 const blockRow = (b: ListBlock) => ({ id: b.id, list_id: b.listId, ...(b.pageId !== undefined ? { page_id: b.pageId } : {}), section_id: b.sectionId, kind: b.kind, position: b.position, width: b.width, data: b.data as unknown as NonNullable<Json> });
 const missingTable = (e: { code?: string } | null) => !!e && ["PGRST205", "42P01"].includes(String(e.code));
 const pageRow = (p: SpacePage) => ({ id: p.id, list_id: p.listId, parent_id: p.parentId, title: p.title.trim().slice(0, 120) || "Untitled page", icon: p.icon, description: p.description?.trim() || null, cover: p.cover as unknown as Json, paint: p.paint as unknown as Json, position: p.position });
-const folderRow = (f: SpaceFolder) => ({ id: f.id, title: f.title.trim().slice(0, 80) || "Folder", icon: f.icon, paint: f.paint as unknown as Json, position: f.position });
+const folderRow = (f: SpaceFolder) => ({ id: f.id, title: f.title.trim().slice(0, 80) || "Folder", icon: f.icon, paint: f.paint as unknown as Json, ...(f.cover !== undefined ? { cover: f.cover as unknown as Json } : {}), ...(f.scene !== undefined ? { scene: f.scene } : {}), position: f.position });
 /** New content on a page records which page (only once the database knows about pages). */
 const onPage = (page: string | null) => snap.pagesReady ? { pageId: page } : {};
 const pageOfSection = (sectionId: string | null, fallback: string | null) => sectionId ? pageOf(snap.sections.find((x) => x.id === sectionId) ?? {}) : fallback;
@@ -486,7 +486,7 @@ export async function createFolder(title: string, icon: string | null = null) {
   await write(() => db().from("space_folders").insert(folderRow(f)));
   return f.id;
 }
-export async function updateFolder(id: string, patch: Partial<Pick<SpaceFolder, "title" | "icon" | "paint">>) {
+export async function updateFolder(id: string, patch: Partial<Pick<SpaceFolder, "title" | "icon" | "paint" | "cover" | "scene">>) {
   const cur = snap.folders.find((f) => f.id === id); if (!cur) return;
   const next = { ...cur, ...patch, updatedAt: now() };
   emit({ folders: snap.folders.map((f) => f.id === id ? next : f) });
@@ -526,6 +526,7 @@ export async function releaseImages(images: SpaceImage[]) {
   for (const b of snap.blocks) for (const i of imagesOfBlock(b)) used.add(i.path);
   for (const l of snap.lists) if (l.cover) used.add(l.cover.image.path);
   for (const p of snap.pages) if (p.cover) used.add(p.cover.image.path);
+  for (const f of snap.folders) if (f.cover) used.add(f.cover.image.path);
   const gone = images.filter((i) => !used.has(i.path)).flatMap((i) => [i.path, i.thumbnailPath]);
   if (gone.length) await db().storage.from(boardImageBucket).remove(gone).catch(() => undefined);
 }

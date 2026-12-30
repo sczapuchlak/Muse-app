@@ -1,7 +1,7 @@
 "use client";
 import { MuseChoiceMenu } from "../MuseChoiceMenu";
 import { frequencyGroups, itemGroups, itemSorts, sortItems, type ItemGroup, type ItemSort } from "@/lib/lists/order";
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type DragEvent, type FormEvent, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type DragEvent, type FormEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { accentCss } from "@/lib/appearance-values";
 import { listAccents, progress, LIMITS, type ListField, type ListItem, type ListSection, type MuseList } from "@/lib/lists/model";
 import { itemHistory, periodFor, plannedOn, scheduleState, type ListEvent } from "@/lib/lists/schedule";
@@ -28,6 +28,7 @@ import { SpaceCard } from "./SpaceCards";
 import { ImagesBlock, LinkBlock, SpaceImg } from "./SpaceMedia";
 import { spaceVars } from "./cardLook";
 import { MusePaintPicker } from "../MusePaintPicker";
+import { LookArt, LookEditor, NO_SCENE, autoScene, sceneFacts, sceneFor } from "./SpaceLook";
 import { CoverSettings, JourneyRibbon, SpaceNav, blockAnchor, countdown, sectionAnchor } from "./SpaceHero";
 import { InlineText } from "./InlineText";
 import { PageHero, PageTree, SpaceCrumbs, SubpageCards } from "./SpacePages";
@@ -121,8 +122,9 @@ export function ListView({ listId, pageId: askedPage = null, today, onBack, onOp
     <div className="muse-space-layout" data-tree={hasPages || undefined}>
     {hasPages && <PageTree list={list} pages={pages} pageId={pageId} onPage={goPage} />}
     <div className="muse-space-main">
-    {page ? <PageHero list={list} pages={pages} page={page} onPage={goPage} today={today} /> : <div className="muse-list-hero" data-cover={list.cover ? true : undefined}>
-    {list.cover && <div className="muse-space-cover" style={{ "--focus": `${list.cover.focus}%` } as CSSProperties} aria-hidden="true"><SpaceImg image={list.cover.image} alt="" /></div>}
+    {page ? <PageHero list={list} pages={pages} page={page} onPage={goPage} today={today} /> : <div className="muse-list-hero" data-cover={list.cover || (list.scene !== undefined && list.scene !== NO_SCENE) ? true : undefined}>
+    {list.cover ? <div className="muse-space-cover" style={{ "--focus": `${list.cover.focus}%` } as CSSProperties} aria-hidden="true"><SpaceImg image={list.cover.image} alt="" /></div>
+      : list.scene !== undefined && list.scene !== NO_SCENE && <div className="muse-space-cover muse-space-cover-scene" style={spaceVars(list)} aria-hidden="true"><LookArt scene={sceneFor(list, b.blocks)} seed={list.id} wide /></div>}
     <header className="muse-list-head">
       {/* The icon fills its tile; clearing it is a small corner badge, so it never pushes the icon off centre (Nov 25). */}
       <div className="muse-list-icon" data-empty={!list.icon || undefined}><EmojiButton value={list.icon} onChange={(icon) => void updateList(list.id, { icon })} label="Space icon" /></div>
@@ -366,9 +368,12 @@ function ListSettings({ list, today, onBack, onOpen, onClose }: { list: MuseList
     const def: ListField = { id: unique, name: name.slice(0, 40), type: field.type, ...(field.type === "select" ? { options: field.options.split(",").map((o) => o.trim()).filter(Boolean).slice(0, 20) } : {}) };
     void updateList(list.id, { fields: [...list.fields, def] }); setField({ name: "", type: "text", options: "" });
   };
-  const { folders, pagesReady } = useLists(), [newFolder, setNewFolder] = useState<string | null>(null);
+  const { folders, pagesReady, blocks } = useLists(), [newFolder, setNewFolder] = useState<string | null>(null);
   return <div className="muse-list-settings">
-    <CoverSettings list={list} />
+    {list.scene !== undefined ? <><p className="editor-label">Header</p>
+      <LookEditor seed={list.id} accent={list.accent} paint={list.paint} scene={list.scene} autoScene={autoScene(list, sceneFacts(blocks.filter((x) => x.listId === list.id)))} cover={list.cover} photoOwner={list.id} allowNone
+        onPaint={(paint, accent) => void updateList(list.id, { paint, ...(accent ? { accent } : {}) })} onScene={(scene) => void updateList(list.id, { scene })} onCover={(cover) => updateList(list.id, { cover })} /></>
+      : <CoverSettings list={list} />}
     {pagesReady && list.folderId !== undefined && <label className="muse-list-select">Folder
       {newFolder === null ? <select value={list.folderId ?? ""} onChange={(e) => { if (e.target.value === "__new") setNewFolder(""); else void moveListToFolder(list.id, e.target.value || null); }}>
         <option value="">No folder</option>{folders.slice().sort((a, b) => a.position - b.position).map((f) => <option key={f.id} value={f.id}>{f.title}</option>)}<option value="__new">New folder…</option></select>
@@ -380,7 +385,7 @@ function ListSettings({ list, today, onBack, onOpen, onClose }: { list: MuseList
         {([[null, "Automatic"], [true, "Always"], [false, "Hidden"]] as const).map(([v, label]) => <button key={label} type="button" aria-pressed={list.sectionTiles === v} title={v === null ? "Shown once there are three or more sections" : undefined} onClick={() => void updateList(list.id, { sectionTiles: v })}>{label}</button>)}
       </div></>}
     {/* Any colour or gradient (Muse's shared paint picker). A theme accent keeps using the original accent setting. */}
-    {list.paint !== undefined ? <MusePaintPicker label="Colour" value={list.paint ?? { kind: "solid", color: list.accent }}
+    {list.scene !== undefined ? null : list.paint !== undefined ? <MusePaintPicker label="Colour" value={list.paint ?? { kind: "solid", color: list.accent }}
       onChange={(p) => void updateList(list.id, !p || (p.kind === "solid" && (listAccents as readonly string[]).includes(p.color)) ? { paint: null, ...(p?.kind === "solid" ? { accent: p.color as MuseList["accent"] } : {}) } : { paint: p })} />
       : <><p className="editor-label">Colour</p>
         <div className="muse-list-swatches" role="group" aria-label="Space colour">{listAccents.map((a) => <button key={a} type="button" aria-pressed={list.accent === a} aria-label={a} style={{ background: accentCss(a) }} onClick={() => void updateList(list.id, { accent: a })} />)}</div></>}

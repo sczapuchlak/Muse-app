@@ -1784,28 +1784,28 @@ isOneToOne: false
                   ]
                 },"lists": {
                   Row: {
-                    "folder_id": string | null,"home_title": string | null,"accent": string,"archived_at": string | null,"aspiration_id": string | null,"cover": Json | null,"created_at": string,"description": string | null,"end_date": string | null,"fields": NonNullable<Json>,"icon": string | null,"id": string,"is_template": boolean,"item_group": string,"item_sort": string,"paint": Json | null,"pinned": boolean,"position": number,"preset": string,"section_columns": number,"section_tiles": boolean | null,"show_in_agenda": boolean,"show_in_daily": boolean,"start_date": string | null,"table_view": boolean,"title": string,"updated_at": string,"user_id": string
+                    "folder_id": string | null,"home_title": string | null,"scene": string | null,"accent": string,"archived_at": string | null,"aspiration_id": string | null,"cover": Json | null,"created_at": string,"description": string | null,"end_date": string | null,"fields": NonNullable<Json>,"icon": string | null,"id": string,"is_template": boolean,"item_group": string,"item_sort": string,"paint": Json | null,"pinned": boolean,"position": number,"preset": string,"section_columns": number,"section_tiles": boolean | null,"show_in_agenda": boolean,"show_in_daily": boolean,"start_date": string | null,"table_view": boolean,"title": string,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "folder_id"?: string | null,"home_title"?: string | null,"accent"?: string,"archived_at"?: string | null,"aspiration_id"?: string | null,"cover"?: Json | null,"created_at"?: string,"description"?: string | null,"end_date"?: string | null,"fields"?: NonNullable<Json>,"icon"?: string | null,"id": string,"is_template"?: boolean,"item_group"?: string,"item_sort"?: string,"paint"?: Json | null,"pinned"?: boolean,"position"?: number,"preset"?: string,"section_columns"?: number,"section_tiles"?: boolean | null,"show_in_agenda"?: boolean,"show_in_daily"?: boolean,"start_date"?: string | null,"table_view"?: boolean,"title": string,"updated_at"?: string,"user_id"?: string
+                    "folder_id"?: string | null,"home_title"?: string | null,"scene"?: string | null,"accent"?: string,"archived_at"?: string | null,"aspiration_id"?: string | null,"cover"?: Json | null,"created_at"?: string,"description"?: string | null,"end_date"?: string | null,"fields"?: NonNullable<Json>,"icon"?: string | null,"id": string,"is_template"?: boolean,"item_group"?: string,"item_sort"?: string,"paint"?: Json | null,"pinned"?: boolean,"position"?: number,"preset"?: string,"section_columns"?: number,"section_tiles"?: boolean | null,"show_in_agenda"?: boolean,"show_in_daily"?: boolean,"start_date"?: string | null,"table_view"?: boolean,"title": string,"updated_at"?: string,"user_id"?: string
                   }
                   Update: {
-                    "folder_id"?: string | null,"home_title"?: string | null,"accent"?: string,"archived_at"?: string | null,"aspiration_id"?: string | null,"cover"?: Json | null,"created_at"?: string,"description"?: string | null,"end_date"?: string | null,"fields"?: NonNullable<Json>,"icon"?: string | null,"id"?: string,"is_template"?: boolean,"item_group"?: string,"item_sort"?: string,"paint"?: Json | null,"pinned"?: boolean,"position"?: number,"preset"?: string,"section_columns"?: number,"section_tiles"?: boolean | null,"show_in_agenda"?: boolean,"show_in_daily"?: boolean,"start_date"?: string | null,"table_view"?: boolean,"title"?: string,"updated_at"?: string,"user_id"?: string
+                    "folder_id"?: string | null,"home_title"?: string | null,"scene"?: string | null,"accent"?: string,"archived_at"?: string | null,"aspiration_id"?: string | null,"cover"?: Json | null,"created_at"?: string,"description"?: string | null,"end_date"?: string | null,"fields"?: NonNullable<Json>,"icon"?: string | null,"id"?: string,"is_template"?: boolean,"item_group"?: string,"item_sort"?: string,"paint"?: Json | null,"pinned"?: boolean,"position"?: number,"preset"?: string,"section_columns"?: number,"section_tiles"?: boolean | null,"show_in_agenda"?: boolean,"show_in_daily"?: boolean,"start_date"?: string | null,"table_view"?: boolean,"title"?: string,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     
                   ]
                 },"space_folders": {
                   Row: {
-                    "created_at": string,"icon": string | null,"id": string,"paint": Json | null,"position": number,"title": string,"updated_at": string,"user_id": string
+                    "cover": Json | null,"scene": string | null,"created_at": string,"icon": string | null,"id": string,"paint": Json | null,"position": number,"title": string,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"icon"?: string | null,"id": string,"paint"?: Json | null,"position"?: number,"title": string,"updated_at"?: string,"user_id"?: string
+                    "cover"?: Json | null,"scene"?: string | null,"created_at"?: string,"icon"?: string | null,"id": string,"paint"?: Json | null,"position"?: number,"title": string,"updated_at"?: string,"user_id"?: string
                   }
                   Update: {
-                    "created_at"?: string,"icon"?: string | null,"id"?: string,"paint"?: Json | null,"position"?: number,"title"?: string,"updated_at"?: string,"user_id"?: string
+                    "cover"?: Json | null,"scene"?: string | null,"created_at"?: string,"icon"?: string | null,"id"?: string,"paint"?: Json | null,"position"?: number,"title"?: string,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     
