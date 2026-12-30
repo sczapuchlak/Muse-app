@@ -6,9 +6,16 @@ import { MuseIcon } from "../MuseIcon";
 import { MuseModal } from "../MuseModal";
 import { BLOCK_LIMITS, safeHref, siteName, type ImagesData, type LinkData, type SpaceImage } from "@/lib/lists/blocks";
 import { uploadSpaceImage } from "./ListsStore";
+import { TileHead } from "./TileHead";
 
 /** A private photo; `thumb` uses the small copy. Shows a soft placeholder while it loads. */
-export function SpaceImg({ image, thumb, alt, className }: { image: SpaceImage; thumb?: boolean; alt: string; className?: string }) {
+export function SpaceImg(props: { image: SpaceImage; thumb?: boolean; alt: string; className?: string }) {
+  const { image, thumb, alt, className } = props;
+  // On a shared page the photo's address is already a sealed link (lib/lists/share-server.ts).
+  if (image.path.startsWith("/s/")) return <img className={className} src={thumb ? image.thumbnailPath : image.path} alt={alt} width={image.width || undefined} height={image.height || undefined} loading="lazy" draggable={false} />;
+  return <PrivateImg {...props} />;
+}
+function PrivateImg({ image, thumb, alt, className }: { image: SpaceImage; thumb?: boolean; alt: string; className?: string }) {
   const img = useBoardImage(thumb ? image.thumbnailPath : image.path);
   return img ? <img className={className} src={img.src} alt={alt} width={image.width} height={image.height} loading="lazy" draggable={false} />
     : <span className={`muse-space-img-wait ${className ?? ""}`} data-failed={img === null || undefined} role="img" aria-label={img === null ? "Photo couldn’t load" : "Loading photo"} />;
@@ -33,14 +40,15 @@ export function usePhotoUpload(folderId: string, onAdded: (imgs: SpaceImage[]) =
 }
 
 /** Photos: a mosaic that reads like a mood board; captions on hover and in the larger view. */
-export function ImagesBlock({ blockId, data, editing, onSave, onEditing }: { blockId: string; data: ImagesData; editing: boolean; onSave: (d: ImagesData) => unknown; onEditing: (v: boolean) => void }) {
+export function ImagesBlock({ blockId, data, editing, readOnly, onSave, onEditing }: { blockId: string; data: ImagesData; editing: boolean; /** Shared pages: look, don't add. */ readOnly?: boolean; onSave: (d: ImagesData) => unknown; onEditing: (v: boolean) => void }) {
   const [view, setView] = useState<number | null>(null);
   const up = usePhotoUpload(blockId, (imgs) => void onSave({ ...data, images: [...data.images, ...imgs].slice(0, BLOCK_LIMITS.images) }));
   const set = (images: SpaceImage[]) => onSave({ ...data, images });
   const shown = data.images, n = shown.length;
-  return <div className="muse-space-images" {...up.dropProps} tabIndex={-1}>
-    {up.picker}
-    {data.title && <p className="muse-space-block-title">{data.title}</p>}
+  return <div className="muse-space-images" {...(readOnly ? {} : up.dropProps)} tabIndex={-1}>
+    {!readOnly && up.picker}
+    {(data.title || (data.icon && !readOnly) || editing) && <TileHead icon={data.icon} head={editing && data.head === "none" ? "standard" : data.head} glyph="camera" tone={1} title={data.title ?? ""} placeholder="Name these photos" label="Photos name" max={BLOCK_LIMITS.title}
+      onHead={readOnly ? undefined : (h) => onSave({ ...data, ...h })} onTitle={readOnly ? undefined : (t) => onSave({ ...data, title: t || undefined })} />}
     {n === 0 ? <button type="button" className="muse-space-drop" onClick={up.choose}>
       <span className="muse-space-drop-art" aria-hidden="true"><i /><i /><i /></span>
       <strong>{up.busy ? `Adding ${up.busy} photo${up.busy === 1 ? "" : "s"}…` : "Add photos"}</strong><small>Choose, drop or paste images. Screenshots of pins and posts work too.</small>

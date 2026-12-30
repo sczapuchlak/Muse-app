@@ -6,9 +6,12 @@ import { MuseModal } from "../MuseModal";
 import { cardFromTemplate, cardPresets, newCard, presetOf, type BlockData, type BlockKind, type BlockWidth, type CardPreset, type CardTemplate } from "@/lib/lists/blocks";
 import { createCardTemplate, deleteCardTemplate, duplicateCardTemplate, updateCardTemplate, useLists } from "./ListsStore";
 import { AppearanceEditor, AsideChoice, CardLook, FieldsEditor } from "./SpaceCards";
+import { openCardLibrary } from "./CardLibrary";
+import { starters } from "@/lib/lists/starters";
+import { CardFinder, widgetKinds } from "./SpaceWidgets";
 
 type Tone = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
-export type AddChoice = { kind: BlockKind; data: BlockData; width: BlockWidth };
+export type AddChoice = { kind: BlockKind; data: BlockData; width: BlockWidth; /** A mirror's original card. */ sourceId?: string };
 
 const basics: { id: string; label: string; detail: string; icon: MuseMarkIcon; tone: Tone; make: () => AddChoice }[] = [
   { id: "checklist", label: "Checklist", detail: "Boxes to tick", icon: "checklist", tone: 2, make: () => ({ kind: "checklist", data: {}, width: "full" }) },
@@ -40,12 +43,13 @@ const useManaging = () => useSyncExternalStore((f) => { subs.add(f); return () =
  */
 export function ContentPicker({ onPick, onManage }: { onPick: (c: AddChoice) => void; onManage?: () => void }) {
   const { cardTemplates, templatesReady } = useLists();
-  const [view, setView] = useState<"main" | "templates" | "presets">("main");
+  const [view, setView] = useState<"main" | "templates" | "presets" | "mirror">("main");
   const mine = [...cardTemplates].sort((a, b) => a.position - b.position || a.name.localeCompare(b.name));
   const focusFirst = (el: HTMLDivElement | null) => { if (el && view !== "main") el.querySelector<HTMLButtonElement>("button:not(.muse-space-palette-back)")?.focus(); };
   if (view !== "main") return <div className="muse-space-palette" data-view={view} ref={focusFirst}>
     <button type="button" className="muse-space-palette-back text-button" onClick={() => setView("main")}><span className="muse-list-icon-left"><MuseIcon name="arrow" size={13} /></span>Add content</button>
-    {view === "presets" ? presetGroups.map((g) => <div key={g.title} className="muse-space-palette-group">
+    {view === "mirror" ? <><p className="editor-label">Mirror a card <small>The same card here too: edit either and both change.</small></p><CardFinder onPick={(id) => onPick({ kind: "mirror", data: {}, width: "half", sourceId: id })} /></>
+      : view === "presets" ? presetGroups.map((g) => <div key={g.title} className="muse-space-palette-group">
       <p className="editor-label">{g.title}</p>
       <div className="muse-space-palette-grid" data-cards>{g.ids.map((id) => { const p = presetOf(id); return <button key={id} type="button" onClick={() => onPick(cardChoice(newCard(id)))}><MuseMark icon={p.icon as MuseMarkIcon} tone={p.tone as Tone} size="sm" /><span><b>{p.label}</b><small>{p.detail}</small></span></button>; })}</div>
     </div>) : <>
@@ -59,11 +63,14 @@ export function ContentPicker({ onPick, onManage }: { onPick: (c: AddChoice) => 
   return <div className="muse-space-palette" data-view="main">
     <p className="editor-label">Write &amp; collect</p>
     <div className="muse-space-palette-grid">{basics.map((b) => <button key={b.id} type="button" onClick={() => onPick(b.make())}><MuseMark icon={b.icon} tone={b.tone} size="sm" /><span><b>{b.label}</b><small>{b.detail}</small></span></button>)}</div>
+    <p className="editor-label">Widgets <small>Read the cards on this page</small></p>
+    <div className="muse-space-palette-grid">{widgetKinds.map((w) => <button key={w.type} type="button" onClick={() => onPick({ kind: "widget", data: { type: w.type }, width: w.type === "budget" || w.type === "countdown" ? "half" : "full" })}><MuseMark icon={w.icon as MuseMarkIcon} tone={w.tone as Tone} size="sm" /><span><b>{w.label}</b><small>{w.detail}</small></span></button>)}
+      <button type="button" onClick={() => setView("mirror")}><MuseMark icon="link" tone={4} size="sm" /><span><b>Mirror a card</b><small>Show a card from anywhere</small></span></button></div>
     <p className="editor-label">Information cards</p>
     <div className="muse-space-card-actions">
       <button type="button" data-primary onClick={() => onPick(cardChoice(newCard("info")))}><MuseMark icon="sparkle" tone={6} size="md" /><span><b>Create custom card</b><small>Build a card with your own fields and layout.</small></span></button>
       {templatesReady && <button type="button" onClick={() => setView("templates")}><MuseMark icon="bookmark" tone={3} size="md" /><span><b>My card templates</b><small>{mine.length ? `${mine.length} saved: ${mine.slice(0, 2).map((t) => t.name).join(", ")}${mine.length > 2 ? "…" : ""}` : "Cards you’ve saved to reuse."}</small></span><MuseIcon name="chevron" size={14} /></button>}
-      <button type="button" onClick={() => setView("presets")}><MuseMark icon="compass" tone={5} size="md" /><span><b>Browse presets</b><small>Flight, accommodation, shopping, measurement…</small></span><MuseIcon name="chevron" size={14} /></button>
+      <button type="button" data-library onClick={() => openCardLibrary((card) => onPick(cardChoice(card)))}><MuseMark icon="compass" tone={5} size="md" /><span><b>Starter cards</b><small>{starters.length} ready to fill in: travel, home, growth, planning…</small></span><MuseIcon name="chevron" size={14} /></button>
     </div>
   </div>;
 }

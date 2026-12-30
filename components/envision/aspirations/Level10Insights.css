@@ -1,0 +1,72 @@
+/* Level 10 Insights: the pill by Life Atlas's year filters, and its modal. */
+.muse-l10-pill{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:5px 14px;border:1px solid var(--glass-border);border-radius:999px;background:var(--surface-subtle);color:inherit;font:inherit;font-size:.88rem;text-decoration:none;white-space:nowrap;cursor:pointer;transition:border-color var(--transition),background var(--transition)}
+.muse-l10-pill:hover{border-color:var(--interactive-border);background:var(--surface-hover)}
+.muse-l10-pill:focus-visible{outline:2px solid var(--accent-primary);outline-offset:2px}
+.muse-l10-pill b{font-weight:700}
+.muse-l10-pill svg{color:var(--chart-4)}
+.muse-l10-insights{display:grid;gap:22px;min-width:0}
+.muse-l10-insights :is(h3,p,ul,ol,figure){margin:0}
+.muse-l10-insights h3{font-size:1rem;font-weight:650}
+.muse-l10-insights section{display:grid;gap:8px;min-width:0}
+.muse-l10-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.muse-l10-stats p{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--glass-border);border-radius:18px;background:var(--surface-control)}
+.muse-l10-stats b{font-family:var(--font-editorial);font-size:2.3rem;font-weight:500;line-height:1}
+.muse-l10-stats span{display:grid;gap:2px;font-size:.88rem}
+.muse-l10-stats small{color:var(--text-muted);font-size:.78rem}
+.muse-l10-chart figcaption{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;margin-bottom:14px}
+.muse-l10-key{display:flex;flex-wrap:wrap;align-items:center;gap:4px 7px;font-size:.8rem;color:var(--text-muted)}
+.muse-l10-key span{display:inline-flex;align-items:center;gap:7px;margin-inline-start:9px}
+.muse-l10-key i{width:16px;height:3px;border-radius:2px;background:var(--area)}
+.muse-l10-key i[data-quiet]{height:2px;background:color-mix(in srgb,var(--foreground) 28%,transparent)}
+.muse-l10-plot{display:grid;grid-template:minmax(0,1fr)/18px minmax(0,1fr);gap:8px;height:190px}
+.muse-l10-scale{position:relative;color:var(--text-muted);font-size:.7rem;font-variant-numeric:tabular-nums}
+.muse-l10-scale span{position:absolute;inset-inline-end:0;translate:0 -50%}
+.muse-l10-canvas{position:relative;min-width:0;border-radius:6px;touch-action:pan-y;cursor:crosshair}
+.muse-l10-canvas:focus-visible{outline:2px solid var(--accent-primary);outline-offset:6px}
+.muse-l10-canvas svg{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:visible}
+.muse-l10-canvas :is(path,line){fill:none;vector-effect:non-scaling-stroke}
+.muse-l10-grid{stroke:var(--divider);stroke-width:1}
+.muse-l10-quiet{stroke:color-mix(in srgb,var(--foreground) 16%,transparent);stroke-width:1.25;stroke-linejoin:round}
+.muse-l10-lead{stroke:var(--area);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.muse-l10-dot{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--area);box-shadow:0 0 0 2px var(--surface-strong);pointer-events:none}
+.muse-l10-cross{position:absolute;inset-block:0;width:1px;background:var(--divider);pointer-events:none}
+.muse-l10-tip{position:absolute;top:-10px;z-index:2;margin-inline-start:10px;padding:5px 10px;border:1px solid var(--glass-border);border-radius:10px;background:var(--surface-strong);font-size:.78rem;white-space:nowrap;pointer-events:none;box-shadow:0 8px 20px -12px rgba(0,0,0,.5)}
+.muse-l10-tip[data-flip]{translate:calc(-100% - 20px) 0}
+.muse-l10-ticks{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));margin:8px 0 0 26px;color:var(--text-muted);font-size:.7rem}
+.muse-l10-areas{display:grid;gap:4px;padding:0;list-style:none}
+.muse-l10-areas button{display:grid;grid-template-columns:auto minmax(0,1.3fr) minmax(48px,1fr) 1.6em minmax(76px,auto);align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 10px;border:1px solid transparent;border-radius:13px;background:transparent;color:inherit;font:inherit;font-size:.9rem;text-align:start;cursor:pointer}
+.muse-l10-areas button:not(:disabled):hover{background:var(--surface-hover)}
+.muse-l10-areas button[aria-pressed=true]{border-color:var(--area);background:color-mix(in srgb,var(--area) 10%,var(--surface-control))}
+.muse-l10-areas button:focus-visible{outline:2px solid var(--accent-primary);outline-offset:2px}
+.muse-l10-areas button:disabled{cursor:default}
+.muse-l10-areas button:disabled small{grid-column:3/-1}
+.muse-l10-area-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.muse-l10-areas b{text-align:end}
+.muse-l10-areas small{color:var(--text-muted);font-size:.78rem;text-align:end}
+.muse-l10-meter{height:6px;border-radius:3px;background:color-mix(in srgb,var(--foreground) 10%,transparent);overflow:hidden}
+.muse-l10-meter i{display:block;height:100%;border-radius:3px;background:var(--area)}
+.muse-l10-months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;padding:0;list-style:none;text-align:center}
+.muse-l10-months li{display:grid;grid-template-rows:1.2em 72px auto;gap:4px;justify-items:center}
+.muse-l10-months b{font-size:.76rem;font-weight:650}
+.muse-l10-months small{color:var(--text-muted);font-size:.7rem}
+.muse-l10-months [data-empty] small{opacity:.65}
+.muse-l10-col{position:relative;display:flex;align-items:flex-end;width:min(100%,22px);height:100%;border-bottom:1px solid var(--divider)}
+.muse-l10-col i{display:block;width:100%;border-radius:4px 4px 0 0;background:var(--chart-1)}
+.muse-l10-col em{position:absolute;inset-inline:0;translate:0 50%;font-style:normal;font-size:.8rem;line-height:1;color:var(--foreground);text-shadow:0 0 3px var(--surface-strong),0 0 3px var(--surface-strong)}
+.muse-l10-notes{display:grid;gap:8px;padding:0;list-style:none}
+.muse-l10-notes li{display:grid;gap:3px;padding:10px 14px;border:1px solid var(--glass-border);border-inline-start:3px solid var(--area);border-radius:12px;background:var(--surface-control)}
+.muse-l10-notes p{line-height:1.5;overflow-wrap:anywhere}
+.muse-l10-notes small{color:var(--text-muted);font-size:.78rem}
+.muse-l10-insights .muse-insight-data>div{overflow-x:auto}
+.muse-l10-insights .muse-insight-data :is(th,td){padding:5px 10px;text-align:start;white-space:nowrap;font-size:.8rem;border-bottom:1px solid var(--divider)}
+.muse-l10-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px}
+@media(max-width:560px){
+ .muse-l10-stats p{flex-direction:column;align-items:flex-start;gap:6px;padding:12px 14px}
+ .muse-l10-stats b{font-size:2rem}
+ .muse-l10-ticks [data-odd]{visibility:hidden}
+ .muse-l10-areas button{grid-template-columns:auto minmax(0,1fr) 1.6em 78px;gap:8px;padding-inline:4px}
+ .muse-l10-areas .muse-l10-meter{display:none}
+ .muse-l10-areas button:disabled small{grid-column:3/-1}
+ .muse-l10-months{gap:3px}.muse-l10-months small{font-size:.62rem}.muse-l10-months b{font-size:.66rem}
+ .muse-l10-foot .muse-button{width:100%}
+}

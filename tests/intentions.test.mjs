@@ -98,11 +98,11 @@ test('#117 Intentions stay independent: no writes to other modules, Daily Edit i
  assert.doesNotMatch(persist,/\.from\('(?!intention_pages)/,'persistence touches only its own table');
 });
 
-test('#117 Planner tabs and Reflections ↔ Intentions pairing',()=>{
- const planner=read('components/planner/Planner.tsx'),reflections=read('components/planner/reflections/Reflections.tsx'),ui=read('components/planner/intentions/Intentions.tsx');
- assert.match(planner,/tab === "intentions" && <Intentions /);
- assert.match(ui,/\/planner\?view=reflections&period=\$\{range\.period\}&date=\$\{range\.start\}/);
- assert.match(reflections,/\/planner\?view=intentions&period=\$\{period\}&date=\$\{start\}/);
+test('#117 Envision tabs and Reflections ↔ Intentions pairing',()=>{
+ const envision=read('components/envision/Envision.tsx'),reflections=read('components/planner/reflections/Reflections.tsx'),ui=read('components/planner/intentions/Intentions.tsx');
+ assert.match(envision,/view === "intentions" \? <Intentions /);
+ assert.match(ui,/\/envision\?view=reflections&period=\$\{range\.period\}&date=\$\{range\.start\}/);
+ assert.match(reflections,/\/envision\?view=intentions&period=\$\{period\}&date=\$\{start\}/);
  assert.match(reflections,/hasIntentions\(/,'Reflections only reads whether intentions exist');
  assert.match(ui,/Reflections are kept by week, month and year/,'quarters say why there is no matching reflection');
 });

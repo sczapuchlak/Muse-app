@@ -7,13 +7,15 @@
  * This is deliberately one small, app-wide list. It is the seam a later per-person "module visibility" setting will
  * replace; until then, unhiding a module is removing its id here.
  */
-export type HideableModule = "fortune-fun";
-export const hiddenModules: ReadonlySet<HideableModule> = new Set<HideableModule>(["fortune-fun"]);
+/** Dec 30: Inner Compass is hidden too (Spaces 2.0 plan C3). Its tab and the invitations into it elsewhere go; every address, record and link you already made still opens. */
+export type HideableModule = "fortune-fun" | "inner-compass";
+export const hiddenModules: ReadonlySet<HideableModule> = new Set<HideableModule>(["fortune-fun", "inner-compass"]);
 export const isHidden = (id: string) => hiddenModules.has(id as HideableModule);
 
 /** What belongs to each hideable module, so every surface can ask one question. */
 const parts: Record<HideableModule, { nav: string[]; whimsy: string[]; showcase: string[]; stream: string[]; streamShortcuts: string[] }> = {
   "fortune-fun": { nav: ["fortune-fun"], whimsy: ["fortunes", "side-quests"], showcase: ["side-quest"], stream: ["fortune", "side-quest"], streamShortcuts: ["fortunes", "side-quests"] },
+  "inner-compass": { nav: [], whimsy: [], showcase: [], stream: [], streamShortcuts: [] },
 };
 const hiddenParts = (key: keyof (typeof parts)[HideableModule]) => new Set([...hiddenModules].flatMap((m) => parts[m][key]));
 export const hiddenNavIds = hiddenParts("nav");

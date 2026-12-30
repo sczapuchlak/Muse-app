@@ -32,6 +32,7 @@ export function areaView(listId: string, sectionId: string | null, blocks: ListB
 
 /** The checklist an item currently shows in (a real block id, or the area's virtual id). */
 export function blockOfItem(item: ListItem, blocks: ListBlock[]) {
-  const checklists = blocks.filter((b) => b.listId === item.listId && b.sectionId === item.sectionId && b.kind === "checklist" && !b.virtual).sort(byPos);
+  // The top area of each page is its own area (Spaces 2.0): same section, and for the top area, the same page.
+  const checklists = blocks.filter((b) => b.listId === item.listId && b.sectionId === item.sectionId && (item.sectionId !== null || (b.pageId ?? null) === (item.pageId ?? null)) && b.kind === "checklist" && !b.virtual).sort(byPos);
   return item.blockId && checklists.some((c) => c.id === item.blockId) ? item.blockId : checklists[0]?.id ?? virtualId(item.sectionId);
 }

@@ -21,7 +21,11 @@ test('Spaces links: only http(s) ever becomes clickable; bare addresses become h
 test('Spaces cards: presets only choose starting fields; any stored shape reads safely',()=>{
  const c=B.newCard('flight');assert.ok(c.fields.some(f=>f.id==='from')&&c.fields.every(f=>f.value===''));assert.ok(B.cardIsEmpty(c));
  const odd=B.normalizeData('card',{preset:'nope',fields:[{id:'x',label:'',type:'weird',value:7},{nolabel:true}]});
- assert.equal(odd.preset,'info');assert.equal(odd.fields.length,1);assert.equal(odd.fields[0].type,'text');assert.equal(odd.fields[0].label,'Detail');
+ assert.equal(odd.preset,'info');assert.equal(odd.fields.length,1);assert.equal(odd.fields[0].label,'Detail');
+ // A field type from a newer Muse is kept (so re-saving here doesn't erase it); anything malformed still reads as text.
+ assert.equal(odd.fields[0].type,'weird');assert.equal(B.normalizeData('card',{fields:[{id:'y',label:'Y',type:'<b>'}]}).fields[0].type,'text');
+ const rich=B.normalizeData('card',{title:'T',fields:[],future:1,parts:[{id:'t',kind:'table',columns:[{id:'a',label:'A'}],rows:[{id:'r',cells:{a:'1',zz:'gone'}}]},{id:'c',kind:'checklist',items:[{id:'i',text:'x',done:true}]},{id:'n',kind:'sticker',x:1},{kind:'table'}]});
+ assert.equal(rich.future,1);assert.deepEqual(rich.parts.map(p=>p.kind),['table','checklist','sticker']);assert.deepEqual(rich.parts[0].rows[0].cells,{a:'1'});assert.ok(!B.cardIsEmpty({...rich,title:''}));
  assert.equal(B.clock('15:15'),'3:15 PM');assert.ok(B.nextDay('15:15','11:10'));assert.equal(B.nightsBetween('2027-10-11','2027-10-13'),2);
  const costs=B.cardCosts([block('a',{kind:'card',data:{preset:'flight',title:'',fields:[{id:'cost',type:'money',value:'612.40'}]}}),block('b',{kind:'card',data:{preset:'stay',title:'',fields:[{id:'cost',type:'money',value:'$88.50'}]}})]);
  assert.equal(Math.round(costs.total*100),70090);assert.equal(costs.count,2);
@@ -90,4 +94,123 @@ test('Spaces card looks: only safe paints are kept; presets keep chosen colours;
  const made=B.cardFromTemplate({id:'T',name:'Vendor',...t,position:0,createdAt:'',updatedAt:''});
  assert.deepEqual(made.look,callout);made.look.border.gradient.colors[0]='#000000';assert.equal(t.look.border.gradient.colors[0],'#ff4fa3','a card never shares its look with the template');
  assert.equal(B.normalizeData('card',{...card,aside:'missing'}).aside,undefined,'a header field must exist on the card');
+});
+test('Spaces starter cards: every starter is an ordinary card that survives normalising; Planning and Growth are the deepest shelves',()=>{
+ const S=load('lib/lists/starters');
+ assert.equal(new Set(S.starters.map(s=>s.id)).size,S.starters.length);
+ assert.ok(S.starters.length>=70);
+ const per=c=>S.starters.filter(s=>s.cat===c).length;
+ for(const c of S.starterCategories)assert.ok(per(c)>=6,c);
+ assert.ok(per('Personal Growth')>=15&&per('Planning')>=12);
+ for(const s of S.starters){
+  const card=S.starterCard(s),again=B.normalizeData('card',JSON.parse(JSON.stringify(card)));
+  assert.deepEqual(again.fields.map(f=>[f.id,f.type,f.role,f.sensitive]),card.fields.map(f=>[f.id,f.type,f.role,f.sensitive]),s.id);
+  assert.equal((again.parts??[]).length,(card.parts??[]).length,s.id);
+  if(card.aside)assert.ok(card.fields.some(f=>f.id===card.aside),`${s.id} aside`);
+  for(const f of card.fields)if(f.role)assert.ok(B.fieldRoles.some(r=>r.id===f.role),`${s.id} role ${f.role}`);
+ }
+ assert.ok(S.searchStarters('moon').some(s=>s.id==='ritual'));
+ const codes=S.starterCard(S.starters.find(s=>s.id==='codes'));assert.ok(codes.fields.filter(f=>f.sensitive).length>=3);
+});
+
+const W=load('lib/lists/widgets');
+const card=(id,fields,{data,...extra}={})=>block(id,{kind:'card',pageId:null,data:{title:id,preset:'custom',fields,...(data??{})},...extra});
+const F=(id,label,type,value,role,options)=>({id,label,type,value,...(role?{role}:{}),...(options?{options}:{})});
+test('Spaces widgets: a mirrored card is one record, shown in both places',()=>{
+ const a=card('a',[F('c','Cost','money','100','cost')]),m=block('m',{kind:'mirror',pageId:null,sourceId:'a',data:{}});
+ const recs=W.recordsFor([a,m],{listId:'L',pageId:null},'space');
+ assert.equal(recs.length,1);assert.deepEqual(recs[0].shownAt.sort(),['a','m']);
+ assert.deepEqual(W.mirrorsOf([a,m],'a').map(b=>b.id),['m']);
+});
+test('Spaces widgets: budget counts one cost per card and itinerary sorts days',()=>{
+ const recs=W.recordsFor([
+  card('f',[F('d','Date','date','2027-05-14','date'),F('c','Cost','money','842','cost')]),
+  card('h',[F('d','Check-in','date','2027-05-14','date'),F('e','Check-out','date','2027-05-18','end'),F('c','Cost','money','690','cost')]),
+  card('x',[F('n','Notes','text','hi')]),
+ ],{listId:'L',pageId:null},'space');
+ const b=W.budget(recs,'2000');assert.equal(Math.round(b.total??b.spent??0),1532);
+ const it=W.itinerary(recs);assert.ok(it.days.length>=2);assert.equal(it.days[0].day,'2027-05-14');
+ assert.equal(W.daysBetween('2027-05-14','2027-05-18'),4);
+});
+test('Spaces board: columns come from status choices; moving sets status and keeps other fields',()=>{
+ const s=F('s','Status','choice','To do','status',['To do','Doing','Done']);
+ const recs=W.recordsFor([card('a',[s]),card('b',[{...s,value:'Done'}]),card('c',[F('n','Notes','text','x')])],{listId:'L',pageId:null},'space');
+ const cols=W.boardColumns(recs);assert.deepEqual(cols.map(c=>c.label),['To do','Doing','Done']);
+ const {lanes,loose}=W.boardLanes(recs,cols);
+ assert.deepEqual(lanes.get(cols[0].id).map(r=>r.id),['a']);assert.deepEqual(loose.map(r=>r.id),['c']);
+ const moved=W.withStatus(recs[2].data,'Doing',cols);
+ assert.equal(moved.fields.length,2);assert.equal(moved.fields[1].role,'status');assert.equal(moved.fields[1].value,'Doing');
+ assert.equal(W.withStatus(recs[0].data,'Done',cols).fields[0].value,'Done');
+ const order=W.reorder([],lanes,'b',cols[0].id,0);assert.deepEqual(order.slice(0,2),['b','a']);
+});
+
+const T=load('lib/lists/templates');
+const sec=(id,extra={})=>({id,listId:'L',pageId:null,title:id,icon:null,accent:null,position:0,collapsed:true,...extra});
+const pg=(id,parentId=null)=>({id,listId:'L',parentId,title:id,icon:null,description:null,cover:null,paint:null,position:0,createdAt:'',updatedAt:''});
+test('Spaces templates: "just the layout" keeps fields, looks and colours but nothing written; an outside mirror becomes its own card',()=>{
+ const look={paint:{kind:'gradient',from:'#ff00aa',to:'#00ffee',angle:135}};
+ const c=card('c',[F('s','Status','choice','Doing','status',['To do','Doing'])],{sectionId:'S1',data:{title:'Lisbon',look,parts:[{id:'t',kind:'table',columns:[{id:'a',label:'A'}],rows:[{id:'r',cells:{a:'x'}}]}]}});
+ const far=card('far',[F('n','Notes','text','secret')],{listId:'OTHER',sectionId:'Z'});
+ const m=block('m',{kind:'mirror',sectionId:'S1',sourceId:'far',data:{}});
+ const src={pages:[],sections:[sec('S1')],blocks:[c,m,far],items:[item('i1',{sectionId:'S1',completedAt:'2026-01-01'})]};
+ const bare=T.capture(src,'section','S1',false);
+ assert.equal(bare.blocks.length,2);assert.equal(bare.items.length,0);
+ const bc=bare.blocks.find(b=>b.id==='c');assert.equal(bc.data.title,'');assert.equal(bc.data.fields[0].value,'');assert.deepEqual(bc.data.fields[0].options,['To do','Doing']);
+ assert.deepEqual(bc.data.look,look);assert.deepEqual(bc.data.parts[0].rows[0].cells,{});
+ const bm=bare.blocks.find(b=>b.id==='m');assert.equal(bm.kind,'card');assert.equal(bm.sourceId,undefined);
+ const full=T.capture(src,'section','S1',true);
+ assert.equal(full.blocks.find(b=>b.id==='m').data.fields[0].value,'secret');assert.equal(full.items[0].completedAt,null);
+ // the snapshot is a copy: changing the source afterwards leaves it alone
+ c.data.title='Changed';assert.equal(full.blocks.find(b=>b.id==='c').data.title,'Lisbon');
+});
+test('Spaces templates: a page template carries its subpages and makes fresh, independent copies each time',()=>{
+ const src={pages:[pg('P'),pg('K','P'),pg('G','K')],sections:[sec('S',{pageId:'K'})],
+  blocks:[card('c',[F('d','Date','date','2027-05-14','date')],{sectionId:'S',pageId:'K'}),block('m',{kind:'mirror',sectionId:'S',pageId:'K',sourceId:'c',data:{}})],items:[]};
+ const t={kind:'page',name:'Trip day',payload:T.capture(src,'page','K',true)};
+ assert.equal(t.payload.pages.length,2);assert.equal(T.templateHeight(t.payload),2);
+ let n=0;const id=()=>`n${++n}`;
+ const a=T.instantiate(t,{listId:'L2',pageId:'X',position:3,today:'2027-01-01'},id),b=T.instantiate(t,{listId:'L2',pageId:null,position:0,today:'2027-01-01'},id);
+ const root=a.pages.find(p=>p.id===a.rootPageId);assert.equal(root.parentId,'X');assert.equal(root.position,3);assert.equal(root.title,'K');
+ assert.ok(a.pages.every(p=>p.listId==='L2'));assert.equal(a.sections[0].pageId,a.rootPageId);
+ const ac=a.blocks.find(x=>x.kind==='card'),am=a.blocks.find(x=>x.kind==='mirror');
+ assert.equal(am.sourceId,ac.id,'a mirror inside the template points at its own new copy');assert.equal(ac.sectionId,a.sections[0].id);
+ const ids=x=>[...x.pages,...x.sections,...x.blocks].map(y=>y.id);
+ assert.equal(new Set([...ids(a),...ids(b),'K','G','S','c','m']).size,ids(a).length+ids(b).length+5,'every copy has brand-new ids');
+ ac.data.title='only here';assert.notEqual(b.blocks.find(x=>x.kind==='card').data.title,'only here');
+});
+
+const XP=load('lib/lists/fromExperience');
+test('Spaces: an experience copies in with every word, its photos as new files, and the original only read',()=>{
+ const img=(id)=>({id,path:`U/E/${id}.jpg`,thumbnailPath:`U/E/${id}.thumb.jpg`,width:1200,height:1600,mime:'image/jpeg',name:`${id}.jpeg`});
+ const exp={id:'E',title:'Full moon',happenedOn:'2026-11-13',description:'',location:'',people:'',theme:'',tags:[],photos:[img('p1')],cover:{preset:'aurora'}};
+ const mods=[
+  {id:'m1',type:'intentions',title:'',position:0,width:'half',content:{items:[{id:'a',text:'I welcome the unknown'},{id:'b',text:'I keep my word'}]}},
+  {id:'m2',type:'words',title:'',position:1,width:'half',content:{items:[{id:'w',word:'Prosperity',definition:'x'.repeat(5000),feel:'like a hug'}]}},
+  {id:'m3',type:'materials',title:'',position:2,width:'half',content:{items:[{id:'g',name:'Garnet',category:'stone',quantity:'Two',meaning:'Courage',refKey:'garnet'},{id:'l',name:'Yarrow',category:'botanical',meaning:'Balance'}]}},
+  {id:'m4',type:'symbols',title:'',position:3,width:'half',content:{items:[{id:'s',title:'Triangle',image:img('p2'),meaning:'Structure',createdOn:'2026-11-13'}]}},
+ ];
+ const frozen=JSON.stringify({exp,mods});
+ let n=0;const plan=XP.planFromExperience(exp,mods,{userId:'U',folder:'S',newId:()=>`id${++n}`,material:(k)=>k==='garnet'?{key:'garnet',associations:['passion']}:undefined});
+ assert.equal(JSON.stringify({exp,mods}),frozen,'the experience is only read');
+ const out=JSON.stringify(plan);
+ for(const w of XP.experienceWords(exp,mods))assert.ok(out.includes(JSON.stringify(w).slice(1,-1)),`missing: ${w.slice(0,30)}`);
+ assert.equal(plan.copies.length,2);assert.ok(plan.copies.every(c=>c.to.path.startsWith('U/S/')&&c.from.path.startsWith('U/E/')));
+ assert.deepEqual(plan.sections.map(s=>s.title),['Materials & meaningful objects'],'only a module with several things stays a section');
+ const intent=plan.blocks.find(b=>b.kind==='note');assert.equal(intent.section,null);assert.equal(intent.data.title,'Intentions');assert.equal(intent.data.icon,'🌱','its name and emoji sit in the shared tile header');assert.equal(intent.data.doc.content[0].type,'orderedList');
+ const word=plan.blocks.find(b=>b.data.title==='Prosperity');assert.ok(word.data.parts.some(p=>p.kind==='text'),'writing longer than a field goes in a text part');
+ const garnet=plan.blocks.find(b=>b.data.title==='Garnet');assert.equal(garnet.data.display,'row');assert.equal(garnet.data.fields.find(f=>f.id==='category').value,'Stone or crystal');
+ assert.equal(garnet.data.fields.find(f=>f.id==='associations').value,'passion');
+ assert.equal(garnet.data.icon,'art:garnet:stone','a material keeps its drawing');assert.equal(plan.blocks.find(b=>b.data.title==='Yarrow').data.icon,'art::botanical');
+ let k=0;const rows=XP.experienceSpaceRows(exp,mods,{userId:'U',title:'The Coven',description:null,position:3,uuid:()=>`u${++k}`});
+ assert.equal(rows.list.title,'The Coven');assert.equal(rows.page.list_id,rows.list.id);assert.ok([rows.list,rows.page,...rows.sections,...rows.blocks].every(r=>r.user_id==='U'),'every row is the owner\'s');
+ assert.ok(rows.blocks.every(b=>b.page_id===rows.page.id&&b.list_id===rows.list.id));assert.ok(rows.blocks.filter(b=>b.section_id).every(b=>rows.sections.some(s=>s.id===b.section_id)));
+ assert.equal(JSON.stringify({exp,mods}),frozen,'still only read');
+ assert.equal(plan.page.description,'Friday, November 13, 2026');assert.equal(plan.page.paint.kind,'gradient');
+});
+
+test('Spaces: a material drawing survives being loaded and saved again; the shared header icon does too',()=>{
+ const B=load('lib/lists/blocks');
+ for(const icon of ['art:garnet:stone','art::botanical'])assert.equal(B.normalizeData('card',{preset:'info',title:'x',icon,fields:[]}).icon,icon);
+ assert.equal(B.normalizeData('card',{preset:'info',title:'x',icon:'art:<b>:x',fields:[]}).icon,undefined);
+ for(const [kind,data] of [['note',{}],['checklist',{}],['images',{images:[]}],['widget',{type:'board'}]])assert.equal(B.normalizeData(kind,{...data,icon:'🌱'}).icon,'🌱',kind);
 });

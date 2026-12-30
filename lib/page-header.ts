@@ -8,6 +8,7 @@ export const pageMantras = {
   Money: "REASONS WHY I'M NOT A MILLIONAIRE",
   Notes: 'GET IT OUT OF YOUR HEAD',
   Mindspace: 'GET IT OUT OF YOUR HEAD',
+  'Sticky Notes': 'GET IT OUT OF YOUR HEAD',
   Whimsy: 'A LITTLE MAGIC NEVER HURT',
   Journal: 'THINK OUT LOUD',
 } as const;

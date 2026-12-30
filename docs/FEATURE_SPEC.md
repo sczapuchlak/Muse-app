@@ -1245,7 +1245,7 @@ Rules: PRODUCT_RULES "Envision & Planner Intentions (#117)". Ownership and refer
 
 **Rituals**: Habits only. The tabs row is gone; the date navigator always shows.
 
-**Planner → Intentions** (`/planner?view=intentions[&period=week|month|quarter|year][&date=YYYY-MM-DD]`)
+**Envision → Intentions** (moved Dec 2026; old Planner links redirect) (`/envision?view=intentions[&period=week|month|quarter|year][&date=YYYY-MM-DD]`)
 - Toolbar: period title (opens the shared day picker to jump anywhere), Week / Month / Quarter / Year, ‹ This … ›. The period is remembered per device; a `period` link wins and is remembered.
 - An empty period shows its template (name, tagline, sections) with **Begin this …** or **Start with a blank page**. Nothing is saved until one is pressed.
 - Templates (`lib/intentions/model.ts`):
@@ -1381,3 +1381,9 @@ A conversational journal with companions you write yourself, memory you control,
 - **Migration:** `20261228000100_journal.sql` (additive; also lets discoveries cite a journal entry and lets ritual connections use `journal-days`). Read-only check: `scripts/verify-hosted-journal.sql`.
 
 **Daily experience and visual pass (branch `feat/journal-visual`, awaiting review):** Journal | History | Insights. The Journal tab is the writing workspace (first-run setup of one journal and one companion; resume or blank page; toolbar for journal, companion, New entry, ⋯ and Finish & save; optional greeting on New entry). The Journals page is replaced by a management modal and a Studio sheet. History uses Muse's week control and date pickers, folds empty days and offers "More filters". Insights uses the shared week control with quiet empty-week states. Additive migration `20261229000100_journal_greeting.sql`. See [JOURNAL](JOURNAL.md) and the Design System entry.
+
+## Spaces 2.0 sharing and Envision My Growth (December 2026)
+
+**Sharing:** Space header → Share. Create, copy, replace or turn off the link, and choose which pages it includes. The public page is `/s/<token>`: server rendered from `shareSnapshot` (`lib/lists/share.ts`), not indexed, strict CSP, photo addresses sealed for one hour. Migration `20270125000100_space_share_links.sql`; signed-in people can only see and add their own links, and the functions that open one are reachable by the server only. Checks: `tests/space-share.test.mjs`, `scripts/qa-space-share.mjs`.
+
+**Envision:** `/envision?view=intentions|reflections[&period=][&date=]`. **Level 10 Insights:** Life Atlas toolbar; maths in `lib/reflections/level10.ts`. Checks: `tests/level10-insights.test.mjs`, `scripts/qa-envision-growth.mjs`.
