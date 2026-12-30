@@ -178,3 +178,27 @@ test('Spaces templates: a page template carries its subpages and makes fresh, in
  assert.equal(new Set([...ids(a),...ids(b),'K','G','S','c','m']).size,ids(a).length+ids(b).length+5,'every copy has brand-new ids');
  ac.data.title='only here';assert.notEqual(b.blocks.find(x=>x.kind==='card').data.title,'only here');
 });
+
+const XP=load('lib/lists/fromExperience');
+test('Spaces: an experience copies in with every word, its photos as new files, and the original only read',()=>{
+ const img=(id)=>({id,path:`U/E/${id}.jpg`,thumbnailPath:`U/E/${id}.thumb.jpg`,width:1200,height:1600,mime:'image/jpeg',name:`${id}.jpeg`});
+ const exp={id:'E',title:'Full moon',happenedOn:'2026-11-13',description:'',location:'',people:'',theme:'',tags:[],photos:[img('p1')],cover:{preset:'aurora'}};
+ const mods=[
+  {id:'m1',type:'intentions',title:'',position:0,width:'half',content:{items:[{id:'a',text:'I welcome the unknown'},{id:'b',text:'I keep my word'}]}},
+  {id:'m2',type:'words',title:'',position:1,width:'half',content:{items:[{id:'w',word:'Prosperity',definition:'x'.repeat(5000),feel:'like a hug'}]}},
+  {id:'m3',type:'materials',title:'',position:2,width:'half',content:{items:[{id:'g',name:'Garnet',category:'stone',quantity:'Two',meaning:'Courage',refKey:'garnet'},{id:'l',name:'Yarrow',category:'botanical',meaning:'Balance'}]}},
+  {id:'m4',type:'symbols',title:'',position:3,width:'half',content:{items:[{id:'s',title:'Triangle',image:img('p2'),meaning:'Structure',createdOn:'2026-11-13'}]}},
+ ];
+ const frozen=JSON.stringify({exp,mods});
+ let n=0;const plan=XP.planFromExperience(exp,mods,{userId:'U',folder:'S',newId:()=>`id${++n}`,material:(k)=>k==='garnet'?{associations:['passion']}:undefined});
+ assert.equal(JSON.stringify({exp,mods}),frozen,'the experience is only read');
+ const out=JSON.stringify(plan);
+ for(const w of XP.experienceWords(exp,mods))assert.ok(out.includes(JSON.stringify(w).slice(1,-1)),`missing: ${w.slice(0,30)}`);
+ assert.equal(plan.copies.length,2);assert.ok(plan.copies.every(c=>c.to.path.startsWith('U/S/')&&c.from.path.startsWith('U/E/')));
+ assert.deepEqual(plan.sections.map(s=>s.title),['Materials & meaningful objects'],'only a module with several things stays a section');
+ const intent=plan.blocks.find(b=>b.kind==='note');assert.equal(intent.section,null);assert.equal(intent.data.doc.content[0].type,'heading');assert.equal(intent.data.doc.content[1].type,'orderedList');
+ const word=plan.blocks.find(b=>b.data.title==='Prosperity');assert.ok(word.data.parts.some(p=>p.kind==='text'),'writing longer than a field goes in a text part');
+ const garnet=plan.blocks.find(b=>b.data.title==='Garnet');assert.equal(garnet.data.display,'row');assert.equal(garnet.data.fields.find(f=>f.id==='category').value,'Stone or crystal');
+ assert.equal(garnet.data.fields.find(f=>f.id==='associations').value,'passion');
+ assert.equal(plan.page.description,'Friday, November 13, 2026');assert.equal(plan.page.paint.kind,'gradient');
+});

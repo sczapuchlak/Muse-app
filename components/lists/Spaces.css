@@ -480,7 +480,9 @@ input.muse-space-block-title{all:revert;font:inherit;font-size:.8rem;min-height:
 .muse-space-row-bits{display:flex;flex-wrap:wrap;gap:4px 16px;min-width:0}
 .muse-space-row-bits>span{display:grid;min-width:0;font-size:.86rem;font-weight:600;font-variant-numeric:tabular-nums}
 .muse-space-row-bits small{font-size:.58rem;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:var(--text-muted)}
-.muse-space-block[data-kind=card]:has(.muse-space-card-row)>.muse-space-block-tools{top:50%;transform:translateY(-50%);right:46px}
+/* Dec 30 (her screenshot): on a one-line card the ⋯ sits in the corner, never over the details. */
+.muse-space-block[data-kind=card]:has(.muse-space-card-row)>.muse-space-block-tools{top:3px;right:3px;padding:0;background:transparent}
+.muse-space-block[data-kind=card]:has(.muse-space-card-row)>.muse-space-block-tools :is(.muse-space-grip,.muse-space-more){width:24px;height:24px}
 @container space-section (max-width:560px){
  .muse-space-card-row{grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px}
  .muse-space-row-bits{grid-column:2/-1;grid-row:2}
@@ -1222,3 +1224,4 @@ li[data-done]>.muse-card-check-box{background:var(--list-accent,var(--chart-1));
 .muse-space-piece-shelf h2.muse-kicker{font-size:.72rem}
 .muse-space-piece-note{margin:6px 2px 0}
 .muse-space-piece-emoji{border:1px solid var(--glass-border)}
+.muse-space-block[data-kind=card]>*>.muse-space-card-row,.muse-space-block[data-kind=card] .muse-space-card-row{padding-right:34px}
