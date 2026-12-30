@@ -19,7 +19,7 @@ import { placePopover, popoverBounds } from '@/lib/popover-layout';
  * The trigger is the last tap (touchAnchor), so callers don't need to measure.
  * Her Dec 18 ask: every popover and dropdown blurs and dims the page behind it (the web's have no backdrop).
  */
-export function GlassPopover({ visible, title, onClose, children, bare, onDone, doneLabel = 'Save', doneDisabled, scrollEnabled = true, blurBehind = true, placement = 'anchor' }: { /** 'top': pinned under the status bar and kept above the keyboard (pickers with a search box). */ placement?: 'anchor' | 'top'; /** her Dec 10 ask for Notifications: blur and dim the page behind the panel so it doesn't blend in */ blurBehind?: boolean; visible: boolean; title?: string; onClose: () => void; children: React.ReactNode; bare?: boolean; onDone?: () => void; doneLabel?: string; doneDisabled?: boolean; scrollEnabled?: boolean }) {
+export function GlassPopover({ visible, title, onClose, children, bare, onDone, doneLabel = 'Save', doneDisabled, scrollEnabled = true, blurBehind = true, placement = 'anchor', expected = 0 }: { /** Roughly how tall the content is, so a panel that wouldn't fit below its trigger opens above it instead of being squeezed. */ expected?: number; /** 'top': pinned under the status bar and kept above the keyboard (pickers with a search box). */ placement?: 'anchor' | 'top'; /** her Dec 10 ask for Notifications: blur and dim the page behind the panel so it doesn't blend in */ blurBehind?: boolean; visible: boolean; title?: string; onClose: () => void; children: React.ReactNode; bare?: boolean; onDone?: () => void; doneLabel?: string; doneDisabled?: boolean; scrollEnabled?: boolean }) {
   const { theme: page } = useTheme();
   const theme = cardColors(page), c = theme.c;
   const win = useWindowDimensions(), insets = useSafeAreaInsets();
@@ -30,10 +30,10 @@ export function GlassPopover({ visible, title, onClose, children, bare, onDone, 
   const bounds = popoverBounds({ left: 0, right: win.width, top: insets.top, bottom: win.height - insets.bottom });
   // the tap sits mid-trigger: treat the trigger as a 40px row around it
   const y = anchor?.y ?? 0, box = { left: 12, right: win.width - 12, top: y - 20, bottom: y + 20 };
-  const place = placePopover(box, bounds, win.width, Math.max(height, 1), 'start');
+  const place = placePopover(box, bounds, win.width, Math.max(height, expected, 1), 'start'), above = expected > 0 && place.top < box.top;
   const [kb, setKb] = useState(0);
   useEffect(() => { if (placement !== 'top' || !visible) return; const a = Keyboard.addListener('keyboardWillShow', (e) => setKb(e.endCoordinates.height)), b = Keyboard.addListener('keyboardWillHide', () => setKb(0)); return () => { a.remove(); b.remove(); }; }, [placement, visible]);
-  const top = placement === 'top' ? insets.top + 8 : place.top;
+  const top = placement === 'top' ? insets.top + 8 : above ? Math.max(bounds.top, box.top - 8 - height) : place.top;
   const maxHeight = placement === 'top' ? Math.max(200, win.height - top - (kb ? kb + 8 : insets.bottom + 12)) : Math.min(560, place.maxHeight);
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>

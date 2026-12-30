@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, TextInput, View, useWindowDimensions } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import Svg, { Defs, LinearGradient as SvgLinearGradient, Stop, Text as SvgText } from 'react-native-svg';
 import { useRouter } from 'expo-router';
 import { pickLine } from '@/lib/celebration-copy';
@@ -8,7 +7,7 @@ import { challengeFor, challengeProgress } from '@/lib/whimsy/reading-challenge'
 import type { Aspiration, Milestone } from '@/lib/aspirations/models';
 import { aspirationProgress, isOpen, milestoneProgress, newThresholds, nextMilestone, reorder, type Progress } from '@/lib/aspirations/progress';
 import {
-  areaTone, areaVoice, atlasCounts, defaultLens, inLens, isEstablished, knownYears, lensKey, matchesSearch, matchesStatus, planningYear, primaryAreaOf, quarterIn, relatedOf, roman,
+  areaTone, areaVoice, atlasCounts, inLens, isEstablished, knownYears, lensKey, matchesSearch, matchesStatus, planningYear, primaryAreaOf, quarterIn, relatedOf, roman,
   secondaryAreasOf, trackingPatch, whenLabel, yearsOf, type Lens, type StatusFilter, type YearPlan, type AtlasCounts,
 } from '@/lib/aspirations/atlas';
 import { dateLabel } from '@/lib/dates';
@@ -34,10 +33,13 @@ import { AtlasConstellation, Carousel, StatusStar, progressText, useTone, type S
 import { AspirationDetail, CompletionSheet } from './AspirationDetail';
 import { AspirationEditor, blankAspiration } from './AspirationEditor';
 import { DesignMyYear } from './DesignMyYear';
-import { Level10Pill } from './Level10Insights';
+import { Level10Insights } from './Level10Insights';
+import { openEnvision } from '../openEnvision';
+import { GlassPopover } from '@native/components/GlassPopover';
 import { growthHref } from '@/lib/envision';
 
-const lensStore = 'muse.atlas.lens';
+/** The year you chose, kept while the app is open. A fresh start opens on the calendar year (her Dec 30 ask). */
+let keptLens: Lens | null = null;
 const longDate = (d: string) => new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`));
 
 /**
@@ -45,7 +47,7 @@ const longDate = (d: string) => new Intl.DateTimeFormat('en-US', { month: 'long'
  * Undated) is a lens over the same records; the ten Life Areas hold the actual aspirations, each expandable in place;
  * Design My Year is a guided editor for the same Atlas. Connected progress is read from its owner, never copied.
  */
-export function LifeAtlas({ today, onOpenStory,focusAreaId,onFocusArea }: { today: string;focusAreaId?:string;onFocusArea?:(y:number)=>void; onOpenStory?: (kind: 'chapter' | 'experience', id: string | null) => void }) {
+export function LifeAtlas({ today, openInsights, onOpenStory,focusAreaId,onFocusArea }: { today: string; /** Level 10 Insights open on this year (coming back to it). */ openInsights?: number | null; focusAreaId?:string;onFocusArea?:(y:number)=>void; onOpenStory?: (kind: 'chapter' | 'experience', id: string | null) => void }) {
   const s = useAtlas();
   const { view: ritualView, sources } = useRitualView();
   const ritualState = ritualView.state;
@@ -65,9 +67,9 @@ export function LifeAtlas({ today, onOpenStory,focusAreaId,onFocusArea }: { toda
   const progressMap = useMemo(() => new Map<string, Progress>(s.aspirations.map((a) => [a.id, aspirationProgress(a, ctx)])), [s.aspirations, ctx]);
   const progressOf = useCallback((a: Aspiration) => progressMap.get(a.id) ?? aspirationProgress(a, ctx), [progressMap, ctx]);
 
-  // The lens: an explicit choice on this device wins; otherwise a sensible planning year.
-  useEffect(() => { if (lens || !s.atlasLoaded||focusAreaId) return; void AsyncStorage.getItem(lensStore).then((saved) => setLensState(defaultLens(today, s.plans, saved))).catch(() => setLensState(defaultLens(today, s.plans, null))); }, [lens, today, s.atlasLoaded, s.plans,focusAreaId]);
-  const setLens = (l: Lens) => { setLensState(l); setQuarter(null); void AsyncStorage.setItem(lensStore, lensKey(l)).catch(() => undefined); };
+  const [insightsYear, setInsightsYear] = useState<number | null>(openInsights ?? null);
+  useEffect(() => { if (lens || !s.atlasLoaded||focusAreaId) return; setLensState(keptLens ?? { kind: 'year', year: Number(today.slice(0, 4)) }); }, [lens, today, s.atlasLoaded,focusAreaId]);
+  const setLens = (l: Lens) => { setLensState(l); setQuarter(null); keptLens = l; };
 
   const focusedArea=useRef(''),activatedArea=useRef('');
   useEffect(()=>{if(!focusAreaId){activatedArea.current='';focusedArea.current='';return;}if(!s.atlasLoaded||activatedArea.current===focusAreaId)return;focusedArea.current='';activatedArea.current=focusAreaId;const area=s.areas.find(a=>a.id===focusAreaId&&!a.archived);if(!area){setNotice('This Life Area is no longer available.');return;}setLensState({kind:'all'});setSearch('');setStatusFilter('all');setQuarter(null);setOpenedEmpty(ids=>ids.includes(focusAreaId)?ids:[...ids,focusAreaId]);},[focusAreaId,s.atlasLoaded,s.areas]);
@@ -130,6 +132,7 @@ export function LifeAtlas({ today, onOpenStory,focusAreaId,onFocusArea }: { toda
       onClose={() => { setNewArea(null); setEditing(null); }} onSave={(a) => void (a.revision === 0 ? createFromEditor(a) : A.save(a).then((x) => { if (x) setEditing(null); }))} /> : null}
     {open && !editing ? <AspirationDetail a={open} progress={progressOf(open)} ritualState={ritualState} tasks={tasks} books={books ?? []} today={today} years={ritualYears}
       onAchieve={() => void achieve(open)} onKeepsake={() => { setKeepsakeId(open.id); setOpenId(null); }} onEdit={() => setEditing(open)} onClose={() => setOpenId(null)} onOpen={setOpenId} /> : null}
+    {insightsYear ? <Level10Insights initialYear={insightsYear} today={today} areas={areas} onClose={() => setInsightsYear(null)} /> : null}
     {keepsake ? <CompletionSheet a={keepsake} today={today} onClose={() => setKeepsakeId(null)} /> : null}
   </>;
 
@@ -184,8 +187,8 @@ export function LifeAtlas({ today, onOpenStory,focusAreaId,onFocusArea }: { toda
       {notice ? <Notice text={notice} onDismiss={() => setNotice('')} /> : null}
       {!established&&!focusAreaId ? <AtlasWelcome year={planYear} stars={stars} existing={s.aspirations.length} draft={!!s.plans.find((p) => p.year === planYear)?.ritual_started_at} onDesign={() => setRitualYear(planYear)} onBuild={() => void buildMyself()} /> : <>
         <AtlasHero lens={lens} plan={lensYear ? plan : undefined} counts={atlasCounts(inLensAll)} stars={stars} ritual={ritual} onAdd={() => setEditing(blankAspiration(today))} />
-        <AtlasToolbar lens={lens} years={years} onLens={setLens} search={search} onSearch={setSearch} status={statusFilter} onStatus={setStatusFilter} quarter={quarter} onQuarter={setQuarter}
-          insights={<Level10Pill year={Math.min(lensYear ?? Infinity, year)} today={today} areas={areas} />} />
+        <AtlasToolbar year={year} lens={lens} years={years} onLens={setLens} search={search} onSearch={setSearch} status={statusFilter} onStatus={setStatusFilter} quarter={quarter} onQuarter={setQuarter}
+          onInsights={() => setInsightsYear(Math.min(lensYear ?? year, year))} />
         {challengeView ? (
           <View style={{ gap: 8, padding: 12, borderRadius: 18, borderWidth: 1, borderStyle: 'dashed', borderColor: theme.c.border, backgroundColor: theme.c.surfaceSubtle }}>
             <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
@@ -235,7 +238,7 @@ export function LifeAtlas({ today, onOpenStory,focusAreaId,onFocusArea }: { toda
         ) : null}
         <View style={{ flexDirection: 'row', gap: 5, alignItems: 'flex-start' }}>
           <View style={{ paddingTop: 2 }}><Icon name="info" size={13} color={ink.muted} /></View>
-          <Text variant="meta" tone="muted" style={{ flex: 1 }}>Life Areas are shared with <Text variant="meta" style={{ color: theme.c.link }} onPress={() => router.push(growthHref('reflections') as never)}>Reflections</Text>. Your Level 10 ratings there stay separate from what you achieve here.</Text>
+          <Text variant="meta" tone="muted" style={{ flex: 1 }}>Life Areas are shared with <Text variant="meta" style={{ color: theme.c.link }} onPress={() => openEnvision(growthHref('reflections'))}>Reflections</Text>. Your Level 10 ratings there stay separate from what you achieve here.</Text>
         </View>
       </>}
       {overlays}
@@ -328,7 +331,7 @@ function AtlasHero({ lens, plan, counts, stars, ritual, onAdd }: { lens: Lens; p
           {ritual ? <Button compact icon="sparkle" label={ritual.label} onPress={ritual.onPress} /> : null}
           <MuseButton height={38} onPress={onAdd} accessibilityLabel="Add an aspiration"><View style={{ flexDirection: 'row', gap: 5, alignItems: 'center', paddingHorizontal: 4 }}><Icon name="plus" size={15} color={fg} /><Text style={{ fontFamily: fonts.uiSemibold, fontSize: 13, color: fg }}>Aspiration</Text></View></MuseButton>
           {plan?.vision_board_id && plan.vision_board_name ? (
-            <Pressable accessibilityRole="link" onPress={() => router.push(`/envision?view=vision-boards&board=${plan.vision_board_id}` as never)} style={{ flexDirection: 'row', gap: 6, alignItems: 'center', paddingHorizontal: 11, paddingVertical: 6, borderRadius: 999, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceSubtle }}>
+            <Pressable accessibilityRole="link" onPress={() => openEnvision(`/envision?view=vision-boards&board=${plan.vision_board_id}`)} style={{ flexDirection: 'row', gap: 6, alignItems: 'center', paddingHorizontal: 11, paddingVertical: 6, borderRadius: 999, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceSubtle }}>
               <Icon name="envision" size={14} color={fg} /><Text style={{ fontSize: 12.5, color: fg }}>{plan.vision_board_name}</Text>
             </Pressable>
           ) : null}
@@ -366,40 +369,43 @@ function HeroNumber({ year }: { year: number }) {
 }
 
 const statusOptions: { id: StatusFilter; label: string }[] = [{ id: 'all', label: 'Everything' }, { id: 'open', label: 'In progress' }, { id: 'achieved', label: 'Achieved' }, { id: 'resting', label: 'Resting or set aside' }, { id: 'archived', label: 'Archived' }];
-/** One quiet row: the lens (years, all, undated), search and a single filter menu. Secondary to the aspirations. */
-function AtlasToolbar({ insights, lens, years, onLens, search, onSearch, status, onStatus, quarter, onQuarter }: { /** Level 10 Insights, beside the year filters. */ insights?: React.ReactNode; lens: Lens; years: number[]; onLens: (l: Lens) => void; search: string; onSearch: (s: string) => void; status: StatusFilter; onStatus: (s: StatusFilter) => void; quarter: number | null; onQuarter: (q: number | null) => void }) {
-  const { theme } = useTheme();
-  const ink = useInk();
-  const shown = years.slice(-4), earlier = years.slice(0, -4), key = lensKey(lens);
-  const filterLabel = [status !== 'all' ? statusOptions.find((o) => o.id === status)?.label : '', quarter ? `Q${quarter}` : ''].filter(Boolean).join(' · ') || 'Filter';
-  const lensBtn = (id: string, label: string, onPress: () => void) => {
-    const on = key === id;
-    return (
-      <Pressable key={id} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => { tap(); onPress(); }}
-        style={{ minHeight: 32, paddingHorizontal: 11, justifyContent: 'center', borderRadius: 999, backgroundColor: on ? theme.c.surfaceRaised : 'transparent', borderWidth: on ? 1 : 0, borderColor: theme.c.selectedBorder }}>
-        <Text style={{ fontFamily: on ? fonts.uiSemibold : fonts.ui, fontSize: 13.5, color: ink.text, fontVariant: ['tabular-nums'] }}>{label}</Text>
-      </Pressable>
-    );
-  };
-  const filterOptions = [...statusOptions.map((o) => ({ id: `s:${o.id}`, label: o.label })), ...(lens.kind === 'year' ? [{ id: 'q:0', label: 'Any quarter' }, ...[1, 2, 3, 4].map((q) => ({ id: `q:${q}`, label: `Due in Q${q}` }))] : [])];
+const lensLabel = (l: Lens) => (l.kind === 'year' ? String(l.year) : l.kind === 'all' ? 'All years' : 'Undated');
+/** One compact row (her Dec 30 ask): search, Level 10 Insights, and an icon that opens every filter, the year first. */
+function AtlasToolbar({ year, onInsights, lens, years, onLens, search, onSearch, status, onStatus, quarter, onQuarter }: { /** The calendar year, which is where the Atlas opens. */ year: number; onInsights: () => void; lens: Lens; years: number[]; onLens: (l: Lens) => void; search: string; onSearch: (s: string) => void; status: StatusFilter; onStatus: (s: StatusFilter) => void; quarter: number | null; onQuarter: (q: number | null) => void }) {
+  const { theme } = useTheme(), c = theme.c, ink = useInk();
+  const [open, setOpen] = useState(false), [part, setPart] = useState<'year' | 'status' | 'quarter'>('year');
+  const statusLabel = statusOptions.find((o) => o.id === status)!.label, active = status !== 'all' || !!quarter || lensKey(lens) !== String(year);
+  const summary = [lensLabel(lens), statusLabel, quarter ? `due in Q${quarter}` : ''].filter(Boolean).join(', ');
+  const control = (on: boolean) => ({ height: 40, flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'center' as const, gap: 6, borderRadius: 999, borderWidth: 1, borderColor: on ? c.selectedBorder : c.border, backgroundColor: c.surfaceControl });
+  const groups: { id: typeof part; label: string; value: string; options: { id: string; label: string; on: boolean; pick: () => void }[] }[] = [
+    { id: 'year', label: 'Year', value: lensLabel(lens), options: [...years.map((y): Lens => ({ kind: 'year', year: y })), { kind: 'all' } as Lens, { kind: 'undated' } as Lens].map((l) => ({ id: lensKey(l), label: lensLabel(l), on: lensKey(l) === lensKey(lens), pick: () => onLens(l) })) },
+    { id: 'status', label: 'Status', value: statusLabel, options: statusOptions.map((o) => ({ id: o.id, label: o.label, on: o.id === status, pick: () => onStatus(o.id) })) },
+    ...(lens.kind === 'year' ? [{ id: 'quarter' as const, label: 'Due', value: quarter ? `Q${quarter}` : 'Any quarter', options: [0, 1, 2, 3, 4].map((q) => ({ id: String(q), label: q ? `Q${q}` : 'Any quarter', on: (quarter ?? 0) === q, pick: () => onQuarter(q || null) })) }] : []),
+  ];
   return (
-    <View style={{ gap: 8 }}>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 2, padding: 3, borderRadius: 999, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceSubtle, flexShrink: 1 }}>
-          {earlier.length ? <MenuButton label="Earlier years" trigger={earlier.includes(Number(key)) ? key : 'Earlier'} icon="calendar" height={32} value={key} options={earlier.map((y) => ({ id: String(y), label: String(y) }))} onSelect={(id) => onLens({ kind: 'year', year: Number(id) })} /> : null}
-          {shown.map((y) => lensBtn(String(y), String(y), () => onLens({ kind: 'year', year: y })))}
-          {lensBtn('all', 'All', () => onLens({ kind: 'all' }))}
-          {lensBtn('undated', 'Undated', () => onLens({ kind: 'undated' }))}
-        </View>
-        {insights}
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+      <View style={{ ...control(false), flex: 1, minWidth: 0, justifyContent: 'flex-start', gap: 7, paddingHorizontal: 12 }}>
+        <Icon name="search" size={15} color={ink.muted} />
+        <TextInput accessibilityLabel="Search aspirations" value={search} placeholder="Search" placeholderTextColor={ink.muted} onChangeText={onSearch} style={{ fontFamily: fonts.ui, flex: 1, minWidth: 0, height: 38, paddingVertical: 0, fontSize: 14, color: ink.text }} clearButtonMode="while-editing" />
       </View>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-        <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 7, height: 38, paddingHorizontal: 11, borderRadius: 999, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceControl }}>
-          <Icon name="search" size={15} color={ink.muted} />
-          <TextInput accessibilityLabel="Search aspirations" value={search} placeholder="Search aspirations" placeholderTextColor={ink.muted} onChangeText={onSearch} style={{ fontFamily: fonts.ui, flex: 1, fontSize: 14, color: ink.text }} clearButtonMode="while-editing" />
-        </View>
-        <MenuButton label="Filter aspirations" trigger={filterLabel} icon="filter" value={`s:${status}`} options={filterOptions} onSelect={(id) => { const [k, v] = id.split(':'); if (k === 's') onStatus(v as StatusFilter); else onQuarter(Number(v) || null); }} />
-      </View>
+      <Pressable accessibilityRole="button" accessibilityLabel="Level 10 Insights" hitSlop={{ top: 4, bottom: 4 }} onPress={() => { tap(); onInsights(); }} style={({ pressed }) => ({ ...control(pressed), paddingHorizontal: 12 })}>
+        <Icon name="chart" size={15} color={c.chart4} /><Text style={{ fontFamily: fonts.uiSemibold, fontSize: 13.5, color: ink.text }}>Level 10</Text>
+      </Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel={`Filter aspirations. Showing ${summary}`} accessibilityState={{ expanded: open }} hitSlop={4} onPress={() => { tap(); setPart('year'); setOpen(true); }} style={({ pressed }) => ({ ...control(pressed || open || active), width: 40 })}>
+        <Icon name="filter" size={16} color={ink.text} />
+        {active ? <View style={{ position: 'absolute', top: 1, right: 1, width: 9, height: 9, borderRadius: 5, backgroundColor: c.primary, borderWidth: 1.5, borderColor: c.surfaceRaised }} /> : null}
+      </Pressable>
+      <GlassPopover visible={open} title="Show in your Atlas" expected={400} onClose={() => setOpen(false)}>
+        {groups.map((g) => { const on = part === g.id; return <View key={g.id} style={{ borderRadius: 14, borderWidth: 1, borderColor: c.border, overflow: 'hidden' }}>
+          <Pressable accessibilityRole="button" accessibilityLabel={`${g.label}: ${g.value}`} accessibilityState={{ expanded: on }} onPress={() => { tap(); setPart(g.id); }} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, paddingHorizontal: 12 }}>
+            <Text style={{ fontFamily: fonts.uiSemibold, fontSize: 13.5, color: c.text }}>{g.label}</Text><Text numberOfLines={1} style={{ flex: 1, textAlign: 'right', fontFamily: fonts.ui, fontSize: 13.5, color: c.muted, fontVariant: ['tabular-nums'] }}>{g.value}</Text>
+            <View style={{ transform: [{ rotate: on ? '180deg' : '0deg' }] }}><Icon name="chevron" size={13} color={c.muted} /></View></Pressable>
+          {on ? <View accessibilityRole="radiogroup" accessibilityLabel={g.label} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingHorizontal: 10, paddingBottom: 10 }}>{g.options.map((o) => <Pressable key={o.id} accessibilityRole="radio" accessibilityLabel={o.label} accessibilityState={{ checked: o.on }} onPress={() => { tap(); setOpen(false); if (!o.on) o.pick(); }}
+            style={({ pressed }) => ({ flexGrow: 1, minWidth: '30%', minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10, borderRadius: 12, borderWidth: 1, borderColor: o.on ? c.selectedBorder : c.border, backgroundColor: pressed || o.on ? c.washSecondary : 'transparent' })}>
+            <Text style={{ fontFamily: o.on ? fonts.uiSemibold : fonts.uiMedium, fontSize: 13.5, color: o.on ? c.selectedText : c.text, fontVariant: ['tabular-nums'] }}>{o.label}</Text></Pressable>)}</View> : null}
+        </View>; })}
+        {active ? <Text accessibilityRole="button" onPress={() => { setOpen(false); onLens({ kind: 'year', year }); onStatus('all'); onQuarter(null); }} style={{ paddingVertical: 8, textAlign: 'center', fontFamily: fonts.uiSemibold, fontSize: 13.5, color: c.link }}>Back to {year}, everything</Text> : null}
+      </GlassPopover>
     </View>
   );
 }

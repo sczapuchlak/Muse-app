@@ -29,3 +29,16 @@ test('Nothing in the app links to Intentions or Reflections at their old Planner
  for(const f of ['app','components','lib'].flatMap(files))assert.doesNotMatch(readFileSync(f,'utf8'),/planner\?[^"'`\s]*view=(intentions|reflections)/,f);
  const config=readFileSync('next.config.ts','utf8');for(const v of ['intentions','reflections'])assert.match(config,new RegExp(`source: "/planner", has: \\[\\{ type: "query", key: "view", value: "${v}" \\}\\], destination: "/envision"`));
 });
+test('Level 10: quarters, year to date and history come from the same saved ratings',()=>{
+ const rows=[r('a','2027-01-04',4),r('b','2027-01-04',6),r('a','2027-03-29',8,{note:' busy '}),r('a','2027-05-03',10),r('a','2027-03-01',7,{period:'month'}),r('a','2026-12-28',2)];
+ const y=L.level10Year(rows,['a','b'],2027),all=L.overallPoints(y,rows,2027),s=L.spansOf(all,'week');
+ assert.deepEqual(all.map(p=>p.value),[5,8,10]);
+ // The week of Mar 29 has most of its days in April: second quarter.
+ assert.deepEqual(s.quarters.map(q=>[q.average,q.count,q.change]),[[5,1,null],[9,2,4],[null,0,null],[null,0,null]]);
+ assert.deepEqual([s.months[0],s.months[2],s.months[3],s.months[4]],[5,null,8,10]);assert.deepEqual(s.running.map(p=>p.value),[5,6.5,7.7]);assert.equal(s.running.at(-1).value,y.average);
+ assert.deepEqual(L.spansOf(y.areas[1].points,'week').quarters[0],{average:6,count:1,change:null});
+ const h=L.level10History(rows,2027);assert.deepEqual(h.map(e=>[e.period,e.start,e.average,e.ratings.length]),[['week','2027-05-03',10,1],['week','2027-03-29',8,1],['month','2027-03-01',7,1],['week','2027-01-04',5,2]]);assert.equal(h[1].ratings[0].note,'busy');
+ const monthly=[r('a','2027-02-01',6,{period:'month'}),r('a','2027-04-01',9,{period:'month'})],m=L.level10Year(monthly,['a'],2027),mp=L.overallPoints(m,monthly,2027);
+ assert.deepEqual(mp.map(p=>[p.start,p.value]),[['2027-02-01',6],['2027-04-01',9]]);assert.deepEqual(L.spansOf(mp,'month').quarters.slice(0,2).map(q=>q.average),[6,9]);
+ assert.deepEqual(L.spansOf([],'week').running,[]);
+});

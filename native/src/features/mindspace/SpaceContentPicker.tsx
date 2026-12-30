@@ -1,16 +1,13 @@
 import React,{useState} from 'react';
 import {Pressable,View} from 'react-native';
-import {cardFromTemplate,newCard,presetOf,type BlockData,type BlockKind,type BlockWidth} from '@/lib/lists/blocks';
+import {type BlockData,type BlockKind,type BlockWidth} from '@/lib/lists/blocks';
 import {Text} from '@native/components/Text';
 import {Icon,IconTile,type IconName} from '@native/components/Icon';
-import {MuseButton,mixColor} from '@native/components/MusePrimitives';
+import {mixColor} from '@native/components/MusePrimitives';
 import {useTheme} from '@native/theme/ThemeProvider';
 import {fonts} from '@native/theme/tokens';
-import {starters} from '@/lib/lists/starters';
 import {LookTile} from './SpaceCardTools';
-import {SpaceCardLibrary} from './SpaceCardLibrary';
 import {CardFinder,widgetKinds} from './SpaceWidgets';
-import {useSpaces} from './spacesStore';
 
 type Tone=1|2|3|4|5|6|7|8;
 export type AddChoice={kind:BlockKind;data:BlockData;width:BlockWidth;/** The card a mirror shows. */sourceId?:string};
@@ -23,17 +20,15 @@ const basics:{id:string;label:string;detail:string;icon:IconName;tone:Tone;make:
  {id:'heading',label:'Heading',detail:'A title or line',icon:'letter',tone:3,make:()=>({kind:'heading',data:{text:'',style:'title'},width:'full'})},
  {id:'divider',label:'Divider',detail:'A quiet break',icon:'minus',tone:8,make:()=>({kind:'heading',data:{text:'',style:'divider'},width:'full'})},
 ];
-const cardChoice=(data:ReturnType<typeof newCard>):AddChoice=>({kind:'card',data,width:data.display==='row'?'full':presetOf(data.preset).width});
 
 /**
  * ContentPicker (components/lists/SpaceTemplates.tsx), the one content picker every "Add content" opens.
- * Write & collect: the six basics, two across on a phone. Information cards: Create custom card, My card templates and
- * the starter-card library, which open in the same panel with a way back. Widgets and mirrors sit between the two.
+ * Write & collect: the six basics, two across on a phone; widgets and mirrors; then one Cards choice, which opens the
+ * card library (starter cards, My Cards, Favorites, Recent) in its own window.
  */
-export function SpaceContentPicker({onPick,onManage}:{onPick:(c:AddChoice)=>void;onManage?:()=>void}){
- const {theme}=useTheme(),c=theme.c,s=useSpaces();
- const [view,setView]=useState<'main'|'templates'|'library'|'mirror'>('main');
- const mine=[...s.cardTemplates].sort((a,b)=>a.position-b.position||a.name.localeCompare(b.name));
+export function SpaceContentPicker({onPick,onCards}:{onPick:(c:AddChoice)=>void;onCards:()=>void}){
+ const {theme}=useTheme(),c=theme.c;
+ const [view,setView]=useState<'main'|'mirror'>('main');
  const label=(t:string,extra?:React.ReactNode)=><View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginTop:4,marginHorizontal:2}}><Text style={{fontFamily:fonts.ui,fontSize:12.48,color:c.muted}}>{t}</Text>{extra}</View>;
  const tile=(key:string,icon:IconName,tone:Tone,title:string,detail:string,onPress:()=>void)=><Pressable key={key} accessibilityRole="button" accessibilityLabel={`${title}: ${detail}`} onPress={onPress}
   style={({pressed})=>({width:'48.5%',flexDirection:'row',alignItems:'center',gap:9,minHeight:44,paddingVertical:6,paddingHorizontal:8,borderRadius:12,backgroundColor:pressed?c.washSecondary:'transparent'})}>
@@ -46,12 +41,7 @@ export function SpaceContentPicker({onPick,onManage}:{onPick:(c:AddChoice)=>void
 
  if(view!=='main')return <View style={{gap:6}}>
   <Pressable accessibilityRole="button" accessibilityLabel="Back to Add content" onPress={()=>setView('main')} hitSlop={8} style={{flexDirection:'row',alignItems:'center',gap:6,alignSelf:'flex-start',minHeight:32}}><View style={{transform:[{rotate:'180deg'}]}}><Icon name="arrow" size={13} color={c.link}/></View><Text style={{fontFamily:fonts.uiBold,fontSize:13.6,color:c.link}}>Add content</Text></Pressable>
-  {view==='library'?<SpaceCardLibrary onManage={onManage} onPick={card=>onPick(cardChoice(card))}/>
-  :view==='mirror'?<>{label('The same card here too: edit either and both change.')}<CardFinder onPick={id=>onPick({kind:'mirror',data:{},width:'half',sourceId:id})}/></>
-  :<>{label('My card templates',mine.length&&onManage?<Text accessibilityRole="button" onPress={onManage} style={{fontFamily:fonts.uiSemibold,fontSize:12.8,color:c.link}}>Manage</Text>:null)}
-   {mine.length?grid(mine.map(t=>{const p=presetOf(t.preset);return tile(t.id,(t.icon??p.icon) as IconName,p.tone as Tone,t.name,`${t.fields.length} field${t.fields.length===1?'':'s'}`,()=>onPick(cardChoice(cardFromTemplate(t))));}))
-   :<View style={{gap:10,padding:10,borderWidth:1,borderStyle:'dashed',borderColor:c.border,borderRadius:14}}><View style={{flexDirection:'row',alignItems:'center',gap:10}}><IconTile name="bookmark" size={34} tone={3}/><Text style={{flex:1,fontFamily:fonts.ui,fontSize:13.12,lineHeight:19,color:c.muted}}><Text style={{fontFamily:fonts.uiBold,color:c.text}}>No card templates yet.</Text> Build a card your way, then choose <Text style={{fontFamily:fonts.uiBold,color:c.text}}>Save as card template</Text> in its ⋯ menu. It appears here, in every space.</Text></View>
-    <MuseButton label="Create a custom card" onPress={()=>onPick(cardChoice(newCard('info')))} style={{alignSelf:'flex-start'}}/></View>}</>}
+  {label('The same card here too: edit either and both change.')}<CardFinder onPick={id=>onPick({kind:'mirror',data:{},width:'half',sourceId:id})}/>
  </View>;
  return <View style={{gap:6}}>
   {label('Write & collect')}
@@ -59,10 +49,6 @@ export function SpaceContentPicker({onPick,onManage}:{onPick:(c:AddChoice)=>void
   {label('Widgets · read the cards on this page')}
   {grid(<>{widgetKinds.map(w=>tile(w.type,w.icon,w.tone as Tone,w.label,w.detail,()=>onPick({kind:'widget',data:{type:w.type},width:w.type==='budget'||w.type==='countdown'?'half':'full'})))}{tile('mirror','link',4,'Mirror a card','Show a card from anywhere',()=>setView('mirror'))}</>)}
   {label('Information cards')}
-  <View style={{gap:6}}>
-   {action('custom','sparkle',6,'Create custom card','Build a card with your own fields and layout.',()=>onPick(cardChoice(newCard('info'))),true)}
-   {s.templatesReady?action('mine','bookmark',3,'My card templates',mine.length?`${mine.length} saved: ${mine.slice(0,2).map(t=>t.name).join(', ')}${mine.length>2?'…':''}`:'Cards you’ve saved to reuse.',()=>setView('templates'),false,true):null}
-   {action('library','compass',5,'Starter cards',`${starters.length} ready to fill in: travel, home, growth, planning…`,()=>setView('library'),false,true)}
-  </View>
+  {action('cards','layers',5,'Cards','Starter cards, My Cards, favorites and recent.',onCards,true,true)}
  </View>;
 }

@@ -1,3 +1,4 @@
+import { openEnvision } from '../openEnvision';
 import React, { useEffect, useState } from 'react';
 import { Alert, Pressable, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -365,8 +366,8 @@ function RelatedInspiration({ aspirationId }: { aspirationId: string }) {
       {error ? <Text accessibilityRole="alert" style={{ color: theme.c.urgency }}>{error}</Text> : null}
       {loaded ? <>
         {!dreams.length && !boards.length ? <Text variant="meta" tone="muted">No Bucket List dreams or Vision Board pieces are linked yet.</Text> : null}
-        {dreams.map((d) => <Link key={d.id} label={`Bucket List · ${d.title}`} onPress={() => router.push('/envision?view=bucket' as never)} />)}
-        {boards.map((b) => <Link key={b.id} label={`Vision Board · ${b.title}`} onPress={() => router.push(`/envision?view=vision-boards&board=${b.id}` as never)} />)}
+        {dreams.map((d) => <Link key={d.id} label={`Bucket List · ${d.title}`} onPress={() => openEnvision('/envision?view=bucket')} />)}
+        {boards.map((b) => <Link key={b.id} label={`Vision Board · ${b.title}`} onPress={() => openEnvision(`/envision?view=vision-boards&board=${b.id}`)} />)}
       </> : null}
       <Text variant="meta" tone="muted">Link a dream or a board piece from its own editor.</Text>
     </Details>

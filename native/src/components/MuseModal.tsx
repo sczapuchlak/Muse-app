@@ -19,7 +19,7 @@ import { fonts } from '@native/theme/tokens';
  * shell: 90% of the height, anchored 8px from the bottom. With `onDone`, the modal ends in the .modal-actions
  * footer: Cancel and the primary action.
  */
-export function MuseModal({ visible, title, onClose, children, onDone, doneLabel = 'Save', doneDisabled, cancelLabel = 'Cancel', scrollEnabled = true, size = 'auto', footer, extraAction }: { visible: boolean; title?: string; onClose: () => void; children: React.ReactNode; onDone?: () => void; doneLabel?: string; doneDisabled?: boolean; cancelLabel?: string; scrollEnabled?: boolean; size?: 'auto' | 'tall'; /** a secondary button between Cancel and the primary action */ extraAction?: { label: string; onPress: () => void }; footer?: React.ReactNode }) {
+export function MuseModal({ visible, title, onClose, children, onDone, doneLabel = 'Save', doneDisabled, cancelLabel = 'Cancel', scrollEnabled = true, size = 'auto', fill, footer, extraAction }: { visible: boolean; title?: string; onClose: () => void; children: React.ReactNode; onDone?: () => void; doneLabel?: string; doneDisabled?: boolean; cancelLabel?: string; scrollEnabled?: boolean; size?: 'auto' | 'tall'; /** With `tall`: the content fills the shell and scrolls its own list, so the shell never changes size. */ fill?: boolean; /** a secondary button between Cancel and the primary action */ extraAction?: { label: string; onPress: () => void }; footer?: React.ReactNode }) {
   const { theme: page } = useTheme();
   const theme = cardColors(page), c = theme.c;
   const win = useWindowDimensions(), insets = useSafeAreaInsets();
@@ -39,7 +39,7 @@ export function MuseModal({ visible, title, onClose, children, onDone, doneLabel
                 <Icon name="close" size={18} color={c.muted} />
               </Pressable>
             </View>
-            <ScrollView style={{ flexGrow: tall ? 1 : 0, flexShrink: 1 }} bounces={false} scrollEnabled={scrollEnabled} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 12 }}>{children}</ScrollView>
+            {fill ? <View style={{ flex: 1, minHeight: 0 }}>{children}</View> : <ScrollView style={{ flexGrow: tall ? 1 : 0, flexShrink: 1 }} bounces={false} scrollEnabled={scrollEnabled} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 12 }}>{children}</ScrollView>}
             {onDone ? (
               <View style={{ gap: 10, paddingTop: 16 }}>
                 {footer}

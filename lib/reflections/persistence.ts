@@ -1,6 +1,7 @@
 /** Reflections persistence (#99): owner-only reviews, Level 10 Life areas and ratings, revision-checked like the rest of Muse. */
 import type {createMuseBrowserClient} from '@/lib/supabase/client';
 import type {Json} from '@/lib/database.types';
+import {weekHome} from './level10';
 import {defaultLifeAreas,parseModules,type LifeArea,type LifeRating,type ReflectionModule,type ReflectionPeriod} from './model';
 
 type Client=ReturnType<typeof createMuseBrowserClient>;
@@ -66,6 +67,11 @@ export async function saveRating(client:Client,period:ReflectionPeriod,start:str
 }
 export async function clearRating(client:Client,id:string){const {error}=await client.from('life_ratings').delete().eq('id',id);if(error)throw error;}
 /** A year of ratings for Level 10 Insights (read-only). At most ten areas × 66 periods, comfortably under one page of rows. */
+/** The first year with a rating (a week counts for the year that holds most of it), for stepping back through history. */
+export async function readFirstRatingYear(client:Client):Promise<number|null>{
+ const {data,error}=await client.from('life_ratings').select('period,period_start').order('period_start').limit(1);
+ if(error)throw error;const r=data[0];return r?Number((r.period==='week'?weekHome(r.period_start):r.period_start).slice(0,4)):null;
+}
 export async function readRatingsForYear(client:Client,year:number):Promise<{areaId:string;period:ReflectionPeriod;start:string;rating:number;note:string}[]>{
  const {data,error}=await client.from('life_ratings').select('area_id,period,period_start,rating,note').gte('period_start',`${year-1}-12-28`).lte('period_start',`${year}-12-31`).order('period_start').limit(1000);
  if(error)throw error;return data.map(r=>({areaId:r.area_id,period:r.period as ReflectionPeriod,start:r.period_start,rating:r.rating,note:r.note}));

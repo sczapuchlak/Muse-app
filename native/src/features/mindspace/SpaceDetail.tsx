@@ -67,7 +67,7 @@ function countdown(start:string|null|undefined,end:string|null|undefined,today:s
 export function SpaceScreen(){
  const {id,page:asked}=useLocalSearchParams<{id:string;page?:string}>(),s=useSpaces(),today=useToday(),[planner,plannerStore]=useModule(stores.planner),{theme}=useTheme(),c=theme.c,insets=useSafeAreaInsets();
  const [templates,setTemplates]=useState(false),[view,setView]=useState<View_>('all'),[settings,setSettings]=useState(false),[manage,setManage]=useState(false),[section,setSection]=useState<ListSection|null>(null),[item,setItem]=useState<ListItem|null>(null),[block,setBlock]=useState<ListBlock|null>(null),[addBlock,setAddBlock]=useState<string|null|undefined>(undefined),[addInto,setAddInto]=useState(false),[moving,setMoving]=useState<ListBlock|null>(null),[templateFrom,setTemplateFrom]=useState<CardData|null>(null);
- const [widget,setWidget]=useState<string|null>(null),[mirroring,setMirroring]=useState<string|null>(null),[heading,setHeading]=useState<string|null>(null),[naming,setNaming]=useState(false),[library,setLibrary]=useState(false),[usingTpl,setUsingTpl]=useState(false),[sharing,setSharing]=useState(false),[savingSection,setSavingSection]=useState<ListSection|null>(null);
+ const [widget,setWidget]=useState<string|null>(null),[mirroring,setMirroring]=useState<string|null>(null),[heading,setHeading]=useState<string|null>(null),[naming,setNaming]=useState(false),[library,setLibrary]=useState<string|null|undefined>(undefined),[usingTpl,setUsingTpl]=useState(false),[sharing,setSharing]=useState(false),[savingSection,setSavingSection]=useState<ListSection|null>(null);
  const [adding,setAdding]=useState<Record<string,string>>({}),[newSection,setNewSection]=useState(''),[links,setLinks]=useState<Record<string,string>>({}),[heroSize,setHeroSize]=useState({w:0,h:0});
  const scroller=useRef<React.ComponentRef<typeof ScrollView>>(null),offsets=useRef(new Map<string,number>());
  const list=s.lists.find(l=>l.id===id);
@@ -81,7 +81,7 @@ export function SpaceScreen(){
  const eventsOf=(i:ListItem)=>effectiveEvents(i,s.events,planner.state),order=(xs:ListItem[])=>sortItems(xs,list.itemSort,i=>eventsOf(allItems.find(it=>it.id===i)!),today),ready=s.loaded&&!s.error&&!s.busy;
  const paint=spacePaint(theme,list.accent,list.paint),accent=paint[0],accent2=paint[1]??mixColor(accent,.45,c.secondary);
  const prog=progress(allItems.filter(i=>i.linkKind!=='task'),s.events,today),pct=prog.total?prog.done/prog.total*100:0;
- const costs=cardCosts(blocks),when=countdown(list.startDate,list.endDate,today),rootBlocks=blocks.filter(b=>!b.sectionId);
+ const costs=cardCosts(blocks),when=countdown(list.startDate,list.endDate,today);
  const kinds={cards:blocks.filter(b=>b.kind==='card').length,notes:blocks.filter(b=>b.kind==='note').length,photos:blocks.reduce((n,b)=>n+(b.kind==='images'?((b.data as any).images??[]).length:0),0),links:blocks.filter(b=>b.kind==='link').length};
  const scheduled=allItems.some(i=>!!i.schedule),pageView=view==='all'&&list.itemGroup==='section';
  const unsorted=allItems.filter(i=>!i.sectionId||!sections.some(x=>x.id===i.sectionId));
@@ -214,7 +214,7 @@ export function SpaceScreen(){
        <Pressable accessibilityRole="button" accessibilityLabel={`Reorder ${sec.title}`} onPress={()=>choose(sec.title,[...(i>0?[['Move up',()=>void moveSection(sec.id,-1)] as [string,()=>void]]:[]),...(i<sections.length-1?[['Move down',()=>void moveSection(sec.id,1)] as [string,()=>void]]:[])])} style={{width:22,height:32,borderRadius:8,alignItems:'center',justifyContent:'center'}}><Icon name="grip" size={14} color={c.cardMuted}/></Pressable>
        {sec.icon?<Pressable accessibilityRole="button" accessibilityLabel={`Change icon for ${sec.title}`} onPress={()=>setSection(sec)} style={{width:34,height:34,borderRadius:11,alignItems:'center',justifyContent:'center',backgroundColor:mixColor(edgeA,.16),boxShadow:`inset 0 0 0 1px ${mixColor(edgeA,.3)}`}}><Text style={{fontSize:20,lineHeight:24}}>{sec.icon}</Text></Pressable>:null}
        <Pressable accessibilityRole="button" accessibilityLabel={`Section name: ${sec.title}. Edit`} onPress={()=>setSection(sec)} style={{flex:1,minWidth:0}}><Text numberOfLines={1} style={{fontFamily:fonts.uiBold,fontSize:12.8,lineHeight:19.2,letterSpacing:1.15,textTransform:'uppercase',color:c.cardInk}}>{sec.title}</Text>{sec.description?<Text numberOfLines={2} style={{fontFamily:fonts.ui,fontSize:12.16,color:c.cardMuted}}>{sec.description}</Text>:null}</Pressable>
-      </>:<Text style={{flex:1,fontFamily:fonts.uiBold,fontSize:12.8,lineHeight:19.2,letterSpacing:1.15,textTransform:'uppercase',color:c.cardInk}}>{title??(sections.length?'Unsorted':blocks.some(x=>x.kind!=='checklist')?'On this page':'Items')}</Text>}
+      </>:<Text style={{flex:1,fontFamily:fonts.uiBold,fontSize:12.8,lineHeight:19.2,letterSpacing:1.15,textTransform:'uppercase',color:c.cardInk}}>{title??(blocks.some(x=>x.kind!=='checklist')?'On this page':'Items')}</Text>}
       {collapsed?<Text style={{fontFamily:fonts.ui,fontSize:11.52,color:c.cardMuted}}>Collapsed</Text>:null}
       {p.total>0?<Text style={{paddingVertical:1,paddingHorizontal:9,borderRadius:999,overflow:'hidden',backgroundColor:mixColor(done?c.secondary:edgeA,.14),fontFamily:fonts.ui,fontSize:11.52,lineHeight:17.28,color:c.cardMuted}}>{p.done}/{p.total}</Text>:null}
       {sec?sectionMenu(sec,i):null}
@@ -226,6 +226,16 @@ export function SpaceScreen(){
     </View>
    </LinearGradient>
   </View>;
+ };
+
+ // ── the top of a page (ListView's RootTiles): what belongs to no section stands on its own, each block its own tile, never
+ // gathered into an "Unsorted" box (her Dec 30 ask). An empty space keeps its invitation.
+ const rootTiles=()=>{
+  const area=areaView(list.id,null,blocks,unsorted,false),shown=area.blocks.filter(b=>!b.virtual||(area.itemsOf.get(b.id)??[]).length>0);
+  if(!shown.length)return sections.length?null:sectionCard(null,unsorted,-1);
+  return shown.map(b=>{const body=renderBlock(b,area.itemsOf.get(b.id)??[]);
+   // Cards, widgets, mirrors and saved links are containers already; writing, checklists and photos get the section surface.
+   return ['note','checklist','images'].includes(b.kind)?<View key={b.id} style={{paddingVertical:14,paddingHorizontal:16,borderRadius:18,borderWidth:1,borderColor:c.border,backgroundColor:c.surface,overflow:'hidden'}}><View pointerEvents="none" style={{position:'absolute',left:0,top:0,bottom:0,width:3,backgroundColor:accent}}/>{body}</View>:body;});
  };
 
  const headed=heading?blocks.find(b=>b.id===heading):undefined;
@@ -284,7 +294,7 @@ export function SpaceScreen(){
     {scheduled?<View style={{flexDirection:'row',gap:6}}>{(['all','week','due','history'] as View_[]).map((v,k)=><SolidChip key={v} index={k} on={view===v} label={v==='all'?'Page':v==='week'?'This week':v==='due'?'Due':'History'} onPress={()=>setView(v)}/>)}</View>:null}
     {view==='all'?<View style={{flexDirection:'row',gap:8}}>
      <OverflowMenu label="this page" width={270} actions={[
-      ...(s.blocksReady?[{id:'content',icon:'plus' as IconName,label:'Content: note, checklist, photos, widget',onSelect:()=>{setAddInto(true);setAddBlock(sections.at(-1)?.id??null);}},{id:'card',icon:'layers' as IconName,label:'Card: starter cards and yours',onSelect:()=>setLibrary(true)}]:[]),
+      ...(s.blocksReady?[{id:'content',icon:'plus' as IconName,label:'Content: note, checklist, photos, widget',onSelect:()=>{setAddInto(true);setAddBlock(null);}},{id:'card',icon:'layers' as IconName,label:'Cards',onSelect:()=>setLibrary(null)}]:[]),
       {id:'section',icon:'columns',label:'Section',onSelect:()=>{setNewSection('');setNaming(true);}},
       ...(s.pagesReady?[{id:'page',icon:'page' as IconName,label:'Page',onSelect:()=>void addPage(list.id,null,'Untitled page').then(p=>{if(p)goPage(p);})},...(canSubpage?[{id:'sub',icon:'page' as IconName,label:'Subpage here',onSelect:()=>void addPage(list.id,pageId,'Untitled page').then(p=>{if(p)goPage(p);})}]:[])]:[]),
       ...(s.blocksReady&&s.spaceTemplatesReady?[{id:'tpl',icon:'bookmark' as IconName,label:'From a template',onSelect:()=>setUsingTpl(true)}]:[])]}
@@ -307,7 +317,7 @@ export function SpaceScreen(){
    {/* 4: the page */}
    {view==='all'?<View style={{gap:12}}>
     {list.itemGroup==='section'?<>
-     {unsorted.length>0||rootBlocks.length>0||sections.length===0?sectionCard(null,unsorted,-1):null}
+     {rootTiles()}
      {sections.map((sec,i)=>sectionCard(sec,allItems.filter(it=>it.sectionId===sec.id),i))}
     </>:list.itemGroup==='frequency'?frequencyGroups(allItems).map((g,i)=>sectionCard(null,g.items,i,g.label)):sectionCard(null,allItems,0,'All items')}
    </View>
@@ -318,7 +328,7 @@ export function SpaceScreen(){
   </ScrollView>
   </KeyboardAvoidingView>
 
-  <Sheet popover visible={!!moving} title="Move to…" onClose={()=>setMoving(null)}>{moving?[{id:null as string|null,title:sections.length?'Top of the page':'This page'},...sections].map(x=><MuseButton key={x.id??'root'} label={x.title} disabled={x.id===moving.sectionId||!ready} onPress={()=>{const m=moving;setMoving(null);void moveBlockTo(m.id,x.id);}}/>):null}</Sheet>
+  <Sheet popover visible={!!moving} title="Move to…" onClose={()=>setMoving(null)}>{moving?[{id:null as string|null,title:sections.length?'The page, on its own':'This page'},...sections].map(x=><MuseButton key={x.id??'root'} label={x.title} disabled={x.id===moving.sectionId||!ready} onPress={()=>{const m=moving;setMoving(null);void moveBlockTo(m.id,x.id);}}/>):null}</Sheet>
   {templateFrom?<SaveTemplateButton card={templateFrom} open onDone={()=>setTemplateFrom(null)}/>:null}
   <SpaceSettings list={list} today={today} visible={manage} onClose={()=>setManage(false)} onDetails={()=>setSettings(true)} onTemplates={()=>setTemplates(true)}/>
   {settings?<SpaceEditor initial={list} today={today} onClose={()=>setSettings(false)} onCreated={()=>{}}/>:null}{section?<SectionEditor key={section.id} section={section} onClose={()=>setSection(null)}/>:null}{item?<SpaceItemEditor key={item.id} item={item} list={list} today={today} onClose={()=>setItem(null)}/>:null}{block?<BlockEditor key={block.id} block={block} onClose={()=>setBlock(null)}/>:null}
@@ -331,11 +341,11 @@ export function SpaceScreen(){
   {sharing?<ShareDialog list={list} pageId={pageId} today={today} onClose={()=>setSharing(false)}/>:null}
   {savingSection?<SavePieceTemplate kind="section" sourceId={savingSection.id} suggested={savingSection.title} onClose={()=>setSavingSection(null)}/>:null}
   {usingTpl?<UsePieceTemplate listId={list.id} pageId={pageId} canSubpage={canSubpage} today={today} onClose={()=>setUsingTpl(false)} onDone={made=>{setUsingTpl(false);if(made.kind==='page')goPage(made.id);}}/>:null}
-  <Sheet visible={library} title="Add a card" onClose={()=>setLibrary(false)}>{library?<SpaceCardLibrary onManage={()=>{setLibrary(false);setTemplates(true);}} onPick={card=>{setLibrary(false);setBlock({...newBlock(null,'card',card),width:card.display==='row'?'full':presetOf(card.preset).width});}}/>:null}</Sheet>
+  {library!==undefined?<SpaceCardLibrary onClose={()=>setLibrary(undefined)} onManage={()=>{setLibrary(undefined);setTemplates(true);}} onPick={card=>{const into=library;setLibrary(undefined);setBlock({...newBlock(into,'card',card),width:card.display==='row'?'full':presetOf(card.preset).width});}}/>:null}
   <TemplateManager visible={templates} onClose={()=>setTemplates(false)}/>
   <Sheet popover={!addInto} visible={addBlock!==undefined} title={addInto?'Add content':'Add content to this section'} onClose={()=>setAddBlock(undefined)}>
-   {addInto?<View style={{gap:3}}><Text style={{fontFamily:fonts.ui,fontSize:12.48,color:c.muted}}>Into</Text><ChoiceMenu variant="tool" label="Into" value={addBlock??''} options={[...(rootBlocks.length||!sections.length?[{id:'',label:sections.length?'Top of the page':'This page'}]:[]),...sections.map(x=>({id:x.id,label:x.title}))]} onSelect={v=>setAddBlock(v||null)}/></View>:null}
-   <SpaceContentPicker onManage={()=>{setAddBlock(undefined);setTemplates(true);}} onPick={choice=>{const b={...newBlock(addBlock??null,choice.kind,choice.data),width:choice.width,...(choice.sourceId?{sourceId:choice.sourceId}:{})};setAddBlock(undefined);if(['checklist','images','mirror','widget'].includes(choice.kind))void saveBlock(b);else setBlock(b);}}/>
+   {addInto?<View style={{gap:3}}><Text style={{fontFamily:fonts.ui,fontSize:12.48,color:c.muted}}>Into</Text><ChoiceMenu variant="tool" label="Into" value={addBlock??''} options={[{id:'',label:sections.length?'The page, on its own':'This page'},...sections.map(x=>({id:x.id,label:x.title}))]} onSelect={v=>setAddBlock(v||null)}/></View>:null}
+   <SpaceContentPicker onCards={()=>{const into=addBlock??null;setAddBlock(undefined);setLibrary(into);}} onPick={choice=>{const b={...newBlock(addBlock??null,choice.kind,choice.data),width:choice.width,...(choice.sourceId?{sourceId:choice.sourceId}:{})};setAddBlock(undefined);if(['checklist','images','mirror','widget'].includes(choice.kind))void saveBlock(b);else setBlock(b);}}/>
   </Sheet>
  </Screen>;
 }

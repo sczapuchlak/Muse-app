@@ -1,5 +1,16 @@
 # Muse Native — recovery handoff
 
+## Spaces and Envision refinements — December 30, 2026
+
+From Stephanie's hands-on test of Muse Dev. Implemented on `feat/native-reading-surfaces`, checked in sample mode at 320 and 390 points wide; not yet on a physical iPhone. No migration, no change to saved data. Muse Beta waits for her go-ahead.
+
+- **Loose cards stand alone.** `SpaceDetail` `rootTiles()` draws each block outside a section as its own tile, as the web's `RootTiles` does. The old "Unsorted" box was only how the app drew them.
+- **One Cards choice** in + Add and in Add content. `SpaceCardLibrary` is the whole window (My Cards, Favorites, Recent, starter cards) and keeps one size on every tab.
+- **Envision nav** is the standard one-row `ModuleNav`; the My Vision / My Growth headings are gone in the app (the web still shows them).
+- **Life Atlas toolbar:** Search, Level 10, and an icon-only filter holding Year, Status and Due. It opens on the calendar year; a chosen year lasts until the app restarts.
+- **Level 10 Insights** (`Level10Insights`, maths in `lib/reflections/level10.ts`): week, month, quarter, year to date, each area, and history by year. Reads `life_ratings` only. The web has the earlier version without quarters, history or past years.
+- **Back inside Envision** (`trail.ts`, `openEnvision.ts`): sections share one route, so Envision keeps its own way back. Links between sections must use `openEnvision` (or `go`), never `router.push`. Tests: `tests/native-envision-back.test.mjs`.
+
 ## Spaces 2.0 and Envision on iPhone — December 30, 2026
 
 Branch `feat/native-reading-surfaces`. Implemented and checked in sample mode in a browser; **not yet checked on a physical iPhone**. Published to Muse Dev only. Muse Beta has the earlier Spaces safety fix, not this work; that needs Stephanie's go-ahead.
@@ -7,7 +18,7 @@ Branch `feat/native-reading-surfaces`. Implemented and checked in sample mode in
 - **Destinations:** Spaces (`/spaces`) and Sticky Notes (`/mindspace/board`) are separate, as on the web. Old `/mindspace/spaces` and `/mindspace/space/[id]` links redirect.
 - **Spaces** (`native/src/features/mindspace/`): folders (`SpaceFolders`), pages and subpages (`SpacePages`), page looks and scenes (`SpaceLook`), widgets, Project Board and mirrors (`SpaceWidgets`), section/page templates (`SpaceTemplates`), card templates with field editing (`SpaceTemplateManager`), starter cards (`SpaceCardLibrary`), tile headers (`SpaceTile`), card body parts (`SpaceCardParts`), read-only share links (`SpaceShare`).
 - **Notes** (`NoteDocument`, `NoteTableEditor`, `document.ts`): the web toolbar, H1–H3, theme colours, highlights, links, undo, and tables edited one cell at a time. `tests/native-note-editing.test.mjs` checks the result against the web editor's own schema. Merged cells can be written in, but their rows and columns can only be changed on the web.
-- **Envision:** My Vision / My Growth and Level 10 Insights; Intentions and Reflections moved out of Planner.
+- **Envision:** Level 10 Insights; Intentions and Reflections moved out of Planner.
 - **Deliberate differences:** share links open the iOS share sheet (copying needs a clipboard module, so a new build). Side-by-side tiles stack, exactly as the web does at phone width. The browser preview shows plain text inside note fields; an iPhone draws the formatting.
 - **Check on a real iPhone:** typing in formatted notes (cursor position after Return and after applying a style), VoiceOver through a board, and one share link.
 

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ItalicPlaceholderInput } from '@native/components/ItalicPlaceholderInput';
 import { ActionSheetIOS, Alert, Platform, Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
 import { router } from 'expo-router';
+import { openEnvision } from '@native/features/envision/openEnvision';
 import Svg, { Path } from 'react-native-svg';
 import { categoryInfo, type Category } from '@/lib/inner-compass/categories';
 import { blankDiscovery, LIMITS } from '@/lib/inner-compass/model';
@@ -197,7 +198,7 @@ export function useRefSources(today: string): Sources {
     };
   }, [s.discoveries, s.responses, boards, records, today]);
 }
-export const go = (href: string) => router.push(href as never);
+export const go = (href: string) => (href.startsWith('/envision') ? openEnvision(href) : router.push(href as never));
 
 /** A reference with what changed since it was chosen: "now …" or "no longer there" (RefChip). */
 export function RefChip({ r, source, onRemove, ink }: { r: Ref; source: RefSource; onRemove?: () => void; ink?: string }) {

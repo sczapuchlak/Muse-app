@@ -22,6 +22,9 @@ type ScreenProps = {
   /** Show a back chevron (stack screens). Tab roots leave it off. */
   back?: boolean;
   actions?: React.ReactNode;
+  /** Handles Back itself; return false to leave the screen as usual. */
+  onBack?: () => boolean;
+  backLabel?: string;
   /** Sits under the title row, e.g. a date stepper or segmented control. */
   toolbar?: React.ReactNode;
   children?: React.ReactNode;
@@ -38,12 +41,12 @@ type ScreenProps = {
 } & Pick<ScrollViewProps, 'keyboardShouldPersistTaps'>;
 
 /** Every Muse screen: atmosphere, a compact editorial header, one scroll. No duplicate native header. */
-export function Screen({ title, eyebrow, back, actions, toolbar, children, refreshing = false, onRefresh, scroll = true, contentGap = layout.sectionGap, keyboardShouldPersistTaps = 'handled', bare, subtitle, compactMantra,scrollViewRef }: ScreenProps) {
+export function Screen({ title, eyebrow, back, actions, toolbar, children, refreshing = false, onRefresh, scroll = true, contentGap = layout.sectionGap, keyboardShouldPersistTaps = 'handled', bare, subtitle, compactMantra,scrollViewRef, onBack, backLabel = 'Back' }: ScreenProps) {
   const insets = useSafeAreaInsets();
   const theme = skyTheme(useTheme().theme);
   const split = title.includes('\n') ? (title.split('\n', 2) as [string, string]) : null, plainTitle = title.replace(/\n/g, ' ');
   const backButton = back ? (
-    <Pressable accessibilityRole="button" accessibilityLabel="Back" hitSlop={12} onPress={() => { tap(); if (router.canGoBack()) router.back(); else router.replace('/'); }} style={{ marginLeft: -6, transform: [{ rotate: '90deg' }] }}>
+    <Pressable accessibilityRole="button" accessibilityLabel={backLabel} hitSlop={12} onPress={() => { tap(); if (onBack?.()) return; if (router.canGoBack()) router.back(); else router.replace('/'); }} style={{ marginLeft: -6, transform: [{ rotate: '90deg' }] }}>
       <Icon name="chevron" size={24} color={theme.c.navText} />
     </Pressable>
   ) : null;
