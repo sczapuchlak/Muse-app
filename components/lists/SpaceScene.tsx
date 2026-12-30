@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { artFocus, artSrc } from "@/lib/lists/art";
 
 /** A small stable number from a string, so each space keeps its own hills and sun position. */
 const hash = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
@@ -15,7 +16,12 @@ function hill(y: number, amp: number, phase: number, w = 400) {
  * for its kind. Seeded by the space id so no two are the same. Decorative; the card's words carry the meaning.
  */
 /** `wide` draws a 1200-wide panorama for full-width headers, so the details keep their size instead of zooming in. */
-export function SpaceScene({ kind, seed, wide }: { kind: string; seed: string; wide?: boolean }) {
+export function SpaceScene(props: { kind: string; seed: string; wide?: boolean }) {
+  const src = artSrc(props.kind, props.wide);
+  // eslint-disable-next-line @next/next/no-img-element -- bundled art, already sized
+  return src ? <img className="muse-scene muse-scene-art" src={src} style={{ objectPosition: `50% ${artFocus(props.kind)}%` }} alt="" loading="lazy" decoding="async" /> : <DrawnScene {...props} />;
+}
+function DrawnScene({ kind, seed, wide }: { kind: string; seed: string; wide?: boolean }) {
   const id = useId().replace(/:/g, ""), h = hash(seed), w = wide ? 1200 : 400, sunX = (70 + (h % 260)) * (wide ? 2.6 : 1), sunY = 30 + (h >> 4) % 14, p = (h >> 8) % 2;
   const copies = wide ? [0, 800] : [0];
   return <svg className="muse-scene" data-kind={kind} viewBox={`0 0 ${w} 120`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">

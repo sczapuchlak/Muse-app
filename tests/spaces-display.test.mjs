@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {load} from './helpers.mjs';
+const {displayFor,standing,standingSections,pagesHeading,pageCountLabel}=load('lib/lists/display'),{starters}=load('lib/lists/model'),{buildStarter}=load('lib/lists/starterBuild'),{artForName,artSrc}=load('lib/lists/art');
+import {existsSync} from 'node:fs';
+const list=(o={})=>({title:'x',itemGroup:'section',itemSort:'manual',tableView:false,fields:[],...o}),item=(o={})=>({id:'i',sectionId:null,schedule:null,dueDate:null,...o}),repeat={rule:{freq:'weekly',interval:1}};
+const ids=x=>x.map(o=>o.id).join();
+test('a page without checklist items only offers My order, whatever was saved',()=>{const d=displayFor(list({itemGroup:'frequency',itemSort:'frequency'}),[]);assert.deepEqual([d.group,d.sort,ids(d.groups),ids(d.sorts)],['section','manual','section','manual']);});
+test('choices follow what the items have',()=>{const plain=displayFor(list(),[item(),item()]);assert.equal(ids(plain.groups),'section,none');assert.equal(ids(plain.sorts),'manual,name');
+ const due=displayFor(list(),[item({dueDate:'2027-01-01'}),item()]);assert.equal(ids(due.sorts),'manual,due,name');const rep=displayFor(list({itemGroup:'frequency'}),[item({schedule:repeat}),item()]);assert.equal(rep.group,'frequency');assert.equal(ids(rep.groups),'section,frequency,none');});
+test('a table only takes over when there are items',()=>{assert.equal(displayFor(list({tableView:true,fields:[{}]}),[]).table,false);assert.equal(displayFor(list({tableView:true,fields:[{}]}),[item()]).table,true);});
+test('regrouping keeps every card, note and photo, and every section that holds one or nothing',()=>{const b=['checklist','note','card','images','widget','mirror','link','heading'].map((kind,i)=>({id:kind,kind,sectionId:i===1?'s1':null}));assert.equal(standing(b).length,7);
+ assert.equal(ids(standingSections([{id:'s1'},{id:'s2'},{id:'s3'}],b,[item({sectionId:'s1'}),item({sectionId:'s2'})])),'s1,s3');});
+test('the pages heading: hers, then the word pages share, then Pages',()=>{const p=(...t)=>t.map(title=>({title}));assert.equal(pagesHeading({title:'A',pagesTitle:' Our circle '},p('x')),'Our circle');assert.equal(pagesHeading({title:'A'},p('December Gathering','January Gathering')),'Gatherings');assert.equal(pagesHeading({title:'A'},p('Cozy story','Winter story')),'Stories');assert.equal(pagesHeading({title:'The Coven'},p('Friday the 13th')),'Gatherings');assert.equal(pagesHeading({title:'A'},p('Lisbon','Budget')),'Pages');assert.equal(pageCountLabel(1),'1 page');});
+test('starter covers exist, and only new spaces get them',()=>{for(const s of starters.filter(x=>x.scene))for(const w of[true,false])assert.ok(existsSync('public'+artSrc(s.scene,w)),s.scene);
+ for(const[id,scene]of[['coven','coven'],['makeover','apartment'],['trip','voyage'],['year-ahead','year-ahead']])assert.equal(buildStarter({starterId:id,today:'2026-12-30',position:0,blocks:true,pages:true}).list.scene,scene);
+ assert.equal(artForName('The Coven'),'coven');assert.equal(artForName('Japan'),null);});
+test('The Coven starter opens with a gathering page',()=>{const b=buildStarter({starterId:'coven',today:'2026-12-30',position:0,blocks:true,pages:true});assert.equal(b.pages.length,1);assert.ok(b.blocks.some(x=>x.pageId===b.pages[0].id));assert.ok(!buildStarter({starterId:'coven',today:'2026-12-30',position:0,blocks:true,pages:false}).pages);});

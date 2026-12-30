@@ -1,0 +1,215 @@
+/* Spaces, the compact shell (Dec 30): library tiles, headers, the page selector, page tiles and the toolbar. Shared by
+   every space, page, folder and shared link. Theme tokens only; each space brings its own picture and colours. */
+
+/* The theme's gradient as a hairline ring. */
+.muse-ring{position:relative;isolation:isolate}
+.muse-ring::after{content:"";position:absolute;z-index:3;inset:0;padding:1.5px;border-radius:inherit;background:var(--tone-card-border,var(--muse-edge-gradient));pointer-events:none;
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+
+/* Drawn scenes take the space's own two colours. */
+.muse-space-head-art,.muse-lib-art,.muse-lib-stack,.muse-space-start-art{--a:var(--list-accent,var(--accent-primary));--b:var(--list-accent-2,color-mix(in srgb,var(--a) 40%,var(--accent-secondary)))}
+
+/* ── Header ── */
+.muse-space-head{--ink:var(--foreground);--ink-soft:var(--text-muted);display:flex;align-items:flex-end;gap:14px;min-width:0;min-height:84px;padding:16px 18px;border-radius:22px;overflow:hidden;color:var(--ink);
+ background:color-mix(in srgb,var(--glass-background) 78%,var(--background))}
+.muse-space-head:not([data-art]){align-items:center}
+.muse-space-head[data-art]{--ink:#fff;--ink-soft:rgb(255 255 255/.84);min-height:clamp(136px,17vw,204px)}
+.muse-space-head-art{position:absolute;z-index:-1;inset:0;border-radius:inherit;overflow:hidden}
+.muse-space-head-art>*{position:absolute;inset:0;display:block}
+.muse-space-head-art :is(img,svg){display:block;width:100%;height:100%;object-fit:cover;object-position:50% var(--focus,42%)}
+.muse-space-head-art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgb(10 5 16/.06) 20%,rgb(10 5 16/.72)),linear-gradient(90deg,rgb(10 5 16/.42),transparent 72%)}
+.muse-space-head .muse-list-icon{position:relative;flex:none}
+.muse-space-head :is(.muse-list-icon .muse-emoji-trigger,.muse-space-head-badge):not(#\#){display:grid;place-items:center;width:60px;height:60px;min-width:60px;min-height:60px;padding:0;border:1.5px solid color-mix(in srgb,var(--ink) 34%,transparent);border-radius:17px;color:var(--ink);font-size:1.9rem;line-height:1;box-shadow:none;
+ background:color-mix(in srgb,var(--list-accent,var(--accent-primary)) 16%,var(--surface-control))}
+.muse-space-head[data-art] :is(.muse-list-icon .muse-emoji-trigger,.muse-space-head-badge):not(#\#){background:rgb(16 9 22/.52);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+/* Clearing the icon lives in the ⋯ menu, so nothing sits on the art. */
+.muse-space-head .muse-list-icon .muse-emoji-clear:not(#\#){display:none}
+.muse-space-head .muse-list-icon .muse-emoji-trigger :is(.muse-emoji-glyph,img){max-width:38px;max-height:38px;font-size:1.9rem}
+.muse-space-head-text{display:grid;justify-items:start;gap:3px;flex:1;min-width:0;padding-right:44px}
+.muse-space .muse-space-head .muse-list-title:not(#\#){max-width:100%;margin:0;color:var(--ink);font:italic var(--type-display-weight,500) clamp(1.65rem,3.4vw,2.35rem)/1.12 var(--font-editorial);text-align:left;overflow-wrap:anywhere}
+.muse-space .muse-space-head .muse-list-desc:not(#\#){max-width:100%;margin:0;color:var(--ink-soft);font-size:.92rem;line-height:1.35;text-align:left;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.muse-space .muse-space-head input:is(.muse-list-title,.muse-list-desc):not(#\#){display:block;width:100%;background:rgb(16 9 22/.5);color:#fff}
+.muse-space-head[data-art] :is(.muse-list-title,.muse-list-desc){text-shadow:0 1px 12px rgb(10 5 16/.6)}
+.muse-space-head .muse-space-chips{margin:4px 0 0}
+.muse-space-head[data-art] .muse-space-chips>span:not(#\#){background:rgb(16 9 22/.5);color:#fff}
+.muse-space-head-actions{position:absolute;z-index:4;top:10px;right:10px}
+.muse-space-head-more{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:14px;background:transparent;color:var(--ink);cursor:pointer}
+.muse-space-head-more:hover{background:color-mix(in srgb,var(--ink) 14%,transparent)}
+.muse-space-head-more:focus-visible{outline:2px solid var(--focus-ring);outline-offset:-3px}
+.muse-space-head[data-art] .muse-space-head-more svg{filter:drop-shadow(0 1px 4px rgb(10 5 16/.8))}
+.muse-space-head-progress{position:absolute;z-index:2;inset:auto 0 0;height:4px;background:color-mix(in srgb,var(--ink) 18%,transparent)}
+.muse-space-head-progress>span{display:block;height:100%;background:var(--list-gradient,linear-gradient(90deg,var(--list-accent,var(--accent-primary)),var(--accent-secondary)))}
+.muse-lists .muse-space{display:grid;gap:12px}
+
+/* ── Page tiles ── */
+.muse-space-pages{display:grid;gap:12px;min-width:0}
+.muse-space-pages>header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.muse-space-pages .muse-space-pages-title:not(#\#){flex:1;min-width:0;margin:0;color:var(--foreground);font:italic 500 1.5rem/1.2 var(--font-editorial);text-align:left}
+.muse-space-pages>header>.muse-search{flex:1 0 100%}
+.muse-page-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:0;padding:0;list-style:none}
+.muse-page-tiles>li{display:grid;min-width:0}
+.muse-page-tile{display:flex;align-items:center;gap:12px;width:100%;min-width:0;min-height:86px;padding:13px;border:0;border-radius:18px;color:var(--foreground);font:inherit;text-align:left;cursor:pointer;transition:transform .16s,box-shadow .16s;
+ background:color-mix(in srgb,color-mix(in srgb,var(--glass-background) 78%,var(--background)) 88%,var(--tone-soft))}
+.muse-page-tile:hover{transform:translateY(-1px);box-shadow:0 12px 26px -20px var(--tone-soft)}
+.muse-page-tile:focus-visible,.muse-lib-open:focus-visible,.muse-lib-folder>button:focus-visible,.muse-lib-new button:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+.muse-page-tile-art{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:13px;overflow:hidden;background:var(--tone);color:#fff;font-size:1.5rem;line-height:1}
+.muse-page-tile-art[data-photo]>span,.muse-page-tile-art[data-photo] img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% var(--focus,50%)}
+.muse-page-tile-text{display:grid;gap:3px;min-width:0;flex:1}
+.muse-page-tile-text b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:break-word;font:500 1.06rem/1.22 var(--font-editorial)}
+.muse-page-tile-text small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:var(--text-muted);font-size:.8rem;line-height:1.3}
+.muse-page-tile-go{display:grid;transform:rotate(-90deg);color:var(--text-muted)}
+.muse-page-tiles[data-view=list]{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:8px}
+.muse-page-tiles[data-view=list] .muse-page-tile{min-height:54px;padding:7px 14px 7px 8px;border-radius:15px}
+.muse-page-tiles[data-view=list] .muse-page-tile-art{width:38px;height:38px;border-radius:11px;font-size:1.25rem}
+.muse-page-tiles[data-view=list] :is(b,small){-webkit-line-clamp:1}
+.muse-page-tiles[data-view=compact]{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.muse-page-tiles[data-view=compact] .muse-page-tile{flex-direction:column;justify-content:center;gap:6px;min-height:82px;padding:10px 7px;border-radius:15px;text-align:center}
+.muse-page-tiles[data-view=compact] .muse-page-tile-art{width:32px;height:32px;border-radius:10px;font-size:1.1rem}
+.muse-page-tiles[data-view=compact] .muse-page-tile-text{flex:none;width:100%}
+.muse-page-tiles[data-view=compact] b{-webkit-line-clamp:2;font:600 .78rem/1.25 var(--font-ui)}
+
+/* ── View switch ── */
+.muse-view-switch{display:inline-flex;flex:none;align-items:center;gap:2px;padding:3px;border:1px solid var(--glass-border);border-radius:14px;background:color-mix(in srgb,var(--glass-background) 78%,var(--background))}
+.muse-view-switch button:not(#\#){display:grid;place-items:center;width:38px;height:36px;min-width:0;min-height:0;padding:0;border:1.5px solid transparent;border-radius:11px;background:transparent;box-shadow:none;color:var(--text-muted);cursor:pointer}
+.muse-view-switch button::before{content:none}
+.muse-view-switch button:hover{color:var(--foreground)}
+.muse-view-switch button[aria-pressed=true]:not(#\#){border-color:var(--selected-border);background:var(--selected-background);color:var(--selected-text,var(--foreground))}
+.muse-view-switch button:focus-visible{outline:2px solid var(--focus-ring);outline-offset:1px}
+
+/* ── Toolbar: one wide + Add, one small display button ── */
+.muse-space .muse-list-viewbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:10px}
+.muse-space .muse-list-viewbar>.muse-list-views{flex:1 0 100%}
+.muse-space .muse-space-addmenu:not(#\#){flex:1 1 0;display:inline-flex;align-items:center;justify-content:center;gap:8px;max-width:420px;min-height:46px;margin:0;border-radius:15px;font-size:1rem;font-weight:650}
+.muse-space .muse-space-displaybtn:not(#\#){flex:none;display:grid;place-items:center;width:46px;height:46px;min-width:46px;min-height:46px;padding:0;border-radius:15px}
+.muse-space-displaybtn[data-active]::after{content:"";position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--accent-primary)}
+.muse-display-menu{display:grid;gap:12px}
+.muse-display-menu .small-label{margin:0}
+.muse-display-group{display:grid;gap:2px}
+.muse-display-group>.editor-label{margin:0 0 4px}
+.muse-display-group .muse-segmented:not(#\#){display:flex;flex-wrap:wrap;gap:6px;padding:0;border:0;background:none;overflow:visible}
+.muse-display-group .muse-segmented>button:not(#\#){flex:0 0 auto;min-height:40px;padding:8px 14px;border-color:var(--glass-border)}
+.muse-display-group .muse-segmented>button[aria-pressed=true]:not(#\#){border-color:var(--selected-border)}
+
+/* ── The one invitation on an empty page ── */
+.muse-space-invite{grid-column:1/-1;display:grid;justify-items:center;gap:6px;padding:22px 18px 20px;border:1.5px dashed var(--glass-border);border-radius:20px;text-align:center;background:color-mix(in srgb,var(--glass-background) 60%,transparent)}
+.muse-space-invite>svg{color:var(--text-muted)}
+.muse-space-invite h3{margin:4px 0 0;font:italic 500 1.4rem/1.2 var(--font-editorial)}
+.muse-space-invite p{margin:0 0 8px;color:var(--text-muted);font-size:.92rem}
+
+/* ── Library ── */
+.muse-lib-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px}
+.muse-lib-tabs{display:flex;min-width:0;border-bottom:1px solid var(--divider,var(--glass-border))}
+.muse-lib-tabs button{position:relative;display:inline-flex;align-items:baseline;gap:6px;min-height:44px;padding:12px 14px;border:0;background:none;color:var(--text-muted);font:600 .92rem/1.2 var(--font-ui);white-space:nowrap;cursor:pointer}
+.muse-lib-tabs small{font-size:.86rem;font-weight:500;opacity:.8}
+.muse-lib-tabs button:hover{color:var(--foreground)}
+.muse-lib-tabs button[aria-pressed=true]{color:var(--foreground)}
+.muse-lib-tabs button[aria-pressed=true]::after{content:"";position:absolute;inset:auto 0 -2px;height:3px;border-radius:3px;background:var(--accent-primary)}
+.muse-lib-tabs button:focus-visible{outline:2px solid var(--focus-ring);outline-offset:-3px;border-radius:10px}
+.muse-lib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(216px,1fr));gap:14px;margin:0;padding:0;list-style:none}
+.muse-lib-tile{min-width:0;border-radius:20px;overflow:hidden;background:color-mix(in srgb,var(--glass-background) 78%,var(--background));transition:transform .18s,box-shadow .18s}
+.muse-lib-tile:hover{transform:translateY(-2px);box-shadow:0 16px 30px -22px var(--list-accent,var(--accent-primary))}
+.muse-lib-open{position:relative;display:grid;grid-template-rows:auto 1fr;width:100%;height:100%;padding:0;border:0;border-radius:inherit;background:none;color:var(--foreground);font:inherit;text-align:left;cursor:pointer}
+.muse-lib-art{position:relative;display:block;aspect-ratio:2.3;overflow:hidden}
+.muse-lib-art>*{position:absolute;inset:0;display:block}
+.muse-lib-art :is(img,svg){display:block;width:100%;height:100%;object-fit:cover;object-position:50% var(--focus,50%)}
+.muse-lib-art::after{content:"";position:absolute;inset:50% 0 0;background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--glass-background) 78%,var(--background)))}
+.muse-lib-art::before{content:"";position:absolute;z-index:1;top:0;right:0;width:90px;height:60px;background:radial-gradient(circle at 100% 0,rgb(10 5 16/.5),transparent 70%)}
+.muse-lib-icon{display:grid;place-items:center;overflow:hidden;width:40px;height:40px;border-radius:12px;font-size:1.3rem;line-height:1;color:var(--list-accent,var(--accent-primary));background:color-mix(in srgb,var(--background) 86%,var(--list-accent,var(--accent-primary)));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--list-accent,var(--accent-primary)) 70%,transparent)}
+.muse-lib-text{display:grid;align-content:start;gap:3px;min-width:0}
+.muse-lib-text strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:break-word;font:italic 500 1.2rem/1.2 var(--font-editorial)}
+.muse-lib-text small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-muted);font-size:.84rem;line-height:1.35}
+.muse-lib-more{position:absolute;z-index:4;top:2px;right:2px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:14px;background:none;color:#fff;cursor:pointer}
+.muse-lib-more svg{filter:drop-shadow(0 1px 4px rgb(10 5 16/.9))}
+.muse-lib-more:hover{background:rgb(10 5 16/.3)}
+.muse-lib-more:focus-visible{outline:2px solid var(--focus-ring);outline-offset:-3px}
+.muse-lib-pin{position:absolute;top:10px;left:10px;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:rgb(16 9 22/.55);color:#fff}
+.muse-lib-grid[data-view=grid] .muse-lib-icon{position:absolute;z-index:2;left:12px;top:0;margin-top:calc(100%/2.3 - 28px)}
+.muse-lib-grid[data-view=grid] .muse-lib-open>.muse-lib-text{padding:19px 13px 14px}
+.muse-lib-folder>button,.muse-lib-new{display:grid;align-content:center;justify-items:center;gap:12px;box-sizing:border-box;width:100%;height:100%;min-height:150px;padding:16px 12px;border:1.5px dashed color-mix(in srgb,var(--list-accent,var(--accent-primary)) 55%,var(--glass-border));border-radius:20px;background:color-mix(in srgb,var(--glass-background) 62%,transparent);color:var(--foreground);font:inherit;text-align:center;cursor:pointer}
+.muse-lib-folder[data-drop]>button{border-color:var(--selected-border);background:var(--selected-background)}
+.muse-lib-folder .muse-lib-text{width:100%}
+.muse-lib-folder .muse-lib-text strong{font:600 1.05rem/1.25 var(--font-ui)}
+.muse-lib-stack{--a:var(--list-accent,var(--accent-primary));--b:var(--list-accent-2,color-mix(in srgb,var(--a) 40%,var(--accent-secondary)));position:relative;width:56px;height:42px;margin:8px 14px 0 0}
+.muse-lib-stack>i{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;border-radius:12px;font-style:normal;font-size:1.3rem;background:linear-gradient(135deg,var(--a),var(--b))}
+.muse-lib-stack>i:nth-child(1){transform:translate(14px,-8px) rotate(9deg);opacity:.4}
+.muse-lib-stack>i:nth-child(2){transform:translate(7px,-4px) rotate(5deg);opacity:.65}
+.muse-lib-stack>i>*{position:absolute;inset:0;display:grid;place-items:center}
+.muse-lib-stack :is(.muse-look-photo,.muse-look-scene) :is(img,svg){width:100%;height:100%;object-fit:cover}
+.muse-lib-new{gap:8px;cursor:default}
+.muse-lib-new button{display:grid;justify-items:center;gap:8px;padding:8px 14px;border:0;border-radius:12px;background:none;color:var(--foreground);font:600 .98rem/1.2 var(--font-ui);cursor:pointer}
+.muse-lib-new .muse-lib-new-folder{display:inline-flex;align-items:center;gap:6px;min-height:36px;color:var(--text-muted);font-size:.84rem}
+.muse-lib-new button:hover{background:var(--surface-hover)}
+.muse-lib-new input{width:100%;min-width:0;min-height:40px}
+/* List: readable rows. */
+.muse-lib-grid[data-view=list]{grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:8px}
+.muse-lib-grid[data-view=list] .muse-lib-open{grid-template:auto/72px minmax(0,1fr);align-items:center;gap:12px;min-height:60px;padding:6px 50px 6px 6px}
+.muse-lib-grid[data-view=list] .muse-lib-art{aspect-ratio:auto;height:50px;border-radius:14px;grid-area:1/1}
+.muse-lib-grid[data-view=list] :is(.muse-lib-art::before,.muse-lib-art::after){content:none}
+.muse-lib-grid[data-view=list] .muse-lib-icon{grid-area:1/1;justify-self:center;width:32px;height:32px;border-radius:10px;font-size:1.05rem;z-index:1}
+.muse-lib-grid[data-view=list] .muse-lib-tile{border-radius:18px}
+.muse-lib-grid[data-view=list] .muse-lib-text strong{-webkit-line-clamp:1;font-size:1.1rem}
+.muse-lib-grid:is([data-view=list],[data-view=compact]) .muse-lib-more{color:var(--text-muted)}
+.muse-lib-grid:is([data-view=list],[data-view=compact]) .muse-lib-more svg{filter:none}
+.muse-lib-grid[data-view=list] .muse-lib-more{top:8px;right:4px}
+.muse-lib-grid[data-view=list] .muse-lib-pin{top:4px;left:4px;width:20px;height:20px;z-index:2}
+.muse-lib-grid[data-view=list] .muse-lib-folder>button{grid-template-columns:72px minmax(0,1fr);justify-items:start;gap:12px;min-height:62px;padding:6px 12px 6px 6px;text-align:left}
+.muse-lib-grid[data-view=list] .muse-lib-stack{justify-self:center;width:38px;height:28px;margin:6px 8px 0 0}
+.muse-lib-grid[data-view=list] .muse-lib-stack>i{border-radius:8px;font-size:1rem}
+.muse-lib-grid[data-view=list] .muse-lib-new{grid-auto-flow:column;justify-content:center;min-height:60px;padding:6px}
+.muse-lib-grid[data-view=list] .muse-lib-new-space{grid-auto-flow:column;align-items:center}
+/* Compact: small tiles for a full library. */
+.muse-lib-grid[data-view=compact]{grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:8px}
+.muse-lib-grid[data-view=compact] .muse-lib-tile{border-radius:16px}
+.muse-lib-grid[data-view=compact] .muse-lib-open{display:grid;grid-template-rows:auto auto;align-content:start;justify-items:center;gap:7px;min-height:104px;padding:16px 8px 10px;text-align:center}
+.muse-lib-grid[data-view=compact] .muse-lib-art{position:absolute;inset:0 0 auto;height:42px;aspect-ratio:auto;border-radius:16px 16px 0 0}
+.muse-lib-grid[data-view=compact] .muse-lib-icon{position:relative;z-index:1}
+.muse-lib-grid[data-view=compact] .muse-lib-text strong{font:600 .8rem/1.25 var(--font-ui)}
+.muse-lib-grid[data-view=compact] .muse-lib-tile small{display:none}
+.muse-lib-grid[data-view=compact] .muse-lib-tile .muse-lib-more{width:36px;height:36px;color:#fff}
+.muse-lib-grid[data-view=compact] .muse-lib-pin{top:6px;left:6px;width:20px;height:20px}
+.muse-lib-grid[data-view=compact] :is(.muse-lib-folder>button,.muse-lib-new){min-height:104px;gap:6px;padding:8px}
+.muse-lib-grid[data-view=compact] .muse-lib-folder strong{font-size:.8rem}
+.muse-lib-grid[data-view=compact] .muse-lib-folder small{font-size:.72rem}
+.muse-lib-grid[data-view=compact] .muse-lib-stack{width:36px;height:27px}
+.muse-lib-grid[data-view=compact] .muse-lib-stack>i{border-radius:8px;font-size:1rem}
+.muse-lib-grid[data-view=compact] .muse-lib-new button{padding:4px;font-size:.8rem}
+
+/* ── New space: pictures on the starters, actions always in reach ── */
+.muse-modal#lists-new .muse-new-space:not(#\#){display:flex;flex-direction:column;gap:0;min-height:0;max-height:calc(85dvh - 96px)}
+.muse-new-space-body{display:grid;align-content:start;gap:10px;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px 4px 12px 2px}
+.muse-modal#lists-new .muse-start-tiles:not(#\#){max-height:none;overflow:visible;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.muse-modal#lists-new .muse-new-space>.muse-lists-modal-actions{flex:none;margin:0;padding-top:12px;border-top:1px solid var(--divider,var(--glass-border))}
+.muse-lists-start.muse-start-tile:not(#\#){display:flex;flex-direction:column;align-items:stretch;gap:0;min-height:0;padding:0;overflow:hidden}
+.muse-start-tile>.muse-space-start-art{position:relative;display:block;flex:none;aspect-ratio:2.5;overflow:hidden}
+.muse-start-tile .muse-space-start-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.muse-lists-start.muse-start-tile>span:last-child:not(#\#){padding:11px 13px 13px}
+
+/* ── Phones ── */
+@container muse-content (max-width:640px){
+ .muse-space-head{padding:13px 14px;gap:12px;border-radius:20px}
+ .muse-space-head[data-art]{min-height:134px}
+ .muse-space-head :is(.muse-list-icon .muse-emoji-trigger,.muse-space-head-badge):not(#\#){width:52px;height:52px;min-width:52px;min-height:52px;border-radius:15px;font-size:1.65rem}
+ .muse-space .muse-space-head .muse-list-title:not(#\#){font-size:1.6rem}
+ .muse-space .muse-space-head .muse-list-desc:not(#\#){font-size:.86rem}
+ .muse-space-head[data-art] .muse-space-head-text{padding-right:0}
+ .muse-page-tiles[data-view=grid]{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .muse-page-tiles[data-view=grid] .muse-page-tile{gap:10px;min-height:82px;padding:11px}
+ .muse-page-tiles[data-view=grid] .muse-page-tile-art{width:38px;height:38px;font-size:1.3rem}
+ .muse-page-tiles[data-view=grid] b{font-size:1rem}
+ .muse-page-tiles[data-view=compact]{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .muse-lib-grid[data-view=grid]{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .muse-lib-grid[data-view=compact]{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .muse-lib-text strong{font-size:1.1rem}
+ .muse-lib-bar{flex-wrap:nowrap;gap:8px}
+ .muse-lib-bar .muse-view-switch>button[aria-label=Compact]:not([aria-pressed=true]):not(#\#):not(#\#){display:none}
+ .muse-lists .muse-lists-archive:not(#\#):not(#\#):not(#\#){padding:0;border:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+ .muse-lists .muse-lists-archive:not(#\#):not(#\#):not(#\#)::before,.muse-lists .muse-lists-archive:not(#\#):not(#\#):not(#\#)::after{content:none}
+ .muse-lib-tabs{flex:0 1 auto;overflow-x:auto;scrollbar-width:none}
+ .muse-lib-tabs button{padding:12px 7px;font-size:.84rem;gap:4px}
+ .muse-lib-bar .muse-view-switch button:not(#\#){width:33px}
+ .muse-space .muse-space-addmenu:not(#\#){max-width:none}
+ .muse-display-columns{display:none}
+}
+@media (max-width:640px){.muse-display-columns{display:none}.muse-modal#lists-new .muse-start-tiles:not(#\#){grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){.muse-page-tile,.muse-lib-tile{transition:none}.muse-page-tile:hover,.muse-lib-tile:hover{transform:none}}
+.muse-space-tile,.muse-space-main>*{min-width:0}

@@ -1164,7 +1164,9 @@ The full approved design is [SPACES_2_ENVISION_PROPOSAL](SPACES_2_ENVISION_PROPO
 - **Envision has two groups:** My Vision (Aspirations, Visions, Bucket List) and My Growth (Intentions, Reflections). Intentions and Reflections moved whole: same records, layouts and settings. `/planner?view=intentions` and `?view=reflections` redirect with their period and date.
 - **Planner is Tasks | Agenda.**
 - **Inner Compass is hidden, not removed.** It and its invitations leave navigation; its records, addresses and existing links keep working.
-- **Level 10 Insights** sits in the Life Atlas and is calculated from Reflections ratings. A missing rating is a gap, never a zero.
+- **On web and iPhone (Stephanie, Dec 30, 2026):** the two groups have no visible headings; all five sections share the standard one-row nav. Life Atlas opens on the calendar year, and years live in the filter menu, never as chips.
+- **Loose cards in a Space are never wrapped in an "Unsorted" container.** Named sections are only for content that belongs together.
+- **Level 10 Insights** sits in the Life Atlas and is calculated from Reflections ratings. It shows weeks, months, quarters, year to date, every area and past ratings. A missing rating is a gap, never a zero.
 
 ## Stream is hidden for now — approved by Stephanie, December 2026
 

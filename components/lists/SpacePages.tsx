@@ -5,15 +5,21 @@
  * on phones; breadcrumbs always lead back up. Every page has the same tools as the main page.
  */
 import { SavePieceTemplate } from "./SpacePieceTemplates";
-import { useMemo, useRef, useState, type DragEvent } from "react";
-import { canMovePage, pageDepth, pageTrail, pageTree, PAGE_DEPTH, type MuseList, type SpaceFolder, type SpacePage } from "@/lib/lists/model";
+import { useMemo, useRef, useState, type CSSProperties, type DragEvent } from "react";
+import { canMovePage, pageDepth, pageTrail, pageTree, PAGE_DEPTH, type ListAccent, type MuseList, type PageView, type SpaceFolder, type SpacePage } from "@/lib/lists/model";
 import { EmojiButton, EmojiGlyph } from "../EmojiPicker";
 import { GlassPopover } from "../GlassPopover";
 import { MuseIcon } from "../MuseIcon";
 import { MuseModal } from "../MuseModal";
 import { InlineText } from "./InlineText";
-import { SpaceScene } from "./SpaceScene";
-import { addPage, deletePage, duplicatePage, movePage, movePageBy, pageDeletion, updateList, updatePage } from "./ListsStore";
+import { MusePaintPicker } from "../MusePaintPicker";
+import { accentCss } from "@/lib/appearance-values";
+import { paintCss } from "./cardLook";
+import { useSpacePalette } from "./useSpacePalette";
+import { SpaceImg, usePhotoUpload } from "./SpaceMedia";
+import { pageCountLabel, pagesHeading } from "@/lib/lists/display";
+import { SpaceHead, ViewSwitch } from "./SpaceHead";
+import { releaseImages, addPage, deletePage, duplicatePage, movePage, movePageBy, pageDeletion, updateList, updatePage } from "./ListsStore";
 
 export const homeTitle = (list: MuseList) => list.homeTitle?.trim() || "Overview";
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
@@ -33,8 +39,9 @@ export function SpaceCrumbs({ list, folder, pages, pageId, onLibrary, onFolder, 
 type Drop = { id: string; where: "before" | "after" | "inside" } | null;
 
 /** The page tree: the main page, then every page in order. Drag to reorder or nest; each page's menu does the same without dragging. */
-export function PageTree({ list, pages, pageId, onPage, readOnly, homeless }: { list: MuseList; pages: SpacePage[]; pageId: string | null; onPage: (id: string | null) => void; /** Shared pages: browse only. */ readOnly?: boolean; /** The link opens one page, so there is no main page to list. */ homeless?: boolean }) {
-  const rows = useMemo(() => pageTree(pages, list.id), [pages, list.id]);
+export function PageTree({ list, pages, pageId, onPage: openPage, readOnly, homeless }: { list: MuseList; pages: SpacePage[]; pageId: string | null; onPage: (id: string | null) => void; /** Shared pages: browse only. */ readOnly?: boolean; /** The link opens one page, so there is no main page to list. */ homeless?: boolean }) {
+  const rows = useMemo(() => pageTree(pages, list.id), [pages, list.id]), [fold, setFold] = useState(false);
+  const onPage = (id: string | null) => { setFold(false); openPage(id); };
   const [closed, setClosed] = useState<Set<string>>(new Set()), [drag, setDrag] = useState<string | null>(null), [drop, setDrop] = useState<Drop>(null), [renaming, setRenaming] = useState<string | null>(null);
   const hasKids = (id: string) => pages.some((p) => p.parentId === id);
   const hidden = (p: SpacePage): boolean => { let cur = p.parentId; while (cur) { if (closed.has(cur)) return true; cur = pages.find((x) => x.id === cur)?.parentId ?? null; } return false; };
@@ -77,9 +84,9 @@ export function PageTree({ list, pages, pageId, onPage, readOnly, homeless }: { 
   </div>;
   return <aside className="muse-space-tree" aria-label="Pages">
     <p className="muse-kicker muse-space-tree-kicker">{list.title}</p>
-    {/* Phones: the tree folds into one button that says where you are. */}
-    <details className="muse-space-tree-fold">
-      <summary><MuseIcon name="layers" size={14} /><span>Pages · {rows.length + (homeless ? 0 : 1)}</span><b>{current ? current.title : homeTitle(list)}</b><MuseIcon name="chevron" size={12} /></summary>
+    {/* Phones: one compact selector that says where you are and opens the whole tree. */}
+    <details className="muse-space-tree-fold" open={fold} onToggle={(e) => setFold(e.currentTarget.open)}>
+      <summary aria-label={`${current ? current.title : homeTitle(list)}, ${pageCountLabel(rows.length)}. Choose a page`}><MuseIcon name="layers" size={18} /><b>{current ? current.title : homeTitle(list)}</b><MuseIcon name="chevron" size={14} /><span>{pageCountLabel(rows.length)}</span></summary>
       {tree}
     </details>
     <div className="muse-space-tree-wide">{tree}</div>
@@ -88,23 +95,20 @@ export function PageTree({ list, pages, pageId, onPage, readOnly, homeless }: { 
 
 /** A page's own header: icon, name, a line about it, and its options. */
 export function PageHero({ list, pages, page, onPage, today, onShare }: { onShare?: () => void; list: MuseList; pages: SpacePage[]; page: SpacePage; onPage: (id: string | null) => void; today: string }) {
-  const [menu, setMenu] = useState(false), [renaming, setRenaming] = useState(false), [moving, setMoving] = useState(false), [confirm, setConfirm] = useState(false), [savingTpl, setSavingTpl] = useState(false), more = useRef<HTMLButtonElement>(null);
-  const depth = pageDepth(pages, page.id), kids = pages.filter((p) => p.parentId === page.id).length, sibs = pages.filter((p) => p.parentId === page.parentId).sort((a, b) => a.position - b.position), at = sibs.findIndex((p) => p.id === page.id);
+  const [menu, setMenu] = useState(false), [renaming, setRenaming] = useState(false), [moving, setMoving] = useState(false), [confirm, setConfirm] = useState(false), [savingTpl, setSavingTpl] = useState(false), [looking, setLooking] = useState(false), more = useRef<HTMLButtonElement>(null);
+  const depth = pageDepth(pages, page.id), sibs = pages.filter((p) => p.parentId === page.parentId).sort((a, b) => a.position - b.position), at = sibs.findIndex((p) => p.id === page.id);
   const act = (fn: () => unknown) => { setMenu(false); void fn(); };
-  return <div className="muse-list-hero muse-page-hero">
-    <header className="muse-list-head">
-      <div className="muse-list-icon" data-empty={!page.icon || undefined}><EmojiButton value={page.icon} onChange={(icon) => void updatePage(page.id, { icon })} label="Page icon" /></div>
-      <div className="muse-list-titles">
-        <InlineText className="muse-list-title" value={page.title} max={120} label="Page name" editing={renaming} onDone={() => setRenaming(false)} onSave={(title) => updatePage(page.id, { title: title || "Untitled page" })} />
-        <InlineText className="muse-list-desc" value={page.description ?? ""} max={500} label="Page description" placeholder="Add a line about this page" onSave={(d) => updatePage(page.id, { description: d || null })} />
-        <p className="small-label muse-list-meta">Page in {list.title}{kids ? ` · ${plural(kids, "subpage")}` : ""}</p>
-      </div>
-      <button ref={more} type="button" className="muse-button muse-lists-icon" aria-label={`Options for ${page.title}`} aria-haspopup="dialog" aria-expanded={menu} onClick={() => setMenu(true)}><MuseIcon name="more" size={16} /></button>
-    </header>
+  return <SpaceHead className="muse-page-hero" art={page.cover ? <span className="muse-look-photo" style={{ "--focus": `${page.cover.focus}%` } as CSSProperties}><SpaceImg image={page.cover.image} alt="" /></span> : null}
+    icon={<div className="muse-list-icon" data-empty={!page.icon || undefined}><EmojiButton value={page.icon} onChange={(icon) => void updatePage(page.id, { icon })} label="Page icon" /></div>}
+    title={<InlineText className="muse-list-title" value={page.title} max={120} label="Page name" editing={renaming} onDone={() => setRenaming(false)} onSave={(title) => updatePage(page.id, { title: title || "Untitled page" })} />}
+    description={<InlineText className="muse-list-desc" value={page.description ?? ""} max={500} label="Page description" placeholder="Add a date or a line about this page" onSave={(d) => updatePage(page.id, { description: d || null })} />}
+    actions={<button ref={more} type="button" className="muse-space-head-more" aria-label={`Options for ${page.title}`} aria-haspopup="dialog" aria-expanded={menu} onClick={() => setMenu(true)}><MuseIcon name="more" size={18} /></button>}>
     <GlassPopover id={`page-menu-${page.id}`} label={`Options for ${page.title}`} open={menu} anchorRef={more} onClose={() => setMenu(false)} width={240} align="end" bare>
       <div className="popover-choice-list muse-list-section-menu">
         {depth < PAGE_DEPTH && <button type="button" className="popover-choice" onClick={() => act(async () => { const id = await addPage(list.id, page.id, "Untitled page"); onPage(id); })}><span><MuseIcon name="plus" size={15} />Add a subpage</span></button>}
         <button type="button" className="popover-choice" onClick={() => { setMenu(false); setRenaming(true); }}><span><MuseIcon name="edit" size={15} />Rename</span></button>
+        {page.icon && <button type="button" className="popover-choice" onClick={() => act(() => updatePage(page.id, { icon: null }))}><span><MuseIcon name="close" size={15} />Remove icon</span></button>}
+        <button type="button" className="popover-choice" data-act="look" onClick={() => { setMenu(false); setLooking(true); }}><span><MuseIcon name="themes" size={15} />Colour and photo…</span></button>
         {at > 0 && <button type="button" className="popover-choice" onClick={() => act(() => movePageBy(page.id, -1))}><span><span className="muse-list-icon-up" aria-hidden="true"><MuseIcon name="arrow" size={15} /></span>Move up</span></button>}
         {at < sibs.length - 1 && <button type="button" className="popover-choice" onClick={() => act(() => movePageBy(page.id, 1))}><span><span className="muse-list-icon-down" aria-hidden="true"><MuseIcon name="arrow" size={15} /></span>Move down</span></button>}
         <button type="button" className="popover-choice" onClick={() => { setMenu(false); setMoving(true); }}><span><MuseIcon name="layers" size={15} />Move to…</span></button>
@@ -114,10 +118,11 @@ export function PageHero({ list, pages, page, onPage, today, onShare }: { onShar
         <button type="button" className="popover-choice" data-destructive onClick={() => { setMenu(false); setConfirm(true); }}><span><MuseIcon name="trash" size={15} />Delete page…</span></button>
       </div>
     </GlassPopover>
+    {looking && <PageLookDialog page={page} onClose={() => setLooking(false)} />}
     {savingTpl && <SavePieceTemplate kind="page" sourceId={page.id} suggested={page.title} onClose={() => setSavingTpl(false)} />}
     {moving && <MovePageDialog list={list} pages={pages} page={page} onClose={() => setMoving(false)} />}
     {confirm && <DeletePageDialog page={page} onClose={() => setConfirm(false)} onDeleted={() => onPage(page.parentId)} />}
-  </div>;
+  </SpaceHead>;
 }
 
 function MovePageDialog({ list, pages, page, onClose }: { list: MuseList; pages: SpacePage[]; page: SpacePage; onClose: () => void }) {
@@ -143,15 +148,48 @@ function DeletePageDialog({ page, onClose, onDeleted }: { page: SpacePage; onClo
   </MuseModal>;
 }
 
-/** A page's subpages, as drawn cards under its header, so a phone can always go down a level. */
-export function SubpageCards({ pages, parentId, listId, onPage }: { pages: SpacePage[]; parentId: string | null; listId: string; onPage: (id: string) => void }) {
-  const kids = pages.filter((p) => p.listId === listId && p.parentId === parentId).sort((a, b) => a.position - b.position);
+/** A page's own colour and photo: they show on its tile (and the photo in its header). */
+function PageLookDialog({ page, onClose }: { page: SpacePage; onClose: () => void }) {
+  const pal = useSpacePalette(), cover = page.cover;
+  const set = (next: SpacePage["cover"]) => { const old = cover?.image; void updatePage(page.id, { cover: next }).then(async () => { if (old && old.path !== next?.image.path) await releaseImages([old]); }); };
+  const up = usePhotoUpload(page.id, ([img]) => set({ image: img, focus: 50 }));
+  return <MuseModal id="page-look" label="Colour and photo" title={`Look of “${page.title}”`} returnFocus={null} onClose={onClose}>
+    <div className="muse-look-editor" {...up.dropProps}>{up.picker}
+      <MusePaintPicker {...pal} label="Colour" allowDefault defaultLabel="Automatic" value={page.paint ?? undefined} onChange={(p) => void updatePage(page.id, { paint: p ?? null })} />
+      <div className="muse-look-photo-row"><p className="editor-label">Photo</p>
+        {cover && <label className="muse-space-focus">Framing<input type="range" min={0} max={100} value={cover.focus} onChange={(e) => void updatePage(page.id, { cover: { ...cover, focus: Number(e.target.value) } })} /></label>}
+        <span className="muse-space-edit-foot"><button type="button" className="muse-button button-ghost" onClick={up.choose}><MuseIcon name="photo" size={14} /> {up.busy ? "Adding…" : cover ? "Change photo" : "Add a photo"}</button>
+          {cover && <button type="button" className="muse-button button-ghost" onClick={() => set(null)}><MuseIcon name="close" size={13} /> Remove photo</button>}</span>
+        {up.error && <p className="field-error" role="alert">{up.error}</p>}</div>
+      <div className="muse-lists-modal-actions"><button type="button" className="muse-button button-primary" onClick={onClose}>Done</button></div>
+    </div>
+  </MuseModal>;
+}
+
+/** Without a colour of its own, a page takes the next one round, so neighbours never look alike. */
+const TILE_TONES: ListAccent[] = ["primary", "warm", "info", "secondary", "pop"];
+export const pageTone = (p: SpacePage, i: number) => p.paint ? { fill: paintCss(p.paint), soft: p.paint.kind === "solid" ? paintCss(p.paint) : p.paint.gradient.colors[0] } : { fill: accentCss(TILE_TONES[i % TILE_TONES.length]), soft: accentCss(TILE_TONES[i % TILE_TONES.length]) };
+
+/**
+ * The pages below this one, in their own area under its header. Grid (two across on a phone), List, or Compact: the
+ * space's choice. Each wears its own icon, colour or photo, never the space's header art. The heading is the owner's own
+ * words, or comes from the page names.
+ */
+export function SubpageCards({ pages, parentId, listId, heading, onHeading, view, onView, onPage }: { pages: SpacePage[]; parentId: string | null; listId: string; /** The space, on its overview. */ heading?: Pick<MuseList, "title" | "pagesTitle">; onHeading?: (t: string) => unknown; view?: PageView | null; onView?: (v: PageView) => void; onPage: (id: string) => void }) {
+  const kids = pages.filter((p) => p.listId === listId && p.parentId === parentId).sort((a, b) => a.position - b.position), mode = view ?? "grid", [q, setQ] = useState("");
   if (!kids.length) return null;
-  return <div className="muse-space-subpages" role="list" aria-label="Pages">
-    {kids.map((p) => { const n = pages.filter((x) => x.parentId === p.id).length;
-      return <button key={p.id} type="button" role="listitem" className="muse-space-subpage" onClick={() => onPage(p.id)}>
-        <span className="muse-space-subpage-art" aria-hidden="true"><SpaceScene seed={p.id} kind="space" /></span>
-        <span className="muse-space-subpage-text"><b>{p.icon ? <EmojiGlyph value={p.icon} /> : null}{p.title}</b>{(p.description || n > 0) && <small>{p.description || plural(n, "subpage")}</small>}</span>
-      </button>; })}
-  </div>;
+  const many = kids.length > 12, words = q.trim().toLowerCase(), shown = many && words ? kids.filter((p) => `${p.title} ${p.description ?? ""}`.toLowerCase().includes(words)) : kids;
+  const title = pagesHeading(heading ?? { title: "" }, kids);
+  return <section className="muse-space-pages" aria-label={title}>
+    <header>{onHeading ? <InlineText className="muse-space-pages-title" value={title} max={60} placeholder="Pages" label="Heading for these pages" onSave={onHeading} /> : <h3 className="muse-space-pages-title">{title}</h3>}
+      {onView && <ViewSwitch label="Show pages as" value={mode} onChange={onView} />}
+      {many && <label className="muse-search muse-edge"><MuseIcon name="search" size={13} /><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Find in ${kids.length} pages`} aria-label="Find a page" /></label>}</header>
+    <ul className="muse-page-tiles" data-view={mode}>{shown.map((p) => { const n = pages.filter((x) => x.parentId === p.id).length, t = pageTone(p, kids.indexOf(p)), line = p.description || (n ? plural(n, "subpage") : "");
+      return <li key={p.id}><button type="button" className="muse-page-tile muse-ring" style={{ "--tone": t.fill, "--tone-soft": t.soft } as CSSProperties} onClick={() => onPage(p.id)}>
+        <span className="muse-page-tile-art" data-photo={p.cover ? true : undefined} aria-hidden="true">{p.cover ? <span style={{ "--focus": `${p.cover.focus}%` } as CSSProperties}><SpaceImg image={p.cover.image} thumb alt="" /></span> : p.icon ? <EmojiGlyph value={p.icon} /> : <MuseIcon name="page" size={18} />}</span>
+        <span className="muse-page-tile-text"><b>{p.title}</b>{line && mode !== "compact" && <small>{line}</small>}</span>
+        {mode === "list" && <span className="muse-page-tile-go" aria-hidden="true"><MuseIcon name="chevron" size={13} /></span>}
+      </button></li>; })}</ul>
+    {many && !shown.length && <p className="small-label">No page matches.</p>}
+  </section>;
 }

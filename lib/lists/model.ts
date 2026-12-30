@@ -6,7 +6,9 @@ import type { ListEvent, ListSchedule } from "./schedule";
 import { scheduleState, validSchedule } from "./schedule";
 import type { JSONContent } from "@tiptap/react";
 import type { Paint } from "../planner-customization";
-import { newCard, validPaint, type BlockWidth, type CardPreset, type ListBlock, type SpaceCover } from "./blocks";
+import { newCard, validPaint, type BlockWidth, type CardData, type CardPreset, type ListBlock, type SpaceCover } from "./blocks";
+import { rekey } from "./collections";
+import { yearAhead } from "./yearAhead";
 
 export const listAccents = ["primary", "secondary", "pop", "warm", "info"] as const;
 export type ListAccent = typeof listAccents[number];
@@ -23,16 +25,21 @@ export type MuseList = {
   /** A custom colour or gradient for the space (shared paint picker); unset = `accent`. Undefined on an older database. */ paint?: Paint | null;
   /** Spaces 2.0: the drawn header scene ("vibe") the owner picked; null = chosen from what the space holds. Undefined on an older database. */ scene?: string | null;
   /** Section tiles at the top: null = automatic (three or more sections), true/false = always / never. Undefined on an older database. */ sectionTiles?: boolean | null;
+  /** How page previews show on an overview; null = grid. Undefined on an older database. */ pageView?: PageView | null; /** The owner's heading over those previews. */ pagesTitle?: string | null;
   /** Spaces 2.0: the folder it sits in, and the main page's name in the page tree (null = "Overview"). Undefined on an older database. */ folderId?: string | null; homeTitle?: string | null;
   position: number; createdAt: string; updatedAt: string;
 };
+export type PageView = "grid" | "list" | "compact";
+export const pageViews: { id: PageView; label: string; detail: string }[] = [
+  { id: "grid", label: "Grid", detail: "Two small tiles across on a phone" }, { id: "list", label: "List", detail: "One line each" }, { id: "compact", label: "Compact", detail: "Just icons and names" }];
 /** Spaces 2.0: a page of a space. The main page is implicit (content whose `pageId` is null); these are the others. */
 export type SpacePage = { id: string; listId: string; parentId: string | null; title: string; icon: string | null; description: string | null; cover: SpaceCover | null; paint: Paint | null; position: number; createdAt: string; updatedAt: string; /** Kept out of every shared link to its space. Undefined on an older database. */ shareHidden?: boolean };
 /** Spaces 2.0: a folder of spaces in the library. */
 export type SpaceFolder = { id: string; title: string; icon: string | null; paint: Paint | null; /** Undefined on a database before folder looks. */ cover?: SpaceCover | null; scene?: string | null; position: number; createdAt: string; updatedAt: string };
 /** Pages nest at most this many levels below the main page (the database enforces the same). */
 export const PAGE_DEPTH = 5;
-export type ListSection = { id: string; listId: string; /** Spaces 2.0: the page it's on (null = main page). Undefined on an older database. */ pageId?: string | null; title: string; /** A short line under the name (Nov 25). */ description?: string | null; icon: string | null; accent: ListAccent | null; position: number; collapsed: boolean };
+export type ListSection = { id: string; listId: string; /** Spaces 2.0: the page it's on (null = main page). Undefined on an older database. */ pageId?: string | null; title: string; /** A short line under the name (Nov 25). */ description?: string | null; icon: string | null; accent: ListAccent | null; position: number; collapsed: boolean;
+  /** A month section ("2027-03"): it opens by itself in that month, whatever was left open before. Undefined on an older database. */ opensMonth?: string | null };
 export type ListItem = {
   id: string; listId: string; /** Spaces 2.0: the page it's on (null = main page). Undefined on an older database. */ pageId?: string | null; sectionId: string | null; /** The checklist block it belongs to; null for items written before blocks (they join their section's first checklist). Undefined when the database predates blocks. */ blockId?: string | null; title: string; notes: string | null; position: number;
   priority: "low" | "medium" | "high" | null; dueDate: string | null; completedAt: string | null; completedOn: string | null;
@@ -75,10 +82,10 @@ export function listFromRow(r: Record<string, unknown>): MuseList {
     accent: (listAccents as readonly string[]).includes(String(r.accent)) ? r.accent as ListAccent : "primary", preset: (r.preset as ListPreset) ?? "checklist",
     isTemplate: !!r.is_template, pinned: !!r.pinned, archivedAt: (r.archived_at as string) ?? null, startDate: (r.start_date as string) ?? null, endDate: (r.end_date as string) ?? null,
     fields: Array.isArray(r.fields) ? r.fields as ListField[] : [], tableView: !!r.table_view, columns: ([0, 1, 2, 3].includes(Number(r.section_columns)) ? Number(r.section_columns) : 0) as MuseList["columns"], itemGroup: (["section", "frequency", "none"].includes(String(r.item_group)) ? r.item_group : "section") as MuseList["itemGroup"], itemSort: (["manual", "frequency", "due", "name"].includes(String(r.item_sort)) ? r.item_sort : "manual") as MuseList["itemSort"], showInDaily: !!r.show_in_daily, showInAgenda: !!r.show_in_agenda,
-    aspirationId: (r.aspiration_id as string) ?? null, ...("cover" in r ? { cover: validCover(r.cover) } : {}), ...("scene" in r ? { scene: validScene(r.scene) } : {}), ...("paint" in r ? { paint: validPaint(r.paint) ?? null } : {}), ...("section_tiles" in r ? { sectionTiles: typeof r.section_tiles === "boolean" ? r.section_tiles : null } : {}), ...("folder_id" in r ? { folderId: (r.folder_id as string) ?? null } : {}), ...("home_title" in r ? { homeTitle: (r.home_title as string) ?? null } : {}), position: Number(r.position ?? 0), createdAt: String(r.created_at ?? ""), updatedAt: String(r.updated_at ?? "") };
+    aspirationId: (r.aspiration_id as string) ?? null, ...("cover" in r ? { cover: validCover(r.cover) } : {}), ...("scene" in r ? { scene: validScene(r.scene) } : {}), ...("paint" in r ? { paint: validPaint(r.paint) ?? null } : {}), ...("section_tiles" in r ? { sectionTiles: typeof r.section_tiles === "boolean" ? r.section_tiles : null } : {}), ...("pages_title" in r ? { pagesTitle: (r.pages_title as string) ?? null } : {}), ...("page_view" in r ? { pageView: pageViews.some((v) => v.id === r.page_view) ? r.page_view as PageView : null } : {}), ...("folder_id" in r ? { folderId: (r.folder_id as string) ?? null } : {}), ...("home_title" in r ? { homeTitle: (r.home_title as string) ?? null } : {}), position: Number(r.position ?? 0), createdAt: String(r.created_at ?? ""), updatedAt: String(r.updated_at ?? "") };
 }
 export function sectionFromRow(r: Record<string, unknown>): ListSection {
-  return { id: String(r.id), listId: String(r.list_id), ...("page_id" in r ? { pageId: (r.page_id as string) ?? null } : {}), title: String(r.title), ...("description" in r ? { description: (r.description as string) ?? null } : {}), icon: (r.icon as string) ?? null, accent: (r.accent as ListAccent) ?? null, position: Number(r.position ?? 0), collapsed: !!r.collapsed };
+  return { id: String(r.id), listId: String(r.list_id), ...("page_id" in r ? { pageId: (r.page_id as string) ?? null } : {}), title: String(r.title), ...("description" in r ? { description: (r.description as string) ?? null } : {}), icon: (r.icon as string) ?? null, accent: (r.accent as ListAccent) ?? null, position: Number(r.position ?? 0), collapsed: !!r.collapsed, ...("opens_month" in r ? { opensMonth: (r.opens_month as string) ?? null } : {}) };
 }
 
 const validCover = (v: unknown): SpaceCover | null => { const c = v as SpaceCover; return c && typeof c === "object" && c.image && typeof c.image.path === "string" ? { image: c.image, focus: Number.isFinite(c.focus) ? Math.max(0, Math.min(100, c.focus)) : 50 } : null; };
@@ -144,7 +151,7 @@ export function copyBundle(src: ListBundle, opts: { title: string; isTemplate: b
     sections: src.sections.map((s) => ({ ...s, id: sectionIds.get(s.id)!, listId, ...(s.pageId !== undefined ? { pageId: s.pageId ? pageIds.get(s.pageId) ?? null : null } : {}) })),
     // Blocks come along with their writing, cards and photo references (files are shared, never duplicated, and only
     // removed once nothing refers to them any more).
-    blocks: srcBlocks.map((b) => ({ ...b, id: blockIds.get(b.id)!, listId, ...(b.sourceId ? { sourceId: blockIds.get(b.sourceId) ?? b.sourceId } : {}), sectionId: b.sectionId ? sectionIds.get(b.sectionId) ?? null : null, data: structuredClone(b.data), ...(b.pageId !== undefined ? { pageId: b.pageId ? pageIds.get(b.pageId) ?? null : null } : {}), createdAt: now, updatedAt: now })),
+    blocks: rekey(srcBlocks.map((b) => ({ ...b, id: blockIds.get(b.id)!, listId, ...(b.sourceId ? { sourceId: blockIds.get(b.sourceId) ?? b.sourceId } : {}), sectionId: b.sectionId ? sectionIds.get(b.sectionId) ?? null : null, data: structuredClone(b.data), ...(b.pageId !== undefined ? { pageId: b.pageId ? pageIds.get(b.pageId) ?? null : null } : {}), createdAt: now, updatedAt: now })), { pages: pageIds, sameSpace: false, keepLinks: false, id }),
     items: src.items.map((i) => ({ ...i, id: id(), listId, ...(i.pageId !== undefined ? { pageId: i.pageId ? pageIds.get(i.pageId) ?? null : null } : {}), sectionId: i.sectionId ? sectionIds.get(i.sectionId) ?? null : null, blockId: i.blockId === undefined ? undefined : i.blockId ? blockIds.get(i.blockId) ?? null : null, completedAt: null, completedOn: null,
       linkKind: null, linkId: null, schedule: i.schedule ? { ...i.schedule, anchor: opts.today, since: opts.today } : null, createdAt: now, updatedAt: now })),
   };
@@ -158,12 +165,18 @@ export type StarterBlock =
   | { kind: "card"; preset: CardPreset; title?: string; labels?: string[]; width?: BlockWidth }
   | { kind: "images"; title?: string; width?: BlockWidth }
   | { kind: "link"; width?: BlockWidth }
-  | { kind: "heading"; text: string; style?: "title" | "text" | "divider" };
+  | { kind: "heading"; text: string; style?: "title" | "text" | "divider" }
+  /** Anything else a page can hold, already shaped; `rows` are a collection's first rows. A page is named as "page:<key>". */
+  | { kind: "block"; block: Pick<ListBlock, "kind" | "data"> & { width?: BlockWidth }; rows?: CardData[] };
 /** `items` is the section's own checklist (the original Lists shape); `blocks` adds anything else, in order. */
-type StarterSection = { title: string; icon?: string; description?: string; items?: StarterItem[]; blocks?: StarterBlock[] };
+export type StarterPage = { key: string; title: string; icon: string; description?: string; paint?: Paint; root?: StarterBlock[]; sections?: StarterSection[] };
+export type StarterSection = { title: string; /** Opens by itself in this month ("2027-03"). */ month?: string; icon?: string; description?: string; items?: StarterItem[]; blocks?: StarterBlock[] };
 export type Starter = {
   id: string; title: string; /** The space's own icon. */ icon: string; /** Gallery tile glyph (one icon style). */ mark: string; tone: number; accent: ListAccent; preset: ListPreset; description: string;
   fields?: ListField[]; columns?: MuseList["columns"]; sections: StarterSection[]; /** A checklist above the sections (simple lists have no sections). */ rootItems?: StarterItem[];
+  /** The header art it starts with (components/lists/spaceArt). */ scene?: string; paint?: Paint; sectionTiles?: boolean;
+  /** Pages it starts with. */ pages?: StarterPage[];
+  /** Asks for a year first; everything in it is written for that year. */ forYear?: (year: number) => { title: string; description: string; root: StarterBlock[]; pages: StarterPage[] };
 };
 
 const h = (level: 2 | 3, text: string): JSONContent => ({ type: "heading", attrs: { level }, content: [{ type: "text", text }] });
@@ -177,11 +190,12 @@ const doc = (...content: JSONContent[]): JSONContent => ({ type: "doc", content 
  */
 export const starters: Starter[] = [
   { id: "blank", title: "Untitled space", icon: "✦", mark: "sparkle", tone: 1, accent: "primary", preset: "project", description: "An empty page. Add sections, notes, cards and checklists as you go.", columns: 1, sections: [] },
-  { id: "checklist", title: "Checklist", icon: "☑️", mark: "checklist", tone: 2, accent: "info", preset: "checklist", description: "Just boxes to tick. Type and press Enter.", sections: [], rootItems: [] },
-  { id: "grocery", title: "Groceries", icon: "🧺", mark: "basket", tone: 4, accent: "warm", preset: "checklist", description: "Aisles you can skip or rename, with quantities.",
+  yearAhead,
+  { id: "checklist", title: "Checklist", icon: "☑️", mark: "checklist", tone: 2, accent: "info", preset: "checklist", scene: "list-paper", description: "Just boxes to tick. Type and press Enter.", sections: [], rootItems: [] },
+  { id: "grocery", title: "Groceries", icon: "🧺", mark: "basket", tone: 4, accent: "warm", preset: "checklist", scene: "market", description: "Aisles you can skip or rename, with quantities.",
     fields: [{ id: "qty", name: "Qty", type: "number" }], columns: 0,
     sections: ["Produce", "Meat & Protein", "Dairy & Eggs", "Pantry", "Bakery", "Household"].map((title) => ({ title, items: [] })) },
-  { id: "travel", title: "Packing list", icon: "🧳", mark: "suitcase", tone: 3, accent: "secondary", preset: "checklist", description: "Reusable for every trip: copies start unticked.",
+  { id: "travel", title: "Packing list", icon: "🧳", mark: "suitcase", tone: 3, accent: "secondary", preset: "checklist", scene: "suitcase", description: "Reusable for every trip: copies start unticked.",
     fields: [{ id: "qty", name: "Qty", type: "number" }], columns: 0,
     sections: [
       { title: "Clothing", items: ["Outfits", "Pajamas", "Underwear & socks", "Comfy shoes", "Jacket"] },
@@ -190,7 +204,7 @@ export const starters: Starter[] = [
       { title: "Electronics", items: ["Phone charger", "Headphones", "Adapter"] },
       { title: "Documents", items: ["Passport / ID", "Tickets", "Insurance"] },
     ] },
-  { id: "home", title: "Cleaning routine", icon: "🫧", mark: "broom", tone: 5, accent: "info", preset: "scheduled", description: "Room by room, each task on its own rhythm, with history.", columns: 0,
+  { id: "home", title: "Cleaning routine", icon: "🫧", mark: "broom", tone: 5, accent: "info", preset: "scheduled", scene: "sparkle-clean", description: "Room by room, each task on its own rhythm, with history.", columns: 0,
     sections: [
       { title: "Kitchen", items: [{ title: "Wipe counters", repeat: "daily", mode: "flexible" }, { title: "Clean out the fridge", repeat: "monthly", mode: "flexible" }] },
       { title: "Bathroom", items: [{ title: "Clean bathroom", repeat: "weekly", mode: "flexible" }] },
@@ -198,7 +212,7 @@ export const starters: Starter[] = [
       { title: "Living room", items: [{ title: "Vacuum", repeat: "weekly", mode: "preferred", day: 3 }] },
       { title: "Whole home", items: [{ title: "Replace air filters", repeat: "quarterly", mode: "date" }, { title: "Clean windows", repeat: "semiannual", mode: "flexible" }] },
     ] },
-  { id: "project", title: "Project plan", icon: "✂️", mark: "briefcase", tone: 6, accent: "pop", preset: "project", description: "Stages, tasks, statuses, dates and notes.", columns: 1,
+  { id: "project", title: "Project plan", icon: "✂️", mark: "briefcase", tone: 6, accent: "pop", preset: "project", scene: "atelier", description: "Stages, tasks, statuses, dates and notes.", columns: 1,
     fields: [{ id: "status", name: "Status", type: "select", options: ["To buy", "To do", "In progress", "Done"] }],
     sections: [
       { title: "Overview", icon: "🧭", blocks: [{ kind: "note", doc: doc(h(3, "The goal"), p(), h(3, "Budget & deadline"), p()) }] },
@@ -207,7 +221,7 @@ export const starters: Starter[] = [
       { title: "Build", items: [{ title: "First draft", fields: { status: "To do" } }] },
       { title: "Finishing touches", items: [{ title: "Final details", fields: { status: "To do" } }] },
     ] },
-  { id: "trip", title: "Trip", icon: "✈️", mark: "plane", tone: 2, accent: "secondary", preset: "project", description: "Flights, stays, getting around, the plan for each day, places, packing and inspiration.", columns: 1,
+  { id: "trip", title: "The Travel Edit", icon: "✈️", mark: "plane", tone: 2, accent: "secondary", preset: "project", scene: "voyage", description: "Flights, stays, getting around, the plan for each day, places, packing and inspiration.", columns: 1,
     sections: [
       { title: "Trip details", icon: "🗺️", blocks: [{ kind: "note", width: "half", doc: doc(h(3, "The big picture"), p()) }, { kind: "card", preset: "info", title: "Good to know", labels: ["Currency", "Power plugs", "Emergency number"], width: "half" }] },
       { title: "Flights", icon: "✈️", blocks: [{ kind: "card", preset: "flight" }] },
@@ -218,13 +232,21 @@ export const starters: Starter[] = [
       { title: "Packing", icon: "🧳", items: ["Passport / ID", "Chargers & adapter", "Outfits", "Toiletries", "Medication"] },
       { title: "Inspiration", icon: "✨", blocks: [{ kind: "images" }] },
     ] },
-  { id: "makeover", title: "Home makeover", icon: "🛋️", mark: "home", tone: 7, accent: "warm", preset: "project", description: "Room by room: tasks, shopping, measurements and inspiration.", columns: 1,
+  { id: "makeover", title: "Apartment Cleanup", icon: "⚡", mark: "home", tone: 7, accent: "warm", preset: "project", scene: "apartment", description: "Home organization, room by room: tasks, shopping, measurements and inspiration.", columns: 1,
     sections: [
       { title: "Living room", icon: "🛋️", items: ["Declutter", "Choose a paint colour"], blocks: [{ kind: "card", preset: "measurement" }, { kind: "card", preset: "shopping" }, { kind: "images", title: "Inspiration" }] },
       { title: "Bedroom", icon: "🛏️", items: ["New bedding"], blocks: [{ kind: "images", title: "Inspiration" }] },
       { title: "Wish list", icon: "🛍️", blocks: [{ kind: "card", preset: "shopping" }, { kind: "link" }] },
     ] },
-  { id: "gifts", title: "Gift planner", icon: "🎁", mark: "gift", tone: 1, accent: "pop", preset: "project", description: "Ideas by person, with links, prices and where each gift stands.", columns: 1,
+  { id: "coven", title: "The Coven", icon: "🌙", mark: "sparkle", tone: 6, accent: "secondary", preset: "project", scene: "coven", description: "Rituals, intentions and gatherings, with a page for each one.", columns: 2, sectionTiles: false,
+    sections: [
+      { title: "Intentions", icon: "🌙", blocks: [{ kind: "note", width: "half", title: "What we are calling in" }, { kind: "note", width: "half", title: "What we are releasing" }] },
+      { title: "Materials & meaningful objects", icon: "🕯️", items: ["Candles", "Something from nature", "Paper & pen"] },
+      { title: "Inspiration", icon: "✨", blocks: [{ kind: "images" }] },
+    ],
+    pages: [{ key: "first", title: "First Gathering", icon: "✨", description: "Add the date", root: [
+      { kind: "card", preset: "info", title: "Gathering details", labels: ["When", "Where", "Who’s coming", "Bring"], width: "half" }, { kind: "note", title: "The ritual", width: "half" }, { kind: "note", title: "What we want to remember" }] }] },
+  { id: "gifts", title: "Gift planner", icon: "🎁", mark: "gift", tone: 1, accent: "pop", preset: "project", scene: "ribbons", description: "Ideas by person, with links, prices and where each gift stands.", columns: 1,
     fields: [{ id: "status", name: "Status", type: "select", options: ["Idea", "Bought", "Wrapped", "Given"] }, { id: "price", name: "Price", type: "number" }],
     sections: [
       { title: "Family", icon: "💐", items: [], blocks: [{ kind: "card", preset: "gift" }] },

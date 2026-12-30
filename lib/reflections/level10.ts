@@ -36,3 +36,28 @@ export function level10Year(rows: RatingRow[], areaIds: string[], year: number):
     notes: mine.filter((r) => r.note.trim()).map((r) => ({ areaId: r.areaId, period: r.period, start: r.start, rating: r.rating, note: r.note.trim() })).reverse() };
 }
 export const arrowFor = (change: number | null) => change === null ? "" : change > 0 ? "↑" : change < 0 ? "↓" : "→";
+
+/** Averages by month and quarter, and the average of the year so far at each rating. Only what was rated counts; a quarter averages its ratings, not its months. */
+export type Spans = { months: (number | null)[]; quarters: { average: number | null; count: number; /** Against the last quarter that has ratings. */ change: number | null }[]; running: Point[] };
+export function spansOf(points: Point[], period: RatingRow["period"]): Spans {
+  const month = (p: Point) => Number(homeOf({ period, start: p.start }).slice(5, 7)) - 1, dated = period === "year" ? [] : points;
+  const months = Array.from({ length: 12 }, (_, i) => mean(dated.filter((p) => month(p) === i).map((p) => p.value)));
+  let before: number | null = null, sum = 0;
+  const quarters = Array.from({ length: 4 }, (_, q) => { const xs = dated.filter((p) => Math.floor(month(p) / 3) === q), average = mean(xs.map((p) => p.value)), change = average !== null && before !== null ? round(average - before) : null; if (average !== null) before = average; return { average, count: xs.length, change }; });
+  return { months, quarters, running: points.map((p, i) => { sum += p.value; return { ...p, value: round(sum / (i + 1)) }; }) };
+}
+/** The average of every area, rating by rating, in the period that leads the year (weeks, else months, else the year). */
+export const overallPoints = (y: Level10Year, rows: RatingRow[], year: number): Point[] => !y.latest || y.latest.period === "week" ? y.weeks
+  : level10History(rows, year).filter((h) => h.period === y.latest!.period).map((h) => ({ start: h.start, at: throughYear(h.start), value: h.average })).reverse();
+/** Everything you rated in a year, newest first: each week, month or year with its average and every area's rating and note. */
+export type HistoryEntry = { period: RatingRow["period"]; start: string; average: number; ratings: { areaId: string; rating: number; note: string }[] };
+export function level10History(rows: RatingRow[], year: number): HistoryEntry[] {
+  const m = new Map<string, HistoryEntry>();
+  for (const r of rows) {
+    if (Number(homeOf(r).slice(0, 4)) !== year || r.rating < 1 || r.rating > 10) continue;
+    const key = `${r.period}/${r.start}`, e = m.get(key) ?? { period: r.period, start: r.start, average: 0, ratings: [] };
+    e.ratings.push({ areaId: r.areaId, rating: r.rating, note: r.note.trim() }); m.set(key, e);
+  }
+  const rank = { week: 0, month: 1, year: 2 };
+  return [...m.values()].map((e) => ({ ...e, average: mean(e.ratings.map((r) => r.rating))! })).sort((a, b) => b.start.localeCompare(a.start) || rank[a.period] - rank[b.period]);
+}

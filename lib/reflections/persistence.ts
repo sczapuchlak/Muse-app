@@ -1,6 +1,8 @@
 /** Reflections persistence (#99): owner-only reviews, Level 10 Life areas and ratings, revision-checked like the rest of Muse. */
 import type {createMuseBrowserClient} from '@/lib/supabase/client';
 import type {Json} from '@/lib/database.types';
+import {weekHome} from './level10';
+import {reviewWithNote,weeksOf,type WeeklyNote} from './weekly-notes';
 import {defaultLifeAreas,parseModules,type LifeArea,type LifeRating,type ReflectionModule,type ReflectionPeriod} from './model';
 
 type Client=ReturnType<typeof createMuseBrowserClient>;
@@ -26,6 +28,16 @@ export async function saveReview(client:Client,r:Review):Promise<Review>{
  if(res.error){if(res.error.code==='23505')throw Error('This period already has a reflection. Reload to open it.');throw res.error;}
  if(!res.data)throw Error('This reflection changed on another device. Reload to see the latest.');
  return fromRow(res.data as ReviewRow);
+}
+/** A year of weekly reviews, for the short Win / Memory / Gratitude history (the same records Reflections opens). */
+export async function readWeeklyReviews(client:Client,year:number):Promise<Review[]>{
+ const weeks=weeksOf(year),{data,error}=await client.from('reflection_reviews').select(reviewColumns).eq('period','week').gte('period_start',weeks[0]).lte('period_start',weeks[weeks.length-1]).order('period_start',{ascending:false});
+ if(error)throw error;return (data as ReviewRow[]).map(fromRow);
+}
+/** Writes only what changed into that week's review, reading it fresh first so nothing written elsewhere is lost. */
+export async function saveWeeklyNote(client:Client,start:string,patch:Partial<WeeklyNote>):Promise<Review>{
+ const attempt=async()=>saveReview(client,reviewWithNote(await readReview(client,'week',start),start,patch));
+ try{return await attempt();}catch(e){if(e instanceof Error&&/another device|already has a reflection/.test(e.message))return attempt();throw e;}
 }
 export async function deleteReview(client:Client,id:string){const {error}=await client.from('reflection_reviews').delete().eq('id',id);if(error)throw error;}
 
@@ -66,6 +78,11 @@ export async function saveRating(client:Client,period:ReflectionPeriod,start:str
 }
 export async function clearRating(client:Client,id:string){const {error}=await client.from('life_ratings').delete().eq('id',id);if(error)throw error;}
 /** A year of ratings for Level 10 Insights (read-only). At most ten areas × 66 periods, comfortably under one page of rows. */
+/** The first year with a rating (a week counts for the year that holds most of it), for stepping back through history. */
+export async function readFirstRatingYear(client:Client):Promise<number|null>{
+ const {data,error}=await client.from('life_ratings').select('period,period_start').order('period_start').limit(1);
+ if(error)throw error;const r=data[0];return r?Number((r.period==='week'?weekHome(r.period_start):r.period_start).slice(0,4)):null;
+}
 export async function readRatingsForYear(client:Client,year:number):Promise<{areaId:string;period:ReflectionPeriod;start:string;rating:number;note:string}[]>{
  const {data,error}=await client.from('life_ratings').select('area_id,period,period_start,rating,note').gte('period_start',`${year-1}-12-28`).lte('period_start',`${year}-12-31`).order('period_start').limit(1000);
  if(error)throw error;return data.map(r=>({areaId:r.area_id,period:r.period as ReflectionPeriod,start:r.period_start,rating:r.rating,note:r.note}));

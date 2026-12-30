@@ -60,12 +60,24 @@
 .muse-lifeatlas-star{transform-box:fill-box;transform-origin:center}
 
 /* ---------- Toolbar: one quiet row ---------- */
-.muse-lifeatlas-toolbar{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center}
-.muse-lifeatlas-lens{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border:1px solid var(--glass-border);border-radius:999px;background:var(--surface-subtle)}
-.muse-lifeatlas-lens>button{min-height:34px;padding:5px 14px;border:0;border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:.88rem;cursor:pointer}
-.muse-lifeatlas-lens>button[aria-pressed=true]{background:var(--surface-strong);box-shadow:inset 0 0 0 1px var(--selected-border);font-weight:600}
-.muse-lifeatlas-lens>button:focus-visible{outline:2px solid var(--accent-primary);outline-offset:2px}
-.muse-lifeatlas-search{flex:1 1 200px;display:flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;max-width:340px;border:1px solid var(--glass-border);border-radius:999px;background:var(--surface-control);color:var(--text-muted)}
+.muse-lifeatlas-toolbar{display:flex;gap:8px;align-items:center}
+.muse-lifeatlas-tool{position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:0 14px;border:1px solid var(--glass-border);border-radius:999px;background:var(--surface-control);color:inherit;font:inherit;font-size:.88rem;font-weight:600;white-space:nowrap;cursor:pointer}
+.muse-lifeatlas-tool[data-icon]{width:42px;padding:0}
+.muse-lifeatlas-tool svg{color:var(--chart-4)}.muse-lifeatlas-tool[data-icon] svg{color:inherit}
+.muse-lifeatlas-tool:hover,.muse-lifeatlas-tool:is([data-active],[aria-expanded=true]){border-color:var(--selected-border);background:var(--surface-hover)}
+.muse-lifeatlas-tool[data-active]::after{content:"";position:absolute;top:1px;right:1px;width:9px;height:9px;border-radius:50%;background:var(--accent-primary);box-shadow:0 0 0 2px var(--surface-strong)}
+.muse-lifeatlas-tool:focus-visible,.muse-lifeatlas-filter button:focus-visible{outline:2px solid var(--accent-primary);outline-offset:2px}
+.muse-lifeatlas-filter{display:grid;gap:8px}
+.muse-lifeatlas-filter section{border:1px solid var(--glass-border);border-radius:14px;overflow:hidden}
+.muse-lifeatlas-filter-head{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:0 12px;border:0;background:transparent;color:inherit;font:inherit;font-size:.88rem;cursor:pointer}
+.muse-lifeatlas-filter-head span{flex:1;text-align:end;color:var(--text-muted)}
+.muse-lifeatlas-filter-head[aria-expanded=true] svg{rotate:180deg}
+.muse-lifeatlas-filter section>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:6px;padding:0 10px 10px}
+.muse-lifeatlas-filter section>div>button{min-height:44px;padding:4px 8px;border:1px solid var(--glass-border);border-radius:12px;background:transparent;color:inherit;font:inherit;font-size:.86rem;cursor:pointer}
+.muse-lifeatlas-filter section>div>button:hover{background:var(--surface-hover)}
+.muse-lifeatlas-filter section>div>button[aria-pressed=true]{border-color:var(--selected-border);background:var(--surface-strong);font-weight:650}
+.muse-lifeatlas-filter>.text-button{justify-self:center;min-height:36px}
+.muse-lifeatlas-search{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:8px;min-height:42px;padding:0 12px;max-width:420px;border:1px solid var(--glass-border);border-radius:999px;background:var(--surface-control);color:var(--text-muted)}
 .muse-lifeatlas-search input{flex:1;min-width:0;border:0;background:transparent;color:var(--foreground);font:inherit;outline:none}
 .muse-lifeatlas-search:focus-within{outline:2px solid var(--accent-primary);outline-offset:2px}
 
