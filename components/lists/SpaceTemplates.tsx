@@ -6,6 +6,8 @@ import { MuseModal } from "../MuseModal";
 import { cardFromTemplate, cardPresets, newCard, presetOf, type BlockData, type BlockKind, type BlockWidth, type CardPreset, type CardTemplate } from "@/lib/lists/blocks";
 import { createCardTemplate, deleteCardTemplate, duplicateCardTemplate, updateCardTemplate, useLists } from "./ListsStore";
 import { AppearanceEditor, AsideChoice, CardLook, FieldsEditor } from "./SpaceCards";
+import { openCardLibrary } from "./CardLibrary";
+import { starters } from "@/lib/lists/starters";
 
 type Tone = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 export type AddChoice = { kind: BlockKind; data: BlockData; width: BlockWidth };
@@ -63,7 +65,7 @@ export function ContentPicker({ onPick, onManage }: { onPick: (c: AddChoice) => 
     <div className="muse-space-card-actions">
       <button type="button" data-primary onClick={() => onPick(cardChoice(newCard("info")))}><MuseMark icon="sparkle" tone={6} size="md" /><span><b>Create custom card</b><small>Build a card with your own fields and layout.</small></span></button>
       {templatesReady && <button type="button" onClick={() => setView("templates")}><MuseMark icon="bookmark" tone={3} size="md" /><span><b>My card templates</b><small>{mine.length ? `${mine.length} saved: ${mine.slice(0, 2).map((t) => t.name).join(", ")}${mine.length > 2 ? "…" : ""}` : "Cards you’ve saved to reuse."}</small></span><MuseIcon name="chevron" size={14} /></button>}
-      <button type="button" onClick={() => setView("presets")}><MuseMark icon="compass" tone={5} size="md" /><span><b>Browse presets</b><small>Flight, accommodation, shopping, measurement…</small></span><MuseIcon name="chevron" size={14} /></button>
+      <button type="button" data-library onClick={() => openCardLibrary((card) => onPick(cardChoice(card)))}><MuseMark icon="compass" tone={5} size="md" /><span><b>Starter cards</b><small>{starters.length} ready to fill in: travel, home, growth, planning…</small></span><MuseIcon name="chevron" size={14} /></button>
     </div>
   </div>;
 }

@@ -3,7 +3,7 @@ import { MuseChoiceMenu } from "../MuseChoiceMenu";
 import { frequencyGroups, itemGroups, itemSorts, sortItems, type ItemGroup, type ItemSort } from "@/lib/lists/order";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type DragEvent, type FormEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { accentCss } from "@/lib/appearance-values";
-import { listAccents, progress, LIMITS, type ListField, type ListItem, type ListSection, type MuseList } from "@/lib/lists/model";
+import { PAGE_DEPTH, pageDepth, listAccents, progress, LIMITS, type ListField, type ListItem, type ListSection, type MuseList } from "@/lib/lists/model";
 import { itemHistory, periodFor, plannedOn, scheduleState, type ListEvent } from "@/lib/lists/schedule";
 import { shiftDate } from "@/lib/dates";
 import { usePlanner } from "../PlannerStore";
@@ -20,7 +20,8 @@ import { ItemDetails } from "./ItemDetails";
 import { areaView, isVirtualId } from "@/lib/lists/areas";
 import { cardCosts, money, placeBlocks, presetOf, type CardDisplay, type CardData, type HeadingData, type ImagesData, type LinkData, type ListBlock, type NoteData } from "@/lib/lists/blocks";
 import { addBlock, deleteBlock, deleteItems, duplicateBlock, duplicateSection, moveBlock, moveBlockBy, realBlockId, updateBlock } from "./ListsStore";
-import { AddContentDialog, SaveTemplateDialog, TemplateManager, createCardTemplate } from "./SpaceTemplates";
+import { AddContentDialog, SaveTemplateDialog, TemplateManager, createCardTemplate, openTemplateManager } from "./SpaceTemplates";
+import { CardLibrary, openCardLibrary } from "./CardLibrary";
 import { templateFields } from "@/lib/lists/blocks";
 import { AddBlock, BlockShell, HeadingBlock, type AddChoice, type BlockDrag } from "./SpaceBlocks";
 import { SpaceNote } from "./SpaceNote";
@@ -150,6 +151,9 @@ export function ListView({ listId, pageId: askedPage = null, today, onBack, onOp
       {scheduled ? <div className="muse-chip-row muse-list-views" role="group" aria-label="List view">
         {(["all", "week", "due", "history"] as View[]).map((v) => <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>{v === "all" ? "Page" : v === "week" ? "This week" : v === "due" ? "Due" : "History"}</button>)}
       </div> : <span />}
+      {view === "all" && <AddMenu listId={list.id} pageId={pageId} canSubpage={!!pageId && pageDepth(s.pages, pageId) < PAGE_DEPTH} blocks={s.blocksReady} pages={s.pagesReady}
+        onContent={() => setAddingContent(true)} onCard={(card) => void addBlock(list.id, null, "card", card, { width: card.display === "row" ? "full" : presetOf(card.preset).width, page: pageId }).then((id) => { setEditing(id); }).catch(() => undefined)}
+        onPage={(parent) => void addPage(list.id, parent, "Untitled page").then((id) => goPage(id)).catch(() => undefined)} />}
       {view === "all" && !(list.tableView && list.fields.length > 0) && <div className="muse-list-arrange">
         <MuseChoiceMenu label="Group by" valueLabel={`Group: ${itemGroups.find((g) => g.id === list.itemGroup)!.label}`} options={itemGroups} selectedIds={[list.itemGroup]} onSelect={(id) => void updateList(list.id, { itemGroup: id as ItemGroup })} />
         <MuseChoiceMenu label="Sort by" valueLabel={`Sort: ${itemSorts.find((g) => g.id === list.itemSort)!.label}`} options={itemSorts} selectedIds={[list.itemSort]} onSelect={(id) => void updateList(list.id, { itemSort: id as ItemSort })} />
@@ -171,11 +175,6 @@ export function ListView({ listId, pageId: askedPage = null, today, onBack, onOp
           : <SectionBlock ctx={ctx} section={null} title="All items" items={b.items} />}
         </div>
       </>}
-      <div className="muse-space-page-add">
-        <AddSection listId={list.id} pageId={pageId} />
-        {s.blocksReady && <button type="button" className="muse-button muse-space-page-content" onClick={() => setAddingContent(true)}><MuseIcon name="plus" size={14} />Add content</button>}
-        {s.pagesReady && !hasPages && <button type="button" className="muse-button button-ghost muse-space-page-content" title="Give this space more pages, like Itinerary, Packing or Memories" onClick={() => void addPage(list.id, null, "Untitled page").then((id) => goPage(id)).catch(() => undefined)}><MuseIcon name="page" size={14} />Add a page</button>}
-      </div>
     </>}
     {view === "week" && <WeekView ctx={ctx} items={b.items} />}
     {view === "due" && <DueView ctx={ctx} items={b.items} />}
@@ -188,6 +187,7 @@ export function ListView({ listId, pageId: askedPage = null, today, onBack, onOp
       defaultSection={b.sections.at(-1)?.id ?? null} onClose={() => setAddingContent(false)}
       onAdd={(sid, c) => { setAddingContent(false); void addBlock(list.id, sid, c.kind, c.data, { width: c.width, page: pageId }).then((id) => { if (c.kind !== "checklist" && c.kind !== "images") setEditing(id); requestAnimationFrame(() => document.getElementById(blockAnchor(id))?.scrollIntoView({ block: "center", behavior: "smooth" })); }).catch(() => undefined); }} />}
     <TemplateManager />
+    <CardLibrary onManage={() => openTemplateManager()} />
     <GlassPopover id="list-settings" label="Space settings" open={settings} anchorRef={settingsAnchor} onClose={() => setSettings(false)} width={380}>
       {settings && <ListSettings list={list} today={today} onBack={onBack} onOpen={onOpen} onClose={() => setSettings(false)} />}
     </GlassPopover>
@@ -291,10 +291,27 @@ function QuickAdd({ listId, sectionId, blockId, pageId = null }: { listId: strin
   return <form className="muse-list-quickadd" onSubmit={submit}><span aria-hidden="true">+</span><input value={text} maxLength={LIMITS.itemTitle} onChange={(e) => setText(e.target.value)} placeholder="Add an item" aria-label="Add an item" /></form>;
 }
 
-function AddSection({ listId, pageId = null }: { listId: string; pageId?: string | null }) {
-  const [text, setText] = useState("");
-  const submit = (e: FormEvent) => { e.preventDefault(); const t = text.trim(); if (!t) return; setText(""); void addSection(listId, t, pageId); };
-  return <form className="muse-list-addsection" onSubmit={submit}><input value={text} maxLength={LIMITS.sectionTitle} onChange={(e) => setText(e.target.value)} placeholder="New section: Monday, Kitchen, Clothing…" aria-label="Add a section" /></form>;
+/**
+ * The one place to add (her Dec 30 ask): a "+" beside Group and Sort with content, a starter card, a section and pages.
+ * Sections keep their own "+ Add content" for adding right where you are.
+ */
+function AddMenu({ listId, pageId, canSubpage, blocks, pages, onContent, onCard, onPage }: { listId: string; pageId: string | null; canSubpage: boolean; blocks: boolean; pages: boolean; onContent: () => void; onCard: (card: CardData) => void; onPage: (parent: string | null) => void }) {
+  const [open, setOpen] = useState(false), [naming, setNaming] = useState(false), [text, setText] = useState(""), anchor = useRef<HTMLButtonElement>(null);
+  const done = () => { setOpen(false); setNaming(false); setText(""); };
+  const section = (e: FormEvent) => { e.preventDefault(); const t = text.trim(); if (!t) return; done(); void addSection(listId, t, pageId); };
+  return <>
+    <button ref={anchor} type="button" className="muse-button button-primary muse-space-addmenu" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}><MuseIcon name="plus" size={15} />Add</button>
+    <GlassPopover id="space-add-menu" label="Add to this page" open={open} anchorRef={anchor} onClose={done} width={280} align="start">
+      <div className="muse-space-addmenu-list" role="menu">
+        {blocks && <button type="button" role="menuitem" className="popover-choice" data-add="content" onClick={() => { done(); onContent(); }}><MuseIcon name="plus" size={15} /><span><b>Content</b><small>Note, checklist, photos, link, heading</small></span></button>}
+        {blocks && <button type="button" role="menuitem" className="popover-choice" data-add="card" onClick={() => { done(); openCardLibrary(onCard); }}><MuseIcon name="layers" size={15} /><span><b>Card</b><small>Starter cards and your saved ones</small></span></button>}
+        {naming ? <form className="muse-space-addmenu-section" onSubmit={section}><input autoFocus value={text} maxLength={LIMITS.sectionTitle} onChange={(e) => setText(e.target.value)} placeholder="Section name: Monday, Kitchen…" aria-label="New section name" onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); setNaming(false); } }} /><button type="submit" className="muse-button" disabled={!text.trim()}>Add</button></form>
+          : <button type="button" role="menuitem" className="popover-choice" data-add="section" onClick={() => setNaming(true)}><MuseIcon name="columns" size={15} /><span><b>Section</b><small>A titled group on this page</small></span></button>}
+        {pages && <button type="button" role="menuitem" className="popover-choice" data-add="page" onClick={() => { done(); onPage(null); }}><MuseIcon name="page" size={15} /><span><b>Page</b><small>Itinerary, Packing, Memories…</small></span></button>}
+        {pages && canSubpage && <button type="button" role="menuitem" className="popover-choice" data-add="subpage" onClick={() => { done(); onPage(pageId); }}><MuseIcon name="page" size={15} /><span><b>Subpage here</b><small>Inside this page</small></span></button>}
+      </div>
+    </GlassPopover>
+  </>;
 }
 
 function TableView({ ctx, items }: { ctx: RowCtx; items: ListItem[] }) {
