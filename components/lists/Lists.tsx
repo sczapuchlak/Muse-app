@@ -1,4 +1,5 @@
 "use client";
+import { PieceTemplateShelf } from "./SpacePieceTemplates";
 import { useMemo, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { todayInTimeZone } from "@/lib/dates";
@@ -112,7 +113,7 @@ function ListsLibrary({ today, onOpen, folder, onFolder }: { today: string; onOp
     // Folders (Spaces 2.0): the library shows loose spaces and folder tiles; a folder shows its own spaces. Search looks everywhere.
     .filter((l) => query.trim() || scope !== "active" || !s.pagesReady ? true : folder ? l.folderId === folder.id : !l.folderId || !s.folders.some((f) => f.id === l.folderId))
     .sort((a, b) => Number(b.pinned) - Number(a.pinned) || (sort === "name" ? a.title.localeCompare(b.title) : sort === "due" ? (stats.get(b.id)?.due ?? 0) - (stats.get(a.id)?.due ?? 0) : b.updatedAt.localeCompare(a.updatedAt)));
-  const counts = { active: folder ? s.lists.filter((l) => l.folderId === folder.id && !l.isTemplate && !l.archivedAt).length : s.lists.filter((l) => !l.isTemplate && !l.archivedAt).length, templates: s.lists.filter((l) => l.isTemplate && !l.archivedAt).length, archived: s.lists.filter((l) => l.archivedAt).length };
+  const counts = { active: folder ? s.lists.filter((l) => l.folderId === folder.id && !l.isTemplate && !l.archivedAt).length : s.lists.filter((l) => !l.isTemplate && !l.archivedAt).length, templates: s.lists.filter((l) => l.isTemplate && !l.archivedAt).length + s.spaceTemplates.length, archived: s.lists.filter((l) => l.archivedAt).length };
 
   const folders = [...s.folders].sort((a, b) => a.position - b.position), inFolder = (id: string) => s.lists.filter((l) => l.folderId === id && !l.isTemplate && !l.archivedAt);
   const [folderConfirm, setFolderConfirm] = useState(false);
@@ -142,8 +143,10 @@ function ListsLibrary({ today, onOpen, folder, onFolder }: { today: string; onOp
     {!s.loaded ? <p className="small-label">Loading your spaces…</p> : s.error && !s.lists.length ? <p className="small-label" role="alert">{s.error}</p>
       : shown.length ? <ul className="muse-lists-grid">{shown.map((l) => <ListCard key={l.id} list={l} stat={stats.get(l.id)!} today={today} onOpen={() => onOpen(l.id)} />)}{scope === "active" && !query.trim() && shown.length % 3 !== 0 && <li className="muse-lists-invite-slot" style={{ "--ghost-3": 3 - shown.length % 3, "--ghost-2": 2 - shown.length % 2 } as CSSProperties}><MuseInviteCard count={shown.length} title="Start another space" note="A trip, a room, a routine, or just the next ten things." cta="New space" art={<DailyArt kind="priorities" />} onClick={() => openNew()} /></li>}</ul>
       : showFolders && folders.length && !query.trim() && scope === "active" ? null
+      : scope === "templates" && !query.trim() && s.spaceTemplates.length ? <p className="small-label muse-space-piece-note">Whole-space templates show here too. Open a space’s <b>⋯</b> menu and choose <b>Save as template</b>.</p>
       : folder && scope === "active" && !query.trim() ? <div className="muse-empty-state muse-lists-empty muse-space-folder-empty" data-variant="editorial"><h3>Nothing in {folder.title} yet.</h3><p>Start a space here, or move one in from its ⋯ menu (or drag it onto the folder in the library).</p><button type="button" className="muse-button" onClick={() => openNew()}><MuseIcon name="plus" size={14} />New space in {folder.title}</button></div>
       : <div className="muse-empty-state muse-lists-empty" data-variant="editorial"><span className="muse-lists-empty-art" aria-hidden="true"><MuseMark icon="suitcase" tone={2} size="lg" /><MuseMark icon="checklist" tone={1} size="lg" /><MuseMark icon="basket" tone={4} size="lg" /></span><h3>{query ? "Nothing by that name" : scope === "active" ? "A space for everything you’re planning." : scope === "templates" ? "No templates yet" : "Nothing archived"}</h3><p>{query ? "No spaces match that search." : scope === "templates" ? "No templates yet. Open a space and choose Save as template." : scope === "archived" ? "Nothing archived." : "Start one for a trip, a room, a routine, groceries — anything."}</p>{scope === "active" && !query && <button type="button" className="muse-button" onClick={() => openNew()}>Create a space</button>}</div>}
+    {scope === "templates" && s.loaded && <PieceTemplateShelf />}
     </div>
     {/* A centred dialog, so the gallery never runs off the bottom of the screen. */}
     {creating && <MuseModal id="lists-new" label="New space" title="New space" returnFocus={returnTo} onClose={() => setCreating(false)}>

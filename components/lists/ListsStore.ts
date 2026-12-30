@@ -2,12 +2,13 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { createMuseBrowserClient } from "@/lib/supabase/client";
 import type { Json } from "@/lib/database.types";
-import { canMovePage, copyBundle, folderFromRow, itemFromRow, listFromRow, pageFromRow, pageOf, pageSubtree, pageTree, sectionFromRow, starterCard, starters, type ListBundle, type ListItem, type ListPreset, type ListSection, type MuseList, type SpaceFolder, type SpacePage, type StarterItem } from "@/lib/lists/model";
+import { canMovePage, copyBundle, folderFromRow, pageDepth, PAGE_DEPTH, itemFromRow, listFromRow, pageFromRow, pageOf, pageSubtree, pageTree, sectionFromRow, starterCard, starters, type ListBundle, type ListItem, type ListPreset, type ListSection, type MuseList, type SpaceFolder, type SpacePage, type StarterItem } from "@/lib/lists/model";
 import { blockFromRow, imagesOfBlock, presetOf, templateFromRow, type CardTemplate, type BlockData, type BlockKind, type BlockWidth, type CardData, type ListBlock, type SpaceImage } from "@/lib/lists/blocks";
 import { areaView, blockOfItem, isVirtualId } from "@/lib/lists/areas";
 import { uploadBoardImage, boardImageBucket } from "@/lib/data/constellation-images";
 import { anchorFor, periodFor, schedulePresets, type ListEvent, type ListSchedule } from "@/lib/lists/schedule";
 import { shiftDate } from "@/lib/dates";
+import { blankData, capture, instantiate, spaceTemplateFromRow, standalone, templateHeight, templateImages, type SpaceTemplate, type TemplateKind } from "@/lib/lists/templates";
 
 /**
  * Mindspace Lists data (#110). Owner-only tables (RLS); every change is applied locally first, written straight away,
@@ -15,8 +16,9 @@ import { shiftDate } from "@/lib/dates";
  */
 /** `blocksReady` is false only on a database that predates Spaces blocks (lists still work there). */
 type Snap = { loaded: boolean; error: string; lists: MuseList[]; sections: ListSection[]; items: ListItem[]; events: ListEvent[]; blocks: ListBlock[]; blocksReady: boolean; /** My card templates (any space). */ cardTemplates: CardTemplate[]; templatesReady: boolean;
-  /** Spaces 2.0: pages and folders. `pagesReady` is false only on a database that predates them (spaces still work there, on one page). */ pages: SpacePage[]; folders: SpaceFolder[]; pagesReady: boolean };
-let snap: Snap = { loaded: false, error: "", lists: [], sections: [], items: [], events: [], blocks: [], blocksReady: true, cardTemplates: [], templatesReady: true, pages: [], folders: [], pagesReady: true };
+  /** Spaces 2.0: pages and folders. `pagesReady` is false only on a database that predates them (spaces still work there, on one page). */ pages: SpacePage[]; folders: SpaceFolder[]; pagesReady: boolean;
+  /** Spaces 2.0: my section and page templates. */ spaceTemplates: SpaceTemplate[]; spaceTemplatesReady: boolean };
+let snap: Snap = { loaded: false, error: "", lists: [], sections: [], items: [], events: [], blocks: [], blocksReady: true, cardTemplates: [], templatesReady: true, pages: [], folders: [], pagesReady: true, spaceTemplates: [], spaceTemplatesReady: true };
 let client: ReturnType<typeof createMuseBrowserClient> | undefined, loading: Promise<void> | null = null;
 const db = () => client ??= createMuseBrowserClient();
 const listeners = new Set<() => void>();
@@ -49,16 +51,17 @@ export async function loadLists(force = false) {
   if (loading && !force) return loading;
   loading = (async () => {
     const since = shiftDate(new Date().toISOString().slice(0, 10), -800);
-    const [l, s, i, e, b, t, pg, fo] = await Promise.all([
+    const [l, s, i, e, b, t, pg, fo, st] = await Promise.all([
       db().from("lists").select("*").order("position"), db().from("list_sections").select("*").order("position"),
       db().from("list_items").select("*").order("position"), db().from("list_item_events").select("*").gte("period_end", since).order("period_start", { ascending: false }).limit(5000),
       db().from("list_blocks").select("*").order("position"), db().from("list_card_templates").select("*").order("position"),
-      db().from("space_pages").select("*").order("position"), db().from("space_folders").select("*").order("position")]);
-    const err = l.error ?? s.error ?? i.error ?? e.error ?? (missingTable(b.error) ? null : b.error) ?? (missingTable(t.error) ? null : t.error) ?? (missingTable(pg.error) ? null : pg.error) ?? (missingTable(fo.error) ? null : fo.error);
+      db().from("space_pages").select("*").order("position"), db().from("space_folders").select("*").order("position"), db().from("space_templates").select("*").order("position")]);
+    const err = l.error ?? s.error ?? i.error ?? e.error ?? (missingTable(b.error) ? null : b.error) ?? (missingTable(t.error) ? null : t.error) ?? (missingTable(pg.error) ? null : pg.error) ?? (missingTable(fo.error) ? null : fo.error) ?? (missingTable(st.error) ? null : st.error);
     if (err) { emit({ loaded: true, error: "Your spaces couldn’t load. Check your connection and try again." }); return; }
     emit({ loaded: true, error: "", lists: (l.data ?? []).map(listFromRow), sections: (s.data ?? []).map(sectionFromRow), items: (i.data ?? []).map(itemFromRow), events: (e.data ?? []).map(eventFromRow),
       blocks: (b.data ?? []).map(blockFromRow), blocksReady: !b.error, cardTemplates: (t.data ?? []).map(templateFromRow), templatesReady: !t.error,
-      pages: (pg.data ?? []).map(pageFromRow), folders: (fo.data ?? []).map(folderFromRow), pagesReady: !pg.error && !fo.error });
+      pages: (pg.data ?? []).map(pageFromRow), folders: (fo.data ?? []).map(folderFromRow), pagesReady: !pg.error && !fo.error,
+      spaceTemplates: (st.data ?? []).map(spaceTemplateFromRow), spaceTemplatesReady: !st.error });
   })().finally(() => { loading = null; });
   return loading;
 }
@@ -146,6 +149,8 @@ export async function createList(opts: { starterId: string; title?: string; pres
 
 export async function copyList(listId: string, opts: { title: string; isTemplate: boolean; today: string }) {
   const b = bundleOf(snap, listId); if (!b) return null;
+  // Making or using a template: a mirror of a card in another space becomes its own card, so nothing stays live-linked.
+  if (opts.isTemplate || b.list.isTemplate) b.blocks = standalone(b.blocks, snap.blocks);
   const copy = copyBundle(b, opts); copy.list.position = snap.lists.length;
   return insertBundle(copy);
 }
@@ -377,15 +382,7 @@ export async function duplicateSection(sectionId: string, withContent: boolean, 
   const stamp = now(), copy: ListSection = { ...src, id: uuid(), title: `${src.title} copy`.slice(0, 80), collapsed: false, position: at };
   const shifted = sibs.slice(at).map((x, k) => ({ ...x, position: at + 1 + k }));
   const srcBlocks = areaBlocks(src.listId, sectionId), ids = new Map(srcBlocks.map((b) => [b.id, uuid()]));
-  const blank = (b: ListBlock): BlockData => {
-    const d = structuredClone(b.data) as BlockData & Record<string, unknown>;
-    if (withContent) return d;
-    if (b.kind === "card") { const c = d as CardData; return { ...c, title: "", image: undefined, fields: c.fields.map((f) => ({ ...f, value: "" })) }; }
-    if (b.kind === "note") return { title: (d as { title?: string }).title, text: "" };
-    if (b.kind === "images") return { title: (d as { title?: string }).title, images: [] };
-    if (b.kind === "link") return { url: "" };
-    return d;
-  };
+  const blank = (b: ListBlock): BlockData => withContent ? structuredClone(b.data) : blankData(b);
   const blocks: ListBlock[] = srcBlocks.map((b) => ({ ...b, id: ids.get(b.id)!, ...(b.sourceId ? { sourceId: ids.get(b.sourceId) ?? b.sourceId } : {}), ...(src.pageId !== undefined ? { pageId: pageOf(src) } : {}), sectionId: copy.id, data: blank(b), createdAt: stamp, updatedAt: stamp }));
   const listBlocks = snap.blocks.filter((b) => b.listId === src.listId);
   const items: ListItem[] = !withContent ? [] : snap.items.filter((i) => i.listId === src.listId && i.sectionId === sectionId).map((i) => {
@@ -539,6 +536,7 @@ export async function releaseImages(images: SpaceImage[]) {
   for (const l of snap.lists) if (l.cover) used.add(l.cover.image.path);
   for (const p of snap.pages) if (p.cover) used.add(p.cover.image.path);
   for (const f of snap.folders) if (f.cover) used.add(f.cover.image.path);
+  for (const t of snap.spaceTemplates) for (const i of templateImages(t)) used.add(i.path);
   const gone = images.filter((i) => !used.has(i.path)).flatMap((i) => [i.path, i.thumbnailPath]);
   if (gone.length) await db().storage.from(boardImageBucket).remove(gone).catch(() => undefined);
 }
@@ -613,4 +611,53 @@ export async function syncTaskCopies(itemId: string, desired: Omit<ListEvent, "i
     if (!c || c.occurredOn !== d.occurredOn || c.movedTo !== d.movedTo) await putEvent(d);
   }
   for (const c of copies) if (!want.has(key(c))) await dropEvent(itemId, c.periodStart, c.kind);
+}
+
+/* ---------- Spaces 2.0: section and page templates ---------- */
+
+const spaceTemplateRow = (t: SpaceTemplate) => ({ id: t.id, kind: t.kind, name: t.name.trim().slice(0, 80) || "Template", icon: t.icon, filled: t.filled, payload: t.payload as unknown as Json, position: t.position });
+const needTemplates = () => { if (!snap.spaceTemplatesReady) { emit({ error: "Templates need a quick update before they can save. Refresh in a minute." }); throw Error("templates unavailable"); } };
+
+/** Save a section, or a page with its subpages, as a template: a snapshot, never a link to the original. */
+export async function saveSpaceTemplate(kind: TemplateKind, sourceId: string, name: string, filled: boolean) {
+  needTemplates();
+  const payload = capture(snap, kind, sourceId, filled); if (!payload) return null;
+  const icon = kind === "page" ? snap.pages.find((p) => p.id === sourceId)?.icon ?? null : snap.sections.find((x) => x.id === sourceId)?.icon ?? null;
+  const stamp = now(), t: SpaceTemplate = { id: uuid(), kind, name: name.trim().slice(0, 80) || "Template", icon, filled, payload, position: snap.spaceTemplates.length, createdAt: stamp, updatedAt: stamp };
+  emit({ spaceTemplates: [...snap.spaceTemplates, t] });
+  await write(() => db().from("space_templates").insert(spaceTemplateRow(t)), "That template didn’t save. Your spaces were refreshed from what’s saved.");
+  return t.id;
+}
+export async function renameSpaceTemplate(id: string, name: string) {
+  const t = snap.spaceTemplates.find((x) => x.id === id); if (!t || !name.trim()) return;
+  emit({ spaceTemplates: snap.spaceTemplates.map((x) => x.id === id ? { ...x, name: name.trim().slice(0, 80) } : x) });
+  await write(() => db().from("space_templates").update({ name: name.trim().slice(0, 80) }).eq("id", id));
+}
+export async function deleteSpaceTemplate(id: string) {
+  const t = snap.spaceTemplates.find((x) => x.id === id); if (!t) return;
+  emit({ spaceTemplates: snap.spaceTemplates.filter((x) => x.id !== id) });
+  await write(() => db().from("space_templates").delete().eq("id", id));
+  await releaseImages(templateImages(t));
+}
+/** Can this page template go under `parentId` without passing the page-depth limit? */
+export function templateFits(t: SpaceTemplate, parentId: string | null) {
+  return t.kind === "section" || (parentId ? pageDepth(snap.pages, parentId) : 0) + templateHeight(t.payload) <= PAGE_DEPTH;
+}
+/**
+ * Use a template: a section template adds one section at the end of page `pageId` (null = main page); a page template
+ * adds a page (with its subpages) at the end of `pageId`'s subpages (null = top level). Returns the new section or page id.
+ */
+export async function applySpaceTemplate(id: string, listId: string, pageId: string | null, today: string, title?: string) {
+  const t = snap.spaceTemplates.find((x) => x.id === id); if (!t) return null;
+  if (t.kind === "page") { needPages(); if (!templateFits(t, pageId)) { emit({ error: `That template has too many levels of subpages to go here (pages go ${PAGE_DEPTH} deep).` }); return null; } }
+  const position = t.kind === "section" ? pageSections(listId, pageId).length : siblingPages(listId, pageId).length;
+  const made = instantiate(t, { listId, pageId, position, today, title });
+  const blocks = snap.blocksReady ? made.blocks : [];
+  const pages = made.pages.length ? pageTree(made.pages, listId).map((x) => x.page) : [];
+  emit({ pages: [...snap.pages, ...pages], sections: [...snap.sections, ...made.sections], blocks: [...snap.blocks, ...blocks], items: [...snap.items, ...made.items] });
+  if (pages.length) await write(() => db().from("space_pages").insert(pages.map(pageRow)));
+  if (made.sections.length) await write(() => db().from("list_sections").insert(made.sections.map(sectionRow)));
+  if (blocks.length) await write(() => db().from("list_blocks").insert(mirrorsLast(blocks).map(blockRow)));
+  if (made.items.length) await write(() => db().from("list_items").insert(made.items.map(itemRow)));
+  return made.rootPageId ?? made.firstSectionId;
 }

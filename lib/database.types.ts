@@ -1810,6 +1810,20 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"space_templates": {
+                  Row: {
+                    "created_at": string,"filled": boolean,"icon": string | null,"id": string,"kind": string,"name": string,"payload": Json,"position": number,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"filled"?: boolean,"icon"?: string | null,"id": string,"kind": string,"name": string,"payload": Json,"position"?: number,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"filled"?: boolean,"icon"?: string | null,"id"?: string,"kind"?: string,"name"?: string,"payload"?: Json,"position"?: number,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"space_pages": {
                   Row: {
                     "cover": Json | null,"created_at": string,"description": string | null,"icon": string | null,"id": string,"list_id": string,"paint": Json | null,"parent_id": string | null,"position": number,"title": string,"updated_at": string,"user_id": string
