@@ -5,7 +5,9 @@
 export const space = { xxs: 2, xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 28 } as const;
 export const radius = { sm: 8, md: 12, lg: 16, xl: 22, pill: 999 } as const;
 /** Screen gutters and card padding: compact but readable. */
-export const layout = { gutter: 12, cardPad: 10, sectionGap: 10, rowGap: 4, minTouch: 44 } as const;
+export const layout = { gutter: 12, cardPad: 10, sectionGap: 16, rowGap: 4, minTouch: 44 } as const;
+/** The rhythm at the top of every screen (Dec 30, 2026): safe area → title → tagline → navigation → content. Screen applies it; a screen that scrolls itself starts its content with `content`. */
+export const header = { top: 16, tagline: 12, nav: 20, content: 20 } as const;
 
 export const fonts = {
   display: 'MuseFrauncesDisplay',

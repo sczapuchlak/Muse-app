@@ -1,9 +1,11 @@
 import {useEffect,useSyncExternalStore} from 'react';
 import {Alert,AppState} from 'react-native';
-import {canMovePage,copyBundle,folderFromRow,itemFromRow,listFromRow,pageDepth,pageFromRow,pageOf,pageSubtree,pageTree,PAGE_DEPTH,sectionFromRow,starterCard,starters,type ListBundle,type MuseList,type ListSection,type ListItem,type ListPreset,type SpaceFolder,type SpacePage,type StarterItem} from '@/lib/lists/model';
+import {canMovePage,copyBundle,folderFromRow,itemFromRow,listFromRow,pageDepth,pageFromRow,pageOf,pageSubtree,pageTree,PAGE_DEPTH,sectionFromRow,type ListBundle,type MuseList,type ListSection,type ListItem,type ListPreset,type SpaceFolder,type SpacePage} from '@/lib/lists/model';
 import {blankData,capture,instantiate,spaceTemplateFromRow,standalone,templateHeight,type SpaceTemplate,type TemplateKind} from '@/lib/lists/templates';
-import {blockKinds,blockFromRow,presetOf,templateFromRow,type BlockKind,type BlockData,type BlockWidth,type CardTemplate,type ListBlock} from '@/lib/lists/blocks';
-import {anchorFor,periodFor,schedulePresets,type ListSchedule,type ListEvent} from '@/lib/lists/schedule';
+import {blockKinds,blockFromRow,templateFromRow,type BlockData,type CardData,type CardTemplate,type ListBlock,type WidgetData} from '@/lib/lists/blocks';
+import {periodFor,type ListEvent} from '@/lib/lists/schedule';
+import {buildStarter} from '@/lib/lists/starterBuild';
+import {collectionOf,defaultRow,heldRows,movedRows,newRow,rekey,rowShape,rowsOf,withoutRows} from '@/lib/lists/collections';
 import {blockOfItem,isVirtualId} from '@/lib/lists/areas';
 import {shiftDate} from '@/lib/dates';
 import {supabase} from '@native/lib/supabase';
@@ -19,8 +21,8 @@ const blank=(owner:string):Snap=>({owner,loaded:false,busy:false,error:'',lists:
 let snap=blank(''),readEpoch=0,queue=Promise.resolve(),commandOwner:string|null=null;const listeners=new Set<()=>void>();
 const emit=(patch:Partial<Snap>)=>{snap={...snap,...patch};listeners.forEach(l=>l());},uuid=()=>crypto.randomUUID(),now=()=>new Date().toISOString(),db=supabase;
 const eventFromRow=(r:Record<string,unknown>):ListEvent=>({id:String(r.id),itemId:String(r.item_id),listId:String(r.list_id),kind:r.kind as ListEvent['kind'],periodStart:String(r.period_start),periodEnd:String(r.period_end),movedTo:r.moved_to as string|undefined,occurredOn:r.occurred_on as string|undefined,recordedAt:String(r.recorded_at),source:(r.source as ListEvent['source'])??'list'});
-const listRow=(l:MuseList)=>({user_id:commandOwner??snap.owner,id:l.id,title:l.title.trim(),description:l.description,icon:l.icon,accent:l.accent,preset:l.preset,is_template:l.isTemplate,pinned:l.pinned,archived_at:l.archivedAt,start_date:l.startDate,end_date:l.endDate,fields:l.fields,table_view:l.tableView,section_columns:l.columns,item_group:l.itemGroup,item_sort:l.itemSort,show_in_daily:l.showInDaily,show_in_agenda:l.showInAgenda,aspiration_id:l.aspirationId,position:l.position,...(l.cover!==undefined?{cover:l.cover}:{}),...(l.paint!==undefined?{paint:l.paint}:{}),...(l.sectionTiles!==undefined?{section_tiles:l.sectionTiles}:{}),...(l.folderId!==undefined?{folder_id:l.folderId}:{}),...(l.homeTitle!==undefined?{home_title:l.homeTitle?.trim()||null}:{}),...(l.scene!==undefined?{scene:l.scene}:{})});
-const sectionRow=(s:ListSection)=>({user_id:commandOwner??snap.owner,id:s.id,list_id:s.listId,...(s.pageId!==undefined?{page_id:s.pageId}:{}),title:s.title,...(s.description!==undefined?{description:s.description??null}:{}),icon:s.icon,accent:s.accent,position:s.position,collapsed:s.collapsed});
+const listRow=(l:MuseList)=>({user_id:commandOwner??snap.owner,id:l.id,title:l.title.trim(),description:l.description,icon:l.icon,accent:l.accent,preset:l.preset,is_template:l.isTemplate,pinned:l.pinned,archived_at:l.archivedAt,start_date:l.startDate,end_date:l.endDate,fields:l.fields,table_view:l.tableView,section_columns:l.columns,item_group:l.itemGroup,item_sort:l.itemSort,show_in_daily:l.showInDaily,show_in_agenda:l.showInAgenda,aspiration_id:l.aspirationId,position:l.position,...(l.cover!==undefined?{cover:l.cover}:{}),...(l.paint!==undefined?{paint:l.paint}:{}),...(l.sectionTiles!==undefined?{section_tiles:l.sectionTiles}:{}),...(l.folderId!==undefined?{folder_id:l.folderId}:{}),...(l.homeTitle!==undefined?{home_title:l.homeTitle?.trim()||null}:{}),...(l.scene!==undefined?{scene:l.scene}:{}),...(l.pageView!==undefined?{page_view:l.pageView}:{}),...(l.pagesTitle!==undefined?{pages_title:l.pagesTitle?.trim().slice(0,60)||null}:{})});
+const sectionRow=(s:ListSection)=>({user_id:commandOwner??snap.owner,id:s.id,list_id:s.listId,...(s.pageId!==undefined?{page_id:s.pageId}:{}),title:s.title,...(s.description!==undefined?{description:s.description??null}:{}),icon:s.icon,accent:s.accent,position:s.position,collapsed:s.collapsed,...(s.opensMonth!==undefined?{opens_month:s.opensMonth}:{})});
 const itemRow=(i:ListItem)=>({user_id:commandOwner??snap.owner,id:i.id,list_id:i.listId,section_id:i.sectionId,title:i.title,notes:i.notes,position:i.position,priority:i.priority,due_date:i.dueDate,completed_at:i.completedAt,completed_on:i.completedOn,schedule:i.schedule,field_values:i.fieldValues,link_kind:i.linkKind,link_id:i.linkId,...(i.blockId!==undefined?{block_id:i.blockId}:{}),...(i.pageId!==undefined?{page_id:i.pageId}:{})});
 const blockRow=(b:ListBlock)=>({user_id:commandOwner??snap.owner,id:b.id,list_id:b.listId,...(b.pageId!==undefined?{page_id:b.pageId}:{}),section_id:b.sectionId,...(b.sourceId?{source_block_id:b.sourceId}:{}),kind:b.kind,position:b.position,width:b.width,data:b.data});
 /** Originals before their mirrors, so a copied mirror's original exists when it's written. */
@@ -39,7 +41,9 @@ export function useSpaces(){const profile=useProfile();const s=useSyncExternalSt
 export const spacesSnapshot=()=>snap;
 export async function saveList(l:MuseList){return command(async()=>{await ack(()=>db().from('lists').upsert(listRow(l) as never));commit({lists:[...snap.lists.filter(x=>x.id!==l.id),l]});});}
 export async function saveSection(s:ListSection){return command(async()=>{await ack(()=>db().from('list_sections').upsert(sectionRow(s)));commit({sections:[...snap.sections.filter(x=>x.id!==s.id),s]});});}
-export async function saveBlock(b:ListBlock){return command(async()=>{if(!snap.blocksReady)throw Error('Blocks unavailable');const fresh=!snap.blocks.some(x=>x.id===b.id),page=pageOfSection(b.sectionId,pageOf(b));if(fresh){if(b.kind!=='checklist')await ensureChecklistNow(b.listId,b.sectionId,page);const area=areaOf(b.listId,b.sectionId,page);b={...b,...onPage(page),position:Math.max(b.position,area.length?area[area.length-1].position+1:0)};}await ack(()=>db().from('list_blocks').upsert(blockRow(b) as never));commit({blocks:[...snap.blocks.filter(x=>x.id!==b.id),b]});});}
+export async function saveBlock(b:ListBlock){return command(async()=>{if(!snap.blocksReady)throw Error('Blocks unavailable');const fresh=!snap.blocks.some(x=>x.id===b.id),page=pageOfSection(b.sectionId,pageOf(b));if(fresh){if(b.kind!=='checklist')await ensureChecklistNow(b.listId,b.sectionId,page);const held=heldRows(snap.blocks),row=!!collectionOf(b),area=areaOf(b.listId,b.sectionId,page),shown=area.filter(x=>!held.has(x.id)),after=row?[]:area.filter(x=>held.has(x.id)),end=(row?area:shown).at(-1);const at=row?Math.max(0,...area.map(x=>x.position+1)):end?end.position+1:0;b={...b,...onPage(page),position:at};
+ // Rows a collection holds sit after everything on show, so they step along when something new lands above them.
+ const pushed=after.length&&after[0].position<=at?after.map((x,k)=>({...x,position:at+1+k})):[];if(pushed.length){await ack(()=>db().from('list_blocks').upsert(pushed.map(blockRow) as never));commit({blocks:snap.blocks.map(x=>pushed.find(p=>p.id===x.id)??x)});}}await ack(()=>db().from('list_blocks').upsert(blockRow(b) as never));commit({blocks:[...snap.blocks.filter(x=>x.id!==b.id),b]});});}
 export async function updateItem(id:string,patch:Partial<ListItem>){return command(async()=>{const old=snap.items.find(i=>i.id===id);if(!old)return;const item={...old,...patch,updatedAt:now()};await ack(()=>db().from('list_items').update(itemRow(item) as never).eq('id',id));commit({items:snap.items.map(i=>i.id===id?item:i)});});}
 export async function addItem(listId:string,sectionId:string|null,title:string,blockId?:string,page:string|null=null){let result:string|null=null;const ok=await command(async()=>{const stamp=now(),pg=pageOfSection(sectionId,page),item:ListItem={id:uuid(),listId,...onPage(pg),sectionId,...(snap.blocksReady?{blockId:blockId??null}:{}),title:title.trim().slice(0,300),notes:null,position:snap.items.filter(i=>i.listId===listId&&i.sectionId===sectionId&&(sectionId||pageOf(i)===pg)).length,priority:null,dueDate:null,completedAt:null,completedOn:null,schedule:null,fieldValues:{},linkKind:null,linkId:null,createdAt:stamp,updatedAt:stamp};if(!item.title)return;await ack(()=>db().from('list_items').insert(itemRow(item) as never));commit({items:[...snap.items,item]});result=item.id;});return ok?result:null;}
 export async function deleteItem(id:string){return command(async()=>{await ack(()=>db().from('list_items').delete().eq('id',id));commit({items:snap.items.filter(i=>i.id!==id),events:snap.events.filter(e=>e.itemId!==id)});});}
@@ -51,43 +55,9 @@ export async function clearEvent(item:ListItem,today:string,kind:ListEvent['kind
 export async function toggleItem(item:ListItem,today:string){const latest=snap.items.find(i=>i.id===item.id);if(!latest)return false;if(!latest.schedule)return updateItem(item.id,{completedAt:latest.completedAt?null:now(),completedOn:latest.completedAt?null:today});const p=periodFor(latest.schedule,today);if(!p||today<p.start)return false;const own=snap.events.filter(e=>e.itemId===item.id&&e.periodStart===p.start);if(own.some(e=>e.kind==='completed'))return clearEvent(latest,today,'completed');if(own.some(e=>e.kind==='skipped')&&!await clearEvent(latest,today,'skipped'))return false;return recordEvent(latest,today,'completed');}
 async function insertBundle(bundle:ListBundle){let result:string|null=null;const ok=await command(async()=>{const b=bundle;await ack(()=>db().from('lists').insert(listRow(b.list) as never));const pages=snap.pagesReady&&b.pages?.length?pageTree(b.pages,b.list.id).map(x=>x.page):[];if(pages.length)await insertPages(pages);if(b.sections.length)await ack(()=>db().from('list_sections').insert(b.sections.map(sectionRow)));if(b.blocks.length&&snap.blocksReady)await ack(()=>db().from('list_blocks').insert(mirrorsLast(b.blocks).map(blockRow) as never));if(b.items.length)await ack(()=>db().from('list_items').insert(b.items.map(itemRow) as never));commit({lists:[...snap.lists,b.list],sections:[...snap.sections,...b.sections],items:[...snap.items,...b.items],blocks:[...snap.blocks,...b.blocks],pages:[...snap.pages,...pages]});result=b.list.id;});return ok?result:null;}
 
-export async function createList(opts: { starterId: string; title?: string; preset?: ListPreset; today: string }) {
-  const st = starters.find((x) => x.id === opts.starterId) ?? starters[0], listId = uuid(), stamp = now();
-  const list: MuseList = { id: listId, title: (opts.title?.trim() || st.title).slice(0, 120), description: st.id === "blank" ? null : st.description, icon: st.icon, accent: st.accent,
-    preset: opts.preset ?? st.preset, isTemplate: false, pinned: false, archivedAt: null, startDate: null, endDate: null, fields: st.fields ?? [], tableView: false, columns: st.columns ?? 0, itemGroup: "section", itemSort: "manual",
-    showInDaily: false, showInAgenda: false, aspirationId: null, position: snap.lists.length, createdAt: stamp, updatedAt: stamp,
-    // the newer columns (cover, colour paint, section tiles) when this database has them: the local sample always does
-    ...(PREVIEW || snap.lists.some((l) => l.cover !== undefined) ? { cover: null } : {}), ...(PREVIEW || snap.lists.some((l) => l.paint !== undefined) ? { paint: null } : {}), ...(PREVIEW || snap.lists.some((l) => l.sectionTiles !== undefined) ? { sectionTiles: null } : {}),
-    ...(snap.pagesReady ? { folderId: null, homeTitle: null } : {}), ...(PREVIEW || snap.lists.some((l) => l.scene !== undefined) ? { scene: null } : {}) };
-  const sections: ListSection[] = [], items: ListItem[] = [], blocks: ListBlock[] = [];
-  const block = (sectionId: string | null, kind: BlockKind, data: BlockData, position: number, width: BlockWidth = "full"): string => {
-    const id = uuid(); blocks.push({ id, listId, sectionId, kind, position, width, data, createdAt: stamp, updatedAt: stamp }); return id; };
-  const addItems = (raw: StarterItem[], sectionId: string | null, blockId: string) => raw.forEach((r, ii) => {
-    const it = typeof r === "string" ? { title: r } : r, preset = schedulePresets.find((p) => p.id === it.repeat);
-    const mode = it.mode ?? "flexible", rule = preset?.rule(opts.today);
-    const dayAnchor = "day" in it && typeof it.day === "number" ? shiftDate(anchorFor({ freq: "weekly", interval: 1 }, "flexible", opts.today), (it.day + 6) % 7) : null;
-    const schedule: ListSchedule | null = rule ? { rule, anchor: dayAnchor ?? anchorFor(rule, mode, opts.today), mode, since: opts.today } : null;
-    items.push({ id: uuid(), listId, sectionId, blockId, title: it.title, notes: null, position: ii, priority: null, dueDate: null, completedAt: null, completedOn: null, schedule,
-      fieldValues: it.fields ?? {}, linkKind: null, linkId: null, createdAt: stamp, updatedAt: stamp });
-  });
-  if (st.rootItems) addItems(st.rootItems, null, block(null, "checklist", {}, 0));
-  st.sections.forEach((sec, si) => {
-    const sid = uuid(); sections.push({ id: sid, listId, title: sec.title, ...(sec.description ? { description: sec.description } : {}), icon: sec.icon ?? null, accent: null, position: si, collapsed: false });
-    let pos = 0;
-    if (sec.items) addItems(sec.items, sid, block(sid, "checklist", {}, pos++));
-    for (const b of sec.blocks ?? []) {
-      if (b.kind === "checklist") addItems(b.items, sid, block(sid, "checklist", { title: b.title }, pos++));
-      else if (b.kind === "note") block(sid, "note", { title: b.title, doc: b.doc, text: "" }, pos++, b.width);
-      else if (b.kind === "card") block(sid, "card", starterCard(b), pos++, b.width ?? presetOf(b.preset).width);
-      else if (b.kind === "images") block(sid, "images", { title: b.title, images: [] }, pos++, b.width);
-      else if (b.kind === "link") block(sid, "link", { url: "" }, pos++, b.width ?? "half");
-      else block(sid, "heading", { text: b.text, style: b.style ?? "title" }, pos++);
-    }
-  });
-  // On a database without blocks, items stay plain list items (the original Lists shape).
-  if (!snap.blocksReady) for (const it of items) it.blockId = undefined;
-  if (snap.pagesReady) { for (const x of sections) x.pageId = null; for (const x of blocks) x.pageId = null; for (const x of items) x.pageId = null; }
-  return insertBundle({ list, sections, items, blocks });
+/** A new space from a starter: lib/lists/starterBuild.ts builds the same rows as the web. */
+export async function createList(opts:{starterId:string;title?:string;preset?:ListPreset;today:string;year?:number;board?:{id:string;name:string}|null}){
+ return insertBundle(buildStarter({...opts,position:snap.lists.length,blocks:snap.blocksReady,pages:snap.pagesReady,id:uuid}));
 }
 
 export async function copyList(listId:string,opts:{title:string;isTemplate:boolean;today:string}){const list=snap.lists.find(l=>l.id===listId);if(!list)return null;const bundle:ListBundle={list,sections:snap.sections.filter(s=>s.listId===listId),items:snap.items.filter(i=>i.listId===listId),blocks:snap.blocks.filter(b=>b.listId===listId),pages:snap.pages.filter(p=>p.listId===listId)};
@@ -98,7 +68,7 @@ export async function copyList(listId:string,opts:{title:string;isTemplate:boole
 const sectionsOn=(listId:string,page:string|null)=>snap.sections.filter(x=>x.listId===listId&&pageOf(x)===page).sort((a,b)=>a.position-b.position);
 /* Ordering (ListsStore moveSection / moveBlockBy and the library's order): one step up or down, renumbered and saved together. */
 export async function moveSection(id:string,by:-1|1){return command(async()=>{const cur=snap.sections.find(x=>x.id===id);if(!cur)return;const sibs=sectionsOn(cur.listId,pageOf(cur)),i=sibs.findIndex(x=>x.id===id),j=i+by;if(j<0||j>=sibs.length)return;[sibs[i],sibs[j]]=[sibs[j],sibs[i]];const re=sibs.map((x,k)=>({...x,position:k}));await ack(()=>db().from('list_sections').upsert(re.map(sectionRow)));commit({sections:snap.sections.map(x=>re.find(r=>r.id===x.id)??x)});});}
-export async function moveBlockBy(id:string,by:-1|1){return command(async()=>{const cur=snap.blocks.find(b=>b.id===id);if(!cur)return;const area=areaOf(cur.listId,cur.sectionId,pageOf(cur)),i=area.findIndex(b=>b.id===id),j=i+by;if(j<0||j>=area.length)return;[area[i],area[j]]=[area[j],area[i]];const re=area.map((x,k)=>({...x,position:k}));await ack(()=>db().from('list_blocks').upsert(re.map(blockRow) as never));commit({blocks:snap.blocks.map(x=>re.find(r=>r.id===x.id)??x)});});}
+export async function moveBlockBy(id:string,by:-1|1){return command(async()=>{const cur=snap.blocks.find(b=>b.id===id);if(!cur)return;const held=heldRows(snap.blocks),area=areaOf(cur.listId,cur.sectionId,pageOf(cur)),i=area.findIndex(b=>b.id===id),j=i+by;if(j<0||j>=area.length||(held.has(area[j].id)&&!held.has(id)))return;[area[i],area[j]]=[area[j],area[i]];const re=area.map((x,k)=>({...x,position:k}));await ack(()=>db().from('list_blocks').upsert(re.map(blockRow) as never));commit({blocks:snap.blocks.map(x=>re.find(r=>r.id===x.id)??x)});});}
 export async function moveList(id:string,by:-1|1){return command(async()=>{const cur=snap.lists.find(l=>l.id===id);if(!cur)return;const sibs=snap.lists.filter(l=>l.isTemplate===cur.isTemplate&&!!l.archivedAt===!!cur.archivedAt).sort((a,b)=>a.position-b.position),i=sibs.findIndex(l=>l.id===id),j=i+by;if(j<0||j>=sibs.length)return;[sibs[i],sibs[j]]=[sibs[j],sibs[i]];const re=sibs.map((x,k)=>({...x,position:k}));await ack(()=>db().from('lists').upsert(re.map(listRow) as never));commit({lists:snap.lists.map(x=>re.find(r=>r.id===x.id)??x)});});}
 
 /* Card templates (Spaces → My templates, usable in any space). Editing or deleting one never changes cards already made. */
@@ -115,9 +85,9 @@ export async function duplicateSection(sectionId:string,withContent:boolean,toda
  const sibs=sectionsOn(src.listId,pageOf(src)),at=sibs.findIndex(x=>x.id===sectionId)+1;
  const stamp=now(),copy:ListSection={...src,id:uuid(),title:`${src.title} copy`.slice(0,80),collapsed:false,position:at};
  const shifted=sibs.slice(at).map((x,k)=>({...x,position:at+1+k}));
- const srcBlocks=snap.blocks.filter(b=>b.listId===src.listId&&b.sectionId===sectionId).sort((a,b)=>a.position-b.position||a.createdAt.localeCompare(b.createdAt)),ids=new Map(srcBlocks.map(b=>[b.id,uuid()]));
+ const all=snap.blocks.filter(b=>b.listId===src.listId&&b.sectionId===sectionId),srcBlocks=(withContent?all:withoutRows(all)).sort((a,b)=>a.position-b.position||a.createdAt.localeCompare(b.createdAt)),ids=new Map(srcBlocks.map(b=>[b.id,uuid()]));
  const blank=(b:ListBlock):BlockData=>withContent?structuredClone(b.data):blankData(b);
- const blocks:ListBlock[]=srcBlocks.map(b=>({...b,id:ids.get(b.id)!,...(b.sourceId?{sourceId:ids.get(b.sourceId)??b.sourceId}:{}),...(src.pageId!==undefined?{pageId:pageOf(src)}:{}),sectionId:copy.id,data:blank(b),createdAt:stamp,updatedAt:stamp}));
+ const blocks:ListBlock[]=rekey(srcBlocks.map(b=>({...b,id:ids.get(b.id)!,...(b.sourceId?{sourceId:ids.get(b.sourceId)??b.sourceId}:{}),...(src.pageId!==undefined?{pageId:pageOf(src)}:{}),sectionId:copy.id,data:blank(b),createdAt:stamp,updatedAt:stamp})),{pages:new Map(),sameSpace:true,keepLinks:true,id:uuid});
  const listBlocks=snap.blocks.filter(b=>b.listId===src.listId);
  const items:ListItem[]=!withContent?[]:snap.items.filter(i=>i.listId===src.listId&&i.sectionId===sectionId).map(i=>{const shown=blockOfItem(i,listBlocks);return {...i,id:uuid(),...(src.pageId!==undefined?{pageId:pageOf(src)}:{}),sectionId:copy.id,...(i.blockId!==undefined||ids.has(shown)?{blockId:ids.get(shown)??null}:{}),completedAt:null,completedOn:null,linkKind:null,linkId:null,schedule:i.schedule?{...i.schedule,anchor:today,since:today}:null,createdAt:stamp,updatedAt:stamp};});
  if(shifted.length)await ack(()=>db().from('list_sections').upsert(shifted.map(sectionRow)));
@@ -128,8 +98,8 @@ export async function duplicateSection(sectionId:string,withContent:boolean,toda
 });}
 /** ListsStore.resetChecklist: untick every one-off item (repeating items keep their history). */
 export async function resetChecklist(listId:string){return command(async()=>{const ids=snap.items.filter(i=>i.listId===listId&&!i.schedule&&i.completedAt).map(i=>i.id);if(!ids.length)return;await ack(()=>db().from('list_items').update({completed_at:null,completed_on:null} as never).in('id',ids));commit({items:snap.items.map(i=>ids.includes(i.id)?{...i,completedAt:null,completedOn:null}:i)});});}
-/** The blocks of one area: a section, or the top area of a page (null = main page). */
-const areaOf=(listId:string,sectionId:string|null,page:string|null=null)=>snap.blocks.filter(b=>b.listId===listId&&b.sectionId===sectionId&&(sectionId!==null||pageOf(b)===page)).sort((a,b)=>a.position-b.position||a.createdAt.localeCompare(b.createdAt));
+/** The blocks of one area: a section, or the top area of a page (null = main page). Rows a collection holds come after everything on show, so a place on screen is a place here. */
+const areaOf=(listId:string,sectionId:string|null,page:string|null=null)=>{const held=heldRows(snap.blocks.filter(b=>b.listId===listId)),last=(b:ListBlock)=>held.has(b.id)?1:0;return snap.blocks.filter(b=>b.listId===listId&&b.sectionId===sectionId&&(sectionId!==null||pageOf(b)===page)).sort((a,b)=>last(a)-last(b)||a.position-b.position||a.createdAt.localeCompare(b.createdAt));};
 /** Older loose items get a real checklist first, so the order on screen holds (ListsStore.ensureChecklist). Runs inside a command. */
 async function ensureChecklistNow(listId:string,sectionId:string|null,page:string|null,always=false):Promise<string|null>{
  page=pageOfSection(sectionId,page);const area=areaOf(listId,sectionId,page),existing=area.find(b=>b.kind==='checklist');if(existing)return existing.id;
@@ -152,12 +122,28 @@ export async function duplicateBlock(id:string){return command(async()=>{const c
 export async function moveBlockTo(id:string,sectionId:string|null,toPage?:string|null){return command(async()=>{const cur=snap.blocks.find(b=>b.id===id);if(!cur)return;const page=pageOfSection(sectionId,toPage===undefined?pageOf(cur):toPage);if(cur.sectionId===sectionId&&page===pageOf(cur))return;
  await ensureChecklistNow(cur.listId,sectionId,page);
  const listBlocks=snap.blocks.filter(b=>b.listId===cur.listId),carried=cur.kind==='checklist'?snap.items.filter(i=>i.listId===cur.listId&&blockOfItem(i,listBlocks)===id):[];
- const from=areaOf(cur.listId,cur.sectionId,pageOf(cur)).filter(b=>b.id!==id).map((b,k)=>({...b,position:k})),to=[...areaOf(cur.listId,sectionId,page),{...cur,...onPage(page),sectionId}].map((b,k)=>({...b,position:k}));const re=[...from,...to];
+ const from=areaOf(cur.listId,cur.sectionId,pageOf(cur)).filter(b=>b.id!==id).map((b,k)=>({...b,position:k})),to=(()=>{const held=heldRows(snap.blocks),t=areaOf(cur.listId,sectionId,page),n=collectionOf(cur)?t.length:t.filter(b=>!held.has(b.id)).length;t.splice(n,0,{...cur,...onPage(page),sectionId});return t.map((b,k)=>({...b,position:k}));})();const re=[...from,...to];
  await ack(()=>db().from('list_blocks').upsert(re.map(blockRow) as never));
  if(carried.length)await ack(()=>db().from('list_items').update({section_id:sectionId,block_id:id,...(snap.pagesReady?{page_id:page}:{})} as never).in('id',carried.map(i=>i.id)));
  commit({blocks:snap.blocks.map(b=>re.find(r=>r.id===b.id)??b),items:snap.items.map(i=>carried.some(c=>c.id===i.id)?{...i,...onPage(page),sectionId,blockId:id}:i)});});}
 /** Show a card in another place: a mirror (same record; edits anywhere show everywhere). A mirror of a mirror shows its original. */
 export async function addMirror(sourceId:string,listId:string,sectionId:string|null,page:string|null){let src=snap.blocks.find(b=>b.id===sourceId);if(src?.kind==='mirror')src=snap.blocks.find(b=>b.id===src!.sourceId);if(!src||src.kind!=='card')return false;const stamp=now();return saveBlock({id:uuid(),listId,...onPage(page),sectionId,sourceId:src.id,kind:'mirror',position:0,width:src.width,data:{},createdAt:stamp,updatedAt:stamp});}
+
+/* ---------- Collections: rows several widgets can show (ListsStore.ts) ---------- */
+
+const keepBlocks=async(changed:ListBlock[])=>{if(!changed.length)return;await ack(()=>db().from('list_blocks').upsert(changed.map(blockRow) as never));commit({blocks:snap.blocks.map(b=>changed.find(x=>x.id===b.id)??b)});};
+/** Change a card on top of its newest version, so quick edits in two cells never undo each other. */
+export async function changeCard(id:string,fn:(c:CardData)=>CardData){return command(async()=>{const cur=snap.blocks.find(b=>b.id===id);if(cur?.kind!=='card')return;const next={...cur,data:fn(cur.data as CardData),updatedAt:now()};await ack(()=>db().from('list_blocks').update({data:next.data} as never).eq('id',id));commit({blocks:snap.blocks.map(b=>b.id===id?next:b)});});}
+/** A new row at the end, beside the ones there are (or on the widget's own page when it's the first). */
+export async function addRow(widgetId:string,title:string,shape:(c:CardData)=>CardData=c=>c):Promise<string|null>{
+ const w=snap.blocks.find(b=>b.id===widgetId);if(w?.kind!=='widget')return null;let data=w.data as WidgetData;
+ if(!data.collection){data={...data,collection:uuid()};if(!await patchBlock(w.id,{collection:data.collection}))return null;}
+ const rows=rowsOf(snap.blocks,w.listId,data.collection),at=rows.at(-1)??w,stamp=now(),id=uuid();
+ const ok=await saveBlock({id,listId:w.listId,...onPage(pageOf(at)),sectionId:at.sectionId,kind:'card',position:0,width:'half',data:shape(newRow(rows,data,title.trim().slice(0,200))),createdAt:stamp,updatedAt:stamp});return ok?id:null;}
+export async function moveRow(id:string,to:number){return command(async()=>{const cur=snap.blocks.find(b=>b.id===id),c=cur&&collectionOf(cur);if(!cur||!c)return;const at=new Map(movedRows(rowsOf(snap.blocks,cur.listId,c),id,to).map(p=>[p.id,p.position]));await keepBlocks(snap.blocks.filter(b=>at.has(b.id)).map(b=>({...b,position:at.get(b.id)!})));});}
+/** Change every row of a widget's collection, and the empty row new ones start from (a column's choices, a new column). */
+export async function updateRows(widgetId:string,change:(c:CardData)=>CardData){return command(async()=>{const w=snap.blocks.find(b=>b.id===widgetId),c=w?.kind==='widget'?(w.data as WidgetData).collection:undefined;if(!w)return;
+ await keepBlocks(snap.blocks.flatMap((b):ListBlock[]=>{if(b.listId!==w.listId)return [];if(c&&collectionOf(b)===c)return [{...b,data:change(b.data as CardData)}];const d=b.data as WidgetData;return b.id===w.id||(b.kind==='widget'&&c&&d.collection===c)?[{...b,data:{...d,row:change(d.row??rowShape((rowsOf(snap.blocks,w.listId,c)[0]?.data as CardData|undefined)??defaultRow()))}}]:[];}));});}
 
 /* ---------- Spaces 2.0: pages (ListsStore.ts) ---------- */
 
@@ -206,7 +192,7 @@ export async function duplicatePage(id:string,today:string){let made:string|null
  const srcBlocks=snap.blocks.filter(on),blockIds=new Map(srcBlocks.map(b=>[b.id,uuid()]));
  const newPage=(x:{pageId?:string|null;sectionId:string|null})=>pageIds.get(x.sectionId?pageOf(snap.sections.find(sec=>sec.id===x.sectionId)!)??'':pageOf(x)??'')??null;
  const sections=secs.map(x=>({...x,id:secIds.get(x.id)!,pageId:pageIds.get(pageOf(x)!)!}));
- const blocks=srcBlocks.map(b=>({...b,id:blockIds.get(b.id)!,...(b.sourceId?{sourceId:blockIds.get(b.sourceId)??b.sourceId}:{}),pageId:newPage(b),sectionId:b.sectionId?secIds.get(b.sectionId)!:null,data:structuredClone(b.data),createdAt:stamp,updatedAt:stamp}));
+ const blocks=rekey(srcBlocks.map(b=>({...b,id:blockIds.get(b.id)!,...(b.sourceId?{sourceId:blockIds.get(b.sourceId)??b.sourceId}:{}),pageId:newPage(b),sectionId:b.sectionId?secIds.get(b.sectionId)!:null,data:structuredClone(b.data),createdAt:stamp,updatedAt:stamp})),{pages:pageIds,sameSpace:true,keepLinks:true,id:uuid});
  const listBlocks=snap.blocks.filter(b=>b.listId===cur.listId);
  const items=snap.items.filter(on).map(i=>{const shown=blockOfItem(i,listBlocks);return {...i,id:uuid(),pageId:newPage(i),sectionId:i.sectionId?secIds.get(i.sectionId)!:null,...(i.blockId!==undefined||blockIds.has(shown)?{blockId:blockIds.get(shown)??null}:{}),completedAt:null,completedOn:null,linkKind:null,linkId:null,schedule:i.schedule?{...i.schedule,anchor:today,since:today}:null,createdAt:stamp,updatedAt:stamp};});
  if(shifted.length)await ack(()=>db().from('space_pages').upsert(shifted.map(pageRow) as never));

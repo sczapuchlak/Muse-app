@@ -12,7 +12,7 @@ import { MuseModal } from './MuseModal';
 import { GlassPopover } from './GlassPopover';
 import { pageMantra } from '@/lib/page-header';
 import { fonts } from '@native/theme/tokens';
-import { layout, space } from '@native/theme/tokens';
+import { header as rhythm, layout, space } from '@native/theme/tokens';
 
 type ScreenProps = {
   title: string;
@@ -51,7 +51,7 @@ export function Screen({ title, eyebrow, back, actions, toolbar, children, refre
     </Pressable>
   ) : null;
   const header = (
-    <View style={{ paddingTop: Math.max(insets.top + 2, 14), paddingHorizontal: layout.gutter, paddingBottom: toolbar ? space.xs + 2 : 2, gap: space.xs + 2 }}>
+    <View style={{ paddingTop: insets.top + (bare ? 12 : rhythm.top), paddingHorizontal: layout.gutter }}>
       <SkyColors>
       {bare ? null : split ? (
         // A title given as two lines ("The Cosmic\nObservatory"): the stars sit right after the first line, the page's
@@ -83,9 +83,9 @@ export function Screen({ title, eyebrow, back, actions, toolbar, children, refre
         </View>
         {actions ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>{actions}</View> : null}
       </View>}
-      {!bare&&(pageMantra(plainTitle)??subtitle)?<Text numberOfLines={compactMantra?1:3} adjustsFontSizeToFit={compactMantra} minimumFontScale={0.85} style={{fontFamily:fonts.uiMedium,fontSize:11.2,lineHeight:16.8,letterSpacing:1.232,textTransform:'uppercase',color:theme.c.muted,marginTop:2}}>{pageMantra(plainTitle)??subtitle}</Text>:null}
+      {!bare&&(pageMantra(plainTitle)??subtitle)?<Text numberOfLines={compactMantra?1:3} adjustsFontSizeToFit={compactMantra} minimumFontScale={0.85} style={{fontFamily:fonts.uiMedium,fontSize:11.2,lineHeight:16.8,letterSpacing:1.232,textTransform:'uppercase',color:theme.c.muted,marginTop:rhythm.tagline}}>{pageMantra(plainTitle)??subtitle}</Text>:null}
       </SkyColors>
-      {toolbar}
+      {toolbar ? <View style={{ marginTop: bare ? 0 : rhythm.nav }}>{toolbar}</View> : null}
     </View>
   );
   return (
@@ -100,7 +100,7 @@ export function Screen({ title, eyebrow, back, actions, toolbar, children, refre
           <ScrollView ref={scrollViewRef}
             style={{ flex: 1 }}
             automaticallyAdjustKeyboardInsets
-            contentContainerStyle={{ paddingHorizontal: layout.gutter, paddingTop: 2, paddingBottom: back ? insets.bottom + 16 : 12, gap: contentGap }}
+            contentContainerStyle={{ paddingHorizontal: layout.gutter, paddingTop: bare ? 2 : rhythm.content, paddingBottom: back ? insets.bottom + 16 : 12, gap: contentGap }}
             keyboardShouldPersistTaps={keyboardShouldPersistTaps}
             keyboardDismissMode="interactive"
             refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.c.navIcon} /> : undefined}

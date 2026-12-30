@@ -42,7 +42,7 @@ import { useToday, longDate } from '@native/data/hooks';
 import { supabase } from '@native/lib/supabase';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { withAlpha } from '@native/theme/ink';
-import { fonts, layout, radius } from '@native/theme/tokens';
+import { fonts, layout, radius, header } from '@native/theme/tokens';
 import { useJournal,patchJournal, putConversation, dropConversation, loadJournalCache, activeCompanions, activeJournals, defaultCompanionFor, primaryJournal, tagsFor, tagEntry, untagEntry, switchCompanion, type Companion } from './data';
 import { aiStatus, aiStream, aiAction, AiError } from './ai';
 
@@ -313,7 +313,7 @@ export function EntryScreen({initial,initialPhotos,embedded=false,onClose,onFilt
         ) : null}
         {conv ? <IconButton icon="info" label="Entry details" onPress={() => setSheet('details')} /> : null}
       </View>}
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}><EntryFrame card={open} tone={journal?.tone??5} style={{marginHorizontal:layout.gutter,marginBottom:8,marginTop:!open&&!embedded?insets.top+4:0}}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}><EntryFrame card={open} tone={journal?.tone??5} style={{marginHorizontal:layout.gutter,marginBottom:8,marginTop:embedded?header.content:!open?insets.top+header.top:0}}>
         <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 0, paddingVertical: open ? 12 : 0, paddingBottom: open ? 12 : (embedded ? 112 : insets.bottom + 24), gap: open ? 24 : 14 }}
           onScroll={event=>{scrollOffset.current=event.nativeEvent.contentOffset.y;}} scrollEventThrottle={16} keyboardDismissMode="interactive" keyboardShouldPersistTaps="handled" onContentSizeChange={() => {if(open)scroll.current?.scrollToEnd({ animated: false });}}
           // The keyboard shrinks this page (KeyboardAvoidingView): keep the writing line in view above it.

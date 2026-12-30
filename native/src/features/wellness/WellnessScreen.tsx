@@ -53,7 +53,7 @@ function WellnessSections() {
   const [view, store] = useModule(stores.wellness);
   return (
     <Screen title="Wellness" compactMantra back actions={<SaveStatus view={view} />}
-      toolbar={<View style={{ gap:16,marginTop:8,marginBottom:8 }}>
+      toolbar={<View style={{ gap:16 }}>
         <WellnessDate date={sel.date} today={sel.today} onPrev={sel.prev} onNext={sel.next} onToday={sel.goToday}/><WellnessNav current={tab} date={sel.date}/>
       </View>}
       onRefresh={() => refresh(store)}>

@@ -16,7 +16,7 @@ import { stores, useModule, refresh } from '@native/data/stores';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { accentColor } from '@native/theme/accent';
 import { withAlpha } from '@native/theme/ink';
-import { layout, radius } from '@native/theme/tokens';
+import { layout, radius, header as rhythm } from '@native/theme/tokens';
 
 type NStore = ReturnType<typeof stores.notes>;
 
@@ -59,7 +59,7 @@ export function MindspaceScreen() {
         ListHeaderComponent={header}
         renderItem={({ item }) => <NoteTile note={item} tags={tagsForNote(view.state, item.id).map((t) => t.path)} />}
         ListEmptyComponent={view.loaded ? <Empty icon="notes" title={filter.query ? 'No notes match' : 'Somewhere for the thoughts you want to keep'} action={{ label: 'New note', onPress: create }} /> : undefined}
-        contentContainerStyle={{ paddingHorizontal: layout.gutter, paddingBottom: insets.bottom + 96 }}
+        contentContainerStyle={{ paddingHorizontal: layout.gutter, paddingTop: rhythm.content, paddingBottom: insets.bottom + 96 }}
         refreshing={!!view.saving && false} onRefresh={() => refresh(store)}
         keyboardDismissMode="on-drag" initialNumToRender={12} removeClippedSubviews
       />

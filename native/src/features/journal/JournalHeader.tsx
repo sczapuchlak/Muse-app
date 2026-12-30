@@ -76,7 +76,7 @@ export function JournalHeader({ state, tab, setTab, journalId, setJournalId,onNe
     catch (e) { setError(e instanceof Error ? e.message : 'Not saved.'); }
   }
   return (
-    <View style={{ gap: 8 }}>
+    <View style={{ gap: 12 }}>
       <ModuleNav ns="journal" value={tab} onChange={setTab} tabs={journalTabs.map((t) => ({ ...t, icon: t.id === 'today' ? 'quill' : t.id === 'history' ? 'openbook' : 'bars' }))} />
       <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
         <Drop label="Journal" value={journal?.name ?? '—'} icon={journal?.icon ?? 'journal'} tone={journal?.tone ?? 5} flex={1} onPress={() => setSheet('journal')} />
