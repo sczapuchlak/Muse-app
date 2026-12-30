@@ -95,6 +95,7 @@ test('sharing: a section’s content belongs to its section’s page, and tables
  const rows=(cells)=>[{id:'r1',cells}];
  const extra=[blk(70,1,'note',{title:'SECRET note in a hidden section'},{sectionId:uuid(11)}),blk(71,null,'note',{title:'SECRET orphan'},{sectionId:uuid(888)}),blk(72,3,'note',{title:'Really in Out'},{sectionId:uuid(10)}),
   blk(73,1,'card',{preset:'info',title:'Table',fields:[],parts:[{id:'t',kind:'table',columns:[{id:'a',label:'Hotel'},{id:'b',label:'Confirmation'},{id:'c',label:'Total cost'}],rows:rows({a:'Memmo',b:'SECRET-QX7',c:'4242'})}]}),
+  blk(75,1,'card',{preset:'info',title:'Plain costs',fields:[F('p1','Total cost','text','4242'),F('p2','Price','number','4242'),F('p3','Guests','number','6')]}),blk(76,1,'widget',{type:'board',columns:[{id:'x',label:'SECRET page lane'}]}),
   blk(74,null,'widget',{type:'board',scope:'space',columns:[{id:'x',label:'SECRET lane'},{id:'d',label:'Done'}]})];
  const go=(x={})=>SH.shareSnapshot({...src,blocks:[...blocks,...extra],items:[item(80,1,'SECRET hidden-section item',{sectionId:uuid(11)})]},{pageId:null,includeSubpages:true,showCosts:false,...x},{photo:()=>'/x',ownHosts:['muse.example']});
  const {shared,withheld}=go(),out=JSON.stringify(shared);assert.ok(!out.includes('SECRET'),out.slice(Math.max(0,out.indexOf('SECRET')-200),out.indexOf('SECRET')+60));assert.ok(!out.includes('4242'));assert.ok(out.includes('Memmo'));assert.ok(out.includes('Really in Out'));assert.ok(withheld.privateFields.includes('Confirmation'));

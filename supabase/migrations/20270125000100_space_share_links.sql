@@ -61,8 +61,12 @@ begin
  with recursive up as (select p.id, p.parent_id, p.share_hidden from public.space_pages p where p.id = new.parent_id and p.user_id = new.user_id
    union select p.id, p.parent_id, p.share_hidden from public.space_pages p join up on p.id = up.parent_id where p.user_id = new.user_id)
   select coalesce(array_agg(id), '{}'), coalesce(bool_or(share_hidden), false) into now_in, now_hidden from up;
- if not now_hidden and exists (select 1 from public.space_share_links k where k.list_id = new.list_id and k.user_id = new.user_id and k.revoked_at is null and k.include_subpages
-   and (k.page_id is null or k.page_id = any(now_in)) and (was_hidden or not (k.page_id is null or k.page_id = any(was)))) then new.share_hidden := true; end if;
+ if not now_hidden and exists (select 1 from public.space_share_links k where k.list_id = new.list_id and k.user_id = new.user_id and k.revoked_at is null and (
+   -- the space's link, or one to a page above its new place
+   (k.include_subpages and (k.page_id is null or k.page_id = any(now_in)) and (was_hidden or not (k.page_id is null or k.page_id = any(was))))
+   -- or a link to this page (or one under it) that had stopped working because the old place was left out
+   or (was_hidden and k.page_id in (with recursive down as (select new.id as id union select p.id from public.space_pages p join down on p.parent_id = down.id where p.user_id = new.user_id) select id from down)))
+ ) then new.share_hidden := true; end if;
  return new;
 end $$;
 revoke all on function public.space_page_moves_private() from public, anon, authenticated;

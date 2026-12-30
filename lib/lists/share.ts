@@ -28,10 +28,10 @@ export function isPrivateField(f: Pick<CardField, "id" | "label" | "sensitive">)
   if (typeof f.sensitive === "boolean") return f.sensitive;
   return PRIVATE.test(f.label) || /^(confirmation|seat|seats)$/.test(f.id);
 }
-export const isCostField = (f: Pick<CardField, "id" | "type" | "role" | "label">) => f.type === "money" || f.role === "cost" || roleOf(f) === "cost";
-
-/** Words that mean money at the head of a table column, where there's no field type to go by. */
+/** Words that mean money in a label, for plain fields and table columns with no money type to go by. */
 const COST_WORDS = /\b(costs?|prices?|total|subtotal|budget|amount|paid|spent|fees?|deposit|balance|owed|rent|salary|income)\b|[$€£¥]/i;
+export const isCostField = (f: Pick<CardField, "id" | "type" | "role" | "label">) => f.type === "money" || f.role === "cost" || roleOf(f) === "cost" || (["text", "longtext", "number"].includes(f.type) && COST_WORDS.test(f.label));
+
 /**
  * A photo's own address in storage, exactly as Muse writes it: owner/holder/id.ext (or .thumb.ext). Saved data is only
  * text, so anything else ("..", "?", another folder) is refused: this path is later read with the server's key.
@@ -156,7 +156,7 @@ export function shareSnapshot(src: ShareSource, scope: ShareScope, opts: ShareOp
       default: withheld.other++;
     }
   }
-  // A whole-space board may have taken its columns from a card that isn't shared: only ones in use, or Muse's own, go out.
+  // A board may have taken its columns from a card that isn't shared: only ones in use, or Muse's own, go out.
   const laneShown = (recs: ReturnType<typeof recordsFor>, label: string) => { const l = label.toLowerCase(); return DEFAULT_COLUMNS.some((d) => d.toLowerCase() === l) || recs.some((r) => valueFor(r.data, "status").toLowerCase() === l); };
   // Widgets are worked out from the filtered cards only, so nothing hidden can show up in a total, a column or a date.
   const cardsOnly = blocks.slice();
@@ -165,7 +165,7 @@ export function shareSnapshot(src: ShareSource, scope: ShareScope, opts: ShareOp
     const w = b.data as WidgetData; if (w.type === "budget" && !scope.showCosts) { withheld.costs++; continue; }
     const base = frame(b), recs = recordsFor(cardsOnly, base, w.scope), known = new Set(recs.map((r) => r.id));
     blocks.push({ ...base, kind: "widget", data: { type: w.type, ...(w.title ? { title: w.title } : {}), ...headKeys(w), ...(w.scope === "space" ? { scope: "space" as const } : {}),
-      ...(w.type === "board" ? { columns: boardColumns(recs, w.columns).filter((c) => w.scope !== "space" || laneShown(recs, c.label)).map((c) => ({ id: c.id, label: c.label, ...(c.paint ? { paint: structuredClone(c.paint) } : {}) })), order: (w.order ?? []).filter((id) => cards.has(id)).map((id) => rename("b", id)).filter((id) => known.has(id)) } : {}),
+      ...(w.type === "board" ? { columns: boardColumns(recs, w.columns).filter((c) => laneShown(recs, c.label)).map((c) => ({ id: c.id, label: c.label, ...(c.paint ? { paint: structuredClone(c.paint) } : {}) })), order: (w.order ?? []).filter((id) => cards.has(id)).map((id) => rename("b", id)).filter((id) => known.has(id)) } : {}),
       ...(w.type === "table" ? { fields: tableColumns(recs, w.fields).filter((l) => recs.some((r) => r.data.fields.some((f) => f.label.toLowerCase() === l.toLowerCase()))) } : {}),
       ...(w.type === "countdown" && w.target ? { target: w.target } : {}), ...(w.type === "budget" && w.budget ? { budget: w.budget } : {}) } });
   }
