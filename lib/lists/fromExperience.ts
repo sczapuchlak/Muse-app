@@ -19,7 +19,7 @@ import { BLOCK_LIMITS, validPaint } from "./blocks";
 type Img = { id: string; path: string; thumbnailPath: string; width?: number; height?: number; mime?: string; caption?: string; name?: string; alt?: string };
 export type ExperienceIn = { id: string; title: string; happenedOn: string | null; description: string; location: string; people: string; theme: string; tags: string[]; photos: Img[]; cover?: { preset?: string } | null };
 export type ModuleIn = { id: string; type: string; title: string; position: number; width?: "half" | "full" | null; content: Record<string, unknown> };
-export type PlannedSection = { key: string; title: string; icon: string | null; accent: "primary" | "secondary" | "pop" | "warm" | "info" };
+export type PlannedSection = { key: string; title: string; icon: string | null; /** null: the space's own accent (Dec 30: one colour across the page). */ accent: null };
 export type PlannedBlock = { section: string | null; kind: "note" | "card" | "images"; width: BlockWidth; data: NoteData | CardData | { title?: string; images: SpaceImage[] } };
 export type PhotoCopy = { from: Img; to: SpaceImage };
 export type ExperiencePlan = { page: { title: string; icon: string; description: string | null; paint: unknown }; sections: PlannedSection[]; blocks: PlannedBlock[]; copies: PhotoCopy[] };
@@ -27,7 +27,6 @@ export type ExperiencePlan = { page: { title: string; icon: string; description:
 const icons: Record<string, string> = { words: "✨", intentions: "🌱", mantras: "💬", embrace: "🍃", symbols: "🔺", rituals: "🌙", materials: "💎", photos: "📷", notes: "🪶", discussion: "🗣️",
   discoveries: "🧭", visions: "🎨", exploration: "🔭", tarot: "🃏", dreams: "🌌", experiences: "🗺️", reflections: "📓" };
 const cardIcon: Record<string, string> = { words: "sparkle", symbols: "compass", rituals: "sparkle", materials: "gem" };
-const accents: PlannedSection["accent"][] = ["primary", "secondary", "pop", "warm", "info"];
 /** The cover's colours, as a page gradient (the cover art itself belongs to Inner Compass). */
 const coverPaint: Record<string, [string, string, string]> = { aurora: ["#071a26", "#0d4a4f", "#3fbf9a"], nocturne: ["#0f1433", "#2a1c4f", "#d8b45a"], dawn: ["#3a1d3f", "#c4677a", "#f3c18f"],
   atlas: ["#1e2a3a", "#3d4f66", "#c9b27c"], bloom: ["#5a2a4a", "#d97fa6", "#f7d6c4"], eclipse: ["#0b0b10", "#1d1a22", "#d9a441"] };
@@ -69,10 +68,10 @@ export function planFromExperience(exp: ExperienceIn, mods: ModuleIn[], opts: { 
   if (details.length > 1 || s(exp.description)) blocks.push({ section: null, kind: "card", width: "half", data: card("Details", "sparkle", exp.title, details, s(exp.description) ? [{ id: newId(), kind: "text", doc: doc(...paragraphs(s(exp.description))) }] : []) });
 
   const sorted = [...mods].sort((a, b) => a.position - b.position);
-  sorted.forEach((m, i) => {
+  sorted.forEach((m) => {
     const def = (moduleDefs as Record<string, (typeof moduleDefs)[ModuleType] | undefined>)[m.type];
     const key = m.id, title = (s(m.title) || def?.label || "Notes").slice(0, 80);
-    sections.push({ key, title, icon: icons[m.type] ?? null, accent: accents[((def?.tone ?? i + 1) - 1) % accents.length] });
+    sections.push({ key, title, icon: icons[m.type] ?? null, accent: null });
     const c = m.content ?? {}, items = (Array.isArray(c.items) ? c.items : []) as Record<string, unknown>[];
     const note = (data: NoteData) => blocks.push({ section: key, kind: "note", width: "full", data });
     switch (m.type) {
@@ -121,7 +120,7 @@ export function planFromExperience(exp: ExperienceIn, mods: ModuleIn[], opts: { 
     if (own.length !== 1) continue;
     const b = own[0];
     b.section = null; b.width = byModule.get(sec.key)?.width === "full" ? "full" : "half";
-    if (b.kind === "note") { const n = b.data as NoteData; n.title = sec.title; n.doc = doc(heading(sec.title), ...(n.doc?.content ?? [])); }
+    if (b.kind === "note") { const n = b.data as NoteData; n.title = sec.title; if (sec.icon) n.icon = sec.icon; }
     if (b.kind === "images" && !(b.data as { title?: string }).title) (b.data as { title?: string }).title = sec.title;
     sections.splice(sections.indexOf(sec), 1);
   }

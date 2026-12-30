@@ -32,9 +32,10 @@ export type CardField = { id: string; label: string; type: CardFieldType; value:
 export type CardShape = "route" | "stay" | "place" | "item" | "measure" | "event" | "info";
 export type CardPreset = "flight" | "transit" | "stay" | "place" | "reservation" | "shopping" | "gift" | "measurement" | "info";
 
-export type ChecklistData = { title?: string };
-export type NoteData = { title?: string; doc?: JSONContent; text?: string };
-export type ImagesData = { title?: string; images: SpaceImage[] };
+/** Dec 30: `icon` is the emoji in the header every tile shares (components/lists/TileHead.tsx). */
+export type ChecklistData = { title?: string; icon?: string };
+export type NoteData = { title?: string; icon?: string; doc?: JSONContent; text?: string };
+export type ImagesData = { title?: string; icon?: string; images: SpaceImage[] };
 export type LinkData = { url: string; title?: string; note?: string; image?: SpaceImage };
 export type HeadingData = { text: string; style: "title" | "text" | "divider" };
 export type CardDisplay = "card" | "collapsible" | "row";
@@ -83,7 +84,7 @@ export type BoardColumn = { id: string; label: string; paint?: Paint };
  * A widget reads the cards around it by their field roles and stores only its own settings: which cards (this page or
  * the whole space), board columns and order, table columns, a budget target, a countdown date. Never card values.
  */
-export type WidgetData = { type: WidgetType; title?: string; scope?: "page" | "space"; columns?: BoardColumn[]; order?: string[]; fields?: string[]; target?: string; budget?: string };
+export type WidgetData = { type: WidgetType; title?: string; icon?: string; scope?: "page" | "space"; columns?: BoardColumn[]; order?: string[]; fields?: string[]; target?: string; budget?: string };
 export type BlockData = ChecklistData | NoteData | ImagesData | LinkData | HeadingData | CardData | MirrorData | WidgetData;
 
 export type ListBlock = {
@@ -157,9 +158,9 @@ export function normalizeData(kind: BlockKind, raw: unknown): BlockData {
   const str = (v: unknown, max: number) => typeof v === "string" ? v.slice(0, max) : "";
   const img = (v: unknown): SpaceImage | undefined => { const o = v as SpaceImage; return o && typeof o === "object" && typeof o.path === "string" && typeof o.thumbnailPath === "string" ? o : undefined; };
   switch (kind) {
-    case "checklist": return { title: str(d.title, BLOCK_LIMITS.title) || undefined };
-    case "note": return { title: str(d.title, BLOCK_LIMITS.title) || undefined, doc: d.doc && typeof d.doc === "object" && (d.doc as JSONContent).type === "doc" ? d.doc as JSONContent : undefined, text: str(d.text, 20000) };
-    case "images": return { title: str(d.title, BLOCK_LIMITS.title) || undefined, images: Array.isArray(d.images) ? d.images.map(img).filter((x): x is SpaceImage => !!x).slice(0, BLOCK_LIMITS.images) : [] };
+    case "checklist": return { title: str(d.title, BLOCK_LIMITS.title) || undefined, ...(str(d.icon, 40) ? { icon: str(d.icon, 40) } : {}) };
+    case "note": return { title: str(d.title, BLOCK_LIMITS.title) || undefined, ...(str(d.icon, 40) ? { icon: str(d.icon, 40) } : {}), doc: d.doc && typeof d.doc === "object" && (d.doc as JSONContent).type === "doc" ? d.doc as JSONContent : undefined, text: str(d.text, 20000) };
+    case "images": return { title: str(d.title, BLOCK_LIMITS.title) || undefined, ...(str(d.icon, 40) ? { icon: str(d.icon, 40) } : {}), images: Array.isArray(d.images) ? d.images.map(img).filter((x): x is SpaceImage => !!x).slice(0, BLOCK_LIMITS.images) : [] };
     case "link": return { url: safeHref(str(d.url, BLOCK_LIMITS.url)) ?? "", title: str(d.title, BLOCK_LIMITS.title) || undefined, note: str(d.note, BLOCK_LIMITS.longValue) || undefined, image: img(d.image) };
     case "heading": return { text: str(d.text, BLOCK_LIMITS.heading), style: d.style === "text" || d.style === "divider" ? d.style : "title" };
     case "mirror": return {};
@@ -194,7 +195,7 @@ function normalizeWidget(d: Record<string, unknown>): WidgetData {
   const type = (widgetTypes as readonly string[]).includes(String(d.type)) ? d.type as WidgetType : "table";
   const columns = Array.isArray(d.columns) ? (d.columns as BoardColumn[]).filter((c) => c && typeof c.id === "string" && typeof c.label === "string" && c.label.trim()).slice(0, 12)
     .map((c) => ({ id: c.id.slice(0, 40), label: c.label.trim().slice(0, 40), ...(validPaint(c.paint) ? { paint: validPaint(c.paint)! } : {}) })) : undefined;
-  return { type, ...(s(d.title, 120) ? { title: s(d.title, 120) } : {}), ...(d.scope === "space" ? { scope: "space" as const } : {}),
+  return { type, ...(s(d.title, 120) ? { title: s(d.title, 120) } : {}), ...(s(d.icon, 40) ? { icon: s(d.icon, 40) } : {}), ...(d.scope === "space" ? { scope: "space" as const } : {}),
     ...(columns?.length ? { columns } : {}),
     ...(Array.isArray(d.order) ? { order: (d.order as unknown[]).filter((x): x is string => typeof x === "string").slice(0, 400) } : {}),
     ...(Array.isArray(d.fields) ? { fields: (d.fields as unknown[]).filter((x): x is string => typeof x === "string").slice(0, 8).map((x) => x.slice(0, 40)) } : {}),
@@ -320,9 +321,9 @@ export function imagesOfBlock(b: ListBlock): SpaceImage[] {
 
 /* ---------- Card looks ---------- */
 
-/** A Muse icon name, an emoji (up to a few characters), or "none". */
+/** A Muse icon name, a material drawing ("art:<key>:<category>"), an emoji (up to a few characters), or "none". */
 export function validIcon(v: unknown): v is string {
-  return typeof v === "string" && ((cardIcons as readonly string[]).includes(v) || v === "none" || (v.length <= 16 && /\p{Extended_Pictographic}/u.test(v) && !/[<>"'`]/.test(v)));
+  return typeof v === "string" && ((cardIcons as readonly string[]).includes(v) || v === "none" || /^art:[a-z0-9-]{0,60}:[a-z0-9-]{0,40}$/.test(v) || (v.length <= 16 && /\p{Extended_Pictographic}/u.test(v) && !/[<>"'`]/.test(v)));
 }
 const hex = (v: unknown): v is `#${string}` => typeof v === "string" && /^#[\da-f]{6}$/i.test(v);
 /** A paint from the shared picker: a theme accent or #hex, or a 2–3 stop gradient. Anything else is dropped. */

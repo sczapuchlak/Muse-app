@@ -3,7 +3,8 @@ import { useRef, useState, type CSSProperties, type ReactNode, type PointerEvent
 import { GlassPopover } from "../GlassPopover";
 import { MuseIcon } from "../MuseIcon";
 import { MuseModal } from "../MuseModal";
-import { BLOCK_LIMITS, cardDisplays, newCard, presetOf, type BlockKind, type BlockWidth, type CardData, type CardDisplay, type HeadingData, type ListBlock } from "@/lib/lists/blocks";
+import { BLOCK_LIMITS, cardDisplays, newCard, presetOf, type BlockKind, type BlockWidth, type CardData, type CardDisplay, type ChecklistData, type HeadingData, type ListBlock } from "@/lib/lists/blocks";
+import { TileHead } from "./TileHead";
 import { ContentPicker, openTemplateManager, type AddChoice } from "./SpaceTemplates";
 export type { AddChoice };
 import type { ListSection } from "@/lib/lists/model";
@@ -11,7 +12,7 @@ import type { ListSection } from "@/lib/lists/model";
 export type BlockDrag = { active: boolean; over: boolean; offset?: { x: number; y: number }; register: (el: HTMLElement | null) => void; down: (e: ReactPointerEvent) => void; move: (e: ReactPointerEvent) => void; up: (e: ReactPointerEvent) => void };
 export type BlockActions = {
   edit?: () => void; width: (w: BlockWidth) => void; move: (by: -1 | 1) => void; moveTo: (sectionId: string | null) => void; duplicate?: () => void;
-  rename?: (title: string) => void; remove: () => void;
+  rename?: (title: string) => void; /** Checklists: the header emoji. */ icon?: (icon: string) => void; remove: () => void;
   /** Cards: how it displays, and saving its structure as a reusable template. */ display?: (d: CardDisplay) => void; saveTemplate?: () => void;
   /** Cards and mirrors: show this card somewhere else too (same record). */ mirror?: () => void;
   /** Mirrors: where the original lives. */ original?: { text: string; href: string };
@@ -30,12 +31,12 @@ export function BlockShell({ block, span, label, first, last, sections, itemCoun
   const [menu, setMenu] = useState(false), [moving, setMoving] = useState(false), [confirm, setConfirm] = useState<HTMLElement | null>(null), [naming, setNaming] = useState(false);
   const more = useRef<HTMLButtonElement>(null);
   const isCard = block.kind === "card", style = drag?.offset ? { transform: `translate(${drag.offset.x}px, ${drag.offset.y}px)` } as CSSProperties : undefined;
-  const title = block.kind === "checklist" ? (block.data as { title?: string }).title : undefined;
+  const title = block.kind === "checklist" ? (block.data as ChecklistData).title : undefined, icon = block.kind === "checklist" ? (block.data as ChecklistData).icon : undefined;
   const close = (fn: () => void) => () => { setMenu(false); setMoving(false); fn(); };
   const preset = isCard ? presetOf((block.data as CardData).preset) : null;
   return <article ref={drag?.register} className="muse-space-block" data-kind={block.kind} data-shape={preset?.shape} data-span={span} data-editing={editing || undefined}
     data-dragging={drag?.active || undefined} data-over={drag?.over || undefined} style={style} aria-label={label}>
-    {(title || naming) && <ChecklistTitle value={title ?? ""} editing={naming} onSave={(t) => { setNaming(false); actions.rename?.(t); }} onEdit={() => setNaming(true)} />}
+    {(title || icon || naming) && <TileHead icon={icon} glyph="checklist" tone={2} title={title ?? ""} placeholder="Checklist name" label="Checklist name" max={BLOCK_LIMITS.title} naming={naming} onNamed={() => setNaming(false)} onIcon={actions.icon} onTitle={actions.rename} />}
     {children}
     {!editing && <div className="muse-space-block-tools">
       {drag && <button type="button" className="muse-space-grip" aria-label={`Drag to move this ${kindName[block.kind]}. Or use Move up and Move down in its menu.`} title="Drag to move"
@@ -71,13 +72,6 @@ export function BlockShell({ block, span, label, first, last, sections, itemCoun
       <div className="muse-lists-modal-actions"><button type="button" className="muse-button" onClick={() => { setConfirm(null); actions.remove(); }}>{block.kind === "mirror" ? "Remove mirror" : "Delete"}</button><button type="button" className="muse-button button-ghost" onClick={() => setConfirm(null)}>Keep it</button></div>
     </MuseModal>}
   </article>;
-}
-
-function ChecklistTitle({ value, editing, onSave, onEdit }: { value: string; editing: boolean; onSave: (v: string) => void; onEdit: () => void }) {
-  const [draft, setDraft] = useState(value);
-  if (!editing) return <button type="button" className="muse-space-block-title muse-inline-text" onClick={onEdit}>{value}</button>;
-  return <input className="muse-space-block-title muse-inline-input" autoFocus value={draft} maxLength={BLOCK_LIMITS.title} placeholder="Checklist name" aria-label="Checklist name"
-    onChange={(e) => setDraft(e.target.value)} onBlur={() => onSave(draft.trim())} onKeyDown={(e) => { if (e.key === "Enter") onSave(draft.trim()); if (e.key === "Escape") onSave(value); }} />;
 }
 
 /** A heading, a line of text, or a divider, to organise a section without a whole note. */

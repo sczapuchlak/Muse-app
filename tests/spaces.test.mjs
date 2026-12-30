@@ -196,7 +196,7 @@ test('Spaces: an experience copies in with every word, its photos as new files, 
  for(const w of XP.experienceWords(exp,mods))assert.ok(out.includes(JSON.stringify(w).slice(1,-1)),`missing: ${w.slice(0,30)}`);
  assert.equal(plan.copies.length,2);assert.ok(plan.copies.every(c=>c.to.path.startsWith('U/S/')&&c.from.path.startsWith('U/E/')));
  assert.deepEqual(plan.sections.map(s=>s.title),['Materials & meaningful objects'],'only a module with several things stays a section');
- const intent=plan.blocks.find(b=>b.kind==='note');assert.equal(intent.section,null);assert.equal(intent.data.doc.content[0].type,'heading');assert.equal(intent.data.doc.content[1].type,'orderedList');
+ const intent=plan.blocks.find(b=>b.kind==='note');assert.equal(intent.section,null);assert.equal(intent.data.title,'Intentions');assert.equal(intent.data.icon,'🌱','its name and emoji sit in the shared tile header');assert.equal(intent.data.doc.content[0].type,'orderedList');
  const word=plan.blocks.find(b=>b.data.title==='Prosperity');assert.ok(word.data.parts.some(p=>p.kind==='text'),'writing longer than a field goes in a text part');
  const garnet=plan.blocks.find(b=>b.data.title==='Garnet');assert.equal(garnet.data.display,'row');assert.equal(garnet.data.fields.find(f=>f.id==='category').value,'Stone or crystal');
  assert.equal(garnet.data.fields.find(f=>f.id==='associations').value,'passion');
@@ -206,4 +206,11 @@ test('Spaces: an experience copies in with every word, its photos as new files, 
  assert.ok(rows.blocks.every(b=>b.page_id===rows.page.id&&b.list_id===rows.list.id));assert.ok(rows.blocks.filter(b=>b.section_id).every(b=>rows.sections.some(s=>s.id===b.section_id)));
  assert.equal(JSON.stringify({exp,mods}),frozen,'still only read');
  assert.equal(plan.page.description,'Friday, November 13, 2026');assert.equal(plan.page.paint.kind,'gradient');
+});
+
+test('Spaces: a material drawing survives being loaded and saved again; the shared header icon does too',()=>{
+ const B=load('lib/lists/blocks');
+ for(const icon of ['art:garnet:stone','art::botanical'])assert.equal(B.normalizeData('card',{preset:'info',title:'x',icon,fields:[]}).icon,icon);
+ assert.equal(B.normalizeData('card',{preset:'info',title:'x',icon:'art:<b>:x',fields:[]}).icon,undefined);
+ for(const [kind,data] of [['note',{}],['checklist',{}],['images',{images:[]}],['widget',{type:'board'}]])assert.equal(B.normalizeData(kind,{...data,icon:'🌱'}).icon,'🌱',kind);
 });

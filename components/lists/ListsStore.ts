@@ -41,7 +41,7 @@ const itemRow = (i: ListItem) => ({ id: i.id, list_id: i.listId, section_id: i.s
 const mirrorsLast = (bs: ListBlock[]) => [...bs.filter((b) => b.kind !== "mirror"), ...bs.filter((b) => b.kind === "mirror")];
 const blockRow = (b: ListBlock) => ({ id: b.id, list_id: b.listId, ...(b.pageId !== undefined ? { page_id: b.pageId } : {}), section_id: b.sectionId, ...(b.sourceId ? { source_block_id: b.sourceId } : {}), kind: b.kind, position: b.position, width: b.width, data: b.data as unknown as NonNullable<Json> });
 const missingTable = (e: { code?: string } | null) => !!e && ["PGRST205", "42P01"].includes(String(e.code));
-const pageRow = (p: SpacePage) => ({ id: p.id, list_id: p.listId, parent_id: p.parentId, title: p.title.trim().slice(0, 120) || "Untitled page", icon: p.icon, description: p.description?.trim() || null, cover: p.cover as unknown as Json, paint: p.paint as unknown as Json, position: p.position });
+const pageRow = (p: SpacePage) => ({ id: p.id, list_id: p.listId, parent_id: p.parentId, title: p.title.trim().slice(0, 120) || "Untitled page", icon: p.icon, description: p.description?.trim() || null, cover: p.cover as unknown as Json, paint: p.paint as unknown as Json, position: p.position, ...(p.shareHidden !== undefined ? { share_hidden: p.shareHidden } : {}) });
 const folderRow = (f: SpaceFolder) => ({ id: f.id, title: f.title.trim().slice(0, 80) || "Folder", icon: f.icon, paint: f.paint as unknown as Json, ...(f.cover !== undefined ? { cover: f.cover as unknown as Json } : {}), ...(f.scene !== undefined ? { scene: f.scene } : {}), position: f.position });
 /** New content on a page records which page (only once the database knows about pages). */
 const onPage = (page: string | null) => snap.pagesReady ? { pageId: page } : {};
@@ -285,6 +285,12 @@ export async function updateBlock(id: string, patch: { data?: BlockData; width?:
   await write(() => db().from("list_blocks").update({ data: next.data as unknown as NonNullable<Json>, width: next.width }).eq("id", id));
 }
 
+/** Change part of a block's data, on top of whatever is saved now (so renaming a note never drops words still being typed). */
+export async function patchBlock(id: string, patch: Record<string, unknown>) {
+  const cur = snap.blocks.find((b) => b.id === id); if (!cur) return;
+  await updateBlock(id, { data: { ...cur.data, ...patch } as BlockData });
+}
+
 /** Delete a block. A checklist takes the items it shows with it (the confirmation says how many). Photos no longer used anywhere are removed. */
 export async function deleteBlock(id: string, itemIds: string[] = []) {
   const cur = snap.blocks.find((b) => b.id === id); if (!cur) return;
@@ -412,7 +418,7 @@ export async function addPage(listId: string, parentId: string | null, title: st
   await write(() => db().from("space_pages").insert(pageRow(p)));
   return p.id;
 }
-export async function updatePage(id: string, patch: Partial<Pick<SpacePage, "title" | "icon" | "description" | "cover" | "paint">>) {
+export async function updatePage(id: string, patch: Partial<Pick<SpacePage, "title" | "icon" | "description" | "cover" | "paint" | "shareHidden">>) {
   const cur = snap.pages.find((p) => p.id === id); if (!cur) return;
   const next = { ...cur, ...patch, updatedAt: now() };
   emit({ pages: snap.pages.map((p) => p.id === id ? next : p) });
