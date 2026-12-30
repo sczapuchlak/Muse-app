@@ -1,5 +1,5 @@
 "use client";
-import { Suspense, useEffect } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { MusePageHeader } from "../MusePageHeader";
 import { MuseSectionNav } from "../MuseSectionNav";
@@ -30,9 +30,11 @@ function EnvisionView() {
   // Intentions and Reflections follow the same day as Planner and the Daily Edit, as they did when they lived in Planner.
   const [date, setDate] = useMuseDate(today), requested = query?.get("date") ?? null, period = query?.get("period") ?? null;
   const growth = view === "intentions" || view === "reflections";
+  // The address sets the day until you move; then the shared day leads, so quick taps on Next never wait for the address to catch up.
+  const [applied, setApplied] = useState<string | null>(null);
   useEffect(() => { if (growth && validDate(requested)) setDate(requested); }, [growth, requested, setDate]);
-  const changeDate = (next: string) => { setDate(next); router.replace(`/envision?view=${view}&date=${next}`, { scroll: false }); };
-  const day = growth && validDate(requested) ? requested : date || today, tabs = visibleEnvisionTabs.some((t) => t.id === view) ? visibleEnvisionTabs : [...visibleEnvisionTabs, ...envisionTabs.filter((t) => t.id === view)];
+  const changeDate = (next: string) => { setApplied(requested); setDate(next); router.replace(`/envision?view=${view}&date=${next}`, { scroll: false }); };
+  const day = growth && validDate(requested) && applied !== requested ? requested : date || today, tabs = visibleEnvisionTabs.some((t) => t.id === view) ? visibleEnvisionTabs : [...visibleEnvisionTabs, ...envisionTabs.filter((t) => t.id === view)];
   return <main className="muse-page muse-envision-page">
     <MusePageHeader title="Envision" />
     <MuseSectionNav label="Envision views" current={view} items={tabs.map((t) => ({ id: t.id, label: t.label, group: t.group, href: t.id === "aspirations" ? "/envision" : `/envision?view=${t.id}` }))} />
