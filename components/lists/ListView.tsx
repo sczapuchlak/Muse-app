@@ -22,6 +22,9 @@ import { cardCosts, money, placeBlocks, presetOf, type CardDisplay, type CardDat
 import { addBlock, deleteBlock, deleteItems, duplicateBlock, duplicateSection, moveBlock, moveBlockBy, realBlockId, updateBlock } from "./ListsStore";
 import { AddContentDialog, SaveTemplateDialog, TemplateManager, createCardTemplate, openTemplateManager } from "./SpaceTemplates";
 import { CardLibrary, openCardLibrary } from "./CardLibrary";
+import { MirrorBlock, MirrorDialog, MirrorNote, WidgetBlock } from "./SpaceWidgets";
+import { mirrorsOf } from "@/lib/lists/widgets";
+import { spacesHref } from "./Lists";
 import { templateFields } from "@/lib/lists/blocks";
 import { AddBlock, BlockShell, HeadingBlock, type AddChoice, type BlockDrag } from "./SpaceBlocks";
 import { SpaceNote } from "./SpaceNote";
@@ -168,7 +171,7 @@ export function ListView({ listId, pageId: askedPage = null, today, onBack, onOp
       {list.tableView && list.fields.length > 0 ? <TableView ctx={ctx} items={b.items} /> : <>
         <div className="muse-list-sections" data-columns={list.columns} data-dragging={drag ? true : undefined}>
         {list.itemGroup === "section" ? <>
-          {(unsorted.length > 0 || rootBlocks.length > 0 || b.sections.length === 0) && <SectionBlock ctx={ctx} section={null} items={unsorted} />}
+          <RootTiles ctx={ctx} items={unsorted} lonely={b.sections.length === 0} />
           {b.sections.map((sec, i) => <SectionBlock key={sec.id} ctx={ctx} section={sec} items={b.items.filter((it) => it.sectionId === sec.id)} first={i === 0} last={i === b.sections.length - 1}
             drag={{ active: drag?.id === sec.id, over: drag?.over === sec.id, offset: drag?.id === sec.id ? { x: drag.x, y: drag.y } : undefined, register: (el) => { if (el) cards.current.set(sec.id, el); else cards.current.delete(sec.id); }, down: dragDown(sec.id), move: dragMove(sec.id), up: dragUp(sec.id) }} />)}
         </> : list.itemGroup === "frequency" ? frequencyGroups(b.items).map((g) => <SectionBlock key={g.label} ctx={ctx} section={null} title={g.label} items={g.items} />)
@@ -185,7 +188,7 @@ export function ListView({ listId, pageId: askedPage = null, today, onBack, onOp
     </GlassPopover>
     {addingContent && <AddContentDialog sections={[...(rootBlocks.length || !b.sections.length ? [{ id: null, title: b.sections.length ? "Top of the page" : "This page" }] : []), ...b.sections.map((x) => ({ id: x.id, title: x.title }))]}
       defaultSection={b.sections.at(-1)?.id ?? null} onClose={() => setAddingContent(false)}
-      onAdd={(sid, c) => { setAddingContent(false); void addBlock(list.id, sid, c.kind, c.data, { width: c.width, page: pageId }).then((id) => { if (c.kind !== "checklist" && c.kind !== "images") setEditing(id); requestAnimationFrame(() => document.getElementById(blockAnchor(id))?.scrollIntoView({ block: "center", behavior: "smooth" })); }).catch(() => undefined); }} />}
+      onAdd={(sid, c) => { setAddingContent(false); void addBlock(list.id, sid, c.kind, c.data, { width: c.width, page: pageId, sourceId: c.sourceId }).then((id) => { if (c.kind !== "checklist" && c.kind !== "images" && c.kind !== "mirror") setEditing(id); requestAnimationFrame(() => document.getElementById(blockAnchor(id))?.scrollIntoView({ block: "center", behavior: "smooth" })); }).catch(() => undefined); }} />}
     <TemplateManager />
     <CardLibrary onManage={() => openTemplateManager()} />
     <GlassPopover id="list-settings" label="Space settings" open={settings} anchorRef={settingsAnchor} onClose={() => setSettings(false)} width={380}>
@@ -232,7 +235,7 @@ function SectionBlock({ ctx, section, items, first, last, title, drag }: { ctx: 
       {prog.total > 0 ? <small className="muse-list-count" data-done={done || undefined}>{prog.done}/{prog.total}</small> : <span className="muse-list-section-spacer" />}
       {section && <button ref={more} type="button" className="muse-lists-mini muse-list-section-more" aria-label={`Options for ${section.title}`} aria-haspopup="dialog" aria-expanded={menu} onClick={() => setMenu((v) => !v)}><MuseIcon name="more" size={16} /></button>}
     </header>
-    {!collapsed && (pageMode ? <AreaBlocks ctx={ctx} sectionId={section?.id ?? null} items={items} showEmpty={!!section || !ctx.sections.length} addOpen={addOpen} onAddOpen={setAddOpen} /> : <>
+    {!collapsed && (pageMode ? <AreaBlocks ctx={ctx} sectionId={section?.id ?? null} items={items} showEmpty={!!section || !ctx.sections.length} addOpen={addOpen} onAddOpen={setAddOpen} menuAnchor={section ? more : undefined} /> : <>
       <ul className="muse-list-items">{sorted.map((it, i) => <ItemRow key={it.id} ctx={ctx} item={it} index={i} />)}</ul>
       <QuickAdd listId={ctx.list.id} sectionId={section?.id ?? null} pageId={ctx.pageId} />
     </>)}
@@ -439,22 +442,39 @@ function ListSettings({ list, today, onBack, onOpen, onClose }: { list: MuseList
  * One area of the page (a section, or the top): its blocks on a two-column grid (full blocks take the row; side-by-side
  * blocks pair up; a lone one fills its row), then "+ Add".
  */
-function AreaBlocks({ ctx, sectionId, items, showEmpty, addOpen, onAddOpen }: { ctx: RowCtx; sectionId: string | null; items: ListItem[]; showEmpty: boolean; addOpen?: boolean; onAddOpen?: (v: boolean) => void }) {
+function AreaBlocks({ ctx, sectionId, items, showEmpty, addOpen, onAddOpen, menuAnchor }: { ctx: RowCtx; sectionId: string | null; items: ListItem[]; showEmpty: boolean; addOpen?: boolean; onAddOpen?: (v: boolean) => void; /** With content, "Add content" opens from the section's ⋯ instead of a row underneath (her Dec 30 ask). */ menuAnchor?: React.RefObject<HTMLButtonElement | null> }) {
   const view = areaView(ctx.list.id, sectionId, ctx.blocks, items, showEmpty), placed = placeBlocks(view.blocks);
   let place = 0; const numbers = new Map(view.blocks.filter((x) => x.kind === "card" && (x.data as CardData).preset === "place").map((x) => [x.id, ++place]));
-  const add = async (c: AddChoice) => { const id = await addBlock(ctx.list.id, sectionId, c.kind, c.data, { width: c.width, page: ctx.pageId }).catch(() => null); if (id && c.kind !== "checklist" && c.kind !== "images") ctx.setEditing(id); };
+  const add = async (c: AddChoice) => { const id = await addBlock(ctx.list.id, sectionId, c.kind, c.data, { width: c.width, page: ctx.pageId, sourceId: c.sourceId }).catch(() => null); if (id && c.kind !== "checklist" && c.kind !== "images" && c.kind !== "mirror") ctx.setEditing(id); };
   return <div className="muse-space-area">
     {placed.length > 0 && <div className="muse-space-grid">{placed.map((blk, i) => <BlockItem key={blk.id} ctx={ctx} block={blk} span={blk.span} items={view.itemsOf.get(blk.id) ?? []} first={i === 0} last={i === placed.length - 1} number={numbers.get(blk.id)} />)}</div>}
-    {ctx.blocksReady && <AddBlock blocks={view.blocks} empty={!items.length && view.blocks.every((x) => x.virtual)} open={addOpen} onOpenChange={onAddOpen} onAdd={(c) => void add(c)} />}
+    {ctx.blocksReady && (() => { const empty = !items.length && view.blocks.every((x) => x.virtual);
+      return <AddBlock blocks={view.blocks} empty={empty} anchorRef={empty ? undefined : menuAnchor} open={addOpen} onOpenChange={onAddOpen} onAdd={(c) => void add(c)} />; })()}
   </div>;
+}
+
+/**
+ * The top of a page (her Dec 30 ask: "the cards should be the containers"): each block is its own tile on the page grid,
+ * beside the sections, never wrapped in an "Unsorted" box. Banners, boards, itineraries and tables take the full row.
+ * An empty space keeps its invitation to add something.
+ */
+function RootTiles({ ctx, items, lonely }: { ctx: RowCtx; items: ListItem[]; lonely: boolean }) {
+  const view = areaView(ctx.list.id, null, ctx.blocks, items, false), shown = view.blocks.filter((x) => !x.virtual || (view.itemsOf.get(x.id) ?? []).length);
+  if (!shown.length) return lonely ? <SectionBlock ctx={ctx} section={null} items={items} /> : null;
+  let place = 0; const numbers = new Map(shown.filter((x) => x.kind === "card" && (x.data as CardData).preset === "place").map((x) => [x.id, ++place]));
+  const wide = (x: ListBlock) => x.kind === "heading" || (x.kind === "widget" && ["board", "itinerary", "table"].includes((x.data as { type?: string }).type ?? "")) || (x.kind === "images" && x.width === "full");
+  return <>{shown.map((blk, i) => <div key={blk.id} className="muse-space-tile" data-kind={blk.kind} data-wide={wide(blk) || undefined}>
+    <BlockItem ctx={ctx} block={blk} span={2} items={view.itemsOf.get(blk.id) ?? []} first={i === 0} last={i === shown.length - 1} number={numbers.get(blk.id)} />
+  </div>)}</>;
 }
 
 function BlockItem({ ctx, block, span, items, first, last, number }: { ctx: RowCtx; block: ListBlock; span: 1 | 2; items: ListItem[]; first: boolean; last: boolean; number?: number }) {
   const editing = ctx.editing === block.id, setEditing = (v: boolean) => ctx.setEditing(v ? block.id : null);
   const real = () => realBlockId(block.id, ctx.list.id, block.sectionId, ctx.pageId);
   const save = (data: unknown) => updateBlock(block.id, { data: data as ListBlock["data"] });
-  const [over, setOver] = useState(false), [savingTemplate, setSavingTemplate] = useState(false);
-  const label = block.kind === "card" ? `${(block.data as CardData).title || "Card"}` : block.kind === "checklist" ? ((block.data as { title?: string }).title || "Checklist") : block.kind[0].toUpperCase() + block.kind.slice(1);
+  const [over, setOver] = useState(false), [savingTemplate, setSavingTemplate] = useState(false), [mirroring, setMirroring] = useState(false), all = useLists();
+  const source = block.kind === "mirror" ? all.blocks.find((x) => x.id === block.sourceId) : undefined;
+  const label = block.kind === "card" ? `${(block.data as CardData).title || "Card"}` : block.kind === "mirror" ? `Mirror of ${(source?.data as CardData | undefined)?.title || "a card"}` : block.kind === "widget" ? "Widget" : block.kind === "checklist" ? ((block.data as { title?: string }).title || "Checklist") : block.kind[0].toUpperCase() + block.kind.slice(1);
   const actions = {
     edit: block.kind === "checklist" ? undefined : () => setEditing(true),
     width: (w: "full" | "half") => void real().then((id) => updateBlock(id, { width: w })),
@@ -464,6 +484,9 @@ function BlockItem({ ctx, block, span, items, first, last, number }: { ctx: RowC
     rename: block.kind === "checklist" ? (t: string) => void real().then((id) => updateBlock(id, { data: { title: t || undefined } })) : undefined,
     display: block.kind === "card" ? (d: CardDisplay) => void updateBlock(block.id, { data: { ...(block.data as CardData), display: d === "card" ? undefined : d }, ...(d === "row" ? { width: "full" as const } : {}) }) : undefined,
     saveTemplate: block.kind === "card" ? () => setSavingTemplate(true) : undefined,
+    mirror: block.kind === "card" || (block.kind === "mirror" && source) ? () => setMirroring(true) : undefined,
+    original: source ? { text: [all.lists.find((l) => l.id === source.listId)?.title, source.pageId ? all.pages.find((p) => p.id === source.pageId)?.title : null].filter(Boolean).join(" › "), href: `${spacesHref({ list: source.listId, page: source.pageId ?? null })}#${blockAnchor(source.id)}` } : undefined,
+    mirrors: block.kind === "card" ? mirrorsOf(all.blocks, block.id).length : undefined,
     remove: () => void (block.virtual ? deleteItems(items.map((i) => i.id)) : deleteBlock(block.id, block.kind === "checklist" ? items.map((i) => i.id) : [])),
   };
   let body: ReactNode = null;
@@ -476,7 +499,9 @@ function BlockItem({ ctx, block, span, items, first, last, number }: { ctx: RowC
       <QuickAdd listId={ctx.list.id} sectionId={block.sectionId} blockId={block.id} pageId={ctx.pageId} />
     </div>;
   } else if (block.kind === "note") body = <SpaceNote data={block.data as NoteData} editing={editing} label={`Note in ${ctx.list.title}`} onEditing={setEditing} onSave={save} />;
-  else if (block.kind === "card") body = <SpaceCard blockId={block.id} data={block.data as CardData} editing={editing} number={number} spaceStyle={spaceVars(ctx.list)} onEditing={setEditing} onSave={save} />;
+  else if (block.kind === "card") body = <><SpaceCard blockId={block.id} data={block.data as CardData} editing={editing} number={number} spaceStyle={spaceVars(ctx.list)} onEditing={setEditing} onSave={save} /><MirrorNote cardId={block.id} /></>;
+  else if (block.kind === "mirror") body = <MirrorBlock block={block} editing={editing} onEditing={setEditing} spaceStyle={spaceVars(ctx.list)} />;
+  else if (block.kind === "widget") body = <WidgetBlock block={block} editing={editing} onEditing={setEditing} today={ctx.today} spaceStyle={spaceVars(ctx.list)} />;
   else if (block.kind === "images") body = <ImagesBlock blockId={block.id} data={block.data as ImagesData} editing={editing} onEditing={setEditing} onSave={save} />;
   else if (block.kind === "link") body = <LinkBlock key={editing ? "e" : "r"} blockId={block.id} data={block.data as LinkData} editing={editing} onEditing={setEditing} onSave={save} />;
   else if (block.kind === "heading") body = <HeadingBlock key={editing ? "e" : "r"} data={block.data as HeadingData} editing={editing} onEditing={setEditing} onSave={save} />;
@@ -484,5 +509,6 @@ function BlockItem({ ctx, block, span, items, first, last, number }: { ctx: RowC
     <BlockShell block={block} span={span} label={label} first={first} last={last} sections={ctx.sections} itemCount={items.length} editing={editing} actions={actions} drag={ctx.manual ? ctx.blockDrag(block) : undefined}>{body}</BlockShell>
     {savingTemplate && <SaveTemplateDialog suggested={(block.data as CardData).template?.name || (block.data as CardData).title || presetOf((block.data as CardData).preset).label}
       onClose={() => setSavingTemplate(false)} onSave={(name) => createCardTemplate(name, templateFields(block.data as CardData))} />}
+    {mirroring && <MirrorDialog cardId={source?.id ?? block.id} onClose={() => setMirroring(false)} />}
   </div>;
 }

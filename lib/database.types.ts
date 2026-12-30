@@ -1672,14 +1672,14 @@ isOneToOne: false
                   ]
                 },"list_blocks": {
                   Row: {
-                    "page_id": string | null,"created_at": string,"data": NonNullable<Json>,"id": string,"kind": string,"list_id": string,"position": number,"section_id": string | null,"updated_at": string,"user_id": string,"width": string
+                    "page_id": string | null,"source_block_id": string | null,"created_at": string,"data": NonNullable<Json>,"id": string,"kind": string,"list_id": string,"position": number,"section_id": string | null,"updated_at": string,"user_id": string,"width": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "page_id"?: string | null,"created_at"?: string,"data"?: NonNullable<Json>,"id": string,"kind": string,"list_id": string,"position"?: number,"section_id"?: string | null,"updated_at"?: string,"user_id"?: string,"width"?: string
+                    "page_id"?: string | null,"source_block_id"?: string | null,"created_at"?: string,"data"?: NonNullable<Json>,"id": string,"kind": string,"list_id": string,"position"?: number,"section_id"?: string | null,"updated_at"?: string,"user_id"?: string,"width"?: string
                   }
                   Update: {
-                    "page_id"?: string | null,"created_at"?: string,"data"?: NonNullable<Json>,"id"?: string,"kind"?: string,"list_id"?: string,"position"?: number,"section_id"?: string | null,"updated_at"?: string,"user_id"?: string,"width"?: string
+                    "page_id"?: string | null,"source_block_id"?: string | null,"created_at"?: string,"data"?: NonNullable<Json>,"id"?: string,"kind"?: string,"list_id"?: string,"position"?: number,"section_id"?: string | null,"updated_at"?: string,"user_id"?: string,"width"?: string
                   }
                   Relationships: [
                     {

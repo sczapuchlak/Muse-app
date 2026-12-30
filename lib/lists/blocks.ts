@@ -6,7 +6,7 @@
 import type { JSONContent } from "@tiptap/react";
 import type { Paint } from "../planner-customization";
 
-export const blockKinds = ["checklist", "note", "images", "link", "heading", "card"] as const;
+export const blockKinds = ["checklist", "note", "images", "link", "heading", "card", "mirror", "widget"] as const;
 export type BlockKind = typeof blockKinds[number];
 export type BlockWidth = "full" | "half";
 
@@ -73,10 +73,22 @@ export type CardPart =
   | { id: string; kind: "checklist"; width?: BlockWidth; title?: string; items: { id: string; text: string; done: boolean }[] }
   | { id: string; kind: "gallery"; width?: BlockWidth; title?: string; images: SpaceImage[] };
 export const PART_LIMITS = { parts: 12, columns: 8, rows: 60, cell: 500, items: 60 } as const;
-export type BlockData = ChecklistData | NoteData | ImagesData | LinkData | HeadingData | CardData;
+/** A mirror shows another card (`ListBlock.sourceId`); it keeps no card data of its own. */
+export type MirrorData = Record<string, never>;
+export const widgetTypes = ["itinerary", "budget", "countdown", "table", "board"] as const;
+export type WidgetType = typeof widgetTypes[number];
+/** A Project Board column: its label is the status value cards in it carry. */
+export type BoardColumn = { id: string; label: string; paint?: Paint };
+/**
+ * A widget reads the cards around it by their field roles and stores only its own settings: which cards (this page or
+ * the whole space), board columns and order, table columns, a budget target, a countdown date. Never card values.
+ */
+export type WidgetData = { type: WidgetType; title?: string; scope?: "page" | "space"; columns?: BoardColumn[]; order?: string[]; fields?: string[]; target?: string; budget?: string };
+export type BlockData = ChecklistData | NoteData | ImagesData | LinkData | HeadingData | CardData | MirrorData | WidgetData;
 
 export type ListBlock = {
-  id: string; listId: string; /** Spaces 2.0: the page it's on (null = main page). Undefined on an older database. */ pageId?: string | null; sectionId: string | null; kind: BlockKind; position: number; width: BlockWidth; data: BlockData;
+  id: string; listId: string; /** Spaces 2.0: the page it's on (null = main page). Undefined on an older database. */ pageId?: string | null; sectionId: string | null; kind: BlockKind;
+  /** A mirror's original card. */ sourceId?: string | null; position: number; width: BlockWidth; data: BlockData;
   createdAt: string; updatedAt: string;
   /** A checklist shown for older items that were written before blocks existed; it becomes real when arranged. */
   virtual?: boolean;
@@ -136,7 +148,7 @@ export const cardIsEmpty = (card: CardData) => !card.title.trim() && card.fields
 
 export function blockFromRow(r: Record<string, unknown>): ListBlock {
   const kind = (blockKinds as readonly string[]).includes(String(r.kind)) ? r.kind as BlockKind : "note";
-  return { id: String(r.id), listId: String(r.list_id), ...("page_id" in r ? { pageId: (r.page_id as string) ?? null } : {}), sectionId: (r.section_id as string) ?? null, kind, position: Number(r.position ?? 0), width: r.width === "half" ? "half" : "full",
+  return { id: String(r.id), listId: String(r.list_id), ...("page_id" in r ? { pageId: (r.page_id as string) ?? null } : {}), sectionId: (r.section_id as string) ?? null, ...(r.source_block_id ? { sourceId: String(r.source_block_id) } : {}), kind, position: Number(r.position ?? 0), width: r.width === "half" ? "half" : "full",
     data: normalizeData(kind, r.data), createdAt: String(r.created_at ?? ""), updatedAt: String(r.updated_at ?? "") };
 }
 /** Defensive: whatever is stored, the screen gets a well-formed payload for the kind. */
@@ -150,6 +162,8 @@ export function normalizeData(kind: BlockKind, raw: unknown): BlockData {
     case "images": return { title: str(d.title, BLOCK_LIMITS.title) || undefined, images: Array.isArray(d.images) ? d.images.map(img).filter((x): x is SpaceImage => !!x).slice(0, BLOCK_LIMITS.images) : [] };
     case "link": return { url: safeHref(str(d.url, BLOCK_LIMITS.url)) ?? "", title: str(d.title, BLOCK_LIMITS.title) || undefined, note: str(d.note, BLOCK_LIMITS.longValue) || undefined, image: img(d.image) };
     case "heading": return { text: str(d.text, BLOCK_LIMITS.heading), style: d.style === "text" || d.style === "divider" ? d.style : "title" };
+    case "mirror": return {};
+    case "widget": return normalizeWidget(d);
     case "card": {
       const preset = presetOf(typeof d.preset === "string" ? d.preset : "info").id;
       // Forward compatible (Spaces 2.0): keys and field types this version doesn't know are KEPT, so an older app
@@ -173,6 +187,19 @@ export function normalizeData(kind: BlockKind, raw: unknown): BlockData {
         ...(t && typeof t.id === "string" ? { template: { id: t.id, name: str(t.name, 80) } } : {}) };
     }
   }
+}
+
+function normalizeWidget(d: Record<string, unknown>): WidgetData {
+  const s = (v: unknown, max: number) => typeof v === "string" ? v.slice(0, max) : "";
+  const type = (widgetTypes as readonly string[]).includes(String(d.type)) ? d.type as WidgetType : "table";
+  const columns = Array.isArray(d.columns) ? (d.columns as BoardColumn[]).filter((c) => c && typeof c.id === "string" && typeof c.label === "string" && c.label.trim()).slice(0, 12)
+    .map((c) => ({ id: c.id.slice(0, 40), label: c.label.trim().slice(0, 40), ...(validPaint(c.paint) ? { paint: validPaint(c.paint)! } : {}) })) : undefined;
+  return { type, ...(s(d.title, 120) ? { title: s(d.title, 120) } : {}), ...(d.scope === "space" ? { scope: "space" as const } : {}),
+    ...(columns?.length ? { columns } : {}),
+    ...(Array.isArray(d.order) ? { order: (d.order as unknown[]).filter((x): x is string => typeof x === "string").slice(0, 400) } : {}),
+    ...(Array.isArray(d.fields) ? { fields: (d.fields as unknown[]).filter((x): x is string => typeof x === "string").slice(0, 8).map((x) => x.slice(0, 40)) } : {}),
+    ...(/^\d{4}-\d{2}-\d{2}$/.test(s(d.target, 10)) ? { target: s(d.target, 10) } : {}),
+    ...(s(d.budget, 20) ? { budget: s(d.budget, 20) } : {}) };
 }
 
 /** One body part, well formed (unknown kinds are dropped by this version's reader, never by an older one: see above). */

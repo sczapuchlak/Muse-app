@@ -177,7 +177,7 @@ function FullCard({ data, number, icon, kicker, toggle, onEditing }: { data: Car
 }
 
 /** Editing a card: title, icon, how it displays, each field (rename, retype, reorder, fill in, show in preview, remove), new fields and an optional photo. Saves as you type. */
-function CardEditor({ blockId, data, spaceStyle, onSave, onDone }: { blockId: string; data: CardData; spaceStyle?: CSSProperties; onSave: (d: CardData) => unknown; onDone: () => void }) {
+export function CardEditor({ blockId, data, spaceStyle, onSave, onDone }: { blockId: string; data: CardData; spaceStyle?: CSSProperties; onSave: (d: CardData) => unknown; onDone: () => void }) {
   const p = presetOf(data.preset), [draft, setDraft] = useState(data), timer = useRef<number | null>(null), latest = useRef(data);
   const flush = () => { if (timer.current) { window.clearTimeout(timer.current); timer.current = null; void onSave(latest.current); } };
   useEffect(() => () => flush(), []); // eslint-disable-line react-hooks/exhaustive-deps

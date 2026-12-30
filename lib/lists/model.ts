@@ -143,7 +143,7 @@ export function copyBundle(src: ListBundle, opts: { title: string; isTemplate: b
     sections: src.sections.map((s) => ({ ...s, id: sectionIds.get(s.id)!, listId, ...(s.pageId !== undefined ? { pageId: s.pageId ? pageIds.get(s.pageId) ?? null : null } : {}) })),
     // Blocks come along with their writing, cards and photo references (files are shared, never duplicated, and only
     // removed once nothing refers to them any more).
-    blocks: srcBlocks.map((b) => ({ ...b, id: blockIds.get(b.id)!, listId, sectionId: b.sectionId ? sectionIds.get(b.sectionId) ?? null : null, data: structuredClone(b.data), ...(b.pageId !== undefined ? { pageId: b.pageId ? pageIds.get(b.pageId) ?? null : null } : {}), createdAt: now, updatedAt: now })),
+    blocks: srcBlocks.map((b) => ({ ...b, id: blockIds.get(b.id)!, listId, ...(b.sourceId ? { sourceId: blockIds.get(b.sourceId) ?? b.sourceId } : {}), sectionId: b.sectionId ? sectionIds.get(b.sectionId) ?? null : null, data: structuredClone(b.data), ...(b.pageId !== undefined ? { pageId: b.pageId ? pageIds.get(b.pageId) ?? null : null } : {}), createdAt: now, updatedAt: now })),
     items: src.items.map((i) => ({ ...i, id: id(), listId, ...(i.pageId !== undefined ? { pageId: i.pageId ? pageIds.get(i.pageId) ?? null : null } : {}), sectionId: i.sectionId ? sectionIds.get(i.sectionId) ?? null : null, blockId: i.blockId === undefined ? undefined : i.blockId ? blockIds.get(i.blockId) ?? null : null, completedAt: null, completedOn: null,
       linkKind: null, linkId: null, schedule: i.schedule ? { ...i.schedule, anchor: opts.today, since: opts.today } : null, createdAt: now, updatedAt: now })),
   };
