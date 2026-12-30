@@ -1,5 +1,6 @@
 "use client";
 import Link from 'next/link';
+import {isHidden} from '@/lib/module-visibility';
 import {useCallback,useContext,useEffect,useRef,useState} from 'react';
 import {createMuseBrowserClient} from '@/lib/supabase/client';
 import {fullTime,reactions,relativeTime,type StreamNotification,type StreamPreferences} from '@/lib/stream/model';
@@ -45,7 +46,7 @@ export function StreamSettings({compact=false}:{compact?:boolean}){
  const box=(key:keyof StreamPreferences,label:string)=><label key={key} className="muse-check-row"><input type="checkbox" checked={prefs[key]} onChange={e=>set({[key]:e.target.checked})}/>{label}</label>;
  return <section className={compact?'muse-stream-settings':'muse-stream-settings muse-panel'} aria-label="Stream settings">
   {!compact&&<h2 className="muse-kicker">Stream settings</h2>}
-  {box('showInNavigation','Show Stream in my navigation')}
+  {isHidden('stream')?<p className="small-label">Stream is paused in Muse’s navigation for now. Your choice here is kept for when it returns.</p>:box('showInNavigation','Show Stream in my navigation')}
   <p className="small-label">Hiding Stream only tidies your navigation. Your posts stay published to whoever you chose, and your friends stay friends. To stop sharing, unpublish posts; to step away from social features, pause participation in Friends.</p>
   <p className="small-label">Notify me in Muse about</p>
   {box('reactions','Reactions to my posts')}{box('comments','Comments on my posts')}{box('friendRequests','Friend requests')}{box('friendAccepted','Accepted friend requests')}

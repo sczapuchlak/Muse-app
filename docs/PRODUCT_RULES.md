@@ -1153,3 +1153,7 @@ The full approved design is [SPACES_2_ENVISION_PROPOSAL](SPACES_2_ENVISION_PROPO
 - **Planner is Tasks | Agenda.**
 - **Inner Compass is hidden, not removed.** It and its invitations leave navigation; its records, addresses and existing links keep working.
 - **Level 10 Insights** sits in the Life Atlas and is calculated from Reflections ratings. A missing rating is a gap, never a zero.
+
+## Stream is hidden for now — approved by Stephanie, December 2026
+
+Stream leaves navigation, and no module offers "Share to Stream". Nothing is deleted: its address, settings, posts, friendships and preferences all stay, so testing can resume. To bring it back, remove `stream` from `lib/module-visibility.ts`.
