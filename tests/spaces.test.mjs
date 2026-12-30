@@ -190,7 +190,7 @@ test('Spaces: an experience copies in with every word, its photos as new files, 
   {id:'m4',type:'symbols',title:'',position:3,width:'half',content:{items:[{id:'s',title:'Triangle',image:img('p2'),meaning:'Structure',createdOn:'2026-11-13'}]}},
  ];
  const frozen=JSON.stringify({exp,mods});
- let n=0;const plan=XP.planFromExperience(exp,mods,{userId:'U',folder:'S',newId:()=>`id${++n}`,material:(k)=>k==='garnet'?{associations:['passion']}:undefined});
+ let n=0;const plan=XP.planFromExperience(exp,mods,{userId:'U',folder:'S',newId:()=>`id${++n}`,material:(k)=>k==='garnet'?{key:'garnet',associations:['passion']}:undefined});
  assert.equal(JSON.stringify({exp,mods}),frozen,'the experience is only read');
  const out=JSON.stringify(plan);
  for(const w of XP.experienceWords(exp,mods))assert.ok(out.includes(JSON.stringify(w).slice(1,-1)),`missing: ${w.slice(0,30)}`);
@@ -200,5 +200,10 @@ test('Spaces: an experience copies in with every word, its photos as new files, 
  const word=plan.blocks.find(b=>b.data.title==='Prosperity');assert.ok(word.data.parts.some(p=>p.kind==='text'),'writing longer than a field goes in a text part');
  const garnet=plan.blocks.find(b=>b.data.title==='Garnet');assert.equal(garnet.data.display,'row');assert.equal(garnet.data.fields.find(f=>f.id==='category').value,'Stone or crystal');
  assert.equal(garnet.data.fields.find(f=>f.id==='associations').value,'passion');
+ assert.equal(garnet.data.icon,'art:garnet:stone','a material keeps its drawing');assert.equal(plan.blocks.find(b=>b.data.title==='Yarrow').data.icon,'art::botanical');
+ let k=0;const rows=XP.experienceSpaceRows(exp,mods,{userId:'U',title:'The Coven',description:null,position:3,uuid:()=>`u${++k}`});
+ assert.equal(rows.list.title,'The Coven');assert.equal(rows.page.list_id,rows.list.id);assert.ok([rows.list,rows.page,...rows.sections,...rows.blocks].every(r=>r.user_id==='U'),'every row is the owner\'s');
+ assert.ok(rows.blocks.every(b=>b.page_id===rows.page.id&&b.list_id===rows.list.id));assert.ok(rows.blocks.filter(b=>b.section_id).every(b=>rows.sections.some(s=>s.id===b.section_id)));
+ assert.equal(JSON.stringify({exp,mods}),frozen,'still only read');
  assert.equal(plan.page.description,'Friday, November 13, 2026');assert.equal(plan.page.paint.kind,'gradient');
 });

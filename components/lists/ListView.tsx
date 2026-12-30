@@ -1,5 +1,6 @@
 "use client";
 import { SavePieceTemplate, UsePieceTemplate } from "./SpacePieceTemplates";
+import { useMasonry } from "./useMasonry";
 import { MuseChoiceMenu } from "../MuseChoiceMenu";
 import { frequencyGroups, itemGroups, itemSorts, sortItems, type ItemGroup, type ItemSort } from "@/lib/lists/order";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type DragEvent, type FormEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
@@ -106,8 +107,9 @@ export function ListView({ listId, pageId: askedPage = null, today, onBack, onOp
   const unsorted = b.items.filter((i) => !i.sectionId || !b.sections.some((x) => x.id === i.sectionId));
   const style = spaceVars(list);
   // Sections reorder by dragging their handle (mouse or touch); the ⋯ menu keeps Move up / Move down as well (Nov 25).
-  const cards = useRef(new Map<string, HTMLElement>()), origin = useRef({ x: 0, y: 0 });
+  const cards = useRef(new Map<string, HTMLElement>()), origin = useRef({ x: 0, y: 0 }), wall = useRef<HTMLDivElement>(null);
   const [drag, setDrag] = useState<{ id: string; x: number; y: number; over: string | null } | null>(null), dragId = drag?.id ?? null;
+  useMasonry(wall, view === "all" && !(list.tableView && list.fields.length > 0));
   useEffect(() => { if (!dragId) return; const stop = (e: Event) => e.preventDefault(); document.addEventListener("touchmove", stop, { passive: false }); return () => document.removeEventListener("touchmove", stop); }, [dragId]);
   const overAt = (x: number, y: number, self: string) => { for (const [id, el] of cards.current) { if (id === self) continue; const r = el.getBoundingClientRect(); if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return id; } return null; };
   const dragDown = (id: string) => (e: ReactPointerEvent) => { e.preventDefault(); (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); origin.current = { x: e.clientX, y: e.clientY }; setDrag({ id, x: 0, y: 0, over: null }); };
@@ -173,7 +175,7 @@ export function ListView({ listId, pageId: askedPage = null, today, onBack, onOp
     {pageView && b.sections.length > 0 && (list.sectionTiles ?? b.sections.length >= 3) && <SpaceNav sections={b.sections} blocks={b.blocks} items={b.items} onHide={list.sectionTiles !== undefined ? () => void updateList(list.id, { sectionTiles: false }) : undefined} />}
     {view === "all" && <>
       {list.tableView && list.fields.length > 0 ? <TableView ctx={ctx} items={b.items} /> : <>
-        <div className="muse-list-sections" data-columns={list.columns} data-dragging={drag ? true : undefined}>
+        <div ref={wall} className="muse-list-sections" data-columns={list.columns} data-dragging={drag ? true : undefined}>
         {list.itemGroup === "section" ? <>
           <RootTiles ctx={ctx} items={unsorted} lonely={b.sections.length === 0} />
           {b.sections.map((sec, i) => <SectionBlock key={sec.id} ctx={ctx} section={sec} items={b.items.filter((it) => it.sectionId === sec.id)} first={i === 0} last={i === b.sections.length - 1}

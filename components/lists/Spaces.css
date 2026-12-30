@@ -1225,3 +1225,12 @@ li[data-done]>.muse-card-check-box{background:var(--list-accent,var(--chart-1));
 .muse-space-piece-note{margin:6px 2px 0}
 .muse-space-piece-emoji{border:1px solid var(--glass-border)}
 .muse-space-block[data-kind=card]>*>.muse-space-card-row,.muse-space-block[data-kind=card] .muse-space-card-row{padding-right:34px}
+
+/* Illustration icons (Muse's drawn library: crystals, herbs, candles…) sit on the same soft tile as an emoji. */
+.muse-space-emoji[data-art]{overflow:hidden}
+.muse-space-art{display:grid;place-items:center;line-height:0}
+.muse-space-icon-grid-label{grid-column:1/-1;margin:6px 4px 0;font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+/* Dec 30 (her ask): tiles and sections pack like a masonry wall (components/lists/useMasonry.ts sets each one's span). */
+.muse-list-sections[data-masonry]{grid-auto-rows:4px;row-gap:0;align-items:start}
+.muse-list-sections[data-masonry]>*{align-self:start}

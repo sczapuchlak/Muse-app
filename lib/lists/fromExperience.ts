@@ -14,7 +14,7 @@
 import type { JSONContent } from "@tiptap/react";
 import { modules as moduleDefs, materialCategories, mantraKinds, type Field, type ModuleType } from "../inner-compass/modules";
 import type { BlockWidth, CardData, CardField, CardPart, NoteData, SpaceImage } from "./blocks";
-import { BLOCK_LIMITS } from "./blocks";
+import { BLOCK_LIMITS, validPaint } from "./blocks";
 
 type Img = { id: string; path: string; thumbnailPath: string; width?: number; height?: number; mime?: string; caption?: string; name?: string; alt?: string };
 export type ExperienceIn = { id: string; title: string; happenedOn: string | null; description: string; location: string; people: string; theme: string; tags: string[]; photos: Img[]; cover?: { preset?: string } | null };
@@ -46,7 +46,7 @@ const refLabel = (r: unknown) => { const o = (r ?? {}) as Record<string, unknown
  * Turn an experience and its modules into a page plan. `newId` names new records; `folder` is the storage folder for
  * copied photos (the space's id), `userId` the owner (photo paths start with it).
  */
-export function planFromExperience(exp: ExperienceIn, mods: ModuleIn[], opts: { userId: string; folder: string; newId?: () => string; /** Muse's material library (symbolic associations shown beside a material). */ material?: (refKey: string, name: string) => { associations: string[] } | undefined }): ExperiencePlan {
+export function planFromExperience(exp: ExperienceIn, mods: ModuleIn[], opts: { userId: string; folder: string; newId?: () => string; /** Muse's material library (symbolic associations shown beside a material). */ material?: (refKey: string, name: string) => { key?: string; associations: string[] } | undefined }): ExperiencePlan {
   const newId = opts.newId ?? (() => crypto.randomUUID());
   const copies: PhotoCopy[] = [];
   const copy = (img: Img): SpaceImage => {
@@ -100,7 +100,7 @@ export function planFromExperience(exp: ExperienceIn, mods: ModuleIn[], opts: { 
         break;
       }
       case "words": case "symbols": case "rituals": case "materials":
-        items.forEach((it) => blocks.push({ section: key, kind: "card", width: m.type === "materials" ? "full" : "full", data: itemCard(m.type, def?.fields ?? [], it, copy, newId, m.type === "materials" ? opts.material?.(s(it.refKey), s(it.name))?.associations : undefined) }));
+        items.forEach((it) => blocks.push({ section: key, kind: "card", width: m.type === "materials" ? "full" : "full", data: itemCard(m.type, def?.fields ?? [], it, copy, newId, m.type === "materials" ? opts.material?.(s(it.refKey), s(it.name)) : undefined) }));
         break;
       default: {
         // Links to other records (discoveries, visions, readings, dreams…): their names, so nothing is lost.
@@ -113,7 +113,8 @@ export function planFromExperience(exp: ExperienceIn, mods: ModuleIn[], opts: { 
   });
 
   // A module holding just one thing becomes that thing, as its own tile (never a card inside a box); a note takes the
-  // module's title. Modules with several things stay sections. Order and side-by-side layout follow the modules.
+  // module's title. Modules with several things stay sections. Order and side-by-side layout follow the modules; the
+  // page packs tiles and sections like a masonry wall, so a short one never leaves a gap beside a tall one.
   const byModule = new Map(mods.map((m) => [m.id, m]));
   for (const sec of [...sections]) {
     const own = blocks.filter((b) => b.section === sec.key);
@@ -150,7 +151,8 @@ const kickers: Record<string, string> = { words: "Guiding word", symbols: "Symbo
 const titleKey: Record<string, string> = { words: "word", symbols: "title", rituals: "title", materials: "name", intentions: "text", mantras: "text" };
 
 /** One module item as a card: the title from its main field, every other filled field under the module's own label. */
-function itemCard(type: string, fields: Field[], it: Record<string, unknown>, copy: (i: Img) => SpaceImage, newId: () => string, associations?: string[]): CardData {
+function itemCard(type: string, fields: Field[], it: Record<string, unknown>, copy: (i: Img) => SpaceImage, newId: () => string, ref?: { key?: string; associations: string[] }): CardData {
+  const associations = ref?.associations;
   const tk = titleKey[type] ?? fields.find((f) => f.kind === "text" || f.kind === "material")?.key ?? "title";
   const out: CardField[] = [], parts: CardPart[] = [];
   let image: SpaceImage | undefined;
@@ -182,7 +184,9 @@ function itemCard(type: string, fields: Field[], it: Record<string, unknown>, co
   const title = s(it[tk]);
   const longTitle = title.length > BLOCK_LIMITS.title;
   if (longTitle) parts.unshift({ id: newId(), kind: "text", doc: doc(...paragraphs(title)) });
-  return card(kickers[type] ?? "Item", cardIcon[type] ?? "sparkle", longTitle ? title.slice(0, 80) + "…" : title, out, parts, image, type === "materials" ? "row" : "card",
+  // A material keeps its drawing from Muse's illustration library (any card can pick one): "art:<library key>:<category>".
+  const icon = type === "materials" ? `art:${ref?.key ?? ""}:${s(it.category)}` : cardIcon[type] ?? "sparkle";
+  return card(kickers[type] ?? "Item", icon, longTitle ? title.slice(0, 80) + "…" : title, out, parts, image, type === "materials" ? "row" : "card",
     type === "materials" ? out.filter((f) => ["category", "meaning", "associations"].includes(f.id)).map((f) => f.id) : undefined);
 }
 
@@ -199,4 +203,25 @@ export function experienceWords(exp: ExperienceIn, mods: ModuleIn[]): string[] {
   // A material's name is its card title (its "name" key is skipped above only for photos).
   for (const m of mods) if (m.type === "materials") for (const it of (m.content.items ?? []) as Record<string, unknown>[]) if (s(it.name)) out.push(s(it.name));
   return out.filter((x, i, all) => all.indexOf(x) === i);
+}
+
+/**
+ * The finished space as database rows (one-time copy, scripts/copy-experience-to-space.mjs): a space named `title`
+ * whose first page is the experience. Pure; the caller copies `copies` in storage before writing the rows.
+ */
+export function experienceSpaceRows(exp: ExperienceIn, mods: ModuleIn[], o: { userId: string; title: string; description: string | null; position: number; uuid: () => string;
+  material?: (refKey: string, name: string) => { key?: string; associations: string[] } | undefined }) {
+  const listId = o.uuid(), pageId = o.uuid(), user_id = o.userId;
+  const plan = planFromExperience(exp, mods, { userId: o.userId, folder: listId, newId: o.uuid, material: o.material });
+  const halves = mods.filter((x) => x.width === "half").length;
+  const list = { id: listId, user_id, title: o.title.trim().slice(0, 120) || s(exp.title), description: o.description, icon: "🌙", accent: "pop", preset: "project", is_template: false, pinned: false,
+    archived_at: null, start_date: null, end_date: null, fields: [], table_view: false, section_columns: halves * 2 >= mods.length && mods.length > 1 ? 2 : 0, item_group: "section", item_sort: "manual",
+    show_in_daily: false, show_in_agenda: false, aspiration_id: null, position: o.position };
+  const page = { id: pageId, user_id, list_id: listId, parent_id: null, title: plan.page.title, icon: plan.page.icon, description: plan.page.description, cover: null, paint: validPaint(plan.page.paint) ?? null, position: 0 };
+  const ids = new Map(plan.sections.map((x) => [x.key, o.uuid()]));
+  const sections = plan.sections.map((x, i) => ({ id: ids.get(x.key)!, user_id, list_id: listId, page_id: pageId, title: x.title, icon: x.icon, accent: x.accent, position: i, collapsed: false }));
+  const pos = new Map<string, number>();
+  const blocks = plan.blocks.map((b) => { const sid = b.section ? ids.get(b.section)! : null, k = sid ?? "", n = pos.get(k) ?? 0; pos.set(k, n + 1);
+    return { id: o.uuid(), user_id, list_id: listId, page_id: pageId, section_id: sid, kind: b.kind, position: n, width: b.width, data: b.data }; });
+  return { list, page, sections, blocks, copies: plan.copies };
 }
