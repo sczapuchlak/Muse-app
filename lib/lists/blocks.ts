@@ -12,8 +12,8 @@ export type BlockWidth = "full" | "half";
 
 /** A private image in the shared board bucket (`<owner>/<block or space id>/<hash>.<ext>`). */
 export type SpaceImage = { id: string; path: string; thumbnailPath: string; width: number; height: number; mime: string; caption?: string; alpha?: boolean };
-export type CardFieldType = "text" | "longtext" | "date" | "time" | "number" | "money" | "url" | "choice" | "checkbox" | "rating" | "tags" | "location" | "phone" | "email";
-export const cardFieldTypes: CardFieldType[] = ["text", "longtext", "date", "time", "number", "money", "url", "choice", "checkbox", "rating", "tags", "location", "phone", "email"];
+export type CardFieldType = "text" | "longtext" | "date" | "time" | "number" | "money" | "url" | "choice" | "checkbox" | "rating" | "tags" | "location" | "phone" | "email" | "aspiration";
+export const cardFieldTypes: CardFieldType[] = ["text", "longtext", "date", "time", "number", "money", "url", "choice", "checkbox", "rating", "tags", "location", "phone", "email", "aspiration"];
 /**
  * Spaces 2.0 field roles: what a field MEANS, so widgets can find it on any card (an itinerary reads `date`, a budget
  * reads `cost`, a board reads `status`) without knowing the card's preset. Unset = inferred from the field (roleOf).
@@ -28,7 +28,7 @@ export const fieldRoles: { id: FieldRole; label: string; detail: string }[] = [
  * `width` arranges the expanded card: "half" fields pair up side by side; unset keeps the automatic layout.
  * `sensitive` hides the field from shared links (true), or shows one Muse would hide by itself (false; lib/lists/share.ts). `colors` paints status and tag options (any colour or gradient).
  */
-export type CardField = { id: string; label: string; type: CardFieldType; value: string; options?: string[]; width?: "half" | "full"; role?: FieldRole; sensitive?: boolean; colors?: Record<string, Paint> };
+export type CardField = { id: string; label: string; type: CardFieldType; value: string; options?: string[]; width?: "half" | "full"; role?: FieldRole; sensitive?: boolean; colors?: Record<string, Paint>; /** The record an `aspiration` field points at; `value` is only its name when linked. Life Atlas owns the record. */ ref?: string };
 export type CardShape = "route" | "stay" | "place" | "item" | "measure" | "event" | "info";
 export type CardPreset = "flight" | "transit" | "stay" | "place" | "reservation" | "shopping" | "gift" | "measurement" | "info";
 
@@ -69,7 +69,8 @@ export const PREVIEW_MAX = 6;
 export type CardLook = { preset?: LookPreset; bg?: Paint; strength?: number; border?: Paint; placement?: "left" | "full" | "none"; iconBg?: Paint; title?: "standard" | "editorial" };
 export const lookPresets = ["minimal", "callout", "outline", "gradient", "editorial"] as const;
 export type LookPreset = typeof lookPresets[number];
-export type CardData = { preset: CardPreset; title: string; fields: CardField[]; /** Spaces 2.0 body parts (rich text, tables, checklists, galleries) below the fields. */ parts?: CardPart[]; image?: SpaceImage; icon?: string; head?: HeadStyle; display?: CardDisplay; preview?: string[]; /** A field shown on the right of the header (date, time, price…). */ aside?: string; look?: CardLook; template?: { id: string; name: string } };
+export type CardData = { preset: CardPreset; title: string; fields: CardField[]; /** Spaces 2.0 body parts (rich text, tables, checklists, galleries) below the fields. */ parts?: CardPart[]; image?: SpaceImage; icon?: string; head?: HeadStyle; display?: CardDisplay; preview?: string[]; /** A field shown on the right of the header (date, time, price…). */ aside?: string; look?: CardLook; template?: { id: string; name: string };
+  /** The collection it is a row of (lib/lists/collections.ts). A row is an ordinary card, shown by that collection's widgets instead of on the page. */ collection?: string };
 /** A reusable card structure the person saved (Spaces → My templates): field definitions without values. */
 export type CardTemplate = { id: string; name: string; preset: CardPreset; icon: string | null; fields: Omit<CardField, "value">[]; display: CardDisplay; preview: string[]; aside: string | null; look: CardLook | null; /** Spaces 2.0: starting body parts (no photos, nothing ticked). */ parts?: CardPart[]; position: number; createdAt: string; updatedAt: string };
 /** Icons a card or card template can wear (the one gradient-tile style). */
@@ -84,19 +85,37 @@ export type CardPart =
   | { id: string; kind: "text"; width?: BlockWidth; title?: string; doc?: JSONContent }
   | { id: string; kind: "table"; width?: BlockWidth; title?: string; columns: TableCol[]; rows: TableRow[] }
   | { id: string; kind: "checklist"; width?: BlockWidth; title?: string; items: { id: string; text: string; done: boolean }[] }
-  | { id: string; kind: "gallery"; width?: BlockWidth; title?: string; images: SpaceImage[] };
-export const PART_LIMITS = { parts: 12, columns: 8, rows: 60, cell: 500, items: 60 } as const;
+  | { id: string; kind: "gallery"; width?: BlockWidth; title?: string; images: SpaceImage[] }
+  | { id: string; kind: "compare"; width?: BlockWidth; title?: string; columns: CompareCol[] };
+/** One side of a side-by-side comparison (In / Out, Pros / Cons): its own heading, colour and lines. */
+export type CompareCol = { id: string; label: string; paint?: Paint; items: { id: string; text: string }[] };
+export const PART_LIMITS = { parts: 12, columns: 8, rows: 60, cell: 500, items: 60, compare: 4 } as const;
 /** A mirror shows another card (`ListBlock.sourceId`); it keeps no card data of its own. */
 export type MirrorData = Record<string, never>;
-export const widgetTypes = ["itinerary", "budget", "countdown", "table", "board"] as const;
+/**
+ * `collection` shows its own rows (ordinary cards) as a table, tiles or a table with the chosen row's details under it.
+ * `weekly` is a short entry form over the weekly Reflections, and `connect` a live look at a Vision Board or a Life
+ * Atlas year: both read records that belong to Envision and keep nothing of theirs here.
+ */
+export const widgetTypes = ["itinerary", "budget", "countdown", "table", "board", "collection", "weekly", "connect"] as const;
 export type WidgetType = typeof widgetTypes[number];
+export type CollectionView = "table" | "detail" | "tiles";
+export const collectionViews: { id: CollectionView; label: string; detail: string }[] = [
+  { id: "table", label: "Table", detail: "One line each, edited in place" },
+  { id: "detail", label: "Table + details", detail: "Pick a row to see everything about it underneath" },
+  { id: "tiles", label: "Small cards", detail: "Compact cards you open to read" }];
+/** What a `connect` widget points at. `name` is a snapshot, shown only if the record can't be read. */
+export type ConnectRef = { kind: "vision-board" | "life-atlas"; id?: string; name?: string; year?: number };
 /** A Project Board column: its label is the status value cards in it carry. */
 export type BoardColumn = { id: string; label: string; paint?: Paint };
 /**
  * A widget reads the cards around it by their field roles and stores only its own settings: which cards (this page or
  * the whole space), board columns and order, table columns, a budget target, a countdown date. Never card values.
  */
-export type WidgetData = { type: WidgetType; title?: string; icon?: string; head?: HeadStyle; scope?: "page" | "space"; columns?: BoardColumn[]; order?: string[]; fields?: string[]; target?: string; budget?: string };
+export type WidgetData = { type: WidgetType; title?: string; icon?: string; head?: HeadStyle; scope?: "page" | "space"; columns?: BoardColumn[]; order?: string[]; fields?: string[]; target?: string; budget?: string;
+  /** Collections: which rows, how they show, and the empty row a new one starts from. */ collection?: string; view?: CollectionView; numbered?: boolean; /** An entry form above the rows. */ form?: boolean; row?: CardData; /** What one row is called ("trip"). */ noun?: string; /** The first column's heading ("Destination"). */ nameLabel?: string;
+  /** A page with the full version, and what its link says. */ page?: string; pageLabel?: string;
+  /** `connect`: the Envision record shown. */ ref?: ConnectRef; /** `weekly`: the year whose weeks are listed. */ year?: number };
 export type BlockData = ChecklistData | NoteData | ImagesData | LinkData | HeadingData | CardData | MirrorData | WidgetData;
 
 export type ListBlock = {
@@ -185,10 +204,11 @@ export function normalizeData(kind: BlockKind, raw: unknown): BlockData {
         type: (cardFieldTypes.includes(f.type) || (typeof f.type === "string" && /^[a-z]{2,20}$/.test(f.type)) ? f.type : "text") as CardFieldType, value: str(f.value, f.type === "longtext" ? BLOCK_LIMITS.longValue : BLOCK_LIMITS.fieldValue),
         ...(Array.isArray(f.options) ? { options: f.options.filter((o) => typeof o === "string").slice(0, 24).map((o) => o.slice(0, 40)) } : {}),
         ...(f.width === "half" || f.width === "full" ? { width: f.width } : {}),
+        ...(typeof f.ref === "string" ? { ref: f.ref.slice(0, 60) } : {}),
         ...(fieldRoles.some((r) => r.id === f.role) ? { role: f.role } : {}), ...(typeof f.sensitive === "boolean" ? { sensitive: f.sensitive } : {}),
         ...(f.colors && typeof f.colors === "object" ? { colors: Object.fromEntries(Object.entries(f.colors).map(([k, v]) => [k.slice(0, 40), validPaint(v)]).filter((e): e is [string, Paint] => !!e[1]).slice(0, 24)) } : {}) })) : newCard(preset).fields;
       const ids = new Set(fields.map((f) => f.id)), t = d.template as CardData["template"];
-      const known = new Set(["preset", "title", "fields", "image", "icon", "head", "aside", "look", "display", "preview", "template", "parts"]);
+      const known = new Set(["preset", "title", "fields", "image", "icon", "head", "aside", "look", "display", "preview", "template", "parts", "collection"]);
       const extra = Object.fromEntries(Object.entries(d).filter(([k]) => !known.has(k)));
       return { ...extra, preset, title: str(d.title, BLOCK_LIMITS.title), fields, image: img(d.image),
         ...(Array.isArray(d.parts) ? { parts: (d.parts as unknown[]).map((x) => validPart(x, img)).filter((x): x is CardPart => !!x).slice(0, PART_LIMITS.parts) } : {}),
@@ -197,23 +217,33 @@ export function normalizeData(kind: BlockKind, raw: unknown): BlockData {
         ...(validLook(d.look) ? { look: validLook(d.look)! } : {}),
         ...(d.display === "row" || d.display === "collapsible" ? { display: d.display as CardDisplay } : {}),
         ...(Array.isArray(d.preview) ? { preview: [...new Set((d.preview as unknown[]).filter((x): x is string => typeof x === "string" && ids.has(x)))].slice(0, PREVIEW_MAX) } : {}),
-        ...(t && typeof t.id === "string" ? { template: { id: t.id, name: str(t.name, 80) } } : {}) };
+        ...(t && typeof t.id === "string" ? { template: { id: t.id, name: str(t.name, 80) } } : {}),
+        ...(isKey(d.collection) ? { collection: d.collection } : {}) };
     }
   }
 }
 
 function normalizeWidget(d: Record<string, unknown>): WidgetData {
   const s = (v: unknown, max: number) => typeof v === "string" ? v.slice(0, max) : "";
-  const type = (widgetTypes as readonly string[]).includes(String(d.type)) ? d.type as WidgetType : "table";
+  // Like cards: a widget or setting from a newer version is kept as it is, so an older app can't strip it by saving.
+  const type = typeof d.type === "string" && /^[a-z]{2,20}$/.test(d.type) ? d.type as WidgetType : "table";
+  const extra = Object.fromEntries(Object.entries(d).filter(([k]) => !WIDGET_KEYS.has(k)));
   const columns = Array.isArray(d.columns) ? (d.columns as BoardColumn[]).filter((c) => c && typeof c.id === "string" && typeof c.label === "string" && c.label.trim()).slice(0, 12)
     .map((c) => ({ id: c.id.slice(0, 40), label: c.label.trim().slice(0, 40), ...(validPaint(c.paint) ? { paint: validPaint(c.paint)! } : {}) })) : undefined;
-  return { type, ...(s(d.title, 120) ? { title: s(d.title, 120) } : {}), ...headData(d), ...(d.scope === "space" ? { scope: "space" as const } : {}),
+  const ref = d.ref as ConnectRef | undefined, yr = (v: unknown) => Number.isInteger(v) && (v as number) > 1900 && (v as number) < 2200;
+  return { ...extra, type, ...(s(d.title, 120) ? { title: s(d.title, 120) } : {}), ...headData(d), ...(d.scope === "space" ? { scope: "space" as const } : {}),
     ...(columns?.length ? { columns } : {}),
     ...(Array.isArray(d.order) ? { order: (d.order as unknown[]).filter((x): x is string => typeof x === "string").slice(0, 400) } : {}),
     ...(Array.isArray(d.fields) ? { fields: (d.fields as unknown[]).filter((x): x is string => typeof x === "string").slice(0, 8).map((x) => x.slice(0, 40)) } : {}),
     ...(/^\d{4}-\d{2}-\d{2}$/.test(s(d.target, 10)) ? { target: s(d.target, 10) } : {}),
-    ...(s(d.budget, 20) ? { budget: s(d.budget, 20) } : {}) };
+    ...(s(d.budget, 20) ? { budget: s(d.budget, 20) } : {}),
+    ...(isKey(d.collection) ? { collection: d.collection } : {}), ...(d.view === "detail" || d.view === "tiles" ? { view: d.view } : {}), ...(d.numbered === true ? { numbered: true } : {}), ...(d.form === true ? { form: true } : {}),
+    ...(d.row && typeof d.row === "object" ? { row: normalizeData("card", d.row) as CardData } : {}), ...(s(d.noun, 30) ? { noun: s(d.noun, 30) } : {}), ...(s(d.nameLabel, 40) ? { nameLabel: s(d.nameLabel, 40) } : {}),
+    ...(isKey(d.page) ? { page: d.page } : {}), ...(s(d.pageLabel, 60) ? { pageLabel: s(d.pageLabel, 60) } : {}), ...(yr(d.year) ? { year: d.year as number } : {}),
+    ...(ref && typeof ref === "object" && (ref.kind === "vision-board" || ref.kind === "life-atlas") ? { ref: { kind: ref.kind, ...(isKey(ref.id) ? { id: ref.id } : {}), ...(s(ref.name, 120) ? { name: s(ref.name, 120) } : {}), ...(yr(ref.year) ? { year: ref.year } : {}) } } : {}) };
 }
+const WIDGET_KEYS = new Set(["type", "title", "icon", "head", "scope", "columns", "order", "fields", "target", "budget", "collection", "view", "numbered", "form", "row", "noun", "nameLabel", "page", "pageLabel", "ref", "year"]);
+const isKey = (v: unknown): v is string => typeof v === "string" && /^[A-Za-z0-9:_-]{1,60}$/.test(v);
 
 /** One body part, well formed (unknown kinds are dropped by this version's reader, never by an older one: see above). */
 function validPart(raw: unknown, img: (v: unknown) => SpaceImage | undefined): CardPart | null {
@@ -229,6 +259,8 @@ function validPart(raw: unknown, img: (v: unknown) => SpaceImage | undefined): C
   }
   if (o.kind === "checklist") return { ...base, kind: "checklist", items: (Array.isArray(o.items) ? o.items as { id: string; text: string; done: boolean }[] : []).filter((i) => i && typeof i.id === "string").slice(0, PART_LIMITS.items).map((i) => ({ id: i.id.slice(0, 40), text: s(i.text, 300), done: i.done === true })) };
   if (o.kind === "gallery") return { ...base, kind: "gallery", images: (Array.isArray(o.images) ? o.images : []).map(img).filter((x): x is SpaceImage => !!x).slice(0, BLOCK_LIMITS.images) };
+  if (o.kind === "compare") return { ...base, kind: "compare", columns: (Array.isArray(o.columns) ? o.columns as CompareCol[] : []).filter((c) => c && typeof c.id === "string").slice(0, PART_LIMITS.compare).map((c) => ({ id: c.id.slice(0, 40), label: s(c.label, 60), ...(validPaint(c.paint) ? { paint: validPaint(c.paint)! } : {}),
+    items: (Array.isArray(c.items) ? c.items : []).filter((i) => i && typeof i.id === "string").slice(0, PART_LIMITS.items).map((i) => ({ id: i.id.slice(0, 40), text: s(i.text, 300) })) })) };
   // A part kind from a newer version is kept as it is (this version doesn't show it), so saving never removes it.
   return typeof o.kind === "string" && /^[a-z]{2,20}$/.test(o.kind) ? o as unknown as CardPart : null;
 }
@@ -239,7 +271,7 @@ export function templateParts(parts: CardPart[]): CardPart[] {
 }
 const pid = () => Math.random().toString(36).slice(2, 10);
 export function freshParts(parts: CardPart[]): CardPart[] {
-  return templateParts(parts).map((p) => p.kind === "checklist" ? { ...p, id: pid(), items: p.items.map((i) => ({ ...i, id: pid() })) } : { ...p, id: pid() });
+  return templateParts(parts).map((p) => p.kind === "checklist" ? { ...p, id: pid(), items: p.items.map((i) => ({ ...i, id: pid() })) } : p.kind === "compare" ? { ...p, id: pid(), columns: p.columns.map((c) => ({ ...c, id: pid(), items: c.items.map((i) => ({ ...i, id: pid() })) })) } : { ...p, id: pid() });
 }
 
 /** The role a field plays: the one chosen, else read from its type and name. */
@@ -328,7 +360,9 @@ export function docText(doc: JSONContent | undefined): string {
 /** Images referenced anywhere (blocks and covers), so a file is only removed once nothing uses it. */
 export function imagesOfBlock(b: ListBlock): SpaceImage[] {
   const d = b.data as Partial<ImagesData & LinkData & CardData>;
-  return b.kind === "images" ? d.images ?? [] : (b.kind === "link" || b.kind === "card") && d.image ? [d.image] : [];
+  // A card's galleries count too: a photo in one must never be cleared away as unused.
+  const parts = b.kind === "card" ? (d.parts ?? []).flatMap((p) => p.kind === "gallery" ? p.images : []) : [];
+  return b.kind === "images" ? d.images ?? [] : [...((b.kind === "link" || b.kind === "card") && d.image ? [d.image] : []), ...parts];
 }
 
 /* ---------- Card looks ---------- */

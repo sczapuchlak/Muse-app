@@ -9,6 +9,7 @@ import { MuseIcon } from "../MuseIcon";
 import { MusePaintPicker } from "../MusePaintPicker";
 import { releaseImages } from "./ListsStore";
 import { SpaceScene } from "./SpaceScene";
+import { artForName, spaceArt } from "@/lib/lists/art";
 import { SpaceImg, usePhotoUpload } from "./SpaceMedia";
 import { spaceVars } from "./cardLook";
 
@@ -27,7 +28,7 @@ export const SCENES = [
 /** "none" turns the drawn header off for a space; null = chosen automatically. */
 export const NO_SCENE = "none";
 /** The drawn scene a space gets when its owner hasn't picked one: from what it holds. */
-export const autoScene = (list: MuseList, stat: { trip: boolean; home: boolean; gifts: boolean }) => list.isTemplate ? "template" : stat.trip ? "trip" : stat.home ? "home" : stat.gifts ? "gifts" : list.preset === "scheduled" ? "routine" : list.preset === "checklist" ? "checklist" : "space";
+export const autoScene = (list: MuseList, stat: { trip: boolean; home: boolean; gifts: boolean }) => artForName(list.title) ?? (list.isTemplate ? "template" : stat.trip ? "trip" : stat.home ? "home" : stat.gifts ? "gifts" : list.preset === "scheduled" ? "routine" : list.preset === "checklist" ? "checklist" : "space");
 /** The same facts the library reads, from a space's blocks. */
 export function sceneFacts(blocks: ListBlock[]) {
   const cards = blocks.filter((b) => b.kind === "card").map((b) => (b.data as CardData).preset);
@@ -35,7 +36,7 @@ export function sceneFacts(blocks: ListBlock[]) {
 }
 /** The scene a space shows: the owner's pick, else automatic. */
 export const sceneFor = (list: MuseList, blocks: ListBlock[]) => list.scene && list.scene !== NO_SCENE ? list.scene : autoScene(list, sceneFacts(blocks));
-export const sceneLabel = (id: string | null | undefined) => SCENES.find((s) => s.id === id)?.label ?? null;
+export const sceneLabel = (id: string | null | undefined) => SCENES.find((s) => s.id === id)?.label ?? spaceArt.find((a) => a.id === id)?.label ?? null;
 
 /** A header or tile backdrop: the photo when there is one, else the drawn scene in the owner's colours. */
 export function LookArt({ cover, scene, seed, thumb, wide }: { cover?: SpaceCover | null; scene: string; seed: string; thumb?: boolean; wide?: boolean }) {
@@ -56,8 +57,12 @@ export function LookEditor({ seed, accent, paint, scene, autoScene, cover, photo
     <div className="muse-look-preview" data-off={scene === NO_SCENE && !cover || undefined}>
       {scene === NO_SCENE && !cover ? <span className="muse-look-off">No header</span> : <LookArt cover={cover} scene={shown} seed={seed} />}
     </div>
-    <p className="editor-label">Vibe</p>
-    <div className="muse-look-scenes" role="radiogroup" aria-label="Vibe">
+    <p className="editor-label">Pictures</p>
+    <div className="muse-look-scenes" role="radiogroup" aria-label="Pictures">
+      {spaceArt.map((s) => <button key={s.id} type="button" role="radio" aria-checked={scene === s.id && !cover} onClick={() => { onScene(s.id); if (cover) { const old = cover.image; void Promise.resolve(onCover(null)).then(() => releaseImages([old])); } }}><span className="muse-look-scene"><SpaceScene seed={seed} kind={s.id} /></span><small>{s.label}</small></button>)}
+    </div>
+    <p className="editor-label">Drawn in your colours</p>
+    <div className="muse-look-scenes" role="radiogroup" aria-label="Drawn in your colours">
       <button type="button" role="radio" aria-checked={!scene} onClick={() => onScene(null)}><span className="muse-look-scene"><SpaceScene seed={seed} kind={autoScene} /></span><small>Automatic</small></button>
       {SCENES.map((s) => <button key={s.id} type="button" role="radio" aria-checked={scene === s.id} onClick={() => onScene(s.id)}><span className="muse-look-scene"><SpaceScene seed={seed} kind={s.id} /></span><small>{s.label}</small></button>)}
       {allowNone && <button type="button" role="radio" aria-checked={scene === NO_SCENE} onClick={() => onScene(NO_SCENE)}><span className="muse-look-scene" data-none><MuseIcon name="close" size={14} /></span><small>No header</small></button>}

@@ -1,11 +1,13 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import type { MuseList, SpaceFolder } from "@/lib/lists/model";
 import { EmojiButton, EmojiGlyph } from "../EmojiPicker";
 import { MuseIcon } from "../MuseIcon";
+import { GlassPopover } from "../GlassPopover";
 import { MuseModal } from "../MuseModal";
-import { createFolder, moveListToFolder, updateFolder } from "./ListsStore";
+import { SpaceHead } from "./SpaceHead";
+import { moveListToFolder, updateFolder } from "./ListsStore";
 import { LookArt, LookEditor, NO_SCENE } from "./SpaceLook";
 import { spaceVars } from "./cardLook";
 
@@ -14,45 +16,36 @@ export const folderVars = (f: SpaceFolder) => spaceVars({ accent: "primary", pai
 const sceneOf = (f: SpaceFolder) => f.scene && f.scene !== NO_SCENE ? f.scene : "space";
 const plural = (n: number) => `${n} space${n === 1 ? "" : "s"}`;
 
-/**
- * The folder row above the library (the V0 preview design she chose): each folder is a soft stack of tiles in its own
- * colour, its icon or photo on the front tile, and a dashed "New folder" tile at the end. Spaces drop onto a folder.
- */
+/** Folders in the library grid: a soft stack of tiles in the folder's own colour. Spaces drop onto one. */
 export function FolderTiles({ folders, inFolder, onOpen }: { folders: SpaceFolder[]; inFolder: (id: string) => MuseList[]; onOpen: (id: string) => void }) {
-  const [drop, setDrop] = useState<string | null>(null), [naming, setNaming] = useState<string | null>(null);
-  return <ul className="muse-space-folders" aria-label="Folders">
-    {folders.map((f) => { const n = inFolder(f.id).length;
-      return <li key={f.id} className="muse-space-folder" data-drop={drop === f.id || undefined} style={folderVars(f)}
-        onDragOver={(e) => { if (e.dataTransfer.types.includes("text/muse-space")) { e.preventDefault(); setDrop(f.id); } }} onDragLeave={() => setDrop(null)}
-        onDrop={(e) => { const id = e.dataTransfer.getData("text/muse-space"); setDrop(null); if (id) { e.preventDefault(); void moveListToFolder(id, f.id); } }}>
-        <button type="button" className="muse-space-folder-open" onClick={() => onOpen(f.id)} aria-label={`Open folder ${f.title}, ${plural(n)}`}>
-          <span className="muse-space-folder-stack" aria-hidden="true"><i /><i /><i data-front>{f.cover ? <LookArt cover={f.cover} scene={sceneOf(f)} seed={f.id} thumb /> : f.icon ? <EmojiGlyph value={f.icon} /> : null}</i></span>
-          <strong>{f.title}</strong><small>{n ? plural(n) : "Empty"}</small>
-        </button>
-      </li>; })}
-    <li className="muse-space-folder" data-new>
-      {naming === null ? <button type="button" className="muse-space-folder-open" aria-label="New folder" onClick={() => setNaming("")}><MuseIcon name="plus" size={16} /><strong>New folder</strong></button>
-        : <form className="muse-space-folder-open" onSubmit={(e) => { e.preventDefault(); const t = naming.trim(); setNaming(null); if (t) void createFolder(t); }}>
-          <input autoFocus value={naming} maxLength={80} placeholder="Folder name" aria-label="New folder name" onChange={(e) => setNaming(e.target.value)} onBlur={(e) => e.currentTarget.form?.requestSubmit()} onKeyDown={(e) => { if (e.key === "Escape") setNaming(null); }} />
-        </form>}
-    </li>
-  </ul>;
+  const [drop, setDrop] = useState<string | null>(null);
+  return <>{folders.map((f) => { const n = inFolder(f.id).length;
+    return <li key={f.id} className="muse-lib-folder" data-drop={drop === f.id || undefined} style={folderVars(f)}
+      onDragOver={(e) => { if (e.dataTransfer.types.includes("text/muse-space")) { e.preventDefault(); setDrop(f.id); } }} onDragLeave={() => setDrop(null)}
+      onDrop={(e) => { const id = e.dataTransfer.getData("text/muse-space"); setDrop(null); if (id) { e.preventDefault(); void moveListToFolder(id, f.id); } }}>
+      <button type="button" onClick={() => onOpen(f.id)} aria-label={`Open folder ${f.title}, ${plural(n)}`}>
+        <span className="muse-lib-stack" aria-hidden="true"><i /><i /><i data-front>{f.cover ? <LookArt cover={f.cover} scene={sceneOf(f)} seed={f.id} thumb /> : f.icon ? <EmojiGlyph value={f.icon} /> : null}</i></span>
+        <span className="muse-lib-text"><strong>{f.title}</strong><small>Folder · {n ? plural(n) : "empty"}</small></span>
+      </button>
+    </li>; })}</>;
 }
 
-/** A folder's own header: its drawn scene or photo across the top, then its icon and name on the left, actions on the right. */
+/** A folder's own header: the same compact header as a space, with its actions in one menu. */
 export function FolderHero({ folder, count, onBack, onDelete }: { folder: SpaceFolder; count: number; onBack: () => void; onDelete: () => void }) {
-  const [editing, setEditing] = useState(false);
-  return <div className="muse-space-folder-hero" style={folderVars(folder)}>
-    {folder.scene !== NO_SCENE || folder.cover ? <div className="muse-space-folder-band" aria-hidden="true"><LookArt cover={folder.cover} scene={sceneOf(folder)} seed={folder.id} wide /></div> : null}
+  const [editing, setEditing] = useState(false), [menu, setMenu] = useState(false), more = useRef<HTMLButtonElement>(null);
+  return <div className="muse-space" style={folderVars(folder)}>
     <nav className="muse-space-crumbs" aria-label="Breadcrumb"><ol><li><button type="button" className="text-button" onClick={onBack}>Spaces</button></li><li><span aria-current="page">{folder.title}</span></li></ol></nav>
-    <div className="muse-space-folder-head">
-      <span className="muse-space-folder-badge" aria-hidden="true">{folder.icon ? <EmojiGlyph value={folder.icon} /> : <MuseIcon name="folder" size={22} />}</span>
-      <div className="muse-space-folder-copy"><p className="muse-kicker">Folder</p><h2 className="muse-space-folder-title">{folder.title}</h2><p className="small-label">{count ? plural(count) : "Empty for now"}</p></div>
-      <div className="muse-space-folder-actions">
-        <button type="button" className="muse-button button-ghost" onClick={() => setEditing(true)}><MuseIcon name="edit" size={14} />Edit folder</button>
-        <button type="button" className="muse-button button-ghost" onClick={onDelete}><MuseIcon name="trash" size={14} />Delete</button>
-      </div>
-    </div>
+    <SpaceHead art={folder.scene !== NO_SCENE || folder.cover ? <LookArt cover={folder.cover} scene={sceneOf(folder)} seed={folder.id} wide /> : null}
+      icon={<span className="muse-space-head-badge" aria-hidden="true">{folder.icon ? <EmojiGlyph value={folder.icon} /> : <MuseIcon name="folder" size={24} />}</span>}
+      title={<h2 className="muse-list-title">{folder.title}</h2>} description={<p className="muse-list-desc">Folder · {count ? plural(count) : "empty for now"}</p>}
+      actions={<button ref={more} type="button" className="muse-space-head-more" aria-label={`Options for ${folder.title}`} aria-haspopup="dialog" aria-expanded={menu} onClick={() => setMenu(true)}><MuseIcon name="more" size={18} /></button>}>
+      <GlassPopover id="folder-actions" label={`Options for ${folder.title}`} open={menu} anchorRef={more} onClose={() => setMenu(false)} width={210} align="end" bare>
+        <div className="popover-choice-list muse-list-section-menu">
+          <button type="button" className="popover-choice" onClick={() => { setMenu(false); setEditing(true); }}><span><MuseIcon name="edit" size={15} />Edit folder</span></button>
+          <button type="button" className="popover-choice" data-destructive onClick={() => { setMenu(false); onDelete(); }}><span><MuseIcon name="trash" size={15} />Delete folder…</span></button>
+        </div>
+      </GlassPopover>
+    </SpaceHead>
     {editing && <FolderEditor folder={folder} onClose={() => setEditing(false)} />}
   </div>;
 }

@@ -43,7 +43,7 @@ try{
  const param=k=>evaluate(k=>new URLSearchParams(location.search).get(k),k);
  const lit=v=>v===null?'null':`'${String(v).replace(/'/g,"''")}'`;
  const rows=async(table,filter={})=>{const where=[`user_id='${userId}'`,...Object.entries(filter).map(([k,v])=>v===null?`${k} is null`:`${k}=${lit(v)}`)].join(' and ');const out=sql(`select coalesce(json_agg(t),'[]') from public.${table} t where ${where}`).trim();return JSON.parse(out||'[]');};
- await send('Page.enable');await send('Runtime.enable');await send('DOM.enable');await viewport(1440,1000);
+ await send('Page.enable');await send('Emulation.setFocusEmulationEnabled',{enabled:true});await send('Runtime.enable');await send('DOM.enable');await viewport(1440,1000);
  const magic=must(await admin.auth.admin.generateLink({type:'magiclink',email:link0.user.email}));
  await send('Page.navigate',{url:`${origin}/auth/confirm?token_hash=${magic.properties.hashed_token}&type=email&next=/`});await until(()=>location.pathname==='/'&&!!document.querySelector('main'),'signed in');
  const ins=(t,o)=>sql(`insert into public.${t} (${Object.keys(o).join(',')}) values (${Object.values(o).map(v=>typeof v==='object'&&v!==null?lit(JSON.stringify(v))+'::jsonb':lit(v)).join(',')})`);

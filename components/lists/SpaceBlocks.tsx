@@ -20,7 +20,7 @@ export type BlockActions = {
 };
 /** The icon each kind of tile wears until someone picks another. */
 const headGlyph: Partial<Record<BlockKind, string>> = { note: "quill", checklist: "checklist", images: "camera" };
-const widgetGlyph: Record<WidgetType, string> = { board: "columns", itinerary: "calendar", table: "checklist", budget: "wallet", countdown: "sparkle" };
+const widgetGlyph: Record<WidgetType, string> = { board: "columns", itinerary: "calendar", table: "checklist", budget: "wallet", countdown: "sparkle", collection: "checklist", weekly: "sparkle", connect: "link" };
 const kindName: Record<BlockKind, string> = { checklist: "checklist", note: "note", images: "photos", link: "link", heading: "heading", card: "card", mirror: "mirror", widget: "widget" };
 
 /**
@@ -68,13 +68,14 @@ export function BlockShell({ block, span, label, first, last, sections, itemCoun
       </div>}
     </GlassPopover>
     {actions.head && <GlassPopover id={`block-head-${block.id}`} label="Header and icon" open={heading} anchorRef={more} onClose={() => setHeading(false)} width={340} align="end">
-      {heading && <HeaderOptions value={own} glyph={isCard ? preset!.icon : headGlyph[block.kind] ?? (block.kind === "widget" ? widgetGlyph[(block.data as WidgetData).type] : "sparkle")} styles={isCard ? headStyles.filter((h) => h.id !== "none") : undefined} onChange={actions.head} />}
+      {heading && <HeaderOptions value={own} glyph={isCard ? preset!.icon : headGlyph[block.kind] ?? (block.kind === "widget" ? widgetGlyph[(block.data as WidgetData).type] ?? "sparkle" : "sparkle")} styles={isCard ? headStyles.filter((h) => h.id !== "none") : undefined} onChange={actions.head} />}
     </GlassPopover>}
     {confirm && <MuseModal id={`block-delete-${block.id}`} label={block.kind === "mirror" ? "Remove this mirror?" : `Delete this ${kindName[block.kind]}?`} returnFocus={confirm} onClose={() => setConfirm(null)}>
       <h2>{block.kind === "mirror" ? "Remove this mirror?" : `Delete this ${kindName[block.kind]}?`}</h2>
       <p>{block.kind === "checklist" ? (itemCount ? `Its ${itemCount} item${itemCount === 1 ? "" : "s"} and their history are deleted too. Linked Planner tasks stay in the Planner.` : "It’s empty, so nothing else goes with it.")
         : block.kind === "images" ? "Its photos are removed from this space."
         : block.kind === "mirror" ? `Only this mirror goes. The original card stays${actions.original ? ` in ${actions.original.text}` : ""}, as it is.`
+        : block.kind === "widget" ? ({ collection: "If nothing else shows its rows, they stay on this page as cards, so nothing you wrote is lost.", weekly: "Your weekly wins, memories and gratitudes stay in Reflections.", connect: "Only this link goes. What it points to stays in Envision." } as Partial<Record<WidgetType, string>>)[(block.data as WidgetData).type] ?? "Your cards stay as they are."
         : actions.mirrors ? `It also shows in ${actions.mirrors} other ${actions.mirrors === 1 ? "place" : "places"} as a mirror; ${actions.mirrors === 1 ? "that mirror goes" : "those mirrors go"} too. This can’t be undone.` : "This can’t be undone."}</p>
       <div className="muse-lists-modal-actions"><button type="button" className="muse-button" onClick={() => { setConfirm(null); actions.remove(); }}>{block.kind === "mirror" ? "Remove mirror" : "Delete"}</button><button type="button" className="muse-button button-ghost" onClick={() => setConfirm(null)}>Keep it</button></div>
     </MuseModal>}
@@ -109,8 +110,7 @@ export function AddBlock({ blocks, onAdd, empty, open: openProp, onOpenChange, a
   return <>
     <span className="muse-space-add-row" data-empty={empty || undefined}>
       <button ref={anchor} type="button" className="muse-space-add" aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen(!open)}><MuseIcon name="plus" size={14} />Add content</button>
-      {empty ? <small className="muse-space-add-hint">A checklist, note, photos, a link or an info card.</small>
-        : here.map((id) => <button key={id} type="button" className="muse-space-add-quick" onClick={() => pick({ kind: "card", data: newCard(id), width: presetOf(id).width })}><MuseIcon name="plus" size={13} />Another {presetOf(id).add.toLowerCase()}</button>)}
+      {!empty && here.map((id) => <button key={id} type="button" className="muse-space-add-quick" onClick={() => pick({ kind: "card", data: newCard(id), width: presetOf(id).width })}><MuseIcon name="plus" size={13} />Another {presetOf(id).add.toLowerCase()}</button>)}
     </span>
     <GlassPopover id="space-add" label="Add content to this section" open={open} anchorRef={anchor} onClose={() => setOpen(false)} width={460}>
       {open && <ContentPicker onPick={pick} onManage={() => { setOpen(false); openTemplateManager(); }} />}

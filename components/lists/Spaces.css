@@ -3,15 +3,6 @@
    a soft inner surface. Content is the focal point; tools appear on hover, focus or touch. */
 
 /* ── Header: cover photo, chips ─────────────────────────────────────────────────────────────────────────────── */
-.muse-list-hero[data-cover]{padding-top:0}
-.muse-space-cover{grid-column:1/-1;position:relative;height:clamp(116px,15vw,184px);margin:0 -22px 0 -16px;overflow:hidden;border-radius:inherit;border-bottom-left-radius:0;border-bottom-right-radius:0}
-.muse-space-cover img,.muse-space-cover .muse-space-img-wait{display:block;width:100%;height:100%;object-fit:cover;object-position:50% var(--focus,50%)}
-.muse-space-cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,color-mix(in srgb,var(--glass-background) 85%,transparent))}
-.muse-list-hero[data-cover]>.muse-list-head{grid-column:1/-1;margin-top:-34px;position:relative;z-index:2}
-.muse-list-hero[data-cover] .muse-list-icon .muse-emoji-trigger{box-shadow:0 0 0 4px var(--glass-background),0 10px 24px -12px color-mix(in srgb,var(--list-accent,var(--chart-1)) 80%,transparent)}
-.muse-list-hero[data-cover] .muse-list-titles{padding-top:38px}
-.muse-list-hero[data-cover]>.muse-list-progress{grid-column:1/-1}
-.muse-list-hero[data-cover] .muse-list-head>.muse-lists-icon{top:auto;bottom:calc(100% - 34px + 10px);background:color-mix(in srgb,var(--glass-background) 80%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .muse-space-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}
 .muse-space-chips>span{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;background:var(--surface-control);color:var(--text-muted);font-size:.72rem;font-weight:600}
 .muse-space-chips>span[data-tone=date]{background:color-mix(in srgb,var(--list-accent,var(--chart-1)) 16%,var(--surface-control));color:var(--foreground)}
@@ -162,7 +153,7 @@
 .muse-space-format-glow span{padding:0 3px;border-radius:4px;background:color-mix(in srgb,var(--chart-3) 40%,transparent);font-size:.8rem}
 
 /* ── Information cards ─────────────────────────────────────────────────────────────────────────────────────── */
-.muse-space-card,.muse-space-card-edit,.muse-space-link,.muse-space-link-edit{position:relative;display:grid;min-width:0;height:100%;box-sizing:border-box;border:1px solid var(--glass-border);border-radius:16px;
+.muse-space-card,.muse-space-link,.muse-space-link-edit{position:relative;display:grid;min-width:0;height:100%;box-sizing:border-box;border:1px solid var(--glass-border);border-radius:16px;
  background:color-mix(in srgb,var(--glass-background) 62%,color-mix(in srgb,var(--list-accent,var(--chart-1)) 5%,transparent));box-shadow:0 1px 0 color-mix(in srgb,#fff 30%,transparent) inset}
 .muse-space-card{grid-template-rows:auto 1fr;overflow:hidden}
 .muse-space-card-body{display:grid;align-content:start;gap:8px;padding:12px 14px 14px;min-width:0}
@@ -252,15 +243,11 @@
 .muse-space-card-ghost:hover{border-style:solid;background:color-mix(in srgb,var(--list-accent,var(--accent-primary)) 7%,transparent);color:var(--foreground)}
 .muse-space-card-ghost:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
 /* Editing a card */
-.muse-space-card-edit{gap:10px;padding:12px 14px}
-.muse-space-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px}
-@container space-section (max-width:420px){.muse-space-fields{grid-template-columns:minmax(0,1fr)}}
 .muse-space-field{display:grid;gap:2px;min-width:0}
 .muse-space-field[data-wide]{grid-column:1/-1}
 .muse-space-field>span:first-child,.muse-space-field-label{font-size:.66rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted)}
 .muse-space-field-label{min-height:22px;padding:0 2px;border:0;border-radius:6px;background:transparent;font-family:inherit}
 .muse-space-field-label:focus{outline:1px solid var(--selected-border);background:var(--surface-control)}
-.muse-space-field-row{display:flex;align-items:center;gap:4px}
 .muse-space-field :is(input:not(.muse-space-field-label),textarea){flex:1;min-width:0;min-height:36px;font:inherit;font-size:.88rem}
 .muse-space-field textarea{resize:vertical}
 .muse-space-addfield{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px}
@@ -303,7 +290,7 @@
 .muse-space-caption{position:absolute;inset:auto 0 0;padding:18px 10px 8px;background:linear-gradient(transparent,rgb(0 0 0 / .62));color:#fff;font-size:.76rem;text-align:left;opacity:0;transition:opacity .2s}
 .muse-space-tile:is(:hover,:focus-visible) .muse-space-caption{opacity:1}
 @media (hover:none){.muse-space-caption{opacity:1}}
-.muse-space-more{position:absolute;inset:0;display:grid;place-items:center;background:rgb(0 0 0 / .45);color:#fff;font:700 1.3rem var(--font-ui)}
+span.muse-space-more{position:absolute;inset:0;display:grid;place-items:center;background:rgb(0 0 0 / .45);color:#fff;font:700 1.3rem var(--font-ui)}
 .muse-space-img-wait{display:block;background:linear-gradient(110deg,var(--surface-control) 30%,color-mix(in srgb,var(--surface-control) 50%,var(--glass-background)) 50%,var(--surface-control) 70%) 0 0/200% 100%;animation:muse-space-shimmer 1.4s linear infinite}
 .muse-space-img-wait[data-failed]{animation:none}
 @keyframes muse-space-shimmer{to{background-position:-200% 0}}
@@ -344,12 +331,6 @@
 .muse-space-heading-edit input{flex:1 1 220px;min-height:38px;font:inherit}
 
 /* ── Library ───────────────────────────────────────────────────────────────────────────────────────────────── */
-.muse-lists-cover[data-photo]{background:none}
-.muse-space-card-cover{position:absolute;inset:0;overflow:hidden;border-radius:20px 20px 0 0}
-.muse-space-card-cover img,.muse-space-card-cover .muse-space-img-wait{display:block;width:100%;height:100%;object-fit:cover;object-position:50% var(--focus,50%)}
-.muse-space-card-cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,color-mix(in srgb,var(--glass-background) 40%,transparent))}
-.muse-space-countdown{position:absolute;top:10px;right:10px;z-index:2;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--glass-background) 85%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
- color:var(--foreground);font-size:.68rem;font-weight:800;letter-spacing:.04em}
 .muse-space-starts{grid-template-columns:repeat(auto-fill,minmax(176px,1fr));max-height:min(420px,52vh);gap:8px}
 .muse-space-start{grid-template-columns:auto minmax(0,1fr);align-items:start;padding:10px;border-radius:14px;transition:border-color .16s,background .16s}
 .muse-space-start:hover{border-color:var(--selected-border)}
@@ -361,7 +342,6 @@
 .muse-space-focus{display:grid;gap:2px;font-size:.74rem;color:var(--text-muted)}
 
 @container muse-content (max-width:640px){
- .muse-space-cover{margin:0 -16px;height:120px}
  .muse-space-nav{top:4px;border-radius:14px}
  .muse-space-nav button{min-height:38px;font-size:.78rem}
  .muse-space-card-head{padding-right:56px}
@@ -377,20 +357,15 @@
 .muse-space-journey{max-width:100%}
 
 /* ── Library, Nov 26: New space sits across from the scope tags; New space is a centred dialog ── */
-.muse-lists-scope-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
-.muse-lists-scope-row>.muse-lists-scopes{flex:1 1 auto;min-width:0}
 .muse-lists-toolbar{flex-wrap:nowrap}
 .muse-lists-toolbar>.muse-lists-new{flex:none;display:inline-grid;place-items:center;width:44px;min-width:44px;height:44px;min-height:44px;padding:0}
-.muse-lists-scope-row{flex-wrap:nowrap}
-.muse-lists-scope-row>.muse-choice-menu{flex:none}
-.muse-lists-scope-row>.muse-choice-menu .muse-choice-trigger{width:40px;min-width:40px;height:40px;min-height:40px;padding:0;justify-content:center}
 .muse-modal#lists-new{width:min(780px,calc(100vw - 32px))}
 .muse-modal#lists-new .muse-lists-new-form{gap:10px}
 .muse-modal#lists-new .muse-space-starts{max-height:min(470px,calc(85dvh - 260px));grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
 /* The name field always looks like a field, focused or not, in every theme. */
-.muse-lists-new-form>input#list-new-title:not(#\#){display:block;width:100%;min-height:46px;padding:0 14px;border:1.5px solid var(--glass-border);border-radius:14px;background:var(--surface-control);color:var(--foreground);font:inherit;font-size:1rem;box-shadow:inset 0 1px 2px color-mix(in srgb,var(--foreground) 6%,transparent)}
-.muse-lists-new-form>input#list-new-title:not(#\#):focus{border-color:var(--selected-border);outline:2px solid color-mix(in srgb,var(--focus-ring) 45%,transparent);outline-offset:1px}
-.muse-lists-new-form>input#list-new-title::placeholder{color:var(--text-muted)}
+.muse-lists-new-form input#list-new-title:not(#\#){display:block;width:100%;min-height:46px;padding:0 14px;border:1.5px solid var(--glass-border);border-radius:14px;background:var(--surface-control);color:var(--foreground);font:inherit;font-size:1rem;box-shadow:inset 0 1px 2px color-mix(in srgb,var(--foreground) 6%,transparent)}
+.muse-lists-new-form input#list-new-title:not(#\#):focus{border-color:var(--selected-border);outline:2px solid color-mix(in srgb,var(--focus-ring) 45%,transparent);outline-offset:1px}
+.muse-lists-new-form input#list-new-title::placeholder{color:var(--text-muted)}
 
 /* Template tiles (Nov 26): every tile reads the same way, top-aligned: the icon beside the title on one line, two
    lines of description, one line of sections. Equal heights in each row; nothing floats to the middle. */
@@ -411,10 +386,7 @@
 /* ── Library card skies (Nov 26) ─────────────────────────────────────────────────────────────────────────────
    Layered gradients in the theme's chart inks: a base sweep, three soft colour pools placed per space, a glossy
    light from the top, and a sprinkle of star dust. Each kind has its own palette. */
-.muse-lists .muse-lists-cover:not([data-photo]){height:104px;background:none}
 /* The icon tile floats on the sky with a soft glow in the card's palette. */
-.muse-lists .muse-lists-cover:not([data-photo]) .muse-lists-card-icon{box-shadow:0 0 0 1px rgb(255 255 255 / .55),0 12px 26px -12px color-mix(in srgb,var(--foreground) 45%,transparent)}
-.muse-lists .muse-lists-cover .muse-lists-pinned,.muse-lists .muse-lists-cover .muse-space-countdown{z-index:2}
 /* Section tiles can be hidden per space (Nov 26): a quiet button at the end of the bar; Space settings brings them back. */
 .muse-space-nav{display:flex;align-items:center;gap:4px}
 .muse-space-nav>ol{flex:1 1 auto}
@@ -440,18 +412,13 @@
  background:color-mix(in srgb,var(--list-accent,var(--accent-primary)) 9%,var(--glass-background));color:var(--foreground);font-weight:700}
 .muse-space-add:not(#\#) svg{color:var(--list-accent,var(--accent-primary))}
 .muse-space-add-row[data-empty]{padding:10px 12px;border:1px dashed var(--glass-border);border-radius:14px}
-.muse-space-add-hint{color:var(--text-muted);font-size:.78rem}
 .muse-list-quickadd span{font-weight:700;color:var(--list-accent,var(--text-muted))}
-.muse-space-page-add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:stretch}
-.muse-space-page-content{display:inline-flex;align-items:center;gap:6px;min-height:52px;padding:0 18px;border-radius:18px;white-space:nowrap}
-@container muse-content (max-width:560px){.muse-space-page-add{grid-template-columns:minmax(0,1fr)}.muse-space-page-content{justify-content:center;min-height:44px}}
 
 /* Picker tiles: a name and what it's for. */
 .muse-space-palette-grid button>span{display:grid;gap:0;min-width:0}
 .muse-space-palette-grid button b{font-size:.82rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .muse-space-palette-grid button small{font-size:.68rem;font-weight:500;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .muse-space-palette-mine{display:flex;align-items:center;justify-content:space-between}
-.muse-space-palette-hint{margin:0 2px 4px}
 .muse-space-add-where{margin-bottom:10px}
 .muse-space-add-where select{min-height:40px;font:inherit}
 
@@ -463,8 +430,6 @@
 .muse-space-chev[data-open]{transform:rotate(180deg)}
 .muse-space-card[data-mode=collapsible] .muse-space-card-head,.muse-space-card[data-mode=row] .muse-space-card-head{padding-right:0}
 .muse-space-block[data-kind=card]:has(.muse-space-card-toggle)>.muse-space-block-tools{right:44px}
-.muse-space-preview{cursor:pointer}
-.muse-space-preview dd{font-weight:600}
 .muse-space-card-more{display:grid;gap:8px}
 @media (prefers-reduced-motion:no-preference){:root:not([data-magic="quiet"]) .muse-space-card-more{animation:muse-space-open .28s cubic-bezier(.2,.8,.2,1)}}
 @keyframes muse-space-open{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
@@ -472,18 +437,11 @@
  border:1px solid var(--glass-border);border-radius:14px;background:color-mix(in srgb,var(--glass-background) 62%,color-mix(in srgb,var(--list-accent,var(--chart-1)) 5%,transparent));transition:border-color .16s,box-shadow .16s}
 .muse-space-card-row:hover{border-color:var(--selected-border);box-shadow:0 8px 20px -16px var(--selected-border)}
 .muse-space-card-row:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
-.muse-space-row-title{display:grid;min-width:0}
-.muse-space-row-title small{font-size:.6rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.muse-space-row-title strong{font-family:var(--font-editorial);font-size:1rem;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.muse-space-row-bits{display:flex;flex-wrap:wrap;gap:4px 16px;min-width:0}
-.muse-space-row-bits>span{display:grid;min-width:0;font-size:.86rem;font-weight:600;font-variant-numeric:tabular-nums}
-.muse-space-row-bits small{font-size:.58rem;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:var(--text-muted)}
 /* Dec 30 (her screenshot): on a one-line card the ⋯ sits in the corner, never over the details. */
 .muse-space-block[data-kind=card]:has(.muse-space-card-row)>.muse-space-block-tools{top:3px;right:3px;padding:0;background:transparent}
 .muse-space-block[data-kind=card]:has(.muse-space-card-row)>.muse-space-block-tools :is(.muse-space-grip,.muse-space-more){width:24px;height:24px}
 @container space-section (max-width:560px){
  .muse-space-card-row{grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px}
- .muse-space-row-bits{grid-column:2/-1;grid-row:2}
  .muse-space-card-row>.muse-space-cost{display:none}
 }
 .muse-space-yes{display:inline-flex;align-items:center;gap:4px;color:color-mix(in srgb,var(--chart-5) 70%,var(--foreground))}
@@ -548,7 +506,6 @@
 .muse-space-palette-empty p b{color:var(--foreground)}
 .muse-space-palette-empty .muse-button{grid-column:1/-1;justify-self:start}
 /* Previews of cards and notes are not tasks: a dot, not a checkbox. */
-.muse-lists-next[data-lines] i{width:6px;height:6px;margin:0 4px 0 3px;border:0;border-radius:50%;background:var(--list-accent,var(--accent-primary))}
 
 /* ── Card looks (Nov 26): background, border and text are independent ───────────────────────────────────────── */
 :is(.muse-space-card,.muse-space-card-row)[data-painted],:is(.muse-space-card,.muse-space-card-row)[data-border]{position:relative;isolation:isolate}
@@ -620,15 +577,10 @@
 .muse-space-aside-choice select{min-height:36px;font:inherit;font-size:.86rem}
 .muse-space-width-toggle{display:inline-grid;place-items:center;width:28px;height:28px;padding:0;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--text-muted);cursor:pointer;opacity:.55}
 .muse-space-width-toggle[aria-pressed=true]{opacity:1;color:var(--list-accent,var(--accent-primary));border-color:color-mix(in srgb,var(--list-accent,var(--accent-primary)) 45%,transparent);background:color-mix(in srgb,var(--list-accent,var(--accent-primary)) 10%,transparent)}
-.muse-space-live{display:grid;gap:4px;padding:8px;border-radius:14px;background:color-mix(in srgb,var(--foreground) 4%,transparent)}
-.muse-space-live>small{font-size:.62rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--text-muted)}
-.muse-space-live .muse-space-card,.muse-space-live .muse-space-card-row{pointer-events:none}
 /* The sky dust on a space's header and sections breathes over 20s (Muse's default is 7s), with a visible fade. */
 :root:not([data-magic="quiet"]) .muse-space :is(.muse-list-hero,.muse-list-section):not(#\#)::before{animation:muse-space-sky-breathe 20s ease-in-out infinite}
 @keyframes muse-space-sky-breathe{0%,100%{opacity:.9}50%{opacity:.4}}
 /* A space's own colour (Nov 26): a custom colour or gradient runs through its progress bar and header glow. */
-.muse-space .muse-list-progress span,.muse-lists-card .muse-list-progress span{background:var(--list-gradient,linear-gradient(90deg,var(--list-accent,var(--accent-primary)),var(--accent-secondary)))}
-.muse-space[data-paint] .muse-list-hero:not(#\#){background-image:radial-gradient(70% 120% at 100% 0%,color-mix(in srgb,var(--list-accent-2,var(--list-accent,transparent)) 14%,transparent),transparent 60%)}
 .muse-list-settings .muse-paint-picker{margin:0}
 
 /* Nov 30 polish (the Rituals language): each section wears its colour as a side edge, top to bottom — the section's
@@ -641,74 +593,21 @@
 .muse-list-section[data-root] .muse-list-section-edge{display:none}
 .muse-space .muse-list-section[data-root]:not(#\#){padding-left:12px}
 /* Library card, empty (Nov 30): its sections as soft chips, or three faint lines of a checklist waiting to be written */
-.muse-lists-sections{display:flex;flex-wrap:wrap;align-content:flex-start;gap:6px;margin-top:2px;padding:0 16px}
-.muse-lists-sections>span{padding:4px 10px;border-radius:999px;border:1px solid color-mix(in srgb,var(--list-accent,var(--accent-primary)) 35%,transparent);background:color-mix(in srgb,var(--list-accent,var(--accent-primary)) 12%,transparent);font-size:.76rem;line-height:1.2}
-.muse-lists-sections>small{align-self:center;color:var(--text-muted);font-size:.74rem}
-.muse-lists-waiting{display:grid;gap:9px;margin-top:4px;padding:0 16px}
-.muse-lists-waiting>i{display:flex;align-items:center;gap:10px;height:14px}
-.muse-lists-waiting>i::before{content:"";flex:none;width:13px;height:13px;border:1.5px solid color-mix(in srgb,var(--list-accent,var(--accent-primary)) 50%,transparent);border-radius:4px}
-.muse-lists-waiting>i::after{content:"";flex:1;max-width:var(--w,70%);height:7px;border-radius:999px;background:color-mix(in srgb,var(--foreground) 9%,transparent)}
-.muse-lists-waiting>i:nth-child(2)::after{max-width:52%}.muse-lists-waiting>i:nth-child(3)::after{max-width:62%}
-.muse-lists-waiting>small{margin-top:4px;color:var(--text-muted);font-size:.78rem;font-style:italic}
 
 /* ── Library cards, redesigned (Nov 30, the Rituals language) ──
    The space's colour runs down its left edge; the drawn scene stays on top; a bigger editorial title; what's next as
    hairline rows; progress as a ring with the count beside it; chips trail on the right. */
-.muse-lists:not(#\#) .muse-lists-card{position:relative;border-color:color-mix(in srgb,var(--list-accent,var(--accent-primary)) 28%,var(--glass-border))}
-.muse-space-card-edge{position:absolute;z-index:3;inset:0 auto 0 0;width:6px;border-radius:20px 0 0 20px;pointer-events:none;
- background:linear-gradient(180deg,var(--list-accent,var(--accent-primary)),var(--list-accent-2,color-mix(in srgb,var(--list-accent,var(--accent-primary)) 45%,var(--accent-secondary))));
- box-shadow:0 0 16px color-mix(in srgb,var(--list-accent,var(--accent-primary)) 55%,transparent)}
-.muse-lists:not(#\#) .muse-lists-card:hover{border-color:color-mix(in srgb,var(--list-accent,var(--accent-primary)) 60%,var(--glass-border))}
-.muse-lists:not(#\#) .muse-lists-card-text{padding:26px 18px 0 22px;gap:4px}
-.muse-lists:not(#\#) .muse-lists-card-text strong{font-size:1.38rem;letter-spacing:-.01em}
-.muse-lists:not(#\#) .muse-lists-desc{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:var(--text-muted);font-size:.84rem;line-height:1.4}
 /* What's next: hairline rows with a small round check in the space's colour */
-.muse-lists:not(#\#) .muse-lists-next:not([data-empty]){gap:0;padding:2px 18px 0 22px}
-.muse-lists:not(#\#) .muse-lists-next:not([data-empty])>span{display:flex;align-items:center;gap:10px;min-height:32px;border-top:1px solid color-mix(in srgb,var(--foreground) 7%,transparent);font-size:.88rem}
-.muse-lists:not(#\#) .muse-lists-next:not([data-empty])>span:first-child{border-top:0}
-.muse-lists:not(#\#) .muse-lists-next:not([data-empty])>span>i{flex:none;width:15px;height:15px;border:1.5px solid color-mix(in srgb,var(--list-accent,var(--accent-primary)) 70%,var(--text-muted));border-radius:50%;background:none}
-.muse-lists:not(#\#) .muse-lists-next[data-lines]>span>i{width:6px;height:6px;border:0;background:var(--list-accent,var(--accent-primary))}
-.muse-lists:not(#\#) .muse-lists-next>small{padding-top:4px;color:var(--text-muted);font-size:.76rem}
-.muse-lists:not(#\#) .muse-lists-next[data-empty]{padding:0 18px 0 22px}
-.muse-lists:not(#\#) .muse-lists-sections,.muse-lists:not(#\#) .muse-lists-waiting{padding:0 18px 0 22px}
 /* Progress: ring + count, chips on the right */
-.muse-lists:not(#\#) .muse-lists-meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 12px;padding:12px 18px 14px 22px}
-.muse-lists:not(#\#) .muse-lists-progress-row{display:flex;align-items:center;gap:10px}
-.muse-lists:not(#\#) .muse-lists-progress-row .muse-progress-ring span{font-size:.62rem;font-weight:700;font-variant-numeric:tabular-nums}
-.muse-lists-progress-copy{display:grid;line-height:1.1}
-.muse-lists-progress-copy b{font-family:var(--font-editorial);font-size:1.25rem;font-weight:600}
-.muse-lists-progress-copy b small{font-size:.7em;color:var(--text-muted);font-weight:500}
-.muse-lists-progress-copy>small{color:var(--text-muted);font-size:.66rem;font-weight:650;letter-spacing:.1em;text-transform:uppercase}
-.muse-lists:not(#\#) .muse-lists-chips{margin-left:auto}
-.muse-lists:not(#\#) .muse-lists-card-foot{padding-left:22px}
 /* The space's score (Nov 30): big %, how many done, a bar in the space's colours; it sits right of the title */
-.muse-space .muse-list-hero:not(#\#){grid-template-columns:minmax(0,1fr) auto}
-.muse-space-score{grid-column:2;grid-row:1;display:grid;align-content:center;gap:4px;min-width:210px;margin-right:46px;padding-left:26px;border-left:1px solid var(--divider)}
-.muse-space-score>strong{font-family:var(--font-editorial);font-size:2.4rem;font-weight:500;line-height:1}
-.muse-space-score>small{color:var(--text-muted);font-size:.8rem}
-.muse-space-score>.muse-list-progress{display:block;height:7px;margin-top:6px;border-radius:999px;background:color-mix(in srgb,var(--foreground) 12%,transparent);overflow:hidden}
-.muse-space-score>.muse-list-progress>span{display:block;height:100%;border-radius:inherit}
-@container muse-content (max-width:640px){.muse-space .muse-list-hero:not(#\#){grid-template-columns:minmax(0,1fr)}.muse-space-score{grid-column:1;grid-row:auto;min-width:0;margin:6px 0 0;padding:12px 0 0;border-left:0;border-top:1px solid var(--divider);grid-template-columns:auto 1fr;align-items:baseline;column-gap:12px}.muse-space-score>strong{font-size:1.8rem}.muse-space-score>.muse-list-progress{grid-column:1/-1}}
 /* Edges follow the container's rounded corners (Nov 30: "a straight line that doesn't fit the box"): the strip is
    clipped by a full-size, radius-inheriting frame, so its outer side curves with the corner. */
 .muse-list-section-edge:not(#\#){inset:0;width:auto;border-radius:inherit;overflow:hidden;background:none;box-shadow:none}
 .muse-list-section-edge::before{content:"";position:absolute;inset:0 auto 0 0;width:6px;background:linear-gradient(180deg,var(--edge-a),var(--list-accent-2,color-mix(in srgb,var(--edge-a) 45%,var(--accent-secondary))))}
-.muse-space-card-edge:not(#\#){inset:0;width:auto;border-radius:inherit;overflow:hidden;background:none;box-shadow:none}
-.muse-space-card-edge::before{content:"";position:absolute;inset:0 auto 0 0;width:6px;background:linear-gradient(180deg,var(--list-accent,var(--accent-primary)),var(--list-accent-2,color-mix(in srgb,var(--list-accent,var(--accent-primary)) 45%,var(--accent-secondary))))}
 
 /* The soft colour band (Nov 30, her pick over the drawn "window" scenes): the space's own colours as one smooth,
    modern gradient. No drawings, no stars; the icon tile overlaps its lower edge. */
-.muse-lists:not(#\#) .muse-lists-card-open>.muse-lists-cover:not([data-photo]){flex:none;height:78px;background:none}
-.muse-space-band{position:absolute;inset:0;border-radius:20px 20px 0 0;
- --a:var(--list-accent,var(--accent-primary));--b:var(--list-accent-2,color-mix(in srgb,var(--a) 40%,var(--accent-secondary)));
- background:radial-gradient(90% 160% at 8% 0%,color-mix(in srgb,var(--a) 95%,#fff 5%),transparent 62%),radial-gradient(80% 140% at 100% 100%,var(--b),transparent 64%),linear-gradient(115deg,color-mix(in srgb,var(--a) 70%,var(--b)),color-mix(in srgb,var(--b) 75%,var(--background)));
- opacity:.92}
-.muse-space-band::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,transparent 55%,color-mix(in srgb,var(--glass-background) 55%,transparent))}
-.muse-lists .muse-lists-card:hover .muse-space-band{opacity:1}
 /* The landscape (round 3): sky, glow, sun, three hills deepening into the card; one detail per kind */
-.muse-lists:not(#\#) .muse-lists-card-open>.muse-lists-cover:not([data-photo]){height:118px}
-.muse-space-band{overflow:hidden}
-.muse-space-band::after{content:none}
 .muse-scene{position:absolute;inset:0;width:100%;height:100%;display:block}
 .muse-scene-sky-a{stop-color:color-mix(in srgb,var(--a) 70%,#fff 30%)}
 .muse-scene-sky-b{stop-color:color-mix(in srgb,var(--a) 55%,var(--b))}
@@ -730,31 +629,10 @@
 .muse-scene-confetti{fill:#fff}.muse-scene-confetti[data-i="1"]{fill:color-mix(in srgb,var(--a) 40%,#fff)}.muse-scene-confetti[data-i="2"]{fill:#ffe48a}
 .muse-scene-house path{fill:color-mix(in srgb,var(--a) 40%,#fff 45%)}
 .muse-scene-window{fill:#fff3c4}
-.muse-lists .muse-lists-card:hover .muse-scene-sun{filter:drop-shadow(0 0 8px #fff)}
 /* Dec 4: the scope chips share their row with the sort button; on a phone they scroll sideways instead of wrapping. */
-.muse-lists-scope-row>.muse-lists-scopes{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x}
-.muse-lists-scope-row>.muse-lists-scopes::-webkit-scrollbar{display:none}
-.muse-lists-scope-row>.muse-lists-scopes>button{flex:none}
 
 /* Dec 4, phones: the space's header is compact so the sections come first; columns (Auto/1/2/3) only exist on wider
    screens, since a phone always shows one; Group and Sort share one small row; the section strip only scrolls sideways. */
-@container muse-content (max-width:640px){
- .muse-space .muse-list-hero:not(#\#){gap:8px;padding:12px 14px}
- .muse-space .muse-list-hero .muse-list-head{gap:10px;align-items:center}
- .muse-space .muse-list-hero .muse-list-title{font-size:1.45rem!important;line-height:1.1}
- .muse-space .muse-list-hero .muse-list-desc{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;font-size:.8rem}
- .muse-space .muse-list-hero .muse-list-meta{display:none}
- .muse-space .muse-list-hero .muse-space-chips{margin-top:2px}
- .muse-space .muse-list-hero .muse-list-icon .muse-emoji-trigger{width:44px;height:44px;min-width:44px;min-height:44px;border-radius:13px;font-size:1.4rem}
- .muse-space .muse-list-hero .muse-list-icon .muse-emoji-trigger :is(.muse-emoji-glyph,img){font-size:1.4rem;max-width:30px;max-height:30px}
- .muse-space .muse-space-score:not(#\#){margin-top:2px;padding-top:8px;row-gap:4px}
- .muse-space .muse-space-score>strong{font-size:1.35rem}
- .muse-space .muse-space-score>.muse-list-progress{height:5px;margin-top:0}
- .muse-space .muse-list-columns{display:none}
- .muse-space .muse-list-arrange{flex-wrap:nowrap;width:100%}
- .muse-space .muse-list-arrange>.muse-choice-menu{flex:1 1 0;min-width:0}
- .muse-space .muse-list-arrange .muse-choice-trigger{width:100%;min-height:34px;height:34px;padding:0 10px;font-size:.76rem}
-}
 .muse-space-nav ol{overflow-y:hidden;overscroll-behavior-x:contain}
 
 /* ── Spaces 2.0 ─────────────────────────────────────────────────────────────────────────────────────────────── */
@@ -762,7 +640,7 @@
    through them. Glass mixed with the theme's own background keeps every theme's colour, and stays legible on Nightbloom
    and light themes alike. */
 .muse-space .muse-list-section{background:color-mix(in srgb,var(--glass-background) 78%,var(--background))}
-.muse-space-card,.muse-space-card-edit,.muse-space-link,.muse-space-link-edit,.muse-space-card-row{
+.muse-space-card,.muse-space-link,.muse-space-link-edit,.muse-space-card-row{
  background:color-mix(in srgb,color-mix(in srgb,var(--glass-background) 70%,var(--background)) 94%,var(--list-accent,var(--chart-1)))}
 .muse-space-perf::before,.muse-space-perf::after{background:color-mix(in srgb,var(--glass-background) 78%,var(--background))}
 /* Breathing room around confirmation numbers and the other details (V0 review): same compact card, clearer rhythm. */
@@ -816,15 +694,6 @@
 .muse-space-tree-row[draggable="true"] .muse-space-tree-open{cursor:pointer}
 
 /* A page's subpages: drawn cards, the same family as the library's. */
-.muse-space-subpages{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:12px}
-.muse-space-subpage{display:grid;grid-template-rows:64px auto;padding:0;border:1px solid var(--glass-border);border-radius:16px;background:color-mix(in srgb,var(--glass-background) 78%,var(--background));color:var(--foreground);text-align:left;overflow:hidden;cursor:pointer;transition:border-color .16s,transform .16s,box-shadow .16s}
-.muse-space-subpage:hover{border-color:var(--selected-border);box-shadow:0 10px 24px -18px var(--selected-border)}
-.muse-space-subpage:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
-.muse-space-subpage-art{position:relative;display:block;overflow:hidden;--a:var(--list-accent,var(--accent-primary));--b:var(--list-accent-2,color-mix(in srgb,var(--a) 40%,var(--accent-secondary)))}
-.muse-space-subpage-art svg{position:absolute;inset:0;width:100%;height:100%}
-.muse-space-subpage-text{display:grid;gap:2px;padding:10px 12px 12px;min-width:0}
-.muse-space-subpage-text b{display:flex;align-items:center;gap:6px;font:600 1rem/1.2 var(--font-editorial);overflow:hidden;text-overflow:ellipsis}
-.muse-space-subpage-text small{color:var(--text-muted);font-size:.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* Move a page. */
 .muse-space-move-list{display:grid;gap:2px;max-height:min(50vh,420px);overflow:auto;margin:8px 0 14px;padding:4px;border:1px solid var(--glass-border);border-radius:14px}
@@ -835,36 +704,8 @@
 
 /* Folders in the library (her pick from the V0 preview, Dec 29): a soft stack of tiles in the folder's own colours,
    its icon or photo on the front tile, the name below; a dashed "New folder" tile ends the row. */
-.muse-space-folders{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:4px 0 18px;padding:0;list-style:none}
-.muse-space-folder{position:relative;min-width:0;--a:var(--list-accent,var(--accent-primary));--b:var(--list-accent-2,color-mix(in srgb,var(--a) 40%,var(--accent-secondary)))}
-.muse-space-folder-open{position:relative;display:grid;justify-items:start;align-content:end;gap:3px;width:100%;height:100%;min-height:112px;box-sizing:border-box;padding:16px 18px;border:1px solid var(--glass-border);border-radius:20px;
- background:color-mix(in srgb,var(--glass-background) 72%,var(--background));color:var(--foreground);text-align:left;cursor:pointer;overflow:hidden;transition:border-color .16s,box-shadow .16s,transform .16s}
-.muse-space-folder-open:hover{border-color:color-mix(in srgb,var(--a) 55%,var(--glass-border));box-shadow:0 14px 30px -22px var(--a);transform:translateY(-1px)}
-.muse-space-folder-open:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
-.muse-space-folder-open>strong{max-width:100%;margin-top:10px;font:600 1.12rem/1.2 var(--font-editorial);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.muse-space-folder-open>small{color:var(--text-muted);font-size:.85rem}
-.muse-space-folder-stack{position:relative;width:54px;height:38px}
-.muse-space-folder-stack>i{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;border-radius:10px;font-style:normal;font-size:1.25rem;
- background:linear-gradient(135deg,var(--a),color-mix(in srgb,var(--b) 70%,var(--a)));box-shadow:0 3px 10px rgb(0 0 0/.2)}
-.muse-space-folder-stack>i:nth-child(1){transform:translate(12px,-7px) rotate(8deg);opacity:.45}
-.muse-space-folder-stack>i:nth-child(2){transform:translate(6px,-3.5px) rotate(4deg);opacity:.7}
-.muse-space-folder-stack>i>.muse-look-photo,.muse-space-folder-stack>i>.muse-look-scene{position:absolute;inset:0}
-.muse-space-folder[data-drop] .muse-space-folder-open{border-color:var(--selected-border);background:var(--selected-background);transform:translateY(-2px)}
-.muse-space-folder[data-new] .muse-space-folder-open{place-content:center;justify-items:center;gap:6px;border-style:dashed;background:transparent;color:var(--text-muted)}
-.muse-space-folder[data-new] .muse-space-folder-open>strong{margin:0;font-size:1rem}
-.muse-space-folder[data-new] input{width:100%;min-width:0;min-height:40px;font:600 1rem var(--font-ui)}
 
 /* A folder's page: its scene or photo across the top, then icon + name on the left and its actions on the right. */
-.muse-lists .muse-space-folder-hero{position:relative;display:grid;gap:14px;margin-bottom:16px;padding:18px 22px 20px;overflow:hidden;border:1px solid var(--glass-border);border-radius:24px;background:color-mix(in srgb,var(--glass-background) 82%,var(--background))}
-.muse-space-folder-band{position:relative;height:clamp(96px,12vw,150px);margin:-18px -22px 0;overflow:hidden;--a:var(--list-accent,var(--accent-primary));--b:var(--list-accent-2,color-mix(in srgb,var(--a) 40%,var(--accent-secondary)))}
-.muse-space-folder-band>*{position:absolute;inset:0}
-.muse-space-folder-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:16px}
-.muse-space-folder-badge{display:grid;place-items:center;width:58px;height:58px;border-radius:18px;font-size:1.7rem;color:#fff;background:linear-gradient(135deg,var(--list-accent,var(--accent-primary)),var(--list-accent-2,var(--accent-secondary)));box-shadow:0 12px 24px -16px var(--list-accent,var(--accent-primary))}
-.muse-space-folder-band+.muse-space-crumbs+.muse-space-folder-head .muse-space-folder-badge{margin-top:-44px;border:3px solid color-mix(in srgb,var(--glass-background) 82%,var(--background))}
-.muse-space-folder-copy{display:grid;gap:2px;min-width:0;text-align:left}
-.muse-space-folder-copy .muse-kicker{margin:0}
-.muse-lists .muse-space-folder-title{margin:0;font:500 clamp(1.7rem,3vw,2.3rem)/1.1 var(--font-editorial);text-align:left;overflow-wrap:anywhere}
-.muse-space-folder-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
 .muse-space-folder-empty{display:grid;justify-items:center;gap:10px;text-align:center}
 .muse-space-folder-editor{display:grid;gap:12px;min-width:min(520px,80vw)}
 .muse-space-folder-editor-name{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:end;gap:12px}
@@ -886,8 +727,6 @@
 .muse-look-scenes .muse-look-scene[data-none]{display:grid;place-items:center;border:1px dashed var(--glass-border);color:var(--text-muted)}
 .muse-look-scenes small{font-size:.72rem;color:var(--text-muted)}
 .muse-look-photo-row{display:grid;gap:6px}
-.muse-space-cover-scene{--a:var(--list-accent,var(--accent-primary));--b:var(--list-accent-2,color-mix(in srgb,var(--a) 40%,var(--accent-secondary)))}
-.muse-space-cover-scene>*{position:absolute;inset:0}
 .muse-lists-menu-label{margin:6px 10px 2px;font-size:.66rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--text-muted)}
 .muse-lists-menu button{display:flex;align-items:center;gap:8px}
 .muse-lists-menu-input{margin:2px 6px 6px;min-height:34px;font:inherit;font-size:.85rem}
@@ -897,39 +736,30 @@
  .muse-space-layout[data-tree]{grid-template-columns:minmax(0,1fr)}
  .muse-space-tree{position:static;max-height:none;padding:0;border:0;background:none}
  .muse-space-tree-kicker,.muse-space-tree-wide{display:none}
- .muse-space-tree-fold{display:block;border:1px solid var(--glass-border);border-radius:16px;background:color-mix(in srgb,var(--glass-background) 78%,var(--background))}
- .muse-space-tree-fold>summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;list-style:none;cursor:pointer;font:600 .85rem var(--font-ui);color:var(--text-muted)}
+ /* The header first, then the page selector, then the page itself. */
+ .muse-space-layout[data-tree]{display:flex;flex-direction:column;align-items:stretch}
+ .muse-space-layout[data-tree]>.muse-space-main{display:contents}
+ .muse-space-layout[data-tree]>.muse-space-main>.muse-space-head{order:-2}
+ .muse-space-layout[data-tree]>.muse-space-tree{order:-1}
+ .muse-space-tree-fold{display:block;border:1px solid color-mix(in srgb,var(--list-accent,var(--accent-primary)) 40%,var(--glass-border));border-radius:18px;background:color-mix(in srgb,var(--glass-background) 78%,var(--background))}
+ .muse-space-tree-fold>summary{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 16px;border-radius:inherit;list-style:none;cursor:pointer;font:500 .92rem/1.2 var(--font-ui);color:var(--text-muted)}
  .muse-space-tree-fold>summary::-webkit-details-marker{display:none}
- .muse-space-tree-fold>summary b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--foreground);font-weight:650}
- .muse-space-tree-fold>summary>svg:last-child,.muse-space-tree-fold>summary>span:last-child{transition:transform .15s}
- .muse-space-tree-fold[open]>summary>:last-child{transform:rotate(180deg)}
- .muse-space-tree-fold .muse-space-tree-body{padding:0 8px 10px}
+ .muse-space-tree-fold>summary:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+ .muse-space-tree-fold>summary b{min-width:0;margin-left:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--foreground);font-weight:600}
+ .muse-space-tree-fold>summary>svg{flex:none}
+ .muse-space-tree-fold>summary>span{flex:none;margin-left:auto}
+ .muse-space-tree-fold>summary>b+*{transition:transform .15s}
+ .muse-space-tree-fold[open]>summary>b+*{transform:rotate(180deg)}
+ .muse-space-tree-fold .muse-space-tree-body{max-height:min(60dvh,480px);overflow-y:auto;overscroll-behavior:contain;padding:0 8px 10px}
+ .muse-space-tree-fold .muse-space-tree-open{min-height:44px}
  .muse-space-tree-add{opacity:.75}
- .muse-space-folders{grid-template-columns:repeat(3,minmax(0,1fr))}
- .muse-space-folder-head{grid-template-columns:auto minmax(0,1fr)}
- .muse-space-folder-actions{grid-column:1/-1;justify-content:flex-start}
 }
 @media (max-width:560px){
- .muse-space-subpages{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
- .muse-space-folders{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
- .muse-space-folder-open{min-height:96px;padding:14px}
  .muse-space-folder-editor-name{grid-template-columns:minmax(0,1fr)}
 }
 
 /* Dec 29 (her screenshot): with a header band, the score sits beside the title (not above the band), and the band is
    about half the old height so the page starts sooner. */
-.muse-space .muse-list-hero[data-cover]>.muse-space-cover{grid-row:1;height:clamp(64px,7.5vw,96px)}
-.muse-space .muse-list-hero[data-cover]>.muse-list-head{grid-column:1;grid-row:2;margin-top:-26px}
-.muse-space .muse-list-hero[data-cover]>.muse-space-score{grid-column:2;grid-row:2;align-self:end}
-.muse-space .muse-list-hero[data-cover] .muse-list-titles{padding-top:30px}
-.muse-space .muse-list-hero[data-cover]:not(:has(.muse-space-score))>.muse-list-head{grid-column:1/-1}
-@container muse-content (max-width:640px){
- .muse-space .muse-list-hero[data-cover]>.muse-list-head{grid-column:1/-1}
- .muse-space .muse-list-hero[data-cover]>.muse-space-score{grid-column:1;grid-row:3}
-}
-.muse-space .muse-list-hero[data-cover]>.muse-list-head{position:static}
-.muse-space .muse-list-hero[data-cover]>.muse-list-head>.muse-list-icon{position:relative;z-index:2}
-.muse-space .muse-list-hero[data-cover]>.muse-list-head>.muse-lists-icon{top:10px;right:12px}
 
 /* ── Spaces 2.0 card builder (V0 "3 · The card builder", approved Dec 29) ─────────────────────────────────────── */
 .muse-modal[id^="card-builder-"]{width:min(1180px,calc(100vw - 32px));height:min(860px,90dvh);max-height:90dvh}
@@ -1085,7 +915,6 @@ li[data-done]>.muse-card-check-box{background:var(--list-accent,var(--chart-1));
 /* One "+ Add" beside Group and Sort: content, a card, a section, a page. */
 .muse-list-viewbar:has(.muse-space-addmenu){align-items:center}
 .muse-space-addmenu{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;margin-left:auto}
-.muse-space-addmenu~.muse-list-arrange{margin-left:0}
 .muse-space-addmenu-list{display:grid;gap:2px}
 .muse-space-addmenu-list .popover-choice{display:flex;align-items:center;gap:10px;text-align:left}
 .muse-space-addmenu-list .popover-choice>span{display:grid;gap:2px}

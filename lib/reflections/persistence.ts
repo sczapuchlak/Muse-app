@@ -2,6 +2,7 @@
 import type {createMuseBrowserClient} from '@/lib/supabase/client';
 import type {Json} from '@/lib/database.types';
 import {weekHome} from './level10';
+import {reviewWithNote,weeksOf,type WeeklyNote} from './weekly-notes';
 import {defaultLifeAreas,parseModules,type LifeArea,type LifeRating,type ReflectionModule,type ReflectionPeriod} from './model';
 
 type Client=ReturnType<typeof createMuseBrowserClient>;
@@ -27,6 +28,16 @@ export async function saveReview(client:Client,r:Review):Promise<Review>{
  if(res.error){if(res.error.code==='23505')throw Error('This period already has a reflection. Reload to open it.');throw res.error;}
  if(!res.data)throw Error('This reflection changed on another device. Reload to see the latest.');
  return fromRow(res.data as ReviewRow);
+}
+/** A year of weekly reviews, for the short Win / Memory / Gratitude history (the same records Reflections opens). */
+export async function readWeeklyReviews(client:Client,year:number):Promise<Review[]>{
+ const weeks=weeksOf(year),{data,error}=await client.from('reflection_reviews').select(reviewColumns).eq('period','week').gte('period_start',weeks[0]).lte('period_start',weeks[weeks.length-1]).order('period_start',{ascending:false});
+ if(error)throw error;return (data as ReviewRow[]).map(fromRow);
+}
+/** Writes only what changed into that week's review, reading it fresh first so nothing written elsewhere is lost. */
+export async function saveWeeklyNote(client:Client,start:string,patch:Partial<WeeklyNote>):Promise<Review>{
+ const attempt=async()=>saveReview(client,reviewWithNote(await readReview(client,'week',start),start,patch));
+ try{return await attempt();}catch(e){if(e instanceof Error&&/another device|already has a reflection/.test(e.message))return attempt();throw e;}
 }
 export async function deleteReview(client:Client,id:string){const {error}=await client.from('reflection_reviews').delete().eq('id',id);if(error)throw error;}
 

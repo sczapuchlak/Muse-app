@@ -1,16 +1,22 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState, type CSSProperties } from "react";
+import { AutoText } from "./AutoText";
 import { MuseIcon, type MuseIconName } from "../MuseIcon";
 import { SpaceNote } from "./SpaceNote";
 import { SpaceProse } from "./SpaceProse";
+import { MusePaintPicker } from "../MusePaintPicker";
+import { GlassPopover } from "../GlassPopover";
+import { paintCss } from "./cardLook";
+import { useSpacePalette } from "./useSpacePalette";
 import { SpaceImg, usePhotoUpload, Lightbox } from "./SpaceMedia";
-import { BLOCK_LIMITS, PART_LIMITS, docText, type CardPart, type TableCol, type TableRow } from "@/lib/lists/blocks";
+import { BLOCK_LIMITS, PART_LIMITS, docText, type CardPart, type CompareCol, type TableCol, type TableRow } from "@/lib/lists/blocks";
 
 type Kind = CardPart["kind"];
 const kinds: { id: Kind; label: string; icon: MuseIconName; hint: string }[] = [
   { id: "text", label: "Writing", icon: "notes", hint: "Formatted notes, headings and lists" },
   { id: "table", label: "Table", icon: "columns", hint: "A small grid you can type into" },
   { id: "checklist", label: "Checklist", icon: "check", hint: "Things to tick off" },
+  { id: "compare", label: "Side by side", icon: "columns", hint: "Two lists next to each other: in and out, pros and cons" },
   { id: "gallery", label: "Photos", icon: "photo", hint: "A few pictures together" },
 ];
 const uid = () => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : Math.random().toString(36).slice(2)).replace(/-/g, "").slice(0, 12);
@@ -24,19 +30,21 @@ function blankPart(kind: Kind): CardPart {
   }
   if (kind === "checklist") return { id, kind, items: [] };
   if (kind === "gallery") return { id, kind, images: [] };
+  if (kind === "compare") return { id, kind, columns: [{ id: uid(), label: "This", items: [] }, { id: uid(), label: "That", items: [] }] };
   return { id, kind: "text" };
 }
 /** How many lines a part adds in the compact summary ("Table · 4 rows"). */
 export function partSummary(p: CardPart): string {
   if (p.kind === "table") return `${p.title || "Table"} · ${p.rows.length} ${p.rows.length === 1 ? "row" : "rows"}`;
   if (p.kind === "checklist") return `${p.title || "Checklist"} · ${p.items.filter((i) => i.done).length}/${p.items.length}`;
+  if (p.kind === "compare") return p.columns.map((c) => `${c.label || "List"} ${c.items.length}`).join(" / ");
   if (p.kind === "gallery") return `${p.title || "Photos"} · ${p.images.length}`;
   if (p.kind === "text") return p.title || docText(p.doc ?? { type: "doc" }).slice(0, 40) || "Writing";
   return "";
 }
-const partEmpty = (p: CardPart) => p.kind === "table" ? !p.rows.some((r) => Object.values(r.cells).some((v) => v.trim()))
+export const partEmpty = (p: CardPart) => p.kind === "table" ? !p.rows.some((r) => Object.values(r.cells).some((v) => v.trim()))
   : p.kind === "checklist" ? !p.items.length : p.kind === "gallery" ? !p.images.length
-  : p.kind === "text" ? !docText(p.doc ?? { type: "doc" }).trim() && !JSON.stringify(p.doc ?? {}).includes('"table"') : false;
+  : p.kind === "compare" ? !p.columns.some((c) => c.items.length) : p.kind === "text" ? !docText(p.doc ?? { type: "doc" }).trim() && !JSON.stringify(p.doc ?? {}).includes('"table"') : false;
 
 type Update = (update: (parts: CardPart[]) => CardPart[], now: boolean) => void;
 
@@ -78,6 +86,7 @@ function PartEditor({ blockId, part, onChange }: { blockId: string; part: CardPa
   if (part.kind === "text") return <TextPart part={part} onChange={onChange} />;
   if (part.kind === "table") return <TableEditor part={part} onChange={onChange} />;
   if (part.kind === "checklist") return <ChecklistEditor part={part} onChange={onChange} />;
+  if (part.kind === "compare") return <Compare part={part} onChange={(fn) => onChange((p) => p.kind === "compare" ? fn(p) : p, true)} />;
   if (part.kind === "gallery") return <GalleryEditor blockId={blockId} part={part} onChange={onChange} />;
   return <p className="muse-card-builder-hint">This part was made in a newer version of Muse. It’s kept as it is.</p>;
 }
@@ -162,10 +171,57 @@ function GalleryEditor({ blockId, part, onChange }: { blockId: string; part: Gal
   </div>;
 }
 
+type ComparePart = Extract<CardPart, { kind: "compare" }>;
+/**
+ * Two to four short lists side by side. On the owner's page it is always ready to type into: headers, entries, order
+ * and colours all change in place, and Enter keeps adding. Shared pages only read it.
+ */
+function Compare({ part, onChange }: { part: ComparePart; onChange?: (fn: (p: ComparePart) => ComparePart) => void }) {
+  const col = (id: string, fn: (c: CompareCol) => CompareCol) => onChange?.((p) => ({ ...p, columns: p.columns.map((c) => c.id === id ? fn(c) : c) }));
+  return <div className="muse-compare" style={{ "--n": part.columns.length } as CSSProperties}>
+    {part.columns.map((c, i) => <section key={c.id} className="muse-compare-col" style={c.paint ? { "--tone": paintCss(c.paint), "--tone-soft": c.paint.kind === "solid" ? paintCss(c.paint) : c.paint.gradient.colors[0] } as CSSProperties : undefined} aria-label={c.label || `List ${i + 1}`}>
+      <header>{onChange ? <input key={c.label} defaultValue={c.label} maxLength={60} placeholder={`List ${i + 1}`} aria-label={`Heading of list ${i + 1}`} onBlur={(e) => { const v = e.target.value.trim(); if (v !== c.label) col(c.id, (x) => ({ ...x, label: v })); }} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} /> : <h4>{c.label}</h4>}
+        {onChange && <CompareMenu part={part} col={c} index={i} onChange={onChange} />}</header>
+      <ul>{c.items.map((it, k) => <li key={it.id}>{onChange ? <>
+        <AutoText key={it.text} rows={1} defaultValue={it.text} maxLength={300} aria-label={`${c.label || "List"}, entry ${k + 1}`} onBlur={(e) => { const v = e.target.value.trim(); if (v !== it.text) col(c.id, (x) => ({ ...x, items: v ? x.items.map((y) => y.id === it.id ? { ...y, text: v } : y) : x.items.filter((y) => y.id !== it.id) })); }} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); e.currentTarget.blur(); } }} />
+        <CompareRowMenu name={it.text} first={k === 0} last={k === c.items.length - 1} others={part.columns.filter((x) => x.id !== c.id)}
+          onMove={(by) => col(c.id, (x) => { const n = [...x.items]; const [m] = n.splice(k, 1); n.splice(k + by, 0, m); return { ...x, items: n }; })}
+          onTo={(to) => onChange((p) => ({ ...p, columns: p.columns.map((x) => x.id === c.id ? { ...x, items: x.items.filter((y) => y.id !== it.id) } : x.id === to && x.items.length < PART_LIMITS.items ? { ...x, items: [...x.items, it] } : x) }))}
+          onDelete={() => col(c.id, (x) => ({ ...x, items: x.items.filter((y) => y.id !== it.id) }))} /></> : it.text}</li>)}</ul>
+      {onChange && c.items.length < PART_LIMITS.items && <CompareAdd label={c.label || `List ${i + 1}`} onAdd={(text) => col(c.id, (x) => ({ ...x, items: [...x.items, { id: uid(), text }] }))} />}
+    </section>)}
+  </div>;
+}
+function CompareAdd({ label, onAdd }: { label: string; onAdd: (text: string) => void }) {
+  const [text, setText] = useState(""), add = () => { const v = text.trim(); if (v) onAdd(v.slice(0, 300)); setText(""); };
+  return <input className="muse-compare-add" value={text} maxLength={300} placeholder="+ Add one" aria-label={`Add to ${label}`} enterKeyHint="done" onChange={(e) => setText(e.target.value)} onBlur={add} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(); } }} />;
+}
+function CompareRowMenu({ name, first, last, others, onMove, onTo, onDelete }: { name: string; first: boolean; last: boolean; others: CompareCol[]; onMove: (by: -1 | 1) => void; onTo: (id: string) => void; onDelete: () => void }) {
+  const [open, setOpen] = useState(false), anchor = useRef<HTMLButtonElement>(null), act = (fn: () => void) => () => { setOpen(false); fn(); };
+  return <><button ref={anchor} type="button" className="muse-lists-mini" aria-label={`Options for ${name}`} aria-expanded={open} onClick={() => setOpen(!open)}><MuseIcon name="more" size={12} /></button>
+    <GlassPopover id="compare-row" label={`Options for ${name}`} open={open} anchorRef={anchor} onClose={() => setOpen(false)} width={200} align="end" bare><div className="popover-choice-list muse-space-menu">
+      {!first && <button type="button" className="popover-choice" onClick={act(() => onMove(-1))}><span><span className="muse-list-icon-up"><MuseIcon name="arrow" size={15} /></span>Move up</span></button>}
+      {!last && <button type="button" className="popover-choice" onClick={act(() => onMove(1))}><span><span className="muse-list-icon-down"><MuseIcon name="arrow" size={15} /></span>Move down</span></button>}
+      {others.map((o) => <button key={o.id} type="button" className="popover-choice" onClick={act(() => onTo(o.id))}><span><MuseIcon name="arrow" size={15} />Move to {o.label || "the other list"}</span></button>)}
+      <button type="button" className="popover-choice" data-destructive onClick={act(onDelete)}><span><MuseIcon name="trash" size={15} />Delete</span></button>
+    </div></GlassPopover></>;
+}
+function CompareMenu({ part, col, index, onChange }: { part: ComparePart; col: CompareCol; index: number; onChange: (fn: (p: ComparePart) => ComparePart) => void }) {
+  const [open, setOpen] = useState(false), [sure, setSure] = useState(false), anchor = useRef<HTMLButtonElement>(null), pal = useSpacePalette();
+  const close = () => { setOpen(false); setSure(false); };
+  return <><button ref={anchor} type="button" className="muse-lists-mini" aria-label={`Colour and options for ${col.label || `list ${index + 1}`}`} aria-expanded={open} onClick={() => setOpen(!open)}><MuseIcon name="more" size={13} /></button>
+    <GlassPopover id="compare-col" label={`Options for ${col.label || `list ${index + 1}`}`} open={open} anchorRef={anchor} onClose={close} width={300} align="end"><div className="muse-compare-menu">
+      <MusePaintPicker {...pal} label="Colour" allowDefault defaultLabel="Theme" value={col.paint} onChange={(p) => onChange((x) => ({ ...x, columns: x.columns.map((c) => c.id === col.id ? { ...c, paint: p ?? undefined } : c) }))} />
+      <span className="muse-space-edit-foot">{part.columns.length < PART_LIMITS.compare && <button type="button" className="muse-button button-ghost" onClick={() => { close(); onChange((x) => ({ ...x, columns: [...x.columns, { id: uid(), label: "", items: [] }] })); }}>Add a list</button>}
+        {part.columns.length > 1 && <button type="button" className="muse-button button-ghost" onClick={() => { if (col.items.length && !sure) return setSure(true); close(); onChange((x) => ({ ...x, columns: x.columns.filter((c) => c.id !== col.id) })); }}>{sure ? `Delete its ${col.items.length}?` : "Remove list"}</button>}</span>
+    </div></GlassPopover></>;
+}
+
 /** Read mode: parts in order, halves pairing up on wide cards. Empty parts don't show. */
-export function CardPartsView({ parts, compact }: { parts: CardPart[]; compact?: boolean }) {
+export function CardPartsView({ parts, compact, onParts }: { parts: CardPart[]; compact?: boolean; /** On the owner's page: tick and compare lists without opening the editor. */ onParts?: (update: (parts: CardPart[]) => CardPart[]) => void }) {
+  const patch = (id: string, fn: (p: CardPart) => CardPart) => onParts?.((ps) => ps.map((p) => p.id === id ? fn(p) : p));
   const [light, setLight] = useState<{ part: string; i: number } | null>(null);
-  const shown = parts.filter((p) => known(p) && !partEmpty(p));
+  const shown = parts.filter((p) => known(p) && (!partEmpty(p) || p.kind === "compare"));
   if (!shown.length) return null;
   if (compact) return <p className="muse-card-parts-sum">{shown.map(partSummary).join(" · ")}</p>;
   return <div className="muse-card-parts">
@@ -176,7 +232,9 @@ export function CardPartsView({ parts, compact }: { parts: CardPart[]; compact?:
         <thead><tr>{p.columns.map((c) => <th key={c.id} scope="col">{c.label}</th>)}</tr></thead>
         <tbody>{p.rows.filter((r) => Object.values(r.cells).some((v) => v.trim())).map((r) => <tr key={r.id}>{p.columns.map((c) => <td key={c.id}>{r.cells[c.id]}</td>)}</tr>)}</tbody>
       </table></div>}
-      {p.kind === "checklist" && <ul className="muse-card-checks" data-read>{p.items.map((it) => <li key={it.id} data-done={it.done || undefined}>
+      {p.kind === "compare" && <Compare part={p} onChange={onParts && ((fn) => patch(p.id, (x) => x.kind === "compare" ? fn(x) : x))} />}
+      {p.kind === "checklist" && onParts && <ul className="muse-card-checks">{p.items.map((it) => <li key={it.id} data-done={it.done || undefined}><label className="muse-card-check-live"><input type="checkbox" checked={it.done} onChange={() => patch(p.id, (x) => x.kind === "checklist" ? { ...x, items: x.items.map((y) => y.id === it.id ? { ...y, done: !y.done } : y) } : x)} /><span>{it.text}</span></label></li>)}</ul>}
+      {p.kind === "checklist" && !onParts && <ul className="muse-card-checks" data-read>{p.items.map((it) => <li key={it.id} data-done={it.done || undefined}>
         <span className="muse-card-check-box" aria-hidden>{it.done && <MuseIcon name="check" size={11} />}</span><span>{it.text}</span>
         <span className="sr-only">{it.done ? " (done)" : ""}</span></li>)}</ul>}
       {p.kind === "gallery" && <div className="muse-card-gallery" data-read>{p.images.map((img, i) => <button key={img.id} type="button" className="muse-card-gallery-open" aria-label={`Open photo ${i + 1}`} onClick={() => setLight({ part: p.id, i })}>
