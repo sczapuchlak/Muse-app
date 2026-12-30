@@ -41,8 +41,8 @@ export function ImagesBlock({ blockId, data, editing, onSave, onEditing }: { blo
   const shown = data.images, n = shown.length;
   return <div className="muse-space-images" {...up.dropProps} tabIndex={-1}>
     {up.picker}
-    {(data.title || data.icon || editing) && <TileHead icon={data.icon} glyph="photo" tone={1} title={data.title ?? ""} placeholder="Name these photos" label="Photos name" max={BLOCK_LIMITS.title}
-      onIcon={(icon) => onSave({ ...data, icon })} onTitle={(t) => onSave({ ...data, title: t || undefined })} />}
+    {(data.title || data.icon || editing) && <TileHead icon={data.icon} head={editing && data.head === "none" ? "standard" : data.head} glyph="camera" tone={1} title={data.title ?? ""} placeholder="Name these photos" label="Photos name" max={BLOCK_LIMITS.title}
+      onHead={(h) => onSave({ ...data, ...h })} onTitle={(t) => onSave({ ...data, title: t || undefined })} />}
     {n === 0 ? <button type="button" className="muse-space-drop" onClick={up.choose}>
       <span className="muse-space-drop-art" aria-hidden="true"><i /><i /><i /></span>
       <strong>{up.busy ? `Adding ${up.busy} photo${up.busy === 1 ? "" : "s"}…` : "Add photos"}</strong><small>Choose, drop or paste images. Screenshots of pins and posts work too.</small>

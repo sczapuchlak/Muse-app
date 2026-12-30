@@ -32,10 +32,22 @@ export type CardField = { id: string; label: string; type: CardFieldType; value:
 export type CardShape = "route" | "stay" | "place" | "item" | "measure" | "event" | "info";
 export type CardPreset = "flight" | "transit" | "stay" | "place" | "reservation" | "shopping" | "gift" | "measurement" | "info";
 
-/** Dec 30: `icon` is the emoji in the header every tile shares (components/lists/TileHead.tsx). */
-export type ChecklistData = { title?: string; icon?: string };
-export type NoteData = { title?: string; icon?: string; doc?: JSONContent; text?: string };
-export type ImagesData = { title?: string; icon?: string; images: SpaceImage[] };
+/**
+ * Dec 30: every tile shares one header (components/lists/TileHead.tsx): an icon and a name. That's the default; `head`
+ * is the person's own choice for one tile, and `icon` a Muse icon, an emoji, an illustration or "none".
+ */
+export type HeadStyle = "standard" | "plain" | "large" | "none";
+export const headStyles: { id: HeadStyle; label: string; detail: string }[] = [
+  { id: "standard", label: "Icon + name", detail: "The same as every other tile" },
+  { id: "plain", label: "Name only", detail: "No icon" },
+  { id: "large", label: "Large title", detail: "The name in Muse's editorial lettering" },
+  { id: "none", label: "Hidden", detail: "Just what's inside" },
+];
+/** The header choices to keep: the default is simply absent, so everything stays alike until someone changes it. */
+const headData = (d: Record<string, unknown>): { icon?: string; head?: HeadStyle } => ({ ...(validIcon(d.icon) ? { icon: d.icon } : {}), ...(d.head === "plain" || d.head === "large" || d.head === "none" ? { head: d.head } : {}) });
+export type ChecklistData = { title?: string; icon?: string; head?: HeadStyle };
+export type NoteData = { title?: string; icon?: string; head?: HeadStyle; doc?: JSONContent; text?: string };
+export type ImagesData = { title?: string; icon?: string; head?: HeadStyle; images: SpaceImage[] };
 export type LinkData = { url: string; title?: string; note?: string; image?: SpaceImage };
 export type HeadingData = { text: string; style: "title" | "text" | "divider" };
 export type CardDisplay = "card" | "collapsible" | "row";
@@ -57,7 +69,7 @@ export const PREVIEW_MAX = 6;
 export type CardLook = { preset?: LookPreset; bg?: Paint; strength?: number; border?: Paint; placement?: "left" | "full" | "none"; iconBg?: Paint; title?: "standard" | "editorial" };
 export const lookPresets = ["minimal", "callout", "outline", "gradient", "editorial"] as const;
 export type LookPreset = typeof lookPresets[number];
-export type CardData = { preset: CardPreset; title: string; fields: CardField[]; /** Spaces 2.0 body parts (rich text, tables, checklists, galleries) below the fields. */ parts?: CardPart[]; image?: SpaceImage; icon?: string; display?: CardDisplay; preview?: string[]; /** A field shown on the right of the header (date, time, price…). */ aside?: string; look?: CardLook; template?: { id: string; name: string } };
+export type CardData = { preset: CardPreset; title: string; fields: CardField[]; /** Spaces 2.0 body parts (rich text, tables, checklists, galleries) below the fields. */ parts?: CardPart[]; image?: SpaceImage; icon?: string; head?: HeadStyle; display?: CardDisplay; preview?: string[]; /** A field shown on the right of the header (date, time, price…). */ aside?: string; look?: CardLook; template?: { id: string; name: string } };
 /** A reusable card structure the person saved (Spaces → My templates): field definitions without values. */
 export type CardTemplate = { id: string; name: string; preset: CardPreset; icon: string | null; fields: Omit<CardField, "value">[]; display: CardDisplay; preview: string[]; aside: string | null; look: CardLook | null; /** Spaces 2.0: starting body parts (no photos, nothing ticked). */ parts?: CardPart[]; position: number; createdAt: string; updatedAt: string };
 /** Icons a card or card template can wear (the one gradient-tile style). */
@@ -84,7 +96,7 @@ export type BoardColumn = { id: string; label: string; paint?: Paint };
  * A widget reads the cards around it by their field roles and stores only its own settings: which cards (this page or
  * the whole space), board columns and order, table columns, a budget target, a countdown date. Never card values.
  */
-export type WidgetData = { type: WidgetType; title?: string; icon?: string; scope?: "page" | "space"; columns?: BoardColumn[]; order?: string[]; fields?: string[]; target?: string; budget?: string };
+export type WidgetData = { type: WidgetType; title?: string; icon?: string; head?: HeadStyle; scope?: "page" | "space"; columns?: BoardColumn[]; order?: string[]; fields?: string[]; target?: string; budget?: string };
 export type BlockData = ChecklistData | NoteData | ImagesData | LinkData | HeadingData | CardData | MirrorData | WidgetData;
 
 export type ListBlock = {
@@ -158,9 +170,9 @@ export function normalizeData(kind: BlockKind, raw: unknown): BlockData {
   const str = (v: unknown, max: number) => typeof v === "string" ? v.slice(0, max) : "";
   const img = (v: unknown): SpaceImage | undefined => { const o = v as SpaceImage; return o && typeof o === "object" && typeof o.path === "string" && typeof o.thumbnailPath === "string" ? o : undefined; };
   switch (kind) {
-    case "checklist": return { title: str(d.title, BLOCK_LIMITS.title) || undefined, ...(str(d.icon, 40) ? { icon: str(d.icon, 40) } : {}) };
-    case "note": return { title: str(d.title, BLOCK_LIMITS.title) || undefined, ...(str(d.icon, 40) ? { icon: str(d.icon, 40) } : {}), doc: d.doc && typeof d.doc === "object" && (d.doc as JSONContent).type === "doc" ? d.doc as JSONContent : undefined, text: str(d.text, 20000) };
-    case "images": return { title: str(d.title, BLOCK_LIMITS.title) || undefined, ...(str(d.icon, 40) ? { icon: str(d.icon, 40) } : {}), images: Array.isArray(d.images) ? d.images.map(img).filter((x): x is SpaceImage => !!x).slice(0, BLOCK_LIMITS.images) : [] };
+    case "checklist": return { title: str(d.title, BLOCK_LIMITS.title) || undefined, ...headData(d) };
+    case "note": return { title: str(d.title, BLOCK_LIMITS.title) || undefined, ...headData(d), doc: d.doc && typeof d.doc === "object" && (d.doc as JSONContent).type === "doc" ? d.doc as JSONContent : undefined, text: str(d.text, 20000) };
+    case "images": return { title: str(d.title, BLOCK_LIMITS.title) || undefined, ...headData(d), images: Array.isArray(d.images) ? d.images.map(img).filter((x): x is SpaceImage => !!x).slice(0, BLOCK_LIMITS.images) : [] };
     case "link": return { url: safeHref(str(d.url, BLOCK_LIMITS.url)) ?? "", title: str(d.title, BLOCK_LIMITS.title) || undefined, note: str(d.note, BLOCK_LIMITS.longValue) || undefined, image: img(d.image) };
     case "heading": return { text: str(d.text, BLOCK_LIMITS.heading), style: d.style === "text" || d.style === "divider" ? d.style : "title" };
     case "mirror": return {};
@@ -176,11 +188,11 @@ export function normalizeData(kind: BlockKind, raw: unknown): BlockData {
         ...(fieldRoles.some((r) => r.id === f.role) ? { role: f.role } : {}), ...(f.sensitive === true ? { sensitive: true } : {}),
         ...(f.colors && typeof f.colors === "object" ? { colors: Object.fromEntries(Object.entries(f.colors).map(([k, v]) => [k.slice(0, 40), validPaint(v)]).filter((e): e is [string, Paint] => !!e[1]).slice(0, 24)) } : {}) })) : newCard(preset).fields;
       const ids = new Set(fields.map((f) => f.id)), t = d.template as CardData["template"];
-      const known = new Set(["preset", "title", "fields", "image", "icon", "aside", "look", "display", "preview", "template", "parts"]);
+      const known = new Set(["preset", "title", "fields", "image", "icon", "head", "aside", "look", "display", "preview", "template", "parts"]);
       const extra = Object.fromEntries(Object.entries(d).filter(([k]) => !known.has(k)));
       return { ...extra, preset, title: str(d.title, BLOCK_LIMITS.title), fields, image: img(d.image),
         ...(Array.isArray(d.parts) ? { parts: (d.parts as unknown[]).map((x) => validPart(x, img)).filter((x): x is CardPart => !!x).slice(0, PART_LIMITS.parts) } : {}),
-        ...(validIcon(d.icon) ? { icon: d.icon as string } : {}),
+        ...headData(d),
         ...(typeof d.aside === "string" && ids.has(d.aside) ? { aside: d.aside } : {}),
         ...(validLook(d.look) ? { look: validLook(d.look)! } : {}),
         ...(d.display === "row" || d.display === "collapsible" ? { display: d.display as CardDisplay } : {}),
@@ -195,7 +207,7 @@ function normalizeWidget(d: Record<string, unknown>): WidgetData {
   const type = (widgetTypes as readonly string[]).includes(String(d.type)) ? d.type as WidgetType : "table";
   const columns = Array.isArray(d.columns) ? (d.columns as BoardColumn[]).filter((c) => c && typeof c.id === "string" && typeof c.label === "string" && c.label.trim()).slice(0, 12)
     .map((c) => ({ id: c.id.slice(0, 40), label: c.label.trim().slice(0, 40), ...(validPaint(c.paint) ? { paint: validPaint(c.paint)! } : {}) })) : undefined;
-  return { type, ...(s(d.title, 120) ? { title: s(d.title, 120) } : {}), ...(s(d.icon, 40) ? { icon: s(d.icon, 40) } : {}), ...(d.scope === "space" ? { scope: "space" as const } : {}),
+  return { type, ...(s(d.title, 120) ? { title: s(d.title, 120) } : {}), ...headData(d), ...(d.scope === "space" ? { scope: "space" as const } : {}),
     ...(columns?.length ? { columns } : {}),
     ...(Array.isArray(d.order) ? { order: (d.order as unknown[]).filter((x): x is string => typeof x === "string").slice(0, 400) } : {}),
     ...(Array.isArray(d.fields) ? { fields: (d.fields as unknown[]).filter((x): x is string => typeof x === "string").slice(0, 8).map((x) => x.slice(0, 40)) } : {}),

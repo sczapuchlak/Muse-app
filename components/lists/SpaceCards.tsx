@@ -3,20 +3,16 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { MuseModal } from "../MuseModal";
 import { createCardTemplate } from "./ListsStore";
 import { CardPartsEditor, CardPartsView } from "./CardParts";
-import { MuseMark } from "@/components/design/MuseHeading";
-import type { MuseMarkIcon } from "@/components/design/MuseHeading";
 import { MuseIcon } from "../MuseIcon";
 import { lookAttrs } from "./cardLook";
-import { EmojiPicker } from "../EmojiPicker";
 import { MusePaintPicker, paintSwatchStyle } from "../MusePaintPicker";
 import { useSpacePalette } from "./useSpacePalette";
 import { fieldRoles, roleOf, templateFields, type FieldRole } from "@/lib/lists/blocks";
-import { BLOCK_LIMITS, PREVIEW_MAX, applyLookPreset, lookPresets, placeBlocks, type CardLook, cardDisplays, cardIcons, cardIsEmpty, previewFields, type CardDisplay, clock, dayLabel, fieldValue, money, nextDay, nightsBetween, placeholderFor, presetOf, safeHref, siteName, type CardData, type CardField, type CardFieldType, type CardPreset } from "@/lib/lists/blocks";
+import { BLOCK_LIMITS, PREVIEW_MAX, applyLookPreset, lookPresets, placeBlocks, type CardLook, cardDisplays, cardIsEmpty, previewFields, type CardDisplay, clock, dayLabel, fieldValue, money, nextDay, nightsBetween, placeholderFor, presetOf, safeHref, siteName, type CardData, type CardField, type CardFieldType, type CardPreset } from "@/lib/lists/blocks";
 import { SpaceImg, usePhotoUpload } from "./SpaceMedia";
-import { MaterialArt } from "@/components/envision/compass/stories/MaterialArt";
-import { categoryLooks, materialLooks } from "@/lib/inner-compass/material-art";
+import { CardIcon, IconChooser } from "./CardIcon";
+export { CardIcon };
 
-type Tone = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 const fieldTypes: { id: CardFieldType; label: string }[] = [{ id: "text", label: "Text" }, { id: "longtext", label: "Long text" }, { id: "date", label: "Date" }, { id: "time", label: "Time" },
   { id: "number", label: "Number" }, { id: "money", label: "Amount" }, { id: "url", label: "Link" }, { id: "choice", label: "Status" }, { id: "checkbox", label: "Checkbox" },
   { id: "rating", label: "Rating" }, { id: "tags", label: "Tags" }, { id: "location", label: "Location" }, { id: "phone", label: "Phone" }, { id: "email", label: "Email" }];
@@ -70,13 +66,6 @@ function CardView({ data, number, onEditing }: { blockId: string; data: CardData
   return <FullCard data={data} number={number} icon={icon} kicker={kicker} toggle={toggle} onEditing={onEditing} />;
 }
 
-/** The card's icon: a Muse icon (gradient tile), an emoji (on its own soft tile), or none. */
-export function CardIcon({ icon, tone, size = "sm" }: { icon: string; tone: number; size?: "sm" | "md" }) {
-  if (icon === "none") return null;
-  if ((cardIcons as readonly string[]).includes(icon)) return <MuseMark icon={icon as MuseMarkIcon} tone={tone as Tone} size={size} />;
-  if (icon.startsWith("art:")) { const [, key, cat] = icon.split(":"); return <span className="muse-space-emoji" data-size={size} data-art aria-hidden="true"><MaterialArt refKey={key || undefined} category={cat || undefined} size={size === "md" ? 40 : 32} className="muse-space-art" /></span>; }
-  return <span className="muse-space-emoji" data-size={size} aria-hidden="true">{icon}</span>;
-}
 /** Preview values in one line, joined by dots (labels stay available on hover). */
 function PreviewLine({ data, onClick }: { data: CardData; onClick?: () => void }) {
   const bits = previewFields(data).filter((b) => b.id !== data.aside);
@@ -152,15 +141,15 @@ function FullCard({ data, number, icon, kicker, toggle, onEditing }: { data: Car
   // A titled card with nothing filled in yet names what it's waiting for.
   const waiting = !body && !rest.length && !notes.length && !data.image && !data.parts?.length ? data.fields.filter((f) => !f.value.trim()).slice(0, 4) : [];
   const head = <>
-    {!data.image && number !== undefined ? <span className="muse-space-pin" data-inline><b>{number}</b></span> : <CardIcon icon={icon} tone={p.tone} />}
-    <span className="muse-space-card-titles"><small>{kicker}</small>{data.title && <strong>{data.title}</strong>}</span>
+    {!data.image && number !== undefined ? <span className="muse-space-pin" data-inline><b>{number}</b></span> : data.head !== "plain" && <CardIcon icon={icon} tone={p.tone} />}
+    <span className="muse-space-card-titles">{(data.head !== "large" || !data.title) && <small>{kicker}</small>}{data.title && <strong>{data.title}</strong>}</span>
     <Aside data={data} />
     {costField && <span className="muse-space-cost">{money(costField.value)}</span>}
     {toggle?.onToggle && <span className="muse-space-chev" data-open={toggle.open || undefined} aria-hidden="true"><MuseIcon name="chevron" size={14} /></span>}
   </>;
   // Your field layout: "half" fields pair up side by side (a lone one fills its row); unset keeps the automatic grid.
   const laidOut = rest.some((f) => f.width), cells = laidOut ? placeBlocks(rest.filter((f) => f.type !== "checkbox" || f.value).map((f) => ({ ...f, width: f.width === "half" ? "half" as const : "full" as const }))) : [];
-  return <div className="muse-space-card" {...lookAttrs(data)} data-shape={p.shape} data-mode={data.display ?? "card"} data-open={toggle?.open || undefined} data-photo={(!!data.image && !collapsed) || undefined} onDoubleClick={() => onEditing(true)}>
+  return <div className="muse-space-card" {...lookAttrs(data)} data-shape={p.shape} data-head={data.head} data-mode={data.display ?? "card"} data-open={toggle?.open || undefined} data-photo={(!!data.image && !collapsed) || undefined} onDoubleClick={() => onEditing(true)}>
     {data.image && !collapsed && <div className="muse-space-card-photo"><SpaceImg image={data.image} thumb={p.shape !== "place"} alt={data.title} />{number !== undefined && <span className="muse-space-pin"><b>{number}</b></span>}</div>}
     <div className="muse-space-card-body">
       {toggle?.onToggle ? <button type="button" className="muse-space-card-head muse-space-card-toggle" aria-expanded={toggle.open} onClick={toggle.onToggle} aria-label={`${data.title || kicker}. ${toggle.open ? "Hide details" : "Show details"}`}>{head}</button>
@@ -236,25 +225,11 @@ export function CardEditor({ blockId, data, spaceStyle, onSave, onDone }: { bloc
 }
 
 /** The card's icon (a Muse icon, an emoji, or none) and how it displays: full card, collapsible, or compact row. */
-/** Drawn illustrations any card can use as its icon (crystals, herbs, candles, keepsakes…), from Muse's illustration library. */
-const artName = (k: string) => k.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
-const artIcons = [...Object.keys(materialLooks).map((k) => ({ id: `art:${k}:`, label: artName(k) })),
-  ...Object.keys(categoryLooks).filter((c) => c !== "other").map((c) => ({ id: `art::${c}`, label: artName(c) }))];
 export function CardLook({ icon, display, onIcon, onDisplay }: { icon: string; display: CardDisplay; onIcon: (icon: string) => void; onDisplay: (d: CardDisplay) => void }) {
-  const [picking, setPicking] = useState(false), [emoji, setEmoji] = useState(false), emojiAnchor = useRef<HTMLButtonElement>(null);
   return <div className="muse-space-look">
     <div className="muse-space-field"><span>Shows as</span>
       <div className="muse-segmented muse-space-display" role="group" aria-label="Shows as">{cardDisplays.map((d) => <button key={d.id} type="button" title={d.detail} aria-pressed={display === d.id} onClick={() => onDisplay(d.id)}>{d.label}</button>)}</div></div>
-    <div className="muse-space-field"><span>Icon</span>
-      <span className="muse-space-icon-row">
-        <button type="button" className="muse-space-icon-pick" aria-expanded={picking} aria-label="Choose a Muse icon" onClick={() => setPicking((v) => !v)}>{icon === "none" ? <span className="muse-space-icon-none">None</span> : <CardIcon icon={icon} tone={3} />}<MuseIcon name="chevron" size={12} /></button>
-        <button ref={emojiAnchor} type="button" className="muse-button button-ghost muse-space-emoji-pick" aria-label="Use an emoji" onClick={() => setEmoji(true)}>😊 Emoji</button>
-        <button type="button" className="text-button" aria-pressed={icon === "none"} onClick={() => onIcon("none")}>No icon</button>
-      </span></div>
-    {picking && <div className="muse-space-icon-grid" role="group" aria-label="Icons">{cardIcons.map((i) => <button key={i} type="button" aria-pressed={icon === i} aria-label={i} onClick={() => { onIcon(i); setPicking(false); }}><MuseMark icon={i as MuseMarkIcon} tone={((cardIcons.indexOf(i) % 8) + 1) as Tone} size="sm" /></button>)}
-      <span className="muse-space-icon-grid-label">Illustrations</span>
-      {artIcons.map(({ id, label }) => <button key={id} type="button" aria-pressed={icon === id} aria-label={label} title={label} onClick={() => { onIcon(id); setPicking(false); }}><CardIcon icon={id} tone={3} /></button>)}</div>}
-    <EmojiPicker open={emoji} anchorRef={emojiAnchor} onClose={() => setEmoji(false)} onSelect={(e) => { setEmoji(false); if (e) onIcon(e); }} label="Card emoji" />
+    <IconChooser icon={icon} onIcon={onIcon} />
   </div>;
 }
 

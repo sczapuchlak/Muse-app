@@ -3,8 +3,8 @@ import { useRef, useState, type CSSProperties, type ReactNode, type PointerEvent
 import { GlassPopover } from "../GlassPopover";
 import { MuseIcon } from "../MuseIcon";
 import { MuseModal } from "../MuseModal";
-import { BLOCK_LIMITS, cardDisplays, newCard, presetOf, type BlockKind, type BlockWidth, type CardData, type CardDisplay, type ChecklistData, type HeadingData, type ListBlock } from "@/lib/lists/blocks";
-import { TileHead } from "./TileHead";
+import { BLOCK_LIMITS, headStyles, type WidgetData, type WidgetType, cardDisplays, newCard, presetOf, type BlockKind, type BlockWidth, type CardData, type CardDisplay, type ChecklistData, type HeadingData, type ListBlock } from "@/lib/lists/blocks";
+import { HeaderOptions, TileHead, type HeadChoice } from "./TileHead";
 import { ContentPicker, openTemplateManager, type AddChoice } from "./SpaceTemplates";
 export type { AddChoice };
 import type { ListSection } from "@/lib/lists/model";
@@ -12,12 +12,15 @@ import type { ListSection } from "@/lib/lists/model";
 export type BlockDrag = { active: boolean; over: boolean; offset?: { x: number; y: number }; register: (el: HTMLElement | null) => void; down: (e: ReactPointerEvent) => void; move: (e: ReactPointerEvent) => void; up: (e: ReactPointerEvent) => void };
 export type BlockActions = {
   edit?: () => void; width: (w: BlockWidth) => void; move: (by: -1 | 1) => void; moveTo: (sectionId: string | null) => void; duplicate?: () => void;
-  rename?: (title: string) => void; /** Checklists: the header emoji. */ icon?: (icon: string) => void; remove: () => void;
+  rename?: (title: string) => void; /** Tiles with a header: its style and icon. */ head?: (patch: HeadChoice) => void; remove: () => void;
   /** Cards: how it displays, and saving its structure as a reusable template. */ display?: (d: CardDisplay) => void; saveTemplate?: () => void;
   /** Cards and mirrors: show this card somewhere else too (same record). */ mirror?: () => void;
   /** Mirrors: where the original lives. */ original?: { text: string; href: string };
   /** Cards: how many mirrors go if it's deleted. */ mirrors?: number;
 };
+/** The icon each kind of tile wears until someone picks another. */
+const headGlyph: Partial<Record<BlockKind, string>> = { note: "quill", checklist: "checklist", images: "camera" };
+const widgetGlyph: Record<WidgetType, string> = { board: "columns", itinerary: "calendar", table: "checklist", budget: "wallet", countdown: "sparkle" };
 const kindName: Record<BlockKind, string> = { checklist: "checklist", note: "note", images: "photos", link: "link", heading: "heading", card: "card", mirror: "mirror", widget: "widget" };
 
 /**
@@ -28,15 +31,15 @@ export function BlockShell({ block, span, label, first, last, sections, itemCoun
   block: ListBlock; span: 1 | 2; label: string; first: boolean; last: boolean; sections: ListSection[]; itemCount: number; editing: boolean;
   actions: BlockActions; drag?: BlockDrag; children: ReactNode;
 }) {
-  const [menu, setMenu] = useState(false), [moving, setMoving] = useState(false), [confirm, setConfirm] = useState<HTMLElement | null>(null), [naming, setNaming] = useState(false);
+  const [menu, setMenu] = useState(false), [moving, setMoving] = useState(false), [confirm, setConfirm] = useState<HTMLElement | null>(null), [naming, setNaming] = useState(false), [heading, setHeading] = useState(false);
   const more = useRef<HTMLButtonElement>(null);
   const isCard = block.kind === "card", style = drag?.offset ? { transform: `translate(${drag.offset.x}px, ${drag.offset.y}px)` } as CSSProperties : undefined;
-  const title = block.kind === "checklist" ? (block.data as ChecklistData).title : undefined, icon = block.kind === "checklist" ? (block.data as ChecklistData).icon : undefined;
+  const title = block.kind === "checklist" ? (block.data as ChecklistData).title : undefined, own = block.data as HeadChoice;
   const close = (fn: () => void) => () => { setMenu(false); setMoving(false); fn(); };
   const preset = isCard ? presetOf((block.data as CardData).preset) : null;
   return <article ref={drag?.register} className="muse-space-block" data-kind={block.kind} data-shape={preset?.shape} data-span={span} data-editing={editing || undefined}
     data-dragging={drag?.active || undefined} data-over={drag?.over || undefined} style={style} aria-label={label}>
-    {(title || icon || naming) && <TileHead icon={icon} glyph="checklist" tone={2} title={title ?? ""} placeholder="Checklist name" label="Checklist name" max={BLOCK_LIMITS.title} naming={naming} onNamed={() => setNaming(false)} onIcon={actions.icon} onTitle={actions.rename} />}
+    {(title || (block.kind === "checklist" && own.icon) || naming) && <TileHead icon={own.icon} head={own.head} glyph="checklist" tone={2} title={title ?? ""} placeholder="Checklist name" label="Checklist name" max={BLOCK_LIMITS.title} naming={naming} onNamed={() => setNaming(false)} onHead={actions.head} onTitle={actions.rename} />}
     {children}
     {!editing && <div className="muse-space-block-tools">
       {drag && <button type="button" className="muse-space-grip" aria-label={`Drag to move this ${kindName[block.kind]}. Or use Move up and Move down in its menu.`} title="Drag to move"
@@ -51,6 +54,7 @@ export function BlockShell({ block, span, label, first, last, sections, itemCoun
       </div> : <div className="popover-choice-list muse-space-menu">
         {actions.edit && <button type="button" className="popover-choice" onClick={close(actions.edit)}><span><MuseIcon name="edit" size={15} />Edit</span></button>}
         {block.kind === "checklist" && actions.rename && <button type="button" className="popover-choice" onClick={close(() => setNaming(true))}><span><MuseIcon name="edit" size={15} />{title ? "Rename checklist" : "Name this checklist"}</span></button>}
+        {actions.head && <button type="button" className="popover-choice" onClick={close(() => setHeading(true))}><span><MuseIcon name="sparkle" size={15} />Header and icon…</span></button>}
         {block.kind !== "heading" && <button type="button" className="popover-choice" onClick={close(() => actions.width(block.width === "half" ? "full" : "half"))}><span><MuseIcon name="columns" size={15} />{block.width === "half" ? "Full width" : "Side by side"}</span></button>}
         {!first && <button type="button" className="popover-choice" onClick={close(() => actions.move(-1))}><span><span className="muse-list-icon-up"><MuseIcon name="arrow" size={15} /></span>Move up</span></button>}
         {!last && <button type="button" className="popover-choice" onClick={close(() => actions.move(1))}><span><span className="muse-list-icon-down"><MuseIcon name="arrow" size={15} /></span>Move down</span></button>}
@@ -63,6 +67,9 @@ export function BlockShell({ block, span, label, first, last, sections, itemCoun
         <button type="button" className="popover-choice" data-destructive onClick={() => { setMenu(false); setConfirm(more.current); }}><span><MuseIcon name="trash" size={15} />{block.kind === "mirror" ? "Remove mirror…" : "Delete…"}</span></button>
       </div>}
     </GlassPopover>
+    {actions.head && <GlassPopover id={`block-head-${block.id}`} label="Header and icon" open={heading} anchorRef={more} onClose={() => setHeading(false)} width={340} align="end">
+      {heading && <HeaderOptions value={own} glyph={isCard ? preset!.icon : headGlyph[block.kind] ?? (block.kind === "widget" ? widgetGlyph[(block.data as WidgetData).type] : "sparkle")} styles={isCard ? headStyles.filter((h) => h.id !== "none") : undefined} onChange={actions.head} />}
+    </GlassPopover>}
     {confirm && <MuseModal id={`block-delete-${block.id}`} label={block.kind === "mirror" ? "Remove this mirror?" : `Delete this ${kindName[block.kind]}?`} returnFocus={confirm} onClose={() => setConfirm(null)}>
       <h2>{block.kind === "mirror" ? "Remove this mirror?" : `Delete this ${kindName[block.kind]}?`}</h2>
       <p>{block.kind === "checklist" ? (itemCount ? `Its ${itemCount} item${itemCount === 1 ? "" : "s"} and their history are deleted too. Linked Planner tasks stay in the Planner.` : "It’s empty, so nothing else goes with it.")
