@@ -58,7 +58,7 @@ export const lookPresets = ["minimal", "callout", "outline", "gradient", "editor
 export type LookPreset = typeof lookPresets[number];
 export type CardData = { preset: CardPreset; title: string; fields: CardField[]; /** Spaces 2.0 body parts (rich text, tables, checklists, galleries) below the fields. */ parts?: CardPart[]; image?: SpaceImage; icon?: string; display?: CardDisplay; preview?: string[]; /** A field shown on the right of the header (date, time, price…). */ aside?: string; look?: CardLook; template?: { id: string; name: string } };
 /** A reusable card structure the person saved (Spaces → My templates): field definitions without values. */
-export type CardTemplate = { id: string; name: string; preset: CardPreset; icon: string | null; fields: Omit<CardField, "value">[]; display: CardDisplay; preview: string[]; aside: string | null; look: CardLook | null; position: number; createdAt: string; updatedAt: string };
+export type CardTemplate = { id: string; name: string; preset: CardPreset; icon: string | null; fields: Omit<CardField, "value">[]; display: CardDisplay; preview: string[]; aside: string | null; look: CardLook | null; /** Spaces 2.0: starting body parts (no photos, nothing ticked). */ parts?: CardPart[]; position: number; createdAt: string; updatedAt: string };
 /** Icons a card or card template can wear (the one gradient-tile style). */
 export const cardIcons = ["info", "home", "key", "plane", "compass", "map-pin", "calendar", "shopping", "gift", "columns", "utensils", "gem", "heart", "sparkle", "checklist", "quill", "camera", "palette", "wallet", "receipt", "music", "film", "leaf", "briefcase"] as const;
 /**
@@ -132,7 +132,7 @@ export function newCard(preset: CardPreset, title = ""): CardData {
 export const placeholderFor = (preset: CardPreset, fieldId: string) => presetOf(preset).fields.find((f) => f.id === fieldId)?.placeholder;
 export const fieldValue = (card: CardData, id: string) => card.fields.find((f) => f.id === id)?.value?.trim() ?? "";
 /** A card that has nothing written in it yet reads as an invitation to fill it in. */
-export const cardIsEmpty = (card: CardData) => !card.title.trim() && card.fields.every((f) => !f.value.trim()) && !card.image;
+export const cardIsEmpty = (card: CardData) => !card.title.trim() && card.fields.every((f) => !f.value.trim()) && !card.image && !card.parts?.length;
 
 export function blockFromRow(r: Record<string, unknown>): ListBlock {
   const kind = (blockKinds as readonly string[]).includes(String(r.kind)) ? r.kind as BlockKind : "note";
@@ -191,6 +191,15 @@ function validPart(raw: unknown, img: (v: unknown) => SpaceImage | undefined): C
   if (o.kind === "gallery") return { ...base, kind: "gallery", images: (Array.isArray(o.images) ? o.images : []).map(img).filter((x): x is SpaceImage => !!x).slice(0, BLOCK_LIMITS.images) };
   // A part kind from a newer version is kept as it is (this version doesn't show it), so saving never removes it.
   return typeof o.kind === "string" && /^[a-z]{2,20}$/.test(o.kind) ? o as unknown as CardPart : null;
+}
+
+/** A template keeps a card's parts as a starting point: no photos, nothing ticked, new ids each time it's used. */
+export function templateParts(parts: CardPart[]): CardPart[] {
+  return parts.map((p) => p.kind === "gallery" ? { ...p, images: [] } : p.kind === "checklist" ? { ...p, items: p.items.map((i) => ({ ...i, done: false })) } : structuredClone(p));
+}
+const pid = () => Math.random().toString(36).slice(2, 10);
+export function freshParts(parts: CardPart[]): CardPart[] {
+  return templateParts(parts).map((p) => p.kind === "checklist" ? { ...p, id: pid(), items: p.items.map((i) => ({ ...i, id: pid() })) } : { ...p, id: pid() });
 }
 
 /** The role a field plays: the one chosen, else read from its type and name. */
@@ -330,17 +339,20 @@ export function applyLookPreset(preset: LookPreset, cur: CardLook = {}): CardLoo
 /** A new, empty card from a saved template (its own snapshot of the fields; nothing personal comes along). */
 export function cardFromTemplate(t: CardTemplate): CardData {
   return { preset: t.preset, title: "", fields: t.fields.map((f) => ({ ...f, value: "" })), ...(t.icon ? { icon: t.icon } : {}), ...(t.display !== "card" ? { display: t.display } : {}),
-    ...(t.preview.length ? { preview: t.preview } : {}), ...(t.aside ? { aside: t.aside } : {}), ...(t.look ? { look: structuredClone(t.look) } : {}), template: { id: t.id, name: t.name } };
+    ...(t.preview.length ? { preview: t.preview } : {}), ...(t.aside ? { aside: t.aside } : {}), ...(t.look ? { look: structuredClone(t.look) } : {}),
+    ...(t.parts?.length ? { parts: freshParts(t.parts) } : {}), template: { id: t.id, name: t.name } };
 }
 /** A template from a card: its structure (preset, icon, field definitions and order, display), never its values or photo. */
 export function templateFields(card: CardData) {
-  return { preset: card.preset, icon: card.icon ?? null, fields: card.fields.map(({ id, label, type, options, width }) => ({ id, label, type, ...(options ? { options } : {}), ...(width ? { width } : {}) })),
-    display: card.display ?? "card", preview: card.preview ?? [], aside: card.aside ?? null, look: card.look ? structuredClone(card.look) : null };
+  return { preset: card.preset, icon: card.icon ?? null, fields: card.fields.map(({ value: _v, ...def }) => structuredClone(def)),
+    display: card.display ?? "card", preview: card.preview ?? [], aside: card.aside ?? null, look: card.look ? structuredClone(card.look) : null,
+    ...(card.parts?.length ? { parts: templateParts(card.parts) } : {}) };
 }
 export function templateFromRow(r: Record<string, unknown>): CardTemplate {
   const card = normalizeData("card", { preset: r.preset, title: "", fields: Array.isArray(r.fields) ? (r.fields as object[]).map((f) => ({ ...f, value: "" })) : [], icon: r.icon ?? undefined,
-    display: (r.display as { mode?: string })?.mode, preview: (r.display as { preview?: string[] })?.preview, aside: (r.display as { aside?: string })?.aside, look: (r.display as { look?: unknown })?.look }) as CardData;
-  return { id: String(r.id), name: String(r.name ?? "Card"), preset: card.preset, icon: card.icon ?? null, fields: card.fields.map((f) => ({ id: f.id, label: f.label, type: f.type, ...(f.options ? { options: f.options } : {}), ...(f.width ? { width: f.width } : {}) })), display: card.display ?? "card", preview: card.preview ?? [], aside: card.aside ?? null, look: card.look ?? null,
+    display: (r.display as { mode?: string })?.mode, preview: (r.display as { preview?: string[] })?.preview, aside: (r.display as { aside?: string })?.aside, look: (r.display as { look?: unknown })?.look, parts: (r.display as { parts?: unknown })?.parts }) as CardData;
+  return { id: String(r.id), name: String(r.name ?? "Card"), preset: card.preset, icon: card.icon ?? null, fields: card.fields.map(({ value: _v, ...def }) => def), display: card.display ?? "card", preview: card.preview ?? [], aside: card.aside ?? null, look: card.look ?? null,
+    ...(card.parts?.length ? { parts: card.parts } : {}),
     position: Number(r.position ?? 0), createdAt: String(r.created_at ?? ""), updatedAt: String(r.updated_at ?? "") };
 }
 

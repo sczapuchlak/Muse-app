@@ -325,7 +325,7 @@ export async function deleteItems(ids: string[]) {
 /* ---------- Spaces: card templates (My templates, usable in any space) ---------- */
 
 type TemplateStructure = Pick<CardTemplate, "preset" | "icon" | "fields" | "display" | "preview" | "aside" | "look">;
-const templateRow = (t: CardTemplate) => ({ id: t.id, name: t.name.trim().slice(0, 80) || "Card", preset: t.preset, icon: t.icon, fields: t.fields as unknown as NonNullable<Json>, display: { mode: t.display, preview: t.preview, ...(t.aside ? { aside: t.aside } : {}), ...(t.look ? { look: t.look } : {}) } as unknown as NonNullable<Json>, position: t.position, updated_at: t.updatedAt });
+const templateRow = (t: CardTemplate) => ({ id: t.id, name: t.name.trim().slice(0, 80) || "Card", preset: t.preset, icon: t.icon, fields: t.fields as unknown as NonNullable<Json>, display: { mode: t.display, preview: t.preview, ...(t.aside ? { aside: t.aside } : {}), ...(t.look ? { look: t.look } : {}), ...(t.parts?.length ? { parts: t.parts } : {}) } as unknown as NonNullable<Json>, position: t.position, updated_at: t.updatedAt });
 export async function createCardTemplate(name: string, structure: TemplateStructure) {
   if (!snap.templatesReady) { emit({ error: "Card templates need a quick update before they can save. Refresh in a minute." }); throw Error("templates unavailable"); }
   const stamp = now(), t: CardTemplate = { id: uuid(), name: name.trim().slice(0, 80) || "Card", ...structure, position: snap.cardTemplates.length, createdAt: stamp, updatedAt: stamp };
@@ -342,7 +342,7 @@ export async function updateCardTemplate(id: string, patch: Partial<Omit<CardTem
 }
 export async function duplicateCardTemplate(id: string) {
   const cur = snap.cardTemplates.find((t) => t.id === id); if (!cur) return null;
-  return createCardTemplate(`${cur.name} copy`, structuredClone({ preset: cur.preset, icon: cur.icon, fields: cur.fields, display: cur.display, preview: cur.preview, aside: cur.aside, look: cur.look }));
+  return createCardTemplate(`${cur.name} copy`, structuredClone({ preset: cur.preset, icon: cur.icon, fields: cur.fields, display: cur.display, preview: cur.preview, aside: cur.aside, look: cur.look, ...(cur.parts ? { parts: cur.parts } : {}) }));
 }
 /** Deleting a template never touches the cards made from it. */
 export async function deleteCardTemplate(id: string) {
