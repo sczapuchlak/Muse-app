@@ -7,10 +7,11 @@ import {isSeries} from './planner-occurrences';
 import {compactDateRange,shiftDate,weekDates} from './dates';
 import type {DayEvent,PlannedTask} from './models';
 
-/** #117: Intentions (before) sits beside Tasks; Reflections (after) stays last. */
-export const plannerTabs=[{id:'tasks',label:'Tasks'},{id:'intentions',label:'Intentions'},{id:'agenda',label:'Agenda'},{id:'reflections',label:'Reflections'}] as const;
+/** Intentions and Reflections live in Envision → My Growth since Dec 30; their old Planner addresses redirect there. */
+export const plannerTabs=[{id:'tasks',label:'Tasks'},{id:'agenda',label:'Agenda'}] as const;
+export const movedToEnvision=(view:string|null|undefined):view is 'intentions'|'reflections'=>view==='intentions'||view==='reflections';
 export type PlannerTab=typeof plannerTabs[number]['id'];
-/** Nov 30: Agenda is hidden from the Planner tabs for now (she isn't using it). `?view=agenda` still opens it, so event links keep working. */
+/** Nov 30: Agenda is hidden from the Planner for now (she isn't using it). `?view=agenda` still opens it, so event links keep working. */
 export const visiblePlannerTabs=plannerTabs.filter(t=>t.id!=='agenda');
 export const agendaViews=[{id:'day',label:'Day'},{id:'week',label:'Week'},{id:'month',label:'Month'},{id:'year',label:'Future Log'}] as const;
 export type AgendaView=typeof agendaViews[number]['id'];

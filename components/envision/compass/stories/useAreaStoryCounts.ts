@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { createMuseBrowserClient } from "@/lib/supabase/client";
+import { isHidden } from "@/lib/module-visibility";
 import { isImage } from "@/lib/inner-compass/modules";
 import { parseCover, presetFor, rangeLabel, type Cover } from "@/lib/inner-compass/stories";
 import type { BoardImage } from "@/lib/constellation-board";
@@ -19,6 +20,7 @@ export function useAreaStories(): Record<string, AreaStories> {
   const client = useMemo(() => createMuseBrowserClient(), []);
   const [byArea, setByArea] = useState<Record<string, AreaStories>>({});
   useEffect(() => {
+    if (isHidden("inner-compass")) return;
     let live = true;
     (async () => {
       const [l, c, e] = await Promise.all([

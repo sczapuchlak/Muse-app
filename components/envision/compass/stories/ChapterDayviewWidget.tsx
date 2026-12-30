@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { isHidden } from "@/lib/module-visibility";
 import { MuseCard } from "@/components/MuseCard";
 import { CardHeading } from "@/components/CardHeading";
 import { createMuseBrowserClient } from "@/lib/supabase/client";
@@ -16,6 +17,7 @@ type View = { id: string; title: string; word: string; startsOn: string | null; 
 export function ChapterDayviewWidget() {
   const [view, setView] = useState<View>(null);
   useEffect(() => {
+    if (isHidden("inner-compass")) return;
     let live = true;
     (async () => {
       const client = createMuseBrowserClient();
