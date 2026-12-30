@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { MuseIcon, type MuseIconName } from "../MuseIcon";
 import { SpaceNote } from "./SpaceNote";
+import { SpaceProse } from "./SpaceProse";
 import { SpaceImg, usePhotoUpload, Lightbox } from "./SpaceMedia";
 import { BLOCK_LIMITS, PART_LIMITS, docText, type CardPart, type TableCol, type TableRow } from "@/lib/lists/blocks";
 
@@ -170,7 +171,7 @@ export function CardPartsView({ parts, compact }: { parts: CardPart[]; compact?:
   return <div className="muse-card-parts">
     {shown.map((p) => <section key={p.id} className="muse-card-part" data-kind={p.kind} data-width={p.width === "half" ? "half" : undefined}>
       {p.title && <h4 className="muse-card-part-name">{p.title}</h4>}
-      {p.kind === "text" && <SpaceNote data={{ doc: p.doc }} editing={false} label={p.title || "Writing"} onEditing={() => undefined} onSave={() => undefined} />}
+      {p.kind === "text" && <SpaceProse doc={p.doc} />}
       {p.kind === "table" && <div className="muse-card-table-scroll"><table className="muse-card-table" data-read>
         <thead><tr>{p.columns.map((c) => <th key={c.id} scope="col">{c.label}</th>)}</tr></thead>
         <tbody>{p.rows.filter((r) => Object.values(r.cells).some((v) => v.trim())).map((r) => <tr key={r.id}>{p.columns.map((c) => <td key={c.id}>{r.cells[c.id]}</td>)}</tr>)}</tbody>

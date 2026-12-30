@@ -23,7 +23,7 @@ export const widgetKinds: { type: WidgetType; label: string; detail: string; ico
   { type: "budget", label: "Budget", detail: "Adds up card costs", icon: "wallet", tone: 1 },
   { type: "countdown", label: "Countdown", detail: "Days to the next date", icon: "sparkle", tone: 2 },
 ];
-const kindOf = (t: WidgetType) => widgetKinds.find((k) => k.type === t)!;
+export const kindOf = (t: WidgetType) => widgetKinds.find((k) => k.type === t)!;
 
 /** Where a block lives, in words and as a link: "Portugal › Flights & Hotels". */
 function usePlace() {
@@ -106,14 +106,38 @@ export function WidgetBlock({ block, editing, onEditing, today, spaceStyle }: { 
       <span className="muse-space-widget-scope">{w.scope === "space" ? "Whole space" : "This page"} · {recs.length} {recs.length === 1 ? "card" : "cards"}</span>
     </TileHead>
     {editing && <WidgetSettings w={w} recs={recs} onSave={save} onDone={() => onEditing(false)} />}
-    {w.type === "itinerary" && <ItineraryView recs={recs} onOpen={setOpen} />}
-    {w.type === "budget" && <BudgetView recs={recs} goal={w.budget} />}
-    {w.type === "countdown" && <CountdownView recs={recs} today={today} target={w.target} />}
-    {w.type === "table" && <TableWidget recs={recs} fields={w.fields} onOpen={setOpen} />}
-    {w.type === "board" && <Board block={block} w={w} recs={recs} onSave={save} onOpen={setOpen} />}
+    <WidgetView block={block} recs={recs} today={today} onSave={save} onOpen={setOpen} />
     {!recs.length && w.type !== "countdown" && <p className="muse-space-widget-empty">No cards {w.scope === "space" ? "in this space" : "on this page"} yet. Add cards (or mirrors of cards) and they appear here.</p>}
     {open && <CardEditor blockId={open.id} data={open.data} spaceStyle={spaceStyle} onSave={(d) => updateBlock(open.id, { data: d })} onDone={() => setOpen(null)} />}
   </section>;
+}
+
+/** What a widget shows, for its owner and (without `onSave`) for a visitor on a shared page. */
+export function WidgetView({ block, recs, today, onSave, onOpen }: { block: ListBlock; recs: Rec[]; today: string; onSave?: (p: Partial<WidgetData>) => void; onOpen: (r: Rec) => void }) {
+  const w = block.data as WidgetData;
+  return <>
+    {w.type === "itinerary" && <ItineraryView recs={recs} onOpen={onOpen} />}
+    {w.type === "budget" && <BudgetView recs={recs} goal={w.budget} />}
+    {w.type === "countdown" && <CountdownView recs={recs} today={today} target={w.target} />}
+    {w.type === "table" && <TableWidget recs={recs} fields={w.fields} onOpen={onOpen} />}
+    {w.type === "board" && (onSave ? <Board block={block} w={w} recs={recs} onSave={onSave} onOpen={onOpen} /> : <BoardRead w={w} recs={recs} onOpen={onOpen} />)}
+  </>;
+}
+/** The Project Board as a visitor sees it: the same lanes and cards, nothing to move. */
+function BoardRead({ w, recs, onOpen }: { w: WidgetData; recs: Rec[]; onOpen: (r: Rec) => void }) {
+  const columns = boardColumns(recs, w.columns), { lanes, loose } = boardLanes(recs, columns, w.order);
+  const all = [...columns.map((c) => ({ id: c.id, label: c.label, paint: c.paint, cards: lanes.get(c.id) ?? [] })), ...(loose.length ? [{ id: NO_STATUS, label: "No status", paint: undefined, cards: loose }] : [])];
+  return <div className="muse-board" data-read>{all.map((c) => <section key={c.id} className="muse-board-lane" style={c.paint ? { "--lane": paintCss(c.paint) } as CSSProperties : undefined} aria-label={`${c.label}, ${c.cards.length} cards`}>
+    <header className="muse-board-lane-head"><i aria-hidden="true" style={c.paint ? { background: paintCss(c.paint) } : undefined} /><strong>{c.label}</strong><small>{c.cards.length}</small></header>
+    <ol className="muse-board-cards">{c.cards.map((r) => <li key={r.id}><div className="muse-board-card"><BoardCardFace c={r.data} onOpen={() => onOpen(r)} /></div></li>)}</ol>
+  </section>)}</div>;
+}
+function BoardCardFace({ c, onOpen }: { c: CardData; onOpen: () => void }) {
+  const p = presetOf(c.preset), date = valueFor(c, "date"), cost = valueFor(c, "cost"), who = valueFor(c, "person");
+  return <button type="button" className="muse-board-card-open" onClick={onOpen} aria-label={`${cardName(c)}. Open card`}>
+    <CardIcon icon={c.icon ?? p.icon} tone={p.tone} />
+    <span><strong>{cardName(c)}</strong>{(date || cost || who) && <small>{[date && dayLabel(date), cost && money(cost), who].filter(Boolean).join(" · ")}</small>}</span>
+  </button>;
 }
 
 function WidgetSettings({ w, recs, onSave, onDone }: { w: WidgetData; recs: Rec[]; onSave: (p: Partial<WidgetData>) => void; onDone: () => void }) {
@@ -255,13 +279,10 @@ function LaneHead({ column, index, columns, count, onColumns, blockId }: { colum
 
 function BoardCard({ rec, columns, lane, index, laneSize, dragging, onOpen, onDragStart, onDragEnd, onMove }: { rec: Rec; columns: BoardColumn[]; lane: string; index: number; laneSize: number; dragging: boolean; onOpen: () => void;
   onDragStart: (e: DragEvent) => void; onDragEnd: () => void; onMove: (lane: string, index: number) => void }) {
-  const c = rec.data, p = presetOf(c.preset), date = valueFor(c, "date"), cost = valueFor(c, "cost"), who = valueFor(c, "person");
+  const c = rec.data;
   const [menu, setMenu] = useState(false), anchor = useRef<HTMLButtonElement>(null);
   return <div className="muse-board-card" draggable onDragStart={onDragStart} onDragEnd={onDragEnd} data-dragging={dragging || undefined}>
-    <button type="button" className="muse-board-card-open" onClick={onOpen} aria-label={`${cardName(c)}. Open card`}>
-      <CardIcon icon={c.icon ?? p.icon} tone={p.tone} />
-      <span><strong>{cardName(c)}</strong>{(date || cost || who) && <small>{[date && dayLabel(date), cost && money(cost), who].filter(Boolean).join(" · ")}</small>}</span>
-    </button>
+    <BoardCardFace c={c} onOpen={onOpen} />
     <button ref={anchor} type="button" className="muse-lists-mini muse-board-card-move" aria-label={`Move ${cardName(c)}`} aria-expanded={menu} onClick={() => setMenu(!menu)}><MuseIcon name="more" size={13} /></button>
     <GlassPopover id={`board-move-${rec.id}`} label={`Move ${cardName(c)}`} open={menu} anchorRef={anchor} onClose={() => setMenu(false)} width={220} align="end" bare>
       <div className="popover-choice-list muse-space-menu">

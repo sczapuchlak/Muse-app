@@ -11,6 +11,11 @@ export function safeReturnPath(input: unknown): string {
     return `${url.pathname}${url.search}${url.hash}`;
   } catch { return "/"; }
 }
+/** Read-only shared pages (Spaces): `/s/<token>` and its photos. The token is the only key; nothing else under /s opens. */
+export function sharedPagePath(path: string): { token: string; photo: boolean } | null {
+  const m = /^\/s\/([A-Za-z0-9_-]{43})(\/photo\/[A-Za-z0-9_-]{1,1024})?$/.exec(path);
+  return m ? { token: m[1], photo: !!m[2] } : null;
+}
 export function isPublicAuthPath(path: string) {
   return (
     path === "/login" ||

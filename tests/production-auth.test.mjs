@@ -35,15 +35,18 @@ test('hosted magic links remain invite-only with canonical callbacks and safe re
 });
 test('callbacks and proxy never fall back to localhost on missing/invalid production configuration',async()=>{
  const bad=()=>{throw Error('bad configuration');},helpers=http({},bad),route=moduleFor('app/auth/confirm/route.ts',{'@/lib/auth/config':{authConfig:bad},'@/lib/auth/http':helpers,'@/lib/auth/paths':load('lib/auth/paths')});const response=await route.GET(new NextRequest(config.origin+'/auth/confirm'));assert.equal(response.status,503);assert.equal(response.headers.get('location'),null);
- const proxy=moduleFor('proxy.ts',{'@/lib/auth/config':{authConfig:bad},'@/lib/auth/http':helpers,'@/lib/auth/paths':load('lib/auth/paths')});for(const path of ['/notes','/login','/auth/confirm']){const r=await proxy.proxy(new NextRequest(config.origin+path));assert.equal(r.status,503);assert.equal(r.headers.get('location'),null);}
+ const proxy=moduleFor('proxy.ts',{'@/lib/auth/config':{authConfig:bad},'@/lib/auth/http':helpers,'@/lib/auth/paths':load('lib/auth/paths'),'@/lib/lists/share-server':{shareIsOpen:async()=>false}});for(const path of ['/notes','/login','/auth/confirm']){const r=await proxy.proxy(new NextRequest(config.origin+path));assert.equal(r.status,503);assert.equal(r.headers.get('location'),null);}
  const goodRoute=moduleFor('app/auth/confirm/route.ts',{'@/lib/auth/config':{authConfig:()=>config},'@/lib/auth/http':http({}),'@/lib/auth/paths':load('lib/auth/paths')});assert.equal((await goodRoute.GET(new NextRequest(config.origin+'/auth/confirm'))).headers.get('location'),config.origin+'/login?notice=invalid-link');
 });
 test('hosted proxy uses canonical HTTPS redirects, preserves protection and refuses cross-origin writes',async()=>{
- const client={auth:{getUser:async()=>({data:{user:null},error:null})}},helpers=http(client),proxy=moduleFor('proxy.ts',{'@supabase/ssr':{createServerClient:()=>client},'@/lib/auth/config':{authConfig:()=>config},'@/lib/auth/http':helpers,'@/lib/auth/paths':load('lib/auth/paths')});
+ const client={auth:{getUser:async()=>({data:{user:null},error:null})}},helpers=http(client),proxy=moduleFor('proxy.ts',{'@supabase/ssr':{createServerClient:()=>client},'@/lib/auth/config':{authConfig:()=>config},'@/lib/auth/http':helpers,'@/lib/auth/paths':load('lib/auth/paths'),'@/lib/lists/share-server':{shareIsOpen:async t=>{if(t[0]==='E')throw Error('down');return t[0]==='A';}}});
  const redirected=await proxy.proxy(new NextRequest(config.origin+'/notes'));assert.equal(redirected.headers.get('location'),config.origin+'/login?next=%2Fnotes');
  const alternate=await proxy.proxy(new NextRequest('https://untrusted.example/settings'));assert.equal(alternate.headers.get('location'),config.origin+'/settings');
  const doubled=await proxy.proxy(new NextRequest('https://untrusted.example//attacker.example/path'));assert.equal(new URL(doubled.headers.get('location')).origin,config.origin);
  const write=await proxy.proxy(new NextRequest('https://untrusted.example/api/account/delete',{method:'POST'}));assert.equal(write.status,403);assert.equal(write.headers.get('location'),null);
+ // Shared pages: an open link shows with no session, anything else is a real 404, and a failed lookup never shows the page.
+ for(const [path,status] of [['/s/'+'A'.repeat(43),200],['/s/'+'B'.repeat(43),404],['/s/'+'E'.repeat(43),503],['/s/'+'A'.repeat(43)+'/journal',404],['/s',404]]){const r=await proxy.proxy(new NextRequest(config.origin+path,{headers:{cookie:'sb=1'}}));assert.equal(r.status,status,path);assert.equal(r.headers.get('location'),null);assert.match(r.headers.get('x-robots-tag'),/noindex/);assert.equal(r.headers.get('x-middleware-request-cookie'),null);}
+ assert.equal((await proxy.proxy(new NextRequest(config.origin+'/s/'+'A'.repeat(43),{method:'POST'}))).status,405);
  client.auth.getUser=async()=>({data:{user:null},error:{status:503}});assert.equal((await proxy.proxy(new NextRequest(config.origin+'/notes'))).headers.get('location'),config.origin+'/login?next=%2Fnotes&notice=unavailable');
 });
 

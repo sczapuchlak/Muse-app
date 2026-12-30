@@ -26,7 +26,7 @@ export const fieldRoles: { id: FieldRole; label: string; detail: string }[] = [
   { id: "person", label: "Person", detail: "Who it's with or for" }];
 /**
  * `width` arranges the expanded card: "half" fields pair up side by side; unset keeps the automatic layout.
- * `sensitive` hides the field from shared links. `colors` paints status and tag options (any colour or gradient).
+ * `sensitive` hides the field from shared links (true), or shows one Muse would hide by itself (false; lib/lists/share.ts). `colors` paints status and tag options (any colour or gradient).
  */
 export type CardField = { id: string; label: string; type: CardFieldType; value: string; options?: string[]; width?: "half" | "full"; role?: FieldRole; sensitive?: boolean; colors?: Record<string, Paint> };
 export type CardShape = "route" | "stay" | "place" | "item" | "measure" | "event" | "info";
@@ -185,7 +185,7 @@ export function normalizeData(kind: BlockKind, raw: unknown): BlockData {
         type: (cardFieldTypes.includes(f.type) || (typeof f.type === "string" && /^[a-z]{2,20}$/.test(f.type)) ? f.type : "text") as CardFieldType, value: str(f.value, f.type === "longtext" ? BLOCK_LIMITS.longValue : BLOCK_LIMITS.fieldValue),
         ...(Array.isArray(f.options) ? { options: f.options.filter((o) => typeof o === "string").slice(0, 24).map((o) => o.slice(0, 40)) } : {}),
         ...(f.width === "half" || f.width === "full" ? { width: f.width } : {}),
-        ...(fieldRoles.some((r) => r.id === f.role) ? { role: f.role } : {}), ...(f.sensitive === true ? { sensitive: true } : {}),
+        ...(fieldRoles.some((r) => r.id === f.role) ? { role: f.role } : {}), ...(typeof f.sensitive === "boolean" ? { sensitive: f.sensitive } : {}),
         ...(f.colors && typeof f.colors === "object" ? { colors: Object.fromEntries(Object.entries(f.colors).map(([k, v]) => [k.slice(0, 40), validPaint(v)]).filter((e): e is [string, Paint] => !!e[1]).slice(0, 24)) } : {}) })) : newCard(preset).fields;
       const ids = new Set(fields.map((f) => f.id)), t = d.template as CardData["template"];
       const known = new Set(["preset", "title", "fields", "image", "icon", "head", "aside", "look", "display", "preview", "template", "parts"]);
