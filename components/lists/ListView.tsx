@@ -192,7 +192,7 @@ export function ListView({ listId, pageId: askedPage = null, today, onBack, onOp
     </GlassPopover>
     {addingContent && <AddContentDialog sections={[...(rootBlocks.length || !b.sections.length ? [{ id: null, title: b.sections.length ? "Top of the page" : "This page" }] : []), ...b.sections.map((x) => ({ id: x.id, title: x.title }))]}
       defaultSection={b.sections.at(-1)?.id ?? null} onClose={() => setAddingContent(false)}
-      onAdd={(sid, c) => { setAddingContent(false); void addBlock(list.id, sid, c.kind, c.data, { width: c.width, page: pageId, sourceId: c.sourceId }).then((id) => { if (c.kind !== "checklist" && c.kind !== "images" && c.kind !== "mirror") setEditing(id); requestAnimationFrame(() => document.getElementById(blockAnchor(id))?.scrollIntoView({ block: "center", behavior: "smooth" })); }).catch(() => undefined); }} />}
+      onAdd={(sid, c) => { setAddingContent(false); void addBlock(list.id, sid, c.kind, c.data, { width: !sid && (c.kind === "note" || c.kind === "checklist") ? "half" : c.width, page: pageId, sourceId: c.sourceId }).then((id) => { if (c.kind !== "checklist" && c.kind !== "images" && c.kind !== "mirror") setEditing(id); requestAnimationFrame(() => document.getElementById(blockAnchor(id))?.scrollIntoView({ block: "center", behavior: "smooth" })); }).catch(() => undefined); }} />}
     <TemplateManager />
     <CardLibrary onManage={() => openTemplateManager()} />
     <GlassPopover id="list-settings" label="Space settings" open={settings} anchorRef={settingsAnchor} onClose={() => setSettings(false)} width={380}>
@@ -469,7 +469,8 @@ function RootTiles({ ctx, items, lonely }: { ctx: RowCtx; items: ListItem[]; lon
   const view = areaView(ctx.list.id, null, ctx.blocks, items, false), shown = view.blocks.filter((x) => !x.virtual || (view.itemsOf.get(x.id) ?? []).length);
   if (!shown.length) return lonely ? <SectionBlock ctx={ctx} section={null} items={items} /> : null;
   let place = 0; const numbers = new Map(shown.filter((x) => x.kind === "card" && (x.data as CardData).preset === "place").map((x) => [x.id, ++place]));
-  const wide = (x: ListBlock) => x.kind === "heading" || (x.kind === "widget" && ["board", "itinerary", "table"].includes((x.data as { type?: string }).type ?? "")) || (x.kind === "images" && x.width === "full");
+  // Dec 30 (her ask): "Full width" always spans the whole page, whatever the column setting; headings always do.
+  const wide = (x: ListBlock) => x.kind === "heading" || x.width === "full";
   return <>{shown.map((blk, i) => <div key={blk.id} className="muse-space-tile" data-kind={blk.kind} data-wide={wide(blk) || undefined}>
     <BlockItem ctx={ctx} block={blk} span={2} items={view.itemsOf.get(blk.id) ?? []} first={i === 0} last={i === shown.length - 1} number={numbers.get(blk.id)} />
   </div>)}</>;

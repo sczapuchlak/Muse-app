@@ -3,11 +3,13 @@ import { useEffect, useSyncExternalStore } from "react";
 import { createMuseBrowserClient } from "@/lib/supabase/client";
 import type { Json } from "@/lib/database.types";
 import { canMovePage, copyBundle, folderFromRow, pageDepth, PAGE_DEPTH, itemFromRow, listFromRow, pageFromRow, pageOf, pageSubtree, pageTree, sectionFromRow, starterCard, starters, type ListBundle, type ListItem, type ListPreset, type ListSection, type MuseList, type SpaceFolder, type SpacePage, type StarterItem } from "@/lib/lists/model";
-import { blockFromRow, imagesOfBlock, presetOf, templateFromRow, type CardTemplate, type BlockData, type BlockKind, type BlockWidth, type CardData, type ListBlock, type SpaceImage } from "@/lib/lists/blocks";
+import { validPaint, blockFromRow, imagesOfBlock, presetOf, templateFromRow, type CardTemplate, type BlockData, type BlockKind, type BlockWidth, type CardData, type ListBlock, type SpaceImage } from "@/lib/lists/blocks";
 import { areaView, blockOfItem, isVirtualId } from "@/lib/lists/areas";
 import { uploadBoardImage, boardImageBucket } from "@/lib/data/constellation-images";
 import { anchorFor, periodFor, schedulePresets, type ListEvent, type ListSchedule } from "@/lib/lists/schedule";
 import { shiftDate } from "@/lib/dates";
+import { material, materialByName } from "@/lib/inner-compass/library";
+import { planFromExperience, type ExperienceIn, type ModuleIn } from "@/lib/lists/fromExperience";
 import { blankData, capture, instantiate, spaceTemplateFromRow, standalone, templateHeight, templateImages, type SpaceTemplate, type TemplateKind } from "@/lib/lists/templates";
 
 /**
@@ -660,4 +662,52 @@ export async function applySpaceTemplate(id: string, listId: string, pageId: str
   if (blocks.length) await write(() => db().from("list_blocks").insert(mirrorsLast(blocks).map(blockRow)));
   if (made.items.length) await write(() => db().from("list_items").insert(made.items.map(itemRow)));
   return made.rootPageId ?? made.firstSectionId;
+}
+
+/* ---------- Spaces 2.0: copy an Inner Compass experience into a space ---------- */
+
+export type ExperienceChoice = { id: string; title: string; happenedOn: string | null; collection: string | null; collectionDescription: string | null; copiedTo: string | null };
+/** Your experiences (newest first), with their collection, and where a page of the same name already lives. */
+export async function listExperiences(): Promise<ExperienceChoice[]> {
+  const [e, c, l] = await Promise.all([db().from("inner_experiences").select("id,title,happened_on,archived_at").order("happened_on", { ascending: false, nullsFirst: false }),
+    db().from("inner_experience_collections").select("id,name,description"), db().from("inner_collection_experiences").select("collection_id,experience_id")]);
+  if (e.error) return [];
+  const cols = new Map((c.data ?? []).map((x) => [x.id, x])), of = new Map((l.data ?? []).map((x) => [x.experience_id, cols.get(x.collection_id)]));
+  return (e.data ?? []).filter((x) => !x.archived_at).map((x) => {
+    const page = snap.pages.find((p) => p.title.trim() === x.title.trim()), col = of.get(x.id);
+    return { id: x.id, title: x.title, happenedOn: x.happened_on, collection: col?.name ?? null, collectionDescription: col?.description || null, copiedTo: page ? snap.lists.find((li) => li.id === page.listId)?.title ?? null : null };
+  });
+}
+
+/**
+ * A new space holding a copy of an experience as its first page (see lib/lists/fromExperience.ts). The experience is
+ * only read. Photos are copied to new files first; if any copy fails, nothing is saved and the copies are removed.
+ */
+export async function spaceFromExperience(experienceId: string, opts: { title: string; description: string | null; today: string }) {
+  needPages();
+  const [e, m] = await Promise.all([db().from("inner_experiences").select("*").eq("id", experienceId).single(), db().from("inner_modules").select("*").eq("experience_id", experienceId).order("position")]);
+  if (e.error || !e.data || m.error) throw Error("That experience couldn’t be read. Check your connection and try again.");
+  const r = e.data, user = await ownerId(), listId = uuid(), stamp = now();
+  const exp: ExperienceIn = { id: r.id, title: r.title, happenedOn: r.happened_on, description: r.description, location: r.location, people: r.people, theme: r.theme, tags: r.tags ?? [],
+    photos: Array.isArray(r.photos) ? r.photos as ExperienceIn["photos"] : [], cover: (r.cover ?? null) as ExperienceIn["cover"] };
+  const mods: ModuleIn[] = (m.data ?? []).map((x) => ({ id: x.id, type: x.type, title: x.title, position: x.position, width: x.width as ModuleIn["width"], content: (x.content ?? {}) as Record<string, unknown> }));
+  const plan = planFromExperience(exp, mods, { userId: user, folder: listId, material: (key, name) => material(key) ?? materialByName(name) });
+  const bucket = db().storage.from(boardImageBucket), made: string[] = [];
+  try {
+    for (const c of plan.copies) for (const [from, to] of [[c.from.path, c.to.path], [c.from.thumbnailPath, c.to.thumbnailPath]]) {
+      const { error } = await bucket.copy(from, to); if (error) throw error; made.push(to);
+    }
+  } catch { if (made.length) await bucket.remove(made).catch(() => undefined); throw Error("Its photos couldn’t be copied, so nothing was saved. Please try again."); }
+  const halves = mods.filter((x) => x.width === "half").length;
+  const list: MuseList = { id: listId, title: opts.title.trim().slice(0, 120) || exp.title, description: opts.description, icon: "🌙", accent: "pop", preset: "project", isTemplate: false, pinned: false, archivedAt: null,
+    startDate: null, endDate: null, fields: [], tableView: false, columns: halves * 2 >= mods.length && mods.length > 1 ? 2 : 0, itemGroup: "section", itemSort: "manual", showInDaily: false, showInAgenda: false, aspirationId: null,
+    position: snap.lists.length, createdAt: stamp, updatedAt: stamp };
+  const page: SpacePage = { id: uuid(), listId, parentId: null, title: plan.page.title, icon: plan.page.icon, description: plan.page.description, cover: null, paint: validPaint(plan.page.paint) ?? null, position: 0, createdAt: stamp, updatedAt: stamp };
+  const ids = new Map(plan.sections.map((x) => [x.key, uuid()]));
+  const sections: ListSection[] = plan.sections.map((x, i) => ({ id: ids.get(x.key)!, listId, pageId: page.id, title: x.title, icon: x.icon, accent: x.accent, position: i, collapsed: false }));
+  const pos = new Map<string, number>();
+  const blocks: ListBlock[] = plan.blocks.map((b) => { const sid = b.section ? ids.get(b.section)! : null, k = sid ?? "", n = pos.get(k) ?? 0; pos.set(k, n + 1);
+    return { id: uuid(), listId, pageId: page.id, sectionId: sid, kind: b.kind, position: n, width: b.width, data: b.data as BlockData, createdAt: stamp, updatedAt: stamp }; });
+  await insertBundle({ list, sections, items: [], blocks, pages: [page] });
+  return { listId, pageId: page.id };
 }
