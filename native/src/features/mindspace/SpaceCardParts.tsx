@@ -63,7 +63,7 @@ export function CardPartsEditor({parts,accent,onChange}:{parts:CardPart[];accent
     {k?<Pressable accessibilityRole="button" accessibilityLabel={p.width==='half'?'Half width':'Full width'} onPress={()=>set(p.id,x=>({...x,width:x.width==='half'?undefined:'half'}))} style={{minWidth:40,minHeight:28,paddingHorizontal:8,borderRadius:999,borderWidth:1,borderColor:p.width==='half'?c.selectedBorder:c.border,alignItems:'center',justifyContent:'center'}}><Text style={{fontFamily:fonts.uiSemibold,fontSize:11.5,color:p.width==='half'?c.text:c.muted}}>{p.width==='half'?'½':'Full'}</Text></Pressable>:null}
     {mini('arrow','Move up',()=>move(p.id,-1),-90,i===0)}{mini('arrow','Move down',()=>move(p.id,1),90,i===parts.length-1)}{mini('trash',`Remove ${p.title||'this part'}`,()=>onChange(ps=>ps.filter(x=>x.id!==p.id)))}
    </View>
-   {p.kind==='text'?<NoteDocument document={p.doc??{type:'doc',content:[{type:'paragraph'}]}} onChange={doc=>set(p.id,x=>x.kind==='text'?{...x,doc}:x)}/>
+   {p.kind==='text'?<NoteDocument rich document={p.doc??{type:'doc',content:[{type:'paragraph'}]}} onChange={doc=>set(p.id,x=>x.kind==='text'?{...x,doc}:x)}/>
     :p.kind==='table'?<TableEditor columns={p.columns} rows={p.rows} onChange={fn=>set(p.id,x=>x.kind==='table'?{...x,...fn(x)}:x)}/>
     :p.kind==='checklist'?<ChecklistEditor part={p} accent={accent} onChange={fn=>set(p.id,x=>x.kind==='checklist'?fn(x):x)}/>
     :p.kind==='gallery'?<GalleryEditor part={p} onChange={fn=>set(p.id,x=>x.kind==='gallery'?fn(x):x)}/>
