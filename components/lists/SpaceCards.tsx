@@ -8,15 +8,16 @@ import { lookAttrs } from "./cardLook";
 import { MusePaintPicker, paintSwatchStyle } from "../MusePaintPicker";
 import { useSpacePalette } from "./useSpacePalette";
 import { fieldRoles, roleOf, templateFields, type FieldRole } from "@/lib/lists/blocks";
-import { BLOCK_LIMITS, PREVIEW_MAX, applyLookPreset, lookPresets, placeBlocks, type CardLook, cardDisplays, cardIsEmpty, previewFields, type CardDisplay, clock, dayLabel, fieldValue, money, nextDay, nightsBetween, placeholderFor, presetOf, safeHref, siteName, type CardData, type CardField, type CardFieldType, type CardPreset } from "@/lib/lists/blocks";
+import { BLOCK_LIMITS, PREVIEW_MAX, applyLookPreset, lookPresets, placeBlocks, type CardLook, cardDisplays, cardIsEmpty, previewFields, type CardDisplay, clock, dayLabel, fieldValue, money, nextDay, nightsBetween, placeholderFor, presetOf, safeHref, siteName, type CardData, type CardField, type CardFieldType, type CardPart, type CardPreset } from "@/lib/lists/blocks";
 import { SpaceImg, usePhotoUpload } from "./SpaceMedia";
 import { isCostField, isPrivateField } from "@/lib/lists/share";
 import { CardIcon, IconChooser } from "./CardIcon";
+import { AspirationInput } from "./SpaceCollection";
 export { CardIcon };
 
 const fieldTypes: { id: CardFieldType; label: string }[] = [{ id: "text", label: "Text" }, { id: "longtext", label: "Long text" }, { id: "date", label: "Date" }, { id: "time", label: "Time" },
   { id: "number", label: "Number" }, { id: "money", label: "Amount" }, { id: "url", label: "Link" }, { id: "choice", label: "Status" }, { id: "checkbox", label: "Checkbox" },
-  { id: "rating", label: "Rating" }, { id: "tags", label: "Tags" }, { id: "location", label: "Location" }, { id: "phone", label: "Phone" }, { id: "email", label: "Email" }];
+  { id: "rating", label: "Rating" }, { id: "tags", label: "Tags" }, { id: "location", label: "Location" }, { id: "phone", label: "Phone" }, { id: "email", label: "Email" }, { id: "aspiration", label: "Life Atlas link" }];
 /** Tags are stored as one comma-separated value, so older apps still read them as text. */
 export const tagsOf = (v: string) => v.split(",").map((t) => t.trim()).filter(Boolean);
 /** A status or tag chip in the colour the person gave it (or the theme's status colours). */
@@ -38,6 +39,7 @@ function Value({ f, plain }: { f: CardField; /** Inside a button: no nested link
   if (f.type === "tags") return <span className="muse-space-tags">{tagsOf(v).map((t) => <Chip key={t} f={f} value={t} />)}</span>;
   if (f.type === "rating") { const n = Math.max(0, Math.min(5, Math.round(Number(v) || 0))); return <span className="muse-space-rating" aria-label={`${n} of 5`}>{"★".repeat(n)}<i>{"★".repeat(5 - n)}</i></span>; }
   if (f.type === "location") return plain ? <>{v}</> : <span className="muse-space-location">{v} <a href={mapsHref(v)} target="_blank" rel="noopener noreferrer">Open in Maps <MuseIcon name="arrow" size={10} /></a></span>;
+  if (f.type === "aspiration") return plain || !f.ref ? <>{v}</> : <a href={`/envision?open=${f.ref}`}><MuseIcon name="compass" size={11} /> {v}</a>;
   if (f.type === "phone") return plain ? <>{v}</> : <a href={`tel:${v.replace(/[^\d+]/g, "")}`}>{v}</a>;
   if (f.type === "email") return plain || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v) ? <>{v}</> : <a href={`mailto:${v}`}>{v}</a>;
   return <>{v}</>;
@@ -49,13 +51,14 @@ function Value({ f, plain }: { f: CardField; /** Inside a button: no nested link
  * Display (Nov 26): a full card; a collapsible card (header + preview fields; the header expands it); or a compact row
  * (one line that opens into the full card). All three are the same record; nothing is lost switching between them.
  */
-export function SpaceCard({ blockId, data, editing, number, spaceStyle, onSave, onEditing }: { blockId: string; data: CardData; editing: boolean; /** Places are numbered in order. */ number?: number; /** The space's colours, for the builder's live preview (it opens over the page). */ spaceStyle?: CSSProperties; onSave: (d: CardData) => unknown; onEditing: (v: boolean) => void }) {
+export function SpaceCard({ blockId, data, editing, number, live, spaceStyle, onSave, onEditing }: { blockId: string; data: CardData; editing: boolean; /** On the owner's page: its checklists tick and its side-by-side lists type in place. */ live?: boolean; /** Places are numbered in order. */ number?: number; /** The space's colours, for the builder's live preview (it opens over the page). */ spaceStyle?: CSSProperties; onSave: (d: CardData) => unknown; onEditing: (v: boolean) => void }) {
   if (editing) return <><SpaceCard blockId={blockId} data={data} editing={false} number={number} onSave={onSave} onEditing={() => undefined} /><CardEditor blockId={blockId} data={data} spaceStyle={spaceStyle} onSave={onSave} onDone={() => onEditing(false)} /></>;
-  return <CardView blockId={blockId} data={data} number={number} onEditing={onEditing} />;
+  return <CardView blockId={blockId} data={data} number={number} onEditing={onEditing} onParts={live ? (update) => onSave({ ...data, parts: update(data.parts ?? []) }) : undefined} />;
 }
-function CardView({ data, number, onEditing }: { blockId: string; data: CardData; number?: number; onEditing: (v: boolean) => void }) {
+type OnParts = (update: (parts: CardPart[]) => CardPart[]) => void;
+function CardView({ data, number, onEditing, onParts }: { blockId: string; data: CardData; number?: number; onEditing: (v: boolean) => void; onParts?: OnParts }) {
   const [open, setOpen] = useState(false);
-  const p = presetOf(data.preset), icon = data.icon ?? p.icon, kicker = data.template?.name || p.label;
+  const p = presetOf(data.preset), icon = data.icon ?? p.icon, kicker = data.template?.name || (p.label === "Custom card" && data.title ? "" : p.label);
   if (cardIsEmpty(data)) return <button type="button" className="muse-space-card-ghost" onClick={() => onEditing(true)} data-shape={p.shape}>
     <CardIcon icon={icon === "none" ? p.icon : icon} tone={p.tone} size="md" /><span><strong>Add {data.template ? data.template.name : p.add.toLowerCase()} details</strong><small>{data.template ? "From your template" : p.detail}</small></span><MuseIcon name="plus" size={16} />
   </button>;
@@ -64,7 +67,7 @@ function CardView({ data, number, onEditing }: { blockId: string; data: CardData
   const hasMore = !!data.image || !!data.parts?.length || data.fields.some((f) => f.value.trim() && !shown.has(f.id) && !(shown.has("route") && (f.id === "from" || f.id === "to")));
   const mode = data.display ?? "card", toggle = mode === "card" ? undefined : { open, onToggle: hasMore ? () => setOpen((v) => !v) : undefined };
   if (mode === "row" && !open) return <CompactRow data={data} icon={icon} kicker={kicker} onOpen={hasMore ? () => setOpen(true) : undefined} />;
-  return <FullCard data={data} number={number} icon={icon} kicker={kicker} toggle={toggle} onEditing={onEditing} />;
+  return <FullCard data={data} number={number} icon={icon} kicker={kicker} toggle={toggle} onEditing={onEditing} onParts={onParts} />;
 }
 
 /** Preview values in one line, joined by dots (labels stay available on hover). */
@@ -92,7 +95,7 @@ function CompactRow({ data, icon, kicker, onOpen }: { data: CardData; icon: stri
     : <div className="muse-space-card-row" {...lookAttrs(data)}>{inner}</div>;
 }
 
-function FullCard({ data, number, icon, kicker, toggle, onEditing }: { data: CardData; number?: number; icon: string; kicker: string; toggle?: { open: boolean; onToggle?: () => void }; onEditing: (v: boolean) => void }) {
+function FullCard({ data, number, icon, kicker, toggle, onEditing, onParts }: { onParts?: OnParts; data: CardData; number?: number; icon: string; kicker: string; toggle?: { open: boolean; onToggle?: () => void }; onEditing: (v: boolean) => void }) {
   const p = presetOf(data.preset), collapsed = !!toggle && !toggle.open;
   // The header field (right of the title) is shown once, there; the card body skips it.
   const v = (id: string) => id === data.aside ? "" : fieldValue(data, id), used = new Set<string>(data.aside ? [data.aside] : []);
@@ -143,7 +146,7 @@ function FullCard({ data, number, icon, kicker, toggle, onEditing }: { data: Car
   const waiting = !body && !rest.length && !notes.length && !data.image && !data.parts?.length ? data.fields.filter((f) => !f.value.trim()).slice(0, 4) : [];
   const head = <>
     {!data.image && number !== undefined ? <span className="muse-space-pin" data-inline><b>{number}</b></span> : data.head !== "plain" && <CardIcon icon={icon} tone={p.tone} />}
-    <span className="muse-space-card-titles">{(data.head !== "large" || !data.title) && <small>{kicker}</small>}{data.title && <strong>{data.title}</strong>}</span>
+    <span className="muse-space-card-titles">{kicker && (data.head !== "large" || !data.title) && <small>{kicker}</small>}{data.title && <strong>{data.title}</strong>}</span>
     <Aside data={data} />
     {costField && <span className="muse-space-cost">{money(costField.value)}</span>}
     {toggle?.onToggle && <span className="muse-space-chev" data-open={toggle.open || undefined} aria-hidden="true"><MuseIcon name="chevron" size={14} /></span>}
@@ -163,7 +166,7 @@ function FullCard({ data, number, icon, kicker, toggle, onEditing }: { data: Car
           {rest.length > 0 && (laidOut ? <dl className="muse-space-details" data-layout>{cells.map((f) => <div key={f.id} data-span={f.span}><dt>{f.label}</dt><dd><Value f={f} /></dd></div>)}</dl>
             : <dl className="muse-space-details">{rest.map((f) => <div key={f.id}><dt>{f.label}</dt><dd><Value f={f} /></dd></div>)}</dl>)}
           {notes.map((f) => <div key={f.id} className="muse-space-card-notes"><small>{f.label}</small><p>{f.value}</p></div>)}
-          {data.parts?.length ? <CardPartsView parts={data.parts} /> : null}
+          {data.parts?.length ? <CardPartsView parts={data.parts} onParts={onParts} /> : null}
         </div>}
     </div>
   </div>;
@@ -307,6 +310,7 @@ export function FieldsEditor<F extends EditField>({ idBase, preset, fields, prev
       {withValues && (f.type === "longtext" ? <textarea rows={2} value={f.value ?? ""} maxLength={BLOCK_LIMITS.longValue} placeholder={placeholderFor(preset, f.id)} aria-label={f.label} onChange={(e) => set(f.id, { value: e.target.value })} />
         : f.type === "checkbox" ? <label className="muse-check-row"><input type="checkbox" checked={f.value === "true"} onChange={(e) => set(f.id, { value: e.target.checked ? "true" : "" })} />{f.label}</label>
         : f.type === "rating" ? <span className="muse-space-rating-input" role="radiogroup" aria-label={f.label}>{[1, 2, 3, 4, 5].map((n) => <button key={n} type="button" role="radio" aria-checked={Number(f.value) === n} aria-label={`${n} of 5`} data-on={Number(f.value) >= n || undefined} onClick={() => set(f.id, { value: Number(f.value) === n ? "" : String(n) })}>★</button>)}</span>
+        : f.type === "aspiration" ? <AspirationInput value={f.value ?? ""} linked={(f as CardField).ref} label={f.label} onSave={(value, ref) => set(f.id, { value, ref } as Partial<EditField>)} />
         : f.type === "tags" ? <TagsInput f={f} onChange={(value) => set(f.id, { value })} />
         : <input type={f.type === "date" ? "date" : f.type === "time" ? "time" : f.type === "number" ? "number" : f.type === "url" ? "url" : f.type === "phone" ? "tel" : f.type === "email" ? "email" : "text"} inputMode={f.type === "money" ? "decimal" : undefined}
           list={f.type === "choice" ? `${idBase}-${f.id}-options` : undefined} value={f.value ?? ""} maxLength={BLOCK_LIMITS.fieldValue} placeholder={placeholderFor(preset, f.id) ?? (f.type === "money" ? "0.00" : f.type === "url" ? "https://…" : "")} aria-label={f.label}

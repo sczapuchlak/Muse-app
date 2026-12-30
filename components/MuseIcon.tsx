@@ -54,6 +54,10 @@ const paths = {
   television: <><rect x="3" y="6" width="18" height="13" rx="2"/><path d="m8 2 4 4 4-4M9 22h6"/></>,
   gamepad: <><path d="M7 8h10a5 5 0 0 1 4.7 3.3l1.1 5.1a2 2 0 0 1-3.1 2.1L16 16H8l-3.7 2.5a2 2 0 0 1-3.1-2.1l1.1-5.1A5 5 0 0 1 7 8Z"/><path d="M7 11v5M4.5 13.5h5M16 12h.01M19 14h.01"/></>,
   appearance: <><circle cx="12" cy="12" r="9" /><path d="M12 3a9 9 0 0 1 0 18Z" /></>,
+  // How a collection shows: tiles, rows, or small dense tiles.
+  grid: <><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></>,
+  rows: <path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />,
+  dense: <path d="M5 5h.01M12 5h.01M19 5h.01M5 12h.01M12 12h.01M19 12h.01M5 19h.01M12 19h.01M19 19h.01" strokeWidth={3.2} />,
   settings: <><path d="M4 7h16M4 17h16" /><circle cx="9" cy="7" r="3" /><circle cx="15" cy="17" r="3" /></>,
   more: <><circle cx="5" cy="12" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /></>,
   chevron: <path d="m6 9 6 6 6-6" />,

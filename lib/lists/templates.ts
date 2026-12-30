@@ -9,6 +9,7 @@
 import type { ListItem, ListSection, SpacePage } from "./model";
 import { imagesOfBlock, normalizeData, type BlockData, type CardData, type CardPart, type ListBlock, type SpaceImage } from "./blocks";
 import { blockOfItem } from "./areas";
+import { rekey, withoutRows } from "./collections";
 
 export type TemplateKind = "section" | "page";
 /** Page-relative content: `pageId` is a page inside the snapshot, or null for the template's own top (section templates). */
@@ -29,8 +30,8 @@ export function blankData(b: Pick<ListBlock, "kind" | "data">): BlockData {
   const d = structuredClone(b.data) as BlockData & Record<string, unknown>;
   if (b.kind === "card") {
     const c = d as CardData;
-    return { ...c, title: "", image: undefined, fields: c.fields.map((f) => ({ ...f, value: "" })),
-      ...(c.parts ? { parts: c.parts.map((x): CardPart => x.kind === "table" ? { ...x, rows: x.rows.map((r) => ({ ...r, cells: {} })) } : x.kind === "checklist" ? { ...x, items: x.items.map((i) => ({ ...i, done: false })) } : x.kind === "gallery" ? { ...x, images: [] } : { ...x, doc: undefined }) } : {}) };
+    return { ...c, title: "", image: undefined, fields: c.fields.map(({ ref: _ref, ...f }) => { void _ref; return { ...f, value: "" }; }),
+      ...(c.parts ? { parts: c.parts.map((x): CardPart => x.kind === "table" ? { ...x, rows: x.rows.map((r) => ({ ...r, cells: {} })) } : x.kind === "checklist" ? { ...x, items: x.items.map((i) => ({ ...i, done: false })) } : x.kind === "gallery" ? { ...x, images: [] } : x.kind === "compare" ? { ...x, columns: x.columns.map((k) => ({ ...k, items: [] })) } : x.kind === "text" ? { ...x, doc: undefined } : x) } : {}) };
   }
   if (b.kind === "note") return { title: (d as { title?: string }).title, text: "" } as BlockData;
   if (b.kind === "images") return { title: (d as { title?: string }).title, images: [] } as BlockData;
@@ -75,7 +76,7 @@ export function capture(src: Source, kind: TemplateKind, id: string, filled: boo
   const secIds = new Set(sections.map((x) => x.id)), pageIds = new Set(pages.map((p) => p.id));
   const on = (x: { sectionId: string | null; pageId?: string | null; listId: string }) => x.sectionId ? secIds.has(x.sectionId) : kind === "page" && pageIds.has(x.pageId ?? "");
   const taken = src.blocks.filter((b) => !b.virtual && on(b));
-  const blocks = standalone(taken, src.blocks).map((b) => ({ ...b, ...(kind === "section" ? { pageId: null } : {}), data: filled ? structuredClone(b.data) : blankData(b) }));
+  const blocks = (filled ? standalone(taken, src.blocks) : withoutRows(standalone(taken, src.blocks))).map((b) => ({ ...b, ...(kind === "section" ? { pageId: null } : {}), data: filled ? structuredClone(b.data) : blankData(b) }));
   const blockIds = new Set(blocks.map((b) => b.id));
   const items = !filled ? [] : src.items.filter(on).map((i) => {
     const shown = blockOfItem(i, src.blocks.filter((b) => b.listId === i.listId));
@@ -108,12 +109,12 @@ export function instantiate(t: Pick<SpaceTemplate, "kind" | "name" | "payload">,
   const sections: ListSection[] = p.sections.map((x, k) => ({ ...x, id: secIds.get(x.id)!, listId: at.listId, pageId: pageFor(x.pageId),
     ...(t.kind === "section" ? { title: (at.title?.trim() || x.title).slice(0, 80), position: at.position + k } : {}) }));
   const sectionPage = new Map(sections.map((x) => [x.id, x.pageId ?? null]));
-  const blocks: ListBlock[] = p.blocks.flatMap((b) => {
+  const blocks: ListBlock[] = rekey(p.blocks.flatMap((b) => {
     const sourceId = b.sourceId ? blockIds.get(b.sourceId) : undefined;
     if (b.kind === "mirror" && !sourceId) return [];
     const sectionId = b.sectionId ? secIds.get(b.sectionId) ?? null : null;
     return [{ ...b, id: blockIds.get(b.id)!, listId: at.listId, sectionId, pageId: sectionId ? sectionPage.get(sectionId) ?? null : pageFor(b.pageId), ...(sourceId ? { sourceId } : { sourceId: undefined }), data: structuredClone(b.data), virtual: undefined, createdAt: stamp, updatedAt: stamp }];
-  });
+  }), { pages: pageIds, sameSpace: false, keepLinks: false, id });
   const items: ListItem[] = p.items.map((i) => {
     const sectionId = i.sectionId ? secIds.get(i.sectionId) ?? null : null;
     return { ...scrubItem(i), id: id(), listId: at.listId, sectionId, pageId: sectionId ? sectionPage.get(sectionId) ?? null : pageFor(i.pageId), blockId: i.blockId ? blockIds.get(i.blockId) ?? null : null,

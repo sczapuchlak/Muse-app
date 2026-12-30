@@ -62,6 +62,10 @@ export function Aspirations(){
  const setLens=(l:Lens)=>{setLensState(l);setQuarter(null);keptLens=l;};
  const [insights,setInsights]=useState<HTMLElement|null>(null);
 
+ // `?year=2027` (from a Space) opens the Atlas on that year, once.
+ const askedYear=Number(useSearchParams()?.get('year')??0),openedYear=useRef(0);
+ useEffect(()=>{if(!lens||!Number.isInteger(askedYear)||askedYear<1900||askedYear>2200||openedYear.current===askedYear)return;openedYear.current=askedYear;const t=window.setTimeout(()=>{keptLens={kind:'year',year:askedYear};setLensState(keptLens);setQuarter(null);},0);return ()=>window.clearTimeout(t);},[askedYear,lens]);
+
  // #117: `?open=<id>` (from Intentions and other modules) opens that aspiration once, when it's loaded.
  const requestedOpen=useSearchParams()?.get('open')??null,openedRequest=useRef<string|null>(null);
  useEffect(()=>{if(!requestedOpen||openedRequest.current===requestedOpen||!aspirations.some(a=>a.id===requestedOpen))return;openedRequest.current=requestedOpen;const t=window.setTimeout(()=>setOpenId(requestedOpen),0);return ()=>window.clearTimeout(t);},[requestedOpen,aspirations]);

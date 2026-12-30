@@ -9,6 +9,7 @@ import { AppearanceEditor, AsideChoice, CardLook, FieldsEditor } from "./SpaceCa
 import { openCardLibrary } from "./CardLibrary";
 import { starters } from "@/lib/lists/starters";
 import { CardFinder, widgetKinds } from "./SpaceWidgets";
+import { newCollection } from "./SpaceCollection";
 
 type Tone = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 export type AddChoice = { kind: BlockKind; data: BlockData; width: BlockWidth; /** A mirror's original card. */ sourceId?: string };
@@ -63,8 +64,8 @@ export function ContentPicker({ onPick, onManage }: { onPick: (c: AddChoice) => 
   return <div className="muse-space-palette" data-view="main">
     <p className="editor-label">Write &amp; collect</p>
     <div className="muse-space-palette-grid">{basics.map((b) => <button key={b.id} type="button" onClick={() => onPick(b.make())}><MuseMark icon={b.icon} tone={b.tone} size="sm" /><span><b>{b.label}</b><small>{b.detail}</small></span></button>)}</div>
-    <p className="editor-label">Widgets <small>Read the cards on this page</small></p>
-    <div className="muse-space-palette-grid">{widgetKinds.map((w) => <button key={w.type} type="button" onClick={() => onPick({ kind: "widget", data: { type: w.type }, width: w.type === "budget" || w.type === "countdown" ? "half" : "full" })}><MuseMark icon={w.icon as MuseMarkIcon} tone={w.tone as Tone} size="sm" /><span><b>{w.label}</b><small>{w.detail}</small></span></button>)}
+    <p className="editor-label">Widgets <small>Collections, boards and live views</small></p>
+    <div className="muse-space-palette-grid">{widgetKinds.map((w) => <button key={w.type} type="button" onClick={() => onPick({ kind: "widget", data: w.type === "collection" ? newCollection() : w.type === "connect" ? { type: w.type, ref: { kind: "vision-board" } } : { type: w.type }, width: w.type === "budget" || w.type === "countdown" || w.type === "connect" ? "half" : "full" })}><MuseMark icon={w.icon as MuseMarkIcon} tone={w.tone as Tone} size="sm" /><span><b>{w.label}</b><small>{w.detail}</small></span></button>)}
       <button type="button" onClick={() => setView("mirror")}><MuseMark icon="link" tone={4} size="sm" /><span><b>Mirror a card</b><small>Show a card from anywhere</small></span></button></div>
     <p className="editor-label">Information cards</p>
     <div className="muse-space-card-actions">
