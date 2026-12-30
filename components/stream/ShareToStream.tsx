@@ -4,6 +4,7 @@ import {useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import type {StreamCategory,StreamSourceKind} from '@/lib/stream/model';
 import {MuseIcon} from '../MuseIcon';
+import {isHidden} from '@/lib/module-visibility';
 import {StreamEnvContext} from './StreamContext';
 import {StreamComposer} from './StreamComposer';
 import {useStreamEnvironment} from './Stream';
@@ -21,7 +22,10 @@ function ShareDialogBody({kind,id,category,onDone}:{kind:StreamSourceKind;id:str
  * Optional "Share to Stream" for a record that is already saved privately. Opens the composer over the current page,
  * so the person never loses their place; nothing is shared until they choose details, audience, preview and publish.
  */
-export function ShareToStream({kind,id,category,label='Share to Stream',className='muse-button muse-edge'}:{kind:StreamSourceKind;id:string;category?:StreamCategory;label?:string;className?:string}){
+type ShareProps={kind:StreamSourceKind;id:string;category?:StreamCategory;label?:string;className?:string};
+/** While Stream is hidden (lib/module-visibility), no module offers to share into it. */
+export function ShareToStream(props:ShareProps){return isHidden('stream')?null:<ShareToStreamButton {...props}/>;}
+function ShareToStreamButton({kind,id,category,label='Share to Stream',className='muse-button muse-edge'}:ShareProps){
  const dialog=useRef<HTMLDialogElement>(null);const [open,setOpen]=useState(false);const [notice,setNotice]=useState('');
  // The dialog lives at the page root, so a share opened from inside another dialog (book details, a ritual editor…)
  // is centred and never inherits that dialog's form styles.
