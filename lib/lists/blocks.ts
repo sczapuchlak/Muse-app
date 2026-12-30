@@ -45,7 +45,7 @@ export const lookPresets = ["minimal", "callout", "outline", "gradient", "editor
 export type LookPreset = typeof lookPresets[number];
 export type CardData = { preset: CardPreset; title: string; fields: CardField[]; image?: SpaceImage; icon?: string; display?: CardDisplay; preview?: string[]; /** A field shown on the right of the header (date, time, price…). */ aside?: string; look?: CardLook; template?: { id: string; name: string } };
 /** A reusable card structure the person saved (Spaces → My templates): field definitions without values. */
-export type CardTemplate = { id: string; name: string; preset: CardPreset; icon: string | null; fields: Omit<CardField, "value">[]; display: CardDisplay; preview: string[]; aside: string | null; look: CardLook | null; position: number; createdAt: string; updatedAt: string };
+export type CardTemplate = { id: string; name: string; preset: CardPreset; icon: string | null; fields: Omit<CardField, "value">[]; display: CardDisplay; preview: string[]; aside: string | null; look: CardLook | null; position: number; createdAt: string; updatedAt: string; /** Display settings newer than this version, saved back untouched. */ extra?: Record<string, unknown> };
 /** Icons a card or card template can wear (the one gradient-tile style). */
 export const cardIcons = ["info", "home", "key", "plane", "compass", "map-pin", "calendar", "shopping", "gift", "columns", "utensils", "gem", "heart", "sparkle", "checklist", "quill", "camera", "palette", "wallet", "receipt", "music", "film", "leaf", "briefcase"] as const;
 export type BlockData = ChecklistData | NoteData | ImagesData | LinkData | HeadingData | CardData;
@@ -119,10 +119,12 @@ export function normalizeData(kind: BlockKind, raw: unknown): BlockData {
   const d = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
   const str = (v: unknown, max: number) => typeof v === "string" ? v.slice(0, max) : "";
   const img = (v: unknown): SpaceImage | undefined => { const o = v as SpaceImage; return o && typeof o === "object" && typeof o.path === "string" && typeof o.thumbnailPath === "string" ? o : undefined; };
+  // Forward compatible (Spaces 2.0): a tile's own icon and header style are kept as they are; this version doesn't show them yet.
+  const head = { ...("icon" in d ? { icon: d.icon } : {}), ...("head" in d ? { head: d.head } : {}) };
   switch (kind) {
-    case "checklist": return { title: str(d.title, BLOCK_LIMITS.title) || undefined };
-    case "note": return { title: str(d.title, BLOCK_LIMITS.title) || undefined, doc: d.doc && typeof d.doc === "object" && (d.doc as JSONContent).type === "doc" ? d.doc as JSONContent : undefined, text: str(d.text, 20000) };
-    case "images": return { title: str(d.title, BLOCK_LIMITS.title) || undefined, images: Array.isArray(d.images) ? d.images.map(img).filter((x): x is SpaceImage => !!x).slice(0, BLOCK_LIMITS.images) : [] };
+    case "checklist": return { ...head, title: str(d.title, BLOCK_LIMITS.title) || undefined };
+    case "note": return { ...head, title: str(d.title, BLOCK_LIMITS.title) || undefined, doc: d.doc && typeof d.doc === "object" && (d.doc as JSONContent).type === "doc" ? d.doc as JSONContent : undefined, text: str(d.text, 20000) };
+    case "images": return { ...head, title: str(d.title, BLOCK_LIMITS.title) || undefined, images: Array.isArray(d.images) ? d.images.map(img).filter((x): x is SpaceImage => !!x).slice(0, BLOCK_LIMITS.images) : [] };
     case "link": return { url: safeHref(str(d.url, BLOCK_LIMITS.url)) ?? "", title: str(d.title, BLOCK_LIMITS.title) || undefined, note: str(d.note, BLOCK_LIMITS.longValue) || undefined, image: img(d.image) };
     case "heading": return { text: str(d.text, BLOCK_LIMITS.heading), style: d.style === "text" || d.style === "divider" ? d.style : "title" };
     case "card": {
@@ -228,7 +230,7 @@ export function imagesOfBlock(b: ListBlock): SpaceImage[] {
 
 /** A Muse icon name, an emoji (up to a few characters), or "none". */
 export function validIcon(v: unknown): v is string {
-  return typeof v === "string" && ((cardIcons as readonly string[]).includes(v) || v === "none" || (v.length <= 16 && /\p{Extended_Pictographic}/u.test(v) && !/[<>"'`]/.test(v)));
+  return typeof v === "string" && ((cardIcons as readonly string[]).includes(v) || v === "none" || /^art:[a-z0-9-]{0,60}:[a-z0-9-]{0,40}$/.test(v) || (v.length <= 16 && /\p{Extended_Pictographic}/u.test(v) && !/[<>"'`]/.test(v)));
 }
 const hex = (v: unknown): v is `#${string}` => typeof v === "string" && /^#[\da-f]{6}$/i.test(v);
 /** A paint from the shared picker: a theme accent or #hex, or a 2–3 stop gradient. Anything else is dropped. */
@@ -282,7 +284,9 @@ export function templateFields(card: CardData) {
 export function templateFromRow(r: Record<string, unknown>): CardTemplate {
   const card = normalizeData("card", { preset: r.preset, title: "", fields: Array.isArray(r.fields) ? (r.fields as object[]).map((f) => ({ ...f, value: "" })) : [], icon: r.icon ?? undefined,
     display: (r.display as { mode?: string })?.mode, preview: (r.display as { preview?: string[] })?.preview, aside: (r.display as { aside?: string })?.aside, look: (r.display as { look?: unknown })?.look }) as CardData;
-  return { id: String(r.id), name: String(r.name ?? "Card"), preset: card.preset, icon: card.icon ?? null, fields: card.fields.map((f) => ({ id: f.id, label: f.label, type: f.type, ...(f.options ? { options: f.options } : {}), ...(f.width ? { width: f.width } : {}) })), display: card.display ?? "card", preview: card.preview ?? [], aside: card.aside ?? null, look: card.look ?? null,
+  // Starting body parts and anything newer in a template are carried along, so renaming or reordering it here keeps them.
+  const known = new Set(["mode", "preview", "aside", "look"]), extra = Object.fromEntries(Object.entries((r.display ?? {}) as object).filter(([k]) => !known.has(k)));
+  return { id: String(r.id), name: String(r.name ?? "Card"), preset: card.preset, icon: card.icon ?? null, fields: card.fields.map((f) => { const def: Partial<CardField> = { ...f }; delete def.value; return def as Omit<CardField, "value">; }), display: card.display ?? "card", preview: card.preview ?? [], aside: card.aside ?? null, look: card.look ?? null, ...(Object.keys(extra).length ? { extra } : {}),
     position: Number(r.position ?? 0), createdAt: String(r.created_at ?? ""), updatedAt: String(r.updated_at ?? "") };
 }
 

@@ -1,3 +1,4 @@
+import { MaterialArt } from '@native/features/envision/compass/stories/MaterialArt';
 import React, { createContext, useContext, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View, type StyleProp, type TextStyle } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -59,6 +60,8 @@ export function LookFrame({ look, radius = 16, style, children }: { look?: CardL
 }
 /** The card's tile: the preset glyph on its gradient, or on the look's own "Emoji tile" paint. */
 export function LookTile({ icon, tone, size, look }: { icon: string; tone: number; size: number; look?: CardLook }) {
+  // An illustration from the website's icon chooser: art:<material>:<category>.
+  if (icon.startsWith('art:')) { const [, key, category] = icon.split(':'); return <MaterialArt refKey={key || undefined} category={category || undefined} size={Math.round(size * 0.76)} tile={size} radius={size * 0.32} />; }
   if (!look?.iconBg) return <IconTile name={icon} tone={tone as MuseTone} size={size} />;
   return <View style={{ width: size, height: size, borderRadius: size * 0.32, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}><PaintLayer paint={look.iconBg} radius={size * 0.32} /><Icon name={icon} glyph size={Math.round(size * 0.55)} color="#ffffff" strokeWidth={2} /></View>;
 }
@@ -135,7 +138,7 @@ export function TemplateChoices({ onPick, onManage }: { onPick: (card: CardData)
       </View>
       {mine.length ? mine.map((t) => { const p = presetOf(t.preset); return (
         <Pressable key={t.id} accessibilityRole="button" accessibilityLabel={`Add a ${t.name} card`} onPress={() => { tap(); onPick(cardFromTemplate(t)); }} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: 14, borderWidth: 1, borderColor: c.border, backgroundColor: pressed ? c.surfaceSubtle : c.surfaceRaised })}>
-          <IconTile name={t.icon && t.icon !== 'none' ? t.icon : p.icon} tone={p.tone as MuseTone} size={30} />
+          <LookTile icon={t.icon && t.icon !== 'none' ? t.icon : p.icon} tone={p.tone} size={30} />
           <View style={{ flex: 1 }}><Text style={{ fontFamily: fonts.uiSemibold, fontSize: 15, color: c.text }}>{t.name}</Text><Text style={{ fontFamily: fonts.ui, fontSize: 12, color: c.muted }}>{t.fields.length} field{t.fields.length === 1 ? '' : 's'}</Text></View>
         </Pressable>
       ); }) : <Text style={{ fontFamily: fonts.ui, fontSize: 13, color: c.muted }}>No card templates yet. Build a card your way, then choose Save as card template in its editor. It appears here, in every space.</Text>}
@@ -181,7 +184,7 @@ export function TemplateManager({ visible, onClose }: { visible: boolean; onClos
         {mine.map((t, i) => { const p = presetOf(t.preset); return (
           <View key={t.id} style={{ gap: 8, paddingTop: 10, borderTopWidth: i ? 1 : 0, borderColor: c.divider }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-              <IconTile name={t.icon && t.icon !== 'none' ? t.icon : p.icon} tone={p.tone as MuseTone} size={28} />
+              <LookTile icon={t.icon && t.icon !== 'none' ? t.icon : p.icon} tone={p.tone} size={28} />
               <View style={{ flex: 1 }}><Text style={{ fontFamily: fonts.uiSemibold, fontSize: 15, color: c.text }}>{t.name}</Text><Text style={{ fontFamily: fonts.ui, fontSize: 12, color: c.muted }}>{p.label} · {t.fields.length} field{t.fields.length === 1 ? '' : 's'}</Text></View>
               {confirm === t.id ? <>
                 <Text variant="label" tone="link" onPress={() => setConfirm(null)}>Keep</Text>
