@@ -1,6 +1,6 @@
 "use client";
 import { PieceTemplateShelf } from "./SpacePieceTemplates";
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from "react";
+import { useMemo, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { todayInTimeZone } from "@/lib/dates";
 import { progress, starters, type MuseList } from "@/lib/lists/model";
@@ -22,7 +22,7 @@ import { MuseIcon } from "../MuseIcon";
 import { MuseProgressRing } from "../MuseProgressRing";
 import { MuseModal } from "../MuseModal";
 import { SaveIndicator } from "../SaveIndicator";
-import { copyList, createFolder, createList, deleteFolder, deleteList, listExperiences, moveListToFolder, spaceFromExperience, updateList, useLists, type ExperienceChoice } from "./ListsStore";
+import { copyList, createFolder, createList, deleteFolder, deleteList, moveListToFolder, updateList, useLists } from "./ListsStore";
 import type { SpaceFolder } from "@/lib/lists/model";
 import { effectiveEvents } from "./taskLink";
 import { ListView } from "./ListView";
@@ -220,18 +220,13 @@ function ListCard({ list, stat, today, onOpen }: { list: MuseList; stat: CardSta
 function NewList({ today, onDone }: { today: string; onDone: (id: string | null, focusAdd?: boolean, page?: string | null) => void }) {
   const s = useLists(), [title, setTitle] = useState(""), [pick, setPick] = useState<string>("starter:checklist"), [busy, setBusy] = useState(false), [error, setError] = useState("");
   const userTemplates = s.lists.filter((l) => l.isTemplate && !l.archivedAt);
-  // Spaces 2.0: an Inner Compass experience can start a space (copied in; the experience itself is never changed).
-  const [experiences, setExperiences] = useState<ExperienceChoice[]>([]);
-  useEffect(() => { let live = true; void listExperiences().then((x) => { if (live) setExperiences(x); }).catch(() => undefined); return () => { live = false; }; }, []);
-  const picked = pick.startsWith("experience:") ? experiences.find((x) => `experience:${x.id}` === pick) : undefined;
   async function submit(e: FormEvent) {
     e.preventDefault(); setBusy(true); setError("");
     try {
       const [kind, id] = pick.split(":");
-      if (kind === "experience") { const x = experiences.find((y) => y.id === id)!; const made = await spaceFromExperience(id, { title: title.trim() || x.collection || x.title, description: x.collectionDescription, today }); onDone(made.listId, false, made.pageId); return; }
       if (kind === "template") { const src = userTemplates.find((t) => t.id === id)!; onDone(await copyList(id, { title: title.trim() || src.title, isTemplate: false, today }), true); }
       else { const st = starters.find((x) => x.id === id)!; onDone(await createList({ starterId: id, title: title.trim() || undefined, today }), st.preset === "checklist"); }
-    } catch (err) { setError(err instanceof Error && err.message.length < 160 && /photos|experience/i.test(err.message) ? err.message : "That space didn’t save. Please try again."); } finally { setBusy(false); }
+    } catch { setError("That space didn’t save. Please try again."); } finally { setBusy(false); }
   }
   const option = (value: string, label: string, detail: string, mark: MuseMarkIcon, tone: number, peek?: string) => <label key={value} className="muse-lists-start muse-space-start" data-selected={pick === value || undefined} onDoubleClick={(e) => e.currentTarget.closest("form")?.requestSubmit()}>
     <input type="radio" name="list-start" value={value} checked={pick === value} onChange={() => setPick(value)} />
@@ -244,14 +239,6 @@ function NewList({ today, onDone }: { today: string; onDone: (id: string | null,
       {starters.map((st) => option(`starter:${st.id}`, st.id === "blank" ? "Blank space" : st.title, st.description, st.mark as MuseMarkIcon, st.tone, st.sections.length ? st.sections.map((x) => x.title).slice(0, 5).join(" · ") + (st.sections.length > 5 ? " …" : "") : undefined))}
       {userTemplates.map((t) => option(`template:${t.id}`, t.title, "Your template", "bookmark", 3))}
     </div>
-    {experiences.length > 0 && <>
-      <p className="editor-label">Or copy in an Inner Compass experience</p>
-      <div className="muse-lists-starts muse-space-starts">
-        {experiences.map((x) => option(`experience:${x.id}`, x.title, [x.happenedOn ? new Date(`${x.happenedOn}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }) : null, x.collection].filter(Boolean).join(" · ") || "Experience", "map", 6,
-          x.copiedTo ? `A page with this name is already in ${x.copiedTo}` : "Becomes the first page; the original stays as it is"))}
-      </div>
-      {picked && <p className="small-label">Its sections, cards, notes and photos are copied into a new space{picked.collection ? ` (named “${title.trim() || picked.collection}” unless you change the name above)` : ""}. The experience in Inner Compass doesn’t change.</p>}
-    </>}
     <p className="small-label">Everything can be added, renamed, rearranged or removed afterwards.</p>
     {error && <p className="small-label" role="alert">{error}</p>}
     <div className="muse-lists-modal-actions"><button type="submit" className="muse-button" disabled={busy}>{busy ? "Creating…" : "Create space"}</button><button type="button" className="muse-button button-ghost" onClick={() => onDone(null)}>Cancel</button></div>

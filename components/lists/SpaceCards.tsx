@@ -13,6 +13,8 @@ import { useSpacePalette } from "./useSpacePalette";
 import { fieldRoles, roleOf, templateFields, type FieldRole } from "@/lib/lists/blocks";
 import { BLOCK_LIMITS, PREVIEW_MAX, applyLookPreset, lookPresets, placeBlocks, type CardLook, cardDisplays, cardIcons, cardIsEmpty, previewFields, type CardDisplay, clock, dayLabel, fieldValue, money, nextDay, nightsBetween, placeholderFor, presetOf, safeHref, siteName, type CardData, type CardField, type CardFieldType, type CardPreset } from "@/lib/lists/blocks";
 import { SpaceImg, usePhotoUpload } from "./SpaceMedia";
+import { MaterialArt } from "@/components/envision/compass/stories/MaterialArt";
+import { categoryLooks, materialLooks } from "@/lib/inner-compass/material-art";
 
 type Tone = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 const fieldTypes: { id: CardFieldType; label: string }[] = [{ id: "text", label: "Text" }, { id: "longtext", label: "Long text" }, { id: "date", label: "Date" }, { id: "time", label: "Time" },
@@ -72,6 +74,7 @@ function CardView({ data, number, onEditing }: { blockId: string; data: CardData
 export function CardIcon({ icon, tone, size = "sm" }: { icon: string; tone: number; size?: "sm" | "md" }) {
   if (icon === "none") return null;
   if ((cardIcons as readonly string[]).includes(icon)) return <MuseMark icon={icon as MuseMarkIcon} tone={tone as Tone} size={size} />;
+  if (icon.startsWith("art:")) { const [, key, cat] = icon.split(":"); return <span className="muse-space-emoji" data-size={size} data-art aria-hidden="true"><MaterialArt refKey={key || undefined} category={cat || undefined} size={size === "md" ? 40 : 32} className="muse-space-art" /></span>; }
   return <span className="muse-space-emoji" data-size={size} aria-hidden="true">{icon}</span>;
 }
 /** Preview values in one line, joined by dots (labels stay available on hover). */
@@ -233,6 +236,10 @@ export function CardEditor({ blockId, data, spaceStyle, onSave, onDone }: { bloc
 }
 
 /** The card's icon (a Muse icon, an emoji, or none) and how it displays: full card, collapsible, or compact row. */
+/** Drawn illustrations any card can use as its icon (crystals, herbs, candles, keepsakes…), from Muse's illustration library. */
+const artName = (k: string) => k.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
+const artIcons = [...Object.keys(materialLooks).map((k) => ({ id: `art:${k}:`, label: artName(k) })),
+  ...Object.keys(categoryLooks).filter((c) => c !== "other").map((c) => ({ id: `art::${c}`, label: artName(c) }))];
 export function CardLook({ icon, display, onIcon, onDisplay }: { icon: string; display: CardDisplay; onIcon: (icon: string) => void; onDisplay: (d: CardDisplay) => void }) {
   const [picking, setPicking] = useState(false), [emoji, setEmoji] = useState(false), emojiAnchor = useRef<HTMLButtonElement>(null);
   return <div className="muse-space-look">
@@ -244,7 +251,9 @@ export function CardLook({ icon, display, onIcon, onDisplay }: { icon: string; d
         <button ref={emojiAnchor} type="button" className="muse-button button-ghost muse-space-emoji-pick" aria-label="Use an emoji" onClick={() => setEmoji(true)}>😊 Emoji</button>
         <button type="button" className="text-button" aria-pressed={icon === "none"} onClick={() => onIcon("none")}>No icon</button>
       </span></div>
-    {picking && <div className="muse-space-icon-grid" role="group" aria-label="Icons">{cardIcons.map((i) => <button key={i} type="button" aria-pressed={icon === i} aria-label={i} onClick={() => { onIcon(i); setPicking(false); }}><MuseMark icon={i as MuseMarkIcon} tone={((cardIcons.indexOf(i) % 8) + 1) as Tone} size="sm" /></button>)}</div>}
+    {picking && <div className="muse-space-icon-grid" role="group" aria-label="Icons">{cardIcons.map((i) => <button key={i} type="button" aria-pressed={icon === i} aria-label={i} onClick={() => { onIcon(i); setPicking(false); }}><MuseMark icon={i as MuseMarkIcon} tone={((cardIcons.indexOf(i) % 8) + 1) as Tone} size="sm" /></button>)}
+      <span className="muse-space-icon-grid-label">Illustrations</span>
+      {artIcons.map(({ id, label }) => <button key={id} type="button" aria-pressed={icon === id} aria-label={label} title={label} onClick={() => { onIcon(id); setPicking(false); }}><CardIcon icon={id} tone={3} /></button>)}</div>}
     <EmojiPicker open={emoji} anchorRef={emojiAnchor} onClose={() => setEmoji(false)} onSelect={(e) => { setEmoji(false); if (e) onIcon(e); }} label="Card emoji" />
   </div>;
 }
