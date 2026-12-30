@@ -11,7 +11,8 @@ export const reviewScreens = [
   { id: "daily", label: "Daily Edit", href: "/" },
   { id: "tasks", label: "Tasks", href: "/planner?view=tasks" },
   { id: "week", label: "Week", href: "/planner?view=agenda", agendaView: "week" },
-  { id: "mindspace", label: "Mindspace", href: "/notes" },
+  { id: "mindspace", label: "Sticky Notes", href: "/notes" },
+  { id: "spaces", label: "Spaces", href: "/spaces" },
   { id: "collections", label: "Collections", href: "/collections" },
   { id: "settings", label: "Settings", href: "/settings" },
 ] as const;

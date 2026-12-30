@@ -1672,14 +1672,14 @@ isOneToOne: false
                   ]
                 },"list_blocks": {
                   Row: {
-                    "created_at": string,"data": NonNullable<Json>,"id": string,"kind": string,"list_id": string,"position": number,"section_id": string | null,"updated_at": string,"user_id": string,"width": string
+                    "page_id": string | null,"created_at": string,"data": NonNullable<Json>,"id": string,"kind": string,"list_id": string,"position": number,"section_id": string | null,"updated_at": string,"user_id": string,"width": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"data"?: NonNullable<Json>,"id": string,"kind": string,"list_id": string,"position"?: number,"section_id"?: string | null,"updated_at"?: string,"user_id"?: string,"width"?: string
+                    "page_id"?: string | null,"created_at"?: string,"data"?: NonNullable<Json>,"id": string,"kind": string,"list_id": string,"position"?: number,"section_id"?: string | null,"updated_at"?: string,"user_id"?: string,"width"?: string
                   }
                   Update: {
-                    "created_at"?: string,"data"?: NonNullable<Json>,"id"?: string,"kind"?: string,"list_id"?: string,"position"?: number,"section_id"?: string | null,"updated_at"?: string,"user_id"?: string,"width"?: string
+                    "page_id"?: string | null,"created_at"?: string,"data"?: NonNullable<Json>,"id"?: string,"kind"?: string,"list_id"?: string,"position"?: number,"section_id"?: string | null,"updated_at"?: string,"user_id"?: string,"width"?: string
                   }
                   Relationships: [
                     {
@@ -1738,14 +1738,14 @@ isOneToOne: false
                   ]
                 },"list_items": {
                   Row: {
-                    "block_id": string | null,"completed_at": string | null,"completed_on": string | null,"created_at": string,"due_date": string | null,"field_values": NonNullable<Json>,"id": string,"link_id": string | null,"link_kind": string | null,"list_id": string,"notes": string | null,"position": number,"priority": string | null,"schedule": Json | null,"section_id": string | null,"title": string,"updated_at": string,"user_id": string
+                    "page_id": string | null,"block_id": string | null,"completed_at": string | null,"completed_on": string | null,"created_at": string,"due_date": string | null,"field_values": NonNullable<Json>,"id": string,"link_id": string | null,"link_kind": string | null,"list_id": string,"notes": string | null,"position": number,"priority": string | null,"schedule": Json | null,"section_id": string | null,"title": string,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "block_id"?: string | null,"completed_at"?: string | null,"completed_on"?: string | null,"created_at"?: string,"due_date"?: string | null,"field_values"?: NonNullable<Json>,"id": string,"link_id"?: string | null,"link_kind"?: string | null,"list_id": string,"notes"?: string | null,"position"?: number,"priority"?: string | null,"schedule"?: Json | null,"section_id"?: string | null,"title": string,"updated_at"?: string,"user_id"?: string
+                    "page_id"?: string | null,"block_id"?: string | null,"completed_at"?: string | null,"completed_on"?: string | null,"created_at"?: string,"due_date"?: string | null,"field_values"?: NonNullable<Json>,"id": string,"link_id"?: string | null,"link_kind"?: string | null,"list_id": string,"notes"?: string | null,"position"?: number,"priority"?: string | null,"schedule"?: Json | null,"section_id"?: string | null,"title": string,"updated_at"?: string,"user_id"?: string
                   }
                   Update: {
-                    "block_id"?: string | null,"completed_at"?: string | null,"completed_on"?: string | null,"created_at"?: string,"due_date"?: string | null,"field_values"?: NonNullable<Json>,"id"?: string,"link_id"?: string | null,"link_kind"?: string | null,"list_id"?: string,"notes"?: string | null,"position"?: number,"priority"?: string | null,"schedule"?: Json | null,"section_id"?: string | null,"title"?: string,"updated_at"?: string,"user_id"?: string
+                    "page_id"?: string | null,"block_id"?: string | null,"completed_at"?: string | null,"completed_on"?: string | null,"created_at"?: string,"due_date"?: string | null,"field_values"?: NonNullable<Json>,"id"?: string,"link_id"?: string | null,"link_kind"?: string | null,"list_id"?: string,"notes"?: string | null,"position"?: number,"priority"?: string | null,"schedule"?: Json | null,"section_id"?: string | null,"title"?: string,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -1764,14 +1764,14 @@ isOneToOne: false
                   ]
                 },"list_sections": {
                   Row: {
-                    "accent": string | null,"collapsed": boolean,"description": string | null,"icon": string | null,"id": string,"list_id": string,"position": number,"title": string,"user_id": string
+                    "page_id": string | null,"accent": string | null,"collapsed": boolean,"description": string | null,"icon": string | null,"id": string,"list_id": string,"position": number,"title": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "accent"?: string | null,"collapsed"?: boolean,"description"?: string | null,"icon"?: string | null,"id": string,"list_id": string,"position"?: number,"title": string,"user_id"?: string
+                    "page_id"?: string | null,"accent"?: string | null,"collapsed"?: boolean,"description"?: string | null,"icon"?: string | null,"id": string,"list_id": string,"position"?: number,"title": string,"user_id"?: string
                   }
                   Update: {
-                    "accent"?: string | null,"collapsed"?: boolean,"description"?: string | null,"icon"?: string | null,"id"?: string,"list_id"?: string,"position"?: number,"title"?: string,"user_id"?: string
+                    "page_id"?: string | null,"accent"?: string | null,"collapsed"?: boolean,"description"?: string | null,"icon"?: string | null,"id"?: string,"list_id"?: string,"position"?: number,"title"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -1784,14 +1784,42 @@ isOneToOne: false
                   ]
                 },"lists": {
                   Row: {
-                    "accent": string,"archived_at": string | null,"aspiration_id": string | null,"cover": Json | null,"created_at": string,"description": string | null,"end_date": string | null,"fields": NonNullable<Json>,"icon": string | null,"id": string,"is_template": boolean,"item_group": string,"item_sort": string,"paint": Json | null,"pinned": boolean,"position": number,"preset": string,"section_columns": number,"section_tiles": boolean | null,"show_in_agenda": boolean,"show_in_daily": boolean,"start_date": string | null,"table_view": boolean,"title": string,"updated_at": string,"user_id": string
+                    "folder_id": string | null,"home_title": string | null,"accent": string,"archived_at": string | null,"aspiration_id": string | null,"cover": Json | null,"created_at": string,"description": string | null,"end_date": string | null,"fields": NonNullable<Json>,"icon": string | null,"id": string,"is_template": boolean,"item_group": string,"item_sort": string,"paint": Json | null,"pinned": boolean,"position": number,"preset": string,"section_columns": number,"section_tiles": boolean | null,"show_in_agenda": boolean,"show_in_daily": boolean,"start_date": string | null,"table_view": boolean,"title": string,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "accent"?: string,"archived_at"?: string | null,"aspiration_id"?: string | null,"cover"?: Json | null,"created_at"?: string,"description"?: string | null,"end_date"?: string | null,"fields"?: NonNullable<Json>,"icon"?: string | null,"id": string,"is_template"?: boolean,"item_group"?: string,"item_sort"?: string,"paint"?: Json | null,"pinned"?: boolean,"position"?: number,"preset"?: string,"section_columns"?: number,"section_tiles"?: boolean | null,"show_in_agenda"?: boolean,"show_in_daily"?: boolean,"start_date"?: string | null,"table_view"?: boolean,"title": string,"updated_at"?: string,"user_id"?: string
+                    "folder_id"?: string | null,"home_title"?: string | null,"accent"?: string,"archived_at"?: string | null,"aspiration_id"?: string | null,"cover"?: Json | null,"created_at"?: string,"description"?: string | null,"end_date"?: string | null,"fields"?: NonNullable<Json>,"icon"?: string | null,"id": string,"is_template"?: boolean,"item_group"?: string,"item_sort"?: string,"paint"?: Json | null,"pinned"?: boolean,"position"?: number,"preset"?: string,"section_columns"?: number,"section_tiles"?: boolean | null,"show_in_agenda"?: boolean,"show_in_daily"?: boolean,"start_date"?: string | null,"table_view"?: boolean,"title": string,"updated_at"?: string,"user_id"?: string
                   }
                   Update: {
-                    "accent"?: string,"archived_at"?: string | null,"aspiration_id"?: string | null,"cover"?: Json | null,"created_at"?: string,"description"?: string | null,"end_date"?: string | null,"fields"?: NonNullable<Json>,"icon"?: string | null,"id"?: string,"is_template"?: boolean,"item_group"?: string,"item_sort"?: string,"paint"?: Json | null,"pinned"?: boolean,"position"?: number,"preset"?: string,"section_columns"?: number,"section_tiles"?: boolean | null,"show_in_agenda"?: boolean,"show_in_daily"?: boolean,"start_date"?: string | null,"table_view"?: boolean,"title"?: string,"updated_at"?: string,"user_id"?: string
+                    "folder_id"?: string | null,"home_title"?: string | null,"accent"?: string,"archived_at"?: string | null,"aspiration_id"?: string | null,"cover"?: Json | null,"created_at"?: string,"description"?: string | null,"end_date"?: string | null,"fields"?: NonNullable<Json>,"icon"?: string | null,"id"?: string,"is_template"?: boolean,"item_group"?: string,"item_sort"?: string,"paint"?: Json | null,"pinned"?: boolean,"position"?: number,"preset"?: string,"section_columns"?: number,"section_tiles"?: boolean | null,"show_in_agenda"?: boolean,"show_in_daily"?: boolean,"start_date"?: string | null,"table_view"?: boolean,"title"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"space_folders": {
+                  Row: {
+                    "created_at": string,"icon": string | null,"id": string,"paint": Json | null,"position": number,"title": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"icon"?: string | null,"id": string,"paint"?: Json | null,"position"?: number,"title": string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"icon"?: string | null,"id"?: string,"paint"?: Json | null,"position"?: number,"title"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"space_pages": {
+                  Row: {
+                    "cover": Json | null,"created_at": string,"description": string | null,"icon": string | null,"id": string,"list_id": string,"paint": Json | null,"parent_id": string | null,"position": number,"title": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cover"?: Json | null,"created_at"?: string,"description"?: string | null,"icon"?: string | null,"id": string,"list_id": string,"paint"?: Json | null,"parent_id"?: string | null,"position"?: number,"title": string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "cover"?: Json | null,"created_at"?: string,"description"?: string | null,"icon"?: string | null,"id"?: string,"list_id"?: string,"paint"?: Json | null,"parent_id"?: string | null,"position"?: number,"title"?: string,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     
