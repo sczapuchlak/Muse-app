@@ -21,7 +21,7 @@ import { effectiveEvents, linkedTask, plannerEvents, toggleViaPlanner } from "./
 import { ItemDetails } from "./ItemDetails";
 import { areaView, isVirtualId } from "@/lib/lists/areas";
 import { cardCosts, money, placeBlocks, presetOf, type CardDisplay, type CardData, type HeadingData, type ImagesData, type LinkData, type ListBlock, type NoteData } from "@/lib/lists/blocks";
-import { addBlock, deleteBlock, deleteItems, duplicateBlock, duplicateSection, moveBlock, moveBlockBy, realBlockId, updateBlock } from "./ListsStore";
+import { addBlock, deleteBlock, deleteItems, duplicateBlock, duplicateSection, moveBlock, moveBlockBy, realBlockId, patchBlock, updateBlock } from "./ListsStore";
 import { AddContentDialog, SaveTemplateDialog, TemplateManager, createCardTemplate, openTemplateManager } from "./SpaceTemplates";
 import { CardLibrary, openCardLibrary } from "./CardLibrary";
 import { MirrorBlock, MirrorDialog, MirrorNote, WidgetBlock } from "./SpaceWidgets";
@@ -37,6 +37,7 @@ import { MusePaintPicker } from "../MusePaintPicker";
 import { LookArt, LookEditor, NO_SCENE, autoScene, sceneFacts, sceneFor } from "./SpaceLook";
 import { CoverSettings, JourneyRibbon, SpaceNav, blockAnchor, countdown, sectionAnchor } from "./SpaceHero";
 import { InlineText } from "./InlineText";
+import { TileHead } from "./TileHead";
 import { PageHero, PageTree, SpaceCrumbs, SubpageCards } from "./SpacePages";
 import "./Spaces.css";
 
@@ -491,7 +492,8 @@ function BlockItem({ ctx, block, span, items, first, last, number }: { ctx: RowC
     move: (by: -1 | 1) => void real().then((id) => moveBlockBy(id, by)),
     moveTo: (sid: string | null) => void real().then((id) => moveBlock(id, sid, 9999)),
     duplicate: block.kind === "checklist" ? undefined : () => void duplicateBlock(block.id),
-    rename: block.kind === "checklist" ? (t: string) => void real().then((id) => updateBlock(id, { data: { title: t || undefined } })) : undefined,
+    rename: block.kind === "checklist" ? (t: string) => void real().then((id) => patchBlock(id, { title: t || undefined })) : undefined,
+    icon: block.kind === "checklist" ? (icon: string) => void real().then((id) => patchBlock(id, { icon })) : undefined,
     display: block.kind === "card" ? (d: CardDisplay) => void updateBlock(block.id, { data: { ...(block.data as CardData), display: d === "card" ? undefined : d }, ...(d === "row" ? { width: "full" as const } : {}) }) : undefined,
     saveTemplate: block.kind === "card" ? () => setSavingTemplate(true) : undefined,
     mirror: block.kind === "card" || (block.kind === "mirror" && source) ? () => setMirroring(true) : undefined,
@@ -508,7 +510,13 @@ function BlockItem({ ctx, block, span, items, first, last, number }: { ctx: RowC
       {sorted.length > 0 && <ul className="muse-list-items">{sorted.map((it, i) => <ItemRow key={it.id} ctx={ctx} item={it} index={i} blockId={block.virtual ? undefined : block.id} />)}</ul>}
       <QuickAdd listId={ctx.list.id} sectionId={block.sectionId} blockId={block.id} pageId={ctx.pageId} />
     </div>;
-  } else if (block.kind === "note") body = <SpaceNote data={block.data as NoteData} editing={editing} label={`Note in ${ctx.list.title}`} onEditing={setEditing} onSave={save} />;
+  } else if (block.kind === "note") {
+    // Only the writing is saved from the editor: the name and icon are saved on their own.
+    const nd = block.data as NoteData;
+    body = <>{(nd.title || nd.icon || editing) && <TileHead icon={nd.icon} glyph="quill" tone={6} title={nd.title ?? ""} placeholder="Name this note" label="Note name"
+      onIcon={(icon) => patchBlock(block.id, { icon })} onTitle={(t) => patchBlock(block.id, { title: t || undefined })} />}
+      <SpaceNote data={nd} editing={editing} label={`Note in ${ctx.list.title}`} onEditing={setEditing} onSave={(d) => patchBlock(block.id, { doc: d.doc, text: d.text })} /></>;
+  }
   else if (block.kind === "card") body = <><SpaceCard blockId={block.id} data={block.data as CardData} editing={editing} number={number} spaceStyle={spaceVars(ctx.list)} onEditing={setEditing} onSave={save} /><MirrorNote cardId={block.id} /></>;
   else if (block.kind === "mirror") body = <MirrorBlock block={block} editing={editing} onEditing={setEditing} spaceStyle={spaceVars(ctx.list)} />;
   else if (block.kind === "widget") body = <WidgetBlock block={block} editing={editing} onEditing={setEditing} today={ctx.today} spaceStyle={spaceVars(ctx.list)} />;

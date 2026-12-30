@@ -78,8 +78,6 @@
 .muse-space-grip:focus-visible,.muse-space-more:focus-visible{outline:2px solid var(--focus-ring)}
 .muse-space-menu .popover-choice>span{display:inline-flex;align-items:center;gap:10px}
 .muse-list-icon-left{display:inline-grid;place-items:center}.muse-list-icon-left svg{transform:rotate(180deg)}
-.muse-space-block-title{all:unset;display:block;font-size:.72rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--text-muted);cursor:text}
-input.muse-space-block-title{all:revert;font:inherit;font-size:.8rem;min-height:30px}
 .muse-space-checklist{border-radius:12px;transition:background .15s}
 .muse-space-checklist[data-over]{background:var(--selected-background)}
 /* Several checklists in one section read as separate lists. */
@@ -549,7 +547,6 @@ input.muse-space-block-title{all:revert;font:inherit;font-size:.8rem;min-height:
 .muse-space-palette-empty p{margin:0;font-size:.82rem;line-height:1.45;color:var(--text-muted)}
 .muse-space-palette-empty p b{color:var(--foreground)}
 .muse-space-palette-empty .muse-button{grid-column:1/-1;justify-self:start}
-.muse-space-block-title.muse-inline-text{display:block;font-size:.72rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--text-muted)}
 /* Previews of cards and notes are not tasks: a dot, not a checkbox. */
 .muse-lists-next[data-lines] i{width:6px;height:6px;margin:0 4px 0 3px;border:0;border-radius:50%;background:var(--list-accent,var(--accent-primary))}
 
@@ -1119,8 +1116,6 @@ li[data-done]>.muse-card-check-box{background:var(--list-accent,var(--chart-1));
 
 /* ── Widgets (V0 "Overview": countdown, budget, itinerary) ─────────────────────────────────────────────────────── */
 .muse-space-widget{display:grid;gap:12px;padding:16px;border:1px solid var(--glass-border);border-radius:18px;background:color-mix(in srgb,var(--surface-raised,var(--glass-background)) 92%,transparent);min-width:0}
-.muse-space-widget-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px}
-.muse-space-widget-head .muse-kicker{margin:0}
 .muse-space-widget-scope{color:var(--text-muted);font-size:12px}
 .muse-space-widget-empty{margin:0;color:var(--text-muted);font-size:13.5px;line-height:1.45}
 .muse-space-widget-settings{display:grid;gap:10px;padding:12px;border:1px solid var(--glass-border);border-radius:14px;background:var(--surface-control)}
@@ -1234,3 +1229,16 @@ li[data-done]>.muse-card-check-box{background:var(--list-accent,var(--chart-1));
 /* Dec 30 (her ask): tiles and sections pack like a masonry wall (components/lists/useMasonry.ts sets each one's span). */
 .muse-list-sections[data-masonry]{grid-auto-rows:4px;row-gap:0;align-items:start}
 .muse-list-sections[data-masonry]>*{align-self:start}
+
+/* Dec 30 (her ask): one header look for every tile on a page — the section header (icon tile, name in small caps)
+   and the space's accent stripe on the left, whether it holds writing, a card or a group of cards. */
+.muse-space-tile-head{margin:-2px 0 6px;padding-right:34px}
+.muse-space-tile-head .muse-list-section-icon[data-mark]{background:none;box-shadow:none}
+.muse-space-tile-head span.muse-list-section-icon{cursor:default}
+.muse-space-tile-head [data-empty]{color:var(--text-muted)}
+.muse-space-widget>.muse-space-tile-head [data-empty]{font-style:normal;color:var(--text)}
+.muse-space-tile>.muse-space-cell .muse-space-widget{box-shadow:inset 3px 0 0 var(--list-accent,var(--accent-primary))}
+.muse-space-tile[data-kind=card] .muse-space-card-titles small,.muse-space-tile[data-kind=mirror] .muse-space-card-titles small{font-size:.8rem;font-weight:700;letter-spacing:.09em;color:var(--text)}
+.muse-space-tile[data-kind=card] .muse-space-card:not([data-border]),.muse-space-tile[data-kind=mirror] .muse-space-card:not([data-border]){box-shadow:inset 3px 0 0 var(--list-accent,var(--accent-primary))}
+/* Sections on a Space page wear the space's accent too, unless one was chosen for that section. */
+.muse-space .muse-list-section:not([style*="--section-accent"]){--section-accent:var(--list-accent,var(--accent-primary))}

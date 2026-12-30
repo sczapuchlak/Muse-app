@@ -1824,16 +1824,30 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
-                },"space_pages": {
+                },"space_share_links": {
                   Row: {
-                    "cover": Json | null,"created_at": string,"description": string | null,"icon": string | null,"id": string,"list_id": string,"paint": Json | null,"parent_id": string | null,"position": number,"title": string,"updated_at": string,"user_id": string
+                    "created_at": string,"id": string,"include_subpages": boolean,"last_viewed_at": string | null,"list_id": string,"page_id": string | null,"revoked_at": string | null,"show_costs": boolean,"theme": string | null,"token_hash": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "cover"?: Json | null,"created_at"?: string,"description"?: string | null,"icon"?: string | null,"id": string,"list_id": string,"paint"?: Json | null,"parent_id"?: string | null,"position"?: number,"title": string,"updated_at"?: string,"user_id"?: string
+                    "created_at"?: string,"id"?: string,"include_subpages"?: boolean,"last_viewed_at"?: string | null,"list_id": string,"page_id"?: string | null,"revoked_at"?: string | null,"show_costs"?: boolean,"theme"?: string | null,"token_hash": string,"user_id"?: string
                   }
                   Update: {
-                    "cover"?: Json | null,"created_at"?: string,"description"?: string | null,"icon"?: string | null,"id"?: string,"list_id"?: string,"paint"?: Json | null,"parent_id"?: string | null,"position"?: number,"title"?: string,"updated_at"?: string,"user_id"?: string
+                    "created_at"?: string,"id"?: string,"include_subpages"?: boolean,"last_viewed_at"?: string | null,"list_id"?: string,"page_id"?: string | null,"revoked_at"?: string | null,"show_costs"?: boolean,"theme"?: string | null,"token_hash"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"space_pages": {
+                  Row: {
+                    "cover": Json | null,"created_at": string,"description": string | null,"icon": string | null,"id": string,"list_id": string,"paint": Json | null,"parent_id": string | null,"position": number,"share_hidden": boolean,"title": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cover"?: Json | null,"created_at"?: string,"description"?: string | null,"icon"?: string | null,"id": string,"list_id": string,"paint"?: Json | null,"parent_id"?: string | null,"position"?: number,"share_hidden"?: boolean,"title": string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "cover"?: Json | null,"created_at"?: string,"description"?: string | null,"icon"?: string | null,"id"?: string,"list_id"?: string,"paint"?: Json | null,"parent_id"?: string | null,"position"?: number,"share_hidden"?: boolean,"title"?: string,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     

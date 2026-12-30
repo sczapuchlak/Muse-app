@@ -13,6 +13,7 @@ import { blockAnchor } from "./SpaceHero";
 import { spacesHref } from "./Lists";
 import { paintCss } from "./cardLook";
 import { cardIsEmpty, clock, dayLabel, money, presetOf, type BoardColumn, type CardData, type ListBlock, type WidgetData, type WidgetType } from "@/lib/lists/blocks";
+import { TileHead } from "./TileHead";
 import { NO_STATUS, boardColumns, boardLanes, budget, cardName, cellOf, countdownTo, itinerary, mirrorsOf, recordsFor, reorder, sortRecs, tableColumns, valueFor, withStatus, type Rec } from "@/lib/lists/widgets";
 
 export const widgetKinds: { type: WidgetType; label: string; detail: string; icon: string; tone: number }[] = [
@@ -101,10 +102,9 @@ export function WidgetBlock({ block, editing, onEditing, today, spaceStyle }: { 
   const save = (patch: Partial<WidgetData>) => void updateBlock(block.id, { data: { ...w, ...patch } });
   const [open, setOpen] = useState<Rec | null>(null);
   return <section className="muse-space-widget" data-type={w.type} aria-label={w.title || k.label}>
-    <header className="muse-space-widget-head">
-      <p className="muse-kicker">{w.title || k.label}</p>
+    <TileHead icon={w.icon} glyph={k.icon} tone={k.tone} title={w.title ?? ""} placeholder={k.label} label={`${k.label} name`} max={120} onIcon={(icon) => save({ icon })} onTitle={(t) => save({ title: t || undefined })}>
       <span className="muse-space-widget-scope">{w.scope === "space" ? "Whole space" : "This page"} · {recs.length} {recs.length === 1 ? "card" : "cards"}</span>
-    </header>
+    </TileHead>
     {editing && <WidgetSettings w={w} recs={recs} onSave={save} onDone={() => onEditing(false)} />}
     {w.type === "itinerary" && <ItineraryView recs={recs} onOpen={setOpen} />}
     {w.type === "budget" && <BudgetView recs={recs} goal={w.budget} />}

@@ -27,7 +27,7 @@ export type MuseList = {
   position: number; createdAt: string; updatedAt: string;
 };
 /** Spaces 2.0: a page of a space. The main page is implicit (content whose `pageId` is null); these are the others. */
-export type SpacePage = { id: string; listId: string; parentId: string | null; title: string; icon: string | null; description: string | null; cover: SpaceCover | null; paint: Paint | null; position: number; createdAt: string; updatedAt: string };
+export type SpacePage = { id: string; listId: string; parentId: string | null; title: string; icon: string | null; description: string | null; cover: SpaceCover | null; paint: Paint | null; position: number; createdAt: string; updatedAt: string; /** Kept out of every shared link to its space. Undefined on an older database. */ shareHidden?: boolean };
 /** Spaces 2.0: a folder of spaces in the library. */
 export type SpaceFolder = { id: string; title: string; icon: string | null; paint: Paint | null; /** Undefined on a database before folder looks. */ cover?: SpaceCover | null; scene?: string | null; position: number; createdAt: string; updatedAt: string };
 /** Pages nest at most this many levels below the main page (the database enforces the same). */
@@ -85,7 +85,8 @@ const validCover = (v: unknown): SpaceCover | null => { const c = v as SpaceCove
 
 export function pageFromRow(r: Record<string, unknown>): SpacePage {
   return { id: String(r.id), listId: String(r.list_id), parentId: (r.parent_id as string) ?? null, title: String(r.title), icon: (r.icon as string) ?? null, description: (r.description as string) ?? null,
-    cover: validCover(r.cover), paint: validPaint(r.paint) ?? null, position: Number(r.position ?? 0), createdAt: String(r.created_at ?? ""), updatedAt: String(r.updated_at ?? "") };
+    cover: validCover(r.cover), paint: validPaint(r.paint) ?? null, position: Number(r.position ?? 0), createdAt: String(r.created_at ?? ""), updatedAt: String(r.updated_at ?? ""),
+    ...(typeof r.share_hidden === "boolean" ? { shareHidden: r.share_hidden } : {}) };
 }
 /** A scene name as the database allows it (lowercase word), else null. */
 export const validScene = (v: unknown): string | null => typeof v === "string" && /^[a-z][a-z0-9-]{0,23}$/.test(v) ? v : null;
