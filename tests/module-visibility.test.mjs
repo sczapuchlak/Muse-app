@@ -17,3 +17,15 @@ test('Fortune & Fun is hidden everywhere it invites you in', () => {
   const shown = W.configuredWhimsyWidgets(prefs).map((w) => w.experience);
   assert.ok(!shown.includes('side-quests') && !shown.includes('fortunes') && shown.includes('tarot'), 'Daily Edit widgets for hidden experiences stay off even if they were turned on');
 });
+
+// Stream is hidden for now (2026-12-29): out of navigation and no Share to Stream invitations; nothing deleted.
+test('Stream is hidden from navigation but kept', async () => {
+  assert.ok(V.isHidden('stream'));
+  assert.ok(!N.navigation.some((i) => i.id === 'stream'), 'not in the sidebar');
+  assert.ok(!N.navItems(N.mobileMoreIds).some((i) => i.id === 'stream'), 'not in the phone More menu');
+  assert.ok(N.allDestinations.some((i) => i.id === 'stream' && i.href === '/stream'), 'the destination and its route remain');
+  const { readFileSync, existsSync } = await import('node:fs');
+  const share = readFileSync(new URL('../components/stream/ShareToStream.tsx', import.meta.url), 'utf8');
+  assert.match(share, /isHidden\('stream'\)\?null:/, 'every Share to Stream button goes through one hidden check');
+  assert.ok(existsSync(new URL('../app/(app)/stream/page.tsx', import.meta.url)), 'the Stream page still exists for testing');
+});
