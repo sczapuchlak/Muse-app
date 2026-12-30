@@ -65,3 +65,8 @@ export async function saveRating(client:Client,period:ReflectionPeriod,start:str
  return {id:res.data.id,areaId:res.data.area_id,rating:res.data.rating,note:res.data.note,revision:res.data.revision};
 }
 export async function clearRating(client:Client,id:string){const {error}=await client.from('life_ratings').delete().eq('id',id);if(error)throw error;}
+/** A year of ratings for Level 10 Insights (read-only). At most ten areas × 66 periods, comfortably under one page of rows. */
+export async function readRatingsForYear(client:Client,year:number):Promise<{areaId:string;period:ReflectionPeriod;start:string;rating:number;note:string}[]>{
+ const {data,error}=await client.from('life_ratings').select('area_id,period,period_start,rating,note').gte('period_start',`${year-1}-12-28`).lte('period_start',`${year}-12-31`).order('period_start').limit(1000);
+ if(error)throw error;return data.map(r=>({areaId:r.area_id,period:r.period as ReflectionPeriod,start:r.period_start,rating:r.rating,note:r.note}));
+}

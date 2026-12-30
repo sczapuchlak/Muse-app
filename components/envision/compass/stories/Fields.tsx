@@ -68,7 +68,7 @@ export function RefsInput({ value, source, onChange, label }: { value: Ref[]; so
 
 function PlannerInput({ value, onChange, today }: { value?: PlannerRef; onChange: (v?: PlannerRef) => void; today: string }) {
   const [period, setPeriod] = useState<PlannerRef["period"]>(value?.period ?? "month"), [date, setDate] = useState(value?.start ?? today);
-  if (value) return <p className="muse-stories-planner"><Link href={`/planner?view=intentions&period=${value.period}&date=${value.start}`}>{value.label}</Link><button type="button" className="muse-compass-x" aria-label="Remove the Planner link" onClick={() => onChange(undefined)}>×</button></p>;
+  if (value) return <p className="muse-stories-planner"><Link href={`/envision?view=intentions&period=${value.period}&date=${value.start}`}>{value.label}</Link><button type="button" className="muse-compass-x" aria-label="Remove the Planner link" onClick={() => onChange(undefined)}>×</button></p>;
   return <div className="muse-stories-planner-pick">
     <select aria-label="Period" value={period} onChange={(e) => setPeriod(e.target.value as PlannerRef["period"])}>{["week", "month", "quarter", "year"].map((p) => <option key={p} value={p}>{p[0].toUpperCase() + p.slice(1)}</option>)}</select>
     <input type="date" aria-label="Any day in it" value={date} onChange={(e) => setDate(e.target.value || today)} />
@@ -146,6 +146,6 @@ export function FieldView({ field: f, value, sources }: { field: Field; value: V
     case "images": return <div className="muse-stories-gallery">{(value as BoardImage[]).map((i) => <PhotoFigure key={i.id} image={i} />)}</div>;
     case "lines": return <div className="muse-stories-fv"><span className="muse-stories-label">{f.label}</span><ol className="muse-stories-steps">{(value as string[]).filter((x) => x.trim()).map((x, i) => <li key={i}>{x}</li>)}</ol></div>;
     case "refs": return <div className="muse-stories-ref-list">{(value as Ref[]).map((r) => <RefChip key={r.id} r={r} source={sources[f.ref]} />)}</div>;
-    case "planner": { const p = value as PlannerRef; return <p className="muse-stories-fv"><span className="muse-stories-label">{f.label}</span> <Link href={`/planner?view=intentions&period=${p.period}&date=${p.start}`}>{p.label}</Link></p>; }
+    case "planner": { const p = value as PlannerRef; return <p className="muse-stories-fv"><span className="muse-stories-label">{f.label}</span> <Link href={`/envision?view=intentions&period=${p.period}&date=${p.start}`}>{p.label}</Link></p>; }
   }
 }

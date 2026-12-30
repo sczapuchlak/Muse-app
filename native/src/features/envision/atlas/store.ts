@@ -1,3 +1,4 @@
+import { isHidden } from '@/lib/module-visibility';
 import {sampleMode} from '@native/data/previewMode';
 import { useEffect, useSyncExternalStore } from 'react';
 import type { Aspiration, AspirationUpdate } from '@/lib/aspirations/models';
@@ -46,6 +47,7 @@ export async function reloadAtlas() {
 }
 /** useAreaStoryCounts: Inner Compass Chapters and Experiences linked to each Life Area, read where they live. */
 async function loadStories() {
+  if (isHidden('inner-compass')) return;
   const c = supabase();
   const [l, ch, ex] = await Promise.all([
     c.from('inner_area_links').select('area_id,chapter_id,experience_id').limit(20000),

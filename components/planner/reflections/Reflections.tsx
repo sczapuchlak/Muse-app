@@ -23,7 +23,7 @@ const periodKey = "muse.reflections.period";
 const isPeriod = (v: unknown): v is ReflectionPeriod => periods.some((p) => p.id === v);
 
 /**
- * Planner → Reflections (#99): a modular memory book for a week, month or year. Starts from one of two layouts per
+ * Envision → My Growth → Reflections (#99; moved from Planner Dec 30): a modular memory book for a week, month or year. Starts from one of two layouts per
  * period; every section is the person's own words and pictures. Autosaves; nothing here touches other modules.
  */
 export function Reflections({ date, today, onDate, userId, requestedPeriod }: { date: string; today: string; onDate: (d: string) => void; userId: string; requestedPeriod?: string | null }) {
@@ -56,7 +56,7 @@ function IntentionsLink({ period, start, client }: { period: ReflectionPeriod; s
   const [exists, setExists] = useState<boolean | null>(null);
   useEffect(() => { let live = true; hasIntentions(client(), period, start).then((v) => { if (live) setExists(v); }).catch(() => { if (live) setExists(null); }); return () => { live = false; }; }, [client, period, start]);
   const name = intentionName(intentionRange(period, start));
-  return <p className="muse-intentions-pair"><span className="muse-reflections-quiet">Before</span><Link className="muse-reflections-pill" href={`/planner?view=intentions&period=${period}&date=${start}`}>{exists ? `See your intentions for ${name}` : `Set intentions for ${name}`} <MuseIcon name="arrow" size={14} /></Link></p>;
+  return <p className="muse-intentions-pair"><span className="muse-reflections-quiet">Before</span><Link className="muse-reflections-pill" href={`/envision?view=intentions&period=${period}&date=${start}`}>{exists ? `See your intentions for ${name}` : `Set intentions for ${name}`} <MuseIcon name="arrow" size={14} /></Link></p>;
 }
 
 /** One period's page. Keyed by period and start, so moving to another period starts fresh. */

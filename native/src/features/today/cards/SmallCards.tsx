@@ -1,3 +1,4 @@
+import { isHidden } from '@/lib/module-visibility';
 import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { router } from 'expo-router';
@@ -63,6 +64,7 @@ export function ChapterCard() {
   useEffect(() => {
     // supabase() is the isolated local adapter in sample mode, so the same query reads the sample Chapter.
     let live = true;
+    if (isHidden('inner-compass')) return;
     (async () => {
       const client = supabase();
       const ch = await client.from('inner_chapters').select('id,title,word,starts_on,ends_on').eq('is_primary', true).eq('show_on_daily', true).is('archived_at', null).is('closed_at', null).limit(1).maybeSingle();

@@ -79,9 +79,11 @@ test('database: owner-only tables, one completion and one skip per period, valid
  assert.match(sql,/check \(schedule is null or completed_at is null\)/);
  assert.match(read('app/api/account/export/route.ts'),/from\('list_item_events'\)/);
 });
-test('Mindspace: Sticky Board | Spaces tabs (Lists renamed, same route), Checklists filter, hidden Notes view kept',()=>{
- const {mindspaceView}=load('lib/mindspace');assert.equal(mindspaceView(null),'constellations');assert.equal(mindspaceView('lists'),'lists');assert.equal(mindspaceView('spaces'),'lists');assert.equal(mindspaceView('notes'),'notes');
- const notes=read('components/notes/Notes.tsx');assert.match(notes,/label:"Sticky Board",href:"\/notes"/);assert.match(notes,/label:"Spaces",href:"\/notes\?view=lists"/);assert.doesNotMatch(notes,/label:"Notes"/);
+test('Spaces 2.0: Spaces is its own destination, Sticky Notes keeps the board, old Spaces links redirect, hidden Notes view kept',()=>{
+ const {mindspaceView}=load('lib/mindspace');assert.equal(mindspaceView(null),'constellations');assert.equal(mindspaceView('notes'),'notes');
+ const notes=read('components/notes/Notes.tsx');assert.match(notes,/<MusePageHeader title="Sticky Notes"\/>/);assert.doesNotMatch(notes,/MuseSectionNav|<Lists\/>/);assert.doesNotMatch(notes,/label:"Notes"/);
+ const route=read('app/(app)/notes/page.tsx');assert.match(route,/one\('view'\)==='lists'/);assert.match(route,/redirect\(/);assert.match(route,/next\.set\('list',list\)/);
+ assert.match(read('app/(app)/spaces/page.tsx'),/SpacesPage/);assert.doesNotMatch(read('components/lists/ListsSurfaces.tsx'),/notes\?view=lists/);
  const board=read('components/notes/Constellations.tsx');assert.match(board,/>Checklists<\/button>/);assert.doesNotMatch(board,/>Lists<\/button>/);assert.match(board,/aria-label="Sticky Board"/);
 });
 test('opt-in summaries leave out linked items so nothing appears twice',()=>{

@@ -206,7 +206,7 @@
    hero (how much is ticked off, what's due, and a clipboard carrying your newest list's next items) above one archive
    panel holding search, sort, scopes and the grid. */
 .muse-lists{--journal-a:var(--chart-1);--journal-b:var(--chart-3);display:grid;gap:clamp(12px,1.6vw,18px)}
-.muse-lists-archive{display:grid;gap:12px;min-width:0}
+.muse-lists-archive{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
 .muse-lists-hero-art{position:relative;display:grid;place-items:center;min-height:250px;max-width:320px;width:100%}
 .muse-lists-clipboard{position:relative;display:grid;align-content:start;gap:9px;width:min(100%,230px);min-height:230px;padding:34px 18px 18px;border-radius:14px;transform:rotate(3deg);
  background:linear-gradient(170deg,color-mix(in srgb,var(--journal-a) 14%,var(--glass-background)),var(--glass-background));border:1px solid color-mix(in srgb,var(--journal-a) 40%,var(--glass-border));

@@ -1,3 +1,4 @@
+import { isHidden } from '@/lib/module-visibility';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, View, useWindowDimensions } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -148,7 +149,7 @@ function ReflectionsLink({ range }: { range: IntentionRange }) {
   if (!reflectable) return <Quiet style={{ textAlign: 'center' }}>Reflections are kept by week, month and year, so a quarter has no matching reflection.</Quiet>;
   return <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
     <Quiet>After</Quiet>
-    <Pill onPress={() => go(`/planner?view=reflections&period=${range.period}&date=${range.start}`)}>
+    <Pill onPress={() => go(`/envision?view=reflections&period=${range.period}&date=${range.start}`)}>
       <Text style={{ fontFamily: fonts.uiSemibold, fontSize: 13, color: theme.c.text }}>{exists ? `Read your ${intentionName(range)} reflection` : `Reflect on ${intentionName(range)}`}</Text><Icon name="arrow" size={14} color={theme.c.text} />
     </Pill>
   </View>;
@@ -225,7 +226,7 @@ function Chapter({ page, range, today, tense, status, change, saveNow, go: goTo,
     {!arranging && hiddenCount > 0 && <Text style={{ fontSize: 13.5, lineHeight: 20, color: c.muted }}>{hiddenCount} hidden {hiddenCount === 1 ? 'section keeps its' : 'sections keep their'} words. <Text style={{ color: c.text, textDecorationLine: 'underline' }} onPress={() => { setEditing(true); setArranging(true); }}>Arrange sections</Text> to show {hiddenCount === 1 ? 'it' : 'them'}.</Text>}
     {arranging && <View style={{ gap: 12 }}>
       {page.sections.length < MAX_SECTIONS && (adding
-        ? <Library items={sectionKinds.map((k) => ({ key: k.key, emoji: k.emoji, title: k.title, hint: k.hint }))} onPick={(key) => { setSections((list) => [...list, newSection(key as SectionKindKey, uid())], 0); setAdding(false); }} />
+        ? <Library items={sectionKinds.filter((k) => k.type !== 'compass' || !isHidden('inner-compass')).map((k) => ({ key: k.key, emoji: k.emoji, title: k.title, hint: k.hint }))} onPick={(key) => { setSections((list) => [...list, newSection(key as SectionKindKey, uid())], 0); setAdding(false); }} />
         : <AddTrigger label="Add a section" onPress={() => setAdding(true)} />)}
       {confirm === 'page' ? <Confirm title={`Clear the whole ${range.period}’s page?`} actions={[{ label: 'Clear page', destructive: true, onPress: () => { setConfirm(null); setArranging(false); onClear(); } }, { label: 'Keep it', onPress: () => setConfirm(null) }]}>
         {`${pageHasContent(page.sections) ? 'Everything written here is deleted.' : 'It has nothing written yet.'} Your aspirations, rituals, dreams, tasks and events stay exactly as they are.`}

@@ -86,7 +86,7 @@ export function ImagesInput({ images, onChange, captions, max = 24, label = 'Add
 function PlannerInput({ value, onChange, today }: { value?: PlannerRef; onChange: (v?: PlannerRef) => void; today: string }) {
   const { theme } = useTheme();
   const [period, setPeriod] = useState<PlannerRef['period']>(value?.period ?? 'month'), [date, setDate] = useState(value?.start ?? today);
-  if (value) return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Text accessibilityRole="link" onPress={() => go(`/planner?view=intentions&period=${value.period}&date=${value.start}`)} style={{ fontSize: 14, color: theme.c.link }}>{value.label}</Text><XButton label="Remove the Planner link" onPress={() => onChange(undefined)} /></View>;
+  if (value) return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Text accessibilityRole="link" onPress={() => go(`/envision?view=intentions&period=${value.period}&date=${value.start}`)} style={{ fontSize: 14, color: theme.c.link }}>{value.label}</Text><XButton label="Remove the Planner link" onPress={() => onChange(undefined)} /></View>;
   return <View style={{ gap: 8 }}>
     <Scroll>{(['week', 'month', 'quarter', 'year'] as const).map((p) => <MuseButton key={p} label={p[0].toUpperCase() + p.slice(1)} height={32} selected={period === p} onPress={() => setPeriod(p)} />)}</Scroll>
     <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8 }}><View style={{ flex: 1 }}><DateField label="Any day in it" value={date} onChange={(d) => setDate(d || today)} /></View>
@@ -216,7 +216,7 @@ export function FieldView({ field: f, value, sources, ink, compact }: { field: F
     case 'images': return <Gallery images={value as BoardImage[]} />;
     case 'lines': return <View style={{ gap: 4 }}><Label>{f.label}</Label>{(value as string[]).filter((x) => x.trim()).map((x, i) => <Text key={i} style={line}><Text style={{ color: ink, fontVariant: ['tabular-nums'] }}>{i + 1}. </Text>{x}</Text>)}</View>;
     case 'refs': return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{(value as Ref[]).map((r) => <RefChip key={r.id} r={r} source={sources[f.ref]} ink={ink} />)}</View>;
-    case 'planner': { const p = value as PlannerRef; return <Text style={line}><Label>{f.label}</Label> <Text accessibilityRole="link" onPress={() => go(`/planner?view=intentions&period=${p.period}&date=${p.start}`)} style={{ color: theme.c.link }}>{p.label}</Text></Text>; }
+    case 'planner': { const p = value as PlannerRef; return <Text style={line}><Label>{f.label}</Label> <Text accessibilityRole="link" onPress={() => go(`/envision?view=intentions&period=${p.period}&date=${p.start}`)} style={{ color: theme.c.link }}>{p.label}</Text></Text>; }
   }
 }
 export function Gallery({ images }: { images: BoardImage[] }) {

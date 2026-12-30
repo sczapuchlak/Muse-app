@@ -52,8 +52,8 @@ test('#99 independence: media in a reflection never touches Collections or Books
  assert.equal(R.storedImages(imgs).length,1,'only uploaded images are cleaned up from storage');
 });
 
-test('#99 Planner tab, export and migration: owner-only, structured, independent ratings with stable areas',()=>{
- assert.match(read('components/planner/Planner.tsx'),/tab === "reflections" && <Reflections /);
+test('#99 Envision tab, export and migration: owner-only, structured, independent ratings with stable areas',()=>{
+ assert.match(read('components/envision/Envision.tsx'),/: <Reflections /);
  assert.match(read('app/api/account/export/route.ts'),/reflections:\{reviews:reflectionReviews\.data,lifeAreas:lifeAreas\.data,lifeRatings:lifeRatings\.data\}/);
  const sql=read('supabase/migrations/20261125000100_reflections.sql');
  assert.doesNotMatch(sql,/drop |delete from|truncate/i);

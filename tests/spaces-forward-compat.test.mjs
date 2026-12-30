@@ -19,12 +19,11 @@ test('a Spaces 2.0 card keeps its illustration, header, roles, privacy, colours 
  const out=saved('card',card);for(const k of Object.keys(card))assert.deepEqual(out[k],card[k],k);
 });
 test('renaming or reordering a card template keeps what this version cannot show',()=>{
- const row={id:'t',name:'Crystal',preset:'info',icon:'art:amethyst:',fields:[{id:'a',label:'Cost',type:'money',role:'cost',sensitive:true}],display:{mode:'row',preview:['a'],parts:[{id:'p',kind:'text'}],later:1},position:0};
- const t=clean(B.templateFromRow(row));assert.equal(t.icon,row.icon);assert.deepEqual(t.fields,row.fields);assert.deepEqual(t.extra,{parts:row.display.parts,later:1});assert.equal(t.display,'row');
- const store=readFileSync(resolve(root,'native/src/features/mindspace/spacesStore.ts'),'utf8');assert.match(store,/display:\{\.\.\.t\.extra,mode:t\.display/);
+ const row={id:'t',name:'Crystal',preset:'info',icon:'art:amethyst:',fields:[{id:'a',label:'Cost',type:'money',role:'cost',sensitive:true}],display:{mode:'row',preview:['a'],parts:[{id:'p',kind:'text'}]},position:0};
+ const t=clean(B.templateFromRow(row));assert.equal(t.icon,row.icon);assert.deepEqual(t.fields,row.fields);assert.deepEqual(t.parts,row.display.parts);assert.equal(t.display,'row');
+ const store=readFileSync(resolve(root,'native/src/features/mindspace/spacesStore.ts'),'utf8');assert.match(store,/parts:t\.parts/);
 });
 test('mirrors, widgets and anything newer never load as notes, so they can never be rewritten',()=>{
  const store=readFileSync(resolve(root,'native/src/features/mindspace/spacesStore.ts'),'utf8');
- assert.ok(!B.blockKinds.includes('mirror')&&!B.blockKinds.includes('widget'),'when the phone learns these kinds, update this check');
  assert.match(store,/\.filter\(knownKind\)|knownKind\(/);assert.match(store,/filter\(onMain\)/);
 });

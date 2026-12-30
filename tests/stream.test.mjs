@@ -78,9 +78,9 @@ test('the database keeps Stream private by default and function-only',()=>{
  assert.doesNotMatch(sql,/create table public\.(friendships|social_identities|friend_requests)/,'no duplicate social tables');
 });
 
-test('Stream sits in navigation, can be hidden, and Share to Stream is in-context',()=>{
- const nav=load('lib/navigation');const item=nav.navigation.find(n=>n.id==='stream');
- assert.equal(item.href,'/stream');assert.ok(nav.mobileMoreIds.includes('stream'));
+test('Stream keeps its destination (hidden for now, see module-visibility), can be hidden per person, and Share to Stream is in-context',()=>{
+ const nav=load('lib/navigation');const item=nav.allDestinations.find(n=>n.id==='stream');
+ assert.equal(item.href,'/stream');assert.ok(!nav.mobileMoreIds.includes('stream'),'out of More while hidden');
  assert.match(read('components/AppShell.tsx'),/showStream \|\| item\.id !== "stream"/,'hiding Stream only filters navigation');
  assert.match(read('components/stream/StreamNotifications.tsx'),/Hiding Stream only tidies your navigation/);
  const share=read('components/stream/ShareToStream.tsx');assert.match(share,/<dialog/);assert.match(share,/showModal/,'opens over the current page');

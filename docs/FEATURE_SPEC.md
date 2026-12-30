@@ -1255,7 +1255,7 @@ Rules: PRODUCT_RULES "Envision & Planner Intentions (#117)". Ownership and refer
 
 **Rituals**: Habits only. The tabs row is gone; the date navigator always shows.
 
-**Planner → Intentions** (`/planner?view=intentions[&period=week|month|quarter|year][&date=YYYY-MM-DD]`)
+**Envision → Intentions** (moved Dec 2026; old Planner links redirect) (`/envision?view=intentions[&period=week|month|quarter|year][&date=YYYY-MM-DD]`)
 - Toolbar: period title (opens the shared day picker to jump anywhere), Week / Month / Quarter / Year, ‹ This … ›. The period is remembered per device; a `period` link wins and is remembered.
 - An empty period shows its template (name, tagline, sections) with **Begin this …** or **Start with a blank page**. Nothing is saved until one is pressed.
 - Templates (`lib/intentions/model.ts`):
@@ -1413,3 +1413,9 @@ Stephanie reviewed the updated Expo appearance positively and requested the grad
 ## Native iOS Reading surfaces — implemented locally; device acceptance pending
 
 A single systemSmall Reading widget and a Lock Screen/Dynamic Island Live Activity reuse canonical Books progress, saved-session streaks and the revision-checked reading timer. App Group snapshots contain bounded display metadata and a cached cover only. Widget Continue safely reuses an existing sitting; Lock Screen controls explicitly open that sitting in Muse for pause/resume/finish/save. Dev/Beta extensions and shared containers are separate. No database schema or hosted web changes. Local verification and device limitations: [NATIVE_READING_SURFACES](NATIVE_READING_SURFACES.md). No new binary has been built or submitted.
+
+## Spaces 2.0 sharing and Envision My Growth (December 2026)
+
+**Sharing:** Space header → Share. Create, copy, replace or turn off the link, and choose which pages it includes. The public page is `/s/<token>`: server rendered from `shareSnapshot` (`lib/lists/share.ts`), not indexed, strict CSP, photo addresses sealed for one hour. Migration `20270125000100_space_share_links.sql`; signed-in people can only see and add their own links, and the functions that open one are reachable by the server only. Checks: `tests/space-share.test.mjs`, `scripts/qa-space-share.mjs`.
+
+**Envision:** `/envision?view=intentions|reflections[&period=][&date=]`. **Level 10 Insights:** Life Atlas toolbar; maths in `lib/reflections/level10.ts`. Checks: `tests/level10-insights.test.mjs`, `scripts/qa-envision-growth.mjs`.

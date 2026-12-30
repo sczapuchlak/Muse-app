@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {load} from './helpers.mjs';
@@ -34,4 +35,11 @@ test('Apple Health: types must fit the ritual type, and the web never offers Hea
 test('Apple Health keys fit the database check',()=>{
  for(const t of catalog.healthTypes){assert.match(t.key,/^[a-z][a-zA-Z0-9:._-]{0,63}$/);assert.match(t.unit,/^[a-zA-Z%/]{1,12}$/);}
  assert.equal(new Set(catalog.healthTypes.map(t=>t.key)).size,catalog.healthTypes.length);
+});
+
+test('Muse Web reads Apple Health totals for connected rituals instead of crashing on them', () => {
+ const src = readFileSync(new URL('../components/rituals/ConnectedRituals.tsx', import.meta.url), 'utf8');
+ assert.match(src, /from\('health_daily_metrics'\)\.select\('local_date,metric,value'\)/);
+ assert.match(src, /\.range\(from,from\+999\)/, 'pages past the 1000-row limit');
+ assert.match(src, /journal,health\}/, 'Health is a progress source');
 });

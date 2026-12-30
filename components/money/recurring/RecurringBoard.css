@@ -42,7 +42,7 @@
 .muse-rec-footnote{margin:-4px 4px 0}
 
 /* The table */
-.muse-rec-board{--cols:40px minmax(150px,1fr) 118px 104px 112px 92px 116px 152px 36px;padding:14px 16px 16px;scroll-margin-top:84px}
+.muse-rec-board{--cols:40px minmax(150px,1fr) 118px 104px 112px 92px 116px 188px 36px;padding:14px 16px 16px;scroll-margin-top:84px}
 .muse-rec-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:8px}
 .muse-rec-search{flex:1 1 200px;min-width:0;margin:0}
 .muse-rec-search .muse-search{width:100%}
@@ -93,6 +93,7 @@
 .muse-rec-monthly{color:var(--text-muted);font-weight:500;font-size:.96rem}
 .muse-rec-monthly small{font-family:var(--font-ui);font-size:.74em}
 .muse-rec-status{display:flex;align-items:center;gap:7px;min-width:0;padding-left:8px}
+.muse-rec-status>.muse-rec-check{margin-left:auto}
 .muse-rec-state{display:inline-flex;align-items:center;gap:5px;min-height:25px;padding:1px 9px;border:1px solid var(--divider);border-radius:999px;background:var(--surface-subtle);color:var(--text-muted);font:600 .75rem/1.3 var(--font-ui);white-space:nowrap}
 .muse-rec-state[data-state=paid]{border-color:color-mix(in srgb,var(--rec-good) 45%,transparent);background:color-mix(in srgb,var(--rec-good) 17%,transparent);color:color-mix(in oklch,var(--rec-good) 42%,var(--foreground))}
 .muse-rec-state:is([data-state=upcoming],[data-state=due],[data-state=partial]){border-color:color-mix(in srgb,var(--rec-wait) 42%,transparent);background:color-mix(in srgb,var(--rec-wait) 13%,transparent);color:color-mix(in oklch,var(--rec-wait) 38%,var(--foreground))}
@@ -152,7 +153,7 @@
 .muse-rec-bycat li small{color:var(--text-muted);text-align:right}
 
 @container muse-content (max-width:1080px){
- .muse-rec-board{--cols:40px minmax(130px,1fr) 112px 92px 88px 146px 36px}
+ .muse-rec-board{--cols:40px minmax(130px,1fr) 112px 92px 88px 184px 36px}
  :is(.muse-rec-columns>:is(:nth-child(5),:nth-child(7)),.muse-rec-repeats,.muse-rec-monthly){display:none}
  .muse-rec-facts-narrow{display:grid!important}
  .muse-rec-coming{grid-template-columns:minmax(0,1fr) auto;gap:10px 14px}

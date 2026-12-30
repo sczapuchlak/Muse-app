@@ -1,4 +1,5 @@
 "use client";
+import { isHidden } from "@/lib/module-visibility";
 import { useCompassChoices } from "../compass/useCompassChoices";
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ClipboardEvent as ReactClipboardEvent, type DragEvent, type KeyboardEvent } from "react";
@@ -592,12 +593,12 @@ export default function BoardEditor({ initial, userId, today, lookups, onSaved, 
     : l.kind === "discovery" ? (() => { const d = compass.find(l.id); return d && { label: d.title }; })()
     : (() => { const d = lookups.dreams.find((x) => x.id === l.id); return d && { label: d.title }; })();
   const linkOptions = [...lookups.aspirations.filter((a) => a.status !== "archived").map((a) => ({ id: `aspiration:${a.id}`, label: `🌱 ${a.title}` })), ...lookups.dreams.filter((d) => !d.archivedAt).map((d) => ({ id: `bucket:${d.id}`, label: `🗺️ ${d.title}` })),
-    ...compass.choices.map((d) => ({ id: `discovery:${d.id}`, label: `🧭 ${d.title}` }))];
+    ...(isHidden("inner-compass") ? [] : compass.choices).map((d) => ({ id: `discovery:${d.id}`, label: `🧭 ${d.title}` }))];
   const togglePanel = (p: typeof panel) => setPanel((x) => x === p ? "" : p);
   // Option A cutouts: guidance for Apple's own "lift subject", only where it exists (iPhone, iPad).
   const apple = useAppleTouch(), cutoutHint = useCutoutHint(apple);
   const uploading = uploads.done < uploads.total;
-  const intentionsHref = board.period && board.periodStart ? `/planner?view=intentions&period=${board.period}&date=${board.periodStart}` : null;
+  const intentionsHref = board.period && board.periodStart ? `/envision?view=intentions&period=${board.period}&date=${board.periodStart}` : null;
   /** The person's images for pattern fills: every photo on this board and anything uploaded as a pattern. */
   const boardUploads = useMemo(() => {
     const seen = new Map<string, Asset>();

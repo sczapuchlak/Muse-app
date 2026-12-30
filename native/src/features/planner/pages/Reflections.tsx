@@ -77,7 +77,7 @@ function IntentionsLink({ period, start }: { period: ReflectionPeriod; start: st
   const name = intentionName(intentionRange(period, start));
   return <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
     <Quiet>Before</Quiet>
-    <Pill onPress={() => go(`/planner?view=intentions&period=${period}&date=${start}`)}>
+    <Pill onPress={() => go(`/envision?view=intentions&period=${period}&date=${start}`)}>
       <Text style={{ fontFamily: fonts.uiSemibold, fontSize: 13, color: theme.c.text }}>{exists ? `See your intentions for ${name}` : `Set intentions for ${name}`}</Text><Icon name="arrow" size={14} color={theme.c.text} />
     </Pill>
   </View>;

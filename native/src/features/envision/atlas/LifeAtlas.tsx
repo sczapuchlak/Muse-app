@@ -34,6 +34,8 @@ import { AtlasConstellation, Carousel, StatusStar, progressText, useTone, type S
 import { AspirationDetail, CompletionSheet } from './AspirationDetail';
 import { AspirationEditor, blankAspiration } from './AspirationEditor';
 import { DesignMyYear } from './DesignMyYear';
+import { Level10Pill } from './Level10Insights';
+import { growthHref } from '@/lib/envision';
 
 const lensStore = 'muse.atlas.lens';
 const longDate = (d: string) => new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`));
@@ -182,7 +184,8 @@ export function LifeAtlas({ today, onOpenStory,focusAreaId,onFocusArea }: { toda
       {notice ? <Notice text={notice} onDismiss={() => setNotice('')} /> : null}
       {!established&&!focusAreaId ? <AtlasWelcome year={planYear} stars={stars} existing={s.aspirations.length} draft={!!s.plans.find((p) => p.year === planYear)?.ritual_started_at} onDesign={() => setRitualYear(planYear)} onBuild={() => void buildMyself()} /> : <>
         <AtlasHero lens={lens} plan={lensYear ? plan : undefined} counts={atlasCounts(inLensAll)} stars={stars} ritual={ritual} onAdd={() => setEditing(blankAspiration(today))} />
-        <AtlasToolbar lens={lens} years={years} onLens={setLens} search={search} onSearch={setSearch} status={statusFilter} onStatus={setStatusFilter} quarter={quarter} onQuarter={setQuarter} />
+        <AtlasToolbar lens={lens} years={years} onLens={setLens} search={search} onSearch={setSearch} status={statusFilter} onStatus={setStatusFilter} quarter={quarter} onQuarter={setQuarter}
+          insights={<Level10Pill year={Math.min(lensYear ?? Infinity, year)} today={today} areas={areas} />} />
         {challengeView ? (
           <View style={{ gap: 8, padding: 12, borderRadius: 18, borderWidth: 1, borderStyle: 'dashed', borderColor: theme.c.border, backgroundColor: theme.c.surfaceSubtle }}>
             <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
@@ -232,7 +235,7 @@ export function LifeAtlas({ today, onOpenStory,focusAreaId,onFocusArea }: { toda
         ) : null}
         <View style={{ flexDirection: 'row', gap: 5, alignItems: 'flex-start' }}>
           <View style={{ paddingTop: 2 }}><Icon name="info" size={13} color={ink.muted} /></View>
-          <Text variant="meta" tone="muted" style={{ flex: 1 }}>Life Areas are shared with <Text variant="meta" style={{ color: theme.c.link }} onPress={() => router.push('/reflections' as never)}>Reflections</Text>. Your Level 10 ratings there stay separate from what you achieve here.</Text>
+          <Text variant="meta" tone="muted" style={{ flex: 1 }}>Life Areas are shared with <Text variant="meta" style={{ color: theme.c.link }} onPress={() => router.push(growthHref('reflections') as never)}>Reflections</Text>. Your Level 10 ratings there stay separate from what you achieve here.</Text>
         </View>
       </>}
       {overlays}
@@ -364,7 +367,7 @@ function HeroNumber({ year }: { year: number }) {
 
 const statusOptions: { id: StatusFilter; label: string }[] = [{ id: 'all', label: 'Everything' }, { id: 'open', label: 'In progress' }, { id: 'achieved', label: 'Achieved' }, { id: 'resting', label: 'Resting or set aside' }, { id: 'archived', label: 'Archived' }];
 /** One quiet row: the lens (years, all, undated), search and a single filter menu. Secondary to the aspirations. */
-function AtlasToolbar({ lens, years, onLens, search, onSearch, status, onStatus, quarter, onQuarter }: { lens: Lens; years: number[]; onLens: (l: Lens) => void; search: string; onSearch: (s: string) => void; status: StatusFilter; onStatus: (s: StatusFilter) => void; quarter: number | null; onQuarter: (q: number | null) => void }) {
+function AtlasToolbar({ insights, lens, years, onLens, search, onSearch, status, onStatus, quarter, onQuarter }: { /** Level 10 Insights, beside the year filters. */ insights?: React.ReactNode; lens: Lens; years: number[]; onLens: (l: Lens) => void; search: string; onSearch: (s: string) => void; status: StatusFilter; onStatus: (s: StatusFilter) => void; quarter: number | null; onQuarter: (q: number | null) => void }) {
   const { theme } = useTheme();
   const ink = useInk();
   const shown = years.slice(-4), earlier = years.slice(0, -4), key = lensKey(lens);
@@ -381,13 +384,14 @@ function AtlasToolbar({ lens, years, onLens, search, onSearch, status, onStatus,
   const filterOptions = [...statusOptions.map((o) => ({ id: `s:${o.id}`, label: o.label })), ...(lens.kind === 'year' ? [{ id: 'q:0', label: 'Any quarter' }, ...[1, 2, 3, 4].map((q) => ({ id: `q:${q}`, label: `Due in Q${q}` }))] : [])];
   return (
     <View style={{ gap: 8 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 2, padding: 3, borderRadius: 999, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceSubtle, flexShrink: 1 }}>
           {earlier.length ? <MenuButton label="Earlier years" trigger={earlier.includes(Number(key)) ? key : 'Earlier'} icon="calendar" height={32} value={key} options={earlier.map((y) => ({ id: String(y), label: String(y) }))} onSelect={(id) => onLens({ kind: 'year', year: Number(id) })} /> : null}
           {shown.map((y) => lensBtn(String(y), String(y), () => onLens({ kind: 'year', year: y })))}
           {lensBtn('all', 'All', () => onLens({ kind: 'all' }))}
           {lensBtn('undated', 'Undated', () => onLens({ kind: 'undated' }))}
         </View>
+        {insights}
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 7, height: 38, paddingHorizontal: 11, borderRadius: 999, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceControl }}>

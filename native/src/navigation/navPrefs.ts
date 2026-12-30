@@ -29,8 +29,18 @@ let prefs: NavPrefs = { bar: DEFAULT_BAR, off: [] };
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 const valid = (p: unknown): p is NavPrefs => !!p && typeof p === 'object' && Array.isArray((p as NavPrefs).bar) && (p as NavPrefs).bar.length === 3
-  && (p as NavPrefs).bar.every((id) => barChoices.some((d) => d.id === id)) && new Set((p as NavPrefs).bar).size === 3 && Array.isArray((p as NavPrefs).off);
-void AsyncStorage.getItem(KEY).then((raw) => { try { const p = raw ? JSON.parse(raw) : null; if (valid(p)) { prefs = { bar: p.bar, off: p.off.filter((id) => !ALWAYS_ON.has(id) && !p.bar.includes(id)) }; emit(); } } catch { /* keep defaults */ } });
+  && (p as NavPrefs).bar.every((id) => typeof id === 'string') && new Set((p as NavPrefs).bar).size === 3 && Array.isArray((p as NavPrefs).off);
+/**
+ * A saved bar can name a module that has since been hidden app-wide (Stream, 2026-12-29). Swap just that place for
+ * the first default (then any choice) not already on the bar, so the rest of her bar and her switched-off modules
+ * survive; before this, one hidden id failed validation and reset everything to defaults.
+ */
+export function repairBar(bar: NavPrefs['bar']): NavPrefs['bar'] {
+  const ok = (id: string) => barChoices.some((d) => d.id === id);
+  const spare = [...DEFAULT_BAR, ...barChoices.map((d) => d.id)].filter((id, i, all) => all.indexOf(id) === i && !bar.includes(id));
+  return bar.map((id) => (ok(id) ? id : spare.shift()!)) as NavPrefs['bar'];
+}
+void AsyncStorage.getItem(KEY).then((raw) => { try { const p = raw ? JSON.parse(raw) : null; if (valid(p)) { const bar = repairBar(p.bar); prefs = { bar, off: p.off.filter((id) => !ALWAYS_ON.has(id) && !bar.includes(id)) }; emit(); } } catch { /* keep defaults */ } });
 function save(next: NavPrefs) { prefs = next; emit(); void AsyncStorage.setItem(KEY, JSON.stringify(next)).catch(() => undefined); }
 
 export function useNavPrefs() { return useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l); }, () => prefs, () => prefs); }

@@ -1,5 +1,5 @@
 "use client";
-import {useEffect,useId,useMemo,useRef,useState,type RefObject} from 'react';
+import {createContext,useContext,useEffect,useId,useMemo,useRef,useState,type RefObject} from 'react';
 import {GlassPopover} from './GlassPopover';
 import {MuseIcon} from './MuseIcon';
 import {MuseChoiceMenu} from './MuseChoiceMenu';
@@ -20,7 +20,9 @@ function canRenderEmoji(emoji:string){
  function pixels(value:string){context!.clearRect(0,0,96,96);context!.fillText(value,4,48);return context!.getImageData(0,0,96,96).data;}
  try{const actual=pixels(emoji),missing=pixels('\u{10FFFF}');let ink=false,same=true;for(let i=3;i<actual.length;i+=4){if(actual[i])ink=true;if(actual[i]!==missing[i]||actual[i-1]!==missing[i-1])same=false;}const supported=ink&&!same;glyphCache.set(emoji,supported);return supported;}catch{return true;}
 }
-export function EmojiGlyph({value}:{value:string}){const [result,setResult]=useState<{value:string;supported:boolean}|null>(null);useEffect(()=>{const frame=requestAnimationFrame(()=>setResult({value,supported:canRenderEmoji(value)}));return()=>cancelAnimationFrame(frame);},[value]);const supported=result?.value===value&&result.supported;return <span className={supported?'muse-emoji-glyph':'muse-emoji-fallback'} aria-hidden="true" title={supported?undefined:'Emoji unavailable on this device'}>{supported?value:'✦'}</span>;}
+/** Shared pages arrive finished, so they show the emoji straight away and only fall back if the device can't draw it. */
+export const EmojiRightAway=createContext(false);
+export function EmojiGlyph({value}:{value:string}){const now=useContext(EmojiRightAway);const [result,setResult]=useState<{value:string;supported:boolean}|null>(null);useEffect(()=>{const frame=requestAnimationFrame(()=>setResult({value,supported:canRenderEmoji(value)}));return()=>cancelAnimationFrame(frame);},[value]);const supported=result?.value===value?result.supported:now;return <span className={supported?'muse-emoji-glyph':'muse-emoji-fallback'} aria-hidden="true" title={supported?undefined:'Emoji unavailable on this device'}>{supported?value:'✦'}</span>;}
 function loadVocabulary(){return vocabulary??=Promise.all([import('emojibase-data/en/compact.json'),import('emojibase-data/en/messages.json')]).then(([data,messages])=>({items:(data.default as Emoji[]).flatMap(item=>item.group===undefined||item.group===2?[]:[item,...(item.skins??[])]),groups:messages.default.groups.filter(group=>group.order!==2).map(group=>({id:group.order,label:group.message}))})).catch(error=>{vocabulary=undefined;throw error;});}
 
 function EmojiResults({onSelect,onClose,selection}:{onSelect?:(emoji:string)=>void;onClose:()=>void;selection?:MultiSelection}){

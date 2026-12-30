@@ -44,7 +44,7 @@ export function AtlasHero({lens,plan,counts,stars,ritual,onAdd,boardHref,childre
 
 const statusOptions:{id:StatusFilter;label:string}[]=[{id:'all',label:'Everything'},{id:'open',label:'In progress'},{id:'achieved',label:'Achieved'},{id:'resting',label:'Resting or set aside'},{id:'archived',label:'Archived'}];
 /** One quiet row: the lens (years, all, undated), search and a single filter menu. Secondary to the aspirations. */
-export function AtlasToolbar({lens,years,onLens,search,onSearch,status,onStatus,quarter,onQuarter}:{lens:Lens;years:number[];onLens:(l:Lens)=>void;search:string;onSearch:(s:string)=>void;status:StatusFilter;onStatus:(s:StatusFilter)=>void;quarter:number|null;onQuarter:(q:number|null)=>void}){
+export function AtlasToolbar({lens,years,onLens,search,onSearch,status,onStatus,quarter,onQuarter,insights}:{insights?:ReactNode;lens:Lens;years:number[];onLens:(l:Lens)=>void;search:string;onSearch:(s:string)=>void;status:StatusFilter;onStatus:(s:StatusFilter)=>void;quarter:number|null;onQuarter:(q:number|null)=>void}){
  const shown=years.slice(-4),earlier=years.slice(0,-4),key=lensKey(lens);
  const filterLabel=[status!=='all'?statusOptions.find(o=>o.id===status)?.label:'',quarter?`Q${quarter}`:''].filter(Boolean).join(' · ')||'Filter';
  return <div className="muse-lifeatlas-toolbar" role="group" aria-label="Life Atlas view">
@@ -54,6 +54,7 @@ export function AtlasToolbar({lens,years,onLens,search,onSearch,status,onStatus,
    <button type="button" aria-pressed={key==='all'} onClick={()=>onLens({kind:'all'})}>All</button>
    <button type="button" aria-pressed={key==='undated'} onClick={()=>onLens({kind:'undated'})}>Undated</button>
   </div>
+  {insights}
   <label className="muse-lifeatlas-search"><span className="sr-only">Search aspirations</span><MuseIcon name="search" size={15}/><input type="search" value={search} placeholder="Search aspirations" onChange={e=>onSearch(e.target.value)}/></label>
   <MuseChoiceMenu label="Filter aspirations" variant="chip" icon="filter" valueLabel={filterLabel} selectedIds={[`s:${status}`,...(quarter?[`q:${quarter}`]:[])]} onClear={status!=='all'||quarter?()=>{onStatus('all');onQuarter(null);}:undefined}
    options={[...statusOptions.map(o=>({id:`s:${o.id}`,label:o.label})),...(lens.kind==='year'?[{id:'q:0',label:'Any quarter'},...[1,2,3,4].map(q=>({id:`q:${q}`,label:`Due in Q${q}`}))]:[])]}

@@ -48,6 +48,11 @@ export function createSampleBackend(mode:'populated'|'empty'=sampleMode==='empty
   const seed:[string,string,Row[]][]=[['month',month(0),[...now.slice(0,2),...waiting.slice(0,2),...done.slice(0,1)]],['month',month(1),[...waiting.slice(2,4),...done.slice(1,2)]],['month',month(2),waiting.slice(4,6)],['year',String(d.getFullYear()),done.slice(2,4)]];
   tables.reading_plan_entries=seed.flatMap(([kind,period,list])=>list.map((b,i)=>({id:`plan-${kind}-${period}-${String(b.id)}`,user_id:'preview',period_kind:kind,period,book_id:b.id,position:i,created_at:new Date().toISOString()})));
  }
+ // Level 10 ratings: 18 Monday weeks up to this one, so Life Atlas → Level 10 Insights has a year to show.
+ if(mode==='populated'&&(tables.life_areas??[]).length){
+  const d=new Date(),monday=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()-(d.getDay()+6)%7),iso=(t:number)=>new Date(t).toISOString().slice(0,10),areas=tables.life_areas!,have=new Set((tables.life_ratings??[]).map(r=>`${String(r.area_id)}/${String(r.period_start)}`));
+  tables.life_ratings=[...(tables.life_ratings??[]),...Array.from({length:18},(_,w)=>w).filter(w=>w!==6).flatMap(w=>areas.map((a,i)=>{const start=iso(monday-(17-w)*7*86400000);return {id:`sample-level10-${w}-${i}`,user_id:'preview',area_id:a.id,period:'week',period_start:start,period_end:iso(monday-(17-w)*7*86400000+6*86400000),rating:Math.max(1,Math.min(10,Math.round(5+i%4+Math.sin(w/2.4+i)*1.8+w/12))),note:w===17&&i<4?'Sample · Small steps, and they showed.':'',revision:1};})).filter(r=>!have.has(`${String(r.area_id)}/${r.period_start}`))];
+ }
  // Collections: one local sample series built around the sample Anne of Green Gables, so the Series page, its shelf,
  // stars, quick adds and corrections can be tried without the hosted catalog. Public-domain titles; no covers fetched.
  if(mode==='populated'&&!tables.collection_series?.length){

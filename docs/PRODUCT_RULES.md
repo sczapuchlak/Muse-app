@@ -829,7 +829,7 @@ Stephanie approved importing the HeartYearning Dream Symbols Dataset with attrib
 - Bucket List numbers stay unique; choosing a taken number swaps the two dreams.
 
 
-## Planner → Reflections (#99) — approved November 2026
+## Reflections (#99) — approved November 2026; lives in Envision since Dec 2026
 
 - Reflections is personal, user-authored memory; it never derives content from, or writes to, other modules (Insights stays the automatic summary).
 - Changing a layout or removing a section never silently loses content: content carries over, removal with content is confirmed, and Hide is offered.
@@ -920,7 +920,7 @@ A Little Moment is its own record (one per local date). It is never stored in Da
 - **One life, one system.** Each record has one home; other modules reference it by id. See the [Integration Map](INTEGRATION_MAP.md) and run its Cohesion Check before major features. Envision → Intend → Live → Reflect → Understand is the product model, not a required workflow.
 - **Envision** is a Life destination (first in Life) with **Aspirations | Vision Boards | Bucket List**. Aspirations and the Bucket List moved from Rituals unchanged (records, settings, order, links). `/rituals?view=aspirations` and `?view=bucket` redirect to Envision with the query kept. Vision Boards shows an empty state until its own feature is built; no placeholder editor. (Superseded by #118: Vision Boards is built; see below.)
 - **Rituals** is Habits only, with no section tabs. Nothing was added to fill the space.
-- **Planner tabs:** Tasks | Intentions | Agenda | Reflections.
+- **Planner tabs:** Tasks | Agenda. Intentions and Reflections moved to Envision (see *Envision: My Vision and My Growth*, Dec 2026).
 - **Intentions = before, Reflections = after.** One page per person, period (week, month, quarter, year) and period start, enforced by the database. Weeks run Monday–Sunday; quarters are calendar quarters; "today" comes from the Muse timezone. Any period can be planned ahead, revisited or left empty without penalty.
 - **One default template per period**, each with its own emphasis (week: short and practical; month: the classic opening page; quarter: strategic; year: big picture). Every section is optional. Sections can be added, renamed, reordered, hidden, collapsed and removed. Hiding keeps content; removing a section with content needs confirmation. No page builder or template marketplace.
 - **References, not copies.** Aspirations, Rituals, Bucket List dreams, Tasks and Agenda events are chosen and stored as ids with a name (and date) snapshot. Renaming or deleting the record later never rewrites the page; it shows "now …" or "no longer there". Intentions never change those records.
@@ -1147,3 +1147,25 @@ Stephanie's brief (Pagebound as the reference): Up Next, plans and goals had blu
 - **History is a snapshot.** A session keeps its own name, steps, targets and results. Editing, archiving or deleting a routine never changes it. Corrections change that session only.
 - The **step library** holds templates; adding one copies it.
 - Browsers may pause scripts while locked or hidden, so Muse promises no background sound, vibration or notification. iPhones do not support web vibration. The screen is kept awake while a timer is showing, where the browser allows it.
+
+## Spaces 2.0 — approved by Stephanie, December 2026
+
+The full approved design is [SPACES_2_ENVISION_PROPOSAL](SPACES_2_ENVISION_PROPOSAL.md).
+
+- **Spaces is its own destination under Life.** It holds folders, Spaces, pages and subpages. Content packs together (masonry), and wide tiles span the page.
+- **Every tile has the same header by default:** icon and name. Per tile, a person can choose the header style and the icon (Muse icon, illustration, emoji or none). New kinds of tile use the shared header.
+- **Read-only share links.** One link per Space, viewable without an account. It can be turned off or replaced at any time, and the old address stops working. Only a hash of the token is stored, so a link cannot be read back.
+- **Sharing denies by default.** Only known, public content is sent. Private and cost fields, private labels, mirrors of other modules and links into Muse are never sent. Anything the share filter does not recognise is left out. New kinds of content must be added to the filter and its tests on purpose.
+- **New pages, and pages moved into a shared Space, start left out of the link** until the person includes them.
+- Shared pages carry no "made with Muse" footer. No collaboration or comments.
+
+## Envision: My Vision and My Growth — approved by Stephanie, December 2026
+
+- **Envision has two groups:** My Vision (Aspirations, Visions, Bucket List) and My Growth (Intentions, Reflections). Intentions and Reflections moved whole: same records, layouts and settings. `/planner?view=intentions` and `?view=reflections` redirect with their period and date.
+- **Planner is Tasks | Agenda.**
+- **Inner Compass is hidden, not removed.** It and its invitations leave navigation; its records, addresses and existing links keep working.
+- **Level 10 Insights** sits in the Life Atlas and is calculated from Reflections ratings. A missing rating is a gap, never a zero.
+
+## Stream is hidden for now — approved by Stephanie, December 2026
+
+Stream leaves navigation, and no module offers "Share to Stream". Nothing is deleted: its address, settings, posts, friendships and preferences all stay, so testing can resume. To bring it back, remove `stream` from `lib/module-visibility.ts`.

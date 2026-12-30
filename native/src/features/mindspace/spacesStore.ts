@@ -13,7 +13,7 @@ import {currentProfile} from '@native/data/stores';
 // Blocks newer than this app (Spaces 2.0 mirrors, widgets…) are left out entirely, so a reorder or edit here can never rewrite them as notes.
 /** A tile's own icon and header style (Spaces 2.0), kept when a copy starts blank. */
 const headOf=(d:object)=>{const h=d as {icon?:string;head?:string};return {...(h.icon?{icon:h.icon}:{}),...(h.head?{head:h.head}:{})};};
-const knownKind=(r:Record<string,unknown>)=>(blockKinds as readonly string[]).includes(String(r.kind));
+const knownKind=(r:Record<string,unknown>)=>(blockKinds as readonly string[]).includes(String(r.kind))&&r.kind!=='mirror'&&r.kind!=='widget';
 
 type Snap={owner:string;loaded:boolean;busy:boolean;error:string;lists:MuseList[];sections:ListSection[];items:ListItem[];events:ListEvent[];blocks:ListBlock[];blocksReady:boolean;/** My card templates (any space). */cardTemplates:CardTemplate[];templatesReady:boolean};
 const blank=(owner:string):Snap=>({owner,loaded:false,busy:false,error:'',lists:[],sections:[],items:[],events:[],blocks:[],blocksReady:true,cardTemplates:[],templatesReady:true});
@@ -94,7 +94,7 @@ export async function moveList(id:string,by:-1|1){return command(async()=>{const
 
 /* Card templates (Spaces → My templates, usable in any space). Editing or deleting one never changes cards already made. */
 export type TemplateStructure=Pick<CardTemplate,'preset'|'icon'|'fields'|'display'|'preview'|'aside'|'look'>;
-const templateRow=(t:CardTemplate)=>({user_id:commandOwner??snap.owner,id:t.id,name:t.name.trim().slice(0,80)||'Card',preset:t.preset,icon:t.icon,fields:t.fields,display:{...t.extra,mode:t.display,preview:t.preview,...(t.aside?{aside:t.aside}:{}),...(t.look?{look:t.look}:{})},position:t.position,updated_at:t.updatedAt});
+const templateRow=(t:CardTemplate)=>({user_id:commandOwner??snap.owner,id:t.id,name:t.name.trim().slice(0,80)||'Card',preset:t.preset,icon:t.icon,fields:t.fields,display:{...(t.parts?.length?{parts:t.parts}:{}),mode:t.display,preview:t.preview,...(t.aside?{aside:t.aside}:{}),...(t.look?{look:t.look}:{})},position:t.position,updated_at:t.updatedAt});
 export async function createCardTemplate(name:string,structure:TemplateStructure){let id:string|null=null;const ok=await command(async()=>{if(!snap.templatesReady)throw Error('templates unavailable');const stamp=now(),t:CardTemplate={id:uuid(),name:name.trim().slice(0,80)||'Card',...structure,position:snap.cardTemplates.length,createdAt:stamp,updatedAt:stamp};await ack(()=>db().from('list_card_templates').insert(templateRow(t) as never));commit({cardTemplates:[...snap.cardTemplates,t]});id=t.id;});return ok?id:null;}
 export async function updateCardTemplate(id:string,patch:Partial<Omit<CardTemplate,'id'>>){return command(async()=>{const cur=snap.cardTemplates.find(t=>t.id===id);if(!cur)return;const next={...cur,...patch,updatedAt:now()};await ack(()=>db().from('list_card_templates').update(templateRow(next) as never).eq('id',id));commit({cardTemplates:snap.cardTemplates.map(t=>t.id===id?next:t)});});}
 export async function deleteCardTemplate(id:string){return command(async()=>{await ack(()=>db().from('list_card_templates').delete().eq('id',id));commit({cardTemplates:snap.cardTemplates.filter(t=>t.id!==id)});});}

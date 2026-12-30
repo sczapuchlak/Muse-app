@@ -1,3 +1,4 @@
+import { isHidden } from '@/lib/module-visibility';
 import React, { useSyncExternalStore } from 'react';
 import { Pressable, View } from 'react-native';
 import type { StreamCategory, StreamSourceKind } from '@/lib/stream/model';
@@ -25,9 +26,11 @@ const listeners = new Set<() => void>();
 export function registerStreamComposer(open: Composer | null) { composer = open; listeners.forEach((l) => l()); }
 const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
 /** For menus (action sheets) that can't hold a component: offer the choice only when this returns true. */
-export const streamComposerReady = () => !!composer;
-export const openStreamShare = (request: StreamShareRequest) => composer?.(request);
-export const useStreamComposerReady = () => useSyncExternalStore(subscribe, () => !!composer, () => !!composer);
+// While Stream is hidden app-wide (lib/module-visibility), every Share to Stream button and menu choice stays away.
+const streamOn = !isHidden('stream');
+export const streamComposerReady = () => streamOn && !!composer;
+export const openStreamShare = (request: StreamShareRequest) => (streamOn ? composer?.(request) : undefined);
+export const useStreamComposerReady = () => useSyncExternalStore(subscribe, () => streamOn && !!composer, () => streamOn && !!composer);
 
 /** The web's two looks: `.muse-button` (default) and `.text-button` (inline "Share" on cards). */
 export function ShareToStream({ kind, id, category, label = 'Share to Stream', variant = 'button' }: StreamShareRequest & { label?: string; variant?: 'button' | 'ghost' | 'text' }) {

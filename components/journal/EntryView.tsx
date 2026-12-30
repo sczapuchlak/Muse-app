@@ -23,6 +23,7 @@ import { EntryDateDialog, displayClock, entryInstant, localClock } from "./Entry
 import * as P from "@/lib/journal/persistence";
 import { AiError } from "@/lib/journal/ai-client";
 import { anchorHighlight, entryTitle, mergeRanges, tagKinds, type Analysis, type Bookmark, type Conversation, type Correction, type Message } from "@/lib/journal/model";
+import { isHidden } from "@/lib/module-visibility";
 import { saveDiscovery } from "@/lib/inner-compass/persistence";
 import { blankDiscovery } from "@/lib/inner-compass/model";
 import { categories, categoryInfo, type Category } from "@/lib/inner-compass/categories";
@@ -101,7 +102,7 @@ export function EntryView({ conversation: c, onClose, focusHighlight = null }: {
     const msg = messages.find((x) => x.id === m.id); if (!msg) return null;
     const list = [
       { id: "mark", label: "Highlight…", onSelect: () => setMarking({ message: msg, excerpt: (window.getSelection()?.toString().trim() || msg.body).slice(0, 4000) }) },
-      ...(msg.role === "user" ? [{ id: "fix", label: "Correct a dictation slip", onSelect: () => setCorrecting(msg) }, { id: "discover", label: "Save as an Inner World discovery", onSelect: () => setDiscovering(msg) }] : []),
+      ...(msg.role === "user" ? [{ id: "fix", label: "Correct a dictation slip", onSelect: () => setCorrecting(msg) }, ...(isHidden("inner-compass") ? [] : [{ id: "discover", label: "Save as an Inner World discovery", onSelect: () => setDiscovering(msg) }])] : []),
     ];
     return <>{m.marked && <span className="mj-flag" title="Has highlights"><MuseIcon name="bookmark" size={13} /><span className="sr-only">Has highlights</span></span>}<MuseOverflowMenu label="Message options" actions={list} /></>;
   };

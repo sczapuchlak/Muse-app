@@ -21,12 +21,20 @@ export type MuseList = {
   fields: ListField[]; tableView: boolean; /** Section layout: 0 = auto, else 1–3 columns. */ columns: 0 | 1 | 2 | 3; itemGroup: import("./order").ItemGroup; itemSort: import("./order").ItemSort; showInDaily: boolean; showInAgenda: boolean; aspirationId: string | null;
   /** Optional cover photo (Spaces). Undefined when the database predates covers. */ cover?: SpaceCover | null;
   /** A custom colour or gradient for the space (shared paint picker); unset = `accent`. Undefined on an older database. */ paint?: Paint | null;
+  /** Spaces 2.0: the drawn header scene ("vibe") the owner picked; null = chosen from what the space holds. Undefined on an older database. */ scene?: string | null;
   /** Section tiles at the top: null = automatic (three or more sections), true/false = always / never. Undefined on an older database. */ sectionTiles?: boolean | null;
+  /** Spaces 2.0: the folder it sits in, and the main page's name in the page tree (null = "Overview"). Undefined on an older database. */ folderId?: string | null; homeTitle?: string | null;
   position: number; createdAt: string; updatedAt: string;
 };
-export type ListSection = { id: string; listId: string; title: string; /** A short line under the name (Nov 25). */ description?: string | null; icon: string | null; accent: ListAccent | null; position: number; collapsed: boolean };
+/** Spaces 2.0: a page of a space. The main page is implicit (content whose `pageId` is null); these are the others. */
+export type SpacePage = { id: string; listId: string; parentId: string | null; title: string; icon: string | null; description: string | null; cover: SpaceCover | null; paint: Paint | null; position: number; createdAt: string; updatedAt: string; /** Kept out of every shared link to its space. Undefined on an older database. */ shareHidden?: boolean };
+/** Spaces 2.0: a folder of spaces in the library. */
+export type SpaceFolder = { id: string; title: string; icon: string | null; paint: Paint | null; /** Undefined on a database before folder looks. */ cover?: SpaceCover | null; scene?: string | null; position: number; createdAt: string; updatedAt: string };
+/** Pages nest at most this many levels below the main page (the database enforces the same). */
+export const PAGE_DEPTH = 5;
+export type ListSection = { id: string; listId: string; /** Spaces 2.0: the page it's on (null = main page). Undefined on an older database. */ pageId?: string | null; title: string; /** A short line under the name (Nov 25). */ description?: string | null; icon: string | null; accent: ListAccent | null; position: number; collapsed: boolean };
 export type ListItem = {
-  id: string; listId: string; sectionId: string | null; /** The checklist block it belongs to; null for items written before blocks (they join their section's first checklist). Undefined when the database predates blocks. */ blockId?: string | null; title: string; notes: string | null; position: number;
+  id: string; listId: string; /** Spaces 2.0: the page it's on (null = main page). Undefined on an older database. */ pageId?: string | null; sectionId: string | null; /** The checklist block it belongs to; null for items written before blocks (they join their section's first checklist). Undefined when the database predates blocks. */ blockId?: string | null; title: string; notes: string | null; position: number;
   priority: "low" | "medium" | "high" | null; dueDate: string | null; completedAt: string | null; completedOn: string | null;
   schedule: ListSchedule | null; fieldValues: Record<string, string | number | boolean | null>;
   linkKind: ItemLinkKind | null; linkId: string | null; createdAt: string; updatedAt: string;
@@ -56,7 +64,7 @@ export function isDone(item: ListItem, events: ListEvent[], today: string) {
 export function validListTitle(title: string) { const t = title.trim(); return t.length > 0 && t.length <= LIMITS.title; }
 
 export function itemFromRow(r: Record<string, unknown>): ListItem {
-  return { id: String(r.id), listId: String(r.list_id), sectionId: (r.section_id as string) ?? null, ...("block_id" in r ? { blockId: (r.block_id as string) ?? null } : {}), title: String(r.title), notes: (r.notes as string) ?? null,
+  return { id: String(r.id), listId: String(r.list_id), ...("page_id" in r ? { pageId: (r.page_id as string) ?? null } : {}), sectionId: (r.section_id as string) ?? null, ...("block_id" in r ? { blockId: (r.block_id as string) ?? null } : {}), title: String(r.title), notes: (r.notes as string) ?? null,
     position: Number(r.position ?? 0), priority: (r.priority as ListItem["priority"]) ?? null, dueDate: (r.due_date as string) ?? null,
     completedAt: (r.completed_at as string) ?? null, completedOn: (r.completed_on as string) ?? null,
     schedule: validSchedule(r.schedule) ? (r.schedule as ListSchedule) : null, fieldValues: (r.field_values as ListItem["fieldValues"]) ?? {},
@@ -67,15 +75,60 @@ export function listFromRow(r: Record<string, unknown>): MuseList {
     accent: (listAccents as readonly string[]).includes(String(r.accent)) ? r.accent as ListAccent : "primary", preset: (r.preset as ListPreset) ?? "checklist",
     isTemplate: !!r.is_template, pinned: !!r.pinned, archivedAt: (r.archived_at as string) ?? null, startDate: (r.start_date as string) ?? null, endDate: (r.end_date as string) ?? null,
     fields: Array.isArray(r.fields) ? r.fields as ListField[] : [], tableView: !!r.table_view, columns: ([0, 1, 2, 3].includes(Number(r.section_columns)) ? Number(r.section_columns) : 0) as MuseList["columns"], itemGroup: (["section", "frequency", "none"].includes(String(r.item_group)) ? r.item_group : "section") as MuseList["itemGroup"], itemSort: (["manual", "frequency", "due", "name"].includes(String(r.item_sort)) ? r.item_sort : "manual") as MuseList["itemSort"], showInDaily: !!r.show_in_daily, showInAgenda: !!r.show_in_agenda,
-    aspirationId: (r.aspiration_id as string) ?? null, ...("cover" in r ? { cover: validCover(r.cover) } : {}), ...("paint" in r ? { paint: validPaint(r.paint) ?? null } : {}), ...("section_tiles" in r ? { sectionTiles: typeof r.section_tiles === "boolean" ? r.section_tiles : null } : {}), position: Number(r.position ?? 0), createdAt: String(r.created_at ?? ""), updatedAt: String(r.updated_at ?? "") };
+    aspirationId: (r.aspiration_id as string) ?? null, ...("cover" in r ? { cover: validCover(r.cover) } : {}), ...("scene" in r ? { scene: validScene(r.scene) } : {}), ...("paint" in r ? { paint: validPaint(r.paint) ?? null } : {}), ...("section_tiles" in r ? { sectionTiles: typeof r.section_tiles === "boolean" ? r.section_tiles : null } : {}), ...("folder_id" in r ? { folderId: (r.folder_id as string) ?? null } : {}), ...("home_title" in r ? { homeTitle: (r.home_title as string) ?? null } : {}), position: Number(r.position ?? 0), createdAt: String(r.created_at ?? ""), updatedAt: String(r.updated_at ?? "") };
 }
 export function sectionFromRow(r: Record<string, unknown>): ListSection {
-  return { id: String(r.id), listId: String(r.list_id), title: String(r.title), ...("description" in r ? { description: (r.description as string) ?? null } : {}), icon: (r.icon as string) ?? null, accent: (r.accent as ListAccent) ?? null, position: Number(r.position ?? 0), collapsed: !!r.collapsed };
+  return { id: String(r.id), listId: String(r.list_id), ...("page_id" in r ? { pageId: (r.page_id as string) ?? null } : {}), title: String(r.title), ...("description" in r ? { description: (r.description as string) ?? null } : {}), icon: (r.icon as string) ?? null, accent: (r.accent as ListAccent) ?? null, position: Number(r.position ?? 0), collapsed: !!r.collapsed };
 }
 
 const validCover = (v: unknown): SpaceCover | null => { const c = v as SpaceCover; return c && typeof c === "object" && c.image && typeof c.image.path === "string" ? { image: c.image, focus: Number.isFinite(c.focus) ? Math.max(0, Math.min(100, c.focus)) : 50 } : null; };
 
-export type ListBundle = { list: MuseList; sections: ListSection[]; items: ListItem[]; blocks: ListBlock[] };
+export function pageFromRow(r: Record<string, unknown>): SpacePage {
+  return { id: String(r.id), listId: String(r.list_id), parentId: (r.parent_id as string) ?? null, title: String(r.title), icon: (r.icon as string) ?? null, description: (r.description as string) ?? null,
+    cover: validCover(r.cover), paint: validPaint(r.paint) ?? null, position: Number(r.position ?? 0), createdAt: String(r.created_at ?? ""), updatedAt: String(r.updated_at ?? ""),
+    ...(typeof r.share_hidden === "boolean" ? { shareHidden: r.share_hidden } : {}) };
+}
+/** A scene name as the database allows it (lowercase word), else null. */
+export const validScene = (v: unknown): string | null => typeof v === "string" && /^[a-z][a-z0-9-]{0,23}$/.test(v) ? v : null;
+export function folderFromRow(r: Record<string, unknown>): SpaceFolder {
+  return { id: String(r.id), title: String(r.title), icon: (r.icon as string) ?? null, paint: validPaint(r.paint) ?? null, ...("cover" in r ? { cover: validCover(r.cover) } : {}), ...("scene" in r ? { scene: validScene(r.scene) } : {}), position: Number(r.position ?? 0), createdAt: String(r.created_at ?? ""), updatedAt: String(r.updated_at ?? "") };
+}
+
+/* ---------- Spaces 2.0: pages ---------- */
+
+/** The page a section, block or item is on (null = the main page). */
+export const pageOf = (x: { pageId?: string | null }) => x.pageId ?? null;
+/** A space's pages as a tree, in order: each with its depth (1 = directly under the main page). */
+export function pageTree(pages: SpacePage[], listId: string) {
+  const mine = pages.filter((p) => p.listId === listId), out: { page: SpacePage; depth: number }[] = [];
+  const kids = (parent: string | null) => mine.filter((p) => p.parentId === parent).sort((a, b) => a.position - b.position || a.createdAt.localeCompare(b.createdAt));
+  const walk = (parent: string | null, depth: number, seen: Set<string>) => { for (const p of kids(parent)) { if (seen.has(p.id)) continue; seen.add(p.id); out.push({ page: p, depth }); walk(p.id, depth + 1, seen); } };
+  walk(null, 1, new Set());
+  return out;
+}
+/** A page's ancestors, from the top down (not including itself). */
+export function pageTrail(pages: SpacePage[], pageId: string | null) {
+  const trail: SpacePage[] = []; let cur = pageId ? pages.find((p) => p.id === pageId) : undefined; const seen = new Set<string>();
+  while (cur?.parentId && !seen.has(cur.parentId)) { seen.add(cur.parentId); const parent = pages.find((p) => p.id === cur!.parentId); if (!parent) break; trail.unshift(parent); cur = parent; }
+  return trail;
+}
+/** A page and everything below it. */
+export function pageSubtree(pages: SpacePage[], pageId: string) {
+  const out = new Set([pageId]); let grew = true;
+  while (grew) { grew = false; for (const p of pages) if (p.parentId && out.has(p.parentId) && !out.has(p.id)) { out.add(p.id); grew = true; } }
+  return out;
+}
+/** Depth of a page (1 = top level), and how many levels sit below it. */
+export function pageDepth(pages: SpacePage[], pageId: string) { return pageTrail(pages, pageId).length + 1; }
+export function pageHeight(pages: SpacePage[], pageId: string): number { const kids = pages.filter((p) => p.parentId === pageId); return kids.length ? 1 + Math.max(...kids.map((k) => pageHeight(pages, k.id))) : 0; }
+/** Where a page may move: anywhere in its space except inside itself, and never deeper than PAGE_DEPTH. `null` = top level. */
+export function canMovePage(pages: SpacePage[], pageId: string, parentId: string | null) {
+  if (parentId === null) return 1 + pageHeight(pages, pageId) <= PAGE_DEPTH;
+  if (pageSubtree(pages, pageId).has(parentId)) return false;
+  return pageDepth(pages, parentId) + 1 + pageHeight(pages, pageId) <= PAGE_DEPTH;
+}
+
+export type ListBundle = { list: MuseList; sections: ListSection[]; items: ListItem[]; blocks: ListBlock[]; /** Spaces 2.0 (absent on an older database). */ pages?: SpacePage[] };
 
 /**
  * An independent copy (template → list, list → template, duplicate). Structure, sections, items, fields and schedules
@@ -83,15 +136,16 @@ export type ListBundle = { list: MuseList; sections: ListSection[]; items: ListI
  */
 export function copyBundle(src: ListBundle, opts: { title: string; isTemplate: boolean; today: string; id?: () => string }): ListBundle {
   const id = opts.id ?? (() => crypto.randomUUID());
-  const listId = id(), sectionIds = new Map(src.sections.map((s) => [s.id, id()])), srcBlocks = (src.blocks ?? []).filter((b) => !b.virtual), blockIds = new Map(srcBlocks.map((b) => [b.id, id()]));
+  const listId = id(), pageIds = new Map((src.pages ?? []).map((p) => [p.id, id()])), sectionIds = new Map(src.sections.map((s) => [s.id, id()])), srcBlocks = (src.blocks ?? []).filter((b) => !b.virtual), blockIds = new Map(srcBlocks.map((b) => [b.id, id()]));
   const now = new Date().toISOString();
   return {
     list: { ...src.list, id: listId, title: opts.title, isTemplate: opts.isTemplate, pinned: false, archivedAt: null, aspirationId: null, showInDaily: false, showInAgenda: false, createdAt: now, updatedAt: now },
-    sections: src.sections.map((s) => ({ ...s, id: sectionIds.get(s.id)!, listId })),
+    ...(src.pages ? { pages: src.pages.map((p) => ({ ...p, id: pageIds.get(p.id)!, listId, parentId: p.parentId ? pageIds.get(p.parentId) ?? null : null, createdAt: now, updatedAt: now })) } : {}),
+    sections: src.sections.map((s) => ({ ...s, id: sectionIds.get(s.id)!, listId, ...(s.pageId !== undefined ? { pageId: s.pageId ? pageIds.get(s.pageId) ?? null : null } : {}) })),
     // Blocks come along with their writing, cards and photo references (files are shared, never duplicated, and only
     // removed once nothing refers to them any more).
-    blocks: srcBlocks.map((b) => ({ ...b, id: blockIds.get(b.id)!, listId, sectionId: b.sectionId ? sectionIds.get(b.sectionId) ?? null : null, data: structuredClone(b.data), createdAt: now, updatedAt: now })),
-    items: src.items.map((i) => ({ ...i, id: id(), listId, sectionId: i.sectionId ? sectionIds.get(i.sectionId) ?? null : null, blockId: i.blockId === undefined ? undefined : i.blockId ? blockIds.get(i.blockId) ?? null : null, completedAt: null, completedOn: null,
+    blocks: srcBlocks.map((b) => ({ ...b, id: blockIds.get(b.id)!, listId, ...(b.sourceId ? { sourceId: blockIds.get(b.sourceId) ?? b.sourceId } : {}), sectionId: b.sectionId ? sectionIds.get(b.sectionId) ?? null : null, data: structuredClone(b.data), ...(b.pageId !== undefined ? { pageId: b.pageId ? pageIds.get(b.pageId) ?? null : null } : {}), createdAt: now, updatedAt: now })),
+    items: src.items.map((i) => ({ ...i, id: id(), listId, ...(i.pageId !== undefined ? { pageId: i.pageId ? pageIds.get(i.pageId) ?? null : null } : {}), sectionId: i.sectionId ? sectionIds.get(i.sectionId) ?? null : null, blockId: i.blockId === undefined ? undefined : i.blockId ? blockIds.get(i.blockId) ?? null : null, completedAt: null, completedOn: null,
       linkKind: null, linkId: null, schedule: i.schedule ? { ...i.schedule, anchor: opts.today, since: opts.today } : null, createdAt: now, updatedAt: now })),
   };
 }

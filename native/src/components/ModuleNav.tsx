@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Text } from './Text';
@@ -18,16 +18,24 @@ import { fonts } from '@native/theme/tokens';
  * each section a gradient icon tile + label, the current one outlined in the selected border over the theme's
  * selection gradient with a short gradient underline. Scrolls sideways when it doesn't fit, as the web does <600px.
  */
-export function ModuleNav<T extends string>({ value, tabs, onChange, ns, ids, fill: forceFill }: { value: T; tabs: readonly { id: T; label: string; icon: string }[]; onChange: (id: T) => void; /** lib/design/nav-glyphs namespace, e.g. 'books' */ ns?: string; /** native tab id → web nav id where they differ */ ids?: Partial<Record<T, string>>; /** Equal-width sections when a short bar fits on iPhone. */ fill?: boolean }) {
+export function ModuleNav<T extends string>({ value, tabs, onChange, ns, ids, fill: forceFill }: { value: T; tabs: readonly { id: T; label: string; icon: string; /** Tabs that name a group sit under its small heading (Envision: My Vision, My Growth). */ group?: string }[]; onChange: (id: T) => void; /** lib/design/nav-glyphs namespace, e.g. 'books' */ ns?: string; /** native tab id → web nav id where they differ */ ids?: Partial<Record<T, string>>; /** Equal-width sections when a short bar fits on iPhone. */ fill?: boolean }) {
   const { theme } = useTheme();
   const c = theme.c, text = theme.id === 'astral' ? c.cardInk : c.text;
   const fit = useEqualTabs(tabs, 38, 0, 8);
-  const fill = forceFill ?? fit.equal;
+  const groups = [...new Set(tabs.map((t) => t.group).filter((g): g is string => !!g))], grouped = groups.length > 1;
+  const fill = grouped ? false : forceFill ?? fit.equal;
+  // A row wider than the phone brings its current tab into view, as the web's nav does.
+  const row = useRef<React.ComponentRef<typeof ScrollView>>(null), spots = useRef<Record<string, { x: number; w: number }>>({}), offsets = useRef<Record<string, number>>({}), wide = useRef(0), [ready, setReady] = useState(0);
+  const groupOf = tabs.find((t) => t.id === value)?.group;
+  useEffect(() => {
+    const at = spots.current[value]; if (!at || !wide.current || fill) return;
+    row.current?.scrollTo({ x: Math.max(0, at.x + (groupOf ? offsets.current[groupOf] ?? 0 : 0) - (wide.current - at.w) / 2), animated: false });
+  }, [value, ready, fill, groupOf]);
   return (
     <View onLayout={fit.onLayout} style={{ borderRadius: 22, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, padding: 3 }}>
       <CssGradient css={`linear-gradient(180deg,${mixColor(text,.05)},transparent),${c.surface}`} style={{position:'absolute',inset:0,borderRadius:21}} />
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: fill ? 0 : 4, flexGrow: fill ? 1 : undefined }} accessibilityRole="tablist">
-        {tabs.map((t, i) => {
+      <ScrollView ref={row} onLayout={(e) => { wide.current = e.nativeEvent.layout.width; setReady((n) => n + 1); }} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: fill ? 0 : 4, flexGrow: fill ? 1 : undefined }} accessibilityRole="tablist">
+        {(() => { const tab = (t: (typeof tabs)[number], i: number) => {
           const on = t.id === value, art = ns ? navArt(ns, ids?.[t.id] ?? t.id) : null, tone = art?.tone ?? (i % 8) + 1, chart = (n:number)=>(c as unknown as Record<string,string>)[`chart${n}`], a=chart(tone), b=chart(tone%8+1);
           const inner = (
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: fill ? 'center' : undefined, gap: fill ? 4 : 8, paddingLeft: fill ? 1.5 : 6, paddingRight: fill ? 1.5 : 10, paddingVertical: 4 }}>
@@ -39,12 +47,18 @@ export function ModuleNav<T extends string>({ value, tabs, onChange, ns, ids, fi
             </View>
           );
           return (
-            <Pressable key={t.id} accessibilityRole="tab" accessibilityLabel={t.label} accessibilityState={{ selected: on }} aria-selected={on} onPress={() => { if (!on) { tap(); onChange(t.id); } }}
+            <Pressable key={t.id} onLayout={(e) => { const { x, width } = e.nativeEvent.layout; spots.current[t.id] = { x, w: width }; if (t.id === value) setReady((n) => n + 1); }} accessibilityRole="tab" accessibilityLabel={t.label} accessibilityState={{ selected: on }} aria-selected={on} onPress={() => { if (!on) { tap(); onChange(t.id); } }}
               style={({ pressed }) => ({ minHeight: 44, flex: fill ? 1 : undefined, justifyContent: 'center', borderRadius: 18, borderWidth: 1.5, borderColor: on ? mixColor(a,.7) : 'transparent', boxShadow:on?`0px 10px 22px -14px ${a}, 0px 0px 0px 1px ${mixColor(a,.35)}`:undefined, overflow: 'hidden', opacity: pressed ? 0.7 : 1 })}>
               {on ? <CssGradient css={`radial-gradient(120% 140% at 0% 0%,${mixColor(a,.28)},transparent 65%),radial-gradient(100% 120% at 100% 100%,${mixColor(b,.18)},transparent 65%),${mixColor(c.surfaceControl,.9)}`} style={{position:'absolute',inset:0,borderRadius:16.5}} /> : null}{inner}
             </Pressable>
           );
-        })}
+        };
+        if (!grouped) return tabs.map(tab);
+        return groups.map((g, k) => <View key={g} onLayout={(e) => { offsets.current[g] = e.nativeEvent.layout.x; setReady((n) => n + 1); }} style={{ flexDirection: 'row' }}>
+          {k > 0 ? <View style={{ width: 1, marginHorizontal: 6, marginVertical: 8, backgroundColor: c.divider }} /> : null}
+          <View><Text style={{ paddingLeft: 10, paddingTop: 5, fontFamily: fonts.uiSemibold, fontSize: 11, color: theme.id === 'astral' ? c.cardMuted : c.muted }}>{g}</Text>
+            <View style={{ flexDirection: 'row', gap: 4 }}>{tabs.map((t, i) => t.group === g ? tab(t, i) : null)}</View></View></View>);
+        })()}
       </ScrollView>
     </View>
   );
