@@ -1023,3 +1023,95 @@
 .muse-popover-panel:has(.mj-otd-card)::before{content:"";position:absolute;inset:0 0 auto;height:3px;
   background:linear-gradient(90deg,var(--accent-primary),var(--accent-pop,var(--accent-secondary)),var(--accent-secondary))}
 .muse-popover-panel:has(.mj-otd-card) .mj-otd-name{font-size:1.18rem}
+
+/* ── One container (Dec 30, her mockup): the writing is part of the Muse container, not a panel inside it ─────────────────────
+   Tabs, journal, companion and New entry share the container's first line; the greeting, the conversation and the composer
+   sit straight on its sky. Your words to the right, the companion's to the left, over the width there is. */
+/* No box in the box, on any Journal screen: writing, a finished entry, its analysis, History, Insights. Parts of one page are
+   told apart by space and a hairline. (The Companion Studio opens as its own sheet over the page and keeps its panes.) */
+.mj-page .muse-canvas :is(.muse-journal-hero,.muse-journal-archive):not(.mj-sheet *):not(#\#):not(#\#){padding:0;border:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.mj-page .muse-canvas :is(.muse-journal-hero,.muse-journal-archive):not(.mj-sheet *):not(#\#):not(#\#)::before,.mj-page .muse-canvas :is(.muse-journal-hero,.muse-journal-archive):not(.mj-sheet *):not(#\#):not(#\#)::after{content:none}
+.mj-page .muse-canvas .mj-entry>.mj-entry-head:not(#\#):not(#\#):not(#\#){padding-bottom:16px;border-bottom:1px solid var(--canvas-line)}
+.mj-page .muse-canvas .mj-insights>.mj-reflection:not(#\#):not(#\#):not(#\#){margin-top:6px;padding-top:22px;border-top:1px solid var(--canvas-line)}
+/* The lists and notes inside those screens are open too: rows and hairlines on the container. */
+.mj-page .muse-canvas .mj-rows:not(#\#){border:0;border-radius:0;background:none;border-block:1px solid var(--canvas-line);overflow:visible}
+.mj-page .muse-canvas .mj-rows .mj-row{padding-inline:4px}
+.mj-page .muse-canvas :is(.mj-week-reflection,.mj-tag-editor[data-kind="custom"]):not(#\#){padding-inline:0;border:0;border-radius:0;background:none}
+.mj-page .muse-canvas .mj-tag-editor[data-kind="custom"]:not(#\#){border-bottom:1px solid var(--mj-hair)}
+.mj-page .muse-canvas .mj-review-card:not(#\#){padding:10px 0 6px;border:0;border-radius:0;background:none;box-shadow:none}
+.mj-page .muse-canvas .mj-review-card:not(#\#)::before,.mj-page .muse-canvas .mj-review-card:not(#\#)::after{content:none}
+.muse-canvas>.mj-workspace .mj-error[data-soft]{padding:4px 0;border:0;border-radius:0;background:none}
+.muse-canvas>.mj-workspace .mj-error[data-soft]>span{flex:0 1 auto;color:var(--text-muted)}
+.muse-canvas>.mj-workspace .mj-ws-date{margin:0;text-align:left}
+.muse-canvas>.mj-workspace .mj-blank{margin-top:0;border-bottom-color:var(--canvas-line,var(--mj-hair))}
+.muse-canvas>.mj-workspace :is(.mj-saved,.mj-greet-note){justify-self:start;text-align:left}
+
+.mj-thread{max-width:none;margin:0}
+.mj-message{justify-self:start;width:fit-content;max-width:min(80%,46rem)}
+.mj-message[data-role="user"]{justify-self:end}
+.mj-message[data-role="user"] .mj-message-who{justify-self:end}
+.mj-message[data-role="user"] .mj-message-body{justify-self:end}
+.mj-you{display:inline-grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%}
+.mj-you:has(>svg){background:linear-gradient(135deg,var(--journal-a,var(--accent-primary)),var(--journal-b,var(--accent-secondary)));color:#fff}
+.mj-you>svg{width:10px;height:16px;fill:currentColor}
+.mj-message[data-role="user"] .mj-photos{justify-self:end;width:min(100%,400px)}
+.mj-message[data-role="user"] .mj-photos[data-count="1"]{width:min(100%,260px)}
+.mj-thinking{max-width:none;margin:0}
+.mj-thread .mj-message-actions{margin-left:0}
+
+/* The journal's controls ride above the hairline, never on it. */
+.mj-page .muse-canvas-bar .mj-header-toolbar{margin-bottom:8px}
+.mj-page .muse-canvas-bar .mj-header-toolbar :is(.mj-tb-button,.mj-tb-new){min-height:42px;box-sizing:border-box}
+
+/* The composer: one field at the foot, growing with the words. */
+.mj-compose{display:grid;gap:5px;min-width:0;margin:0}
+.mj-compose-field{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:end;gap:6px 10px;padding:7px 8px 7px 10px;border:1px solid color-mix(in srgb,var(--journal-a,var(--accent-primary)) 34%,var(--glass-border));border-radius:24px;background:var(--mj-tile);cursor:text;transition:border-color var(--motion-hover,180ms),box-shadow var(--motion-settle,260ms)}
+.mj-compose-field:focus-within,.mj-compose[data-listening] .mj-compose-field{border-color:color-mix(in srgb,var(--journal-a,var(--focus-ring)) 72%,var(--glass-border));box-shadow:0 0 0 3px color-mix(in srgb,var(--journal-a,var(--focus-ring)) 16%,transparent)}
+.mj-compose .mj-attach-strip{grid-column:1/-1;margin:4px 4px 0}
+.mj-compose .mj-composer-tools,.mj-compose .mj-composer-tools:not([data-voice]){display:flex;gap:2px;min-height:44px;padding:0 8px 0 0;border-right:1px solid var(--mj-hair)}
+.mj-compose .mj-composer-tools:empty{display:none}
+.mj-compose .mj-mic{width:40px;height:40px;border-color:transparent;background:transparent}
+.mj-compose .mj-mic[data-listening]{background:linear-gradient(135deg,var(--journal-a,var(--focus-ring)),var(--journal-b,var(--journal-a,var(--focus-ring))))}
+.mj-compose textarea{align-self:center;width:100%;min-height:44px;max-height:40vh;margin:0;padding:9px 4px;border:0;border-radius:0;background:transparent;box-shadow:none;color:var(--foreground);font:inherit;font-size:1.04rem;line-height:1.6;resize:none;outline:none}
+.mj-compose .mj-composer-bar{flex-wrap:nowrap;justify-content:flex-end}
+.mj-compose .mj-composer-bar>.muse-button{min-height:44px;white-space:nowrap}
+.mj-compose .mj-composer-hint{display:block;padding-inline:18px;line-height:1.35}
+@container muse-content (max-width:760px){
+ /* The words take the whole first line; the tools and buttons sit under them. */
+ .mj-compose-field{grid-template-columns:auto minmax(0,1fr);gap:2px 8px;padding:6px 8px 8px;border-radius:20px}
+ .mj-compose textarea{grid-column:1/-1;order:-1;padding:8px 8px 6px;max-height:34vh}
+ .mj-compose .mj-attach-strip{order:-2}
+ .mj-compose .mj-composer-tools,.mj-compose .mj-composer-tools:not([data-voice]){padding:0;border:0}
+ .mj-compose .mj-composer-bar>.muse-button{flex:0 1 auto;padding-inline:14px}
+ .mj-compose .mj-composer-hint:not([data-live]){display:none}
+ .mj-message{max-width:88%}
+}
+@media (min-width:1024px){
+ /* Only the conversation scrolls; its scrollbar runs along the container's edge. */
+ .muse-canvas>.mj-workspace .mj-ws-page{margin-right:calc(var(--canvas-pad)*-1 + 3px);padding-right:calc(var(--canvas-pad) - 3px)}
+}
+@media (max-width:1023px){
+ /* The composer waits at the container's foot, however little is written yet. */
+ .muse-canvas:has(>.mj-workspace){display:flex;flex-direction:column}
+ .muse-canvas>.mj-workspace:not(#\#){flex:1 0 auto;min-height:0}
+ .muse-canvas>.mj-workspace .mj-live-compose:not(#\#){margin:0 calc(var(--canvas-pad)*-1 + 2px) calc(var(--canvas-pad)*-1 + 2px);padding:8px calc(var(--canvas-pad) - 2px);border-top-color:var(--canvas-line);border-radius:0 0 calc(var(--canvas-radius) - 2px) calc(var(--canvas-radius) - 2px);background:var(--canvas-solid)}
+}
+/* A phone: every tab shows beside the journal's controls (icons alone, no arrows), and Preferences sits by the title. */
+@media (max-width:640px){
+ .mj-page .muse-canvas-bar:has(.mj-header-toolbar){gap:4px}
+ .mj-page .muse-canvas-bar .mj-header-toolbar{flex:none}
+ .mj-page .muse-canvas-bar .mj-header-toolbar .mj-toolbar{gap:5px}
+ .mj-page .muse-canvas-bar .mj-header-toolbar :is(.mj-tb-button,.mj-tb-new)>svg:last-child:not(:only-child){display:none}
+ .mj-page .muse-canvas-bar .mj-header-toolbar .mj-tb-button{justify-content:center;width:40px;min-height:40px;padding:0}
+ .mj-page .muse-canvas-bar .mj-header-toolbar .mj-tb-text{display:none}
+ .mj-page .muse-canvas-bar .mj-header-toolbar .mj-tb-new{justify-content:center;width:40px;min-height:40px;padding:0}
+ .mj-page .muse-canvas-bar:has(.mj-header-toolbar)>nav:not(#\#):not(#\#){gap:0}
+ .mj-page .muse-canvas-bar:has(.mj-header-toolbar)>nav:not(#\#):not(#\#)>:is(a,button){gap:4px;padding-inline:4px;font-size:.82rem}
+ .mj-page .muse-canvas-bar:has(.mj-header-toolbar)>nav:not(#\#):not(#\#) .muse-nav-mark.muse-mark:not(#\#),.mj-page .muse-canvas-bar:has(.mj-header-toolbar)>nav:not(#\#):not(#\#) .muse-nav-mark.muse-mark:not(#\#) svg{width:15px;height:15px}
+ .mj-page .muse-header-layout:not(#\#){grid-template-columns:minmax(0,1fr) auto;align-items:start}
+ .mj-page .muse-header-layout:not(#\#) .mj-header-tools{width:auto;margin:0}
+}
+@media (max-width:374px){
+ .mj-page .muse-canvas-bar:has(.mj-header-toolbar)>nav:not(#\#):not(#\#) .muse-nav-mark{display:none}
+ .mj-page .muse-canvas-bar .mj-header-toolbar :is(.mj-tb-button,.mj-tb-new){width:36px}
+}

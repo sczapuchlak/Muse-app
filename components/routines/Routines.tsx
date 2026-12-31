@@ -1,5 +1,6 @@
 "use client";
 import { useRef, useState, type CSSProperties } from "react";
+import { createPortal } from "react-dom";
 import { useRouter, useSearchParams } from "next/navigation";
 import { duplicateRoutine, routinePlan, span, type Routine } from "@/lib/routines/model";
 import { holds, practised, rested, total, weekSummary, type Session } from "@/lib/routines/stats";
@@ -27,7 +28,7 @@ import "./Routines.css";
 
 type Filter = "all" | "sequence" | "activity" | "archived";
 /** Rituals → Routines: start something, keep what you return to, and see where the time went. */
-export function Routines() {
+export function Routines({ head }: { /** The page's top panel: the library's heading, filters and buttons sit in it, under the tabs. */ head: HTMLElement | null }) {
   const s = useRoutineLibrary(), { profile } = useDailyData(), today = useMuseToday(profile.timeZone), q = useSearchParams(), router = useRouter();
   const [draft, setDraft] = useState<Routine | null>(null), [sheet, setSheet] = useState<{ id: string; el: HTMLElement | null } | null>(null);
   const openId = q.get("routine"), editing = q.get("edit") === "1", routine = draft?.id === openId ? draft : s.routines.find((r) => r.id === openId) ?? null, isNew = !!draft && !s.routines.some((r) => r.id === draft.id);
@@ -39,22 +40,22 @@ export function Routines() {
     : !s.available ? <section className="muse-rt-panel muse-planner-surface"><p>{s.error || "Routines isn’t available on this server yet."}</p></section>
       : routine && (editing || isNew) ? <RoutineEditor key={routine.id} initial={routine} isNew={isNew} onDone={(r) => { setDraft(null); go(r ? r.id : isNew ? null : routine.id); }} />
         : routine ? <Detail routine={routine} today={today} onBack={() => go(null)} onEdit={() => go(routine.id, true)} onStart={() => start(routine)} onSession={openSession} onDuplicate={async () => { const c = duplicateRoutine(routine, new Date().toISOString(), s.routines.length); if (await saveRoutine(c)) go(c.id, true); }} onGone={() => go(null)} />
-          : <Library today={today} timeZone={profile.timeZone} onOpen={go} onCreate={create} onStart={start} onSession={openSession} />;
+          : <Library head={head} today={today} timeZone={profile.timeZone} onOpen={go} onCreate={create} onStart={start} onSession={openSession} />;
   return <div className="muse-rt">{s.error && s.available && <p className="field-error" role="alert">{s.error} <button type="button" className="text-button" onClick={() => void loadRoutines(true)}>Reload</button></p>}{body}
     {session && <SessionSheet key={session.id} session={session} today={today} returnFocus={sheet?.el ?? null} onClose={() => setSheet(null)} />}</div>;
 }
 
-function Library({ today, timeZone, onOpen, onCreate, onStart, onSession }: { today: string; timeZone: string; onOpen: (id: string, edit?: boolean) => void; onCreate: (k: Routine["kind"]) => void; onStart: (r: Routine) => void; onSession: (s: Session, el: HTMLElement) => void }) {
+function Library({ head, today, timeZone, onOpen, onCreate, onStart, onSession }: { head: HTMLElement | null; today: string; timeZone: string; onOpen: (id: string, edit?: boolean) => void; onCreate: (k: Routine["kind"]) => void; onStart: (r: Routine) => void; onSession: (s: Session, el: HTMLElement) => void }) {
   const s = useRoutineLibrary(), [filter, setFilter] = useState<Filter>("all"), [making, setMaking] = useState(false), make = useRef<HTMLButtonElement>(null), [quick, setQuick] = useState(false);
   const live = s.routines.filter((r) => !r.archivedAt), shown = s.routines.filter((r) => filter === "archived" ? !!r.archivedAt : !r.archivedAt && (filter === "all" || r.kind === filter)), counts = { all: live.length, sequence: live.filter((r) => r.kind === "sequence").length, activity: live.filter((r) => r.kind === "activity").length, archived: s.routines.length - live.length };
   const options = ([["all", "All"], ["sequence", "Routines"], ["activity", "Activities"], ...(counts.archived ? [["archived", "Archived"]] : [])] as [Filter, string][]).map(([id, label]) => ({ id, label: <>{label}<small className="muse-rt-count">{counts[id]}</small></> }));
   const move = (r: Routine, by: number) => { const ids = live.map((x) => x.id), i = ids.indexOf(r.id), to = i + by; if (to < 0 || to >= ids.length) return; [ids[i], ids[to]] = [ids[to], ids[i]]; void orderRoutines(ids); };
   return <>
     <section className="muse-rt-library" aria-labelledby="rt-mine">
-      <div className="muse-rt-library-head"><MuseHeading icon="layers" tone={2} id="rt-mine" title="My routines" aside={live.length + counts.archived > 0 ? <MuseSegmented label="Show" value={filter} onChange={setFilter} options={options} /> : undefined} />
+      {head && createPortal(<div className="muse-rt-library-head"><MuseHeading icon="layers" tone={2} id="rt-mine" title="My routines" aside={live.length + counts.archived > 0 ? <MuseSegmented label="Show" value={filter} onChange={setFilter} options={options} /> : undefined} />
         {/* Dec 4: Quick start drops the timer open right here and it stays open until closed; no pop-up. */}
         <button type="button" className="muse-button muse-rt-quickstart" aria-expanded={quick} aria-controls="muse-rt-quick-panel" onClick={() => { if (s.run || s.finishing) openRun(); else setQuick((v) => !v); }}><MuseIcon name="timer" size={16} />{s.run || s.finishing ? "Return to session" : "Quick start"}{!s.run && !s.finishing && <MuseIcon name="chevron" size={14} />}</button>
-        {s.routines.length > 0 && <button ref={make} type="button" className="muse-button button-primary muse-rt-add" aria-label="New routine or activity" title="New routine or activity" aria-haspopup="dialog" aria-expanded={making} onClick={() => setMaking((v) => !v)}><MuseIcon name="plus" size={16} /></button>}</div>
+        {s.routines.length > 0 && <button ref={make} type="button" className="muse-button button-primary muse-rt-add" aria-label="New routine or activity" title="New routine or activity" aria-haspopup="dialog" aria-expanded={making} onClick={() => setMaking((v) => !v)}><MuseIcon name="plus" size={16} /></button>}</div>, head)}
       {quick && !s.run && !s.finishing && <div id="muse-rt-quick-panel" className="muse-rt-quick-panel muse-planner-surface"><QuickTimer timeZone={timeZone} bare /></div>}
       <GlassPopover id="muse-rt-create" label="Create" open={making} anchorRef={make} onClose={() => { setMaking(false); make.current?.focus(); }} width={340} align="end"><div className="muse-rt-kinds">
         <button type="button" data-popover-autofocus onClick={() => { setMaking(false); onCreate("sequence"); }}><RoutineTile kind="sequence" size={40} /><span><strong>A sequence</strong><small>Several steps in order: a morning reset, hip mobility, a wind-down.</small></span></button>

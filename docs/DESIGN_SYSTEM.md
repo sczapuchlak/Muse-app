@@ -1003,7 +1003,10 @@ Her: "the actual space containers are kind of ugly … I want pretty images, eve
 
 - **One container per page** (`components/design/MuseCanvas.css`; iPhone `native/src/components/MuseSheet.tsx`). It is Sticky Notes' night sky: the theme's dark ground, a starfield, an occasional shooting star, a little colour in the top right corner, and the theme's gradient round the edge. Colours come from tokens (`--glass-background`, `--chart-4`, `--card-border-gradient`), so light themes get a light container.
 - **Cards are lighter than the container** (`--canvas-card`), so they stand out. A page that reads as one piece, like Your Year in Motion, uses type and hairlines instead of cards.
-- **It always fills the screen.** One Vision or an empty list never makes a small box.
+- **Not every page gets it (Dec 30, 2026).** Reuse the tab style, but add a container only where it does a job. **Planner** has none: the date header, Task List and day cards stand on the background. **Rituals and Routines** use a short top panel (`MuseCanvas top`) for tabs, week controls and the week at a glance; the group and routine cards stand loose below it.
+- **Journal is one container, never a box in a box.** Tabs and the journal, companion and New entry controls share its top row. The writing page, a finished entry, its analysis, History and Insights sit straight on it and are separated by hairlines. You are on the right and the companion on the left, with left-aligned words. One composer rests at the foot.
+- **Light themes get light heroes.** Artwork banners follow the theme's `color-scheme`; Your Year in Motion has a daytime rainbow version.
+- **It always fills the screen** (apart from the exceptions above). One Vision or an empty list never makes a small box.
 - **Tabs sit in the container** as an underlined row with plain coloured icons. They never get a pill or a bar of their own. On a phone the row scrolls.
 - **Side navigation inside a Space is not boxed.** It stands on the container.
 - **Use rows efficiently.** Search takes the room the buttons leave; actions sit on the same line.

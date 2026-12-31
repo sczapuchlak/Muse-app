@@ -68,7 +68,7 @@ try{
  check(await evaluate(()=>[...document.querySelectorAll('nav[aria-label="Journal views"] a')].map(a=>a.textContent.trim()).join('|'))==='Journal|History|Insights','Journal | History | Insights (no management tab)');
  await shoot('01-setup',true);
  await click('.mj-setup .mj-choice','The Thought Partner');await click('.mj-setup button','Start journaling');
- await until(()=>!!document.querySelector('.mj-workspace .mj-composer textarea'),'workspace');
+ await until(()=>!!document.querySelector('.mj-workspace .mj-compose textarea'),'workspace');
  check(await count('journal_journals',a.id)===1&&await count('journal_companions',a.id)===1,'first run makes exactly one journal and one companion');
  check(await count('journal_conversations',a.id)===0&&await count('journal_ai_usage',a.id)===0,'opening the workspace creates no entry and makes no AI request');
 
@@ -86,7 +86,7 @@ try{
  check(await has('.mj-blank','Finishing the quilt'),'the blank page invites you back to yesterday’s entry by name (no AI)');
 
  // ---- Scenario A: the companion opens with yesterday's context; then follows a topic change ----
- check(await evaluate(()=>!!document.querySelector('.mj-navrow .mj-header-toolbar')&&!document.querySelector('.muse-header-layout .mj-header-toolbar')&&!!document.querySelector('.muse-header-layout .mj-tb-settings')),'journal, companion and New entry sit beside Journal | History | Insights; settings stay alone up top');
+ check(await evaluate(()=>!!document.querySelector('.muse-canvas-bar .mj-header-toolbar')&&!document.querySelector('.muse-header-layout .mj-header-toolbar')&&!!document.querySelector('.muse-header-layout .mj-tb-settings')),'journal, companion and New entry sit beside Journal | History | Insights; settings stay alone up top');
  check(!(await has('.mj-header-toolbar .muse-overflow-trigger')),'no ⋯ menu in the toolbar');
  await until(()=>{const b=document.querySelector('.mj-tb-new');return !!b&&!b.disabled;},'new entry ready');await wait(300);await click('.mj-header-toolbar button','New entry');await until(()=>!!document.querySelector('#mj-new-entry'),'new entry menu');
  check(await has('#mj-new-entry','Start writing')&&await has('#mj-new-entry','to begin')&&await has('#mj-new-entry','Morning intention')&&await has('#mj-new-entry','Evening reflection'),'New entry offers: start writing, ask the companion to begin, morning intention, evening reflection');
@@ -98,7 +98,7 @@ try{
  const latest=async()=>must(await admin.from('journal_conversations').select('id').eq('user_id',a.id).order('created_at',{ascending:false}).limit(1).single()).id;
  const convId=await latest();
  check(await count('journal_ai_usage',a.id,{kind:'opening'})===1,'New entry made exactly one greeting request');
- await setValue('.mj-ws-page .mj-composer textarea','Totally different topic. I keep thinking about Lisbon and what Alex said about moving there.');
+ await setValue('.mj-compose textarea','Totally different topic. I keep thinking about Lisbon and what Alex said about moving there.');
  await click('.mj-live-compose button[type=submit]');
  await until(()=>document.querySelectorAll('.mj-message[data-role=assistant]').length===2&&!document.querySelector('[data-streaming]'),'reply arrives',undefined,400);
  const reply=(await text('.mj-message[data-role=assistant] .mj-message-body')).split('\n').pop();
@@ -115,7 +115,7 @@ try{
  await setValue('#mj-settings input[aria-label="Add a memory"]','My sister is called Nia');await click('#mj-settings .mj-mem-add button[type=submit]','Add');
  await until(()=>!!document.querySelector('#mj-settings .mj-mem'),'memory listed');
  await click('#mj-settings .muse-close-button, #mj-settings button[aria-label^="Close"]').catch(()=>evaluate(()=>document.querySelector('#mj-settings')?.close()));
- const say=async(words,n)=>{await setValue('.mj-ws-page .mj-composer textarea',words);await click('.mj-live-compose button[type=submit]');await until(n=>document.querySelectorAll('.mj-message[data-role=assistant]').length===n&&!document.querySelector('[data-streaming]'),'reply '+n,n,400);return (await text('.mj-message[data-role=assistant] .mj-message-body')).split('\n').pop();};
+ const say=async(words,n)=>{await setValue('.mj-compose textarea',words);await click('.mj-live-compose button[type=submit]');await until(n=>document.querySelectorAll('.mj-message[data-role=assistant]').length===n&&!document.querySelector('[data-streaming]'),'reply '+n,n,400);return (await text('.mj-message[data-role=assistant] .mj-message-body')).split('\n').pop();};
  check(/Remembered: My sister is called Nia/.test(await say('Thinking about family today.',3)),'a confirmed memory reaches the next reply');
  const mem=must(await a.client.from('journal_memories').select('*').single());
  must(await a.client.from('journal_memories').update({body:'My sister is called Nina'}).eq('id',mem.id).select('id'));
@@ -129,20 +129,20 @@ try{
  must(await admin.from('journal_memories').delete().eq('user_id',a.id).in('body',['Pinned fact about tea','Newer unpinned fact']).select('id'));
  // ---- Photos with a message: sent with that message only; earlier ones are named, not resent; attach again on request ----
  const png=join(directory,'photo.png');writeFileSync(png,Buffer.from((await send('Page.captureScreenshot',{format:'png',clip:{x:0,y:0,width:240,height:160,scale:1}})).data,'base64'));
- const attach=async()=>{const doc=await send('DOM.getDocument',{depth:-1});const {nodeId}=await send('DOM.querySelector',{nodeId:doc.root.nodeId,selector:'.mj-composer-dock input[type=file]'});await send('DOM.setFileInputFiles',{nodeId,files:[png]});};
- await setValue('.mj-ws-page .mj-composer textarea','Look at this view.');await attach();
+ const attach=async()=>{const doc=await send('DOM.getDocument',{depth:-1});const {nodeId}=await send('DOM.querySelector',{nodeId:doc.root.nodeId,selector:'.mj-compose input[type=file]'});await send('DOM.setFileInputFiles',{nodeId,files:[png]});};
+ await setValue('.mj-compose textarea','Look at this view.');await attach();
  await until(()=>document.querySelectorAll('.mj-attach-strip li').length===1,'photo preview');
  check(true,'a photo shows as a preview before sending, with a remove button');
  const said=async(n)=>{await until(n=>document.querySelectorAll('.mj-message[data-role=assistant]').length===n&&!document.querySelector('[data-streaming]'),'reply '+n,n,400).catch(async e=>{console.log('DBG',await text('.mj-error'),await count('journal_message_images',a.id),await count('journal_messages',a.id),JSON.stringify(must(await admin.from('journal_ai_usage').select('*').eq('user_id',a.id).order('created_at',{ascending:false}).limit(2))));throw e;});return (await text('.mj-message[data-role=assistant] .mj-message-body')).split('\n').pop();};
  await click('.mj-live-compose button[type=submit]');
  check(/I can see 1 photo/.test(await said(7)),'the companion sees the photo sent with that message');
  check(await count('journal_message_images',a.id)===1&&await has('.mj-message[data-role=user] .mj-photos'),'the photo is saved with the message and shown in the conversation');
- await setValue('.mj-ws-page .mj-composer textarea','And one more thought about it.');await click('.mj-live-compose button[type=submit]');
+ await setValue('.mj-compose textarea','And one more thought about it.');await click('.mj-live-compose button[type=submit]');
  const next=await said(8);
  check(!/I can see/.test(next)&&/Earlier photos aren't visible/.test(next),'the next message does not resend the photo; the AI is told it can no longer see it');
  await click('.mj-photos .mj-photo');await until(()=>!!document.querySelector('.mj-lightbox'),'lightbox');await click('.mj-lightbox button','Ask about this again');
  await until(()=>document.querySelectorAll('.mj-attach-strip li').length===1,'reattached');
- await setValue('.mj-ws-page .mj-composer textarea','Look again?');await click('.mj-live-compose button[type=submit]');
+ await setValue('.mj-compose textarea','Look again?');await click('.mj-live-compose button[type=submit]');
  check(/I can see 1 photo/.test(await said(9))&&await count('journal_message_images',a.id)===2,'Ask about this again sends that photo with the new message');
  check(await count('journal_ai_usage',a.id,{kind:'reply',status:'ok'})===8,'photo replies are counted in the AI budget like any reply');
 
@@ -151,14 +151,14 @@ try{
  const pair=await evaluate(()=>{const b=[...document.querySelectorAll('.mj-live-compose .mj-composer-bar>button')];const r=b.map(x=>x.getBoundingClientRect());return {labels:b.map(x=>x.textContent.trim()),same:r.length===2&&Math.abs(r[0].width-r[1].width)<2&&Math.abs(r[0].top-r[1].top)<2,top:!!document.querySelector('.mj-header-toolbar .mj-finish-button')};});
  check(pair.labels[0]==='Finish entry'&&/^Go deeper/.test(pair.labels[1])&&pair.same&&!pair.top,'Finish entry and Go deeper share the bottom row, equal width; nothing in the top bar');
  // ---- Voice typing: a mic in the field (a stand-in recognizer; nothing listens, nothing is paid) ----
- await setValue('.mj-ws-page .mj-composer textarea','I walked to the water');
- await evaluate(()=>{const t=document.querySelector('.mj-ws-page .mj-composer textarea');t.focus();t.setSelectionRange(t.value.length,t.value.length);});
+ await setValue('.mj-compose textarea','I walked to the water');
+ await evaluate(()=>{const t=document.querySelector('.mj-compose textarea');t.focus();t.setSelectionRange(t.value.length,t.value.length);});
  await click('.mj-live-compose .mj-mic');
  await until(()=>!!document.querySelector('.mj-mic[data-listening]')&&!!window.__rec,'listening');
  await evaluate(()=>window.__rec.say([['and saw',false]]));
- check(await evaluate(()=>document.querySelector('.mj-ws-page .mj-composer textarea').value)==='I walked to the water and saw','spoken words appear live at the caret');
+ check(await evaluate(()=>document.querySelector('.mj-compose textarea').value)==='I walked to the water and saw','spoken words appear live at the caret');
  await evaluate(()=>window.__rec.say([['and saw the sea.',true]]));
- check(await evaluate(()=>document.querySelector('.mj-ws-page .mj-composer textarea').value)==='I walked to the water and saw the sea.','interim words are replaced, never doubled, as speech settles');
+ check(await evaluate(()=>document.querySelector('.mj-compose textarea').value)==='I walked to the water and saw the sea.','interim words are replaced, never doubled, as speech settles');
  check(await has('.mj-live-compose .mj-composer-hint','Listening'),'the field says it is listening');
  await click('.mj-live-compose .mj-mic');
  await until(()=>!document.querySelector('.mj-mic[data-listening]'),'stopped listening');
@@ -166,7 +166,7 @@ try{
  await until(()=>!document.querySelector('.mj-mic[data-listening]'),'stopped after error');
  check(await has('.mj-live-compose .mj-composer-hint','Microphone access is off'),'a blocked microphone explains itself, and the words stay');
  await shoot('journal-paired-actions');
- await setValue('.mj-ws-page .mj-composer textarea','');
+ await setValue('.mj-compose textarea','');
  await click('.mj-live-compose .mj-composer-secondary','Finish entry');await click('.mj-finish button','Finish & save');
  await until(()=>!!document.querySelector('.mj-saved')&&!!document.querySelector('.mj-blank'),'fresh page after saving');
  check(true,'Finish & save turns to a fresh page and links the saved entry');
@@ -346,10 +346,10 @@ try{
  await go(`/journal?companion=${thought.id}`,'!!document.querySelector(".mj-studio")','studio');
  await setValue('.mj-studio-edit textarea.mj-prompt',thought.instructions+'\nAlways be a little wry.');
  check(await has('.mj-studio','unsaved changes'),'edits are a draft until saved');
- await setValue('.mj-studio-test .mj-composer textarea','Ugh, today was a lot.');await click('.mj-studio-test button[type=submit]','Send');
+ await setValue('.mj-studio-test .mj-compose textarea','Ugh, today was a lot.');await click('.mj-studio-test button[type=submit]','Send');
  await until(()=>[...document.querySelectorAll('.mj-studio-test .mj-message[data-role=assistant]')].some(x=>/\(test\)/.test(x.textContent))&&!document.querySelector('.mj-studio-test [data-streaming]'),'test reply',undefined,300);
  check(true,'the studio replies with the draft personality, labelled as a test');
- await setValue('.mj-studio-test .mj-composer textarea','What would you say about my week?');await click('.mj-studio-test button','Compare responses');
+ await setValue('.mj-studio-test .mj-compose textarea','What would you say about my week?');await click('.mj-studio-test button','Compare responses');
  await until(()=>document.querySelectorAll('.mj-compare-card .mj-message-body').length===2,'two versions',undefined,300).catch(async e=>{console.log('COMPARE:',await text('.mj-studio-test'));throw e;});
  check(await has('.mj-compare-card figcaption','Version A — Current personality')&&await has('.mj-compare-card figcaption','Version B — Revised personality'),'compare labels Version A and Version B on the same message');
  await shoot('07-studio-compare');
@@ -368,17 +368,17 @@ try{
  const orig=must(await admin.from('journal_conversations').select('revision,updated_at,title').eq('id',convId).single());
  await go(`/journal?entry=${convId}`,'!!document.querySelector(".mj-entry .mj-continue")','entry for continue');
  await click('.mj-entry .mj-continue');
- await until(()=>!!document.querySelector('.mj-ref')&&!!document.querySelector('.mj-workspace .mj-ws-page .mj-composer textarea'),'continue page');
+ await until(()=>!!document.querySelector('.mj-ref')&&!!document.querySelector('.mj-workspace .mj-compose textarea'),'continue page');
  check(await count('journal_conversations',a.id)===beforeCount&&await has('.mj-ref',orig.title.slice(0,12)),'Continue from here opens a fresh page with a small reference and creates nothing yet');
  await shoot('15-continue');
- await setValue('.mj-ws-page .mj-composer textarea','WELL, GUESS WHAT. It happened.');await click('.mj-live-compose button[type=submit]');
+ await setValue('.mj-compose textarea','WELL, GUESS WHAT. It happened.');await click('.mj-live-compose button[type=submit]');
  await until(()=>document.querySelectorAll('.mj-message[data-role=assistant]').length===1&&!document.querySelector('[data-streaming]'),'continued reply',undefined,400);
  const firstRef=await text('.mj-message[data-role=assistant] .mj-message-body');
  check(/Continuing “.+” \(full\)/.test(firstRef)&&!/I can see/.test(firstRef),'the first reply has the original entry (bounded) as context, and none of its photos');
  check(await count('journal_ai_usage',a.id,{kind:'opening'})===opensBefore,'clicking Continue made no greeting or other AI request');
  const follow=must(await admin.from('journal_conversations').select('id,continues_id,continues_title').eq('user_id',a.id).eq('continues_id',convId).single());
  check(follow.continues_title===orig.title,'the new entry links to the original, with a title snapshot');
- await setValue('.mj-ws-page .mj-composer textarea','And there is more.');await click('.mj-live-compose button[type=submit]');
+ await setValue('.mj-compose textarea','And there is more.');await click('.mj-live-compose button[type=submit]');
  await until(()=>document.querySelectorAll('.mj-message[data-role=assistant]').length===2&&!document.querySelector('[data-streaming]'),'second continued reply',undefined,400);
  check(/Continuing “.+” \(summary\)/.test((await text('.mj-message[data-role=assistant] .mj-message-body')).split('\n').pop()),'later messages carry only the summary, not the whole original again');
  const origAfter=must(await admin.from('journal_conversations').select('revision,updated_at,title').eq('id',convId).single());
@@ -462,7 +462,7 @@ try{
  // ---- Guided prompts belong to a journal: set them up in the journal's settings; the journal decides; no guide picker ----
  const journalMenu=async()=>{await click('.mj-header-toolbar button.mj-tb-button','Journal');await until(()=>!!document.querySelector('#mj-tb-journal'),'journal menu');};
  await go('/journal','!!document.querySelector(".mj-header-toolbar")','workspace for guided journals');
- check(await has('.mj-ws-page .mj-composer textarea'),'an everyday (freeform) journal opens the composer');
+ check(await has('.mj-compose textarea'),'an everyday (freeform) journal opens the composer');
  await journalMenu();check(!(await has('#mj-tb-journal','New guide'))&&!(await has('#mj-tb-journal','Guided entries')),'there is no separate guide to create or pick');
  await click('#mj-tb-journal button','New journal');await until(()=>!!document.querySelector('#mj-journal-editor'),'journal editor');
  await setValue('#mj-journal-editor input[type=text]','Spanish Journal');
@@ -517,28 +517,28 @@ try{
  await go('/journal','!!document.querySelector(".mj-header-toolbar")','workspace for off');await journalMenu();await click('#mj-tb-journal .popover-choice','Spanish Journal');await until(()=>!!document.querySelector('.mj-guided'),'spanish for off');
  await journalMenu();await click('#mj-tb-journal button','Rename or edit');await until(()=>!!document.querySelector('#mj-journal-editor .mj-guided-switch'),'edit again');
  await click('#mj-journal-editor .mj-guided-switch input');await click('#mj-journal-editor button[type=submit]','Save');await until(()=>!document.querySelector('#mj-journal-editor'),'saved off');
- await until(()=>!!document.querySelector('.mj-ws-page .mj-composer textarea')&&!document.querySelector('.mj-guided'),'freeform now');
+ await until(()=>!!document.querySelector('.mj-compose textarea')&&!document.querySelector('.mj-guided'),'freeform now');
  const offJ=must(await admin.from('journal_journals').select('guided,default_guide_id').eq('id',spanish.id).single());
  check(!offJ.guided&&offJ.default_guide_id===spanish.default_guide_id&&(must(await admin.from('journal_guides').select('questions').eq('id',spanish.default_guide_id).single()).questions.length===3),'turning guided prompts off opens the composer and keeps the questions');
- await journalMenu();await click('#mj-tb-journal .popover-choice','My Journal');await until(()=>!!document.querySelector('.mj-ws-page .mj-composer textarea'),'back to my journal');
+ await journalMenu();await click('#mj-tb-journal .popover-choice','My Journal');await until(()=>!!document.querySelector('.mj-compose textarea'),'back to my journal');
 
  // ---- Scenario D: a draft survives a reload ----
- await go('/journal','!!document.querySelector(".mj-workspace .mj-composer textarea")','workspace');
+ await go('/journal','!!document.querySelector(".mj-workspace .mj-compose textarea")','workspace');
  const long=Array.from({length:60},(_,i)=>`Sentence ${i} of a long dictated thought about the day.`).join(' ');
- await setValue('.mj-ws-page .mj-composer textarea',long);await wait(2200);
- await go('/journal','!!document.querySelector(".mj-ws-page .mj-composer textarea")','workspace again');
- check((await evaluate(()=>document.querySelector('.mj-ws-page .mj-composer textarea').value)).length===long.length,'an unsent long draft is still there after reloading');
+ await setValue('.mj-compose textarea',long);await wait(2200);
+ await go('/journal','!!document.querySelector(".mj-compose textarea")','workspace again');
+ check((await evaluate(()=>document.querySelector('.mj-compose textarea').value)).length===long.length,'an unsent long draft is still there after reloading');
  check(await count('journal_conversations',a.id,{status:'draft'})===1,'and it is saved as a resumable draft entry for other devices');
 
  // ---- Scenario H: the budget stops new AI requests; writing still works ----
  must(await admin.from('journal_ai_entitlements').update({monthly_limit_usd:0}).eq('user_id',a.id).select('user_id'));
  await evaluate(()=>localStorage.clear());must(await admin.from('journal_conversations').delete().eq('user_id',a.id).eq('status','draft').select('id'));
- await go('/journal','!!document.querySelector(".mj-workspace .mj-composer textarea")','workspace budget');
+ await go('/journal','!!document.querySelector(".mj-workspace .mj-compose textarea")','workspace budget');
  const before2=await count('journal_conversations',a.id);
  await click('.mj-header-toolbar button','New entry');await until(()=>!!document.querySelector('#mj-new-entry'),'new entry menu 2');await click('#mj-new-entry .popover-choice','Start writing');
  await until(()=>/budget/.test(document.querySelector('.mj-greet-note')?.textContent??''),'greeting falls back',undefined,300);
  check(await count('journal_conversations',a.id)===before2,'with the budget used up, New entry falls back to a blank page and leaves no empty entry');
- await setValue('.mj-ws-page .mj-composer textarea','Writing still works without AI.');await click('.mj-live-compose button[type=submit]');
+ await setValue('.mj-compose textarea','Writing still works without AI.');await click('.mj-live-compose button[type=submit]');
  await until(()=>/budget/.test(document.querySelector('.mj-workspace .mj-error')?.textContent??''),'reply budget stop',undefined,300);
  check(true,'an exhausted budget stops replies with a clear message');
  const live2=await latest();
@@ -553,9 +553,9 @@ try{
  await viewport(390,844,true);
  for(const [path,ready,name] of [['/journal','!!document.querySelector(".mj-workspace")','08-phone-workspace'],[`/journal?entry=${convId}`,'!!document.querySelector(".mj-entry")','09-phone-entry'],['/journal?view=history','!!document.querySelector(".mj-history-view")','10-phone-history'],[`/journal?companion=${thought.id}`,'!!document.querySelector(".mj-studio")','11-phone-studio-sheet'],[`/journal?entry=${live2}`,'!!document.querySelector(".mj-workspace .mj-message")','12-phone-live']]){
   await go(path,ready,name);check(!(await overflow()),`${name}: no sideways scrolling`);await shoot(name);}
- await evaluate(()=>{const t=document.querySelector('.mj-ws-page .mj-composer textarea');t.focus();t.scrollIntoView({block:'end'});});await wait(300);
+ await evaluate(()=>{const t=document.querySelector('.mj-compose textarea');t.focus();t.scrollIntoView({block:'end'});});await wait(300);
  check(await evaluate(()=>{const b=document.querySelector('.mj-live-compose button[type=submit]').getBoundingClientRect(),nav=document.querySelector('.muse-bottom-navigation')?.getBoundingClientRect();return b.width>0&&b.bottom<=innerHeight&&(!nav||b.bottom<=nav.top);}),'Send stays visible above the phone tab bar');
- check(await evaluate(()=>getComputedStyle(document.querySelector('.mj-ws-page .mj-composer textarea')).fontSize==='16px'),'the phone composer is 16px, so iOS doesn’t zoom');
+ check(await evaluate(()=>getComputedStyle(document.querySelector('.mj-compose textarea')).fontSize==='16px'),'the phone composer is 16px, so iOS doesn’t zoom');
  await viewport(1280);
  for(const theme of ['iridescent','prism-noir']){await evaluate(t=>localStorage.setItem('muse.theme',t),theme);await go(`/journal?entry=${convId}`,'!!document.querySelector(".mj-entry")','theme '+theme);await shoot(`13-theme-${theme}`);}
  await evaluate(()=>localStorage.removeItem('muse.theme'));
@@ -566,12 +566,12 @@ try{
  check(!(await has('main','Finishing the quilt')),'another account sees none of the owner’s journal');
  const denied=await evaluate(async(c)=>{const r=await fetch('/api/journal/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'opening',conversationId:c,localDate:new Date().toISOString().slice(0,10)})});return {status:r.status,body:await r.json()};},convId);
  check(denied.status===404||denied.status===403,`the server refuses AI on someone else’s conversation (${denied.status})`);
- await click('.mj-setup button','Start journaling');await until(()=>!!document.querySelector('.mj-workspace .mj-composer textarea'),'b workspace');
+ await click('.mj-setup button','Start journaling');await until(()=>!!document.querySelector('.mj-workspace .mj-compose textarea'),'b workspace');
  check(!(await has('.mj-tb-button','Companion')),'AI is off for an account without an entitlement (no companion in the toolbar)');
  const statusB=await evaluate(async()=>(await fetch('/api/journal/ai')).json());check(statusB.enabled===false&&statusB.entitled===false,'the AI status says not entitled');
  const testB=await evaluate(async()=>{const r=await fetch('/api/journal/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'test',requestKey:crypto.randomUUID(),companion:{name:'x',instructions:'x'},messages:[{role:'user',body:'hi'}]})});return {status:r.status,body:await r.json()};});
  check(testB.status===403&&testB.body.code==='not-entitled','a direct API call without entitlement is blocked on the server');
- await setValue('.mj-ws-page .mj-composer textarea','My own private diary line.');await click('.mj-live-compose button[type=submit]');
+ await setValue('.mj-compose textarea','My own private diary line.');await click('.mj-live-compose button[type=submit]');
  await until(()=>!!document.querySelector('.mj-workspace .mj-message[data-role=user]:not([data-pending])'),'b saved');
  check(await count('journal_messages',b.id,{role:'user'})===1&&await count('journal_messages',b.id,{role:'assistant'})===0,'a non-AI account journals privately with no AI replies');
  const crossRead=await b.client.from('journal_conversations').select('id').eq('id',convId);check((crossRead.data??[]).length===0,'RLS: the owner’s entry can’t be read by id');

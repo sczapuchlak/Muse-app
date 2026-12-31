@@ -102,3 +102,17 @@
 @media(max-width:374px){.muse-lifeyear-hero{padding:14px 12px}.muse-lifeyear-hero ul{gap:4px}.muse-lifeyear-hero li small{font-size:.56rem}.muse-lifeyear-hero li b{font-size:1rem}.muse-lifeyear-hero li .muse-mark{display:none}.muse-lifeyear-card{padding:13px}.muse-lifeyear-checks li{grid-template-columns:minmax(0,1fr) 84px 84px;gap:5px}.muse-lifeyear-checks a{font-size:.76rem}.muse-lifeyear-checks b{font-size:.84rem}}
 .muse-lifeyear-steps[data-empty] svg{display:inline;vertical-align:-.12em}
 @media(max-width:600px){.muse-lifeyear-hero-top h2{gap:6px;font-size:clamp(1.35rem,6.6vw,1.75rem);white-space:nowrap}.muse-lifeyear-hero-top h2 svg{width:14px;height:14px}.muse-lifeyear-hero-top .muse-choice-trigger{min-height:44px;padding:0 10px;font-size:.88rem}.muse-lifeyear-hero-art{right:-4%}}
+
+/* Light themes (Dec 30, her ask): the same banner in daylight, for every light theme there is or will be. The moon and its clouds
+   come up in rainbow pastels on a morning sky; type and tiles turn dark on light. A theme says it's light with --color-scheme. */
+@container style(--color-scheme:light){
+ .muse-lifeyear-hero{background:radial-gradient(60% 120% at 74% 20%,rgb(255 255 255/.85),transparent 70%) padding-box,linear-gradient(100deg,#ffdcec,#ffe6cf 27%,#fff6c9 43%,#d9f6dd 58%,#cdecff 76%,#e4d8ff) padding-box,var(--g-edge) border-box;color:#2a1838}
+ .muse-lifeyear-hero-art{background-image:url(/life-atlas/overview-day.webp)}
+ .muse-lifeyear-hero h2{width:fit-content;color:#8d1e6d;text-shadow:0 1px 14px rgb(255 255 255/.75)}
+ .muse-lifeyear-hero-text{color:#4a3656;text-shadow:0 1px 10px rgb(255 255 255/.8)}
+ .muse-lifeyear-hero-top .muse-choice-trigger{border-color:rgb(122 60 160/.38);background:rgb(255 255 255/.84);color:#2a1838}
+ .muse-lifeyear-hero-open{background:linear-gradient(100deg,#b3176f,#7a35c9);color:#fff}.muse-lifeyear-hero-open:hover{background:linear-gradient(100deg,#9c1160,#6727b3)}
+ .muse-lifeyear-hero li a{border-color:rgb(140 80 180/.26);background:rgb(255 255 255/.76);color:#2a1838}
+ .muse-lifeyear-hero li a:hover{border-color:rgb(140 60 170/.6);background:#fff}
+ .muse-lifeyear-hero li small{color:#57435f}
+}
