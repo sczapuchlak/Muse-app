@@ -367,3 +367,13 @@
 .muse-lifeatlas-open-tile strong{font-family:var(--font-ui);font-size:1rem;font-weight:650;line-height:1.25}
 .muse-lifeatlas-open-tile small{margin-top:4px;font-size:.84rem;line-height:1.38}
 .muse-lifeatlas-open-plus{position:absolute;right:14px;bottom:8px;color:var(--foreground);font-size:1.35rem;line-height:1}
+
+/* Vivid stars and the active-menu gradient on the counts (Dec 30, her ask). Each area keeps its own hue at full colour, lit or not;
+   an area with aspirations is bigger and glows more. */
+.muse-lifeatlas-constellation[data-web] .muse-lifeatlas-star{--star-vivid:oklch(from var(--star) clamp(.62,l,.8) max(c,.21) h);color:var(--star-vivid)}
+.muse-lifeatlas-constellation[data-web] .muse-lifeatlas-star .muse-lifeatlas-star-shape{fill:var(--star-vivid);filter:drop-shadow(0 0 1px var(--star-vivid))}
+.muse-lifeatlas-constellation[data-web] .muse-lifeatlas-star[data-lit] .muse-lifeatlas-star-shape{filter:drop-shadow(0 0 1.6px var(--star-vivid))}
+.muse-lifeatlas-hero .muse-lifeatlas-counts{position:relative;border-color:transparent;background:var(--navigation-background);color:var(--navigation-text)}
+.muse-lifeatlas-hero .muse-lifeatlas-counts::before{content:"";position:absolute;inset:-1px;padding:1.5px;border-radius:inherit;pointer-events:none;background:var(--card-border-gradient,linear-gradient(var(--selected-border),var(--selected-border)));-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.muse-lifeatlas-hero .muse-lifeatlas-counts :is(dt,dd,dd small,svg):not(#\#){background:none;color:var(--navigation-text)}
+.muse-lifeatlas-hero .muse-lifeatlas-counts>div+div::before{background:color-mix(in srgb,var(--navigation-text) 28%,transparent)}
