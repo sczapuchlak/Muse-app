@@ -1,0 +1,37 @@
+/*
+ * The Muse canvas (Dec 30, her sketch): theme background → the page's title and line → one calm sheet that holds its tabs and
+ * content. Add `muse-canvas` to the wrapper after the page header; `data-tabs` when a tab row opens the sheet.
+ * It is painted only from the theme's own tokens, so a light theme gets a light sheet and a dark one a dark sheet.
+ * Used by Spaces and Life Atlas. No backdrop-filter or transform: either would trap fixed menus and dragging inside it.
+ */
+.muse-canvas{
+ --canvas-solid:color-mix(in srgb,var(--glass-background) 84%,var(--background));
+ --canvas-surface:color-mix(in srgb,var(--canvas-solid) 91%,transparent);
+ --canvas-edge:color-mix(in srgb,var(--accent-secondary) 34%,color-mix(in srgb,var(--foreground) 14%,transparent));
+ --canvas-line:color-mix(in srgb,var(--foreground) 11%,transparent);
+ --canvas-lift:color-mix(in srgb,var(--background) 40%,#000);
+ /* Cards on the sheet: one soft step up from it, with a thin line. */
+ --canvas-card:linear-gradient(color-mix(in srgb,var(--surface-control) 52%,transparent),color-mix(in srgb,var(--surface-control) 52%,transparent)),var(--canvas-solid);
+ --canvas-pad:16px;--canvas-radius:28px;
+ padding:var(--canvas-pad);border:1px solid var(--canvas-edge);border-radius:var(--canvas-radius);
+ background:radial-gradient(70% 420px at 78% 0,color-mix(in srgb,var(--accent-pop,var(--accent-secondary)) 9%,transparent),transparent 72%),radial-gradient(60% 420px at 8% 0,color-mix(in srgb,var(--accent-primary) 7%,transparent),transparent 70%),var(--canvas-surface);
+ box-shadow:0 28px 60px -38px color-mix(in srgb,var(--canvas-lift) 62%,transparent)}
+@media (min-width:821px){.muse-canvas{--canvas-pad:clamp(16px,1.8vw,24px)}}
+/* A tab row opens the sheet: plain on it, with one line under it. */
+.muse-page .muse-canvas[data-tabs]>.muse-section-nav:has(.muse-nav-mark):not(#\#){width:auto;margin:0 0 var(--canvas-pad);padding:0 0 calc(var(--canvas-pad)*.75);border:0;border-bottom:1px solid var(--canvas-line);border-radius:0;background:none;box-shadow:none}
+@media (max-width:820px){
+ /* Nearly the full width of the phone: a sliver of background shows on each side. The title keeps its own margin. */
+ .muse-page:has(.muse-canvas):not(#\#){width:auto;max-width:none;margin-inline:7px;padding-inline:0}
+ .muse-page:has(.muse-canvas)>:not(:has(.muse-canvas),.muse-canvas){margin-inline:9px}
+ .muse-canvas{--canvas-pad:11px;--canvas-radius:24px}
+}
+@media (max-width:600px){
+ /* Four tabs share the phone's width, each icon over its name, so none hides off the edge. */
+ .muse-page .muse-canvas[data-tabs]>.muse-section-nav:has(.muse-nav-mark):not(#\#){display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;overflow:visible;-webkit-mask-image:none;mask-image:none}
+ .muse-page .muse-canvas[data-tabs]>.muse-section-nav:has(.muse-nav-mark):not(#\#)>a{flex-direction:column;justify-content:center;gap:5px;min-width:0;min-height:62px;padding:7px 2px;font-size:.76rem;line-height:1.15;text-align:center}
+}
+/* Beside a sheet the sidebar is a rounded panel of its own. Its contents stay exactly where they are. */
+@media (min-width:821px){
+ body:has(.muse-canvas) .muse-rail{inset:12px auto auto 6px;width:calc(var(--muse-rail-width) - 10px);height:calc(100dvh - 24px);padding:calc(var(--space-4) - 12px) calc(var(--space-3) - 4px) calc(var(--space-4) - 12px) calc(var(--space-3) - 6px);border:1px solid color-mix(in srgb,var(--accent-secondary) 34%,var(--surface-sidebar-edge));border-radius:26px}
+}
+@media (forced-colors:active){.muse-canvas{border-color:CanvasText}}

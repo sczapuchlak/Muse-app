@@ -28,6 +28,7 @@ import { WidgetView, kindOf } from "./SpaceWidgets";
 import { TileHead } from "./TileHead";
 import { useMasonry } from "./useMasonry";
 import "./Lists.css";
+import "../design/MuseCanvas.css";
 import "./Spaces.css";
 import { SpaceHead } from "./SpaceHead";
 import "./SpaceCollection.css";
@@ -59,13 +60,13 @@ export function SharedSpace({ shared, theme, today }: { shared: Shared; theme: s
         {!root && <li><button type="button" className="text-button" onClick={() => go(null)}>{list.title}</button></li>}
         {trail.map((p) => <li key={p.id}><button type="button" className="text-button" onClick={() => go(p.id)}>{p.title}</button></li>)}
         <li><span aria-current="page">{title}</span></li></ol></nav>}
-      <div className="muse-space-layout" data-tree={hasTree || undefined}>
+      <div className="muse-space-layout muse-canvas" data-tree={hasTree || undefined}>
+        <SpaceHead className={page ? "muse-page-hero" : ""} art={cover ? <span className="muse-look-photo" style={{ "--focus": `${cover.focus}%` } as CSSProperties}><SpaceImg image={cover.image} alt="" /></span> : scene ? <LookArt scene={sceneFor(list, blocks)} seed={list.title} wide /> : null}
+          icon={icon && <div className="muse-list-icon muse-shared-icon" aria-hidden="true"><span className="muse-emoji-trigger"><EmojiGlyph value={icon} /></span></div>}
+          title={<h1 className="muse-list-title">{title}</h1>} description={description && <p className="muse-list-desc">{description}</p>}
+          chips={!page && list.startDate && <span data-tone="date"><MuseIcon name="calendar" size={12} />{dayLabel(list.startDate)}{list.endDate && list.endDate !== list.startDate ? ` – ${dayLabel(list.endDate)}` : ""}</span>} />
         {hasTree && <PageTree list={list} pages={shared.pages} pageId={pageId} onPage={go} readOnly homeless={!!root} />}
         <div className="muse-space-main">
-          <SpaceHead className={page ? "muse-page-hero" : ""} art={cover ? <span className="muse-look-photo" style={{ "--focus": `${cover.focus}%` } as CSSProperties}><SpaceImg image={cover.image} alt="" /></span> : scene ? <LookArt scene={sceneFor(list, blocks)} seed={list.title} wide /> : null}
-            icon={icon && <div className="muse-list-icon muse-shared-icon" aria-hidden="true"><span className="muse-emoji-trigger"><EmojiGlyph value={icon} /></span></div>}
-            title={<h1 className="muse-list-title">{title}</h1>} description={description && <p className="muse-list-desc">{description}</p>}
-            chips={!page && list.startDate && <span data-tone="date"><MuseIcon name="calendar" size={12} />{dayLabel(list.startDate)}{list.endDate && list.endDate !== list.startDate ? ` – ${dayLabel(list.endDate)}` : ""}</span>} />
           {list.pageTiles !== false && <SubpageCards auto={list.pageTiles == null && hasTree} pages={shared.pages} parentId={pageId} listId={list.id} heading={page ? undefined : list} view={list.pageView} onPage={go} />}
           {!page && <JourneyRibbon list={list} blocks={blocks} />}
           {sections.length > 0 && (list.sectionTiles ?? sections.length >= 3) && <SpaceNav sections={sections} blocks={blocks} items={items as unknown as ListItem[]} />}
