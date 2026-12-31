@@ -43,7 +43,7 @@ test('every section renders honestly with an empty and a full archive',()=>{
  const diary=dreams=>renderToStaticMarkup(createElement(DreamDiary,{dreams,symbols:d.dreamSymbols,today:'2026-11-04',seriesName:()=>'',symbolHref:()=>'#',onCapture:noop,onOpen:noop,onEdit:noop,onDelete:noop,onDecode:noop,view:'timeline',setView:noop,selectedDate:'',setSelectedDate:noop,calendarMonth:'2026-11',setCalendarMonth:noop}));
  assert.match(diary([]),/Your dream archive is waiting for its first strange little story/);
  const page=diary(full);assert.equal((page.match(/class="muse-dream-entry"/g)||[]).length,12,'12 dreams per page');assert.match(page,/1–12 of 30/);assert.match(page,/aria-label="Dream pages"/);
- const decoder=dream=>renderToStaticMarkup(createElement(DreamDecoder,{dream,dreams:full,symbols:d.dreamSymbols,meanings:[],symbolCounts:d.symbolDreamCounts(full),symbolHref:()=>'#',onChoose:noop,onEdit:noop,onOpen:noop,reflection:'',setReflection:noop,onSaveReflection:noop,busy:false}));
+ const decoder=dream=>renderToStaticMarkup(createElement(DreamDecoder,{dream,dreams:full,symbols:d.dreamSymbols,meanings:[],symbolCounts:d.symbolDreamCounts(full),symbolHref:()=>'#',onChoose:noop,onEdit:noop,onOpen:noop,onDecode:noop,onDelete:noop,seriesName:()=>'',reflection:'',setReflection:noop,onSaveReflection:noop,busy:false}));
  assert.match(decoder(undefined),/Choose a dream\. Let’s see what followed you out of sleep\./);
  const studio=decoder(full[1]);assert.match(studio,/aria-pressed="true"/,'the first symbol is examined');assert.match(studio,/Open in the Encyclopedia/);
  assert.match(decoder({...full[0],symbolIds:[]}),/Every dream has its own language/);

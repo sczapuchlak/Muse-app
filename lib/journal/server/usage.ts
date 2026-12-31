@@ -17,7 +17,7 @@ import type { Database } from "@/lib/database.types";
 import { costUsd, prices, type Usage } from "../pricing";
 
 type Admin = SupabaseClient<Database>;
-export type Kind = "reply" | "opening" | "analysis" | "report" | "test";
+export type Kind = "reply" | "opening" | "analysis" | "report" | "test" | /** Life Atlas themes. */ "themes";
 export type Allowance = {
   enabled: boolean; dailyLimit: number; monthlyLimit: number; warnAt: number; perMinute: number; ceiling: number;
   spentToday: number; spentMonth: number; reserved: number; inFlight: number; requestsToday: number; requestsMonth: number; warning: boolean; exhausted: boolean;
@@ -44,7 +44,7 @@ export async function allowance(admin: Admin, userId: string): Promise<Allowance
   ]);
   if (e.error) throw e.error; if (u.error) throw u.error;
   const day = startOfUtcDay(), rows = u.data ?? [], now = Date.now();
-  const byKind = Object.fromEntries((["reply", "opening", "analysis", "report", "test"] as Kind[]).map((k) => [k, { requests: 0, cost: 0, inputTokens: 0, outputTokens: 0 }])) as Allowance["byKind"];
+  const byKind = Object.fromEntries((["reply", "opening", "analysis", "report", "test", "themes"] as Kind[]).map((k) => [k, { requests: 0, cost: 0, inputTokens: 0, outputTokens: 0 }])) as Allowance["byKind"];
   let spentToday = 0, spentMonth = 0, reserved = 0, requestsToday = 0, inFlight = 0;
   for (const r of rows) {
     const live = r.status === "pending" && now - Date.parse(r.created_at) < STALE_MS;
