@@ -1,3 +1,4 @@
+import { PageHead } from '../JournalKit';
 import React, { useEffect, useRef, useState } from 'react';
 import { MuseSegmented } from '@native/components/MuseSegmented';
 import { AccessibilityInfo, Alert, Animated, Easing, Pressable, TextInput, View } from 'react-native';
@@ -48,10 +49,7 @@ function sectionMark(heading: string): { icon: string; tone: number } {
 export function HoroscopeHero({ sign, savedSign, browsing, period, setPeriod, onExplore, pickerOpen, onTogglePicker, onMakeDefault, canMakeDefault }: { sign: ZodiacSign | null; savedSign: ZodiacSign | null; browsing: boolean; period: ForecastPeriod; setPeriod: (p: ForecastPeriod) => void; onExplore: () => void; pickerOpen: boolean; onTogglePicker: () => void; onMakeDefault: () => void; canMakeDefault: boolean }) {
   const { theme } = useTheme();
   const c = theme.c, ink = signInk(theme, sign);
-  // .muse-journal-hero is a registered surface (app/surfaces.css): the theme's card-border gradient as a 1px rainbow edge.
-  return <LinearGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{ borderRadius: 22, padding: 1 }}>
-  <View style={{ gap: 14, padding: 18, borderRadius: 21, backgroundColor: c.surface, overflow: 'hidden' }}>
-    <CssGradient css={`radial-gradient(60% 100% at 90% 40%, ${mixColor(ink, 0.22)}, transparent 62%), radial-gradient(50% 80% at 0% 100%, ${mixColor(c.secondary, 0.1)}, transparent 65%)`} style={{ position: 'absolute', inset: 0 }} />
+  return <PageHead>
     <View style={{ alignSelf: 'center', width: 190, height: 170, alignItems: 'center', justifyContent: 'center' }}>
       {sign ? <SignWheel sign={sign} size={150} spin /> : <ZodiacTile sign={null} size="lg" />}
       {[[0.06, 0.14, 12], [0.14, 0.94, 9], [0.9, 0.06, 8], [0.96, 0.82, 12], [0.48, 1.02, 7]].map(([t, l, s], i) => <Twinkle key={i} index={i} style={{ position: 'absolute', top: `${t! * 100}%`, left: `${l! * 100}%`, marginLeft: -s! / 2, shadowColor: ink, shadowOpacity: 0.9, shadowRadius: 6 }}><Svg width={s} height={s} viewBox="-10 -10 20 20"><Path d={sparkle(0, 0, 10)} fill={mixColor(ink, 0.5, '#ffffff')} /></Svg></Twinkle>)}
@@ -69,8 +67,7 @@ export function HoroscopeHero({ sign, savedSign, browsing, period, setPeriod, on
         {sign && sign !== savedSign && <MuseButton primary height={40} label={`Make ${zodiacLabel(sign)} my default`} disabled={!canMakeDefault} onPress={onMakeDefault} style={{ flexGrow: 1, paddingHorizontal: 12 }} />}
       </View>
     </View>
-  </View>
-  </LinearGradient>;
+  </PageHead>;
 }
 
 /** .muse-cosmic-zodiac: the twelve signs, three across, the chosen one ringed in its own colour with a star. */

@@ -10,7 +10,7 @@ import { MuseButton, mixColor } from '@native/components/MusePrimitives';
 import { CssGradient } from '@native/components/CssGradient';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
-import { InviteCard, JournalHeroCopy, JournalPanel, RingPanel, Twinkles } from '../JournalKit';
+import { PageHead, InviteCard, JournalHeroCopy, JournalPanel, RingPanel, Twinkles } from '../JournalKit';
 import { DreamChip, DreamTypeBadge, Quiet, categoryGlyph, dreamTypes, emotionName, symbolGlyph, useDreamInk } from './parts';
 
 type Props = { dream: DreamEntry | undefined; dreams: DreamEntry[]; symbols: DreamSymbol[]; meanings: DreamMeaning[]; symbolCounts: Map<string, number>; onSymbol: (id: string, dreamId: string) => void; onChoose: () => void; onEdit: (d: DreamEntry) => void; onOpen: (d: DreamEntry) => void; onDecode: (d: DreamEntry) => void; reflection: string; setReflection: (v: string) => void; onSaveReflection: () => void; busy: boolean };
@@ -28,13 +28,13 @@ export function DreamDecoder(p: Props) {
   if (!p.dream) {
     const recent = [...p.dreams].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3), withSymbols = p.dreams.filter((d) => d.symbolIds.length > 0).length, met = new Set(p.dreams.flatMap((d) => d.symbolIds)).size;
     return <View style={{ gap: 16 }}>
-      <JournalPanel glow={[ink.chart(6), ink.chart(5)]}>
+      <PageHead>
         <JournalHeroCopy kicker="The Interpretation Studio" title={p.dreams.length ? 'Choose a dream. Let’s see what followed you out of sleep.' : 'Capture a dream in the Diary first, then bring it here to explore.'}
           body="The Decoder sets your own details beside each symbol’s possible meanings. It offers reflection, never prediction."
           stats={p.dreams.length ? [{ label: 'Dreams', value: String(p.dreams.length) }, { label: 'With symbols', value: String(withSymbols) }, { label: 'Symbols met', value: String(met) }] : undefined}
           action={p.dreams.length ? 'Choose a dream' : undefined} onAction={p.onChoose} />
         {wide ? <DecoderScene /> : null}
-      </JournalPanel>
+      </PageHead>
       {recent.length > 0 && <JournalPanel pad={14}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
           <Text style={{ fontFamily: fonts.editorialItalic, fontSize: 22.4, lineHeight: 33.6, color: c.text }}>Your latest dreams</Text>

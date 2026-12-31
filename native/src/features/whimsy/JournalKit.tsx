@@ -22,6 +22,8 @@ export function JournalPanel({ children, glow, pad = 18 }: { children: React.Rea
       {glow ? <CssGradient css={`radial-gradient(70% 100% at 100% 0%, ${mixColor(glow[0], 0.16)}, transparent 60%), radial-gradient(60% 80% at 0% 100%, ${mixColor(glow[1], 0.1)}, transparent 60%)`} style={{ position: 'absolute', inset: 0 }} /> : null}
       {children}</View></LinearGradient>;
 }
+/** A page's first section is its heading: it sits on the page's container, never in a box of its own (web MuseCanvas.css). */
+export function PageHead({ children, gap = 14 }: { children: React.ReactNode; gap?: number }) { return <View style={{ gap, paddingHorizontal: 5, paddingTop: 4, paddingBottom: 8 }}>{children}</View>; }
 /** A glass surface inside the theme's gradient ring (the card border every Production glass panel draws). */
 export function RingPanel({ radius, children, style, bg }: { radius: number; children: React.ReactNode; style?: object; bg?: string }) {
   const { theme } = useTheme();
@@ -34,7 +36,7 @@ export function JournalHeroCopy({ kicker, title, body, stats, action, onAction, 
     <KickerText>{kicker}</KickerText>
     <Text style={{ fontFamily: fonts.editorialItalic, fontSize: 32, lineHeight: 32.64, color: theme.c.text }}>{title}</Text>
     <Text style={{ fontSize: 14, lineHeight: 22.4, color: theme.c.muted }}>{body}</Text>
-    {stats?.length ? <View style={{ flexDirection: 'row', flexWrap: oneRow ? 'nowrap' : 'wrap', gap: oneRow ? 6 : 8 }}>{stats.map((s, i) => <JournalStat key={s.label} {...s} hug={oneRow ? (i === stats.length - 1 ? 'shrink' : 'keep') : undefined} />)}</View> : null}
+    {stats?.length ? <View style={{ flexDirection: 'row', flexWrap: oneRow ? 'nowrap' : 'wrap', gap: oneRow ? 6 : 8 }}>{stats.map((s, i) => <JournalStat fill={stats.length < 4} key={s.label} {...s} hug={oneRow ? (i === stats.length - 1 ? 'shrink' : 'keep') : undefined} />)}</View> : null}
     {action && onAction ? <MuseButton primary height={44} label={action} onPress={onAction} style={{ alignSelf: oneRow ? 'stretch' : 'flex-start', paddingHorizontal: 12, borderRadius: 10 }} /> : null}
   </View>;
 }
@@ -43,7 +45,7 @@ export function JournalStat({ label, value, small, fill, hug }: { label: string;
   const { theme } = useTheme();
   // Each stat is at least 110 wide and keeps its whole label; a third that doesn't fit wraps to the next row.
   return <View style={{ ...(hug ? { flexGrow: 1, flexShrink: hug === 'shrink' ? 1 : 0, minWidth: 0, paddingHorizontal: 8 } : fill ? { flex: 1, minWidth: 0, paddingHorizontal: 10 } : { minWidth: 110, paddingHorizontal: 14 }), gap: 2, paddingVertical: 8, borderRadius: 14, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surfaceSubtle }}>
-    <Text numberOfLines={1} style={{ fontFamily: fonts.uiBold, fontSize: 9.92, lineHeight: 11.9, letterSpacing: hug ? 0.6 : 1.19, textTransform: 'uppercase', color: theme.c.muted }}>{label}</Text>
+    <Text numberOfLines={1} adjustsFontSizeToFit={!!fill} minimumFontScale={0.78} style={{ fontFamily: fonts.uiBold, fontSize: 9.92, lineHeight: 11.9, letterSpacing: hug || fill ? 0.6 : 1.19, textTransform: 'uppercase', color: theme.c.muted }}>{label}</Text>
     <Text numberOfLines={hug ? 1 : undefined} adjustsFontSizeToFit={!!hug} minimumFontScale={0.75} style={{ fontFamily: fonts.editorial, fontSize: hug ? 19 : 21.6, lineHeight: 23.76, color: theme.c.text, fontVariant: ['tabular-nums'] }}>{value}{small ? <Text style={{ fontFamily: fonts.uiMedium, fontSize: 12.48, color: theme.c.muted }}>{small}</Text> : null}</Text></View>;
 }
 /** MuseInviteCard: a dashed, star-dusted card with its own drawing, a title, a note and "+ cta". */

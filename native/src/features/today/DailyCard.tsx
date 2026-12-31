@@ -1,3 +1,4 @@
+import { useInSheet } from '@native/components/MuseSheet';
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -26,7 +27,7 @@ export const CARD_PAD = 12;
  * (sky.css), fading toward the bottom. `tone` is the heading's tone; cards without a marked heading pass none.
  */
 export function DailyCard({ tone, children, style, sky = true,fill=false }: { tone?: MuseTone; children: React.ReactNode; style?: StyleProp<ViewStyle>; sky?: boolean;fill?:boolean }) {
-  const { theme } = useTheme();
+  const { theme } = useTheme(), inside = useInSheet(); // Stars belong to the page's container; a card inside it is plain.
   const c = theme.c;
   const [size, setSize] = useState({ w: 0, h: 0 });
   const aura = tone ? chartOf(theme, tone) : undefined;
@@ -45,7 +46,7 @@ export function DailyCard({ tone, children, style, sky = true,fill=false }: { to
               </Defs>
             ) : null}
             {aura ? <><Rect width={size.w} height={size.h} fill={`url(#a${id})`} /><Rect width={size.w} height={size.h} fill={`url(#b${id})`} /></> : null}
-            {sky ? <SkyField w={size.w} h={size.h} ink={aura ?? c.secondary} text={c.text} /> : null}
+            {sky && !inside ? <SkyField w={size.w} h={size.h} ink={aura ?? c.secondary} text={c.text} /> : null}
           </Svg>
         ) : null}
         <CardColors><InCard.Provider value>{children}</InCard.Provider></CardColors>

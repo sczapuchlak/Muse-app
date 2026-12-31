@@ -8,7 +8,7 @@ import { MuseButton, MuseStar, mixColor } from '@native/components/MusePrimitive
 import { CssGradient } from '@native/components/CssGradient';
 import { KickerText } from '@native/features/envision/compass/parts';
 import { SolidChip } from '@native/features/mindspace/MindspaceArchive';
-import { RingPanel } from '../JournalKit';
+import { PageHead, RingPanel } from '../JournalKit';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
 import { EditorialText } from '../tarot/Grimoire';
@@ -40,8 +40,7 @@ export function DreamLibrary({ symbols, categories, dreamCounts, search, setSear
   const go = (id: string) => openSymbol(id, 'encyclopedia', { q: search, category });
   const small = { fontSize: 11.52, lineHeight: 17.28, color: c.muted };
   return <View style={{ gap: 16 }}>
-    <RingPanel radius={22} style={{ gap: 12, padding: 17 }}>
-      <CssGradient css={`radial-gradient(100% 140% at 0% 0%, ${mixColor(c.primary, 0.1)}, transparent 60%), radial-gradient(100% 140% at 100% 100%, ${mixColor(ink.chart(6), 0.12)}, transparent 60%)`} style={{ position: 'absolute', inset: 0 }} />
+    <PageHead>
       <KickerText>An enchanted field guide</KickerText>
       <Text style={{ fontFamily: fonts.editorialItalic, fontSize: 32, lineHeight: 32.64, color: c.text }}>{bySource.length.toLocaleString('en-US')} symbols to wander through</Text>
       <Text style={small}>HeartYearning’s interpretations are possibilities for curiosity, not fixed meanings. Your personal meanings stay private.</Text>
@@ -55,7 +54,7 @@ export function DreamLibrary({ symbols, categories, dreamCounts, search, setSear
           return <Pressable key={l} accessibilityRole="button" accessibilityState={{ selected: on, disabled: off }} disabled={off} onPress={() => reset(() => setLetter(on ? '' : l))} style={{ minWidth: 26, height: 28, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center', borderRadius: 7, borderWidth: on ? 1 : 0, borderColor: c.selectedBorder, backgroundColor: on ? mixColor(c.primary, 0.14) : 'transparent', opacity: off ? 0.3 : 1 }}>
             <Text style={{ fontFamily: fonts.editorial, fontSize: 12.48, color: c.text }}>{l}</Text></Pressable>; })}
       </View>
-    </RingPanel>
+    </PageHead>
     <RingPanel radius={20} style={{ gap: 12, padding: 15 }}>
       <CssGradient css={`radial-gradient(60% 140% at 0% 0%, ${mixColor(ink.chart(6), 0.14)}, transparent 60%)`} style={{ position: 'absolute', inset: 0 }} />
       {browsing && yours.length > 0 ? <View accessibilityLabel="Symbols from your dreams" style={{ gap: 10 }}>

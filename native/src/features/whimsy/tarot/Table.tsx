@@ -85,11 +85,10 @@ export function ReadingTable({ extras, date, timeZone, busy, setBusy, onError, o
   const discard = () => Alert.alert('Discard this reading?', 'Your unsaved cards and reflection will be lost. Saved Journal entries are unchanged.', [{ text: 'Keep reading', style: 'cancel' }, { text: 'Discard reading', style: 'destructive', onPress: () => patch({ ...blank(d.spreadId) }) }]);
 
   const inner = width - 32 - 36; // screen padding and the ritual's own padding
-  // .muse-tarot-ritual: the theme's solid card (never see-through) with three soft washes and Muse's thin gradient ring.
-  return <LinearGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{ borderRadius: 28, padding: 1 }}><View style={{ borderRadius: 27, overflow: 'hidden', backgroundColor: c.surface }}>
-    <CssGradient css={`radial-gradient(90% 70% at 50% 0%, ${mixColor(t.a, 0.16)}, transparent 70%), radial-gradient(60% 55% at 6% 100%, ${mixColor(t.c3, 0.11)}, transparent 70%), radial-gradient(55% 50% at 96% 92%, ${mixColor(t.b, 0.11)}, transparent 70%)`} style={{ position: 'absolute', inset: 0 }} />
+  // .muse-tarot-ritual: the table is laid straight on the page's container (no box in a box).
+  return <View>
     <Cloth />
-    <View style={{ padding: 18, gap: 18 }}>
+    <View style={{ paddingHorizontal: 5, paddingTop: 4, paddingBottom: 10, gap: 18 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
         <Steps step={step} />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
@@ -177,19 +176,17 @@ export function ReadingTable({ extras, date, timeZone, busy, setBusy, onError, o
         <CardFacePicker /><CardBackPicker />
       </View>
     </Sheet>
-  </View></LinearGradient>;
+  </View>;
 }
 
-/** .muse-tarot-cloth: two fine orbit rings, a candle pool and a dusting of stars. */
+/** .muse-tarot-cloth: two fine orbit rings and a candle pool; the stars are the container's. */
 function Cloth() {
   const { theme } = useTheme();
   const t = useTable(), { width } = useWindowDimensions(), w = width - 32;
-  const stars = useMemo(() => Array.from({ length: 26 }, (_, i) => ({ x: (i * 97 + 13) % w, y: (i * 113 + 41) % 900, r: i % 2 ? 0.9 : 0.7, c: i % 2 ? t.b : theme.c.text })), [w, t.b, theme.c.text]);
   return <View pointerEvents="none" style={{ position: 'absolute', inset: 0, overflow: 'hidden' }}>
     <View style={{ position: 'absolute', left: w / 2 - w * 0.59, top: 120 - w * 0.59, width: w * 1.18, height: w * 1.18, borderRadius: w, borderWidth: 1, borderColor: mixColor(t.a, 0.26) }} />
     <View style={{ position: 'absolute', left: w / 2 - w * 0.39, top: 120 - w * 0.39, width: w * 0.78, height: w * 0.78, borderRadius: w, borderWidth: 1, borderStyle: 'dashed', borderColor: mixColor(t.b, 0.24) }} />
     <CssGradient css={`radial-gradient(50% 50% at 50% 50%, ${mixColor(t.a, 0.2)}, transparent 100%)`} style={{ position: 'absolute', left: w * 0.15, top: 90 - w * 0.18, width: w * 0.7, height: w * 0.37 }} />
-    <Svg width={w} height={900} style={{ position: 'absolute', opacity: 0.5 }}>{stars.map((s, i) => <Circle key={i} cx={s.x} cy={s.y} r={s.r} fill={mixColor(s.c, 0.6)} />)}</Svg>
   </View>;
 }
 

@@ -1,8 +1,7 @@
 import { isHidden } from '@/lib/module-visibility';
-import {JournalDock,JournalWriter} from './JournalComposer';
+import {JournalComposer,JournalFoot} from './JournalComposer';
 import {BlankHead} from './BlankPage';
 import {SavedEntryHead} from './SavedEntryHead';
-import {JournalPanel} from '@native/features/whimsy/JournalKit';
 import {setActiveEntry} from './entryBridge';
 import {formatDay} from '@/components/journal/format';
 import {DateField,TimeField} from '@native/components/DateField';
@@ -33,7 +32,7 @@ import {EntryAnalysis} from './EntryAnalysis';
 import {MuseSegmented} from '@native/components/MuseSegmented';
 import {GuidedEntry} from './GuidedEntry';
 import {JournalMessage} from './JournalMessage';
-import {DailyCard} from '@native/features/today/DailyCard';
+import {MuseSheet} from '@native/components/MuseSheet';
 import {mixColor} from '@native/components/MusePrimitives';
 import { Icon } from '@native/components/Icon';
 import { Empty, Loading } from '@native/components/Feedback';
@@ -313,15 +312,15 @@ export function EntryScreen({initial,initialPhotos,embedded=false,onClose,onFilt
         ) : null}
         {conv ? <IconButton icon="info" label="Entry details" onPress={() => setSheet('details')} /> : null}
       </View>}
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}><EntryFrame card={open} tone={journal?.tone??5} style={{marginHorizontal:layout.gutter,marginBottom:8,marginTop:embedded?header.content:!open?insets.top+header.top:0}}>
-        <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 0, paddingVertical: open ? 12 : 0, paddingBottom: open ? 12 : (embedded ? 112 : insets.bottom + 24), gap: open ? 24 : 14 }}
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}><EntryFrame embedded={embedded} top={open?0:insets.top+header.top}>
+        <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 7, paddingTop: 14, paddingBottom: open || embedded ? 16 : insets.bottom + 24, gap: open ? 24 : 18 }}
           onScroll={event=>{scrollOffset.current=event.nativeEvent.contentOffset.y;}} scrollEventThrottle={16} keyboardDismissMode="interactive" keyboardShouldPersistTaps="handled" onContentSizeChange={() => {if(open)scroll.current?.scrollToEnd({ animated: false });}}
           // The keyboard shrinks this page (KeyboardAvoidingView): keep the writing line in view above it.
           onLayout={() => {if(open)scroll.current?.scrollToEnd({ animated: true });}}>
           {!open&&conv?<SavedEntryHead c={conv} today={today} tab={entryTab} onTab={setEntryTab} onBack={goBack} onContinue={continueEntry} onOpen={openEntry} timeUnknown={provenance.timeUnknown} source={provenance.source} onError={t=>setError({text:t})} onRedate={()=>{setDDate(conv.localDate);setDTime(clock24(conv.startedAt,conv.timeZone));setSheet('date');}}/>:null}
           {open?<EntryContext conversation={conv} pendingId={pendingReference} sourceName={provenance.source} error={provenance.error} onOpen={openEntry} onContinue={continueEntry} onDrop={()=>{if(conv)void updateMeta(supabase(),profile.id,{...conv,continuesId:null,continuesTitle:'',continuesDate:null}).then(putConversation).catch(e=>setError({text:e instanceof Error?e.message:'The reference could not be removed.'}));else setPendingReference(null);}}/>:null}
-          {!open&&entryTab==='analysis'&&conv?<ThreadFrame panel><EntryAnalysis conversation={conv} ai={!!ai?.enabled} onFilter={onFilter}/></ThreadFrame>:<ThreadFrame panel={!open}>
-          {open&&(messages.length||stream!==null)?<Pressable accessibilityRole="button" accessibilityLabel="Change date & time" hitSlop={6} onPress={()=>{if(!conv)return;setDDate(conv.localDate);setDTime(clock24(conv.startedAt,conv.timeZone));setSheet('date');}} style={{alignSelf:'center',flexDirection:'row',alignItems:'center',gap:6,marginTop:6}}>
+          {!open&&entryTab==='analysis'&&conv?<ThreadFrame saved><EntryAnalysis conversation={conv} ai={!!ai?.enabled} onFilter={onFilter}/></ThreadFrame>:<ThreadFrame saved={!open}>
+          {open&&(messages.length||stream!==null)?<Pressable accessibilityRole="button" accessibilityLabel="Change date & time" hitSlop={6} onPress={()=>{if(!conv)return;setDDate(conv.localDate);setDTime(clock24(conv.startedAt,conv.timeZone));setSheet('date');}} style={{alignSelf:'flex-start',flexDirection:'row',alignItems:'center',gap:6}}>
             <Text variant="eyebrow" tone="muted">{formatDay(conv?.localDate??today)}{conv?` · ${clock12(conv.startedAt,conv.timeZone)}`:''}</Text><View style={{opacity:.55}}><Icon name="edit" size={12} color={theme.c.muted}/></View>
           </Pressable>:null}
           {!loaded ? <Loading /> : null}
@@ -341,24 +340,22 @@ export function EntryScreen({initial,initialPhotos,embedded=false,onClose,onFilt
           {!guide&&open&&ai?.enabled&&!companion?<MuseButton label="Choose a companion" onPress={()=>setSheet('companion')}/>:null}
           {!guide && unanswered && !error ? <Button compact kind="ghost" label={`Ask ${short(companion)} to reply`} onPress={() => conv && lastUser && void ask(conv.id, { kind: 'reply', messageId: lastUser.id })} /> : null}
           {!open&&conv?<EntryPhotos conversation={conv}/>:null}
-          {open&&!guide?<View style={{gap:8}}>
-            {photos.length?<ScrollView horizontal accessibilityLabel="Photos to send" contentContainerStyle={{gap:8,paddingVertical:2}}>{photos.map(p=><View key={p.key} style={{width:72,height:72,borderRadius:12,overflow:'hidden',borderWidth:1,borderColor:theme.c.border}}><PrivatePhoto path={p.thumbnailUri} alt="Photo to send" height={72}/><Pressable accessibilityRole="button" accessibilityLabel="Remove this photo" onPress={()=>setPhotos(list=>list.filter(x=>x.key!==p.key))} style={{position:'absolute',right:4,top:4,width:24,height:24,borderRadius:12,backgroundColor:'rgba(0,0,0,.62)',alignItems:'center',justifyContent:'center'}}><Text style={{color:'#fff',fontSize:16,lineHeight:18}}>×</Text></Pressable></View>)}</ScrollView>:null}
-            <JournalWriter ref={writer} value={text} onChange={t=>{setDictation(false);typing(t);}} label="Write or dictate" tone={journal?.tone??5} disabled={!loaded}
-              placeholder={messages.length?'Keep going… (type or dictate)':(conv?.mode??'open')==='morning'?'How are you starting the day?':(conv?.mode??'open')==='evening'?'How was today?':'What’s on your mind? Type or dictate…'}/>
-          </View>:null}
           </ThreadFrame>}
         </ScrollView>
         {open && !guide ? (
-          <View style={{ borderTopWidth: 1, borderColor: withAlpha(theme.c.text, 0.12), paddingTop: 10, marginTop: 4, gap: 10 }}>
+          <JournalFoot>
             {confirmFinish?<RingFinish><Text style={{fontFamily:fonts.editorial,fontStyle:'italic',fontSize:20.8,color:theme.c.text,marginBottom:4}}>Finish this entry?</Text><Text style={{fontSize:16,lineHeight:24,color:theme.c.text}}>It’s saved already. Finishing closes the conversation{ai?.enabled&&state.prefs.analysisAuto?' and writes a short analysis you can edit':''}, then gives you a fresh page.</Text>
               <View style={{flexDirection:'row',gap:8,marginTop:10}}><MuseButton label="Keep talking" height={44} disabled={sending} onPress={()=>setConfirmFinish(false)}/><MuseButton primary label="Finish & save" height={44} disabled={sending||picking||stream!==null} onPress={()=>void finish()}/></View>
               {error?<Text tone="urgency">{error.text}</Text>:null}</RingFinish>:null}
-            <JournalDock onSend={()=>void send()} onPhotos={()=>void addPhotos()} onMic={()=>{writer.current?.focus();setDictation(true);}} photoCount={photos.length} busy={sending||stream!==null} photoBusy={picking}
+            <JournalComposer ref={writer} value={text} onChange={t=>{setDictation(false);typing(t);}} tone={journal?.tone??5} disabled={!loaded}
+              placeholder={messages.length?'Keep going… (type or dictate)':(conv?.mode??'open')==='morning'?'How are you starting the day?':(conv?.mode??'open')==='evening'?'How was today?':'What’s on your mind? Type or dictate…'}
+              photos={photos.length?<ScrollView horizontal accessibilityLabel="Photos to send" contentContainerStyle={{gap:8,paddingVertical:2}}>{photos.map(p=><View key={p.key} style={{width:72,height:72,borderRadius:12,overflow:'hidden',borderWidth:1,borderColor:theme.c.border}}><PrivatePhoto path={p.thumbnailUri} alt="Photo to send" height={72}/><Pressable accessibilityRole="button" accessibilityLabel="Remove this photo" onPress={()=>setPhotos(list=>list.filter(x=>x.key!==p.key))} style={{position:'absolute',right:4,top:4,width:24,height:24,borderRadius:12,backgroundColor:'rgba(0,0,0,.62)',alignItems:'center',justifyContent:'center'}}><Text style={{color:'#fff',fontSize:16,lineHeight:18}}>×</Text></Pressable></View>)}</ScrollView>:null}
+              onSend={()=>void send()} onPhotos={()=>void addPhotos()} onMic={()=>{writer.current?.focus();setDictation(true);}} photoCount={photos.length} busy={sending||stream!==null} photoBusy={picking}
               canSend={!!text.trim()||photos.length>0} sendLabel={messages.some(m=>m.role==='user')?(aiOn?'Go deeper':'Add to entry'):'Send'}
               secondary={conv&&messages.some(m=>m.role==='user')?{label:'Finish',disabled:sending||stream!==null||confirmFinish,onPress:()=>setConfirmFinish(true)}:undefined}
               hint={dictation?'Use the microphone on your keyboard to dictate.':ai?.unavailable??undefined}/>
             {ai?.enabled&&ai.allowance?.warning?<Text variant="meta" tone="muted">{ai.allowance.exhausted?'This month’s AI budget is used up, so replies are paused. Writing still saves.':`You’ve used $${ai.allowance.spentMonth.toFixed(2)} of this month’s $${ai.allowance.monthlyLimit.toFixed(2)} AI budget.`}</Text>:null}
-          </View>
+          </JournalFoot>
         ) : null}
       </EntryFrame></KeyboardAvoidingView>
       {messageAction?<Sheet visible={true} title={messageAction?.view==='correct'?'Correct a dictation slip':messageAction?.view==='highlight'?'Highlight a passage':messageAction?.view==='discover'?'Save as an Inner World discovery':'Message options'} onClose={()=>{if(!actionBusy)setMessageAction(null);}} doneLabel={discoveryDone?'Done':messageAction?.view==='discover'?'Save discovery':messageAction?.view==='correct'?'Save correction':messageAction?.view==='highlight'?'Save highlight':'Done'} onDone={()=>{if(messageAction?.view==='menu'||discoveryDone)setMessageAction(null);else void saveMessageAction();}} doneDisabled={actionBusy||!discoveryDone&&(messageAction?.view==='discover'?!discoveryTitle.trim():messageAction?.view!=='menu'&&(!actionText.trim()||messageAction?.view==='correct'&&actionText.trim()===messageAction.message.body))}>
@@ -418,6 +415,6 @@ const clock24=(iso:string,timeZone:string)=>{try{return new Intl.DateTimeFormat(
 /** `.mj-live-compose .mj-finish`: the journal's gradient ring around a floating card. */
 function RingFinish({children}:{children:React.ReactNode}){const {theme}=useTheme();return <View accessibilityLabel="Finish this entry" style={{borderRadius:18,padding:1,backgroundColor:theme.c.primary,shadowColor:theme.c.primary,shadowOpacity:.35,shadowRadius:22,shadowOffset:{width:0,height:12}}}><View style={{borderRadius:17,paddingVertical:18,paddingHorizontal:20,backgroundColor:theme.c.surface}}>{children}</View></View>;}
 
-/** Writing happens in the Journal card; a saved entry (EntryView) is its own hero card above a conversation card. */
-function EntryFrame({card,tone,style,children}:{card:boolean;tone:number;style:object;children:React.ReactNode}){return card?<DailyCard fill tone={tone as 1} style={style}>{children}</DailyCard>:<View style={[{flex:1},style]}>{children}</View>;}
-function ThreadFrame({panel,children}:{panel:boolean;children:React.ReactNode}){return panel?<JournalPanel pad={14}><View style={{gap:24}}>{children}</View></JournalPanel>:<>{children}</>;}
+/** Part of the page's one container (her Dec 30 mockup), never a panel inside it. Opened outside the Journal page, it brings the container. */
+function EntryFrame({embedded,top,children}:{embedded:boolean;top:number;children:React.ReactNode}){return embedded?<View style={{flex:1}}>{children}</View>:<View style={{flex:1,paddingTop:top}}><MuseSheet>{children}</MuseSheet></View>;}
+function ThreadFrame({saved,children}:{saved:boolean;children:React.ReactNode}){return saved?<View style={{gap:24}}>{children}</View>:<>{children}</>;}

@@ -18,7 +18,7 @@ import { useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
 import { CardArt, CardBack } from './CardArt';
 import { openGrimoireEntry } from './Grimoire';
-import { InviteCard, JournalPanel, JournalStat } from '../JournalKit';
+import { PageHead, InviteCard, JournalPanel, JournalStat } from '../JournalKit';
 import { addFollowup, saveReading, uuid, type Extras } from './store';
 import { ShareToStream } from '@native/features/stream-share/ShareToStream';
 
@@ -38,7 +38,7 @@ export function ReadingJournal({ readings: all, extras, today, initialReading, o
   const filterBtn = (label: string, on: boolean, onPress: () => void) => <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => ({ flexGrow: 1, flexBasis: '40%', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6, height: 44, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: on ? c.selectedBorder ?? c.primary : c.border, backgroundColor: pressed ? c.washSecondary : on ? mixColor(c.primary, 0.1, c.surfaceControl ?? c.surfaceSubtle) : c.surfaceControl ?? c.surfaceSubtle })}>
     <Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: fonts.uiMedium, fontSize: 12.8, color: on ? c.selectedText : c.text }}>{label}</Text><Icon name="chevron" size={14} color={c.muted} /></Pressable>;
   return <View style={{ gap: 16 }}>
-    <JournalPanel glow={[ink.a, ink.b]}>
+    <PageHead>
       <View style={{ gap: 10 }}>
         <KickerText>The Reading Journal</KickerText>
         <Text style={{ fontFamily: fonts.editorialItalic, fontSize: 32, lineHeight: 32.64, color: c.text }}>What the cards have been saying</Text>
@@ -51,7 +51,7 @@ export function ReadingJournal({ readings: all, extras, today, initialReading, o
         <MuseButton primary height={44} label={insights.total ? 'Begin a reading' : 'Begin your first reading'} onPress={onBegin} style={{ alignSelf: 'stretch', borderRadius: 10 }} />
       </View>
       <JournalArt top={top} />
-    </JournalPanel>
+    </PageHead>
 
     <JournalPanel pad={14}>
       <View style={{ gap: 10 }}>

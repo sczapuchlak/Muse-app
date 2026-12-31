@@ -1,6 +1,6 @@
-import {JournalComposer} from './JournalComposer';
-import React, { useEffect, useMemo, useState } from 'react';
-import { Pressable, TextInput, View } from 'react-native';
+import {JournalComposer,JournalFoot} from './JournalComposer';
+import React, { useEffect, useMemo, useState, useRef } from 'react';
+import { Pressable, TextInput, View, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import Svg, { Defs, LinearGradient, Polygon, Stop } from 'react-native-svg';
 import { router } from 'expo-router';
 import { entryTitle, isListed, type Conversation } from '@/lib/journal/model';
@@ -88,7 +88,7 @@ function OnThisDay({ memories, today, accent, onHistory }: { memories: readonly 
  * On This Day, this week as a constellation) above the composer. Sending opens the entry with those words, which
  * The same Journal workspace keeps the words and companion reply on the current page.
  */
-export function JournalBlankPage({ state, today, journalId, onHistory, minHeight = 0,onWrite }: { state: JournalState; today: string; journalId: string; onHistory: () => void; /** .mj-workspace fills the screen: the page's own height */ minHeight?: number;onWrite?:(words:string,date?:string,journal?:string,photos?:JournalPhoto[])=>void }) {
+export function JournalBlankPage({ state, today, journalId, onHistory, before, after, refreshControl, onWrite }: { state: JournalState; today: string; journalId: string; onHistory: () => void; /** What shows above and below the greeting: a saved note, entries still open */ before?: React.ReactNode; after?: React.ReactNode; refreshControl?: React.ComponentProps<typeof ScrollView>['refreshControl'];onWrite?:(words:string,date?:string,journal?:string,photos?:JournalPhoto[])=>void }) {
   const { theme } = useTheme(), c = theme.c;
   const journal = state.journals.find((x) => x.id === journalId) ?? primaryJournal(state);
   const tone = journal?.tone ?? 1, accent = chartOf(c as unknown as Record<string, string>, tone);
@@ -97,7 +97,7 @@ export function JournalBlankPage({ state, today, journalId, onHistory, minHeight
   const yesterday = listed.find((x) => x.localDate === addDays(today, -1) && x.title);
   const past = state.prefs.onThisDay ? onThisDay(state.conversations, today) : [];
   const run = streak(days, today);
-  const [forDay, setForDay] = useState<string | null>(null), [picking, setPicking] = useState(false), [pick, setPick] = useState(today);
+  const [forDay, setForDay] = useState<string | null>(null), [picking, setPicking] = useState(false), [pick, setPick] = useState(today), [dictation, setDictation] = useState(false), input = useRef<React.ComponentRef<typeof TextInput>>(null);
   const [text, setText] = useState(''),[photoBusy,setPhotoBusy]=useState(false),[photoError,setPhotoError]=useState('');
   const addPhotos=async()=>{if(photoBusy||!onWrite)return;setPhotoBusy(true);setPhotoError('');try{const photos=await pickJournalPhotos(7);if(photos.length)onWrite(text,forDay??undefined,journal?.id,photos);}catch(e){setPhotoError(e instanceof Error?e.message:'The photos could not be added.');}finally{setPhotoBusy(false);}};
   const send = () => {
@@ -107,19 +107,22 @@ export function JournalBlankPage({ state, today, journalId, onHistory, minHeight
     router.push({ pathname: '/journal/[id]', params: { id: 'new', text: words, ...(journal ? { journal: journal.id } : {}), ...(forDay ? { date: forDay } : {}) } });
     setForDay(null);
   };
-  return <Card>
-    <View style={{ gap: 14, minHeight: Math.max(0, minHeight - 2 - 2 * layout.cardPad) }}>
+  // The page scrolls; the composer waits at the container's foot and rides above the keyboard (.mj-live-compose).
+  return <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 7, paddingTop: 14, paddingBottom: 12, gap: 14 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" refreshControl={refreshControl}>
+      {before}
       <BlankHead state={state} today={today} journalId={journalId} forDay={forDay} onPickDay={() => { setPick(forDay ?? today); setPicking(true); }} onHistory={onHistory} />
-      {/* Workspace.tsx: the writing line follows BlankHead; the dock (.mj-live-compose, sticky on a phone) sits at the bottom of the page, above the bottom bar. */}
+      {after}
+    </ScrollView>
+    <JournalFoot>
       {photoError?<Text tone="urgency">{photoError}</Text>:null}
-      <JournalComposer value={text} onChange={setText} label="Write or dictate" placeholder="What’s on your mind? Type or dictate…" onSend={send} onPhotos={()=>void addPhotos()} photoBusy={photoBusy} pinDock/>
-
-    </View>
+      <JournalComposer ref={input} value={text} onChange={(t) => { setDictation(false); setText(t); }} tone={tone} placeholder="What’s on your mind? Type or dictate…" sendLabel="Send" canSend={!!text.trim()} onSend={send} onPhotos={()=>void addPhotos()} onMic={() => { input.current?.focus(); setDictation(true); }} photoBusy={photoBusy} hint={dictation ? 'Use the microphone on your keyboard to dictate.' : undefined}/>
+    </JournalFoot>
     <Sheet visible={picking} title="Write for another day" onClose={() => setPicking(false)} onDone={() => { setForDay(pick === today ? null : pick); setPicking(false); }} doneLabel="Save">
       <Text variant="meta" tone="muted">This entry will be saved on the day you choose: its place in History and its streak day.</Text>
       <DateStepper label={formatDay(pick)} isToday={pick === today} onPrev={() => setPick(addDays(pick, -1))} onNext={() => pick < today && setPick(addDays(pick, 1))} onToday={() => setPick(today)} />
     </Sheet>
-  </Card>;
+  </KeyboardAvoidingView>;
 }
 
 /** Workspace.tsx BlankHead: the day, the streak, a greeting, yesterday's line, On This Day and this week. Production shows it

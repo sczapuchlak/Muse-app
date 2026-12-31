@@ -94,7 +94,7 @@ function TasksTab() {
   const col = Math.max(0, (rowWidth - TOUCH * 2 - 8 * 5) / 4);
 
   return (
-    <Screen title="Planner" canvas refreshing={!!view.refreshing} onRefresh={() => refresh(store)} contentGap={12}>
+    <Screen title="Planner" refreshing={!!view.refreshing} onRefresh={() => refresh(store)} contentGap={12}>
       {!view.loaded && !view.error ? <Loading label="Opening your plans…" /> : null}
       {view.error ? <ErrorState message={view.error} onRetry={() => store.retry()} onDiscard={view.conflict ? () => void store.discard() : undefined} /> : null}
       {view.loaded ? (

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Text } from './Text';
 import { Icon, IconTile } from './Icon';
@@ -19,8 +19,8 @@ import { fonts } from '@native/theme/tokens';
  * each section a gradient icon tile + label, the current one outlined in the selected border over the theme's
  * selection gradient with a short gradient underline. Scrolls sideways when it doesn't fit, as the web does <600px.
  */
-export function ModuleNav<T extends string>({ value, tabs, onChange, ns, ids, fill: forceFill }: { value: T; tabs: readonly { id: T; label: string; icon: string }[]; onChange: (id: T) => void; /** lib/design/nav-glyphs namespace, e.g. 'books' */ ns?: string; /** native tab id → web nav id where they differ */ ids?: Partial<Record<T, string>>; /** Equal-width sections when a short bar fits on iPhone. */ fill?: boolean }) {
-  const { theme } = useTheme();
+export function ModuleNav<T extends string>({ value, tabs, onChange, ns, ids, fill: forceFill, trailing }: { value: T; tabs: readonly { id: T; label: string; icon: string }[]; onChange: (id: T) => void; /** lib/design/nav-glyphs namespace, e.g. 'books' */ ns?: string; /** native tab id → web nav id where they differ */ ids?: Partial<Record<T, string>>; /** Controls on the tabs' own line, above the hairline (Journal). The tabs tighten to leave them room. */ trailing?: React.ReactNode; /** Equal-width sections when a short bar fits on iPhone. */ fill?: boolean }) {
+  const { theme } = useTheme(), tight = !!trailing, bare = useWindowDimensions().width < 375 && tight;
   const c = theme.c, text = theme.id === 'astral' ? c.cardInk : c.text;
   const fit = useEqualTabs(tabs, 38, 0, 8);
   const fill = forceFill ?? fit.equal;
@@ -32,20 +32,21 @@ export function ModuleNav<T extends string>({ value, tabs, onChange, ns, ids, fi
   }, [value, ready, fill]);
   // On the page's container: plain names with a coloured glyph, one hairline, and a short light under the open one.
   if (useInSheet()) return (
-    <View style={{ borderBottomWidth: 1, borderColor: mixColor(text, 0.13) }}>
-      <ScrollView ref={row} onLayout={(e) => { wide.current = e.nativeEvent.layout.width; setReady((n) => n + 1); }} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 4 }} accessibilityRole="tablist">
+    <View style={{ borderBottomWidth: 1, borderColor: mixColor(text, 0.13), flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+      <ScrollView style={{ flex: 1 }} ref={row} onLayout={(e) => { wide.current = e.nativeEvent.layout.width; setReady((n) => n + 1); }} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: tight ? 0 : 4 }} accessibilityRole="tablist">
         {tabs.map((t, i) => {
           const on = t.id === value, art = ns ? navArt(ns, ids?.[t.id] ?? t.id) : null, tone = art?.tone ?? (i % 8) + 1, ink = (c as unknown as Record<string, string>)[`chart${tone}`]!;
           return (
             <Pressable key={t.id} onLayout={(e) => { const { x, width } = e.nativeEvent.layout; spots.current[t.id] = { x, w: width }; if (t.id === value) setReady((n) => n + 1); }} accessibilityRole="tab" accessibilityLabel={t.label} accessibilityState={{ selected: on }} aria-selected={on} onPress={() => { if (!on) { tap(); onChange(t.id); } }}
-              style={({ pressed }) => ({ minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 9, paddingBottom: 3, opacity: pressed ? 0.7 : 1 })}>
-              <Icon name={(art?.icon ?? t.icon) as never} glyph size={19} color={ink} />
-              <Text style={{ fontFamily: on ? fonts.uiSemibold : fonts.uiMedium, fontSize: 14.7, color: on ? text : c.muted }}>{t.label}</Text>
-              {on ? <LinearGradient colors={[c.primary, c.pop ?? c.secondary]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ position: 'absolute', left: 9, right: 9, bottom: 0, height: 3, borderTopLeftRadius: 3, borderTopRightRadius: 3 }} /> : null}
+              style={({ pressed }) => ({ minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: tight ? 4 : 7, paddingHorizontal: tight ? 4 : 9, paddingBottom: 3, opacity: pressed ? 0.7 : 1 })}>
+              {bare ? null : <Icon name={(art?.icon ?? t.icon) as never} glyph size={tight ? 15 : 19} color={ink} />}
+              <Text style={{ fontFamily: on ? fonts.uiSemibold : fonts.uiMedium, fontSize: tight ? 13.1 : 14.7, color: on ? text : c.muted }}>{t.label}</Text>
+              {on ? <LinearGradient colors={[c.primary, c.pop ?? c.secondary]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ position: 'absolute', left: tight ? 4 : 9, right: tight ? 4 : 9, bottom: 0, height: 3, borderTopLeftRadius: 3, borderTopRightRadius: 3 }} /> : null}
             </Pressable>
           );
         })}
       </ScrollView>
+      {trailing}
     </View>
   );
   return (

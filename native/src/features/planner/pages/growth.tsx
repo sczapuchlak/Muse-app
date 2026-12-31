@@ -1,3 +1,4 @@
+import { useInSheet } from '@native/components/MuseSheet';
 import React, { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { Pressable, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -26,8 +27,9 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
 const fmt = (d: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-US', { ...o, timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`));
 
 /** --g-ground, --g-line and --g-edge. */
-export function useGrowthInks() { const { theme } = useTheme(), c = theme.c, pop = c.pop ?? c.primary;
-  return { c, pop, ground: mixColor(c.primary, 0.1, c.background), line: mixColor(pop, 0.38, c.border), row: mixColor(pop, 0.07, c.background), edge: `linear-gradient(115deg, ${pop}, ${c.primary} 48%, ${c.secondary})` }; }
+export function useGrowthInks() { const { theme } = useTheme(), inside = useInSheet(), c = theme.c, pop = c.pop ?? c.primary;
+  // On the page's container a card is plain (web --canvas-card): the container alone has colour and stars.
+  return { c, pop, ground: inside ? mixColor(c.surfaceControl ?? c.surfaceSubtle, 0.46, c.background) : mixColor(c.primary, 0.1, c.background), line: mixColor(pop, 0.38, c.border), row: mixColor(pop, 0.07, c.background), edge: `linear-gradient(115deg, ${pop}, ${c.primary} 48%, ${c.secondary})` }; }
 /** A card with the theme's gradient edge over a solid ground. */
 export function EdgeCard({ children, ground, edge, radius = 24, pad = 15, gap = 12, style }: { children: React.ReactNode; ground?: string; edge?: string; radius?: number; pad?: number; gap?: number; style?: StyleProp<ViewStyle> }) {
   const g = useGrowthInks();

@@ -13,7 +13,7 @@ import { openMenu } from '@native/features/envision/compass/stories/parts';
 import { MenuButton } from '@native/features/books/Library';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
-import { InviteCard, JournalHeroCopy, JournalPanel, RingPanel, Twinkles } from '../JournalKit';
+import { PageHead, InviteCard, JournalHeroCopy, JournalPanel, RingPanel, Twinkles } from '../JournalKit';
 import { Artifact, DreamCalendar, DreamChip, DreamPager, DreamSearch, DreamSegmented, DreamTypeBadge, Intensity, PillToggle, Quiet, dreamTypes, emotionName, monthTitle, shortDate, symbolGlyph, useDreamInk } from './parts';
 
 const PAGE = 12;
@@ -88,11 +88,11 @@ function DreamHero({ dreams, today, onCapture }: { dreams: DreamEntry[]; today: 
   const month = today.slice(0, 7), thisMonth = dreams.filter((d) => d.date.startsWith(month)).length, lucid = dreams.filter((d) => d.lucid || d.classifications?.includes('Lucid')).length;
   const felt = new Map<string, number>(); for (const d of dreams) for (const e of d.emotions) felt.set(e, (felt.get(e) ?? 0) + 1);
   const top = [...felt].sort((x, y) => y[1] - x[1])[0], latest = [...dreams].sort((x, y) => y.date.localeCompare(x.date) || y.loggedAt.localeCompare(x.loggedAt))[0];
-  return <JournalPanel glow={[a, b]}>
+  return <PageHead>
     <JournalHeroCopy kicker="Dream Diary" title="What the night left behind" body="A place, a face, a feeling that followed you out of sleep. Every dream stays private, in your own words, ready to explore in the Decoder whenever you like."
       stats={dreams.length ? [{ label: 'Dreams', value: String(dreams.length) }, { label: 'This month', value: String(thisMonth) }, { label: 'Lucid', value: String(lucid) }, ...(top ? [{ label: 'Most felt', value: emotionName(top[0]) }] : [])] : undefined}
       action={dreams.length ? '+ Capture a dream' : 'Capture the first dream'} onAction={onCapture} oneRow />
-  </JournalPanel>;
+  </PageHead>;
 }
 
 /** The invite card's drawing: a dreamcatcher with three feathers, distinct from the hero's moon and clouds. */

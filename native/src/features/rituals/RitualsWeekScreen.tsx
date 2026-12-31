@@ -7,6 +7,7 @@ import { flexible, rhythmLabel, ritualCell, ritualOpportunity, ritualStreak, wee
 import { relativePeriod, shiftPeriod, type TrackerPeriod } from '@/lib/ritual-tracker';
 import { connectionLabel } from '@/lib/ritual-connections';
 import { Screen } from '@native/components/Screen';
+import { MuseSheet } from '@native/components/MuseSheet';
 import { ModuleNav } from '@native/components/ModuleNav';
 import { Text } from '@native/components/Text';
 import { Icon, IconTile } from '@native/components/Icon';
@@ -69,7 +70,10 @@ export function RitualsWeekScreen() {
     </Pressable>
   );
   return (
-    <Screen title="Rituals" nav={<RitualsNav current="rituals" />} refreshing={false} onRefresh={() => refresh(store)} contentGap={12}>
+    <Screen title="Rituals" refreshing={false} onRefresh={() => refresh(store)} contentGap={12}>
+      {/* One short panel (web MuseCanvas top): tabs, the week and its actions, the week at a glance. The groups follow it, loose. */}
+      <MuseSheet top>
+      <RitualsNav current="rituals" />
       {/* .muse-rituals-toolbar (phone): ‹ period › then ⋯ and + */}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         {round(-1)}
@@ -86,6 +90,8 @@ export function RitualsWeekScreen() {
         <OverflowMenu label="Rituals" actions={[{ id: 'archived', label: archived ? 'Back to tracking' : 'View archived', onSelect: () => setArchived((a) => !a) }, { id: 'reorder', label: reordering ? 'Finish reordering' : 'Reorder rituals', onSelect: () => setReordering(!reordering) }, { id: 'groups', label: 'Manage groups', onSelect: () => setGroupManager(true) }]} />
         <MuseButton accessibilityLabel="Add ritual" primary style={{ width: TOUCH }} onPress={() => {setNewGroup(undefined);setEditing('new');}}><Icon name="plus" size={16} color={c.onAccent} /></MuseButton>
       </View>
+      {view.loaded && period === 'week' ? <WeekGlance view={view} week={week} date={date} today={today} archived={archived} onDate={sel.set} /> : null}
+      </MuseSheet>
       {issues.length ? <Text variant="meta" tone="muted">{[...new Set(issues)].join(' · ')}</Text> : null}
       {waiting ? <Text variant="meta" tone="muted">Some connected trackers are unavailable. Their days stay unknown.</Text> : null}
       {!view.loaded && !view.error ? <Loading label="Opening your rituals…" /> : null}
@@ -93,7 +99,6 @@ export function RitualsWeekScreen() {
       {view.loaded ? (
         <>
           {period === 'week' ? <>
-          <WeekGlance view={view} week={week} date={date} today={today} archived={archived} onDate={sel.set} />
           {state.groups.map((g) => <GroupCard key={g.id} group={g} reordering={reordering} view={view} week={week} date={date} today={today} archived={archived} store={store} onEdit={setEditing} onEntry={setEntry} onAdd={() => {setNewGroup(g.id);setEditing('new');}} onToggle={() => store.dispatch({ type: 'group/toggle', id: g.id })} />)}
           </> : <RitualTracker state={state} period={period} date={date} today={today} rituals={state.rituals.filter(r => archived ? r.status === 'archived' : r.status !== 'archived')} habitId={habitId} onHabit={setHabitId} onDate={sel.set} onMonth={d=>{sel.set(d);setPeriod('month');}} onEntry={(r,d)=>{sel.set(d);setEntry(r);}} onEdit={setEditing} />}
           {/* Rituals.tsx .muse-ritual-legend + .muse-ritual-semantics: the classic week only. 10px squares (radius 3) in the
@@ -127,10 +132,9 @@ function WeekGlance({ view, week, date, today, archived, onDate }: { view: RView
   const rituals = view.state.rituals.filter((r) => (archived ? r.status === 'archived' : r.status !== 'archived'));
   const goals = weekDailyGoals(view.state, rituals, week, today), current = week.includes(today);
   const f = goals.total ? goals.done / goals.total : 0, pct = Math.round(f * 100), lit = Math.round(f * SKY.length);
-  const W = 72, H = 58;
+  const W = 58, H = 46;
   return (
-    <LinearGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{ borderRadius: webRadius.card, padding: 1 }}>
-    <View accessibilityLabel="The week at a glance" style={{ padding: 14, paddingBottom: 18, borderRadius: webRadius.card - 1, backgroundColor: c.planningContainer, gap: 10 }}>
+    <View accessibilityLabel="The week at a glance" style={{ paddingTop: 10, borderTopWidth: 1, borderTopColor: c.divider, gap: 8 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <View style={{ width: W, height: H }} importantForAccessibility="no-hide-descendants">
           <Svg width={W} height={H} viewBox="0 0 100 100" preserveAspectRatio="none" style={{ position: 'absolute' }}>
@@ -144,16 +148,23 @@ function WeekGlance({ view, week, date, today, archived, onDate }: { view: RView
         </View>
         <View style={{ flex: 1, gap: 4 }}>
           <Text style={{ fontFamily: fonts.uiSemibold, fontSize: rem(0.66), letterSpacing: rem(0.66) * 0.16, textTransform: 'uppercase', color: c.muted }}>The week at a glance</Text>
-          <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: rem(1.3), lineHeight: rem(1.3) * 1.15, color: c.text }}>{headline(goals.done, goals.total, current)}</Text>
-          <Text style={{ fontFamily: fonts.uiSemibold, fontSize: rem(0.66), letterSpacing: rem(0.66) * 0.16, textTransform: 'uppercase', color: c.muted }}>{goals.done} of {goals.total} daily rituals completed</Text>
+          <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: rem(1.18), lineHeight: rem(1.18) * 1.15, color: c.text }}>{headline(goals.done, goals.total, current)}</Text>
+        </View>
+        {/* The score shares the summary's line, so the panel stays short and the groups start sooner. */}
+        <View style={{ alignItems: 'flex-end', gap: 1, paddingLeft: 10 }}>
+          <Text style={{ fontFamily: fonts.editorial, fontSize: rem(1.5), lineHeight: rem(1.5), color: c.text, fontVariant: ['tabular-nums'] }}>{pct}%</Text>
+          <Text numberOfLines={1} style={{ fontFamily: fonts.ui, fontSize: rem(0.72), color: c.muted }}>{goals.done} / {goals.total} rituals</Text>
+          <View accessibilityRole="progressbar" accessibilityLabel="This week's daily rituals" accessibilityValue={{ min: 0, max: goals.total || 1, now: goals.done }} style={{ width: '100%', height: 6, marginTop: 4, borderRadius: 999, overflow: 'hidden', backgroundColor: mixColor(c.text, 0.12) }}>
+            <LinearGradient colors={[b, a]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ width: `${pct}%`, height: '100%' }} />
+          </View>
         </View>
       </View>
       {/* The seven days are the day picker. RitualsWeek.css joins neighbouring nodes with a thread drawn BEHIND them
           (::before, z-index -1): a 2px chart-1 → chart-3 gradient when both days have progress, otherwise a 1.5px
           dashed line. The threads are their own layer under the row, laid out with the same columns, so a thread
           never crosses a circle. */}
-      <View accessibilityLabel="Days of this week" style={{ paddingTop: 10, borderTopWidth: 1, borderTopColor: c.divider }}>
-        <View pointerEvents="none" importantForAccessibility="no-hide-descendants" style={{ position: 'absolute', left: 0, right: 0, top: 10, flexDirection: 'row' }}>
+      <View accessibilityLabel="Days of this week" style={{ paddingTop: 6, borderTopWidth: 1, borderTopColor: c.divider }}>
+        <View pointerEvents="none" importantForAccessibility="no-hide-descendants" style={{ position: 'absolute', left: 0, right: 0, top: 6, flexDirection: 'row' }}>
           {goals.days.map((d, i) => {
             const prev = goals.days[i - 1], lineDone = !!prev && prev.done > 0 && d.done > 0;
             return (
@@ -205,15 +216,7 @@ function WeekGlance({ view, week, date, today, archived, onDate }: { view: RView
         })}
         </View>
       </View>
-      <View style={{ flexDirection: 'row', alignItems: 'baseline', columnGap: 10, flexWrap: 'wrap', paddingTop: 10, borderTopWidth: 1, borderTopColor: c.divider }}>
-        <Text style={{ fontFamily: fonts.editorial, fontSize: rem(1.5), lineHeight: rem(1.5), color: c.text, fontVariant: ['tabular-nums'] }}>{pct}%</Text>
-        <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.78), color: c.muted }}>{goals.done} / {goals.total} rituals</Text>
-        <View accessibilityRole="progressbar" accessibilityLabel="This week's daily rituals" accessibilityValue={{ min: 0, max: goals.total || 1, now: goals.done }} style={{ width: '100%', height: 6, marginTop: 4, borderRadius: 999, overflow: 'hidden', backgroundColor: mixColor(c.text, 0.12) }}>
-          <LinearGradient colors={[b, a]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ width: `${pct}%`, height: '100%' }} />
-        </View>
-      </View>
     </View>
-    </LinearGradient>
   );
 }
 /** .muse-rglance-dow + date: identical metrics in the thread layer (hidden) and the day buttons. */

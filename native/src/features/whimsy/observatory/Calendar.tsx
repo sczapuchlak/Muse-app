@@ -10,6 +10,7 @@ import { CssGradient } from '@native/components/CssGradient';
 import { MuseButton, mixColor } from '@native/components/MusePrimitives';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
+import { PageHead } from '../JournalKit';
 import { calendarEvents } from './data';
 import { Kicker, Mark, Small, TextButton, chart } from './parts';
 
@@ -26,7 +27,7 @@ export function PhaseMark({ type, size = 24 }: { type: CosmicEvent['type']; size
   const c = theme.c, seven = chart(theme, 7);
   if (type === 'equinox' || type === 'solstice') return <Text accessibilityLabel={type} style={{ width: size, textAlign: 'center', fontSize: size * 0.8, lineHeight: size, color: c.warm ?? c.pop }}>{type === 'equinox' ? '☼' : '☉'}</Text>;
   const lit = mixColor('#fff7e0', 0.85, seven), base = mixColor(c.text, 0.1, '#0b0a18');
-  return <View accessibilityLabel={`${type.replaceAll('-', ' ')} phase schematic`} style={{ shadowColor: '#fff7e0', shadowOpacity: 0.45, shadowRadius: 4, shadowOffset: { width: 0, height: 0 } }}>
+  return <View accessibilityLabel={`${type.replaceAll('-', ' ')} phase schematic`} style={{ borderRadius: size, shadowColor: '#fff7e0', shadowOpacity: 0.45, shadowRadius: 4, shadowOffset: { width: 0, height: 0 } }}>
     <Svg width={size} height={size} viewBox="0 0 48 48"><Circle cx={24} cy={24} r={20} fill={base} />
       {type === 'full-moon' && <Circle cx={24} cy={24} r={20} fill={lit} />}{type === 'first-quarter' && <Path d="M24 4 A20 20 0 0 1 24 44 Z" fill={lit} />}{type === 'last-quarter' && <Path d="M24 4 A20 20 0 0 0 24 44 Z" fill={lit} />}
       <Circle cx={24} cy={24} r={20} fill="none" stroke={mixColor(seven, 0.7)} strokeWidth={1.5} /></Svg>
@@ -66,7 +67,7 @@ export function CosmicCalendar({ today, timeZone, active, onOpen, onLibrary, onR
   const card = (children: React.ReactNode, glow?: string) => <View style={{ gap: 10, padding: 14, borderRadius: 20, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, overflow: 'hidden' }}>{glow ? <CssGradient css={glow} style={{ position: 'absolute', inset: 0 }} /> : null}{children}</View>;
   const seg = <MuseSegmented fill label="Calendar view" value={view} options={[{ id: 'month' as const, label: 'Month' }, { id: 'timeline' as const, label: 'Timeline' }]} onChange={setView} />;
   return <View style={{ gap: 14 }}>
-    {card(<>
+    <PageHead gap={10}>
       <Kicker>Cosmic Calendar</Kicker>
       <Text style={{ fontFamily: fonts.editorialItalic, fontSize: 34, lineHeight: 36, color: c.text }}>{monthName(month)}</Text>
       <Text style={{ fontSize: 14.5, lineHeight: 22, color: c.muted }}>The measured rhythm of the Moon and the turning of the seasons{phases.length ? `: ${phases.length} lunar ${phases.length === 1 ? 'phase' : 'phases'}${events.length > phases.length ? ` and ${events.length - phases.length} seasonal ${events.length - phases.length === 1 ? 'turning' : 'turnings'}` : ''} this month` : ''}.</Text>
@@ -86,7 +87,7 @@ export function CosmicCalendar({ today, timeZone, active, onOpen, onLibrary, onR
           <MuseButton height={38} label="This month" onPress={() => { setMonth(today.slice(0, 7)); setSelectedDate(today); setView('month'); }} style={{ paddingHorizontal: 12 }} />
         </View>
       </View>
-    </>)}
+    </PageHead>
     {!response ? <Small>Calculating celestial events…</Small> : response.error ? <View accessibilityRole="alert" style={{ gap: 8 }}><Text style={{ fontSize: 14.5, color: c.text }}>{response.error}</Text><MuseButton height={38} label="Retry calendar" onPress={() => setAttempt((v) => v + 1)} style={{ alignSelf: 'flex-start', paddingHorizontal: 14 }} /></View> : <>
       {view === 'month' ? card(<View accessibilityLabel={`${month} celestial month`} style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 4 }}>
         {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((l) => <Text key={l} style={{ width: `${100 / 7}%`, paddingBottom: 6, textAlign: 'center', fontFamily: fonts.uiBold, fontSize: 10.5, letterSpacing: 1.5, textTransform: 'uppercase', color: c.muted }}>{l}</Text>)}

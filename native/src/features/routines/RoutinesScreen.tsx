@@ -15,6 +15,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { parseStepLine, activityToSequence, duplicateRoutine, defaultPomodoro, parseSpan, clockText, newStep, stepTypes, span, LIMITS, type Routine, type Step, type StepType } from '@/lib/routines/model';
 import { weekSummary, practiceTitle } from '@/lib/routines/stats';
 import { linkable } from '@/lib/routines/stats';
+import { MuseSheet } from '@native/components/MuseSheet';
 import { Screen, Section, Sheet } from '@native/components/Screen';
 import { Card, Divider } from '@native/components/Surfaces';
 import { Text } from '@native/components/Text';
@@ -42,14 +43,13 @@ export function RoutinesScreen() {
   const active = s.routines.filter(r => (filter==='archived'?!!r.archivedAt:!r.archivedAt) && (filter==='all'||filter==='archived'||r.kind===filter) && `${r.name} ${r.description??''}`.toLowerCase().includes(search.trim().toLowerCase()));
   const create=(kind:Routine['kind'])=>{setMaking(false);router.push({pathname:'/routines/edit',params:{kind}});};
   return (
-    <Screen title="Rituals" back nav={<RitualsNav current="routines" />}
+    <Screen title="Rituals" back
       onRefresh={() => void loadRoutines(true)}>
-      {s.error ? <ErrorState message={s.error} onRetry={() => void loadRoutines(true)} /> : null}
-      {!s.loaded && !s.error ? <Loading label="Opening your routines…" /> : null}
-      {s.loaded ? (
-        <>
+      {/* One short panel (web MuseCanvas top): tabs, then the library's actions and filters. The routines follow it, loose. */}
+      <MuseSheet top>
+          <RitualsNav current="routines" />
           {/* Directly under the Rituals/Routines tabs: Quick start and New routine (no second "My routines" heading). */}
-          <View style={{gap:8}}>
+          {s.loaded?<View style={{gap:8}}>
             <View style={{flexDirection:'row',gap:8}}>
               <MuseButton accessibilityLabel="Quick start" selected={quick} style={{flex:1}} onPress={()=>{if(s.run||s.finishing)openRun();else setQuick(!quick);}}><Icon name="timer" size={18} color={quick?theme.c.selectedText:theme.c.text}/><Text variant="label" color={quick?theme.c.selectedText:theme.c.text}>{s.run||s.finishing?'Return to session':'Quick start'}</Text><View style={{transform:[{rotate:quick?'180deg':'0deg'}]}}><Icon name="chevron" size={14}/></View></MuseButton>
               <MuseButton accessibilityLabel="New routine" style={{flex:1}} onPress={()=>setMaking(true)}><Icon name="plus" size={18}/><Text variant="label">New routine</Text></MuseButton>
@@ -57,6 +57,13 @@ export function RoutinesScreen() {
             {quick&&!s.run&&!s.finishing?<QuickTimer inline visible onClose={()=>setQuick(false)} presets={s.settings.presets} pomodoro={s.settings.pomodoro}/>:null}
             {s.routines.length?<><Field accessibilityLabel="Search routines" placeholder="Search routines…" value={search} onChangeText={setSearch}/>
             <Segmented value={filter} onChange={setFilter} options={[{value:'all',label:'All'},{value:'sequence',label:'Routines'},{value:'activity',label:'Activities'},{value:'archived',label:'Archived'}]}/></>:null}
+          </View>:null}
+      </MuseSheet>
+      {s.error ? <ErrorState message={s.error} onRetry={() => void loadRoutines(true)} /> : null}
+      {!s.loaded && !s.error ? <Loading label="Opening your routines…" /> : null}
+      {s.loaded ? (
+        <>
+          <View style={{gap:8}}>
             {active.length ? (
               <Card pad={8}>
                 <DraggableList items={active} keyOf={(r) => r.id} onMove={(a, b) => void orderRoutines(moved(active, a, b).map((r) => r.id))}

@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, View, useWindowDimensions } from 'react-native';
+import { Image } from 'expo-image';
 import Svg, { Path } from 'react-native-svg';
 import { growthHref, storyHref } from '@/lib/envision';
 import { knownYears } from '@/lib/aspirations/atlas';
@@ -15,7 +16,7 @@ import { Icon, IconTile } from '@native/components/Icon';
 import { tap } from '@native/components/Controls';
 import { ChoiceMenu, MuseStar, mixColor } from '@native/components/MusePrimitives';
 import { CssGradient } from '@native/components/CssGradient';
-import { SkyColors } from '@native/theme/ThemeProvider';
+import { SkyColors, useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
 import type { MuseTone } from '@native/theme/mark';
 import { EdgeCard, GrowthHeading, MeltedArt, useGrowthInks } from '@native/features/planner/pages/growth';
@@ -26,7 +27,11 @@ import { useVisionBoards } from '../vision/store';
 import { Alert, Quiet, StoryLine, YearLines } from './Story';
 import { useAtlasYear } from './useAtlasYear';
 
-const art = require('../../../../../public/life-atlas/overview.webp') as number, GROUND = '#0d0613', num = { fontVariant: ['tabular-nums' as const] };
+// The year's banner: night, and the same sky by day on every light theme (web Overview.css, "Light themes").
+const NIGHT = { art: require('../../../../../public/life-atlas/overview.webp') as number, ground: '#0d0613', title: '#ffb3d6', text: '#efe3f2', ink: '#fff', small: '#e6d7ea', tile: 'rgba(26,10,30,0.86)', tileLine: 'rgba(255,170,220,0.34)', year: 'rgba(18,6,22,0.82)', yearLine: 'rgba(255,180,225,0.5)', cta: 'linear-gradient(100deg, #ffd3e8, #ffd3e8)', ctaInk: '#2a0a24' };
+const DAY: typeof NIGHT = { art: require('../../../../../public/life-atlas/overview-day.webp') as number, ground: '#fff3e6', title: '#8d1e6d', text: '#4a3656', ink: '#2a1838', small: '#57435f', tile: 'rgba(255,255,255,0.76)', tileLine: 'rgba(140,80,180,0.26)', year: 'rgba(255,255,255,0.84)', yearLine: 'rgba(122,60,160,0.38)', cta: 'linear-gradient(100deg, #b3176f, #7a35c9)', ctaInk: '#fff' };
+const DAY_SKY = 'linear-gradient(100deg, #ffdcec, #ffe6cf 27%, #fff6c9 43%, #d9f6dd 58%, #cdecff 76%, #e4d8ff)';
+const num = { fontVariant: ['tabular-nums' as const] };
 const open = (href: string) => () => { tap(); go(href); };
 
 /**
@@ -39,7 +44,7 @@ export function Overview({ initialInsights, ...p }: { today: string; year: numbe
     {insights !== null ? <Level10Insights initialYear={insights} today={p.today} areas={areas} onClose={() => setInsights(null)} /> : null}</>;
 }
 function Dashboard({ today, year, onYear, setInsights }: { today: string; year: number; onYear: (y: number) => void; setInsights: (y: number) => void }) {
-  const current = Number(today.slice(0, 4)), { width } = useWindowDimensions(), narrow = width < 375, { c, pop, line } = useGrowthInks(), [w, setW] = useState(0);
+  const { theme: muse } = useTheme(), day = !muse.dark, hero = day ? DAY : NIGHT, current = Number(today.slice(0, 4)), { width } = useWindowDimensions(), narrow = width < 375, { c, pop, line } = useGrowthInks(), [w, setW] = useState(0);
   const a = useAtlasYear(year, today), vision = useVisionBoards(), { priorities, plans } = a.atlas;
   const areas = useMemo(() => a.atlas.areas.filter((x) => !(x as { archived?: boolean }).archived && !(x as { archived_at?: string | null }).archived_at), [a.atlas.areas]);
   const motion = useMemo(() => yearInMotion(a.aspirations, priorities, year, a.progressOf), [a.aspirations, priorities, year, a.progressOf]);
@@ -57,7 +62,7 @@ function Dashboard({ today, year, onYear, setInsights }: { today: string; year: 
   const week = intentionRange('week', today), weekPage = page('week', today), weekReview = review('week', today), theme = [page('month', today), page('quarter', today)].map((p) => p && { p, word: intentionTheme(p.sections) }).find((x) => x?.word);
   const nudge = !weekReview && weekNearlyOver(today, week.end), checks: [IntentionPeriod, string][] = now ? [['month', today], ['quarter', today], ['year', today]] : [['year', `${year}-01-01`], ...['01', '04', '07', '10'].map((m): [IntentionPeriod, string] => ['quarter', `${year}-${m}-01`])];
   const stats: [string, number, string, MuseTone, string][] = [['Life Areas', areas.length, 'target', 2, '/envision?view=aspirations'], ['Aspirations', motion.aspirations.length, 'sparkle', 4, `/envision?view=aspirations&year=${year}`], ['Visions', boards, 'palette', 7, '/envision?view=vision-boards'], ['Bucket List', dreams.total, 'map', 6, '/envision?view=bucket'], ['Reflections', reflections, 'openbook', 5, storyHref('year', `${year}-01-01`)]];
-  const soft = mixColor(pop, 0.07, c.background), link = { minHeight: 44, borderRadius: 14, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceSubtle, alignItems: 'center' as const, justifyContent: 'center' as const };
+  const soft = mixColor(c.text, 0.05), link = { minHeight: 44, borderRadius: 14, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceSubtle, alignItems: 'center' as const, justifyContent: 'center' as const };
   const row = (icon: string, tone: MuseTone, title: string, text: string, href: string, action: string, done?: boolean, second?: boolean) => <Pressable accessibilityRole="link" accessibilityLabel={`${title}. ${text} ${action}`} onPress={open(href)} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 66, paddingHorizontal: 11, paddingVertical: 10, borderTopWidth: second ? 1 : 0, borderColor: c.border, opacity: pressed ? 0.7 : 1 })}>
     <IconTile name={icon as 'heart'} tone={tone} size={34} /><View style={{ flex: 1, gap: 2 }}><Text style={{ fontFamily: fonts.uiSemibold, fontSize: 15.5, lineHeight: 19.5, color: c.text }}>{title}</Text><Text numberOfLines={2} style={{ fontSize: 13.7, lineHeight: 19, color: c.muted }}>{text}</Text></View>
     <View style={{ paddingHorizontal: 11, paddingVertical: 7, borderRadius: 999, borderWidth: 1, borderColor: done ? c.success ?? pop : pop, backgroundColor: done ? mixColor(c.success ?? pop, 0.2, c.background) : 'transparent' }}><Text style={{ fontFamily: fonts.uiSemibold, fontSize: 13, color: c.text }}>{action}</Text></View></Pressable>;
@@ -67,17 +72,18 @@ function Dashboard({ today, year, onYear, setInsights }: { today: string; year: 
 
   return <View style={{ gap: 16 }}>
     {a.error ? <SkyColors><Alert message={a.error} onRetry={a.retry} /></SkyColors> : null}
-    <View onLayout={(e) => setW(e.nativeEvent.layout.width)}><EdgeCard ground={GROUND} radius={26} pad={0}>
-      {w ? <MeltedArt source={art} ground={GROUND} ratio={356 / 206} width={w * 0.74} rightFade /> : null}
+    <View onLayout={(e) => setW(e.nativeEvent.layout.width)}><EdgeCard ground={hero.ground} radius={26} pad={0}>
+      {day ? <CssGradient css={DAY_SKY} style={{ position: 'absolute', inset: 0 }} /> : null}
+      {w ? (day ? <View pointerEvents="none" style={{ position: 'absolute', top: 0, right: 0, width: w * 0.74, aspectRatio: 356 / 206 }}><Image source={hero.art} contentFit="cover" accessible={false} style={{ position: 'absolute', inset: 0 }} /></View> : <MeltedArt source={hero.art} ground={hero.ground} ratio={356 / 206} width={w * 0.74} rightFade />) : null}
       <View style={{ gap: 7, padding: narrow ? 13 : 15 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-          <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6 }}><Text accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={{ flexShrink: 1, fontFamily: fonts.editorialItalic, fontSize: narrow ? 23 : 27, lineHeight: 34, color: '#ffb3d6' }}>{year} in {over ? 'Review' : 'Motion'}</Text><MuseStar size={14} /></View>
-          <ChoiceMenu label="Year" icon="calendar" value={String(year)} options={years.map((y) => ({ id: String(y), label: String(y) }))} searchable={false} onSelect={(y) => onYear(Number(y))} triggerInk="#fff" style={{ width: 108 }} triggerStyle={{ height: 44, borderRadius: 999, borderColor: 'rgba(255,180,225,0.5)', backgroundColor: 'rgba(18,6,22,0.82)' }} /></View>
-        <Text style={{ maxWidth: '64%', fontSize: 14.6, lineHeight: 20.5, color: '#efe3f2' }}>{plan?.theme ? `“${plan.theme}”` : 'Your aspirations, experiences, and progress.'}</Text>
-        <Pressable accessibilityRole="link" hitSlop={{ top: 2, bottom: 2 }} onPress={open(whole)} style={({ pressed }) => ({ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 42, marginTop: 3, paddingHorizontal: 16, borderRadius: 999, backgroundColor: '#ffd3e8', opacity: pressed ? 0.8 : 1 })}><Text style={{ fontFamily: fonts.uiSemibold, fontSize: 14.2, color: '#2a0a24' }}>{over ? 'Open your year in review' : 'See your year in motion'}</Text><Icon name="arrow" size={15} color="#2a0a24" /></Pressable>
-        <View style={{ flexDirection: 'row', gap: narrow ? 4 : 5, marginTop: 8 }}>{stats.map(([label, n, icon, tone, href]) => <Pressable key={label} accessibilityRole="link" accessibilityLabel={`${n} ${label}`} onPress={open(href)} style={({ pressed }) => ({ flex: 1, minHeight: 62, alignItems: 'center', justifyContent: 'center', gap: 5, borderRadius: 13, borderWidth: 1, borderColor: 'rgba(255,170,220,0.34)', backgroundColor: 'rgba(26,10,30,0.86)', opacity: pressed ? 0.7 : 1 })}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>{narrow ? null : <IconTile name={icon as 'heart'} tone={tone} size={20} />}<Text style={{ fontFamily: fonts.uiBold, fontSize: 17.5, lineHeight: 21, color: '#fff', ...num }}>{a.loaded ? n : '–'}</Text></View>
-          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ fontSize: narrow ? 8.9 : 10.5, letterSpacing: narrow ? -0.15 : 0, lineHeight: 13, color: '#e6d7ea' }}>{label}</Text></Pressable>)}</View>
+          <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6 }}><Text accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={{ flexShrink: 1, fontFamily: fonts.editorialItalic, fontSize: narrow ? 23 : 27, lineHeight: 34, color: hero.title }}>{year} in {over ? 'Review' : 'Motion'}</Text><MuseStar size={14} /></View>
+          <ChoiceMenu label="Year" icon="calendar" value={String(year)} options={years.map((y) => ({ id: String(y), label: String(y) }))} searchable={false} onSelect={(y) => onYear(Number(y))} triggerInk={hero.ink} style={{ width: 108 }} triggerStyle={{ height: 44, borderRadius: 999, borderColor: hero.yearLine, backgroundColor: hero.year }} /></View>
+        <Text style={{ maxWidth: '64%', fontSize: 14.6, lineHeight: 20.5, color: hero.text }}>{plan?.theme ? `“${plan.theme}”` : 'Your aspirations, experiences, and progress.'}</Text>
+        <Pressable accessibilityRole="link" hitSlop={{ top: 2, bottom: 2 }} onPress={open(whole)} style={({ pressed }) => ({ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 42, marginTop: 3, paddingHorizontal: 16, borderRadius: 999, overflow: 'hidden', opacity: pressed ? 0.8 : 1 })}><CssGradient css={hero.cta} style={{ position: 'absolute', inset: 0 }} /><Text style={{ fontFamily: fonts.uiSemibold, fontSize: 14.2, color: hero.ctaInk }}>{over ? 'Open your year in review' : 'See your year in motion'}</Text><Icon name="arrow" size={15} color={hero.ctaInk} /></Pressable>
+        <View style={{ flexDirection: 'row', gap: narrow ? 4 : 5, marginTop: 8 }}>{stats.map(([label, n, icon, tone, href]) => <Pressable key={label} accessibilityRole="link" accessibilityLabel={`${n} ${label}`} onPress={open(href)} style={({ pressed }) => ({ flex: 1, minHeight: 62, alignItems: 'center', justifyContent: 'center', gap: 5, borderRadius: 13, borderWidth: 1, borderColor: hero.tileLine, backgroundColor: hero.tile, opacity: pressed ? 0.7 : 1 })}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>{narrow ? null : <IconTile name={icon as 'heart'} tone={tone} size={20} />}<Text style={{ fontFamily: fonts.uiBold, fontSize: 17.5, lineHeight: 21, color: hero.ink, ...num }}>{a.loaded ? n : '–'}</Text></View>
+          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ fontSize: narrow ? 8.9 : 10.5, letterSpacing: narrow ? -0.15 : 0, lineHeight: 13, color: hero.small }}>{label}</Text></Pressable>)}</View>
       </View>
     </EdgeCard></View>
 

@@ -9,7 +9,6 @@ import {Icon} from '@native/components/Icon';
 import {OverflowMenu} from '@native/components/OverflowMenu';
 import {MuseSegmented} from '@native/components/MuseSegmented';
 import {ChoiceMenu,MuseButton,mixColor} from '@native/components/MusePrimitives';
-import {JournalPanel} from '@native/features/whimsy/JournalKit';
 import {useTheme} from '@native/theme/ThemeProvider';
 import {useInk} from '@native/theme/ink';
 import {fonts} from '@native/theme/tokens';
@@ -30,12 +29,12 @@ export function SavedEntryHead({c,today,tab,onTab,onBack,onContinue,onOpen,onRed
  const {state}=useJournal(),profile=useProfile(),{theme}=useTheme(),ink=useInk(),c2=theme.c,chart=useJournalPalette();
  const [editing,setEditing]=useState(false),[title,setTitle]=useState(c.title);
  if(!state)return null;
- const journal=state.journals.find(x=>x.id===c.journalId),tone=journal?.tone??5,a=chart(tone),b=chart(tone%8+1);
+ const journal=state.journals.find(x=>x.id===c.journalId),tone=journal?.tone??5,a=chart(tone);
  const save=(next:Conversation)=>updateMeta(supabase(),profile.id,next).then(x=>{putConversation(x);return x;}).catch(e=>{onError(e instanceof Error?e.message:'Not saved.');return null;});
  const children=state.conversations.filter(x=>x.continuesId===c.id).sort((x,y)=>x.localDate.localeCompare(y.localDate));
  const continues=c.continuesId||c.continuesTitle,sourceEntry=c.continuesId?state.conversations.find(x=>x.id===c.continuesId):undefined;
  const link=(label:string,onPress:()=>void)=><Text variant="meta" accessibilityRole="link" onPress={onPress} style={{color:c2.link??c2.primary,textDecorationLine:'underline'}}>{label}</Text>;
- return <JournalPanel glow={[a,b]}>
+ return <View style={{gap:14,paddingBottom:16,borderBottomWidth:1,borderColor:mixColor(ink.text,.13)}}>
   <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:10}}>
    <Pressable accessibilityRole="button" onPress={onBack} hitSlop={6} style={({pressed})=>({flexDirection:'row',alignItems:'center',gap:6,minHeight:40,paddingHorizontal:8,marginLeft:-8,borderRadius:10,opacity:pressed?.6:1})}>
     <Text style={{fontSize:15,color:ink.text}}>←</Text><Text style={{fontFamily:fonts.uiMedium,fontSize:14,color:ink.text}}>Back</Text>
@@ -73,5 +72,5 @@ export function SavedEntryHead({c,today,tab,onTab,onBack,onContinue,onOpen,onRed
    <MuseSegmented label="Entry view" value={tab} options={[{id:'analysis',label:'Analysis'},{id:'conversation',label:'Conversation'}]} onChange={onTab}/>
    <ChoiceMenu label="Journal" icon="notes" value={c.journalId} options={state.journals.map(x=>({id:x.id,label:x.name}))} onSelect={id=>void save({...c,journalId:id})}/>
   </View>
- </JournalPanel>;
+ </View>;
 }

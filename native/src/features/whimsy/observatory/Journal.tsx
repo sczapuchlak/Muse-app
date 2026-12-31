@@ -11,7 +11,7 @@ import { SearchPill } from '@native/features/envision/compass/parts';
 import { PickerSheet } from '@native/features/envision/compass/stories/parts';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
-import { InviteCard, JournalPanel, JournalStat, sparkle } from '../JournalKit';
+import { PageHead, InviteCard, JournalPanel, JournalStat, sparkle } from '../JournalKit';
 import { Kicker, Mark, Small, TextButton, chart } from './parts';
 
 type Kind = AstrologyReference['type'];
@@ -61,7 +61,7 @@ export function CosmicJournal({ entries, onNew, onOpen }: { entries: CosmicJourn
   const thisMonth = entries.filter((e) => e.date.slice(0, 7) === new Date().toISOString().slice(0, 7)).length, horoscopes = entries.filter((e) => e.reference?.type === 'forecast').length;
   const menuBtn = (label: string, onPress: () => void) => <Pressable accessibilityRole="button" onPress={onPress} style={{ flex: 1, height: 40, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceControl ?? c.surfaceSubtle }}><Text numberOfLines={1} style={{ flexShrink: 1, fontSize: 13.5, color: c.text }}>{label}</Text><Text style={{ color: c.muted }}>▾</Text></Pressable>;
   return <View style={{ gap: 16 }}>
-    <JournalPanel glow={[chart(theme, 5), chart(theme, 3)]}>
+    <PageHead>
       <View style={{ alignSelf: 'center' }}><JournalArt /></View>
       <View style={{ gap: 10 }}>
         <Kicker>Cosmic Journal</Kicker>
@@ -70,7 +70,7 @@ export function CosmicJournal({ entries, onNew, onOpen }: { entries: CosmicJourn
         {entries.length > 0 && <View style={{ flexDirection: 'row', gap: 8 }}><JournalStat fill label="Reflections" value={String(entries.length)} /><JournalStat fill label="On horoscopes" value={String(horoscopes)} /><JournalStat fill label="This month" value={String(thisMonth)} /></View>}
         <MuseButton primary height={42} label={entries.length ? 'New reflection' : 'Write the first reflection'} onPress={onNew} style={{ alignSelf: 'flex-start', paddingHorizontal: 16 }} />
       </View>
-    </JournalPanel>
+    </PageHead>
     <JournalPanel pad={14}>
       <SearchPill label="Search reflections" value={query} onChange={setQuery} placeholder="Search your reflections…" />
       <View style={{ flexDirection: 'row', gap: 8 }}>{menuBtn(typeLabels[type] ?? 'All reflections', () => setMenu('type'))}{menuBtn(sort === 'recent' ? 'Newest date first' : 'Oldest date first', () => setMenu('sort'))}</View>

@@ -1,3 +1,4 @@
+import { PageHead } from '../JournalKit';
 import React, { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import Svg, { Circle, G, Line, Path, Text as SvgText } from 'react-native-svg';
@@ -116,8 +117,7 @@ export function CosmicChart({ chart, onPlanet, onLibrary, onDelete, onProfile, t
   const select = (b: PlanetId) => { setSelection({ kind: 'planet', id: b }); onPlanet(b); };
   const selectSign = (s: ZodiacSign) => setSelection((cur) => cur?.kind === 'sign' && cur.id === s ? null : { kind: 'sign', id: s });
   if (!chart) return <View style={{ gap: 16 }}>
-    <View style={{ alignItems: 'center', gap: 10, padding: 24, borderRadius: 26, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, overflow: 'hidden' }}>
-      <CssGradient css={`radial-gradient(70% 60% at 50% 30%, ${mixColor(ink(theme, 5), 0.16)}, transparent 70%)`} style={{ position: 'absolute', inset: 0 }} />
+    <View style={{ alignItems: 'center', gap: 10, paddingHorizontal: 5, paddingTop: 6, paddingBottom: 10 }}>
       <Svg width={150} height={150} viewBox="0 0 160 160">{[74, 56, 20].map((r, i) => <Circle key={r} cx={80} cy={80} r={r} fill="none" stroke={mixColor(c.text, 0.35)} strokeDasharray={i === 1 ? '2 4' : undefined} />)}
         {Array.from({ length: 12 }, (_, i) => { const a = Math.PI * 2 * i / 12; return <Line key={i} x1={80 + 20 * Math.cos(a)} y1={80 + 20 * Math.sin(a)} x2={80 + 74 * Math.cos(a)} y2={80 + 74 * Math.sin(a)} stroke={mixColor(c.text, 0.35)} />; })}
         {[0.4, 1.6, 2.5, 3.9, 5.1].map((a, i) => <Circle key={`p${i}`} cx={80 + 65 * Math.cos(a)} cy={80 + 65 * Math.sin(a)} r={i === 0 ? 5 : 3.5} fill={ink(theme, i + 1)} />)}</Svg>
@@ -128,17 +128,11 @@ export function CosmicChart({ chart, onPlanet, onLibrary, onDelete, onProfile, t
   const tile = (key: string, onPress: () => void, children: React.ReactNode, accent?: string) => <Pressable key={key} accessibilityRole="button" onPress={onPress} style={({ pressed }) => ({ gap: 6, padding: 14, borderRadius: 18, borderWidth: 1, borderColor: pressed ? c.primary : c.border, backgroundColor: c.surface, overflow: 'hidden' })}>
     <CssGradient css={`radial-gradient(110% 80% at 100% 0%, ${mixColor(accent ?? ink(theme, 5), 0.14)}, transparent 60%)`} style={{ position: 'absolute', inset: 0 }} />{children}</Pressable>;
   return <View style={{ gap: 16 }}>
-    {/* .muse-chart-hero (surfaces.css + CosmicObservatory.css): rainbow ring at .8, glass, a secondary glow top-right, a warm glow
-        bottom-left, the sky.css starfield fading downward, and the twinkling star after the title. */}
-    <View style={{ borderRadius: 20, shadowColor: 'rgb(40,60,50)', shadowOpacity: 0.12, shadowRadius: 14, shadowOffset: { width: 0, height: 8 } }}>
-    <LinearGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{ position: 'absolute', inset: 0, borderRadius: 20, opacity: 0.8 }} />
-    <View style={{ margin: 1, gap: 12, padding: 17, borderRadius: 19, backgroundColor: c.surface, overflow: 'hidden' }} onLayout={(e) => { setWidth(e.nativeEvent.layout.width - 34); setHeroH(e.nativeEvent.layout.height); }}>
-      <CssGradient css={`radial-gradient(70% 90% at 100% 0%, ${mixColor(c.secondary, 0.18)}, transparent 60%)`} style={{ position: 'absolute', inset: 0 }} />
-      <CssGradient css={`radial-gradient(60% 80% at 0% 100%, ${mixColor(c.warm, 0.1)}, transparent 60%)`} style={{ position: 'absolute', inset: 0 }} />
-      {width > 0 && heroH > 0 ? <Svg pointerEvents="none" width={width + 34} height={heroH} style={{ position: 'absolute', left: 0, top: 0 }}><SkyField w={width + 34} h={heroH} ink={mixColor(c.secondary, 0.6, '#ffffff')} text={c.text} /></Svg> : null}
+    {/* .muse-chart-hero: the page's heading, on the container. */}
+    <PageHead gap={12}><View style={{ gap: 12 }} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
       <Kicker>Your birth chart</Kicker>
       <Text style={{ fontFamily: fonts.editorialItalic, fontSize: 29, lineHeight: 31, color: c.text }}>{heroTitle(chart)}<Text>{' '}</Text></Text>
-      <View pointerEvents="none" style={{ position: 'absolute', right: 18, top: 70 }}><TwinkleStar color={mixColor(c.secondary, 0.6, c.text)} /></View>
+      <View pointerEvents="none" style={{ position: 'absolute', right: 4, top: 52 }}><TwinkleStar color={mixColor(c.secondary, 0.6, c.text)} /></View>
       <Text style={{ fontSize: 13.5, color: c.muted }}>Western tropical · Whole Sign houses · Astronomy Engine {chart.version}</Text>
       <BigThree chart={chart} onPlanet={select} onLibrary={(id) => onLibrary(id)} />
       <TextButton label="Delete calculated chart" onPress={onDelete} />
@@ -149,8 +143,7 @@ export function CosmicChart({ chart, onPlanet, onLibrary, onDelete, onProfile, t
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>{selection.kind === 'sign' && <MuseButton height={36} label="Explore sign" onPress={() => onLibrary(`sign-${selection.id}`)} style={{ paddingHorizontal: 12 }} />}<TextButton label="Clear selection" onPress={() => setSelection(null)} /></View>
       </View>}
       <Small style={{ textAlign: 'center' }}>Select a planet or use the text list. Positions use {chart.accuracy === 'unknown' ? 'the local-day interval midpoint' : chart.accuracy === 'approximate' ? 'your approximate time' : 'the recorded instant'}. Glyph labels may be spaced for readability; leader lines retain the true longitude.</Small>
-    </View>
-    </View>
+    </View></PageHead>
     {/* .muse-segmented.muse-cosmic-viewtabs: Production's pill segmented control — rainbow selected fill, pink ink, soft glow */}
     <MuseSegmented fill label="Birth chart views" value={view} options={chartViews.map(([id, label]) => ({ id, label }))} onChange={setView} />
 
