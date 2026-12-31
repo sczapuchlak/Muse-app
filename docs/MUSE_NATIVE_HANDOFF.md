@@ -1,5 +1,14 @@
 # Muse Native — recovery handoff
 
+## Life Atlas, The Year Ahead and Spaces polish — December 30, 2026
+
+Published to Muse Dev only. Checked with sample data in a browser at 320 to 430 points wide and in light, dark and Astral themes; **not yet on a physical iPhone**. Muse Beta and Production wait for Stephanie's go-ahead, and need the three December 26 to 28 migrations (see FEATURE_SPEC) first. This replaces the Envision navigation notes in the sections below.
+
+- **Life Atlas** (`features/envision/`): four tabs, `overview/Overview`, `overview/Story`. Intentions and Reflections open inside it (`features/planner/pages/growth`, `records`). Back returns to where you were, and saves first.
+- **Spaces** (`features/mindspace/`): `SpaceHead` (header, view switch, display options, `skyGlow`), `SpaceCollection`, `SpaceConnect`, folders in their own row, `page_tiles` in settings.
+- **Header spacing:** `header` in `theme/tokens.ts`, applied by `Screen`.
+- **Check on a real iPhone:** adding a photo to a reflection that hasn't been saved yet, typing in the writing screens, and swiping back.
+
 ## Spaces and Envision refinements — December 30, 2026
 
 From Stephanie's hands-on test of Muse Dev. Implemented on `feat/native-reading-surfaces`, checked in sample mode at 320 and 390 points wide; not yet on a physical iPhone. No migration, no change to saved data. Muse Beta waits for her go-ahead.
