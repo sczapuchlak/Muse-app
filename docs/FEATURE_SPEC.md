@@ -1428,6 +1428,26 @@ A single systemSmall Reading widget and a Lock Screen/Dynamic Island Live Activi
 
 **The Year Ahead** (`lib/lists/yearAhead.ts`): a year, then a new, existing or later Vision Board. Overview plus The Travel Edit, The Big List, Month by Month and The Highlights. It is built from general pieces: `collection` (table or tiles over the same cards, with an optional entry form and a detail panel), `connect` (a link to a Vision Board or a Life Atlas year) and `weekly` (reads and writes the week's Reflection).
 
-**Migrations, in order:** `20270126000100_spaces_page_views_months`, `20270127000100_quarterly_reflections`, `20270128000100_space_page_tiles`. All add only. On Staging; not on Production. Run them before the web release.
+**Migrations, in order:** `20270126000100_spaces_page_views_months`, `20270127000100_quarterly_reflections`, `20270128000100_space_page_tiles`. All add only. On Staging and Production since December 30, 2026.
 
 **Checks:** `scripts/qa-life-atlas.mjs`, `qa-year-ahead.mjs`, `qa-spaces-shell.mjs`.
+
+## Your Year in Motion and the Muse canvas (December 30, 2026) — awaiting acceptance
+
+**Year page:** `/envision?view=story[&period=month|quarter|year][&date=]`. The maths is `lib/life-atlas/insights.ts`: `yearInsights` (focus over time, repeats by the same words or the same linked record, area trends and patterns, learned, wins, carried forward, finished, still open). A week inside a month that says the same counts once. Unrated months are gaps. Ratings reuse `lib/reflections/level10.ts`, and Level 10 Insights opens from the chart. Web `components/envision/overview/Story.tsx`, iPhone `native/src/features/envision/overview/Story.tsx`. Nothing is stored.
+
+**Section width:** `list_sections.width` (`half` or `full`; empty follows the page), migration `20270129000100_section_width.sql`, adds one column. Run it before the web release.
+
+**Checks:** `tests/life-atlas-insights.test.mjs`, `tests/space-container-width.test.mjs`, `scripts/qa-canvas-tour.mjs`, `scripts/qa-space-canvas.mjs`, `scripts/qa-life-atlas.mjs`.
+
+### Assessment only: AI theme analysis (not built, not enabled)
+
+**What it would add.** Today "What keeps coming up" matches the same words or the same linked record. A model could group "rest", "slow down" and "protect my evenings", and compare what was intended with what was written afterwards.
+
+**How it could work.** The Journal AI route already has the pieces: a server-only key, a per-person switch that is off by default, a reserved monthly budget, usage logging and `store: false`. A yearly analysis would be a new action on it, run only when asked, returning themes with the ids of the entries behind each one. Any theme without a real id would be dropped, so every insight stays traceable. Results would need one small table holding the period, themes, source ids and a fingerprint of the entries, so an unchanged year is never paid for twice.
+
+**Privacy.** It would send the words of intentions and reflections to OpenAI, which Journal AI doesn't do today. It needs its own consent, separate from Journal's, and a way to leave entries out. The provider's published policy is in [JOURNAL](JOURNAL.md): no training by default, abuse logs for up to 30 days.
+
+**Cost.** At the prices in [JOURNAL](JOURNAL.md), a full year of about 35,000 input tokens and 3,000 output tokens would cost about $0.05 per run with `gpt-6.1-terra`. That size is an estimate, not a measurement; count a real year's tokens before setting a budget. It should share the existing monthly limit rather than add a second one.
+
+**Recommendation.** Wait until a few months of entries exist, then try one on-request yearly summary. Stephanie approves the processing and the cost first.
