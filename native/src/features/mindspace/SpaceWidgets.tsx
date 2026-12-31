@@ -1,3 +1,4 @@
+import { CardSky } from '@native/components/CardSky';
 import React,{useMemo,useState} from 'react';
 import {Pressable,ScrollView,TextInput,View} from 'react-native';
 import {router} from 'expo-router';
@@ -101,7 +102,7 @@ const CardMark=({d,p,size}:{d:CardData;p:ReturnType<typeof presetOf>;size:number
 export function WidgetBlock({block,editing,onEditing,today,paint,onOpen,menu}:{block:ListBlock;editing:boolean;onEditing:(v:boolean)=>void;today:string;paint:[string,string,...string[]];onOpen:(cardId:string)=>void;menu:React.ReactNode}){
  const {blocks}=useSpaces(),{theme}=useTheme(),c=theme.c,empty=useEmpty(),w=block.data as WidgetData,k=kindOf(w.type),accent=paint[0];
  const recs=useMemo(()=>recordsFor(blocks,block,w.scope),[blocks,block,w.scope]),save=(patch:Partial<WidgetData>)=>patchBlock(block.id,patch),open=(r:Rec)=>onOpen(r.id);
- return <View style={{gap:10,padding:12,...theme.lift,borderRadius:18,borderWidth:1,borderColor:c.border,backgroundColor:theme.page?c.surface:mixColor(c.surfaceRaised,.92)}}>
+ return <View style={{gap:10,padding:12,...theme.lift,borderRadius:18,borderWidth:1,borderColor:c.border,backgroundColor:theme.page?c.surface:mixColor(c.surfaceRaised,.92)}}><CardSky radius={18}/>
   <TileHead icon={w.icon} head={w.head} glyph={k.icon} tone={k.tone} title={w.title??''} placeholder={k.label} label={`${k.label} name`} max={120} onHead={save} onTitle={t=>save({title:t||undefined})} menu={menu}>
    <Text style={{fontFamily:fonts.ui,fontSize:11.5,color:c.cardMuted}}>{w.type==='collection'?rowCount(rowsOf(blocks,block.listId,w.collection).length,w.noun):w.type==='weekly'?'Kept in Reflections':w.type==='connect'?'Lives in Life Atlas':`${w.scope==='space'?'Whole space':'This page'} · ${recs.length} ${recs.length===1?'card':'cards'}`}</Text></TileHead>
   {w.type==='itinerary'?<ItineraryView recs={recs} accent={accent} onOpen={open}/>:w.type==='budget'?<BudgetView recs={recs} goal={w.budget} paint={paint}/>:w.type==='countdown'?<CountdownView recs={recs} today={today} target={w.target} paint={paint}/>

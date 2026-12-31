@@ -1,3 +1,4 @@
+import { CardSky } from '@native/components/CardSky';
 import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
@@ -32,7 +33,7 @@ export function Stage({ kind, children }: { kind: FortuneKind; children: React.R
   const c = theme.c, ink = stageInk(theme, kind), room = rooms[kind];
   const drift = useRef(new Animated.Value(0)).current;
   useEffect(() => { const a = Animated.loop(Animated.sequence([Animated.timing(drift, { toValue: 1, duration: 9000, easing: Easing.inOut(Easing.ease), useNativeDriver: true }), Animated.timing(drift, { toValue: 0, duration: 9000, easing: Easing.inOut(Easing.ease), useNativeDriver: true })]), { iterations: 3 }); a.start(); return () => a.stop(); }, [drift]);
-  return <View style={{ gap: 18, padding: 18, ...theme.lift, borderRadius: 26, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, overflow: 'hidden' }}>
+  return <View style={{ gap: 18, padding: 18, ...theme.lift, borderRadius: 26, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, overflow: 'hidden' }}><CardSky aura={false} />
     <CssGradient css={`radial-gradient(60% 70% at 50% 62%, ${mixColor(ink, 0.2)}, transparent 70%)`} style={{ position: 'absolute', inset: 0 }} />
     <CssGradient css={`radial-gradient(80% 60% at 100% 0%, ${mixColor(ink, 0.12)}, transparent 65%)`} style={{ position: 'absolute', inset: 0 }} />
     {room.sky.map((s) => <CssGradient key={s} css={s} style={{ position: 'absolute', inset: 0 }} />)}

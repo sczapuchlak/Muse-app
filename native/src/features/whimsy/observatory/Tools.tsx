@@ -1,3 +1,4 @@
+import { CardSky } from '@native/components/CardSky';
 import React, { useEffect, useRef, useState } from 'react';
 import { Alert, Pressable, Switch, TextInput, View } from 'react-native';
 import Svg, { Circle, G, Line, Text as SvgText } from 'react-native-svg';
@@ -146,7 +147,7 @@ function SynastryThemes({ aspects, context }: { aspects: CrossAspect[]; context:
   const c = theme.c;
   return <View style={{ gap: 10 }}><Text style={{ fontFamily: fonts.uiSemibold, fontSize: 15, color: c.text }}>Overall dynamics</Text>
     <Text style={{ fontSize: 14, lineHeight: 21, color: c.text }}>{aspects.length} major inter-chart aspects fall within Muse’s declared orbs. {context ? `You selected ${context} as a reading context; the calculations are the same.` : 'The reading is relationship-neutral.'} These are prompts for reflection, not measures of compatibility.</Text>
-    {synastryThemes.map((t) => { const m = aspects.filter(t.test); return <View key={t.title} style={{ gap: 6, padding: 13, ...theme.lift, borderRadius: 16, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface }}>
+    {synastryThemes.map((t) => { const m = aspects.filter(t.test); return <View key={t.title} style={{ gap: 6, padding: 13, ...theme.lift, borderRadius: 16, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface }}><CardSky radius={16} />
       <Text style={{ fontFamily: fonts.uiBold, fontSize: 14, color: c.text }}>{t.title}</Text><Text style={{ fontSize: 13.5, lineHeight: 20, color: c.text }}>{t.prompt}</Text>
       {m.length ? m.slice(0, 3).map((i) => <Text key={`${i.one}/${i.two}/${i.kind}`} style={{ fontSize: 13, color: c.muted }}>• {i.one} {i.kind} {i.two} · {i.orb.toFixed(2)}° orb</Text>) : <Small>No major inter-chart aspects in this category.</Small>}</View>; })}
   </View>;
@@ -158,7 +159,7 @@ function SavedComparisonProfiles({ one, two, onUse }: { one: BirthProfile; two: 
   useEffect(() => { let live = true; comparisonProfiles().then((p) => { if (live) setProfiles(p); }, (e) => { if (live) setError(e instanceof Error ? e.message : 'Saved profiles could not load.'); }); return () => { live = false; }; }, []);
   async function save() { if (!name.trim()) return; setBusy(true); setError(''); try { const p = await saveComparison({ id: editing?.id ?? crypto.randomUUID(), name: name.trim(), profile: target === 'one' ? one : two, expectedRevision: editing?.revision ?? 0 }); setProfiles((cur) => [...cur.filter((x) => x.id !== p.id), p].sort((a, b) => a.name.localeCompare(b.name))); setName(''); setEditing(null); } catch (e) { setError(e instanceof Error ? e.message : 'Profile could not be saved.'); } finally { setBusy(false); } }
   const remove = (p: ComparisonProfile) => Alert.alert(`Delete ${p.name}'s saved birth details?`, 'This will not delete any chart reflection.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: () => void (async () => { setBusy(true); setError(''); try { await deleteComparison(p); setProfiles((cur) => cur.filter((x) => x.id !== p.id)); if (editing?.id === p.id) { setEditing(null); setName(''); } } catch (e) { setError(e instanceof Error ? e.message : 'Profile could not be deleted.'); } finally { setBusy(false); } })() }]);
-  return <View style={{ gap: 10, padding: 14, ...theme.lift, borderRadius: 16, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface }}>
+  return <View style={{ gap: 10, padding: 14, ...theme.lift, borderRadius: 16, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface }}><CardSky radius={16} />
     <Text style={{ fontFamily: fonts.uiBold, fontSize: 14.5, color: c.text }}>Private saved birth details</Text>
     <Small>Reuse someone’s details in either position. These stay in your private account until you delete them; calculated charts remain temporary.</Small>
     {profiles.map((p) => <View key={p.id} style={{ gap: 4, paddingVertical: 8, borderTopWidth: 1, borderTopColor: c.border }}>
@@ -197,7 +198,7 @@ export function ChartTools({ saved, onLibrary, onReflect }: { saved: BirthProfil
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>{tools.map((t) => { const on = tool === t.id, m = toolMarks[t.id]; return <Pressable key={t.id} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => choose(t.id)} style={{ flexBasis: '47%', flexGrow: 1, gap: 8, padding: 14, borderRadius: 20, borderWidth: on ? 2 : 1, borderColor: on ? c.selectedBorder ?? c.primary : c.border, backgroundColor: c.surface, overflow: 'hidden' }}>
       <CssGradient css={`radial-gradient(110% 80% at 100% 0%, ${mixColor(ink(theme, m.tone), 0.14)}, transparent 60%)`} style={{ position: 'absolute', inset: 0 }} />
       <Mark icon={m.icon} tone={m.tone} size="lg" /><Text style={{ fontFamily: fonts.uiBold, fontSize: 15, color: c.text }}>{t.title}</Text><Text style={{ fontSize: 12.5, lineHeight: 18, color: c.muted }}>{t.description}</Text><Text style={{ fontFamily: fonts.uiSemibold, fontSize: 12.5, color: c.text }}>{t.action} →</Text></Pressable>; })}</View>
-    {tool && info && <View style={{ gap: 14, padding: 16, ...theme.lift, borderRadius: 20, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface }}>
+    {tool && info && <View style={{ gap: 14, padding: 16, ...theme.lift, borderRadius: 20, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface }}><CardSky radius={20} />
       <View style={{ gap: 4 }}><Text style={{ fontFamily: fonts.uiBold, fontSize: 16, color: c.text }}>{info.title}</Text><Text style={{ fontSize: 14, lineHeight: 21, color: c.text }}>{tool === 'synastry' ? 'Synastry compares two natal charts and their inter-chart aspects. It does not measure relationship quality.' : tool === 'composite' ? 'A composite chart uses midpoints of two natal positions. It is a symbolic chart, unlike a synastry overlay.' : tool === 'transit' ? 'A transit compares the selected sky with a natal chart. It is not a personalized forecast.' : 'Create a separate natal chart without changing your saved profile.'}</Text></View>
       <PersonInput label={isPair ? 'Person One' : 'Birth profile'} value={one} onChange={(v) => { setOne(v); invalidate(); }} saved={saved} />
       {isPair && <PersonInput label="Person Two" value={two} onChange={(v) => { setTwo(v); invalidate(); }} saved={saved} />}

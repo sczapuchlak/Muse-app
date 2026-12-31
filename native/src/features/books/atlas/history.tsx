@@ -1,3 +1,4 @@
+import { CardSky } from '@native/components/CardSky';
 import React, { useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -64,7 +65,7 @@ export function SessionHistory({ sessions, books, onEdit, onDelete }: { sessions
   const pill = { borderWidth: 1, borderColor: c.border } as const;
   return (
     <LinearGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{ ...theme.lift, borderRadius: 18, padding: 1 }}>
-      <View style={{ borderRadius: 17, backgroundColor: c.surface, paddingVertical: 14, paddingHorizontal: 16, gap: 10 }}>
+      <View style={{ borderRadius: 17, backgroundColor: c.surface, paddingVertical: 14, paddingHorizontal: 16, gap: 10 }}><CardSky radius={17} />
         <View style={{ gap: 10 }}>
           <Text accessibilityRole="header" style={{ fontFamily: fonts.editorialSemibold, fontSize: 18.24, lineHeight: 21, color: c.cardInk }}>Session history</Text>
           <Text style={{ fontFamily: fonts.ui, fontSize: 11.52, lineHeight: 17.28, color: c.cardMuted }}>{rows.length} {rows.length === 1 ? 'session' : 'sessions'} · {minutes(seconds)} · {pages} pages</Text>

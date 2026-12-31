@@ -7,6 +7,7 @@ import { chooseFortune, curiosityBatchSize, curiosityCategoryAccents, curiosityP
 import { Text } from '@native/components/Text';
 import { Icon } from '@native/components/Icon';
 import { Screen, Sheet } from '@native/components/Screen';
+import { useTabBack } from '@native/components/useTabBack';
 import { ModuleNav } from '@native/components/ModuleNav';
 import { CssGradient } from '@native/components/CssGradient';
 import { ChoiceMenu, MuseButton, mixColor } from '@native/components/MusePrimitives';
@@ -102,9 +103,10 @@ export function FortunesScreen() {
     holdEnd(); setSection(value); router.setParams({ view: value }); setActive(null); setError(''); setMessage(''); setPendingOpen(null);
   }
 
+  const back = useTabBack(section, select);
   const artWidth = Math.min(current ? 236 : 283, screenW - 72);
   const stage = section !== 'collection' ? section : null;
-  return <Screen title="Fortunes & Nonsense" subtitle="Wisdom is optional. Drama is guaranteed." back onRefresh={() => void retry()}
+  return <Screen onBack={back} title="Fortunes & Nonsense" subtitle="Wisdom is optional. Drama is guaranteed." back onRefresh={() => void retry()}
     toolbar={<ModuleNav ns="fun" value={section as FunTab} onChange={select} tabs={funTabs(records?.saved.length ?? 0)} />}>
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
       <Text style={{ flex: 1, fontFamily: fonts.editorialItalic, fontSize: 15, color: skyTheme(theme).c.muted }}>A cabinet of little surprises</Text>

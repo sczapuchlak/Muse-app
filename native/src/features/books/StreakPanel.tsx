@@ -1,3 +1,4 @@
+import { CardSky } from '@native/components/CardSky';
 import React, { useEffect, useRef } from 'react';
 import { AccessibilityInfo, Animated, Pressable, View } from 'react-native';
 import { LinearGradient as ExpoGradient } from 'expo-linear-gradient';
@@ -63,7 +64,7 @@ export function StreakPanel({ detail, celebrate, onPress }: { detail: StreakDeta
   return (
     <ExpoGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{ ...theme.lift, borderRadius: 20, padding: 1 }}>
     <Pressable accessibilityRole="link" accessibilityLabel={label} onPress={onPress}
-      style={({ pressed }) => ({ borderRadius: 19, overflow: 'hidden', backgroundColor: c.surface, opacity: pressed ? 0.85 : 1, ...(celebrate ? { shadowColor: c.primary, shadowOpacity: 0.25, shadowRadius: 6 } : null) })}>
+      style={({ pressed }) => ({ borderRadius: 19, overflow: 'hidden', backgroundColor: c.surface, opacity: pressed ? 0.85 : 1, ...(celebrate ? { shadowColor: c.primary, shadowOpacity: 0.25, shadowRadius: 6 } : null) })}><CardSky />
       {/* glitter (the web's ::after sprinkle) */}
       <Svg style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} width="100%" height="100%" pointerEvents="none">
         {[[18, 30], [42, 70], [66, 22], [84, 62], [30, 85]].map(([x, y], i) => <Circle key={i} cx={`${x}%`} cy={`${y}%`} r={0.9} fill="rgba(255,255,255,0.8)" opacity={0.55} />)}

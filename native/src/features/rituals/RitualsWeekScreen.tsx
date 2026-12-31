@@ -1,3 +1,4 @@
+import { CardSky } from '@native/components/CardSky';
 import React, { useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -7,7 +8,7 @@ import { flexible, rhythmLabel, ritualCell, ritualOpportunity, ritualStreak, wee
 import { relativePeriod, shiftPeriod, type TrackerPeriod } from '@/lib/ritual-tracker';
 import { connectionLabel } from '@/lib/ritual-connections';
 import { Screen } from '@native/components/Screen';
-import { MuseSheet } from '@native/components/MuseSheet';
+import { MuseSheet, panelBleed } from '@native/components/MuseSheet';
 import { ModuleNav } from '@native/components/ModuleNav';
 import { Text } from '@native/components/Text';
 import { Icon, IconTile } from '@native/components/Icon';
@@ -17,7 +18,7 @@ import { MUSE_STAR_PATH, MuseButton, MuseStar, TOUCH, mixColor, rem, webRadius }
 import { stores, useModule, refresh } from '@native/data/stores';
 import { useSelectedDate } from '@native/data/hooks';
 import { useTheme } from '@native/theme/ThemeProvider';
-import { fonts } from '@native/theme/tokens';
+import { fonts, layout } from '@native/theme/tokens';
 import type { MuseTone } from '@native/theme/mark';
 import { openModule } from '@native/navigation/openModule';
 import { chartOf } from '@native/features/today/DailyCard';
@@ -100,7 +101,7 @@ export function RitualsWeekScreen() {
         <>
           {period === 'week' ? <>
           {state.groups.map((g) => <GroupCard key={g.id} group={g} reordering={reordering} view={view} week={week} date={date} today={today} archived={archived} store={store} onEdit={setEditing} onEntry={setEntry} onAdd={() => {setNewGroup(g.id);setEditing('new');}} onToggle={() => store.dispatch({ type: 'group/toggle', id: g.id })} />)}
-          </> : <RitualTracker state={state} period={period} date={date} today={today} rituals={state.rituals.filter(r => archived ? r.status === 'archived' : r.status !== 'archived')} habitId={habitId} onHabit={setHabitId} onDate={sel.set} onMonth={d=>{sel.set(d);setPeriod('month');}} onEntry={(r,d)=>{sel.set(d);setEntry(r);}} onEdit={setEditing} />}
+          </> : <View style={{ marginHorizontal: panelBleed, gap: layout.sectionGap }}><RitualTracker state={state} period={period} date={date} today={today} rituals={state.rituals.filter(r => archived ? r.status === 'archived' : r.status !== 'archived')} habitId={habitId} onHabit={setHabitId} onDate={sel.set} onMonth={d=>{sel.set(d);setPeriod('month');}} onEntry={(r,d)=>{sel.set(d);setEntry(r);}} onEdit={setEditing} /></View>}
           {/* Rituals.tsx .muse-ritual-legend + .muse-ritual-semantics: the classic week only. 10px squares (radius 3) in the
               planning-task border; Complete wears the selected (rainbow) background, Upcoming is dotted at .6. */}
           {period === 'week' ? <View style={{ gap: 12, marginTop: 8 }}>
@@ -295,8 +296,8 @@ function GroupCard({ group, reordering, view, week, date, today, archived, store
               );
   };
   return (
-    <LinearGradient colors={[mixColor(start, 0.85), mixColor(end, 0.45), mixColor(start, 0.28)]} locations={[0, 0.45, 1]} start={{ x: 0, y: 0.3 }} end={{ x: 1, y: 0.7 }} style={{ borderRadius: webRadius.card, padding: 1 }}>
-      <View accessibilityLabel={group.name} style={{ borderRadius: webRadius.card - 1, overflow: 'hidden', backgroundColor: c.planningContainer, paddingTop: 12, paddingRight: 14, paddingBottom: 10, paddingLeft: 20 }}>
+    <LinearGradient colors={[mixColor(start, 0.85), mixColor(end, 0.45), mixColor(start, 0.28)]} locations={[0, 0.45, 1]} start={{ x: 0, y: 0.3 }} end={{ x: 1, y: 0.7 }} style={{ marginHorizontal: panelBleed, borderRadius: webRadius.card, padding: 1 }}>
+      <View accessibilityLabel={group.name} style={{ borderRadius: webRadius.card - 1, overflow: 'hidden', backgroundColor: c.planningContainer, paddingTop: 12, paddingRight: 14, paddingBottom: 10, paddingLeft: 20 }}><CardSky />
         {/* RitualsWeek.css .muse-rg::before: a 7px side border in the group's chosen gradient, top to bottom through
             every chosen colour, glowing in its first colour. */}
         <LinearGradient colors={side} style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 7, boxShadow: `0 0 16px ${mixColor(start, 0.6)}` }} />

@@ -1,3 +1,4 @@
+import { CardSky } from '@native/components/CardSky';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ItalicPlaceholderInput } from '@native/components/ItalicPlaceholderInput';
 import { ActionSheetIOS, Alert, Platform, Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
@@ -109,7 +110,7 @@ export function ExperienceTile({ e, onOpen, extra }: { e: Experience; onOpen: ()
   const { theme } = useTheme();
   const photo = e.cover.image ?? e.photos[0];
   return <Pressable accessibilityRole="button" accessibilityLabel={e.title} onPress={() => { tap(); onOpen(); }}
-    style={({ pressed }) => ({ flexGrow: 1, borderRadius: 16, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surface, overflow: 'hidden', opacity: e.archivedAt ? 0.7 : pressed ? 0.88 : 1, transform: [{ translateY: pressed ? -2 : 0 }] })}>
+    style={({ pressed }) => ({ flexGrow: 1, borderRadius: 16, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surface, overflow: 'hidden', opacity: e.archivedAt ? 0.7 : pressed ? 0.88 : 1, transform: [{ translateY: pressed ? -2 : 0 }], ...theme.lift })}><CardSky />
     <View style={{ aspectRatio: 4 / 3 }}>
       {photo ? <BucketPhoto image={photo} style={{ position: 'absolute', inset: 0 }} /> : <CoverArt cover={e.cover} style={{ position: 'absolute', inset: 0 }} />}
       {e.happenedOn ? <View style={{ position: 'absolute', left: 8, bottom: 8, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, backgroundColor: 'rgba(10,8,20,0.55)' }}><Text style={{ fontFamily: fonts.uiSemibold, fontSize: 11, color: '#fff', fontVariant: ['tabular-nums'] }}>{shortDate(e.happenedOn)}</Text></View> : null}

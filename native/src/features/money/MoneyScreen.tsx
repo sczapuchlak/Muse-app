@@ -8,6 +8,7 @@ import { shiftDate, validDate } from '@/lib/dates';
 import { Screen, Section, Sheet, DateStepper } from '@native/components/Screen';
 import { MoneyManage, MoneyRecordEditor, type MoneyEditing } from './MoneyManage';
 import { TransactionSheet } from './TransactionSheet';
+import { useTabBack } from '@native/components/useTabBack';
 import { ModuleNav } from '@native/components/ModuleNav';
 import { MoneyPaychecks } from './MoneyPaychecks';
 import { MoneyRecurring } from './MoneyRecurring';
@@ -39,7 +40,7 @@ type Tab = 'overview' | 'paychecks' | 'spending' | 'recurring' | 'cards' | 'cate
  */
 export function MoneyScreen() {
   const sel=useSelectedDate(),today=sel.today;
-  const [tab, setTab] = useState<Tab>('overview');
+  const [tab, setTab] = useState<Tab>('overview'), back = useTabBack(tab, setTab);
   const [request,setRequest]=useState<MoneyEditing|null>(null),[periodMode,setPeriodMode]=useState<'paycheck'|'month'|'custom'>('paycheck'),[paycheckId,setPaycheck]=useState(''),[month,setMonth]=useState(sel.date.slice(0,7)),[start,setStart]=useState(sel.date),[end,setEnd]=useState(sel.date);
   const [view, store] = useModule(stores.money);
   const [editing, setEditing] = useState<MoneyTransaction | 'new' | null>(null);
@@ -47,7 +48,7 @@ export function MoneyScreen() {
   const paycheck=view.state.paychecks.find(p=>p.id===paycheckId)??currentPaycheck(view.state,sel.date);
   const period:MoneyPeriod=periodMode==='month'?monthPeriod(`${month}-01`):periodMode==='custom'&&validDate(start)&&validDate(end)&&start<=end?{start,end,label:'Custom period'}:paycheck?paycheckPeriod(paycheck):monthPeriod(sel.date);
   return (
-    <MoneyMotionProvider><Screen title="Money" back actions={<><SaveStatus view={view} /><IconButton icon="plus" filled label="Add transaction" onPress={() => setEditing('new')} /></>}
+    <MoneyMotionProvider><Screen title="Money" onBack={back} back actions={<><SaveStatus view={view} /><IconButton icon="plus" filled label="Add transaction" onPress={() => setEditing('new')} /></>}
       nav={<ModuleNav ns="money" value={tab} tabs={moduleTabs.money.map(t=>({...t,icon:t.id}))} onChange={setTab}/>}
       onRefresh={() => refresh(store)}>
       {!view.loaded && !view.error ? <Loading label="Opening Money…" /> : null}

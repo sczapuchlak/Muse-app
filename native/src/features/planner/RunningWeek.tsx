@@ -1,3 +1,4 @@
+import { CardSky } from '@native/components/CardSky';
 import React, { useMemo } from 'react';
 import { Pressable, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -40,7 +41,7 @@ export function RunningWeek({ week, today, tasks, state, dispatch, onOpen, prior
     </View>
   );
   return (
-    <View style={{ padding: 12, borderRadius: webRadius.card, borderWidth: 1, borderColor: c.border, borderTopColor: c.edge, backgroundColor: c.planningContainer }}>
+    <View style={{ padding: 12, borderRadius: webRadius.card, borderWidth: 1, borderColor: c.border, borderTopColor: c.edge, backgroundColor: c.planningContainer }}><CardSky radius={webRadius.card} />
       <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: rem(1.3), color: c.text }}>Running List</Text>
       <Text accessibilityLiveRegion="polite" style={{ fontFamily: fonts.ui, fontSize: rem(0.72), color: c.muted, marginTop: 2, marginBottom: 10 }}>{summary.week} completed this week{todayIndex >= 0 ? ` · ${summary.today} today` : ''}</Text>
       <View style={{ flexDirection: 'row', paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: c.divider }} importantForAccessibility="no-hide-descendants">

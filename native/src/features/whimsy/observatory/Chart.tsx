@@ -1,3 +1,4 @@
+import { CardSky } from '@native/components/CardSky';
 import { PageHead } from '../JournalKit';
 import React, { useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -14,7 +15,8 @@ import { MuseButton, mixColor } from '@native/components/MusePrimitives';
 import { useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
 import { AstrologyEntryDetail, EntrySections } from './Library';
-import { SkyField, TwinkleStar } from '@native/features/today/DailyCard';
+import { SkyField } from '@native/components/CardSky';
+import { TwinkleStar } from '@native/features/today/DailyCard';
 import { Kicker, Notice, Small, TextButton, chart as ink, planetGlyphs } from './parts';
 
 /** Each element keeps one chart ink across the Birth Chart (elementInk). */
@@ -55,7 +57,7 @@ function BigThree({ chart, onPlanet, onLibrary }: { chart: NatalChart; onPlanet:
   const c = theme.c;
   // .muse-cosmic-tile in the chart hero: the theme's glass card with Muse's thin gradient ring (surfaces.css ::after, .8).
   const row = (key: string, label: string, value: string, note: string, onPress: () => void) => <LinearGradient key={key} colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{ ...theme.lift, borderRadius: 14, padding: 1 }}>
-    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', columnGap: 12, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 13, overflow: 'hidden', backgroundColor: pressed ? mixColor(c.primary, 0.08, c.surface) : c.surface })}>
+    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', columnGap: 12, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 13, overflow: 'hidden', backgroundColor: pressed ? mixColor(c.primary, 0.08, c.surface) : c.surface })}><CardSky />
       {/* .muse-cosmic-tile: linear-gradient(140deg, color-mix(accent-primary 7%), transparent) over the glass — the light pink wash */}
       <CssGradient css={`linear-gradient(140deg, ${mixColor(c.primary, 0.07)}, transparent)`} style={{ position: 'absolute', inset: 0 }} />
       <Text style={{ width: 70, fontFamily: fonts.uiBold, fontSize: 10.56, lineHeight: 12.67, letterSpacing: 1.27, textTransform: 'uppercase', color: c.muted }}>{label}</Text>
@@ -89,7 +91,7 @@ function ChartSnapshot({ chart, onLibrary }: { chart: NatalChart; onLibrary: (id
   const inSign = (lon: number) => zodiacSigns[Math.floor(lon / 30)]!;
   const panel = (children: React.ReactNode) => <View style={{ flexBasis: '47%', flexGrow: 1, gap: 8, padding: 14, borderRadius: 18, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceSubtle }}>{children}</View>;
   const h5 = (t: string) => <Text style={{ fontFamily: fonts.uiBold, fontSize: 11, letterSpacing: 1.4, textTransform: 'uppercase', color: c.muted }}>{t}</Text>;
-  return <View accessibilityLabel="My Cosmic Snapshot" style={{ gap: 16, padding: 18, ...theme.lift, borderRadius: 22, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, overflow: 'hidden' }}>
+  return <View accessibilityLabel="My Cosmic Snapshot" style={{ gap: 16, padding: 18, ...theme.lift, borderRadius: 22, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, overflow: 'hidden' }}><CardSky aura={false} />
     <CssGradient css={`radial-gradient(60% 80% at 100% 0%, ${mixColor(ink(theme, 5), 0.12)}, transparent 60%)`} style={{ position: 'absolute', inset: 0 }} />
     <View style={{ gap: 4 }}><Kicker>At a glance</Kicker><Text style={{ fontFamily: fonts.editorialItalic, fontSize: 24, color: c.text }}>My Cosmic Snapshot</Text><Text style={{ fontSize: 14, lineHeight: 21, color: c.muted }}>A quick map of calculated patterns in this chart. Traditions give them meaning; the numbers come from placements.</Text></View>
     {panel(<>{h5('Approximate natal lunar phase')}<View style={{ alignItems: 'center', gap: 6, paddingVertical: 6 }}><MoonPhase angle={phaseAngle} size={86} /><Text style={{ fontFamily: fonts.editorialItalic, fontSize: 24, lineHeight: 27, color: c.text }}>{phase}</Text><Text style={{ fontSize: 13, color: c.muted }}>{phaseAngle.toFixed(1)}° from the Sun</Text></View>
@@ -149,7 +151,7 @@ export function CosmicChart({ chart, onPlanet, onLibrary, onDelete, onProfile, t
 
     {view === 'snapshot' && <>
       <ChartSnapshot chart={chart} onLibrary={(id) => onLibrary(id)} />
-      <View style={{ gap: 12, padding: 16, ...theme.lift, borderRadius: 22, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface }}>
+      <View style={{ gap: 12, padding: 16, ...theme.lift, borderRadius: 22, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface }}><CardSky radius={22} />
         <Text style={{ fontFamily: fonts.uiSemibold, fontSize: 16, color: c.text }}>Planetary placements</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>{chart.placements.map((p) => {
           const pl = ink(theme, elementInk[signInfo[p.sign].element]!), on = selectedPlanet === p.body, signOn = selectedSign !== null && p.possibleSigns.includes(selectedSign), dim = selectedSign !== null && !signOn;

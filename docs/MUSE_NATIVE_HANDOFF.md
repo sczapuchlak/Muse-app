@@ -1,5 +1,15 @@
 # Muse Native — recovery handoff
 
+
+## Phone cards, tabs and Back (December 31, 2026, Stephanie)
+
+- **Every card wears the Daily Edit card's background:** its colour (`sheetGround`), soft light in the top corners and the stars. It is one component, `components/CardSky.tsx`, placed first inside a card. iPhone only; the website's cards stay plain. What sits on a card gets no stars (`CardSkyInside`), and a card with its owner's own colour keeps it.
+- **One tab size on every page** (`ModuleNav`), larger than the controls below it.
+- **Back** returns to the section you came from before it leaves the page (`components/useTabBack.ts`): Dreamscapes, Tarot, The Cosmos, Fortunes, Money. Life Atlas has its own trail.
+- **Cards under a top panel** reach the panel's edges (`panelBleed`): Rituals, Routines.
+- **Dream Decoder** uses the Diary's own dream card.
+- **Level 10's constellation** has a phone layout of its own, so no star or name is cut off.
+
 ## Containers and cards — December 30, 2026 (latest)
 
 Published to Muse Dev and Muse Beta from `f0507c2`, alongside Production PR #291. Checked with sample data in a browser at 375 and 390 points; **not yet on a physical iPhone**.

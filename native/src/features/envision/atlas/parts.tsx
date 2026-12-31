@@ -65,11 +65,11 @@ export function StatusStar({ status, mark }: { status: Aspiration['status']; mar
 // ── The constellation (AtlasConstellation.tsx) ─────────────────────────────────────────────────────────────────
 export const starPoints: [number, number][] = [[7, 36], [17, 17], [28, 38], [38, 12], [49, 31], [58, 9], [67, 40], [77, 20], [86, 44], [94, 15]];
 const threads: [number, number][] = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [7, 9], [2, 4], [4, 6]];
-const webPoints: [number, number][] = [[58, 30], [73, 19], [84, 36], [92, 10], [107, 25], [120, 6], [130, 33], [141, 18], [156, 38], [169, 8]];
-const webAbove = [false, true, false, true, false, true, false, true, false, true];
-const webThreads: [number, number][] = [[0, 1], [1, 3], [3, 5], [5, 7], [7, 9], [1, 2], [3, 4], [4, 6], [7, 8], [4, 7]];
-const webDust: [number, number, number][] = [[4, 34, 0.55], [11, 16, 0.8], [24, 36, 0.6], [33, 24, 0.75], [44, 38, 0.55], [66, 6, 0.6]];
-const webDustThreads: [[number, number], [number, number]][] = [[[4, 34], [11, 16]], [[11, 16], [24, 36]], [[24, 36], [33, 24]], [[33, 24], [44, 38]], [[44, 38], [58, 30]], [[73, 19], [66, 6]]];
+// Level 10 Life on a phone: the ten areas use the whole width, with room round each star for its name even when it has grown.
+const phonePoints: [number, number][] = [[14, 27], [29, 14], [31, 45], [48, 17], [55, 37], [67, 13], [52, 57], [80, 30], [83, 50], [90, 14]];
+const phoneAbove = [false, true, false, true, false, true, false, true, false, true];
+const phoneThreads: [number, number][] = [[0, 1], [1, 3], [3, 5], [5, 7], [7, 9], [1, 2], [3, 4], [4, 6], [7, 8], [4, 7]];
+const phoneDust: [number, number, number][] = [[7, 49, 0.55], [17, 62, 0.6], [42, 30, 0.45], [69, 62, 0.5], [97, 34, 0.45]];
 export type StarState = { id: string; label: string; count: number; achieved: number; tone: number };
 const sparkle = (x: number, y: number, r: number) => `M${x} ${y - r * 1.6}C${x + r * 0.18} ${y - r * 0.3} ${x + r * 0.3} ${y - r * 0.18} ${x + r * 1.6} ${y}C${x + r * 0.3} ${y + r * 0.18} ${x + r * 0.18} ${y + r * 0.3} ${x} ${y + r * 1.6}C${x - r * 0.18} ${y + r * 0.3} ${x - r * 0.3} ${y + r * 0.18} ${x - r * 1.6} ${y}C${x - r * 0.3} ${y - r * 0.18} ${x - r * 0.18} ${y - r * 0.3} ${x} ${y - r * 1.6}Z`;
 
@@ -92,15 +92,14 @@ export function vivid(hex: string) {
 export function AtlasConstellation({ stars, labelled, web, width }: { stars: StarState[]; labelled?: boolean; web?: boolean; width: number }) {
   const { theme } = useTheme();
   const tone = useTone();
-  const points = web ? webPoints : starPoints, lines = web ? webThreads : threads, mid = web ? 23 : 28, size = web ? 1.45 : 1;
-  const vw = web ? 180 : 100, vh = web ? 46 : 56;
+  const points = web ? phonePoints : starPoints, lines = web ? phoneThreads : threads, mid = 28, size = web ? 1.45 : 1;
+  const vw = 100, vh = web ? 70 : 56;
   const lit = (i: number) => (stars[i]?.count ?? 0) > 0;
   const fg = theme.c.text, faint = mixColor(fg, 0.16), litLine = mixColor(theme.c.primary, 0.7, fg);
   return (
     <Svg width={width} height={(width * vh) / vw} viewBox={`0 0 ${vw} ${vh}`} accessibilityLabel={labelled ? `Your Level 10 Life: ${stars.filter((s) => s.count).map((s) => `${s.label}, ${s.count}`).join('; ') || 'no aspirations yet'}` : undefined}>
       <Defs>{stars.map((s, i) => { const halo = web ? vivid(tone(s.tone)) : s.achieved ? theme.c.warm : tone(s.tone); return <RadialGradient key={i} id={`h${i}`}><Stop offset="0" stopColor={halo} stopOpacity={web ? 0.6 : 0.55} /><Stop offset="1" stopColor={halo} stopOpacity={0} /></RadialGradient>; })}</Defs>
-      {web ? webDustThreads.map(([p1, p2], k) => <Line key={`dt${k}`} x1={p1[0]} y1={p1[1]} x2={p2[0]} y2={p2[1]} stroke={faint} strokeWidth={0.22} strokeDasharray="0.6 0.9" />) : null}
-      {web ? webDust.map(([x, y, r], k) => <Path key={`d${k}`} d={sparkle(x, y, r)} fill={mixColor(fg, 0.5)} />) : null}
+      {web ? phoneDust.map(([x, y, r], k) => <Path key={`d${k}`} d={sparkle(x, y, r)} fill={mixColor(fg, 0.5)} />) : null}
       {lines.filter(([a, b]) => a < stars.length && b < stars.length).map(([a, b], k) => {
         const on = lit(a) && lit(b);
         return <Line key={k} x1={points[a]![0]} y1={points[a]![1]} x2={points[b]![0]} y2={points[b]![1]} stroke={on ? litLine : faint} strokeWidth={on ? 0.32 : 0.22} strokeDasharray={on ? undefined : '0.6 0.9'} opacity={on ? 0.75 : 1} />;
@@ -112,7 +111,7 @@ export function AtlasConstellation({ stars, labelled, web, width }: { stars: Sta
           <G key={s.id} transform={`translate(${p[0]} ${p[1]})`}>
             {web || s.count > 0 ? <Circle r={r * 3.4} fill={`url(#h${i})`} /> : null}
             <Path d={sparkle(0, 0, r)} fill={fill} />
-            {labelled ? <SvgText y={web ? (webAbove[i % webAbove.length] ? -r * 2.1 - 1.2 : r * 2.1 + 3) : p[1] > mid ? -r * 2.1 - 1.6 : r * 2.1 + 3.2} textAnchor="middle" fontSize={web ? 3.1 : 2.3} fontFamily={fonts.ui} letterSpacing={0.1} fill={s.count ? fg : theme.c.muted}>{s.label}</SvgText> : null}
+            {labelled ? <SvgText y={web ? (phoneAbove[i % phoneAbove.length] ? -r * 2.1 - 1.2 : r * 2.1 + 3) : p[1] > mid ? -r * 2.1 - 1.6 : r * 2.1 + 3.2} textAnchor="middle" fontSize={web ? 3.1 : 2.3} fontFamily={fonts.ui} letterSpacing={0.1} fill={s.count ? fg : theme.c.muted}>{s.label}</SvgText> : null}
           </G>
         );
       })}

@@ -1,3 +1,4 @@
+import { CardSky } from '@native/components/CardSky';
 import React, { useMemo, useState } from 'react';
 import { ItalicPlaceholderInput } from '@native/components/ItalicPlaceholderInput';
 import { Pressable, View, useWindowDimensions } from 'react-native';
@@ -38,7 +39,7 @@ export function Explorations({ featured, onBegin, onRevisit }: { featured: Explo
   const wide = width >= 600;
   return (
     <View style={{ gap: 14 }}>
-      <LinearGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{ ...theme.lift, borderRadius: 26, padding: 1 }}><View style={{ borderRadius: 25, overflow: 'hidden', backgroundColor: theme.c.surface }}>
+      <LinearGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{ ...theme.lift, borderRadius: 26, padding: 1 }}><View style={{ borderRadius: 25, overflow: 'hidden', backgroundColor: theme.c.surface }}><CardSky />
         <Wash css={`radial-gradient(90% 120% at 100% 50%, ${mixColor(fi.ink, 0.22)}, transparent 60%)`} style={{ padding: 17 }}>
           <View style={{ flexDirection: wide ? 'row' : 'column', gap: 16, alignItems: wide ? 'center' : 'stretch' }}>
             <View style={{ flex: 1, gap: 10 }}>

@@ -9,6 +9,7 @@ import { dreamCategories, dreamClassifications, dreamDisplayTitle, symbolDreamCo
 import { Text } from '@native/components/Text';
 import { Icon } from '@native/components/Icon';
 import { Screen, Sheet } from '@native/components/Screen';
+import { useTabBack } from '@native/components/useTabBack';
 import { ModuleNav } from '@native/components/ModuleNav';
 import { DateField } from '@native/components/DateField';
 import { MuseButton, mixColor } from '@native/components/MusePrimitives';
@@ -54,7 +55,16 @@ export function DreamsScreen() {
   const widget = d.records?.widgets.find((w) => w.experience === 'dreamscapes');
 
   const beginEdit = (e?: DreamEntry) => { setDraft(e ? draftFrom(e, d.seriesOf(e.id)) : emptyDraft(defaultDate)); setCommandId(''); setError(''); setMessage(''); };
-  const decode = (e: DreamEntry) => { setSelectedDream(e.id); setReflection(e.interpretation); setTab('decoder'); };
+  // A dream opened from the Decoder's own page: Back returns there first. From the Diary, Back returns to the Diary.
+  const [picked, setPicked] = useState(false), sectionBack = useTabBack(tab, setTab);
+  const back = () => {
+    if (tab !== 'decoder' || !selected || !picked) return sectionBack();
+    const leave = () => { setSelectedDream(''); setPicked(false); };
+    if (reflection.trim() === (selected.interpretation ?? '').trim()) leave();
+    else Alert.alert('Leave without saving?', 'Your reflection on this dream isn’t saved yet.', [{ text: 'Keep writing', style: 'cancel' }, { text: 'Leave', style: 'destructive', onPress: leave }]);
+    return true;
+  };
+  const decode = (e: DreamEntry) => { setPicked(tab === 'decoder'); setSelectedDream(e.id); setReflection(e.interpretation); setTab('decoder'); };
   async function run(action: () => Promise<unknown>, success: string) { setBusy(true); setError(''); try { await action(); await reloadDreamExtras(); if (!PREVIEW) await d.retry(); setMessage(success); return true; } catch (e) { setError(e instanceof Error ? e.message : 'That change could not be saved.'); return false; } finally { setBusy(false); } }
   async function save() {
     if (!draft || busy) return;
@@ -90,7 +100,7 @@ export function DreamsScreen() {
     <View style={{ flexDirection: 'row', gap: 8 }}><MuseButton height={38} label={submit} disabled={busy || !value.trim() || !d.extrasReady} onPress={onSubmit} style={{ paddingHorizontal: 13 }} /><MuseButton height={38} label="Cancel" onPress={cancel} style={{ paddingHorizontal: 13 }} /></View>
   </View>;
 
-  return <Screen title="Dreamscapes" subtitle="Capture a dream, explore its symbols." back onRefresh={() => void d.retry()}
+  return <Screen onBack={back} title="Dreamscapes" subtitle="Capture a dream, explore its symbols." back onRefresh={() => void d.retry()}
     actions={<MuseButton height={40} accessibilityLabel="Dreamscapes display settings" onPress={() => setDisplay(true)} style={{ width: 40, paddingHorizontal: 0 }}><Icon name="settings" size={17} color={c.text} /></MuseButton>}
     nav={<ModuleNav ns="dreams" value={tab} onChange={setTab} tabs={[{ id: 'diary', label: 'Dream Diary', icon: 'journal' }, { id: 'decoder', label: 'Dream Decoder', icon: 'key' }, { id: 'encyclopedia', label: 'Symbol Encyclopedia', icon: 'book' }, { id: 'atlas', label: 'Dream Atlas', icon: 'map' }]} />}>
     {(d.recordsError || d.extrasError || (error && !draft)) ? <View accessibilityRole="alert" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, padding: 12, borderRadius: 14, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceSubtle }}>
@@ -99,7 +109,7 @@ export function DreamsScreen() {
     {message ? <View accessibilityLiveRegion="polite" style={{ alignSelf: 'center', paddingVertical: 8, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: mixColor(c.secondary, 0.4, c.border), backgroundColor: mixColor(c.secondary, 0.1, c.surface) }}><Text style={{ fontSize: 13.5, color: c.text }}>{message}</Text></View> : null}
 
     {tab === 'diary' && <DreamDiary dreams={all} symbols={d.symbols} today={today} seriesName={seriesName} onSymbol={(id, dream) => openSymbol(id, 'journal', { dream })} onCapture={() => beginEdit()} onOpen={(e) => setOpenDream(e.id)} onEdit={beginEdit} onDelete={remove} onDecode={decode} />}
-    {tab === 'decoder' && <DreamDecoder dream={selected} dreams={all} symbols={d.symbols} meanings={d.extras.meanings} symbolCounts={symbolCounts} onSymbol={(id, dream) => openSymbol(id, 'decoder', { dream })} onChoose={() => setPickerOpen(true)} onEdit={(e) => { setTab('diary'); beginEdit(e); }} onOpen={(e) => setOpenDream(e.id)} onDecode={decode} reflection={reflection} setReflection={(v) => { setReflection(v); setReflectionCommand(''); }} onSaveReflection={() => void saveReflection()} busy={busy} />}
+    {tab === 'decoder' && <DreamDecoder dream={selected} dreams={all} symbols={d.symbols} meanings={d.extras.meanings} symbolCounts={symbolCounts} onSymbol={(id, dream) => openSymbol(id, 'decoder', { dream })} onChoose={() => setPickerOpen(true)} onEdit={(e) => { setTab('diary'); beginEdit(e); }} onOpen={(e) => setOpenDream(e.id)} onDecode={decode} onDelete={remove} seriesName={seriesName} reflection={reflection} setReflection={(v) => { setReflection(v); setReflectionCommand(''); }} onSaveReflection={() => void saveReflection()} busy={busy} />}
     {tab === 'encyclopedia' && <DreamLibrary symbols={d.symbols} categories={[...dreamCategories, ...(d.custom.length ? ['Your symbols'] : [])]} dreamCounts={symbolCounts} search={symbolSearch} setSearch={setSymbolSearch} category={symbolCategory} setCategory={setSymbolCategory}
       addSymbol={!symbolEditor ? <MuseButton height={44} label="+ Add your symbol" onPress={() => setSymbolEditor(true)} style={{ alignSelf: 'flex-start', paddingHorizontal: 12, borderRadius: 10 }} />
         : inline('Add your own symbol', newSymbol, (v) => { setNewSymbol(v); setNewSymbolId(''); }, 'A symbol only you know', 100, 'Add symbol', () => { const id = newSymbolId || uuid(); setNewSymbolId(id); void run(async () => { await addSymbol(id, newSymbol); setNewSymbol(''); setNewSymbolId(''); }, 'Your symbol is saved.').then((ok) => { if (ok) setSymbolEditor(false); }); }, () => setSymbolEditor(false))} />}
@@ -116,7 +126,7 @@ export function DreamsScreen() {
         <Text accessibilityLiveRegion="polite" style={{ fontSize: 13, color: c.muted }}>{busy ? 'Saving preference…' : !d.loaded ? 'Available once your preferences load.' : widget?.enabled ? 'Shown in Daily Edit.' : 'Hidden from Daily Edit.'}</Text>
       </View>
     </Sheet>
-    <DreamPicker visible={pickerOpen} dreams={all} symbolName={d.symbolName} onClose={() => setPickerOpen(false)} onPick={(e) => { setSelectedDream(e.id); setReflection(e.interpretation); setPickerOpen(false); }} />
+    <DreamPicker visible={pickerOpen} dreams={all} symbolName={d.symbolName} onClose={() => setPickerOpen(false)} onPick={(e) => { setPicked(true); setSelectedDream(e.id); setReflection(e.interpretation); setPickerOpen(false); }} />
     {detail && <Sheet visible title={dreamDisplayTitle(detail)} onClose={() => setOpenDream('')}>
       <View style={{ gap: 14 }}>
         <ShareToStream kind="dream" id={detail.id} category="dreaming" />

@@ -1,3 +1,4 @@
+import { CardSky } from '@native/components/CardSky';
 import React, { useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, TextInput, View, KeyboardAvoidingView, Platform } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -48,7 +49,7 @@ export function TaskListSheet({ visible, onClose, tasks, state, dispatch, onOpen
           <Pressable accessibilityRole="button" onPress={onClose} hitSlop={10} style={{ minWidth: 70, alignItems: 'flex-end' }}><Text variant="heading" tone="link">Done</Text></Pressable>
         </View>
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-          <View style={{ flex: 1, marginHorizontal: layout.gutter, marginBottom: insets.bottom + 8, borderRadius: webRadius.card, borderWidth: 1, borderColor: c.border, backgroundColor: c.planningContainer, overflow: 'hidden' }}>
+          <View style={{ flex: 1, marginHorizontal: layout.gutter, marginBottom: insets.bottom + 8, borderRadius: webRadius.card, borderWidth: 1, borderColor: c.border, backgroundColor: c.planningContainer, overflow: 'hidden' }}><CardSky />
             {/* .muse-task-list-head */}
             <View style={{ gap: 8, paddingTop: 16, paddingRight: 16, paddingBottom: 12, paddingLeft: 19, borderBottomWidth: 1, borderBottomColor: c.divider, backgroundColor: withAlpha(c.surfaceControl, 0.55) }}>
               <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>

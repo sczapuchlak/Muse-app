@@ -1,3 +1,4 @@
+import { CardSky } from '@native/components/CardSky';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, TextInput, View, useWindowDimensions } from 'react-native';
 import Svg, { Defs, LinearGradient as SvgLinearGradient, Stop, Text as SvgText } from 'react-native-svg';
@@ -193,7 +194,7 @@ export function LifeAtlas({ today, openInsights, openAspiration, openYear, onOpe
         <AtlasToolbar year={year} lens={lens} years={years} onLens={setLens} search={search} onSearch={setSearch} status={statusFilter} onStatus={setStatusFilter} quarter={quarter} onQuarter={setQuarter}
           onInsights={() => setInsightsYear(Math.min(lensYear ?? year, year))} />
         {challengeView ? (
-          <View style={{ gap: 8, padding: 12, borderRadius: 18, borderWidth: 1, borderStyle: 'dashed', borderColor: theme.c.border, backgroundColor: theme.c.surface }}>
+          <View style={{ gap: 8, padding: 12, borderRadius: 18, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surface, ...theme.lift }}><CardSky radius={18} />
             <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
               <IconTile name="openbook" tone={3} />
               <View style={{ flex: 1 }}>
@@ -463,8 +464,9 @@ function AtlasArea({ id,onAreaLayout,glyph, tone, numeral, label, whisper, visio
   const pages = Math.max(1, Math.ceil(items.length / pageSize)), current = Math.min(page, pages - 1), shown = items.slice(current * pageSize, current * pageSize + pageSize);
   const done = items.filter((i) => i.a.status === 'completed').length;
   return (
-    <View nativeID={`atlas-area-${id}`} onLayout={event=>onAreaLayout?.(id,event.nativeEvent.layout.y)} style={{ borderRadius: 20, borderWidth: 1, borderStyle: kind === 'awaiting' ? 'dashed' : 'solid', borderColor: theme.c.border, borderTopColor: kind === 'awaiting' ? theme.c.border : theme.c.edge, overflow: 'hidden', shadowColor: theme.dark ? '#000' : '#4d4482', shadowOpacity: theme.dark ? 0.3 : 0.06, shadowRadius: 8, shadowOffset: { width: 0, height: 4 } }}>
+    <View nativeID={`atlas-area-${id}`} onLayout={event=>onAreaLayout?.(id,event.nativeEvent.layout.y)} style={{ borderRadius: 20, borderWidth: 1, borderStyle: kind === 'awaiting' ? 'dashed' : 'solid', borderColor: theme.c.border, borderTopColor: kind === 'awaiting' ? theme.c.border : theme.c.edge, overflow: 'hidden', ...theme.lift }}>
       <CssGradient css={`${kind === 'area' ? `radial-gradient(60% 140% at 0% 0%, ${mixColor(markA, 0.13)}, transparent 70%), ` : ''}${theme.c.surface}`} style={{ position: 'absolute', inset: 0 }} />
+      <CardSky aura={kind !== 'area'} />
       <View style={{ padding: 12, gap: 10 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingBottom: 9, borderBottomWidth: 1, borderBottomColor: mixColor(markA, 0.28, theme.c.border) }}>
           <IconTile name={glyph} tone={tone as MuseTone} size={36} />

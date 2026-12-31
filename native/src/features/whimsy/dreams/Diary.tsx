@@ -112,14 +112,21 @@ export function DreamcatcherArt() {
   </Svg>;
 }
 
-/** One dream as a small night sky tinted by its kind, with stardust and a glowing crescent. */
-function DreamCard({ entry, series, symbolName, symbols, onSymbol, onOpen, onEdit, onDelete, onDecode }: { entry: DreamEntry; series: string; symbolName: (id: string) => string; symbols: DreamSymbol[]; onSymbol: (id: string, dreamId: string) => void; onOpen: (d: DreamEntry) => void; onEdit: (d: DreamEntry) => void; onDelete: (d: DreamEntry) => void; onDecode: (d: DreamEntry) => void }) {
-  const { theme } = useTheme();
-  const c = theme.c, types = dreamTypes(entry), dream = useDreamInk().dream(types[0]);
-  const stars = [[14, 24, 1], [72, 14, 1.3], [38, 70, 1], [86, 58, 1], [58, 40, 1.2]];
-  return <RingPanel radius={20} style={{ minHeight: 220, gap: 8, paddingTop: 16, paddingHorizontal: 18, paddingBottom: 14 }}>
+/** The night behind a dream: its kind's colour in the corners, and stardust. */
+export function DreamSky({ dream }: { dream: string }) {
+  const c = useTheme().theme.c, stars = [[14, 24, 1], [72, 14, 1.3], [38, 70, 1], [86, 58, 1], [58, 40, 1.2]];
+  return <>
     <CssGradient css={`radial-gradient(circle at 100% 0%, ${mixColor(dream, 0.24)}, transparent 62%), radial-gradient(circle at 0% 100%, ${mixColor(dream, 0.1)}, transparent 70%), linear-gradient(180deg, ${mixColor(dream, 0.06, c.surface)}, ${c.surface})`} style={{ position: 'absolute', inset: 0 }} />
     <Svg width="100%" height="100%" style={{ position: 'absolute', opacity: 0.55 }} viewBox="0 0 100 100" preserveAspectRatio="none">{stars.map(([x, y, r], i) => <Circle key={i} cx={x} cy={y} r={r! * 0.4} fill={i === 4 ? mixColor(dream, 0.8, '#ffffff') : '#ffffff'} />)}</Svg>
+  </>;
+}
+
+/** One dream as a small night sky tinted by its kind, with stardust and a glowing crescent. */
+export function DreamCard({ entry, series, symbolName, symbols, onSymbol, onOpen, onEdit, onDelete, onDecode, go }: { /** A closing line, for a card that leads somewhere (the Decoder's). */ go?: string; entry: DreamEntry; series: string; symbolName: (id: string) => string; symbols: DreamSymbol[]; onSymbol: (id: string, dreamId: string) => void; onOpen: (d: DreamEntry) => void; onEdit: (d: DreamEntry) => void; onDelete: (d: DreamEntry) => void; onDecode: (d: DreamEntry) => void }) {
+  const { theme } = useTheme();
+  const c = theme.c, types = dreamTypes(entry), dream = useDreamInk().dream(types[0]);
+  return <RingPanel radius={20} style={{ minHeight: 220, gap: 8, paddingTop: 16, paddingHorizontal: 18, paddingBottom: 14 }}>
+    <DreamSky dream={dream} />
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
       <Text style={{ fontSize: 11.52, lineHeight: 17.28, letterSpacing: 0.92, textTransform: 'uppercase', color: c.muted }}>{shortDate(entry.date)}</Text>
       <View style={{ flex: 1, flexDirection: 'row', gap: 4, flexWrap: 'wrap' }}>{types.slice(0, 2).map((t) => <DreamTypeBadge key={t} type={t} />)}</View>
@@ -137,6 +144,7 @@ function DreamCard({ entry, series, symbolName, symbols, onSymbol, onOpen, onEdi
       <Svg width={26} height={26} viewBox="0 0 26 26"><Path d="M17 2.5a11 11 0 1 0 6.5 17.5a9 9 0 1 1-6.5-17.5Z" fill={mixColor(dream, 0.55, '#fff3c4')} /></Svg></View>
     {(series || entry.notes || entry.interpretation) ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 5, alignItems: 'center', paddingRight: 30 }}>
       {series ? <SeriesTag name={series} /> : null}{entry.interpretation ? <Text style={{ fontSize: 12, color: c.muted }}>✎ Reflection</Text> : null}{entry.notes ? <Text style={{ fontSize: 12, color: c.muted }}>Private note</Text> : null}</View> : null}
+    {go ? <Pressable accessibilityRole="button" onPress={() => onOpen(entry)} style={{ marginTop: 'auto', minHeight: 32, justifyContent: 'center', alignSelf: 'flex-start' }}><Text style={{ fontFamily: fonts.uiSemibold, fontSize: 13.44, lineHeight: 20.16, color: mixColor(dream, 0.75, c.text) }}>{go}</Text></Pressable> : null}
   </RingPanel>;
 }
 export function SeriesTag({ name }: { name: string }) {

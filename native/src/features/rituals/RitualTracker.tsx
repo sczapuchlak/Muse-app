@@ -1,3 +1,4 @@
+import { CardSky } from '@native/components/CardSky';
 import { lockedByConnection } from '@/lib/ritual-connection-rules';
 import React, { useMemo } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
@@ -94,7 +95,7 @@ export function RitualTracker({ state, period, date, today, rituals, habitId, on
             : s.level > 0 || cat ? <View style={{ opacity: op, transform: [{ scale: cat ? 1 : scale }] }}><Star size={18} color={cat?.color ?? ink} /></View> : null}
       </Pressable>;
     };
-    return <View style={card}>
+    return <View style={card}><CardSky radius={webCard} />
       {sheetHead('Habit tracker', monthLong(date), c.primary, chips)}
       <View style={{ flexDirection: 'row', borderRadius: 14, overflow: 'hidden', borderWidth: 1, borderColor: line, backgroundColor: mixColor(c.surfaceSubtle, 0.65) }}>
         {/* .muse-mgrid-name stays put (position:sticky on phones) while the days scroll. */}
@@ -207,11 +208,11 @@ function YearSheet({ ritual, sliceState, tracker, date, today, onMonth, card, he
     {kind === 'off' ? <Hatch w={16} h={16} color={mixColor(c.text, 0.22)} width={1.5} /> : null}
   </View>;
 
-  return <View style={card}>
+  return <View style={card}><CardSky radius={webCard} />
     {head(ritual.name, year, tracker, chips)}
     {/* .muse-sheet: phones stack the sheet over its side panel (the 900px rule); 31 × 18px rows + the month row. */}
     <LinearGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{ ...theme.lift, borderRadius: 14, padding: 1 }}>
-    <View accessibilityLabel={`${ritual.name}, ${year}: months across, days down`} style={{ borderRadius: 13, overflow: 'hidden', backgroundColor: c.planningContainer }}>
+    <View accessibilityLabel={`${ritual.name}, ${year}: months across, days down`} style={{ borderRadius: 13, overflow: 'hidden', backgroundColor: c.planningContainer }}><CardSky />
       <View style={{ position: 'absolute', inset: 0, backgroundColor: mixColor(c.surfaceSubtle, 0.6) }} />
       <CssGradient css={`radial-gradient(80% 60% at 70% 0%, ${mixColor(tracker, 0.1)}, transparent 70%)`} style={{ position: 'absolute', inset: 0 }} />
       <View style={{ flexDirection: 'row' }}>

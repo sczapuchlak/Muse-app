@@ -1,3 +1,4 @@
+import { CardSky } from '@native/components/CardSky';
 import React, { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import type { Book, ReadingSession } from '@/lib/whimsy/models';
@@ -56,7 +57,7 @@ export function YearInReview({ books, sessions, today, onOpenBook }: { books: Bo
   </Pressable>;
   return <View style={{ gap: 12 }}>
     {/* .muse-yir2-hero: two soft glows (primary from the top-left, secondary from the bottom-right) on glass. */}
-    <View style={{ overflow: 'hidden', borderRadius: 26, borderWidth: 1, borderColor: c.border, padding: 16, gap: 22, backgroundColor: c.surface }}>
+    <View style={{ overflow: 'hidden', borderRadius: 26, borderWidth: 1, borderColor: c.border, padding: 16, gap: 22, backgroundColor: c.surface, ...theme.lift }}><CardSky aura={false} />
       <CssGradient css={`radial-gradient(60% 140% at 0% 0%, ${mixColor(c.primary, 0.24, 'transparent')}, transparent 65%), radial-gradient(50% 120% at 100% 100%, ${mixColor(c.secondary, 0.18, 'transparent')}, transparent 60%)`} style={{ position: 'absolute', inset: 0 }} />
       <View style={{ gap: 4 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Text style={{ color: pop, fontSize: 16 }}>✦</Text><Text style={{ fontFamily: fonts.editorialItalic, fontSize: 17.6, lineHeight: 26.4, color: c.text }}>{progress ? 'Your year so far' : 'Your year in reading'}</Text></View>

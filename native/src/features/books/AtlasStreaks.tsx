@@ -1,3 +1,4 @@
+import { CardSky } from '@native/components/CardSky';
 import React, { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -45,7 +46,7 @@ export function StreakHeart({ filled, size }: { filled: boolean; size: number })
 function Panel({ children, radius = 20, pad = [14, 16], gap = 8 }: { children: React.ReactNode; radius?: number; pad?: [number, number]; gap?: number }) {
   const { theme } = useTheme();
   return <LinearGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{ ...theme.lift, borderRadius: radius, padding: 1 }}>
-    <View style={{ borderRadius: radius - 1, backgroundColor: theme.c.surface, paddingVertical: pad[0], paddingHorizontal: pad[1], gap }}>{children}</View>
+    <View style={{ borderRadius: radius - 1, backgroundColor: theme.c.surface, paddingVertical: pad[0], paddingHorizontal: pad[1], gap }}><CardSky radius={radius - 1} />{children}</View>
   </LinearGradient>;
 }
 
@@ -94,7 +95,7 @@ export function AtlasStreaks({ sessions, goals = [], today, onSaved }: { session
     <View style={{ gap: 12 }}>
       {/* .muse-streaks-hero */}
       <LinearGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{ ...theme.lift, borderRadius: 20, padding: 1, boxShadow: `0 10px 30px ${mixColor(c.primary, 0.14)}` }}>
-        <View onLayout={(e) => setHero({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })} style={{ borderRadius: 19, backgroundColor: c.surface, paddingVertical: 12, paddingHorizontal: 14, gap: 8, overflow: 'hidden' }}>
+        <View onLayout={(e) => setHero({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })} style={{ borderRadius: 19, backgroundColor: c.surface, paddingVertical: 12, paddingHorizontal: 14, gap: 8, overflow: 'hidden' }}><CardSky />
           {hero.w ? <Wash w={hero.w} h={hero.h} primary={c.primary} secondary={c.secondary} /> : null}
           <View style={{ gap: 2 }}>
             <Text style={{ fontFamily: fonts.ui, fontSize: 11.52, lineHeight: 17.28, color: muted }}>Current streak</Text>
@@ -254,7 +255,7 @@ function GoalHistory({ sessions, goals, today, onSaved }: { sessions: ReadingSes
   // then the four stats (3px primary top edge) over the twelve month bars.
   const card = (children: React.ReactNode, key: string) => (
     <LinearGradient key={key} colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{ ...theme.lift, borderRadius: 22, padding: 1 }}>
-      <View style={{ borderRadius: 21, backgroundColor: c.surface, padding: 12, gap: 10 }}>{children}</View>
+      <View style={{ borderRadius: 21, backgroundColor: c.surface, padding: 12, gap: 10 }}><CardSky radius={21} />{children}</View>
     </LinearGradient>
   );
   const stat = (label: string, value: number, unit: string) => <View key={label} style={{ width: '48.5%', gap: 1, paddingVertical: 8, paddingHorizontal: 10, borderRadius: 14, borderWidth: 1, borderTopWidth: 3, borderColor: c.border, borderTopColor: c.primary, backgroundColor: mixColor(ink, 0.04) }}>

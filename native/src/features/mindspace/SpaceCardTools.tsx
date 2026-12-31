@@ -1,3 +1,4 @@
+import { CardSky } from '@native/components/CardSky';
 import { MaterialArt } from '@native/features/envision/compass/stories/MaterialArt';
 import React, { createContext, useContext, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View, type StyleProp, type TextStyle } from 'react-native';
@@ -44,7 +45,7 @@ export function LookFrame({ look, radius = 16, style, children }: { look?: CardL
   const c = theme.c;
   // On a page's container a card is the plain card colour with its shadow; its owner's colours, outline and lettering win.
   const ground = theme.page ? c.surface : mixColor(c.secondary, 0.025);
-  if (!look) return <View style={[{ ...theme.lift, borderRadius: radius, borderWidth: 1, borderColor: c.border, backgroundColor: ground }, style]}>{children}</View>;
+  if (!look) return <View style={[{ ...theme.lift, borderRadius: radius, borderWidth: 1, borderColor: c.border, backgroundColor: ground }, style]}><CardSky radius={radius} />{children}</View>;
   const strength = look.strength ?? 100, placement = look.border ? look.placement ?? 'left' : 'none';
   const stops = !look.bg ? [] : look.bg.kind === 'solid' ? [accentColor(theme, look.bg.color)] : (look.bg.gradient.colors.filter(Boolean) as AccentColor[]).map((x) => (isHexColor(x) ? x : accentColor(theme, x)));
   const ls = stops.map(lum).filter((x): x is number => x !== null), l = look.bg && strength >= 55 && ls.length ? ls.reduce((a, b) => a + b, 0) / ls.length : null;
@@ -52,7 +53,7 @@ export function LookFrame({ look, radius = 16, style, children }: { look?: CardL
   const full = placement === 'full' && look.border;
   const body = (
     <View style={[{ ...(full ? null : theme.lift), borderRadius: radius, overflow: 'hidden', borderWidth: full ? 0 : 1, borderColor: full ? 'transparent' : c.border, backgroundColor: look.bg ? c.surface : ground, paddingLeft: placement === 'left' ? 6 : 0 }, full ? { margin: 2, borderRadius: radius - 2 } : null]}>
-      {look.bg ? <PaintLayer paint={look.bg} radius={radius} opacity={strength / 100} /> : null}
+      {look.bg ? <PaintLayer paint={look.bg} radius={radius} opacity={strength / 100} /> : <CardSky />}
       {placement === 'left' && look.border ? <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 5, overflow: 'hidden' }}><PaintLayer paint={look.border} radius={0} vertical /></View> : null}
       <InkContext.Provider value={ink}><View style={style}>{children}</View></InkContext.Provider>
     </View>

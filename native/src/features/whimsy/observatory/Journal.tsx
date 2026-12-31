@@ -1,3 +1,4 @@
+import { CardSky } from '@native/components/CardSky';
 import React, { useState } from 'react';
 import { Alert, Pressable, TextInput, View } from 'react-native';
 import Svg, { Circle, G, Path } from 'react-native-svg';
@@ -91,7 +92,7 @@ function JournalCard({ entry, onPress }: { entry: CosmicJournalEntry; onPress: (
   const c = theme.c, kind = kindOf(entry), d = dayParts(entry.date), context = referenceContext(entry.reference), ink = chart(theme, kind.tone);
   const sub = context && entry.title ? context : context && !entry.title && entry.reference?.type === 'forecast' ? context.split(' · ').slice(2).join(' · ') : '';
   return <Pressable accessibilityRole="button" accessibilityLabel={`${kind.label} · ${dateLabel(entry.date)} · ${entry.title || entry.reference?.title || 'A moment under the sky'}`} onPress={onPress}
-    style={({ pressed }) => ({ flexDirection: 'row', gap: 14, padding: 16, borderRadius: 20, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, overflow: 'hidden', transform: [{ translateY: pressed ? -2 : 0 }], shadowColor: ink, shadowOpacity: pressed ? 0.5 : 0, shadowRadius: 15, shadowOffset: { width: 0, height: 14 } })}>
+    style={({ pressed }) => ({ flexDirection: 'row', gap: 14, padding: 16, borderRadius: 20, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, overflow: 'hidden', transform: [{ translateY: pressed ? -2 : 0 }], ...theme.lift })}><CardSky />
     <View pointerEvents="none" style={{ position: 'absolute', inset: 0 }}><Svg width="100%" height="100%"><Circle cx="100%" cy="0" r="160" fill={mixColor(ink, 0.08)} /></Svg></View>
     <View style={{ alignSelf: 'flex-start', width: 54, alignItems: 'center', paddingTop: 8, paddingBottom: 7, borderRadius: 13, borderWidth: 1, borderColor: mixColor(ink, 0.35), backgroundColor: mixColor(ink, 0.14, c.surfaceSubtle) }}>
       <Text style={{ fontFamily: fonts.uiBold, fontSize: 23, lineHeight: 24, color: c.text, fontVariant: ['tabular-nums'] }}>{d.day}</Text>

@@ -4,6 +4,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { todayInTimeZone } from '@/lib/dates';
 import { Text } from '@native/components/Text';
 import { Screen } from '@native/components/Screen';
+import { useTabBack } from '@native/components/useTabBack';
 import { ModuleNav } from '@native/components/ModuleNav';
 import { currentProfile } from '@native/data/stores';
 import { useTheme } from '@native/theme/ThemeProvider';
@@ -25,7 +26,8 @@ export function TarotScreen() {
   useEffect(() => { if (q.view === 'grimoire' || q.view === 'journal' || q.view === 'table') setTab(q.view); }, [q.view]);
   const t = useTarot(), [busy, setBusy] = useState(false), [error, setError] = useState(''), [, setSaved] = useState('');
   const timeZone = currentProfile().timeZone ?? 'UTC', today = todayInTimeZone(timeZone);
-  return <Screen title="Tarot" subtitle="The cards have thoughts." back onRefresh={() => void t.retry()}
+  const back = useTabBack(tab, setTab);
+  return <Screen onBack={back} title="Tarot" subtitle="The cards have thoughts." back onRefresh={() => void t.retry()}
     nav={<ModuleNav ns="tarot" value={tab} onChange={setTab} tabs={[{ id: 'table', label: 'The Reading Table', icon: 'spread' }, { id: 'grimoire', label: 'The Grimoire', icon: 'scroll' }, { id: 'journal', label: 'The Reading Journal', icon: 'journal' }]} />}>
     {!t.loaded || !t.extrasReady ? <Text accessibilityRole="text" style={{ color: c.muted }}>Loading your private Tarot experience…</Text> : null}
     {t.recordsError ? <Status text={t.recordsError} action="Retry" onPress={() => void t.retry()} /> : null}

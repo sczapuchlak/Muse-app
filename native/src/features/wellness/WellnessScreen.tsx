@@ -1,3 +1,4 @@
+import { CardSky } from '@native/components/CardSky';
 import {GroceryArt} from './GroceryArt';
 import {MealIdeas} from './MealIdeas';
 import React, { useRef, useState } from 'react';
@@ -108,7 +109,7 @@ function Grocery({view,store}:{view:WView;store:WStore}){
 function GrocerySection({section,items,closed,onToggle,onAdd,onEdit,onRemove,onCheck}:{section:{id:string;name:string};items:GroceryItem[];closed:boolean;onToggle:()=>void;onAdd:(name:string)=>void;onEdit:(item:GroceryItem)=>void;onRemove:(item:GroceryItem)=>void;onCheck:(item:GroceryItem)=>void}){
  const {theme}=useTheme(),c=theme.c,[open,setOpen]=useState(false),[draft,setDraft]=useState('');
  const submit=()=>{if(!draft.trim())return;onAdd(draft);setDraft('');};
- return <View style={{backgroundColor:c.planningContainer,borderWidth:1,borderColor:c.border,borderRadius:16,paddingVertical:12,paddingHorizontal:16,...(Platform.OS==='web'?{boxShadow:`0 12px 28px -22px ${mixColor(c.text,0.5)}`}:{})}}>
+ return <View style={{backgroundColor:c.planningContainer,borderWidth:1,borderColor:c.border,borderRadius:16,paddingVertical:12,paddingHorizontal:16,...(Platform.OS==='web'?{boxShadow:`0 12px 28px -22px ${mixColor(c.text,0.5)}`}:{})}}><CardSky radius={16} />
   <Pressable accessibilityRole="button" accessibilityLabel={`${closed?'Expand':'Collapse'} ${section.name}`} accessibilityState={{expanded:!closed}} onPress={onToggle} style={{flexDirection:'row',gap:8,alignItems:'center',minHeight:44}}>
    <Text style={{flex:1,color:c.navText,fontFamily:fonts.uiHeading,fontSize:rem(0.72),letterSpacing:rem(0.72)*0.05,textTransform:'uppercase'}}>{section.name}</Text>
    <Text style={{color:c.muted,fontFamily:fonts.ui,fontSize:rem(0.6)}}>{items.length?`${items.filter(i=>!i.complete).length} / ${items.length}`:'0 items'}</Text>

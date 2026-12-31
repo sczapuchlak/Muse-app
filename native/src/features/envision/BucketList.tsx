@@ -1,3 +1,4 @@
+import { CardSky } from '@native/components/CardSky';
 import {sampleMode} from '@native/data/previewMode';
 import React, { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { ActionSheetIOS, Alert, Image, Platform, Pressable, Switch, TextInput, View } from 'react-native';
@@ -268,7 +269,7 @@ function CardsView({ list, entries, actions }: { list: List; entries: BucketEntr
         const y = yearOf(e.completedOn), color = y ? yearColor(list, y) : null, photo = e.cover ?? e.completion.photos?.[0];
         const cardInk = chart[[...(e.category ?? e.title)].reduce((n, c) => n + c.charCodeAt(0), 0) % 8]!;
         return (
-          <View key={e.id} style={{ width: width ? (width-12)/2 : '48%', overflow: 'hidden', borderRadius: 20, borderWidth: 1, borderColor: mixColor(color||cardInk,.4,theme.c.border), backgroundColor: theme.c.surface, shadowColor:color||cardInk,shadowRadius:17,shadowOpacity:.22,shadowOffset:{width:0,height:8} }}>
+          <View key={e.id} style={{ width: width ? (width-12)/2 : '48%', overflow: 'hidden', borderRadius: 20, borderWidth: 1, borderColor: mixColor(color||cardInk,.4,theme.c.border), backgroundColor: theme.c.surface, ...theme.lift }}><CardSky />
             <View pointerEvents="none" style={{position:'absolute',inset:5,borderRadius:14,borderWidth:1,borderColor:withAlpha(color||cardInk,color?.55:.3)}}/>
             <CssGradient css={`radial-gradient(60% 70% at 50% 55%, ${withAlpha(color||cardInk,.45)}, transparent 72%), linear-gradient(160deg, ${mixColor(color||cardInk,.22,theme.c.surfaceControl)}, ${theme.c.surfaceSubtle})`} style={{ margin:8,marginBottom:0,borderRadius:14,overflow:'hidden',...(width?{width:(width-12)/2-18,height:((width-12)/2-18)*11/16}:{alignSelf:'stretch',aspectRatio:16/11}),alignItems:'center',justifyContent:'center' }}>
               <Svg pointerEvents="none" width="100%" height="100%" style={{position:'absolute',inset:0}}>{Array.from({length:12},(_,i)=><Circle key={i} cx="50%" cy="120%" r={(i+1)*14} fill="none" stroke={withAlpha(color||cardInk,.1)} strokeWidth={2}/>)}</Svg>

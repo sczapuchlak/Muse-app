@@ -1,3 +1,4 @@
+import { CardSky } from '@native/components/CardSky';
 import React, { useState } from 'react';
 import { Platform, Pressable, TextInput, View, useWindowDimensions } from 'react-native';
 import Svg, { Circle, Defs, Mask, Rect } from 'react-native-svg';
@@ -51,7 +52,7 @@ export function PlannerDay({ day, today, selected, tasks, canonical, events, sta
     <View ref={ref} accessibilityLabel={`${label}${selected ? ', focused day' : ''}${isToday ? ', today' : ''}`}
       onLayout={(e) => { setWidth(e.nativeEvent.layout.width); ref.current?.measureInWindow((_x, y) => { if (y > 0) setTop(y); }); }}
       style={{ minHeight, padding: 12, borderRadius: webRadius.card, borderWidth: 1, borderColor: c.border, borderTopColor: selected ? c.selectedBorder : c.edge, backgroundColor: c.planningContainer,
-        shadowColor: theme.dark ? '#000' : '#4d4482', shadowOpacity: theme.dark ? 0.22 : 0.05, shadowRadius: 12, shadowOffset: { width: 0, height: 5 } }}>
+        shadowColor: theme.dark ? '#000' : '#4d4482', shadowOpacity: theme.dark ? 0.22 : 0.05, shadowRadius: 12, shadowOffset: { width: 0, height: 5 } }}><CardSky radius={webRadius.card} />
       {selected || isToday ? <EdgeTop width={width} /> : null}
       {/* .muse-planner-day-heading */}
       <View style={{ paddingTop: 4, paddingHorizontal: 4, paddingBottom: 8, marginBottom: 8, borderBottomWidth: 1, borderBottomColor: c.divider }}>

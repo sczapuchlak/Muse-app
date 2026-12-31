@@ -1,5 +1,5 @@
 import { Pressable } from 'react-native';
-import { fonts } from '@native/theme/tokens';
+import { fonts, layout } from '@native/theme/tokens';
 import { useInks } from './Runner';
 import { PaintPicker } from '@native/features/futurelog/marks';
 import { MuseDrawer } from '@native/components/MuseDrawer';
@@ -15,7 +15,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { parseStepLine, activityToSequence, duplicateRoutine, defaultPomodoro, parseSpan, clockText, newStep, stepTypes, span, LIMITS, type Routine, type Step, type StepType } from '@/lib/routines/model';
 import { weekSummary, practiceTitle } from '@/lib/routines/stats';
 import { linkable } from '@/lib/routines/stats';
-import { MuseSheet } from '@native/components/MuseSheet';
+import { MuseSheet, panelBleed } from '@native/components/MuseSheet';
 import { Screen, Section, Sheet } from '@native/components/Screen';
 import { Card, Divider } from '@native/components/Surfaces';
 import { Text } from '@native/components/Text';
@@ -62,7 +62,7 @@ export function RoutinesScreen() {
       {s.error ? <ErrorState message={s.error} onRetry={() => void loadRoutines(true)} /> : null}
       {!s.loaded && !s.error ? <Loading label="Opening your routines…" /> : null}
       {s.loaded ? (
-        <>
+        <View style={{marginHorizontal:panelBleed,gap:layout.sectionGap}}>
           <View style={{gap:8}}>
             {active.length ? (
               <Card pad={8}>
@@ -72,7 +72,7 @@ export function RoutinesScreen() {
             ) : s.routines.length||filter==='archived'?<Card><Empty icon="timer" title={filter==='archived'?'Nothing archived':'No matching routines'}/></Card>:<Card pad={12}><View style={{gap:10}}><Text variant="section">Save something you come back to</Text><Text variant="body" tone="muted">Pick one to start. You can add the other later.</Text><CreateChoices onCreate={create}/></View></Card>}
           </View>
           {s.sessions.length>0?<Practice sessions={s.sessions} today={today}/>:null}
-        </>
+        </View>
       ) : null}
       <Sheet popover visible={making} title="Create" onClose={()=>setMaking(false)}><CreateChoices onCreate={create}/></Sheet>
     </Screen>

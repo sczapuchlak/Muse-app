@@ -1,3 +1,4 @@
+import { CardSky } from '@native/components/CardSky';
 import { PageHead } from '../JournalKit';
 import React, { useEffect, useRef, useState } from 'react';
 import { MuseSegmented } from '@native/components/MuseSegmented';
@@ -74,7 +75,7 @@ export function HoroscopeHero({ sign, savedSign, browsing, period, setPeriod, on
 export function SignPicker({ sign, onPick }: { sign: ZodiacSign | null; onPick: (s: ZodiacSign) => void }) {
   const { theme } = useTheme();
   const c = theme.c;
-  return <View accessibilityLabel="Browse zodiac signs" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, padding: 12, ...theme.lift, borderRadius: 22, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface }}>
+  return <View accessibilityLabel="Browse zodiac signs" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, padding: 12, ...theme.lift, borderRadius: 22, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface }}><CardSky radius={22} />
     {zodiacSigns.map((z) => {
       const on = sign === z, ink = signInk(theme, z);
       return <Pressable key={z} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={zodiacLabel(z)} onPress={() => onPick(z)}
@@ -120,7 +121,7 @@ function FullReading({ f }: { f: Horoscope }) {
   const { theme } = useTheme();
   const c = theme.c, ink = signInk(theme, f.sign);
   const blocks = f.sections ?? parseForecastContent(f.text), dateline = blocks.filter((b) => b.kind === 'dateline'), body = blocks.filter((b) => b.kind !== 'dateline');
-  return <View accessibilityLabel={`${zodiacLabel(f.sign)} ${f.period} horoscope`} style={{ gap: 18, padding: 16, ...theme.lift, borderRadius: 22, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, overflow: 'hidden' }}>
+  return <View accessibilityLabel={`${zodiacLabel(f.sign)} ${f.period} horoscope`} style={{ gap: 18, padding: 16, ...theme.lift, borderRadius: 22, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, overflow: 'hidden' }}><CardSky aura={false} />
     <CssGradient css={`radial-gradient(70% 50% at 18% 0%, ${mixColor(ink, 0.2)}, transparent 70%), radial-gradient(50% 40% at 100% 10%, ${mixColor(chart(theme, 6), 0.14)}, transparent 70%)`} style={{ position: 'absolute', inset: 0 }} />
     {dateline.map((b, i) => <Block key={`d${i}`} block={b} index={i} />)}
     <View style={{ gap: 12 }}>{body.map((b, i) => <Block key={i} block={b} index={i + dateline.length} />)}</View>
@@ -190,7 +191,7 @@ export function ForecastReflection({ sign, period, date, timeZone, onOpenJournal
   }
   if (!loaded) return null;
   const context = <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><ZodiacTile sign={sign} size="sm" /><Text style={{ fontFamily: fonts.uiSemibold, fontSize: 12, color: c.muted }}>{zodiacLabel(sign)} · {forecastPeriodLabel(parts)}</Text></View>;
-  const card = (children: React.ReactNode, dashed = false) => <View style={{ gap: 12, padding: 16, borderRadius: 16, borderWidth: 1, borderStyle: dashed ? 'dashed' : 'solid', borderColor: mixColor(ink, dashed ? 0.45 : 0.38, c.border), backgroundColor: c.surface, overflow: 'hidden' }}>
+  const card = (children: React.ReactNode, dashed = false) => <View style={{ gap: 12, padding: 16, borderRadius: 16, borderWidth: 1, borderStyle: dashed ? 'dashed' : 'solid', borderColor: mixColor(ink, dashed ? 0.45 : 0.38, c.border), backgroundColor: c.surface, overflow: 'hidden', ...theme.lift }}><CardSky aura={false} />
     <CssGradient css={dashed ? `radial-gradient(120% 160% at 0% 0%, ${mixColor(ink, 0.09)}, transparent 60%)` : `radial-gradient(130% 120% at 100% 0%, ${mixColor(ink, 0.08)}, transparent 58%)`} style={{ position: 'absolute', inset: 0 }} />{children}</View>;
   if (open) return card(<>
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><Mark icon="quill" tone={3} size="sm" /><View style={{ flex: 1, gap: 2 }}><Text style={{ fontFamily: fonts.editorial, fontSize: 17, color: c.text }}>{saved ? 'Your reflection' : 'A note to keep'}</Text>{context}</View></View>
@@ -211,7 +212,7 @@ export function ForecastReflection({ sign, period, date, timeZone, onOpenJournal
 export function SavedReflection({ entry, context, justSaved = false, onEdit, onOpen }: { entry: CosmicJournalEntry; context?: React.ReactNode; justSaved?: boolean; onEdit?: () => void; onOpen?: () => void }) {
   const { theme } = useTheme();
   const c = theme.c, ink = chart(theme, 3);
-  return <View style={{ gap: 12, padding: 16, borderRadius: 16, borderWidth: 1, borderColor: mixColor(ink, 0.38, c.border), backgroundColor: c.surface, overflow: 'hidden' }}>
+  return <View style={{ gap: 12, padding: 16, borderRadius: 16, borderWidth: 1, borderColor: mixColor(ink, 0.38, c.border), backgroundColor: c.surface, overflow: 'hidden', ...theme.lift }}><CardSky aura={false} />
     <CssGradient css={`radial-gradient(130% 120% at 100% 0%, ${mixColor(ink, 0.08)}, transparent 58%)`} style={{ position: 'absolute', inset: 0 }} />
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><Mark icon="quill" tone={3} size="sm" /><View style={{ flex: 1, gap: 2 }}><Text style={{ fontFamily: fonts.editorial, fontSize: 17, color: c.text }}>{justSaved ? 'Kept in your Cosmic Journal' : 'Your reflection'}</Text>{context}</View>
       {justSaved && <View accessibilityLiveRegion="polite" style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingVertical: 3, paddingHorizontal: 9, borderRadius: 999, backgroundColor: mixColor((c as unknown as Record<string, string>).success ?? c.secondary, 0.18) }}><Icon name="check" size={13} color={c.text} /><Text style={{ fontFamily: fonts.uiSemibold, fontSize: 11.5, color: c.text }}>Saved</Text></View>}</View>

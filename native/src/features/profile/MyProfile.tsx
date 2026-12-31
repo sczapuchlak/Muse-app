@@ -1,3 +1,4 @@
+import { CardSky } from '@native/components/CardSky';
 import React, { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { router } from 'expo-router';
@@ -73,7 +74,7 @@ function FirstShowcase() {
   const { theme } = useTheme(), c = theme.c;
   return <View style={{ alignItems: 'center', gap: 12, paddingVertical: 24, paddingHorizontal: 16, borderRadius: 20, borderWidth: 1, borderStyle: 'dashed', borderColor: c.border }}>
     <MuseStar size={26} /><Text accessibilityRole="header" center style={{ fontFamily: fonts.editorialTitle, fontSize: 22, color: c.text }}>Create your first Showcase</Text><Text center style={{ fontSize: 14.4, color: c.muted }}>“A little collection of things that make you, you.”</Text>
-    <View style={{ width: '100%', gap: 10 }}>{starterIdeas.map((idea) => <Pressable key={idea.id} accessibilityRole="link" onPress={() => go(`/profile/showcases/new?starter=${idea.id}`)} style={{ gap: 4, padding: 14, ...theme.lift, borderRadius: 16, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface }}>
+    <View style={{ width: '100%', gap: 10 }}>{starterIdeas.map((idea) => <Pressable key={idea.id} accessibilityRole="link" onPress={() => go(`/profile/showcases/new?starter=${idea.id}`)} style={{ gap: 4, padding: 14, ...theme.lift, borderRadius: 16, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface }}><CardSky radius={16} />
       <Icon name={idea.icon} size={20} prismatic /><Text style={{ fontFamily: fonts.uiSemibold, fontSize: 15, color: c.text }}>{idea.title}</Text><Text style={{ fontSize: 13.1, color: c.muted }}>{idea.line}</Text></Pressable>)}</View>
     <MuseButton primary label="Start from scratch" onPress={() => go('/profile/showcases/new')} />
   </View>;

@@ -1,3 +1,4 @@
+import { CardSky, CardSkyInside } from './CardSky';
 import React from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle, Pressable, useWindowDimensions } from 'react-native';
 import { Image } from 'expo-image';
@@ -77,7 +78,7 @@ type CardProps = {
 export function Card({ children, style, pad = layout.cardPad, edge = 'gradient', onPress, accessibilityLabel }: CardProps) {
   const { theme } = useTheme();
   const inner = (
-    <View style={{ backgroundColor: theme.c.surface, borderRadius: radius.lg - 1, padding: pad }}><FlatColors><CardColors><InCard.Provider value>{children}</InCard.Provider></CardColors></FlatColors></View>
+    <View style={{ backgroundColor: theme.c.surface, borderRadius: radius.lg - 1, padding: pad }}><CardSky radius={radius.lg - 1} /><FlatColors><CardColors><InCard.Provider value><CardSkyInside>{children}</CardSkyInside></InCard.Provider></CardColors></FlatColors></View>
   );
   const shell = edge === 'gradient' ? (
     <LinearGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={[{ borderRadius: radius.lg, padding: 1 }, theme.page ? theme.lift : shadow(theme.dark), style]}>

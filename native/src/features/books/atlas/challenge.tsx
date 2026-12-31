@@ -1,3 +1,4 @@
+import { CardSky } from '@native/components/CardSky';
 import React, { useState } from 'react';
 import { CoverImage } from '@native/components/CoverImage';
 import { Image, Pressable, View } from 'react-native';
@@ -54,7 +55,7 @@ export function ChallengeCard({ books, sessions, goals, today, onEditChallenge, 
   const [page, setPage] = useState(0);
   const pages = Math.max(1, Math.ceil(sorted.length / 3)), at = Math.min(page, pages - 1);
   return (
-    <View style={{ ...theme.lift, borderRadius: 22, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, overflow: 'hidden' }}>
+    <View style={{ ...theme.lift, borderRadius: 22, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, overflow: 'hidden' }}><CardSky />
       <View style={{ paddingVertical: 14, paddingHorizontal: 16, gap: 10 }}>
         <View style={{ gap: 8 }}>
           <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8 }}>

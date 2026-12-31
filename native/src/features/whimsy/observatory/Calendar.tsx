@@ -1,3 +1,4 @@
+import { CardSky } from '@native/components/CardSky';
 import React, { useEffect, useState } from 'react';
 import { MuseSegmented } from '@native/components/MuseSegmented';
 import { Pressable, ScrollView, View } from 'react-native';
@@ -64,7 +65,7 @@ export function CosmicCalendar({ today, timeZone, active, onOpen, onLibrary, onR
   const nowIso = new Date().toISOString(), selectedEvents = byDay.get(effectiveDate) ?? [], nextEvent = events.find((e) => e.instant >= nowIso) ?? events[0], featured = selectedEvents[0] ?? nextEvent, phases = events.filter(isLunar), nextPhase = phases.find((e) => e.instant >= nowIso);
   const first = `${month}-01`, start = weekDates(first)[0]!, last = new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 0)).getUTCDate(), offset = Math.round((Date.parse(first) - Date.parse(start)) / 86400000), cells = Math.ceil((last + offset) / 7) * 7;
   function move(n: number) { const d = new Date(`${month}-01T12:00:00Z`); d.setUTCMonth(d.getUTCMonth() + n); setMonth(d.toISOString().slice(0, 7)); setSelectedDate(''); }
-  const card = (children: React.ReactNode, glow?: string) => <View style={{ gap: 10, padding: 14, ...theme.lift, borderRadius: 20, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, overflow: 'hidden' }}>{glow ? <CssGradient css={glow} style={{ position: 'absolute', inset: 0 }} /> : null}{children}</View>;
+  const card = (children: React.ReactNode, glow?: string) => <View style={{ gap: 10, padding: 14, ...theme.lift, borderRadius: 20, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, overflow: 'hidden' }}><CardSky aura={false} />{glow ? <CssGradient css={glow} style={{ position: 'absolute', inset: 0 }} /> : null}{children}</View>;
   const seg = <MuseSegmented fill label="Calendar view" value={view} options={[{ id: 'month' as const, label: 'Month' }, { id: 'timeline' as const, label: 'Timeline' }]} onChange={setView} />;
   return <View style={{ gap: 14 }}>
     <PageHead gap={10}>

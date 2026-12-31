@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Pressable, ScrollView, Switch, View, useWindowDimensions } from 'react-native';
+import { Pressable, ScrollView, Switch, View } from 'react-native';
 import { router } from 'expo-router';
 import { saveJournal, savePreferences } from '@/lib/journal/persistence';
 import { weekStart, weekStats, addDays, streak } from '@/lib/journal/stats';
@@ -29,13 +29,13 @@ import { useActiveEntry } from './entryBridge';
 export const journalTabs = [{ id: 'today', label: 'Journal' }, { id: 'history', label: 'History' }, { id: 'insights', label: 'Insights' }] as const;
 export type JournalTab = (typeof journalTabs)[number]['id'];
 
-/** One of the journal's controls on the tabs' line (JournalToolbar on a phone: its icon alone). */
-function Tool({ label, onPress, primary, children }: { label: string; onPress: () => void; primary?: boolean; children: React.ReactNode }) {
-  const { theme } = useTheme(), narrow = useWindowDimensions().width < 375;
+/** One of the journal's controls, on the line under the tabs: its icon and name, or just + for a new entry. */
+function Tool({ label, name, onPress, primary, children }: { label: string; name?: string; onPress: () => void; primary?: boolean; children: React.ReactNode }) {
+  const { theme } = useTheme();
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} hitSlop={{ top: 4, bottom: 4, left: 1, right: 1 }} onPress={() => { tap(); onPress(); }}
-      style={({ pressed }) => ({ width: narrow ? 36 : 40, height: 40, borderRadius: 14, borderWidth: primary ? 0 : 1, borderColor: theme.c.border, backgroundColor: primary ? theme.c.primary : withAlpha(theme.c.surface, 0.9), alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}>
-      {children}
+    <Pressable accessibilityRole="button" accessibilityLabel={label} hitSlop={{ top: 4, bottom: 4 }} onPress={() => { tap(); onPress(); }}
+      style={({ pressed }) => ({ width: name ? undefined : 40, height: 40, flexShrink: name ? 1 : 0, borderRadius: 14, borderWidth: primary ? 0 : 1, borderColor: theme.c.border, backgroundColor: primary ? theme.c.primary : withAlpha(theme.c.surface, 0.9), flexDirection: 'row', gap: 7, paddingHorizontal: name ? 8 : 0, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}>
+      {children}{name ? <><Text variant="meta" numberOfLines={1} style={{ flexShrink: 1 }}>{name}</Text><Icon name="chevron" size={13} /></> : null}
     </Pressable>
   );
 }
@@ -63,11 +63,13 @@ export function JournalHeader({ state, tab, setTab, journalId, setJournalId,onNe
   }
   return (
     <View style={{ gap: 6 }}>
-      <ModuleNav ns="journal" value={tab} onChange={setTab} tabs={journalTabs.map((t) => ({ ...t, icon: t.id === 'today' ? 'quill' : t.id === 'history' ? 'openbook' : 'bars' }))} trailing={writing ? <View style={{ flexDirection: 'row', gap: 5 }}>
-        <Tool label={`Journal: ${journal?.name ?? '—'}`} onPress={() => setSheet('journal')}><IconTile name={journal?.icon ?? 'journal'} tone={mark(journal?.tone ?? 5)} size={26} /></Tool>
-        <Tool label={`Companion: ${companion?.name ?? 'None'}`} onPress={() => setSheet('companion')}><IconTile name={companion?.icon ?? 'sparkle'} tone={mark(companion?.tone ?? 6)} size={26} /></Tool>
+      <ModuleNav ns="journal" value={tab} onChange={setTab} tabs={journalTabs.map((t) => ({ ...t, icon: t.id === 'today' ? 'quill' : t.id === 'history' ? 'openbook' : 'bars' }))} />
+      {writing ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
+        <Tool name={journal?.name ?? 'Journal'} label={`Journal: ${journal?.name ?? '—'}`} onPress={() => setSheet('journal')}><IconTile name={journal?.icon ?? 'journal'} tone={mark(journal?.tone ?? 5)} size={26} /></Tool>
+        <Tool name={companion?.name ?? 'No companion'} label={`Companion: ${companion?.name ?? 'None'}`} onPress={() => setSheet('companion')}><IconTile name={companion?.icon ?? 'sparkle'} tone={mark(companion?.tone ?? 6)} size={26} /></Tool>
+        <View style={{ flex: 1 }} />
         <Tool primary label="New entry" onPress={() => onNew?onNew(journal?.id):router.push({ pathname: '/journal/[id]', params: { id: 'new', ...(journal ? { journal: journal.id } : {}) } })}><Icon name="plus" size={18} color={theme.c.onAccent} /></Tool>
-      </View> : undefined} />
+      </View> : null}
       {error ? <Text variant="meta" tone="urgency">{error}</Text> : null}
       {state ? <>
         <Sheet visible={sheet === 'journal'} title="Journal" onClose={() => setSheet(null)}>

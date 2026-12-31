@@ -4,6 +4,7 @@
  * Big numbers use the editorial face with the theme gradient; bars carry the cool gradient (accent-pop at the base,
  * accent-primary at the top); every chart sits in a framed plot area and has a visible key, since touch has no hover.
  */
+import { CardSky } from '@native/components/CardSky';
 import React from 'react';
 import {Pressable,View,type ViewStyle} from 'react-native';
 import {LinearGradient} from 'expo-linear-gradient';
@@ -167,7 +168,7 @@ export function YearStats({daily,booksFinished,workouts}:{daily:DailyGlance;book
  const {theme}=useTheme();
  const g=useGlanceColors(),c=g.c,tones=[c.chart1,c.chart2,c.chart4,c.chart3,c.chart5];
  const stats=[{emoji:'📔',value:String(daily.recordedDays),label:'days recorded'},{emoji:'✨',value:daily.rating.average===null?'—':daily.rating.average.toFixed(1),label:daily.rating.days?`avg Overall Day · ${plural(daily.rating.days,'day')}`:'avg Overall Day'},{emoji:'💭',value:String(daily.checkIns),label:'mood check-ins'},{emoji:'🏃',value:workouts===null?'—':String(workouts),label:'workouts'},{emoji:'📚',value:booksFinished===null?'—':String(booksFinished),label:'books finished'}];
- return <View accessibilityLabel="The year in numbers" style={{flexDirection:'row',flexWrap:'wrap',gap:12}}>{stats.map((s,i)=><View key={s.label} style={{flexBasis:i===4?'100%':'45%',flexGrow:1,flexDirection:'row',alignItems:'center',gap:12,paddingVertical:14,paddingHorizontal:14,...theme.lift, borderRadius:20,borderWidth:1,borderColor:c.border,backgroundColor:c.surface,overflow:'hidden'}}>
+ return <View accessibilityLabel="The year in numbers" style={{flexDirection:'row',flexWrap:'wrap',gap:12}}>{stats.map((s,i)=><View key={s.label} style={{flexBasis:i===4?'100%':'45%',flexGrow:1,flexDirection:'row',alignItems:'center',gap:12,paddingVertical:14,paddingHorizontal:14,...theme.lift, borderRadius:20,borderWidth:1,borderColor:c.border,backgroundColor:c.surface,overflow:'hidden'}}><CardSky />
   <LinearGradient pointerEvents="none" colors={[mixColor(tones[i]!,0.12),mixColor(tones[i]!,0)]} start={{x:0,y:0}} end={{x:0.6,y:0.6}} style={{position:'absolute',left:0,right:0,top:0,bottom:0}}/>
   <View style={{width:42,height:42,borderRadius:21,alignItems:'center',justifyContent:'center',backgroundColor:mixColor(c.chart1,0.18,c.surfaceSubtle),borderWidth:1,borderColor:mixColor(c.chart1,0.35)}}><Text style={{fontSize:rem(1.3),lineHeight:rem(1.3)*1.25}}>{s.emoji}</Text></View>
   <View style={{flex:1,minWidth:0}}><GradientText colors={g.grad} angle={135} fontFamily={fonts.editorialStat} fontSize={rem(2)} letterSpacing={-rem(2)*0.03} height={rem(2)*1.35} fullWidth>{s.value}</GradientText><Text style={{fontFamily:fonts.ui,fontSize:rem(0.76),lineHeight:rem(0.76)*1.35,color:c.muted}}>{s.label}</Text></View>

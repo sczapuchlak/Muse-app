@@ -1,3 +1,4 @@
+import { CardSky } from '@native/components/CardSky';
 import React, { useState } from 'react';
 import { CoverImage } from '@native/components/CoverImage';
 import { Image, Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
@@ -26,7 +27,7 @@ export function ChartPanel({ title, sub, right, note, width, children }: { title
   const c = theme.c;
   return (
     <LinearGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{ ...theme.lift, width, borderRadius: 18, padding: 1 }}>
-      <View style={{ flex: 1, borderRadius: 17, backgroundColor: c.surface, paddingVertical: 14, paddingHorizontal: 16, gap: 10 }}>
+      <View style={{ flex: 1, borderRadius: 17, backgroundColor: c.surface, paddingVertical: 14, paddingHorizontal: 16, gap: 10 }}><CardSky radius={17} />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9 }}>
           <AtlasMark title={title} />
           <View style={{ flex: 1, gap: 1 }}>

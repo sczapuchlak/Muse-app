@@ -1,3 +1,4 @@
+import { CardSky } from '@native/components/CardSky';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, TextInput, View, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -123,7 +124,7 @@ function Glass({ children, radius = 22, pad = 16, padH, washes, glow, style }: {
   return (
     <LinearGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end}
       style={{ ...theme.lift, borderRadius: radius, padding: 1, ...(glow ? { shadowColor: glow, shadowOpacity: 0.55, shadowRadius: 16, shadowOffset: { width: 0, height: 14 } } : null) }}>
-      <View style={[{ gap: 12, paddingVertical: pad, paddingHorizontal: padH ?? pad, borderRadius: radius - 1, backgroundColor: c.surface, overflow: 'hidden' }, style]}>
+      <View style={[{ gap: 12, paddingVertical: pad, paddingHorizontal: padH ?? pad, borderRadius: radius - 1, backgroundColor: c.surface, overflow: 'hidden' }, style]}><CardSky />
         {washes ? <Washes layers={washes} /> : null}
         <FlatColors>{children}</FlatColors>
       </View>
@@ -341,7 +342,7 @@ export function ReadingPlan({ records, today, onAtlas }: { records: WhimsyRecord
 
   const sideW = Math.round((win.width - 24) * 0.72);
   const sideHead = (emoji: string, t: string, chevron = true) => <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}><Text>{emoji}</Text><Text style={{ flex: 1, fontFamily: fonts.editorialItalic, fontSize: rem(1.02), color: c.text }}>{t}</Text>{chevron ? <View style={{ transform: [{ rotate: '-90deg' }] }}><Icon name="chevron" size={14} color={c.muted} /></View> : null}</View>;
-  const sideCard = (key: string, children: React.ReactNode, onPress?: () => void) => <Pressable key={key} accessibilityRole={onPress ? 'button' : undefined} disabled={!onPress} onPress={onPress} style={{ width: sideW, gap: 7, paddingVertical: 12, paddingHorizontal: 14, ...theme.lift, borderRadius: 18, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface }}>{children}</Pressable>;
+  const sideCard = (key: string, children: React.ReactNode, onPress?: () => void) => <Pressable key={key} accessibilityRole={onPress ? 'button' : undefined} disabled={!onPress} onPress={onPress} style={{ width: sideW, gap: 7, paddingVertical: 12, paddingHorizontal: 14, ...theme.lift, borderRadius: 18, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface }}><CardSky radius={18} />{children}</Pressable>;
   const PER = 12, pages = Math.max(1, Math.ceil(yearReads.length / PER)), at = Math.min(readsPage, pages - 1);
   const coverW = Math.floor((sideW - 28 - 18) / 4);
 

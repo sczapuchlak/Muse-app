@@ -126,20 +126,21 @@ function mix(a: string, p: number, b: string) {
 }
 /** Dark cards. Astral is a dark page with cream cards, so its containers follow the light rules. */
 const night = (theme: MuseTheme) => theme.dark && theme.id !== 'astral';
-/** Web --sheet-ground: the one container colour. Soft charcoal in the dark themes, the light sheet in the others (Astral's is its cream). */
-export const sheetGround = (theme: MuseTheme) => night(theme) ? mix(theme.c.background, 0.35, '#1d1d25') : over(theme.c.surface, theme.id === 'astral' ? '#f6efe2' : theme.c.background);
+/** Web --sheet-ground: the one container colour. Soft charcoal in the dark themes (a step lighter than the web's: on an iPhone screen a
+ * black shadow disappears into anything darker), the light sheet in the others (Astral's is its cream). */
+export const sheetGround = (theme: MuseTheme) => night(theme) ? mix(theme.c.background, 0.35, '#25252f') : over(theme.c.surface, theme.id === 'astral' ? '#f6efe2' : theme.c.background);
 const solidEdge = (color: string): MuseTheme['border'] => ({ colors: [color, color], locations: [0, 1], start: { x: 0, y: 0 }, end: { x: 1, y: 1 } });
 /**
- * The theme as cards on the page's container see it (every section but Journal, web MuseCanvas.css "Plain cards"): a card is one quiet
- * colour, a step lighter than the container in the dark, with a plain line for an edge and a dark shadow under it. The theme's own
+ * The theme as cards on the page's container see it (every section but Journal, web MuseCanvas.css "Plain cards"): a card is the
+ * Daily Edit's (its colour, with components/CardSky over it), with a plain line for an edge and a dark shadow under it. The theme's own
  * gradient edge stays on `page`.
  */
 function plainTheme(t: MuseTheme): MuseTheme {
   if (t.page) return t;
   const base: MuseTheme = t.sky ? { ...t, sky: undefined } : t, dark = night(t), rim = alpha(t.c.text, dark ? 0.13 : 0.15);
   return { ...base, page: base, border: solidEdge(rim),
-    lift: { boxShadow: dark ? '0px 3px 7px #000, 0px 14px 22px -2px #000' : `0px 1px 3px ${alpha(t.c.text, 0.09)}, 0px 10px 20px -8px ${alpha(t.c.text, 0.26)}` },
-    c: { ...base.c, border: rim, ...(dark ? { surface: mix(t.c.text, 0.045, mix(t.c.background, 0.35, '#20202a')) } : {}) } };
+    lift: { boxShadow: dark ? '0px 0px 0px 1px rgba(0,0,0,0.55), 0px 4px 9px #000, 0px 14px 26px 2px #000' : `0px 1px 3px ${alpha(t.c.text, 0.09)}, 0px 10px 20px -8px ${alpha(t.c.text, 0.26)}` },
+    c: { ...base.c, border: rim, ...(dark ? { surface: sheetGround(t) } : {}) } };
 }
 /** For a screen that draws its own cards into `<Screen canvas>`: its hooks run outside the container, so it asks for the container's theme. */
 export function useSheetTheme() { const { theme } = useContext(ThemeContext); return useMemo(() => plainTheme(theme), [theme]); }
@@ -154,7 +155,7 @@ export function InnerColors({ children }: { children: React.ReactNode }) {
   const outer = useContext(ThemeContext);
   const value = useMemo<Ctx>(() => {
     const t = outer.theme; if (!t.page) return outer;
-    return { ...outer, theme: { ...t, lift: { boxShadow: night(t) ? '0px 2px 5px rgba(0,0,0,0.75), 0px 8px 14px -3px rgba(0,0,0,0.7)' : `0px 1px 3px ${alpha(t.c.text, 0.09)}, 0px 7px 14px -8px ${alpha(t.c.text, 0.26)}` }, c: { ...t.c, ...(night(t) ? { surface: mix(t.c.text, 0.05, t.c.surface) } : {}) } } };
+    return { ...outer, theme: { ...t, lift: { boxShadow: night(t) ? '0px 2px 6px rgba(0,0,0,0.9), 0px 9px 16px -1px rgba(0,0,0,0.85)' : `0px 1px 3px ${alpha(t.c.text, 0.09)}, 0px 7px 14px -8px ${alpha(t.c.text, 0.26)}` }, c: { ...t.c, ...(night(t) ? { surface: mix(t.c.text, 0.05, t.c.surface) } : {}) } } };
   }, [outer]);
   return value === outer ? <>{children}</> : <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }

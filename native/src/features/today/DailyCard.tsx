@@ -1,8 +1,8 @@
-import { useInSheet } from '@native/components/MuseSheet';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import Svg, { Circle, Defs, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Path } from 'react-native-svg';
+import { CardSky, CardSkyInside } from '@native/components/CardSky';
 import { Text } from '@native/components/Text';
 import { IconTile } from '@native/components/Icon';
 import { tap } from '@native/components/Controls';
@@ -27,46 +27,18 @@ export const CARD_PAD = 12;
  * (sky.css), fading toward the bottom. `tone` is the heading's tone; cards without a marked heading pass none.
  */
 export function DailyCard({ tone, children, style, sky = true,fill=false }: { tone?: MuseTone; children: React.ReactNode; style?: StyleProp<ViewStyle>; sky?: boolean;fill?:boolean }) {
-  const { theme } = useTheme(), inside = useInSheet(); // Stars belong to the page's container; a card inside it is plain.
+  const { theme } = useTheme();
   const c = theme.c;
-  const [size, setSize] = useState({ w: 0, h: 0 });
-  const aura = tone && !theme.page ? chartOf(theme, tone) : undefined; // On a container a card is plain: no washes, a dark shadow.
-  const id = React.useId().replace(/:/g, '');
+  const aura = tone ? chartOf(theme, tone) : undefined;
   return (
     <LinearGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end}
       style={[{flex:fill?1:undefined, borderRadius: webRadius.card, padding: 1, ...(theme.page ? theme.lift : { shadowColor: theme.dark ? '#000' : '#4d4482', shadowOpacity: theme.dark ? 0.28 : 0.06, shadowRadius: 12, shadowOffset: { width: 0, height: 5 } }) }, style]}>
-      <View onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
-        style={{flex:fill?1:undefined, borderRadius: webRadius.card - 1, backgroundColor: c.surface, overflow: 'hidden', paddingHorizontal: CARD_PAD, paddingVertical: 14 }}>
-        {size.w > 0 ? (
-          <Svg pointerEvents="none" width={size.w} height={size.h} style={{ position: 'absolute', left: 0, top: 0 }}>
-            {aura ? (
-              <Defs>
-                <RadialGradient id={`a${id}`} cx="100%" cy="0%" rx="90%" ry="70%" fx="100%" fy="0%"><Stop offset="0" stopColor={aura} stopOpacity={0.13} /><Stop offset="0.62" stopColor={aura} stopOpacity={0} /></RadialGradient>
-                <RadialGradient id={`b${id}`} cx="0%" cy="0%" rx="60%" ry="50%" fx="0%" fy="0%"><Stop offset="0" stopColor={aura} stopOpacity={0.07} /><Stop offset="0.7" stopColor={aura} stopOpacity={0} /></RadialGradient>
-              </Defs>
-            ) : null}
-            {aura ? <><Rect width={size.w} height={size.h} fill={`url(#a${id})`} /><Rect width={size.w} height={size.h} fill={`url(#b${id})`} /></> : null}
-            {sky && !inside ? <SkyField w={size.w} h={size.h} ink={aura ?? c.secondary} text={c.text} /> : null}
-          </Svg>
-        ) : null}
-        <FlatColors><CardColors><InCard.Provider value>{children}</InCard.Provider></CardColors></FlatColors>
+      <View style={{flex:fill?1:undefined, borderRadius: webRadius.card - 1, backgroundColor: c.surface, overflow: 'hidden', paddingHorizontal: CARD_PAD, paddingVertical: 14 }}>
+        <CardSky color={aura} aura={!!aura} stars={sky} />
+        <FlatColors><CardColors><InCard.Provider value><CardSkyInside>{children}</CardSkyInside></InCard.Provider></CardColors></FlatColors>
       </View>
     </LinearGradient>
   );
-}
-
-/** sky.css starfield: eleven points in a 340×250 tile, repeated, at .85 and masked 100% → 60% (40%) → 22% downward. */
-const SKY: [number, number, number, 'ink' | 'gold' | 'fg', number][] = [[0.72, 0.16, 2.2, 'ink', 0.6], [0.16, 0.26, 1.8, 'gold', 1], [0.07, 0.14, 1.2, 'fg', 0.75], [0.22, 0.06, 1, 'fg', 0.55], [0.46, 0.1, 1.6, 'ink', 0.8], [0.63, 0.22, 1, 'fg', 0.55], [0.81, 0.08, 1.4, 'gold', 1], [0.93, 0.3, 1, 'fg', 0.6], [0.34, 0.34, 1.2, 'ink', 0.7], [0.88, 0.62, 1, 'fg', 0.45], [0.12, 0.78, 1, 'fg', 0.4]];
-export function SkyField({ w, h, ink, text }: { w: number; h: number; ink: string; text: string }) {
-  const mask = (y: number) => { const t = y / h; return t <= 0.4 ? 1 - (t / 0.4) * 0.4 : 0.6 - ((t - 0.4) / 0.6) * 0.38; };
-  const dots: React.ReactNode[] = [];
-  for (let ty = 0; ty < h; ty += 250) for (let tx = 0; tx < w; tx += 340) SKY.forEach(([x, y, r, kind, a], i) => {
-    const cx = tx + x * 340, cy = ty + y * 250;
-    if (cx > w || cy > h) return;
-    const fill = kind === 'gold' ? '#ffe39a' : kind === 'ink' ? ink : text;
-    dots.push(<Circle key={`${tx}-${ty}-${i}`} cx={cx} cy={cy} r={r / 2} fill={fill} opacity={0.85 * a * mask(cy)} />);
-  });
-  return <>{dots}</>;
 }
 
 /** sky.css twinkling title star: a 12px four-point star after each card title, pulsing 3.6s (opacity 1→.35, scale 1→.6). */

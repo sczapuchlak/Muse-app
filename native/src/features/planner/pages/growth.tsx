@@ -1,3 +1,4 @@
+import { CardSky } from '@native/components/CardSky';
 import { useInSheet } from '@native/components/MuseSheet';
 import React, { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { Pressable, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
@@ -34,7 +35,7 @@ export function useGrowthInks() { const { theme } = useTheme(), inside = useInSh
 export function EdgeCard({ children, ground, edge, radius = 24, pad = 15, gap = 12, style }: { children: React.ReactNode; ground?: string; edge?: string; radius?: number; pad?: number; gap?: number; style?: StyleProp<ViewStyle> }) {
   const g = useGrowthInks(), { theme } = useTheme();
   return <View style={[{ ...theme.lift, borderRadius: radius, padding: 1.5, overflow: 'hidden' }, style]}><CssGradient css={edge ?? g.edge} style={{ position: 'absolute', inset: 0 }} />
-    <View style={{ flexGrow: 1, gap, padding: pad, borderRadius: radius - 1.5, overflow: 'hidden', backgroundColor: ground ?? g.ground }}>{children}</View></View>;
+    <View style={{ flexGrow: 1, gap, padding: pad, borderRadius: radius - 1.5, overflow: 'hidden', backgroundColor: ground ?? g.ground }}>{ground ? null : <CardSky />}{children}</View></View>;
 }
 export function GrowthHeading({ children, star = true, size = 20 }: { children: string; star?: boolean; size?: number }) {
   const { theme } = useTheme();

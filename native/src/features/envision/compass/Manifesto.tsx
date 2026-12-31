@@ -1,3 +1,4 @@
+import { CardSky } from '@native/components/CardSky';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ItalicPlaceholderInput } from '@native/components/ItalicPlaceholderInput';
 import { View, useWindowDimensions } from 'react-native';
@@ -59,7 +60,7 @@ export function Manifesto() {
   const wide = width >= 700;
   return (
     <View style={{ gap: 14 }}>
-<LinearGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{ ...theme.lift, borderRadius: 22, padding: 1 }}><View style={{ borderRadius: 21, overflow: 'hidden', backgroundColor: theme.c.surface }}>
+<LinearGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{ ...theme.lift, borderRadius: 22, padding: 1 }}><View style={{ borderRadius: 21, overflow: 'hidden', backgroundColor: theme.c.surface }}><CardSky />
         <Wash css={`radial-gradient(60% 90% at 85% 40%, ${mixColor(GOLD, 0.14)}, transparent 65%), radial-gradient(50% 80% at 0% 100%, ${mixColor(tone(7), 0.12)}, transparent 65%)`} style={{ padding: 17 }}>
           <View style={{ flexDirection: wide ? 'row' : 'column', gap: 16, alignItems: 'center' }}>
             <View style={{ flex: wide ? 1.15 : undefined, alignSelf: 'stretch', gap: 10 }}>
@@ -86,7 +87,7 @@ export function Manifesto() {
         {viewing ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, paddingVertical: 8, paddingHorizontal: 12, borderRadius: 12, backgroundColor: theme.c.surfaceSubtle }}>
           <Text style={{ fontSize: 13.5, color: theme.c.text }}>A kept version from {shortDate(viewing.savedAt)}{viewing.note ? `: “${viewing.note}”` : ''}.</Text><TextLink label="Back to today’s" onPress={() => setViewing(null)} />
         </View> : null}
-        <LinearGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{ ...theme.lift, borderRadius: 22, padding: 1 }}><View style={{ borderRadius: 21, padding: 13, backgroundColor: theme.c.surface }}><Page title={viewing ? viewing.title : m.title} blocks={viewing ? viewing.blocks : m.blocks} sealed={viewing ? viewing.savedAt : m.updatedAt} kept={!!viewing} /></View></LinearGradient>
+        <LinearGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{ ...theme.lift, borderRadius: 22, padding: 1 }}><View style={{ borderRadius: 21, padding: 13, backgroundColor: theme.c.surface }}><CardSky radius={21} /><Page title={viewing ? viewing.title : m.title} blocks={viewing ? viewing.blocks : m.blocks} sealed={viewing ? viewing.savedAt : m.updatedAt} kept={!!viewing} /></View></LinearGradient>
       </> : null}
       {s.manifestoVersions.length ? <Versions viewing={viewing} onView={setViewing} /> : null}
     </View>

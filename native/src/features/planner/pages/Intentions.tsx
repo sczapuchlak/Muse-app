@@ -1,3 +1,4 @@
+import { CardSky } from '@native/components/CardSky';
 import { isHidden } from '@/lib/module-visibility';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, View, useWindowDimensions } from 'react-native';
@@ -175,7 +176,7 @@ function Chapter({ page, range, tense, status, change, saveNow, onClear }: { pag
       <Text style={{ flex: 1, fontFamily: fonts.uiSemibold, fontSize: 14.5, color: sky.text }}>{intentionTitle(range)}{tense === 'future' ? ' · Planned ahead' : ''}</Text>
       {editing && !arranging ? <Pill label="Change layout" onPress={() => setLayouts(!layouts)} /> : null}
     </View>
-    {layouts ? <View style={{ gap: 8, padding: 12, ...theme.lift, borderRadius: 18, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface }}><Text style={{ fontSize: 13.5, lineHeight: 19, color: c.text }}><Text style={{ fontFamily: fonts.uiBold }}>Change the layout</Text> Everything you’ve written comes with you; empty sections are replaced.</Text><LayoutList layouts={intentionLayouts} onPick={(id) => { setSections((list) => switchIntentionLayout(list, id as IntentionLayoutId, uid).sections, 0); setLayouts(false); }} /></View> : null}
+    {layouts ? <View style={{ gap: 8, padding: 12, ...theme.lift, borderRadius: 18, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface }}><CardSky radius={18} /><Text style={{ fontSize: 13.5, lineHeight: 19, color: c.text }}><Text style={{ fontFamily: fonts.uiBold }}>Change the layout</Text> Everything you’ve written comes with you; empty sections are replaced.</Text><LayoutList layouts={intentionLayouts} onPick={(id) => { setSections((list) => switchIntentionLayout(list, id as IntentionLayoutId, uid).sections, 0); setLayouts(false); }} /></View> : null}
     <Grid cols={cols} items={visible} span={span} render={(s, i) => <SectionFrame key={s.id} section={s} index={i} period={range.period} arranging={arranging} first={i === 0} last={i === visible.length - 1}
       onTitle={(title) => update(s.id, (x) => ({ ...x, title }))}
       onCollapse={() => update(s.id, (x) => ({ ...x, collapsed: !x.collapsed }), 0)}
