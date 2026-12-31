@@ -4,7 +4,7 @@ import { withAlpha } from '@native/theme/ink';
 import { Pressable, TextInput, View } from 'react-native';
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { Text } from '@native/components/Text';
-import { Icon } from '@native/components/Icon';
+import { type IconName, Icon } from '@native/components/Icon';
 import { tap } from '@native/components/Controls';
 import { mixColor } from '@native/components/MusePrimitives';
 import { useTheme } from '@native/theme/ThemeProvider';
@@ -42,7 +42,7 @@ export function MindspaceArchive({ kicker, title, wash, children }: { kicker: st
 }
 
 /** `.muse-board-search` / `.muse-lists-toolbar`: the search pill with the primary + beside it (42×42). */
-export function SearchPlus({ value, onChangeText, placeholder, label, plusLabel, onPlus, plusOn, pill }: { value: string; onChangeText: (t: string) => void; placeholder: string; label: string; plusLabel: string; onPlus: () => void; plusOn?: boolean; /** Spaces: the round search pill (Sticky Board's is 14-cornered) */ pill?: boolean }) {
+export function SearchPlus({ value, onChangeText, placeholder, label, plusLabel, onPlus, plusOn, pill, beside }: { /** A second, quieter action before the + (Spaces: New folder). */ beside?: { icon: IconName; label: string; onPress: () => void }; value: string; onChangeText: (t: string) => void; placeholder: string; label: string; plusLabel: string; onPlus: () => void; plusOn?: boolean; /** Spaces: the round search pill (Sticky Board's is 14-cornered) */ pill?: boolean }) {
   const { theme } = useTheme();
   const c = theme.c;
   const size = pill ? 44 : 42;
@@ -53,6 +53,7 @@ export function SearchPlus({ value, onChangeText, placeholder, label, plusLabel,
         <TextInput accessibilityLabel={label} value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor={c.muted} clearButtonMode="while-editing" returnKeyType="search"
           style={{ flex: 1, height: 40, fontFamily: fonts.ui, fontSize: 14, color: c.text, outlineStyle: 'none' } as object} />
       </View>
+      {beside ? <Pressable accessibilityRole="button" accessibilityLabel={beside.label} onPress={() => { tap(); beside.onPress(); }} style={({ pressed }) => ({ width: size, height: size, borderRadius: 10, borderWidth: 1, borderColor: c.border, alignItems: 'center', justifyContent: 'center', backgroundColor: withAlpha(c.surface, 0.9), opacity: pressed ? 0.8 : 1 })}><Icon name={beside.icon} size={18} color={c.text} /></Pressable> : null}
       <Pressable accessibilityRole="button" accessibilityLabel={plusLabel} accessibilityState={plusOn === undefined ? undefined : { expanded: plusOn }} onPress={() => { tap(); onPlus(); }}
         style={({ pressed }) => ({ width: size, height: size, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: c.action, opacity: pressed ? 0.8 : 1 })}>
         <Icon name={plusOn ? 'close' : 'plus'} size={17} color={c.onAccent} />

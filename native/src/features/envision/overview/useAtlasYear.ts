@@ -14,11 +14,12 @@ import { useBooks } from '@native/features/books/shared';
 import { useRitualView } from '@native/features/rituals/useRitualView';
 import { useSpaces } from '@native/features/mindspace/spacesStore';
 import { intentionStore, reviewStore, sampleRatings } from '@native/features/planner/pages/records';
+import { previewAtlas } from '../atlas/preview-data';
 import { reloadAtlas, useAtlas } from '../atlas/store';
 import { useBucketEntries } from '../BucketList';
 
 type Loaded = { key: string; pages: IntentionPage[]; reviews: Review[]; ratings: RatingRow[] };
-export const ratingsFor = (year: number) => (PREVIEW ? Promise.resolve(sampleRatings(year)) : readRatingsForYear(supabase(), year));
+export const ratingsFor = (year: number) => (PREVIEW ? Promise.resolve(sampleRatings(year).map((r) => ({ ...r, areaId: previewAtlas().areas[Number(r.areaId.replace('area', ''))]?.id ?? r.areaId }))) : readRatingsForYear(supabase(), year));
 
 /** Everything Overview and Your Story read for one year, from the sections that own it (web: useAtlasYear.ts). Nothing here writes. */
 export function useAtlasYear(year: number, today: string) {

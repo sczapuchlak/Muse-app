@@ -1,11 +1,14 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { useColorScheme } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { defaultDarkTheme, defaultTheme, shownThemes } from '@/lib/themes';
 import { generatedThemes, type ThemeColors } from './themes.generated';
 import { linearSpec } from '@native/components/CssGradient';
 
 export type ThemeId = keyof typeof generatedThemes;
 export type MuseTheme = { /** Astral only: the page's own light inks for text sitting directly on the night sky (SkyColors). */ sky?: MuseTheme; id: ThemeId; name: string; subtitle: string; preview: string; dark: boolean; c: ThemeColors; cardBorder: readonly string[]; atmosphere: (typeof generatedThemes)[ThemeId]['atmosphere']; border: NonNullable<ReturnType<typeof linearSpec>>; selected: ReturnType<typeof linearSpec>; navigation: ReturnType<typeof linearSpec> };
-export const themeList: MuseTheme[] = Object.values(generatedThemes).map(toTheme);
+/** The themes to choose from, in the web's order. Hidden ones aren't offered, but anyone wearing one keeps it. */
+export const themeList: MuseTheme[] = shownThemes.map((t) => toTheme(generatedThemes[t.id as ThemeId]));
 /**
  * Astral (Midnight Ballerina): every card, panel, sheet, field and bar is a light cream surface (surfaces.css #12), so
  * its default inks are the card inks and only text set directly on the night sky asks for the page's light inks
@@ -25,13 +28,14 @@ function baseTheme(t: (typeof generatedThemes)[ThemeId]): MuseTheme {
 }
 /** Same storage key as Muse Web's localStorage ("muse.theme"); the choice is per device on both. */
 export const THEME_KEY = 'muse.theme';
-const DEFAULT: ThemeId = 'iridescent';
+/** For anyone who hasn't chosen: the device's own light or dark (web lib/theme-preference.ts). Never saved. */
+const deviceTheme = (scheme: string | null | undefined): ThemeId => (scheme === 'dark' ? defaultDarkTheme.id : defaultTheme.id) as ThemeId;
 
 type Ctx = { theme: MuseTheme; setTheme: (id: ThemeId) => void; ready: boolean; /** this device has a saved theme */ saved?: boolean };
-const ThemeContext = createContext<Ctx>({ theme: toTheme(generatedThemes[DEFAULT]), setTheme: () => {}, ready: false });
+const ThemeContext = createContext<Ctx>({ theme: toTheme(generatedThemes[deviceTheme(null)]), setTheme: () => {}, ready: false });
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [id, setId] = useState<ThemeId>(DEFAULT);
+  const [chosen, setId] = useState<ThemeId | null>(null), device = deviceTheme(useColorScheme()), id = chosen ?? device;
   const [ready, setReady] = useState(false);
   const [saved, setSaved] = useState(false);
   useEffect(() => {

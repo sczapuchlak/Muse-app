@@ -4,6 +4,7 @@ import { ModuleNav } from '@native/components/ModuleNav';
 import { Screen } from '@native/components/Screen';
 import { useSelectedDate, useToday } from '@native/data/hooks';
 import { atlasPages, envisionTabs, envisionView, isAtlasPage, visibleEnvisionTabs, type EnvisionTab } from '@/lib/envision';
+import { yearTitle } from '@/lib/life-atlas/insights';
 import { Intentions } from '@native/features/planner/pages/Intentions';
 import { Reflections } from '@native/features/planner/pages/Reflections';
 import { BucketList } from './BucketList';
@@ -20,7 +21,7 @@ import { parseEnvisionHref, placeName, remember, type EnvisionPlace } from './tr
 type Tab = EnvisionTab;
 const icons: Record<string, string> = { overview: 'star', aspirations: 'constellation', 'vision-boards': 'palette', bucket: 'map', 'inner-compass': 'compass' };
 const validDay = (d?: string): d is string => !!d && /^\d{4}-\d{2}-\d{2}$/.test(d);
-const cleared = { realm: '', space: '', d: '', chapter: '', experience: '', collection: '', area: '', board: '', open: '', year: '', period: '', date: '', entry: '' };
+const cleared = { realm: '', space: '', d: '', chapter: '', experience: '', collection: '', area: '', board: '', open: '', year: '', period: '', date: '', entry: '', spot: '' };
 
 /**
  * Life Atlas (components/envision/Envision.tsx; "Envision" until Dec 30, 2026, its address stays): Overview, Level 10
@@ -29,7 +30,7 @@ const cleared = { realm: '', space: '', d: '', chapter: '', experience: '', coll
  * is hidden, not removed: a link still opens it. Every write goes through the web's revision-checked persistence.
  */
 export function EnvisionScreen() {
-  const params = useLocalSearchParams<{ view?: string; realm?: string; space?: string; d?: string; chapter?: string; experience?: string; collection?: string; area?: string; board?: string; period?: string; date?: string; open?: string; year?: string; entry?: string }>();
+  const params = useLocalSearchParams<{ view?: string; realm?: string; space?: string; d?: string; chapter?: string; experience?: string; collection?: string; area?: string; board?: string; period?: string; date?: string; open?: string; year?: string; entry?: string; spot?: string }>();
   const [tab, setTab] = useState<Tab>(() => envisionView(params.view, params.open || params.area));
   const sel = useSelectedDate(), today = useToday(), { width } = useWindowDimensions();
   // Links to a period arrive as ?view=…&period=…&date=….
@@ -71,12 +72,12 @@ export function EnvisionScreen() {
   useEffect(() => { if (!params.area) scroll.current?.scrollTo({ y: 0, animated: false }); }, [tab, entry]); // eslint-disable-line react-hooks/exhaustive-deps
   const backTo = entry && openedHere ? page?.label ?? 'Life Atlas' : last ? placeName(last) : page ? 'Life Atlas' : null;
   return (
-    <Screen compactMantra={width >= 375} title={page?.label ?? 'Life Atlas'} scrollViewRef={scroll} back onBack={back} backLabel={backTo ? `Back to ${backTo}` : 'Back'} canvas nav={page ? undefined : <ModuleNav ns="envision" value={tab} onChange={(t) => goTo(t as Tab)} tabs={tabs.map((t) => ({ id: t.id, label: t.label, icon: icons[t.id]! }))} />}>
+    <Screen compactMantra={width >= 375} title={tab === 'story' ? yearTitle(Number(sel.date.slice(0, 4)), today) : page?.label ?? 'Life Atlas'} scrollViewRef={scroll} back onBack={back} backLabel={backTo ? `Back to ${backTo}` : 'Back'} canvas nav={page ? undefined : <ModuleNav ns="envision" value={tab} onChange={(t) => goTo(t as Tab)} tabs={tabs.map((t) => ({ id: t.id, label: t.label, icon: icons[t.id]! }))} />}>
       {tab === 'overview' ? <Overview key={insights === null ? 'overview' : 'insights'} today={today} year={year} onYear={(y) => router.setParams({ view: 'overview', year: String(y) })} initialInsights={insights} />
         : tab === 'aspirations' ? <LifeAtlas today={today} openInsights={insights} openAspiration={params.open || undefined} openYear={asked || undefined} focusAreaId={params.area || undefined} onFocusArea={y=>scroll.current?.scrollTo({y:Math.max(0,y-8),animated:false})} onOpenStory={(kind, id) => goTo('inner-compass', { realm: kind === 'chapter' ? 'chapters' : 'experiences', chapter: kind === 'chapter' && id ? id : '', experience: kind === 'experience' && id ? id : '' })} />
         : tab === 'vision-boards' ? <VisionBoards today={today} openId={params.board || null} onOpen={(id) => router.setParams({ view: 'vision-boards', board: id ?? '' })} />
         : tab === 'bucket' ? <BucketList today={today} />
-        : tab === 'story' ? <Story {...dated} />
+        : tab === 'story' ? <Story {...dated} spot={params.spot || null} onSpot={(y) => scroll.current?.scrollTo({ y: Math.max(0, y - 4), animated: true })} />
         : tab === 'intentions' ? <Intentions {...dated} entry={entry} onEntry={onEntry} />
         : tab === 'reflections' ? <Reflections {...dated} entry={entry} onEntry={onEntry} />
         : <InnerCompass key={`${params.realm ?? ''}|${params.chapter ?? ''}|${params.experience ?? ''}|${params.collection ?? ''}|${params.d ?? ''}`} today={today} initial={{ realm: params.realm, space: params.space, d: params.d }}

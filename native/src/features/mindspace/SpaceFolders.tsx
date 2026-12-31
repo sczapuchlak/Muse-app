@@ -25,22 +25,17 @@ export function FolderTile({folder:f,count:n,onOpen}:{folder:SpaceFolder;count:n
   <View style={{flex:1,minWidth:0,gap:1}}><Text numberOfLines={2} style={{fontFamily:fonts.uiSemibold,fontSize:14.6,lineHeight:18.2,color:c.cardInk}}>{f.title}</Text><Text numberOfLines={1} style={{fontFamily:fonts.ui,fontSize:12.6,lineHeight:16.6,color:c.cardMuted}}>{n?plural(n):'Empty'}</Text></View>
  </Pressable>;
 }
-/** Beside the folders: make another. */
-export function NewFolder(){
- const {theme:{c}}=useTheme(),[naming,setNaming]=useState<string|null>(null),make=()=>{const t=naming?.trim();setNaming(null);if(t)void createFolder(t);};
- return <View style={{flex:1,minHeight:66,justifyContent:'center',borderRadius:18,borderWidth:1,borderStyle:'dashed',borderColor:mixColor(c.primary,.55,c.border),backgroundColor:mixColor(c.primary,.05,c.surface)}}>
-  {naming===null?<Pressable accessibilityRole="button" accessibilityLabel="New folder" onPress={()=>{tap();setNaming('');}} style={{flex:1,minHeight:44,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:7}}><Icon name="plus" size={14} color={c.cardInk}/><Text style={{fontFamily:fonts.uiSemibold,fontSize:14,color:c.cardInk}}>New folder</Text></Pressable>
-   :<TextInput autoFocus accessibilityLabel="New folder name" value={naming} maxLength={80} placeholder="Folder name" placeholderTextColor={c.muted} returnKeyType="done" onChangeText={setNaming} onSubmitEditing={make} onBlur={make} style={{margin:8,minHeight:44,paddingHorizontal:10,borderRadius:10,borderWidth:1,borderColor:c.selectedBorder,backgroundColor:c.surfaceControl,fontFamily:fonts.ui,fontSize:16,color:c.text}}/>}
- </View>;
+/** Up by the filters: a folder is a different thing from a space, so it never shares New space's tile. */
+export function NewFolderSheet({visible,onClose}:{visible:boolean;onClose:()=>void}){
+ const {theme:{c}}=useTheme(),{busy}=useSpaces(),[name,setName]=useState(''),make=async()=>{const t=name.trim();if(!t)return;await createFolder(t);setName('');onClose();};
+ return <Sheet popover visible={visible} title="New folder" onClose={onClose}><View style={{gap:12}}>
+  <TextInput autoFocus accessibilityLabel="New folder name" value={name} maxLength={80} placeholder="Folder name" placeholderTextColor={c.muted} returnKeyType="done" onChangeText={setName} onSubmitEditing={()=>void make()} style={{minHeight:46,paddingHorizontal:12,borderRadius:12,borderWidth:1,borderColor:c.selectedBorder,backgroundColor:c.surfaceControl,fontFamily:fonts.ui,fontSize:16,color:c.text}}/>
+  <MuseButton primary label="Create folder" disabled={busy||!name.trim()} onPress={()=>void make()}/></View></Sheet>;
 }
-/** The last tile: a new space, and (in the library) a new folder. */
-export function NewTile({folders,view,onNew}:{folders:boolean;view:PageView;onNew:()=>void}){
- const {theme:{c}}=useTheme(),[naming,setNaming]=useState<string|null>(null),list=view==='list',make=()=>{const t=naming?.trim();setNaming(null);if(t)void createFolder(t);};
- return <View style={{flex:1,flexDirection:list?'row':'column',alignItems:'center',justifyContent:'center',gap:list?14:6,minHeight:list?60:view==='compact'?104:150,padding:8,borderRadius:view==='compact'?16:20,borderWidth:1.5,borderStyle:'dashed',borderColor:mixColor(c.primary,.55,c.border),backgroundColor:mixColor(c.primary,.05,c.surface)}}>
-  <Pressable accessibilityRole="button" onPress={()=>{tap();onNew();}} style={{minHeight:44,flexDirection:list?'row':'column',alignItems:'center',justifyContent:'center',gap:view==='compact'?3:8,paddingHorizontal:8}}><Icon name="plus" size={view==='grid'?24:18} color={c.cardInk}/><Text style={{fontFamily:fonts.uiSemibold,fontSize:view==='compact'?12.5:15,color:c.cardInk}}>New space</Text></Pressable>
-  {!folders?null:naming===null?<Pressable accessibilityRole="button" accessibilityLabel="New folder" onPress={()=>setNaming('')} style={{minHeight:36,flexDirection:'row',alignItems:'center',gap:6,paddingHorizontal:6}}><Icon name="folder" size={14} color={c.cardMuted}/><Text style={{fontFamily:fonts.uiSemibold,fontSize:view==='compact'?11.5:13.4,color:c.cardMuted}}>New folder</Text></Pressable>
-   :<TextInput autoFocus accessibilityLabel="New folder name" value={naming} maxLength={80} placeholder="Folder name" placeholderTextColor={c.muted} returnKeyType="done" onChangeText={setNaming} onSubmitEditing={make} onBlur={make} style={{alignSelf:'stretch',flexGrow:list?1:0,minHeight:40,paddingHorizontal:10,borderRadius:10,borderWidth:1,borderColor:c.selectedBorder,backgroundColor:c.surfaceControl,fontFamily:fonts.ui,fontSize:16,color:c.text}}/>}
- </View>;
+/** The last tile: a new space. */
+export function NewTile({view,onNew}:{view:PageView;onNew:()=>void}){
+ const {theme:{c}}=useTheme(),list=view==='list';
+ return <Pressable accessibilityRole="button" onPress={()=>{tap();onNew();}} style={({pressed})=>({flex:1,flexDirection:list?'row':'column',alignItems:'center',justifyContent:'center',gap:list?14:view==='compact'?3:8,minHeight:list?60:view==='compact'?104:150,padding:8,borderRadius:view==='compact'?16:20,borderWidth:1.5,borderStyle:'dashed',borderColor:mixColor(c.primary,.55,c.border),backgroundColor:mixColor(c.primary,.05,c.surface),opacity:pressed?.75:1})}><Icon name="plus" size={view==='grid'?24:18} color={c.cardInk}/><Text style={{fontFamily:fonts.uiSemibold,fontSize:view==='compact'?12.5:15,color:c.cardInk}}>New space</Text></Pressable>;
 }
 
 export function FolderHero({folder,count,onBack,onDelete}:{folder:SpaceFolder;count:number;onBack:()=>void;onDelete:()=>void}){

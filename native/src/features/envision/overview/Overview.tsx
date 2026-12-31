@@ -6,6 +6,7 @@ import { knownYears } from '@/lib/aspirations/atlas';
 import { intentionHeadline, intentionTheme, pageHasContent } from '@/lib/intentions/model';
 import { intentionName, intentionRange, intentionTitle, quarterOf, type IntentionPeriod } from '@/lib/intentions/periods';
 import { boardsInYear, dreamsInYear, reviewsInYear, weekNearlyOver, yearInMotion } from '@/lib/life-atlas/overview';
+import { yearInsights } from '@/lib/life-atlas/insights';
 import { buildStory } from '@/lib/life-atlas/story';
 import { level10Year, overallPoints } from '@/lib/reflections/level10';
 import { reviewExcerpt, reviewHasWords } from '@/lib/reflections/model';
@@ -22,7 +23,7 @@ import { go } from '@native/features/envision/compass/stories/parts';
 import { Level10Insights } from '../atlas/Level10Insights';
 import { useAtlas } from '../atlas/store';
 import { useVisionBoards } from '../vision/store';
-import { Alert, Quiet, StoryLine } from './Story';
+import { Alert, Quiet, StoryLine, YearLines } from './Story';
 import { useAtlasYear } from './useAtlasYear';
 
 const art = require('../../../../../public/life-atlas/overview.webp') as number, GROUND = '#0d0613', num = { fontVariant: ['tabular-nums' as const] };
@@ -45,6 +46,9 @@ function Dashboard({ today, year, onYear, setInsights }: { today: string; year: 
   const now = year === current, dreams = dreamsInYear(a.dreams, year), boards = boardsInYear(vision.boards, year), reflections = a.data ? reviewsInYear(a.data.reviews, year) : 0, plan = plans.find((p) => p.year === year);
   const years = [...new Set([...knownYears(a.aspirations, priorities, plans, today), ...a.writtenYears, year])].sort((x, y) => y - x);
   const l10 = useMemo(() => { if (!a.data) return null; const y = level10Year(a.data.ratings, areas.map((x) => x.id), year); return { latest: y.latest, points: overallPoints(y, a.data.ratings, year) }; }, [a.data, areas, year]);
+  // A few things the year is already saying, each leading to where it's explained in full.
+  const said = useMemo(() => (a.story ? yearInsights(a.story, intentionRange('year', `${year}-01-01`), { today, areas: a.atlas.areas, aspirations: motion.aspirations, progressOf: a.progressOf }).lines : []), [a.story, a.progressOf, a.atlas.areas, motion.aspirations, year, today]);
+  const whole = storyHref('year', `${year}-01-01`), over = year < current;
   // Looking back: this month (or, in another year, the whole of it), newest first.
   const back = now ? intentionRange('month', today) : intentionRange('year', `${year}-01-01`);
   const recent = useMemo(() => (a.story ? buildStory(a.story, { period: back.period, start: back.start, end: back.end < today ? back.end : today }) : []), [a.story, back.period, back.start, back.end, today]);
@@ -66,10 +70,11 @@ function Dashboard({ today, year, onYear, setInsights }: { today: string; year: 
     <View onLayout={(e) => setW(e.nativeEvent.layout.width)}><EdgeCard ground={GROUND} radius={26} pad={0}>
       {w ? <MeltedArt source={art} ground={GROUND} ratio={356 / 206} width={w * 0.74} rightFade /> : null}
       <View style={{ gap: 7, padding: narrow ? 13 : 15 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}><Text style={{ fontFamily: fonts.uiBold, fontSize: 11.2, letterSpacing: 1.45, textTransform: 'uppercase', color: '#f4e9f7' }}>Your year</Text>
-          <ChoiceMenu label="Year" icon="calendar" value={String(year)} options={years.map((y) => ({ id: String(y), label: String(y) }))} searchable={false} onSelect={(y) => onYear(Number(y))} triggerInk="#fff" style={{ width: 108 }} triggerStyle={{ height: 42, borderRadius: 999, borderColor: 'rgba(255,180,225,0.5)', backgroundColor: 'rgba(18,6,22,0.82)' }} /></View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Text accessibilityRole="header" style={{ fontFamily: fonts.editorialItalic, fontSize: 32, lineHeight: 36, color: '#ffb3d6' }}>Your {year}</Text><MuseStar size={19} /></View>
-        <Text style={{ maxWidth: '64%', fontSize: 14.6, lineHeight: 20.5, color: '#efe3f2' }}>{plan?.theme ? `“${plan.theme}”` : 'Goals, intentions, experiences and growth, all in one place.'}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+          <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6 }}><Text accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={{ flexShrink: 1, fontFamily: fonts.editorialItalic, fontSize: narrow ? 23 : 27, lineHeight: 34, color: '#ffb3d6' }}>{year} in {over ? 'Review' : 'Motion'}</Text><MuseStar size={14} /></View>
+          <ChoiceMenu label="Year" icon="calendar" value={String(year)} options={years.map((y) => ({ id: String(y), label: String(y) }))} searchable={false} onSelect={(y) => onYear(Number(y))} triggerInk="#fff" style={{ width: 108 }} triggerStyle={{ height: 44, borderRadius: 999, borderColor: 'rgba(255,180,225,0.5)', backgroundColor: 'rgba(18,6,22,0.82)' }} /></View>
+        <Text style={{ maxWidth: '64%', fontSize: 14.6, lineHeight: 20.5, color: '#efe3f2' }}>{plan?.theme ? `“${plan.theme}”` : 'Your aspirations, experiences, and progress.'}</Text>
+        <Pressable accessibilityRole="link" hitSlop={{ top: 2, bottom: 2 }} onPress={open(whole)} style={({ pressed }) => ({ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 42, marginTop: 3, paddingHorizontal: 16, borderRadius: 999, backgroundColor: '#ffd3e8', opacity: pressed ? 0.8 : 1 })}><Text style={{ fontFamily: fonts.uiSemibold, fontSize: 14.2, color: '#2a0a24' }}>{over ? 'Open your year in review' : 'See your year in motion'}</Text><Icon name="arrow" size={15} color="#2a0a24" /></Pressable>
         <View style={{ flexDirection: 'row', gap: narrow ? 4 : 5, marginTop: 8 }}>{stats.map(([label, n, icon, tone, href]) => <Pressable key={label} accessibilityRole="link" accessibilityLabel={`${n} ${label}`} onPress={open(href)} style={({ pressed }) => ({ flex: 1, minHeight: 62, alignItems: 'center', justifyContent: 'center', gap: 5, borderRadius: 13, borderWidth: 1, borderColor: 'rgba(255,170,220,0.34)', backgroundColor: 'rgba(26,10,30,0.86)', opacity: pressed ? 0.7 : 1 })}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>{narrow ? null : <IconTile name={icon as 'heart'} tone={tone} size={20} />}<Text style={{ fontFamily: fonts.uiBold, fontSize: 17.5, lineHeight: 21, color: '#fff', ...num }}>{a.loaded ? n : '–'}</Text></View>
           <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ fontSize: narrow ? 8.9 : 10.5, letterSpacing: narrow ? -0.15 : 0, lineHeight: 13, color: '#e6d7ea' }}>{label}</Text></Pressable>)}</View>
@@ -87,7 +92,7 @@ function Dashboard({ today, year, onYear, setInsights }: { today: string; year: 
           return <View key={`${p}${r.start}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingLeft: 3 }}><Text numberOfLines={1} style={{ flex: 1, fontFamily: fonts.uiSemibold, fontSize: narrow ? 13.4 : 14.7, color: c.text }}>{name}</Text>{check('Intention', !!i, growthHref('intentions', p, r.start, i ? 'open' : undefined), `${name} intention${i ? ', set' : ''}`)}{check('Reflection', !!v, growthHref('reflections', p, r.start, v ? 'open' : undefined), `${name} reflection${v ? ', written' : ''}`)}</View>; })}</View>
       </Card>
 
-      <Card title="Your Year in Motion" aside={motion.percent === null ? null : <Aside><Text style={{ fontFamily: fonts.uiBold, fontSize: 13.8, color: c.text, ...num }}>{motion.percent}%</Text> overall</Aside>}>
+      <Card title={over ? 'What grew' : 'Growing this year'} aside={motion.percent === null ? null : <Aside><Text style={{ fontFamily: fonts.uiBold, fontSize: 13.8, color: c.text, ...num }}>{motion.percent}%</Text> overall</Aside>}>
         {motion.percent !== null ? <View accessible accessibilityLabel={`${motion.percent}% overall, the average of ${motion.measured} ${motion.measured === 1 ? 'aspiration' : 'aspirations'}`} style={{ height: 12, borderRadius: 999, overflow: 'hidden', backgroundColor: mixColor(c.text, 0.14, c.background) }}><View style={{ width: `${motion.percent}%`, minWidth: 6, height: 12, borderRadius: 999, overflow: 'hidden' }}><CssGradient css="linear-gradient(90deg,#ff3d9a,#c267ee 55%,#4aa8ff)" style={{ position: 'absolute', inset: 0 }} /></View></View> : null}
         <View style={{ flexDirection: 'row', gap: 12 }}>
           <Pressable accessibilityRole="link" onPress={open(`/envision?view=aspirations&year=${year}`)} style={{ flex: 1, justifyContent: 'center', gap: 8 }}>{motion.aspirations.length ? <>{step('done', motion.milestones.done, motion.milestones.done === 1 ? 'milestone done' : 'milestones done')}{step('now', motion.milestones.inProgress, 'in progress')}{step('later', motion.milestones.upcoming, 'upcoming')}</>
@@ -102,7 +107,8 @@ function Dashboard({ today, year, onYear, setInsights }: { today: string; year: 
         </View>
       </Card>
 
-      <Card title="Looking Back" aside={<Pressable accessibilityRole="link" hitSlop={10} onPress={open(storyHref(back.period, back.start))} style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}><Text style={{ fontFamily: fonts.uiSemibold, fontSize: 13.8, color: c.text }}>Your Story So Far</Text><View style={{ transform: [{ rotate: '-90deg' }] }}><Icon name="chevron" size={14} color={c.text} /></View></Pressable>}>
+      <Card title="Looking Back" aside={<Pressable accessibilityRole="link" hitSlop={10} onPress={open(whole)} style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}><Text style={{ fontFamily: fonts.uiSemibold, fontSize: 13.8, color: c.text }}>Your year in {over ? 'review' : 'motion'}</Text><View style={{ transform: [{ rotate: '-90deg' }] }}><Icon name="chevron" size={14} color={c.text} /></View></Pressable>}>
+        {said.length ? <YearLines lines={said} most={3} size={16.4} onLine={(id) => go(`${whole}&spot=${id}`)} /> : null}
         <Text style={{ fontSize: 14.2, lineHeight: 20, color: c.muted }}>{now ? 'This month' : `In ${year}`}: {lived.map(([n, one, many], i) => <Text key={one} style={{ fontSize: 14.2, color: c.muted }}>{i ? ' · ' : ''}<Text style={{ fontFamily: fonts.uiBold, fontSize: 14.2, color: c.text, ...num }}>{n}</Text>{'\u00a0'}{n === 1 ? one : many}</Text>)}</Text>
         {recent.length ? <View style={{ gap: 8 }}>{recent.slice(0, 3).map((i) => <StoryLine key={i.id} item={i} short />)}</View> : <Quiet>What you write, finish and live this {back.period} gathers here on its own.</Quiet>}
         <View style={{ flexDirection: 'row', gap: 10 }}>{([['Past intentions', 'intentions'], ['Past reflections', 'reflections']] as const).map(([label, v]) => <Pressable key={v} accessibilityRole="link" onPress={open(growthHref(v))} style={({ pressed }) => [link, { flex: 1, opacity: pressed ? 0.7 : 1 }]}><Text style={{ fontFamily: fonts.uiSemibold, fontSize: 14, color: c.text }}>{label}</Text></Pressable>)}</View>
