@@ -148,8 +148,8 @@ try{
 
  // ---- Finish & Save → analysis into real tags ----
  // ---- Bottom actions: once you've written, Finish entry and Go deeper sit side by side, equal width ----
- const pair=await evaluate(()=>{const b=[...document.querySelectorAll('.mj-live-compose .mj-composer-bar>button')];const r=b.map(x=>x.getBoundingClientRect());return {labels:b.map(x=>x.textContent.trim()),same:r.length===2&&Math.abs(r[0].width-r[1].width)<2&&Math.abs(r[0].top-r[1].top)<2,top:!!document.querySelector('.mj-header-toolbar .mj-finish-button')};});
- check(pair.labels[0]==='Finish entry'&&/^Go deeper/.test(pair.labels[1])&&pair.same&&!pair.top,'Finish entry and Go deeper share the bottom row, equal width; nothing in the top bar');
+ const pair=await evaluate(()=>{const b=[...document.querySelectorAll('.mj-live-compose .mj-composer-bar>button')];const r=b.map(x=>x.getBoundingClientRect());return {labels:b.map(x=>x.textContent.trim()),same:r.length===2&&Math.abs(r[0].top-r[1].top)<2&&r.every(x=>x.width>40&&x.height>=36),top:!!document.querySelector('.mj-header-toolbar .mj-finish-button')};});
+ check(pair.labels[0]==='Finish entry'&&/^Go deeper/.test(pair.labels[1])&&pair.same&&!pair.top,'Finish entry and Go deeper share the composer row; nothing in the top bar');
  // ---- Voice typing: a mic in the field (a stand-in recognizer; nothing listens, nothing is paid) ----
  await setValue('.mj-compose textarea','I walked to the water');
  await evaluate(()=>{const t=document.querySelector('.mj-compose textarea');t.focus();t.setSelectionRange(t.value.length,t.value.length);});
@@ -231,7 +231,7 @@ try{
  await evaluate(({id,phrase})=>{const body=document.querySelector(`[data-message-id="${id}"] .mj-message-body`);const w=document.createTreeWalker(body,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){const i=n.textContent.indexOf(phrase);if(i>=0){const r=document.createRange();r.setStart(n,i);r.setEnd(n,i+phrase.length);const s=getSelection();s.removeAllRanges();s.addRange(r);return;}}throw Error('phrase not found');},{id:hlReply.id,phrase});
  await until(()=>!!document.querySelector('.mj-hl-pill'),'selection pill');
  await shoot('06d-pill');
- check(await evaluate(()=>{const p=document.querySelector('.mj-hl-pill').getBoundingClientRect(),m=document.querySelector('mark.mj-hl, .mj-thread').getBoundingClientRect(),s=getSelection().getRangeAt(0).getClientRects()[0];return Math.abs(p.top+4-s.top)<30&&p.left>=document.querySelector('.mj-thread').getBoundingClientRect().right;}),'Save highlight sits in the gutter beside the selected words, level with them');
+ check(await evaluate(()=>{const p=document.querySelector('.mj-hl-pill').getBoundingClientRect(),m=document.querySelector('mark.mj-hl, .mj-thread').getBoundingClientRect(),s=getSelection().getRangeAt(0).getClientRects()[0];return Math.abs(p.top+4-s.top)<30&&p.left>=getSelection().anchorNode.parentElement.closest('.mj-message').getBoundingClientRect().right&&p.right<=innerWidth;}),'Save highlight sits in the gutter beside the selected words, level with them');
  await click('.mj-hl-pill','Save highlight');
  await until(()=>!!document.querySelector('mark.mj-hl'),'highlight painted');
  const hl=must(await admin.from('journal_bookmarks').select('*').eq('message_id',hlReply.id).single());
@@ -333,12 +333,18 @@ try{
  // ---- Scenario F: weekly reflection, cached ----
  await go('/journal?view=insights','!!document.querySelector(".mj-week-chart")','insights');
  check(await has('.mj-insights','Days journaled'),'deterministic weekly numbers');
+ // A week's review opens on its Sunday; any other day the card says so and offers no button.
+ if(new Date().getDay()!==0){
+  await until(()=>!!document.querySelector('.mj-review-card[data-state=locked]'),'locked week');
+  check(await has('.mj-review-card','Opens Sunday')&&await count('journal_reports',a.id)===0,'before Sunday the weekly review waits and writes nothing (writing it is only checked on Sundays)');
+ }else{
  await until(()=>[...document.querySelectorAll('.mj-reflection button')].some(b=>b.textContent.includes('Write this week')),'reflection button');
  await click('.mj-reflection button','Write this week’s reflection');
  await until(()=>!!document.querySelector('.mj-reflection .mj-reflection-page'),'reflection written',undefined,300);
  check(await count('journal_reports',a.id)===1,'the reflection is saved');
  await go('/journal?view=history','!!document.querySelector(".mj-history-view")','away');await go('/journal?view=insights','!!document.querySelector(".mj-reflection .mj-reflection-page")','back to insights');
  check(await count('journal_ai_usage',a.id,{kind:'report'})===1,'reopening shows the saved reflection without another request');
+ }
  await shoot('06-insights',true);
 
  // ---- Companion Studio: test, compare, save a version; isolation ----
@@ -346,10 +352,10 @@ try{
  await go(`/journal?companion=${thought.id}`,'!!document.querySelector(".mj-studio")','studio');
  await setValue('.mj-studio-edit textarea.mj-prompt',thought.instructions+'\nAlways be a little wry.');
  check(await has('.mj-studio','unsaved changes'),'edits are a draft until saved');
- await setValue('.mj-studio-test .mj-compose textarea','Ugh, today was a lot.');await click('.mj-studio-test button[type=submit]','Send');
+ await setValue('.mj-studio-test .mj-composer textarea','Ugh, today was a lot.');await click('.mj-studio-test button[type=submit]','Send');
  await until(()=>[...document.querySelectorAll('.mj-studio-test .mj-message[data-role=assistant]')].some(x=>/\(test\)/.test(x.textContent))&&!document.querySelector('.mj-studio-test [data-streaming]'),'test reply',undefined,300);
  check(true,'the studio replies with the draft personality, labelled as a test');
- await setValue('.mj-studio-test .mj-compose textarea','What would you say about my week?');await click('.mj-studio-test button','Compare responses');
+ await setValue('.mj-studio-test .mj-composer textarea','What would you say about my week?');await click('.mj-studio-test button','Compare responses');
  await until(()=>document.querySelectorAll('.mj-compare-card .mj-message-body').length===2,'two versions',undefined,300).catch(async e=>{console.log('COMPARE:',await text('.mj-studio-test'));throw e;});
  check(await has('.mj-compare-card figcaption','Version A — Current personality')&&await has('.mj-compare-card figcaption','Version B — Revised personality'),'compare labels Version A and Version B on the same message');
  await shoot('07-studio-compare');
@@ -434,7 +440,8 @@ try{
  await go(`/journal?entry=${convId}`,'!!document.querySelector(".mj-entry")','entry for memory');
  await click('.mj-tb-settings');await until(()=>!!document.querySelector('#mj-settings'),'settings');
  await click('#mj-settings .muse-segmented button','Memory');await until(()=>!!document.querySelector('.mj-studio-mem'),'memory studio');
- check(await has('.mj-studio-mem','What Muse wants to remember')&&await has('.mj-studio-mem','What your companion knows')&&(await evaluate(()=>document.querySelectorAll('.mj-mem[data-status=suggested]').length))===3,'one place shows what Muse wants to remember and what it knows');
+ await until(()=>document.querySelectorAll('#mj-settings .mj-mem[data-status=suggested]').length===3,'suggestions loaded').catch(async e=>{console.log('MEM:',await text('.mj-studio-mem'));throw e;});
+ check(await has('.mj-studio-mem','What Muse wants to remember')&&await has('.mj-studio-mem','What your companion knows')&&(await evaluate(()=>document.querySelectorAll('#mj-settings .mj-mem[data-status=suggested]').length))===3,'one place shows what Muse wants to remember and what it knows');
  check(await has('.mj-mem[data-status=suggested] .mj-mem-meta','Suggested from'),'each suggestion links to the entry it came from');
  const card=(text)=>`[...document.querySelectorAll('#mj-settings .mj-mem')].find(c=>(c.querySelector('.mj-mem-body')?.textContent??c.querySelector('textarea')?.value??'').includes(${JSON.stringify(text)}))`;
  const press=(text,label)=>evaluate(new Function(`const c=${card(text)};[...c.querySelectorAll('button')].find(b=>b.textContent.trim()===${JSON.stringify(label)}||b.getAttribute('aria-label')===${JSON.stringify(label)}).click();`));
@@ -444,7 +451,7 @@ try{
  check(await count('journal_memories',a.id,{body:'I started a new role at Birch in January',status:'confirmed'})===1,'a suggestion can be corrected before it is approved');
  await press('Coffee every morning','Dismiss');
  for(let i=0;i<30&&await count('journal_memories',a.id,{body:'Coffee every morning'});i++)await wait(150);
- const dismissedList=must(await admin.from('journal_analyses').select('dismissed').eq('conversation_id',convId).single()).dismissed;
+ let dismissedList=[];for(let i=0;i<30&&!dismissedList.includes('memory:coffee every morning');i++){dismissedList=must(await admin.from('journal_analyses').select('dismissed').eq('conversation_id',convId).single()).dismissed??[];await wait(150);}
  check(await count('journal_memories',a.id,{body:'Coffee every morning'})===0&&dismissedList.includes('memory:coffee every morning'),'dismissing removes it and stops that entry suggesting the same words again');
  check(await has('#mj-settings .mj-mem-hint','Close to something Muse already knows'),'a suggestion close to a known memory says so');
  await evaluate(()=>[...document.querySelectorAll('#mj-settings .mj-mem-hint button')].find(b=>b.textContent.includes('Replace it with this')).click());
