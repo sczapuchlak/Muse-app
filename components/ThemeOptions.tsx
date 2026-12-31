@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
-import { themes } from "@/lib/themes";
+import { shownThemes, themes } from "@/lib/themes";
 import { MuseStar } from "./MuseStar";
 import { MuseIcon } from "./MuseIcon";
 import { GlassPopover } from "./GlassPopover";
@@ -21,7 +21,7 @@ export function themeListKeys(event: KeyboardEvent<HTMLElement>, close: () => vo
 /** The theme rows (orb, name, subtitle, check) used by the sidebar Themes menu and the profile theme picker. */
 /** `applied` marks a custom Atelier theme as active, so no official theme shows as checked. */
 export function ThemeOptions({ value, onSelect, applied = false }: { value: string; onSelect: (id: string) => void; applied?: boolean }) {
-  return <>{themes.map((theme) => (
+  return <>{shownThemes.map((theme) => (
     <button key={theme.id} type="button" className="muse-theme-option muse-edge" role="menuitemradio" tabIndex={-1}
       data-popover-autofocus={theme.id === value ? "true" : undefined} aria-checked={!applied && value === theme.id}
       onClick={() => onSelect(theme.id)}>

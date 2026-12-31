@@ -21,8 +21,8 @@ try{
 
  ui=await openBrowser(account,{shots:process.env.JOURNAL_FLOW_SHOTS});
  const {evaluate,until,go,type,click,viewport,shoot,errors}=ui;
- const box='.mj-workspace .mj-composer textarea';
- await go('/journal','!!document.querySelector(".mj-workspace .mj-composer textarea")&&document.querySelectorAll(".mj-message").length>=40','journal workspace with the entry');
+ const box='.mj-workspace .mj-compose textarea';
+ await go('/journal','!!document.querySelector(".mj-workspace .mj-compose textarea")&&document.querySelectorAll(".mj-message").length>=40','journal workspace with the entry');
  await wait(1500);
  check(await evaluate(()=>document.querySelectorAll('.mj-message').length)===40,'the entry in progress opens with its forty messages');
  const assistants=()=>evaluate(()=>document.querySelectorAll('.mj-message[data-role=assistant]:not([data-streaming])').length);
@@ -68,7 +68,7 @@ try{
 
  // ---- Phone: the window scrolls ----
  await viewport(390,844,true);
- await go('/journal','!!document.querySelector(".mj-workspace .mj-composer textarea")&&document.querySelectorAll(".mj-message").length>=56','journal on a phone');
+ await go('/journal','!!document.querySelector(".mj-workspace .mj-compose textarea")&&document.querySelectorAll(".mj-message").length>=56','journal on a phone');
  await wait(1500);
  check(await scroller()==='window','on a phone the window scrolls');
  const phone=await turn('[long] One more thing on my phone.');

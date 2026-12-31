@@ -1,5 +1,6 @@
 'use client';
 import {MusePageHeader} from '@/components/MusePageHeader';
+import {MuseCanvas} from '@/components/design/MuseCanvas';
 import {BooksNav} from '@/components/books/BooksNav';
 import {Bookshelf} from '@/components/whimsy/Bookshelf';
 import '@/components/whimsy/BookPage.css';
@@ -13,8 +14,7 @@ export function BookRoute({bookId}:{bookId:string}){
 export function ReadingAtlasRoute(){
  return <main className="muse-page muse-collections muse-atlas-route">
   <MusePageHeader title="Books" description="Where your reading has taken you."/>
-  <BooksNav current="atlas"/>
-  <Bookshelf surface="atlas" embedded/>
+  <MuseCanvas nav={<BooksNav current="atlas"/>}><Bookshelf surface="atlas" embedded/></MuseCanvas>
  </main>;
 }
 
@@ -22,7 +22,6 @@ export function ReadingAtlasRoute(){
 export function ReadingPlansRoute(){
  return <main className="muse-page muse-collections muse-plans-route">
   <MusePageHeader title="Books" description="What I'm reading, and what I hope to finish."/>
-  <BooksNav current="plans"/>
-  <Bookshelf surface="plans" embedded/>
+  <MuseCanvas nav={<BooksNav current="plans"/>}><Bookshelf surface="plans" embedded/></MuseCanvas>
  </main>;
 }

@@ -168,7 +168,7 @@ test('theme preference restores, changes immediately, ignores invalid values, an
     preference = load('lib/theme-preference', true);
     assert.equal(preference.readThemePreference(), themes.at(-1).id);
     storage.set('muse.theme','not-a-theme');
-    assert.equal(preference.readThemePreference(), 'iridescent');
+    assert.equal(preference.readThemePreference(), 'issya-bday');
     window.localStorage.setItem = () => { throw new Error('storage blocked'); };
     preference.selectTheme('nightbloom');
     assert.equal(preference.readThemePreference(), 'nightbloom');

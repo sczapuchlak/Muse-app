@@ -18,7 +18,7 @@ test('renovated themes keep their names and ids; new themes join the official li
 });
 test('the regular theme picker lists only official themes',async()=>{
  const {ThemeChoices}=load('components/AppearanceChoices');const html=renderToStaticMarkup(React.createElement(ThemeChoices));
- assert.ok(!html.includes('Dreamstorm'));assert.equal((html.match(/muse-appearance-theme muse-edge/g)||[]).length,themes.length);
+ assert.ok(!html.includes('Dreamstorm'));assert.equal((html.match(/muse-appearance-theme muse-edge/g)||[]).length,themes.filter(t=>!t.hidden).length);
 });
 test('one card surface per theme: no alternating or per-widget card colours; sidebar and outlines carry the identity',()=>{
  for(const id of ROLE){const t=block(id);

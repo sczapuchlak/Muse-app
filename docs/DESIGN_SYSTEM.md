@@ -996,3 +996,28 @@ Her: "the actual space containers are kind of ugly … I want pretty images, eve
 - **View switch:** Grid, List, Compact. An odd last page tile fills its row on a phone.
 - **Period row:** `[ Week ▾ ] [ ‹ ] [ Jan 4–10 ] [ › ]`, always one row.
 - **Astral:** text set straight on the sky uses the sky inks with a soft dark edge; text on a card uses the card inks.
+
+## The Muse canvas (Dec 30, 2026) — direction approved, screens awaiting acceptance
+
+**Expressive outside, calm inside.** Background, then page title, then one container holding the section tabs, a thin divider and the content.
+
+- **One container per page** (`components/design/MuseCanvas.css`; iPhone `native/src/components/MuseSheet.tsx`). It is Sticky Notes' night sky: a starfield, an occasional shooting star, no colour of its own (`--canvas-ground`: soft charcoal in dark themes, the light sheet in light ones; the page behind it already has plenty of colour), and the theme's gradient round the edge. The other colours come from tokens (`--glass-background`, `--card-border-gradient`), so light themes get a light container.
+- **Only the container has stars, colour and movement.** Cards inside it are plain and wear the theme's own card colour, the same in every section (`--canvas-card`); never a lighter shade made up for one page; `app/sky.css` turns their starfields off wherever a page has a container.
+- **A page's first section is its heading, not a card.** In Dreamscapes, Tarot, Astrology, Level 10 Life, Reading Plan (the month and its intentions) and Reading Atlas it sits straight on the container; the cards start below it.
+- **One container colour (`--sheet-ground`, `app/design-language.css`), approved Dec 30, 2026.** Soft charcoal in dark themes, the light sheet in light ones. Every `.muse-canvas` wears it, and so do the loose cards of Daily Edit, Planner and Rituals: nothing holds them, so they count as containers and keep their gradient edge.
+- **Cards inside a container are plain (approved Dec 30, 2026):** a step lighter than the container (`--canvas-plain`; white in light themes), one quiet line instead of a coloured edge, no washes, and a shadow that lifts them. This covers Life Atlas, Wellness, Money, Insights, Books, Dreams, Tarot, Astrology, Sticky Notes and Spaces. The shadow is dark in every theme, never a pale glow; in dark themes it is pure black so it clearly shows. In a Space, a colour, border or picture someone chose always wins; their card still casts the shadow.
+- **Day Pulse is compact** (about 400px). It never stretches to match its neighbour; on Wellness, Day in Three sits under it.
+- **Level 10 Life's sky is vivid.** Each area's star and glow use that area's own hue at full colour. The counts strip wears the side menu's active gradient (`--navigation-background`).
+- **Every small button on the container has an outline.** On white, an unedged arrow disappears. Don't use it elsewhere until Stephanie has approved it there.
+- **Equal start.** The container begins the same distance under every page's subtitle, and subtitles stay on one line on a computer.
+- **Open pages.** A page that reads as one piece, like Your Year in Motion, uses type and hairlines instead of cards.
+- **Not every page gets it (Dec 30, 2026).** Reuse the tab style, but add a container only where it does a job. **Planner** has none: the date header, Task List and day cards stand on the background. **Rituals and Routines** use a short top panel (`MuseCanvas top`) for tabs, week controls and the week at a glance; the group and routine cards stand loose below it.
+- **Journal is one container, never a box in a box.** Tabs and the journal, companion and New entry controls share its top row. The writing page, a finished entry, its analysis, History and Insights sit straight on it and are separated by hairlines. You are on the right and the companion on the left, with left-aligned words. One composer rests at the foot.
+- **Light themes get light heroes.** Artwork banners follow the theme's `color-scheme`; Your Year in Motion has a daytime rainbow version.
+- **It always fills the screen** (apart from the exceptions above). One Vision or an empty list never makes a small box.
+- **Tabs sit in the container** as an underlined row with plain coloured icons. They never get a pill or a bar of their own. On a phone the row scrolls.
+- **Side navigation inside a Space is not boxed.** It stands on the container.
+- **Use rows efficiently.** Search takes the room the buttons leave; actions sit on the same line.
+- **Phones:** 4pt outside and 8pt inside, a hairline edge, and a smaller corner.
+- **Left as they are:** Daily Edit and Fortunes. Sticky Notes is one container that fills the screen, like the rest (Dec 30).
+- **Style names are global.** Two sections must never share a class prefix: Books' `muse-atlas-*` and `muse-library-*` styles restyled Life Atlas and Spaces once Books had been opened. Life Atlas uses `muse-lifeyear-*`, the Spaces library `muse-spacelib-*`. `tests/space-container-width.test.mjs` guards this.

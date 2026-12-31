@@ -28,15 +28,16 @@ export function AtlasConstellation({stars,labelled=false,current,reveal=false,cl
  const lit=(i:number)=>(stars[i]?.count??0)>0;
  return <svg className={`muse-lifeatlas-constellation ${className}`.trim()} viewBox={web?"0 0 180 46":"0 0 100 56"} data-web={web||undefined} data-reveal={reveal||undefined} role={labelled?'img':undefined} aria-hidden={labelled?undefined:true}
   aria-label={labelled?`Your Level 10 Life: ${stars.filter(s=>s.count).map(s=>`${s.label}, ${s.count}`).join('; ')||'no aspirations yet'}`:undefined}>
-  <defs><radialGradient id={glow}><stop offset="0" stopColor="currentColor" stopOpacity=".55"/><stop offset="1" stopColor="currentColor" stopOpacity="0"/></radialGradient></defs>
+  {/* A glow per star: inside <defs>, currentColor is the drawing's colour, not the star's. */}
+  <defs>{stars.map((s,i)=>{const ink=`var(--chart-${s.tone})`;return <radialGradient key={s.id} id={`${glow}-${i}`}><stop offset="0" style={{stopColor:ink}} stopOpacity=".6"/><stop offset="1" style={{stopColor:ink}} stopOpacity="0"/></radialGradient>;})}</defs>
   {web&&webDustThreads.map(([p1,p2],k)=><line key={`dt${k}`} className="muse-lifeatlas-thread" data-dust x1={p1[0]} y1={p1[1]} x2={p2[0]} y2={p2[1]} pathLength={1} style={{'--k':k} as CSSProperties}/>)}
   {web&&webDust.map(([x,y,r],k)=><path key={`d${k}`} className="muse-lifeatlas-dust" style={{'--i':k} as CSSProperties} d={`M${x} ${y-r*1.6}C${x+r*.18} ${y-r*.3} ${x+r*.3} ${y-r*.18} ${x+r*1.6} ${y}C${x+r*.3} ${y+r*.18} ${x+r*.18} ${y+r*.3} ${x} ${y+r*1.6}C${x-r*.18} ${y+r*.3} ${x-r*.3} ${y+r*.18} ${x-r*1.6} ${y}C${x-r*.3} ${y-r*.18} ${x-r*.18} ${y-r*.3} ${x} ${y-r*1.6}Z`}/>)}
   {lines.filter(([a,b])=>a<stars.length&&b<stars.length).map(([a,b],k)=><line key={k} className="muse-lifeatlas-thread" data-lit={lit(a)&&lit(b)||undefined} style={{'--k':k} as CSSProperties}
    x1={points[a][0]} y1={points[a][1]} x2={points[b][0]} y2={points[b][1]} pathLength={1}/>)}
-  {pts.map(({s,i,p})=>{const r=(s.count?Math.min(2.6,1.15+Math.sqrt(s.count)*.5):.85)*size;
+  {pts.map(({s,i,p})=>{const r=(s.count?Math.min(2.6,1.15+Math.sqrt(s.count)*.5):web?1.1:.85)*size;
    return <g key={s.id} className="muse-lifeatlas-star" data-lit={s.count>0||undefined} data-achieved={s.achieved>0||undefined} data-current={current===s.id||undefined}
     style={{'--i':i,'--star':`var(--chart-${s.tone})`} as CSSProperties} transform={`translate(${p[0]} ${p[1]})`}>
-    {s.count>0&&<circle className="muse-lifeatlas-star-halo" r={r*3.4} fill={`url(#${glow})`}/>}
+    {(web||s.count>0)&&<circle className="muse-lifeatlas-star-halo" r={r*3.4} fill={`url(#${glow}-${i})`}/>}
     <path className="muse-lifeatlas-star-shape" d={`M0 ${-r*1.6}C${r*.18} ${-r*.3} ${r*.3} ${-r*.18} ${r*1.6} 0C${r*.3} ${r*.18} ${r*.18} ${r*.3} 0 ${r*1.6}C${-r*.18} ${r*.3} ${-r*.3} ${r*.18} ${-r*1.6} 0C${-r*.3} ${-r*.18} ${-r*.18} ${-r*.3} 0 ${-r*1.6}Z`}/>
     {labelled&&<text className="muse-lifeatlas-star-label" y={web?(webAbove[i%webAbove.length]?-r*2.1-1.2:r*2.1+3):(p[1]>mid?-r*2.1-1.6:r*2.1+3.2)} textAnchor="middle">{s.label}</text>}
    </g>;})}

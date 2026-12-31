@@ -20,12 +20,12 @@ const plural = (n: number) => `${n} space${n === 1 ? "" : "s"}`;
 export function FolderTiles({ folders, inFolder, onOpen }: { folders: SpaceFolder[]; inFolder: (id: string) => MuseList[]; onOpen: (id: string) => void }) {
   const [drop, setDrop] = useState<string | null>(null);
   return <>{folders.map((f) => { const n = inFolder(f.id).length;
-    return <li key={f.id} className="muse-lib-folder" data-drop={drop === f.id || undefined} style={folderVars(f)}
+    return <li key={f.id} className="muse-spacelib-folder" data-drop={drop === f.id || undefined} style={folderVars(f)}
       onDragOver={(e) => { if (e.dataTransfer.types.includes("text/muse-space")) { e.preventDefault(); setDrop(f.id); } }} onDragLeave={() => setDrop(null)}
       onDrop={(e) => { const id = e.dataTransfer.getData("text/muse-space"); setDrop(null); if (id) { e.preventDefault(); void moveListToFolder(id, f.id); } }}>
       <button type="button" onClick={() => onOpen(f.id)} aria-label={`Open folder ${f.title}, ${plural(n)}`}>
-        <span className="muse-lib-stack" aria-hidden="true"><i /><i /><i data-front>{f.cover ? <LookArt cover={f.cover} scene={sceneOf(f)} seed={f.id} thumb /> : f.icon ? <EmojiGlyph value={f.icon} /> : null}</i></span>
-        <span className="muse-lib-text"><strong>{f.title}</strong><small>Folder · {n ? plural(n) : "empty"}</small></span>
+        <span className="muse-spacelib-stack" aria-hidden="true"><i /><i /><i data-front>{f.cover ? <LookArt cover={f.cover} scene={sceneOf(f)} seed={f.id} thumb /> : f.icon ? <EmojiGlyph value={f.icon} /> : null}</i></span>
+        <span className="muse-spacelib-text"><strong>{f.title}</strong><small>Folder · {n ? plural(n) : "empty"}</small></span>
       </button>
     </li>; })}</>;
 }
