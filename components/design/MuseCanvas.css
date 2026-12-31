@@ -18,7 +18,7 @@
  --canvas-card:linear-gradient(transparent,transparent),linear-gradient(var(--glass-background),var(--glass-background)),linear-gradient(var(--background),var(--background));
  /* The quiet line and lifting shadow for plain cards. On trial in Insights only (below) until she's seen it there. */
  --canvas-rim:color-mix(in srgb,var(--foreground) 17%,transparent);
- --canvas-shadow:inset 0 1px 0 color-mix(in srgb,var(--foreground) 9%,transparent),inset 0 0 26px -14px color-mix(in srgb,var(--foreground) 34%,transparent),0 12px 28px -12px color-mix(in srgb,var(--foreground) 22%,transparent);
+ --canvas-shadow:0 2px 5px rgb(0 0 0/.55),0 16px 28px -6px rgb(0 0 0/.9);/* a shadow is always dark: never a pale glow (her note) */
  --canvas-card-edge:var(--card-border-gradient,linear-gradient(var(--canvas-line),var(--canvas-line)));
  --canvas-pad:16px;--canvas-radius:28px;
  position:relative;padding:var(--canvas-pad);border:1px solid transparent;border-radius:var(--canvas-radius);background:none;box-shadow:none}
@@ -85,8 +85,11 @@
 
 /* Plain cards, on trial in Insights (Dec 30, her ask: see it there before it goes everywhere). The theme's own card colour with no
    washes, one quiet line instead of a coloured edge, and a shadow that lifts it off the sheet. To roll it out, drop the page class. */
+/* In the dark a black shadow needs something to fall on: the sheet is deep charcoal, and a card is a step lighter than it. */
+:root:not([data-theme="iridescent"],[data-theme="solstice"],[data-theme="issya-bday"],[data-theme="bubblegum-baby"],[data-theme="nightbloom"],[data-theme="all-american-girl"],[data-theme="astral"]):is([data-theme]) .muse-insights-page .muse-canvas{--canvas-ground:color-mix(in srgb,var(--background) 50%,#0e0e13);--canvas-plain:color-mix(in srgb,var(--foreground) 4.5%,color-mix(in srgb,var(--background) 50%,#121218));--canvas-rim:color-mix(in srgb,var(--foreground) 12%,transparent)}
 .muse-insights-page .muse-canvas{--card-border-gradient:linear-gradient(var(--canvas-rim),var(--canvas-rim));--tone-card-border:var(--card-border-gradient);--card-shadow:var(--canvas-shadow)}
-.muse-insights-page .muse-canvas :is(.muse-card,.muse-insight-panel,.muse-glance-mini):not(.muse-today-ring,[data-today],[aria-pressed=true]):not(#\#):not(#\#):not(#\#):not(#\#){background-color:var(--glass-background);background-image:none;box-shadow:var(--canvas-shadow)}
+.muse-insights-page .muse-canvas :is(.muse-card,.muse-insight-panel,.muse-glance-mini):not(.muse-today-ring,[data-today],[aria-pressed=true]):not(#\#):not(#\#):not(#\#):not(#\#){background-color:var(--canvas-plain,var(--glass-background));background-image:none;box-shadow:var(--canvas-shadow)}
+.muse-insights-page .muse-canvas .muse-glance-mini[data-today]:not(#\#):not(#\#){background-color:var(--canvas-plain,var(--glass-background))}
 .muse-insights-page .muse-canvas .muse-glance-card[data-tone]:not(#\#)::before{content:none}
 
 /* The container starts the same distance under every page's subtitle. */
