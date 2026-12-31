@@ -4,6 +4,9 @@ import { MuseMark, type MuseMarkIcon, type MuseTone } from "../design/MuseHeadin
 import { MUSE_STAR_PATH } from "../MuseStar";
 import type { Message, MessageImage } from "@/lib/journal/model";
 import { MessagePhotos } from "./MessagePhotos";
+import { MuseAvatar } from "../profile/MuseAvatar";
+import { useMyIdentityChrome } from "@/lib/social/my-avatar";
+import { useJournal } from "./useJournal";
 
 export const timeLabel = (iso: string, timeZone: string) => { try { return new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone }); } catch { return ""; } };
 
@@ -38,9 +41,9 @@ type Who = { name: string; icon: string; tone: MuseTone };
 type Marks = { start: number; end: number; ids: string[] }[];
 
 /**
- * The conversation as an editorial dialogue, not chat bubbles. Your words sit on a softly inked page edge in the
- * interface face; the companion answers in the reading face beside its small mark. Both use the full reading column,
- * so long dictated passages read comfortably. Bookmarked messages carry a fine accent.
+ * The conversation as an editorial dialogue. Your words sit on a softly inked card to the right, in the interface face;
+ * the companion answers from the left in the reading face, under its small mark. The thread uses the page's full width and
+ * each message keeps a readable measure; the words themselves always read from the left. Bookmarked messages carry a fine accent.
  */
 export function Thread({ messages, companion, companionFor, timeZone, actions, empty, onReattach, highlights, noTimes }: {
   messages: ThreadMessage[]; companion: { name: string; icon: string; tone: MuseTone } | null; timeZone: string;
@@ -60,6 +63,12 @@ export function Thread({ messages, companion, companionFor, timeZone, actions, e
   </ol>;
 }
 
+/** Your own face beside your words: the avatar you chose, or a small star in the journal's colours. */
+function YouMark() {
+  const { avatarId, creator } = useMyIdentityChrome(useJournal().userId);
+  return <span className="mj-you" aria-hidden="true">{avatarId ? <MuseAvatar id={avatarId} size={26} decorative creator={creator} /> : <svg viewBox="0 0 24 40"><path d={MUSE_STAR_PATH} /></svg>}</span>;
+}
+
 /** One message. Memoized: while a reply streams in, only the streaming row re-renders, never the whole conversation
  *  (a long entry otherwise re-parsed every paragraph on every word, which is what made long talks stall). */
 const MessageRow = memo(function MessageRow({ m, who, timeZone, noTimes, actions, onReattach, anchored, marks }: {
@@ -71,6 +80,7 @@ const MessageRow = memo(function MessageRow({ m, who, timeZone, noTimes, actions
         {!noTimes && <time dateTime={m.createdAt}>{m.pending ? "Saving…" : m.failed ? "Not saved" : timeLabel(m.createdAt, timeZone)}</time>}
         {m.correctedAt && <span title="You corrected this message; the original is kept.">· corrected</span>}
         {actions && <span className="mj-message-actions">{actions(m)}</span>}
+        {m.role === "user" && <YouMark />}
       </div>
       {m.role === "user" && m.guideQuestion && <p className="mj-guide-asked type-meta"><span aria-hidden="true">✦ </span>{m.guideQuestion}</p>}
       <div className={`mj-message-body ${m.role === "assistant" ? "type-reading" : "type-body"}`}><Prose text={m.body} anchored={anchored} marks={marks} />{m.streaming && <span className="mj-caret" aria-hidden="true" />}</div>

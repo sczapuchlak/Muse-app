@@ -38,6 +38,10 @@
 .muse-page :has(.muse-canvas){flex:1 0 auto;display:flex;flex-direction:column;min-width:0}
 .muse-page .muse-canvas{flex:1 0 auto;box-sizing:border-box;align-content:start;width:100%;min-width:0}
 
+/* A compact panel at the head of a page (Rituals): only as tall as what it holds; the page's cards follow it, loose on the sky. */
+.muse-page .muse-canvas.muse-canvas-top{flex:0 0 auto;margin:0 0 var(--space-4,16px);padding-bottom:calc(var(--canvas-pad)*.75)}
+.muse-canvas-top>.muse-canvas-bar:last-child{margin-bottom:calc(var(--canvas-pad)*-.75);border-bottom:0}
+
 /* With the bottom bar showing, the screen is what's between it and the top bar. */
 @media (max-width:1023px){.muse-app-main{--canvas-screen:calc(100dvh - 164px - env(safe-area-inset-top) - env(safe-area-inset-bottom));--canvas-foot:0px}}
 

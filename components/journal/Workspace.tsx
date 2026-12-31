@@ -100,7 +100,10 @@ function Page({ initialId, onRouteClear, continueFrom, onCreated }: { initialId:
    *  line of room; the toolbar sits up in the header. Measured, because the header's height varies by theme and width. */
   const fitToViewport = useCallback((el: HTMLElement | null) => {
     if (!el) return;
-    const fit = () => { const top = el.getBoundingClientRect().top + window.scrollY; el.style.setProperty("--mj-ws-h", `${Math.max(480, Math.round(window.innerHeight - top - 24))}px`); };
+    // What stays below the writing: the container's own edge, the page's footer line and its foot, so the page holds still.
+    const sheet = el.closest<HTMLElement>(".muse-canvas"), page = el.closest<HTMLElement>(".muse-page"), px = (v: string) => parseFloat(v) || 0;
+    const fit = () => { const foot = page?.querySelector<HTMLElement>(":scope>.muse-footer"), below = (sheet ? px(getComputedStyle(sheet).paddingBottom) : 0) + (page ? px(getComputedStyle(page).paddingBottom) : 24) + (foot ? foot.offsetHeight + px(getComputedStyle(foot).marginTop) + px(getComputedStyle(foot).marginBottom) : 0);
+      const top = el.getBoundingClientRect().top + window.scrollY; el.style.setProperty("--mj-ws-h", `${Math.max(440, Math.floor(window.innerHeight - top - below - 2))}px`); };
     fit();
     const ro = new ResizeObserver(fit); ro.observe(document.body); window.addEventListener("resize", fit);
     return () => { ro.disconnect(); window.removeEventListener("resize", fit); };
