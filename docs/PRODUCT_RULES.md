@@ -1182,3 +1182,11 @@ Replaces "Envision: My Vision and My Growth".
 ## Stream is hidden for now — approved by Stephanie, December 2026
 
 Stream leaves navigation, and no module offers "Share to Stream". Nothing is deleted: its address, settings, posts, friendships and preferences all stay, so testing can resume. To bring it back, remove `stream` from `lib/module-visibility.ts`.
+
+## Containers, folders and themes — decided by Stephanie, December 30, 2026
+
+- **Width belongs to one container.** Side by side is the page's normal layout; any section can take the full row and go back. Changing one never changes another.
+- **A folder isn't a space.** New folder sits by the filters (beside + on a phone). New space has its own tile.
+- **Default themes:** ISSYA BDAY! in light and Northern Lights Out! in dark, following the device until someone chooses. That default is never saved as their choice.
+- **Hidden, not deleted:** Midnight Ballerina!, Pretty Toxic!, Malibu Mugshot! and All-American Girl! (`hidden` in `lib/themes.ts`). They aren't offered, but anyone wearing one keeps it.
+- **Your Year in Motion** (Your Year in Review once the year is over) replaces the Your Story page. It opens from Overview and is never a tab. It counts and quotes saved records; it uses no AI and says so where matching is by exact words. Every sentence opens its source. A low rating is how an area felt, not a missed goal.

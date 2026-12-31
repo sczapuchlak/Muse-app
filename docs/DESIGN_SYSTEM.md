@@ -996,3 +996,17 @@ Her: "the actual space containers are kind of ugly … I want pretty images, eve
 - **View switch:** Grid, List, Compact. An odd last page tile fills its row on a phone.
 - **Period row:** `[ Week ▾ ] [ ‹ ] [ Jan 4–10 ] [ › ]`, always one row.
 - **Astral:** text set straight on the sky uses the sky inks with a soft dark edge; text on a card uses the card inks.
+
+## The Muse canvas (Dec 30, 2026) — direction approved, screens awaiting acceptance
+
+**Expressive outside, calm inside.** Background, then page title, then one container holding the section tabs, a thin divider and the content.
+
+- **One container per page** (`components/design/MuseCanvas.css`; iPhone `native/src/components/MuseSheet.tsx`). It is Sticky Notes' night sky: the theme's dark ground, a starfield, an occasional shooting star, a little colour in the top right corner, and the theme's gradient round the edge. Colours come from tokens (`--glass-background`, `--chart-4`, `--card-border-gradient`), so light themes get a light container.
+- **Cards are lighter than the container** (`--canvas-card`), so they stand out. A page that reads as one piece, like Your Year in Motion, uses type and hairlines instead of cards.
+- **It always fills the screen.** One Vision or an empty list never makes a small box.
+- **Tabs sit in the container** as an underlined row with plain coloured icons. They never get a pill or a bar of their own. On a phone the row scrolls.
+- **Side navigation inside a Space is not boxed.** It stands on the container.
+- **Use rows efficiently.** Search takes the room the buttons leave; actions sit on the same line.
+- **Phones:** 4pt outside and 8pt inside, a hairline edge, and a smaller corner.
+- **Left as they are:** Daily Edit, Sticky Notes and Fortunes.
+- **Style names are global.** Two sections must never share a class prefix: Books' `muse-atlas-*` and `muse-library-*` styles restyled Life Atlas and Spaces once Books had been opened. Life Atlas uses `muse-lifeyear-*`, the Spaces library `muse-spacelib-*`. `tests/space-container-width.test.mjs` guards this.
