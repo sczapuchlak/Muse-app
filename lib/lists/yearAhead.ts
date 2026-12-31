@@ -39,7 +39,7 @@ function forYear(year: number) {
   const root: StarterBlock[] = [
     widget({ type: "connect", title: `${year} Vision Board`, ref: { kind: "vision-board", year } }, "half"),
     widget({ type: "connect", title: `Life Atlas ${year}`, ref: { kind: "life-atlas", year } }, "half"),
-    { kind: "block", block: { kind: "card", width: "half", data: card({ title: "My guiding word", icon: "sparkle", fields: [field("word", "Word", "text"), field("why", "Why this one", "longtext")], look: { preset: "editorial", border: blend("#ff5fa8", "#b06bff", "#ff9f5a"), placement: "full", title: "editorial" } }) } },
+    { kind: "block", block: { kind: "card", width: "half", data: card({ title: "My guiding word", icon: "sparkle", fields: [field("word", "Word", "text"), field("why", "Why this one", "longtext")], look: { preset: "editorial", border: blend("#ff5fa8", "#b06bff", "#ff9f5a"), placement: "full" } }) } },
     { kind: "note", title: `Dear ${year}`, width: "half" },
     { kind: "block", block: { kind: "card", width: "full", data: card({ title: `What’s in, what’s out`, icon: "sparkle", parts: [{ id: "inout", kind: "compare", columns: [
       { id: "in", label: `${year} IN ✨`, paint: blend("#ff5fa8", "#ff9f5a"), items: [] }, { id: "out", label: `${year} OUT ✌️`, paint: blend("#7a5cff", "#9fb4d8"), items: [] }] }] }) } },

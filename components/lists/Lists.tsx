@@ -123,11 +123,12 @@ function ListsLibrary({ today, onOpen, folder, onFolder }: { today: string; onOp
       <ViewSwitch label="Show spaces as" value={mode} onChange={setLibraryView}><LibraryOptions mode={mode} sort={sort} onSort={setSort} /></ViewSwitch>
     </div>
     {!s.loaded ? <p className="small-label">Loading your spaces…</p> : s.error && !s.lists.length ? <p className="small-label" role="alert">{s.error}</p>
-      : shown.length || (showFolders && folders.length) ? <ul className="muse-lib-grid" data-view={mode}>
+      : shown.length || (showFolders && folders.length) ? <div className="muse-lib-shelves">
+        {showFolders && folders.length > 0 && <ul className="muse-lib-grid muse-lib-folders" aria-label="Folders"><FolderTiles folders={folders} inFolder={inFolder} onOpen={(id) => onFolder(id)} /><li className="muse-lib-new"><NewFolder /></li></ul>}
+        <ul className="muse-lib-grid" data-view={mode} aria-label="Spaces">
         {shown.map((l) => <ListCard key={l.id} list={l} stat={stats.get(l.id)!} onOpen={() => onOpen(l.id)} />)}
-        {showFolders && <FolderTiles folders={folders} inFolder={inFolder} onOpen={(id) => onFolder(id)} />}
-        {scope === "active" && !query.trim() && <NewTile folders={s.pagesReady && !folder} onNew={() => openNew()} />}
-      </ul>
+        {scope === "active" && !query.trim() && <NewTile folders={s.pagesReady && !folder && !folders.length} onNew={() => openNew()} />}
+      </ul></div>
       : scope === "templates" && !query.trim() && s.spaceTemplates.length ? <p className="small-label muse-space-piece-note">Whole-space templates show here too. Open a space’s <b>⋯</b> menu and choose <b>Save as template</b>.</p>
       : folder && scope === "active" && !query.trim() ? <div className="muse-empty-state muse-lists-empty muse-space-folder-empty" data-variant="editorial"><h3>Nothing in {folder.title} yet.</h3><p>Start a space here, or move one in from its ⋯ menu (or drag it onto the folder in the library).</p><button type="button" className="muse-button" onClick={() => openNew()}><MuseIcon name="plus" size={14} />New space in {folder.title}</button></div>
       : <div className="muse-empty-state muse-lists-empty" data-variant="editorial"><span className="muse-lists-empty-art" aria-hidden="true"><MuseMark icon="suitcase" tone={2} size="lg" /><MuseMark icon="checklist" tone={1} size="lg" /><MuseMark icon="basket" tone={4} size="lg" /></span><h3>{query ? "Nothing by that name" : scope === "active" ? "A space for everything you’re planning." : scope === "templates" ? "No templates yet" : "Nothing archived"}</h3><p>{query ? "No spaces match that search." : scope === "templates" ? "No templates yet. Open a space and choose Save as template." : scope === "archived" ? "Nothing archived." : "Start one for a trip, a room, a routine, groceries — anything."}</p>{scope === "active" && !query && <button type="button" className="muse-button" onClick={() => openNew()}>Create a space</button>}</div>}
@@ -199,14 +200,17 @@ function ListCard({ list, stat, onOpen }: { list: MuseList; stat: CardStat; onOp
   </li>;
 }
 
-/** The last tile: a new space, and (in the library) a new folder. */
+/** The last tile: a new space, and (until there are folders, which have their own row) a new folder. */
 function NewTile({ folders, onNew }: { folders: boolean; onNew: () => void }) {
-  const [naming, setNaming] = useState<string | null>(null);
   return <li className="muse-lib-new">
     <button type="button" className="muse-lib-new-space" onClick={onNew}><MuseIcon name="plus" size={24} /><span>New space</span></button>
-    {folders && (naming === null ? <button type="button" className="muse-lib-new-folder" onClick={() => setNaming("")}><MuseIcon name="folder" size={14} />New folder</button>
-      : <form onSubmit={(e) => { e.preventDefault(); const t = naming.trim(); setNaming(null); if (t) void createFolder(t); }}><input autoFocus value={naming} maxLength={80} placeholder="Folder name" aria-label="New folder name" onChange={(e) => setNaming(e.target.value)} onBlur={(e) => e.currentTarget.form?.requestSubmit()} onKeyDown={(e) => { if (e.key === "Escape") setNaming(null); }} /></form>)}
+    {folders && <NewFolder />}
   </li>;
+}
+function NewFolder() {
+  const [naming, setNaming] = useState<string | null>(null);
+  return naming === null ? <button type="button" className="muse-lib-new-folder" onClick={() => setNaming("")}><MuseIcon name="folder" size={14} />New folder</button>
+    : <form onSubmit={(e) => { e.preventDefault(); const t = naming.trim(); setNaming(null); if (t) void createFolder(t); }}><input autoFocus value={naming} maxLength={80} placeholder="Folder name" aria-label="New folder name" onChange={(e) => setNaming(e.target.value)} onBlur={(e) => e.currentTarget.form?.requestSubmit()} onKeyDown={(e) => { if (e.key === "Escape") setNaming(null); }} /></form>;
 }
 
 /**

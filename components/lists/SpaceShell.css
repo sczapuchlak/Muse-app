@@ -43,6 +43,8 @@
 
 /* ── Page tiles ── */
 .muse-space-pages{display:grid;gap:12px;min-width:0}
+/* Automatic: the page list beside the page already names them, so the tiles are for phones (Spaces.css brings them back). */
+.muse-space-pages[data-auto]{display:none}
 .muse-space-pages>header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 .muse-space-pages .muse-space-pages-title:not(#\#){flex:1;min-width:0;margin:0;color:var(--foreground);font:italic 500 1.5rem/1.2 var(--font-editorial);text-align:left}
 .muse-space-pages>header>.muse-search{flex:1 0 100%}
@@ -109,7 +111,8 @@
 .muse-lib-tile{min-width:0;border-radius:20px;overflow:hidden;background:color-mix(in srgb,var(--glass-background) 78%,var(--background));transition:transform .18s,box-shadow .18s}
 .muse-lib-tile:hover{transform:translateY(-2px);box-shadow:0 16px 30px -22px var(--list-accent,var(--accent-primary))}
 .muse-lib-open{position:relative;display:grid;grid-template-rows:auto 1fr;width:100%;height:100%;padding:0;border:0;border-radius:inherit;background:none;color:var(--foreground);font:inherit;text-align:left;cursor:pointer}
-.muse-lib-art{position:relative;display:block;aspect-ratio:2.3;overflow:hidden}
+.muse-lib-grid{--lib-art:1.12}
+.muse-lib-art{position:relative;display:block;aspect-ratio:var(--lib-art);overflow:hidden}
 .muse-lib-art>*{position:absolute;inset:0;display:block}
 .muse-lib-art :is(img,svg){display:block;width:100%;height:100%;object-fit:cover;object-position:50% var(--focus,50%)}
 .muse-lib-art::after{content:"";position:absolute;inset:50% 0 0;background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--glass-background) 78%,var(--background)))}
@@ -123,7 +126,7 @@
 .muse-lib-more:hover{background:rgb(10 5 16/.3)}
 .muse-lib-more:focus-visible{outline:2px solid var(--focus-ring);outline-offset:-3px}
 .muse-lib-pin{position:absolute;top:10px;left:10px;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:rgb(16 9 22/.55);color:#fff}
-.muse-lib-grid[data-view=grid] .muse-lib-icon{position:absolute;z-index:2;left:12px;top:0;margin-top:calc(100%/2.3 - 28px)}
+.muse-lib-grid[data-view=grid] .muse-lib-icon{position:absolute;z-index:2;left:12px;top:0;margin-top:calc(100%/var(--lib-art) - 28px)}
 .muse-lib-grid[data-view=grid] .muse-lib-open>.muse-lib-text{padding:19px 13px 14px}
 .muse-lib-folder>button,.muse-lib-new{display:grid;align-content:center;justify-items:center;gap:12px;box-sizing:border-box;width:100%;height:100%;min-height:150px;padding:16px 12px;border:1.5px dashed color-mix(in srgb,var(--list-accent,var(--accent-primary)) 55%,var(--glass-border));border-radius:20px;background:color-mix(in srgb,var(--glass-background) 62%,transparent);color:var(--foreground);font:inherit;text-align:center;cursor:pointer}
 .muse-lib-folder[data-drop]>button{border-color:var(--selected-border);background:var(--selected-background)}
@@ -135,7 +138,16 @@
 .muse-lib-stack>i:nth-child(2){transform:translate(7px,-4px) rotate(5deg);opacity:.65}
 .muse-lib-stack>i>*{position:absolute;inset:0;display:grid;place-items:center}
 .muse-lib-stack :is(.muse-look-photo,.muse-look-scene) :is(img,svg){width:100%;height:100%;object-fit:cover}
+/* Folders hold spaces, so they sit in their own shallow row above them. */
+.muse-lib-shelves{display:grid;gap:18px}
+.muse-lib-folders{grid-template-columns:repeat(auto-fill,minmax(216px,1fr))}
+.muse-lib-folders .muse-lib-folder>button{grid-template-columns:auto minmax(0,1fr);align-items:center;justify-items:start;gap:16px;min-height:76px;padding:10px 14px;border-style:solid;border-width:1px;border-radius:18px;text-align:left}
+.muse-lib-folders .muse-lib-stack{width:44px;height:34px;margin:6px 10px 0 0}
+.muse-lib-folders .muse-lib-stack>i{border-radius:10px;font-size:1.1rem}
+.muse-lib-folders>.muse-lib-new:not(#\#){min-height:76px;padding:6px;border-width:1px}
+.muse-lib-folders>.muse-lib-new .muse-lib-new-folder{font-size:.92rem;min-height:44px}
 .muse-lib-new{gap:8px;cursor:default}
+.muse-lib-grid[data-view=grid]>.muse-lib-new{aspect-ratio:216/294}
 .muse-lib-new button{display:grid;justify-items:center;gap:8px;padding:8px 14px;border:0;border-radius:12px;background:none;color:var(--foreground);font:600 .98rem/1.2 var(--font-ui);cursor:pointer}
 .muse-lib-new .muse-lib-new-folder{display:inline-flex;align-items:center;gap:6px;min-height:36px;color:var(--text-muted);font-size:.84rem}
 .muse-lib-new button:hover{background:var(--surface-hover)}
@@ -197,7 +209,10 @@
  .muse-page-tiles[data-view=grid] .muse-page-tile-art{width:38px;height:38px;font-size:1.3rem}
  .muse-page-tiles[data-view=grid] b{font-size:1rem}
  .muse-page-tiles[data-view=compact]{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .muse-lib-grid{--lib-art:1.7}
+ .muse-lib-grid[data-view=grid]>.muse-lib-new{aspect-ratio:auto}
  .muse-lib-grid[data-view=grid]{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .muse-lib-folders:not(#\#){grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
  .muse-lib-grid[data-view=compact]{grid-template-columns:repeat(3,minmax(0,1fr))}
  .muse-lib-text strong{font-size:1.1rem}
  .muse-lib-bar{flex-wrap:nowrap;gap:8px}

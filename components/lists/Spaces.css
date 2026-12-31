@@ -283,12 +283,12 @@
 .muse-space-mosaic[data-count="3"] .muse-space-tile:not(:first-child){grid-column:span 1}
 .muse-space-mosaic[data-count="4"] .muse-space-tile{grid-column:span 2}
 .muse-space-mosaic[data-count="5"] .muse-space-tile:first-child{grid-column:span 2;grid-row:span 2}
-.muse-space-tile{position:relative;display:block;padding:0;border:0;border-radius:12px;overflow:hidden;cursor:zoom-in;background:var(--surface-control)}
-.muse-space-tile img,.muse-space-tile .muse-space-img-wait{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
-.muse-space-tile:hover img{transform:scale(1.04)}
-.muse-space-tile:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+.muse-space-mosaic .muse-space-tile{position:relative;display:block;padding:0;border:0;border-radius:12px;overflow:hidden;cursor:zoom-in;background:var(--surface-control)}
+.muse-space-mosaic .muse-space-tile img,.muse-space-mosaic .muse-space-tile .muse-space-img-wait{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.muse-space-mosaic .muse-space-tile:hover img{transform:scale(1.04)}
+.muse-space-mosaic .muse-space-tile:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
 .muse-space-caption{position:absolute;inset:auto 0 0;padding:18px 10px 8px;background:linear-gradient(transparent,rgb(0 0 0 / .62));color:#fff;font-size:.76rem;text-align:left;opacity:0;transition:opacity .2s}
-.muse-space-tile:is(:hover,:focus-visible) .muse-space-caption{opacity:1}
+.muse-space-mosaic .muse-space-tile:is(:hover,:focus-visible) .muse-space-caption{opacity:1}
 @media (hover:none){.muse-space-caption{opacity:1}}
 span.muse-space-more{position:absolute;inset:0;display:grid;place-items:center;background:rgb(0 0 0 / .45);color:#fff;font:700 1.3rem var(--font-ui)}
 .muse-space-img-wait{display:block;background:linear-gradient(110deg,var(--surface-control) 30%,color-mix(in srgb,var(--surface-control) 50%,var(--glass-background)) 50%,var(--surface-control) 70%) 0 0/200% 100%;animation:muse-space-shimmer 1.4s linear infinite}
@@ -736,6 +736,7 @@ span.muse-space-more{position:absolute;inset:0;display:grid;place-items:center;b
  .muse-space-layout[data-tree]{grid-template-columns:minmax(0,1fr)}
  .muse-space-tree{position:static;max-height:none;padding:0;border:0;background:none}
  .muse-space-tree-kicker,.muse-space-tree-wide{display:none}
+ .muse-space-pages[data-auto]:not(#\#){display:grid}
  /* The header first, then the page selector, then the page itself. */
  .muse-space-layout[data-tree]{display:flex;flex-direction:column;align-items:stretch}
  .muse-space-layout[data-tree]>.muse-space-main{display:contents}
@@ -1066,6 +1067,9 @@ li[data-done]>.muse-card-check-box{background:var(--list-accent,var(--chart-1));
 .muse-space-tile-icon{flex:none;display:grid;place-items:center;padding:0;border:0;border-radius:11px;background:none;line-height:1}
 button.muse-space-tile-icon{cursor:pointer}
 .muse-space-tile-head{gap:10px}
+/* A card with only a name wears it as its header, in the same lettering as every other tile (one with a kind above it, like
+   "Mantra", keeps that as the header and the name as its words). Large, or an editorial title chosen for the card, still win. */
+.muse-space-card:not([data-head=large],[data-titlestyle]) .muse-space-card-titles strong:only-child{font-family:var(--font-ui);font-size:.8rem;font-weight:700;font-style:normal;letter-spacing:.09em;line-height:1.35;text-transform:uppercase}
 /* One tile's own header choice: a large editorial name (cards use the same lettering). */
 .muse-space-tile-head[data-head=large] .muse-list-section-title,.muse-space-card[data-head=large] .muse-space-card-titles strong{font-family:var(--font-editorial);font-size:1.5rem;font-weight:500;font-style:italic;letter-spacing:0;line-height:1.2;text-transform:none;white-space:normal}
 .muse-space-headopts{display:grid;gap:12px}
