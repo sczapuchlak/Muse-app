@@ -1115,3 +1115,23 @@
  .mj-page .muse-canvas-bar:has(.mj-header-toolbar)>nav:not(#\#):not(#\#) .muse-nav-mark{display:none}
  .mj-page .muse-canvas-bar .mj-header-toolbar :is(.mj-tb-button,.mj-tb-new){width:36px}
 }
+/* History and Insights controls (Dec 31): search, filters and the calendar share one row, and the dates sit beside their
+   week buttons. On phones the tab already names the page, so the repeated heading is kept for screen readers only. */
+.mj-finder-top .muse-date-picker-trigger{min-height:44px;border-radius:999px;padding-inline:14px}
+.mj-finder-top>:not(:first-child){flex:none}
+@container muse-content (max-width:640px){
+ .mj-page .mj-shelf-head:has(>.mj-history-controls)>div:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .mj-shelf-head>.mj-history-controls>.muse-segmented{flex:1 1 auto;display:flex;justify-content:space-between}
+ .mj-shelf-head>.mj-history-controls>.muse-segmented>*{flex:1 1 auto;padding-inline:6px;white-space:nowrap}
+ .mj-finder-top>.mj-filters-toggle{position:relative;width:44px;padding:0;justify-content:center}
+ .mj-finder-top>.mj-filters-toggle>span{display:none}
+ .mj-finder-top>.mj-filters-toggle>.mj-filter-count{position:absolute;top:-4px;right:-4px}
+ .mj-finder-top .muse-date-picker-trigger{width:44px;padding:0;justify-content:center}
+ .mj-finder-top .muse-date-picker-trigger>:not(svg:first-child){display:none}
+ .mj-period-bar:has(>.muse-week-jump){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center}
+ .mj-period-bar:has(>.muse-week-jump)>.mj-period-title{grid-area:1/1}
+ .mj-period-bar>.mj-period-count{grid-area:2/1;align-self:start}
+ .mj-period-bar>.muse-week-jump{grid-area:1/2;margin:0}
+ .mj-period-bar:has(>.mj-period-count)>.mj-period-title{align-self:end}
+ .mj-period-bar:has(>.mj-period-count)>.muse-week-jump{grid-area:1/2/3/3}
+}
