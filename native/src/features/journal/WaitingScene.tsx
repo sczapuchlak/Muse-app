@@ -9,7 +9,7 @@ import {waitingScene as scene} from '@/lib/journal/week-view';
 /** Web JournalArt.tsx WaitingScene: a crescent moon rising from an open journal, before the weekly reflection is written. */
 export function WaitingScene(){
  const {theme}=useTheme(),ink=useInk(),c=theme.c,id=React.useId().replace(/[^a-z0-9]/gi,'');
- return <Svg width="100%" viewBox={`0 0 ${scene.box.join(' ')}`} style={{aspectRatio:scene.box[0]/scene.box[1]}} accessible={false}>
+ return <Svg width="100%" viewBox={`0 0 ${scene.box.join(' ')}`} style={{aspectRatio:scene.box[0]/scene.box[1]}}>
   <Defs>
    <RadialGradient id={`${id}g`}><Stop offset="0" stopColor={c.primary} stopOpacity={.38}/><Stop offset="1" stopColor={c.secondary} stopOpacity={0}/></RadialGradient>
    <LinearGradient id={`${id}m`} x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor={c.primary}/><Stop offset="1" stopColor={c.secondary}/></LinearGradient>
