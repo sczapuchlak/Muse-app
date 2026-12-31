@@ -110,7 +110,7 @@ try{
  check(await has('.muse-idesk-question','Should I take the studio lease?'),'the question sits at the top of the Interpretation Desk');await shoot('04c2-tarot-desk');
  await go('/whimsy/observatory?view=calendar','!!document.querySelector(".muse-cal-hero-phases li")','calendar');await wait(700);
  check(await has('.muse-cal-hero','Cosmic Calendar'),'the Cosmic Calendar opens with a hero strung with this month\'s phases');await shoot('04d-calendar');
- await go('/whimsy/dreamscapes?view=decoder','!!document.querySelector(".muse-decoder-journal")','decoder');await wait(700);
+ await go('/whimsy/dreamscapes?view=decoder','!!document.querySelector(".muse-decoder-recent")','decoder');await wait(700);
  check(await has('.muse-decoder-archive','Your latest dreams')&&await has('.muse-decoder-recent .muse-journal-invite','Decode any dream'),'the Decoder shows latest dreams with an invite filling the row');await shoot('04e-decoder');
  await go('/whimsy/dreamscapes?view=encyclopedia','!!document.querySelector(".muse-dream-library-hero .muse-dream-alphabet")','encyclopedia');await wait(700);
  check(await has('.muse-dream-library-mine'),'the Encyclopedia keeps your symbols on one shelf');await shoot('04f-encyclopedia');
