@@ -66,7 +66,7 @@ export function SharedSpace({ shared, theme, today }: { shared: Shared; theme: s
             icon={icon && <div className="muse-list-icon muse-shared-icon" aria-hidden="true"><span className="muse-emoji-trigger"><EmojiGlyph value={icon} /></span></div>}
             title={<h1 className="muse-list-title">{title}</h1>} description={description && <p className="muse-list-desc">{description}</p>}
             chips={!page && list.startDate && <span data-tone="date"><MuseIcon name="calendar" size={12} />{dayLabel(list.startDate)}{list.endDate && list.endDate !== list.startDate ? ` – ${dayLabel(list.endDate)}` : ""}</span>} />
-          <SubpageCards pages={shared.pages} parentId={pageId} listId={list.id} heading={page ? undefined : list} view={list.pageView} onPage={go} />
+          {list.pageTiles !== false && <SubpageCards auto={list.pageTiles == null && hasTree} pages={shared.pages} parentId={pageId} listId={list.id} heading={page ? undefined : list} view={list.pageView} onPage={go} />}
           {!page && <JourneyRibbon list={list} blocks={blocks} />}
           {sections.length > 0 && (list.sectionTiles ?? sections.length >= 3) && <SpaceNav sections={sections} blocks={blocks} items={items as unknown as ListItem[]} />}
           <div ref={wall} className="muse-list-sections" data-columns={list.columns}>

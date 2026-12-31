@@ -155,7 +155,7 @@ export function ListView({ listId, pageId: askedPage = null, today, onBack, onOp
         </div>
       </GlassPopover>
     </SpaceHead>}
-    {hasPages && <SubpageCards pages={pages} parentId={pageId} listId={list.id} onPage={goPage} heading={pageId ? undefined : list} onHeading={!pageId && list.pagesTitle !== undefined ? (t) => updateList(list.id, { pagesTitle: t || null }) : undefined} view={list.pageView} onView={list.pageView !== undefined ? (v) => void updateList(list.id, { pageView: v === "grid" ? null : v }) : undefined} />}
+    {hasPages && list.pageTiles !== false && <SubpageCards auto={list.pageTiles == null} pages={pages} parentId={pageId} listId={list.id} onPage={goPage} heading={pageId ? undefined : list} onHeading={!pageId && list.pagesTitle !== undefined ? (t) => updateList(list.id, { pagesTitle: t || null }) : undefined} view={list.pageView} onView={list.pageView !== undefined ? (v) => void updateList(list.id, { pageView: v === "grid" ? null : v }) : undefined} />}
     {pageView && !page && <JourneyRibbon list={list} blocks={b.blocks} />}
     <div className="muse-list-viewbar">
       {scheduled ? <div className="muse-chip-row muse-list-views" role="group" aria-label="List view">
@@ -414,6 +414,10 @@ function ListSettings({ list, today, onBack, onOpen, onClose }: { list: MuseList
       <div className="muse-segmented muse-space-tiles-choice" role="group" aria-label="Section tiles at the top">
         {([[null, "Automatic"], [true, "Always"], [false, "Hidden"]] as const).map(([v, label]) => <button key={label} type="button" aria-pressed={list.sectionTiles === v} title={v === null ? "Shown once there are three or more sections" : undefined} onClick={() => void updateList(list.id, { sectionTiles: v })}>{label}</button>)}
       </div></>}
+    {pagesReady && list.pageTiles !== undefined && <><p className="editor-label">Page tiles on the overview</p>
+      <div className="muse-segmented muse-space-tiles-choice" role="group" aria-label="Page tiles on the overview">
+        {([[null, "Automatic"], [true, "Always"], [false, "Hidden"]] as const).map(([v, label]) => <button key={label} type="button" aria-pressed={list.pageTiles === v} onClick={() => void updateList(list.id, { pageTiles: v })}>{label}</button>)}
+      </div><p className="small-label">Automatic shows them on phones only. On a computer, your pages are already listed on the left.</p></>}
     {/* Any colour or gradient (Muse's shared paint picker). A theme accent keeps using the original accent setting. */}
     {list.scene !== undefined ? null : list.paint !== undefined ? <MusePaintPicker label="Colour" value={list.paint ?? { kind: "solid", color: list.accent }}
       onChange={(p) => void updateList(list.id, !p || (p.kind === "solid" && (listAccents as readonly string[]).includes(p.color)) ? { paint: null, ...(p?.kind === "solid" ? { accent: p.color as MuseList["accent"] } : {}) } : { paint: p })} />

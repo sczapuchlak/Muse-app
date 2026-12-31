@@ -197,6 +197,6 @@ export function shareSnapshot(src: ShareSource, scope: ShareScope, opts: ShareOp
   // A page link says nothing about the space around it: only its colours.
   const shared: MuseList = { id: "space", title: root ? root.title : list.title, description: root ? null : list.description, icon: root ? root.icon : list.icon, accent: list.accent, preset: "project", isTemplate: false, pinned: false, archivedAt: null,
     startDate: root ? null : list.startDate, endDate: root ? null : list.endDate, fields: [], tableView: false, columns: list.columns, itemGroup: "section", itemSort: "manual", showInDaily: false, showInAgenda: false, aspirationId: null,
-    cover: root ? null : cover(list.cover), paint: paint(list.paint), scene: root ? null : list.scene ?? null, sectionTiles: list.sectionTiles ?? null, pageView: list.pageView ?? null, pagesTitle: root ? null : list.pagesTitle ?? null, folderId: null, homeTitle: root ? null : list.homeTitle ?? null, position: 0, createdAt: "", updatedAt: "" };
+    cover: root ? null : cover(list.cover), paint: paint(list.paint), scene: root ? null : list.scene ?? null, sectionTiles: list.sectionTiles ?? null, pageView: list.pageView ?? null, pageTiles: list.pageTiles ?? null, pagesTitle: root ? null : list.pagesTitle ?? null, folderId: null, homeTitle: root ? null : list.homeTitle ?? null, position: 0, createdAt: "", updatedAt: "" };
   return { shared: { list: shared, root: pid(open.root), pages, sections, blocks, items }, withheld };
 }
