@@ -15,7 +15,7 @@ export function weekRangeLabel(start: string, end: string, today: string): strin
  */
 export const waitingScene = {
   box: [300, 132] as const,
-  glow: { cx: 150, cy: 52, r: 62 },
+  glow: { cx: 150, cy: 50, r: 50 },
   moon: "M162 21A26 26 0 1 0 176 47A20 20 0 1 1 162 21Z",
   cloud: "M22 119C8 119 7 102 21 101C20 87 39 82 46 92C52 75 78 78 80 95C94 92 101 109 91 119Z",
   /** The far cloud is the same shape, turned and a little smaller. */
