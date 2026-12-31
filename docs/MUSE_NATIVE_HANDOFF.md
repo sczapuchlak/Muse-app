@@ -1,5 +1,13 @@
 # Muse Native — recovery handoff
 
+## Containers and cards — December 30, 2026 (latest)
+
+Published to Muse Dev and Muse Beta from `f0507c2`, alongside Production PR #291. Checked with sample data in a browser at 375 and 390 points; **not yet on a physical iPhone**.
+
+- **One container colour:** `sheetGround()` in `theme/ThemeProvider.tsx`. `MuseSheet` wears it, and so do the loose cards of Daily Edit, Planner and Rituals (`Screen` `loose`). Only the main container has stars.
+- **Cards inside a container** are plain, one quiet border, with `theme.lift` as the shadow (always dark, never a pale glow). Code that draws cards inside a sheet must read `useSheetTheme()`, not the page theme. Journal keeps its own look (`plain={false}`, `richCards`).
+- **Windows and menus** use the page's own theme (`theme.page`).
+
 ## Life Atlas, The Year Ahead and Spaces polish — December 30, 2026
 
 Published to Muse Dev only. Checked with sample data in a browser at 320 to 430 points wide and in light, dark and Astral themes; **not yet on a physical iPhone**. Muse Beta and Production wait for Stephanie's go-ahead, and need the three December 26 to 28 migrations (see FEATURE_SPEC) first. This replaces the Envision navigation notes in the sections below.
