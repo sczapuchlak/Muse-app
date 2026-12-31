@@ -10,6 +10,7 @@ import { SkyColors, skyTheme, useTheme } from '@native/theme/ThemeProvider';
 import { StarCluster } from './StarCluster';
 import { MuseModal } from './MuseModal';
 import { GlassPopover } from './GlassPopover';
+import { MuseSheet, sheet } from './MuseSheet';
 import { pageMantra } from '@/lib/page-header';
 import { fonts } from '@native/theme/tokens';
 import { header as rhythm, layout, space } from '@native/theme/tokens';
@@ -27,6 +28,10 @@ type ScreenProps = {
   backLabel?: string;
   /** Sits under the title row, e.g. a date stepper or segmented control. */
   toolbar?: React.ReactNode;
+  /** The section's tabs. They sit at the top of the page's one container, which holds everything below the title. */
+  nav?: React.ReactNode;
+  /** The container without tabs (Planner, Insights, Spaces). */
+  canvas?: boolean;
   children?: React.ReactNode;
   refreshing?: boolean;
   onRefresh?: () => void;
@@ -41,7 +46,7 @@ type ScreenProps = {
 } & Pick<ScrollViewProps, 'keyboardShouldPersistTaps'>;
 
 /** Every Muse screen: atmosphere, a compact editorial header, one scroll. No duplicate native header. */
-export function Screen({ title, eyebrow, back, actions, toolbar, children, refreshing = false, onRefresh, scroll = true, contentGap = layout.sectionGap, keyboardShouldPersistTaps = 'handled', bare, subtitle, compactMantra,scrollViewRef, onBack, backLabel = 'Back' }: ScreenProps) {
+export function Screen({ title, eyebrow, back, actions, toolbar, nav, canvas, children, refreshing = false, onRefresh, scroll = true, contentGap = layout.sectionGap, keyboardShouldPersistTaps = 'handled', bare, subtitle, compactMantra,scrollViewRef, onBack, backLabel = 'Back' }: ScreenProps) {
   const insets = useSafeAreaInsets();
   const theme = skyTheme(useTheme().theme);
   const split = title.includes('\n') ? (title.split('\n', 2) as [string, string]) : null, plainTitle = title.replace(/\n/g, ' ');
@@ -50,6 +55,7 @@ export function Screen({ title, eyebrow, back, actions, toolbar, children, refre
       <Icon name="chevron" size={24} color={theme.c.navText} />
     </Pressable>
   ) : null;
+  const inSheet = !!nav || !!canvas, gutter = inSheet ? sheet.pad - 1 : layout.gutter;
   const header = (
     <View style={{ paddingTop: insets.top + (bare ? 12 : rhythm.top), paddingHorizontal: layout.gutter }}>
       <SkyColors>
@@ -85,9 +91,11 @@ export function Screen({ title, eyebrow, back, actions, toolbar, children, refre
       </View>}
       {!bare&&(pageMantra(plainTitle)??subtitle)?<Text numberOfLines={compactMantra?1:3} adjustsFontSizeToFit={compactMantra} minimumFontScale={0.85} style={{fontFamily:fonts.uiMedium,fontSize:11.2,lineHeight:16.8,letterSpacing:1.232,textTransform:'uppercase',color:theme.c.muted,marginTop:rhythm.tagline}}>{pageMantra(plainTitle)??subtitle}</Text>:null}
       </SkyColors>
-      {toolbar ? <View style={{ marginTop: bare ? 0 : rhythm.nav }}>{toolbar}</View> : null}
+      {toolbar && !inSheet ? <View style={{ marginTop: bare ? 0 : rhythm.nav }}>{toolbar}</View> : null}
     </View>
   );
+  // Theme background → title → one container → its tabs → a hairline → the content (web MuseCanvas).
+  const frame = (body: React.ReactNode) => inSheet ? <><View style={{ height: rhythm.nav }} /><MuseSheet>{nav || toolbar ? <View style={{ paddingHorizontal: gutter, gap: 10, paddingTop: nav ? 0 : 10 }}>{nav}{toolbar}</View> : null}{body}</MuseSheet></> : body;
   return (
     <View style={{ flex: 1 }}>
       <Atmosphere />
@@ -97,19 +105,19 @@ export function Screen({ title, eyebrow, back, actions, toolbar, children, refre
         // page into a short scrolling box with a blank keyboard-sized gap below (Today on a past day, 2026-12-19).
         <View style={{ flex: 1 }}>
           {header}
-          <ScrollView ref={scrollViewRef}
+          {frame(<ScrollView ref={scrollViewRef}
             style={{ flex: 1 }}
             automaticallyAdjustKeyboardInsets
-            contentContainerStyle={{ paddingHorizontal: layout.gutter, paddingTop: bare ? 2 : rhythm.content, paddingBottom: back ? insets.bottom + 16 : 12, gap: contentGap }}
+            contentContainerStyle={{ paddingHorizontal: gutter, paddingTop: bare ? 2 : inSheet ? 14 : rhythm.content, paddingBottom: back ? insets.bottom + 16 : 12, gap: contentGap }}
             keyboardShouldPersistTaps={keyboardShouldPersistTaps}
             keyboardDismissMode="interactive"
             refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.c.navIcon} /> : undefined}
           >
             {children}
-          </ScrollView>
+          </ScrollView>)}
         </View>
       ) : (
-        <View style={{ flex: 1 }}>{header}{children}</View>
+        <View style={{ flex: 1 }}>{header}{frame(children)}</View>
       )}
     </View>
   );

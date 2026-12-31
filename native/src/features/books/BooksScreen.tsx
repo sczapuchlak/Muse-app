@@ -46,7 +46,7 @@ export function BooksScreen() {
   return (
     <Screen title="Books" subtitle={tab === 'library' ? 'Everything you own, read and want.' : 'Your reading life, at a glance.'} refreshing={loading && !!records} onRefresh={() => { void loadBooks(true); void loadCollections(true); }}
       actions={<IconButton icon="settings" label="Books settings" onPress={() => setSettings(true)} />}
-      toolbar={<ModuleNav ns="books" ids={{ home: 'dashboard', plan: 'plans' }} value={tab} tabs={[{ id: 'home', label: 'Dashboard', icon: 'chart' }, { id: 'library', label: 'Library', icon: 'journal' }, { id: 'plan', label: 'Reading Plan', icon: 'calendar' }, { id: 'atlas', label: 'Reading Atlas', icon: 'map-pin' }]} onChange={(t) => setTab(t as Tab)} />}>
+      nav={<ModuleNav ns="books" ids={{ home: 'dashboard', plan: 'plans' }} value={tab} tabs={[{ id: 'home', label: 'Dashboard', icon: 'chart' }, { id: 'library', label: 'Library', icon: 'journal' }, { id: 'plan', label: 'Reading Plan', icon: 'calendar' }, { id: 'atlas', label: 'Reading Atlas', icon: 'map-pin' }]} onChange={(t) => setTab(t as Tab)} />}>
       {error ? <ErrorState message={error} onRetry={() => void loadBooks(true)} /> : null}
       {!records && loading ? <Loading label="Loading your books…" /> : null}
       {records && tab === 'home' ? <BooksDashboard records={records} today={today} reload={() => void loadBooks(true)} onTab={(t) => setTab(t === 'library' ? 'library' : t)} /> : null}

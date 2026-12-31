@@ -27,7 +27,7 @@ export {loadSpaces} from './spacesStore';
 const sorts=[{id:'updated',label:'Recently updated'},{id:'name',label:'Name'},{id:'due',label:'Most due'}] as const;type Sort=typeof sorts[number]['id'];
 /** Lists.tsx ListsLibrary: search with + beside it, underlined tabs, one view switch, then every space, folder and "New space" as even tiles. */
 export function SpacesScreen(){
- const s=useSpaces(),today=useToday(),[planner]=useModule(stores.planner),{theme}=useTheme(),c=theme.c,sky=skyTheme(theme).c,view=useLibraryView(),cols=useColumns(view),[query,setQuery]=useState(''),[scope,setScope]=useState<'active'|'templates'|'archived'>('active'),[sort,setSort]=useState<Sort>('updated'),[options,setOptions]=useState(false),[editing,setEditing]=useState<string|null>(null),[details,setDetails]=useState(false),[templates,setTemplates]=useState(false),[confirm,setConfirm]=useState(false),[gone,setGone]=useState<string|null>(null);
+ const s=useSpaces(),today=useToday(),[planner]=useModule(stores.planner),{theme}=useTheme(),c=theme.c,sky=theme.c,view=useLibraryView(),cols=useColumns(view),[query,setQuery]=useState(''),[scope,setScope]=useState<'active'|'templates'|'archived'>('active'),[sort,setSort]=useState<Sort>('updated'),[options,setOptions]=useState(false),[editing,setEditing]=useState<string|null>(null),[details,setDetails]=useState(false),[templates,setTemplates]=useState(false),[confirm,setConfirm]=useState(false),[gone,setGone]=useState<string|null>(null);
  // Folders (Spaces 2.0): the library shows loose spaces and folder tiles; a folder shows its own spaces. Search looks everywhere.
  const params=useLocalSearchParams<{folder?:string;new?:string;year?:string}>(),folder=s.folders.find(f=>f.id===params.folder)??null,setFolder=(id:string|null)=>router.setParams({folder:id??''}),folders=[...s.folders].sort((a,b)=>a.position-b.position),inFolder=(id:string)=>s.lists.filter(l=>l.folderId===id&&!l.isTemplate&&!l.archivedAt),searching=!!query.trim(),chosen=s.lists.find(l=>l.id===editing),going=s.lists.find(l=>l.id===gone);
  // /spaces?new=year-ahead&year=2027 (Life Atlas → Overview) opens the form with that starter chosen.
@@ -47,7 +47,7 @@ export function SpacesScreen(){
   {id:'arch',icon:'archive',label:l.archivedAt?'Restore':'Archive',onSelect:()=>change(l,{archivedAt:l.archivedAt?null:new Date().toISOString()})},
   {id:'del',icon:'trash',label:'Delete…',onSelect:()=>setGone(l.id)}];
  const tiles=[...lists.map(l=><SpaceLibraryCard key={l.id} list={l} stat={stats.get(l.id)!} view={view} onOpen={()=>open(l.id)} menu={menu(l)}/>)];
- return <Screen title="Spaces" back onRefresh={()=>void loadSpaces()}>
+ return <Screen title="Spaces" canvas back onRefresh={()=>void loadSpaces()}>
   {s.error?<ErrorState message={s.error} onRetry={()=>void loadSpaces()}/>:null}
   <View style={{gap:14}}>
    {folder?<FolderHero key={folder.id} folder={folder} count={inFolder(folder.id).length} onBack={()=>setFolder(null)} onDelete={()=>setConfirm(true)}/>:null}

@@ -239,10 +239,10 @@ export function SpaceScreen(){
  const blank=s.blocksReady&&!sections.length&&!allItems.length&&!blocks.length;
  const chips=[...(list.isTemplate?[{text:'Template'}]:[]),...(list.startDate?[{icon:'calendar' as IconName,text:`${shortDate(list.startDate)}${list.endDate&&list.endDate!==list.startDate?` – ${shortDate(list.endDate)}`:''}${when?` · ${when}`:''}`}]:[]),...(costs.count>0?[{icon:'money' as IconName,text:`${money(String(costs.total))} noted`}]:[])];
 
- return <Screen title="Spaces" back scroll={false}>
+ return <Screen title="Spaces" canvas back scroll={false}>
   <KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS==='ios'?'padding':undefined}>
   <ScrollView ref={scroller} style={{flex:1}} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" stickyHeaderIndices={showTiles?[3]:undefined}
-   contentContainerStyle={{paddingHorizontal:layout.gutter,paddingTop:rhythm.content,paddingBottom:insets.bottom+16,gap:14}}
+   contentContainerStyle={{paddingHorizontal:7,paddingTop:12,paddingBottom:insets.bottom+16,gap:14}}
    refreshControl={<RefreshControl refreshing={false} onRefresh={()=>void loadSpaces()} tintColor={c.navIcon}/>}>
    {/* 0: ← All spaces (and any error / saving line) */}
    <View style={{gap:4}}>

@@ -69,7 +69,7 @@ export function RitualsWeekScreen() {
     </Pressable>
   );
   return (
-    <Screen title="Rituals" toolbar={<RitualsNav current="rituals" />} refreshing={false} onRefresh={() => refresh(store)} contentGap={12}>
+    <Screen title="Rituals" nav={<RitualsNav current="rituals" />} refreshing={false} onRefresh={() => refresh(store)} contentGap={12}>
       {/* .muse-rituals-toolbar (phone): ‹ period › then ⋯ and + */}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         {round(-1)}

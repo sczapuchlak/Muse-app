@@ -114,6 +114,12 @@ export function SkyColors({ children }: { children: React.ReactNode }) {
   const value = useMemo<Ctx>(() => (outer.theme.sky ? { ...outer, theme: outer.theme.sky } : outer), [outer]);
   return value === outer ? <>{children}</> : <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
+/** Inside the page's container nothing sits on the sky any more, so Astral's light page inks step aside. */
+export function SheetColors({ children }: { children: React.ReactNode }) {
+  const outer = useContext(ThemeContext);
+  const value = useMemo<Ctx>(() => (outer.theme.sky ? { ...outer, theme: { ...outer.theme, sky: undefined } } : outer), [outer]);
+  return value === outer ? <>{children}</> : <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+}
 /** The page's light inks (Astral) for a component that paints directly on the sky; the theme itself elsewhere. */
 export const skyTheme = (theme: MuseTheme) => theme.sky ?? theme;
 export function CardColors({ children }: { children: React.ReactNode }) {

@@ -2,7 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Text } from './Text';
-import { IconTile } from './Icon';
+import { Icon, IconTile } from './Icon';
+import { useInSheet } from './MuseSheet';
 import { navArt } from '@/lib/design/nav-glyphs';
 import type { MuseTone } from '@native/theme/mark';
 import { CssGradient } from './CssGradient';
@@ -29,6 +30,24 @@ export function ModuleNav<T extends string>({ value, tabs, onChange, ns, ids, fi
     const at = spots.current[value]; if (!at || !wide.current || fill) return;
     row.current?.scrollTo({ x: Math.max(0, at.x - (wide.current - at.w) / 2), animated: false });
   }, [value, ready, fill]);
+  // On the page's container: plain names with a coloured glyph, one hairline, and a short light under the open one.
+  if (useInSheet()) return (
+    <View style={{ borderBottomWidth: 1, borderColor: mixColor(text, 0.13) }}>
+      <ScrollView ref={row} onLayout={(e) => { wide.current = e.nativeEvent.layout.width; setReady((n) => n + 1); }} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 4 }} accessibilityRole="tablist">
+        {tabs.map((t, i) => {
+          const on = t.id === value, art = ns ? navArt(ns, ids?.[t.id] ?? t.id) : null, tone = art?.tone ?? (i % 8) + 1, ink = (c as unknown as Record<string, string>)[`chart${tone}`]!;
+          return (
+            <Pressable key={t.id} onLayout={(e) => { const { x, width } = e.nativeEvent.layout; spots.current[t.id] = { x, w: width }; if (t.id === value) setReady((n) => n + 1); }} accessibilityRole="tab" accessibilityLabel={t.label} accessibilityState={{ selected: on }} aria-selected={on} onPress={() => { if (!on) { tap(); onChange(t.id); } }}
+              style={({ pressed }) => ({ minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 9, paddingBottom: 3, opacity: pressed ? 0.7 : 1 })}>
+              <Icon name={(art?.icon ?? t.icon) as never} glyph size={19} color={ink} />
+              <Text style={{ fontFamily: on ? fonts.uiSemibold : fonts.uiMedium, fontSize: 14.7, color: on ? text : c.muted }}>{t.label}</Text>
+              {on ? <LinearGradient colors={[c.primary, c.pop ?? c.secondary]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ position: 'absolute', left: 9, right: 9, bottom: 0, height: 3, borderTopLeftRadius: 3, borderTopRightRadius: 3 }} /> : null}
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+    </View>
+  );
   return (
     <View onLayout={fit.onLayout} style={{ borderRadius: 22, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, padding: 3 }}>
       <CssGradient css={`linear-gradient(180deg,${mixColor(text,.05)},transparent),${c.surface}`} style={{position:'absolute',inset:0,borderRadius:21}} />
