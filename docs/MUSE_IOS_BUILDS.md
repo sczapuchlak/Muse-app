@@ -88,6 +88,7 @@ Staging verification: `supabase db query --linked --project-ref deazpeyomcwjplik
 | — | `a1a7649` | 0.2.0 (3) | `c73e7eed-1223-4eb9-82e9-b4d3e65e8bd6` | 2026-12-18. Built successfully and uploaded to App Store Connect (submission `23de672b-b5c0-4da1-aaa4-09d88b29d9e1`); Rejected during Apple processing with ITMS-90683 (missing `NSHealthUpdateUsageDescription`); not available in TestFlight. Approved fox icon and read-only Apple Health; both database environments verified. Device acceptance pending; no source push or public App Store release. |
 | — | `1f16649` | 0.3.0 (4), over the air | update group `74ebeca7-71f6-4c7f-83e2-4e884e7de7fd` | 2026-12-30. The Year Ahead, the Spaces library and Life Atlas, published with Stephanie's approval alongside Production PR #290. |
 | — | `f0507c2` | 0.3.0 (4), over the air | update group `49721e89-9ecb-4aee-b523-e52c962a6683` | 2026-12-30. Shared containers, plain lifted cards, Level 10 colours and compact Day Pulse, published with Stephanie's approval alongside Production PR #291. The same commit is on Muse Dev (`b1c9cf91-4fc1-4423-820a-2be72b811a6b`). |
+| — | `23d30aa` | 0.3.0 (4), over the air | update group `7e4c7162-f8f9-4eb0-ab3f-4d43f802b5dc` | 2026-12-31. Homepage card background on every card, one tab size, compact Journal History and Insights, themes across your words, published with Stephanie's approval alongside Production PR #292. The same commit is on Muse Dev (`344dc968-230d-4bb2-8690-beadd6b17640`). |
 
 ## Reading widget / Live Activity — prepared, not submitted
 
