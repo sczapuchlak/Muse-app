@@ -1387,3 +1387,13 @@ A conversational journal with companions you write yourself, memory you control,
 **Sharing:** Space header → Share. Create, copy, replace or turn off the link, and choose which pages it includes. The public page is `/s/<token>`: server rendered from `shareSnapshot` (`lib/lists/share.ts`), not indexed, strict CSP, photo addresses sealed for one hour. Migration `20270125000100_space_share_links.sql`; signed-in people can only see and add their own links, and the functions that open one are reachable by the server only. Checks: `tests/space-share.test.mjs`, `scripts/qa-space-share.mjs`.
 
 **Envision:** `/envision?view=intentions|reflections[&period=][&date=]`. **Level 10 Insights:** Life Atlas toolbar; maths in `lib/reflections/level10.ts`. Checks: `tests/level10-insights.test.mjs`, `scripts/qa-envision-growth.mjs`.
+
+## The Year Ahead, the Spaces library and Life Atlas (December 30, 2026) — on Staging and Muse Dev, acceptance pending
+
+**Routes:** `/envision` (Overview), `?view=aspirations` (Level 10 Life), `vision-boards`, `bucket`, and `?view=intentions|reflections[&period=][&date=][&entry=open]`. `/spaces?new=year-ahead&year=2027` opens the new-Space form with that year.
+
+**The Year Ahead** (`lib/lists/yearAhead.ts`): a year, then a new, existing or later Vision Board. Overview plus The Travel Edit, The Big List, Month by Month and The Highlights. It is built from general pieces: `collection` (table or tiles over the same cards, with an optional entry form and a detail panel), `connect` (a link to a Vision Board or a Life Atlas year) and `weekly` (reads and writes the week's Reflection).
+
+**Migrations, in order:** `20270126000100_spaces_page_views_months`, `20270127000100_quarterly_reflections`, `20270128000100_space_page_tiles`. All add only. On Staging; not on Production. Run them before the web release.
+
+**Checks:** `scripts/qa-life-atlas.mjs`, `qa-year-ahead.mjs`, `qa-spaces-shell.mjs`.

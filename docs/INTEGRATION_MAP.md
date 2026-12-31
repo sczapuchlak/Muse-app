@@ -92,6 +92,13 @@ Write down the answers before you build. Put them in the PR description or the f
 6. **Place in the cycle.** Envision (who I am) → Intend (values and qualities to honor this period) → Live → Reflect → Understand → evolve a discovery.
 7. **Now or later.** Working now: Life Atlas areas, Intentions section, Vision Board element links. Prepared: My Chapters (Phase 2) references discoveries by `(user_id, id)`; `source_kind = 'chapter'` is reserved. Future: Planner → Reflections linking to discoveries; Life Atlas showing associated discoveries.
 
+### Life Atlas overview and The Year Ahead (December 2026)
+
+1. **Owners.** Unchanged. Intentions, Reflections, Life Areas, aspirations, Visions and the Bucket List keep their tables. The Year Ahead owns its wishes, trips, list and months as Space cards.
+2. **Duplicates.** None. Overview and Your Story read saved records and store nothing. A Space's Highlights are the week's Reflection. Its board and Life Atlas panels store only an id, a name snapshot and a year.
+3. **Optional.** No Space is needed for Life Atlas, and no board is needed for a Space. If a linked board is deleted, its saved name stays.
+4. **Place in the cycle.** Intend → Live → Reflect → look back in Your Story.
+
 ### Life Atlas 2.0 (#190)
 
 The Life Atlas is a lens, not a second store. Aspirations stay in `aspirations`, year choices in `aspiration_year_priorities` (with name and area snapshots), a year's own words and ritual position in `aspiration_year_plans`, and area visions in `aspiration_year_visions`. Life Areas remain Reflections' `life_areas`, and Level 10 ratings stay independent. Related aspirations are references in `aspiration_links`, never copies or nesting. Books stays the authority for Reading Challenge progress (read at display time, and a challenge's year is never reassigned). The ritual creates real aspirations and priorities as you write; it keeps no draft copies. Carrying an aspiration into a new year adds that year's priority and leaves earlier years untouched. Vision Boards are linked by id plus a name snapshot, never edited from the Atlas.
@@ -120,8 +127,8 @@ Envision remains the owner of aspirations and their journey; Envision → Reflec
 | Muse event | Planner → Agenda | `planner_events` | Intentions (Looking forward to), Daily Edit, Future Log | id + occurrence date snapshot; Future Log references the series id |
 | Google event | Google Calendar (Muse keeps a cache) | `google_events` | Agenda, Daily Edit | shown, never copied into Muse; editable through Google when editing is allowed (#112) |
 | Muse event's Google copy | Planner → Agenda ("Also add to Google") | `google_event_links` | Agenda (hides the copy so it shows once) | reference: Muse event id → Google id `muse<uuid>`, etag and state; the Muse event stays authoritative |
-| Intention page | Envision → Intentions | `intention_pages` | Reflections (link only) | period + start |
-| Intention prompts (favorites, own prompts) | Envision → Intentions | `intention_prompts` | Intention pages copy a prompt's title and question when added (no live link) | owner; library prompts by stable key || Reflection | Envision → Reflections | `reflection_reviews`, `life_areas`, `life_ratings` | Intentions (link only) | period + start |
+| Intention page | Life Atlas → Intentions | `intention_pages` | Reflections (link only) | period + start |
+| Intention prompts (favorites, own prompts) | Envision → Intentions | `intention_prompts` | Intention pages copy a prompt's title and question when added (no live link) | owner; library prompts by stable key || Reflection (week, month, quarter, year) | Life Atlas → Reflections | `reflection_reviews`, `life_areas`, `life_ratings` | Intentions (link), Overview, Your Story, Spaces weekly highlights (same record) | period + start |
 | Custom feelings | Mood | `custom_feelings` (+ `emotion_favorites`) | Check-ins keep their own snapshot (`mood_checkins.feelings`); no foreign key, so edits/deletes never rewrite history | owner; `custom:<uuid>` ids only in snapshots |
 | Journal entry (conversation) | Everyday → Journal | `journal_conversations`, `journal_messages` (+ `journal_message_corrections`) | Inner Compass discoveries (`source_kind='journal'`), Rituals (`journal_days`), Daily Edit card, Memories | id + title snapshot on discoveries; Rituals read dated counts only |
 | Companion | Everyday → Journal | `journal_companions`, `journal_companion_versions` | Journals (default), conversations | conversations pin a version id; versions outlive the companion |
