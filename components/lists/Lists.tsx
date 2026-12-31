@@ -1,6 +1,6 @@
 "use client";
 import { PieceTemplateShelf } from "./SpacePieceTemplates";
-import { useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { todayInTimeZone } from "@/lib/dates";
 import { starters, type MuseList, type PageView } from "@/lib/lists/model";
@@ -83,7 +83,10 @@ export function ListsSaveStatus() {
 function ListsLibrary({ today, onOpen, folder, onFolder }: { today: string; onOpen: (id: string, focusAdd?: boolean, page?: string | null) => void; /** Spaces 2.0: the folder being browsed (null = the whole library). */ folder: SpaceFolder | null; onFolder: (id: string | null) => void }) {
   const s = useLists(), { state: planner } = usePlanner(), mode = useLibraryView();
   const [query, setQuery] = useState(""), [scope, setScope] = useState<Scope>("active"), [sort, setSort] = useState<Sort>("updated");
+  const asked = useSearchParams(), askedStarter = starters.find((x) => x.id === asked.get("new"))?.id, askedYear = Number(asked.get("year")) || undefined, router = useRouter();
   const [creating, setCreating] = useState(false), [returnTo, setReturnTo] = useState<HTMLElement | null>(null), newAnchor = useRef<HTMLButtonElement>(null);
+  // After the first paint: a dialog can’t be drawn on the server.
+  useEffect(() => { if (!askedStarter) return; const t = window.setTimeout(() => setCreating(true), 0); return () => window.clearTimeout(t); }, [askedStarter]);
   // Remember what opened the dialog (in the click, not during render) so focus returns there.
   const openNew = () => { setReturnTo(newAnchor.current); setCreating(true); };
   // What search and sorting need; tiles themselves only say the name and how many pages (her Dec 30 ask).
@@ -131,8 +134,8 @@ function ListsLibrary({ today, onOpen, folder, onFolder }: { today: string; onOp
     {scope === "templates" && s.loaded && <PieceTemplateShelf />}
     </div>
     {/* A centred dialog, so the gallery never runs off the bottom of the screen. */}
-    {creating && <MuseModal id="lists-new" label="New space" title="New space" returnFocus={returnTo} onClose={() => setCreating(false)}>
-      <NewList today={today} onDone={(id, focusAdd, page) => { setCreating(false); if (id) { if (folder) void moveListToFolder(id, folder.id).catch(() => undefined); onOpen(id, focusAdd, page); } }} />
+    {creating && <MuseModal id="lists-new" label="New space" title="New space" returnFocus={returnTo} onClose={() => { setCreating(false); if (askedStarter) router.replace("/spaces", { scroll: false }); }}>
+      <NewList today={today} starter={askedStarter} forYear={askedYear} onDone={(id, focusAdd, page) => { setCreating(false); if (id) { if (folder) void moveListToFolder(id, folder.id).catch(() => undefined); onOpen(id, focusAdd, page); } }} />
     </MuseModal>}
     {folderConfirm && folder && <MuseModal id="folder-delete" label="Delete folder?" returnFocus={null} onClose={() => setFolderConfirm(false)}>
       <h2>Delete the “{folder.title}” folder?</h2><p>Only the folder goes. {inFolder(folder.id).length ? `Its ${inFolder(folder.id).length} space${inFolder(folder.id).length === 1 ? "" : "s"} move back to the library, untouched.` : "It’s empty."}</p>
@@ -210,9 +213,9 @@ function NewTile({ folders, onNew }: { folders: boolean; onNew: () => void }) {
  * Title + a starting point. Templates are starting configurations (sections, blocks, fields, schedules, layout), never
  * permanent types; your own templates make independent copies without old ticks or history.
  */
-function NewList({ today, onDone }: { today: string; onDone: (id: string | null, focusAdd?: boolean, page?: string | null) => void }) {
-  const s = useLists(), [title, setTitle] = useState(""), [pick, setPick] = useState<string>("starter:checklist"), [busy, setBusy] = useState(false), [error, setError] = useState("");
-  const yearly = starters.find((x) => `starter:${x.id}` === pick && x.forYear), [year, setYear] = useState(() => suggestedYear(today)), [board, setBoard] = useState<BoardChoice>({ kind: "later" }), vision = useRef<YearBoard>(null);
+function NewList({ today, starter, forYear, onDone }: { today: string; /** Asked for by a link, like Life Atlas’s "Create your Year Ahead". */ starter?: string; forYear?: number; onDone: (id: string | null, focusAdd?: boolean, page?: string | null) => void }) {
+  const s = useLists(), [title, setTitle] = useState(""), [pick, setPick] = useState<string>(`starter:${starter ?? "checklist"}`), [busy, setBusy] = useState(false), [error, setError] = useState("");
+  const yearly = starters.find((x) => `starter:${x.id}` === pick && x.forYear), [year, setYear] = useState(() => forYear && forYear > 1900 && forYear < 2200 ? forYear : suggestedYear(today)), [board, setBoard] = useState<BoardChoice>({ kind: "later" }), vision = useRef<YearBoard>(null);
   const userTemplates = s.lists.filter((l) => l.isTemplate && !l.archivedAt);
   async function submit(e: FormEvent) {
     e.preventDefault(); setBusy(true); setError("");

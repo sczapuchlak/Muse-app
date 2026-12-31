@@ -127,7 +127,7 @@ test('#104 Reflections: a set, concise page — three wins and three memories',(
   const M=load('lib/reflections/model');
   assert.equal(M.canAddItem('highlights',2),true);assert.equal(M.canAddItem('highlights',3),false);assert.equal(M.canAddItem('memories',3),false);assert.equal(M.canAddItem('writing',99),true);
   for(const l of M.layouts){const halves=l.seeds.filter(s=>s.size==='half').length;assert.equal(halves%2,0,`${l.id}: halves pair up, so no row has a gap`);}
-  assert.doesNotMatch(read('components/planner/reflections/Reflections.tsx'),/Add a section/);
+  assert.match(read('components/planner/reflections/Reflections.tsx'),/arranging[^\n]*<AddSection|<AddSection/,'adding a section waits inside Arrange (Dec 30)');
 });
 
 test('#104 Mindspace: resizing never starts a card drag; search Enter only drafts',()=>{

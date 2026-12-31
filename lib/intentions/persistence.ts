@@ -23,6 +23,13 @@ export async function hasIntentions(client: Client, period: IntentionPeriod, sta
   if (error) throw error;
   return (count ?? 0) > 0;
 }
+/** Saved pages that start in a span of days (or every one), newest first. */
+export async function readIntentionPages(client: Client, span?: { from: string; to: string }): Promise<IntentionPage[]> {
+  let q = client.from("intention_pages").select(columns); if (span) q = q.gte("period_start", span.from).lte("period_start", span.to);
+  const { data, error } = await q.order("period_start", { ascending: false }).limit(500);
+  if (error) throw error;
+  return (data as Row[]).map(fromRow);
+}
 /** Inserts the first save (revision 0); later saves update only if nobody else saved in between. */
 export async function saveIntentions(client: Client, p: IntentionPage): Promise<IntentionPage> {
   const row = { period: p.period, period_start: p.start, period_end: p.end, sections: parseSections(p.sections) as unknown as NonNullable<Json> };

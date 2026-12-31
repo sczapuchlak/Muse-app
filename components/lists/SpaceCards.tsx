@@ -39,7 +39,7 @@ function Value({ f, plain }: { f: CardField; /** Inside a button: no nested link
   if (f.type === "tags") return <span className="muse-space-tags">{tagsOf(v).map((t) => <Chip key={t} f={f} value={t} />)}</span>;
   if (f.type === "rating") { const n = Math.max(0, Math.min(5, Math.round(Number(v) || 0))); return <span className="muse-space-rating" aria-label={`${n} of 5`}>{"★".repeat(n)}<i>{"★".repeat(5 - n)}</i></span>; }
   if (f.type === "location") return plain ? <>{v}</> : <span className="muse-space-location">{v} <a href={mapsHref(v)} target="_blank" rel="noopener noreferrer">Open in Maps <MuseIcon name="arrow" size={10} /></a></span>;
-  if (f.type === "aspiration") return plain || !f.ref ? <>{v}</> : <a href={`/envision?open=${f.ref}`}><MuseIcon name="compass" size={11} /> {v}</a>;
+  if (f.type === "aspiration") return plain || !f.ref ? <>{v}</> : <a href={`/envision?view=aspirations&open=${f.ref}`}><MuseIcon name="compass" size={11} /> {v}</a>;
   if (f.type === "phone") return plain ? <>{v}</> : <a href={`tel:${v.replace(/[^\d+]/g, "")}`}>{v}</a>;
   if (f.type === "email") return plain || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v) ? <>{v}</> : <a href={`mailto:${v}`}>{v}</a>;
   return <>{v}</>;

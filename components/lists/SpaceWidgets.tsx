@@ -28,7 +28,7 @@ export const widgetKinds: { type: WidgetType; label: string; detail: string; ico
   { type: "countdown", label: "Countdown", detail: "Days to the next date", icon: "sparkle", tone: 2 },
   { type: "collection", label: "Collection", detail: "Your own table, tiles or list with details", icon: "columns", tone: 4 },
   { type: "weekly", label: "Weekly highlights", detail: "One win, memory and gratitude", icon: "sparkle", tone: 7 },
-  { type: "connect", label: "From Envision", detail: "A Vision Board or a Life Atlas year", icon: "compass", tone: 6 },
+  { type: "connect", label: "From Life Atlas", detail: "A Vision Board or a Life Atlas year", icon: "compass", tone: 6 },
 ];
 export const kindOf = (t: WidgetType) => widgetKinds.find((k) => k.type === t) ?? { type: t, label: "Widget", detail: "", icon: "sparkle", tone: 6 };
 /** Widgets that keep their own content instead of reading the page's cards. */

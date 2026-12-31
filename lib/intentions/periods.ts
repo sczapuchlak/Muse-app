@@ -62,3 +62,23 @@ export function intentionTense(r: IntentionRange, today: string): "past" | "curr
   if (!today) return "current";
   return r.end < today ? "past" : r.start > today ? "future" : "current";
 }
+
+/** The first day to land on when moving to a period: today when it's inside, else the period's start. */
+export const landingDay = (r: IntentionRange, today: string) => today && today >= r.start && today <= r.end ? today : r.start;
+export type SubPeriod = { period: IntentionPeriod; start: string; label: string };
+/** The smaller periods worth switching between inside a bigger one: a quarter's months, a year's quarters. */
+export function subPeriods(r: IntentionRange): SubPeriod[] {
+  const y = r.start.slice(0, 4), first = Number(r.start.slice(5, 7));
+  if (r.period === "quarter") return [0, 1, 2].map((i) => { const start = `${y}-${pad(first + i)}-01`; return { period: "month", start, label: fmt(start, { month: "short" }) }; });
+  if (r.period === "year") return [1, 4, 7, 10].map((m, i) => ({ period: "quarter", start: `${y}-${pad(m)}-01`, label: `Q${i + 1}` }));
+  return [];
+}
+/** A week belongs to the month, quarter and year that hold most of it (its Thursday); everything else to its start. */
+export const periodHome = (period: IntentionPeriod, start: string) => period === "week" ? shiftDate(start, 3) : start;
+const size: Record<IntentionPeriod, number> = { week: 0, month: 1, quarter: 2, year: 3 };
+/** Whether a saved period belongs in a bigger (or the same) period's story. */
+export function belongsIn(period: IntentionPeriod, start: string, r: IntentionRange): boolean {
+  if (period === r.period) return start === r.start;
+  const home = periodHome(period, start);
+  return size[period] < size[r.period] && home >= r.start && home <= r.end;
+}

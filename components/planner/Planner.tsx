@@ -89,7 +89,7 @@ export function Planner() {
     {/* With only Tasks on offer there is nothing to switch between; Agenda (hidden, still linked) shows the way back. */}
     {tab === "agenda" && <MuseSectionNav label="Planner views" current={tab} items={plannerTabs.map((t) => ({ id: t.id, label: t.label, href: `/planner?${t.id === "tasks" ? "" : `view=${t.id}&`}date=${date}` }))}/>}
     <PlannerCapture>{tab === "agenda" && <Agenda date={date} today={today} onDate={changeDate} onOpen={openTask} workspaceId={workspaceFilter || undefined}/>}
-    {moved && <p className="small-label" role="status">Opening Envision…</p>}
+    {moved && <p className="small-label" role="status">Opening Life Atlas…</p>}
     {tab === "tasks" && !moved && <>{utilities()}
     {tasksView === "running" && <RunningList tasks={filtered} weekOf={date} today={today} timeZone={profile.timeZone} workspaceId={workspaceFilter} onWorkspaceChange={(id)=>{setWorkspace(id);setFilters((current)=>({...current,groupId:""}));}}
       search={search} onSearch={setSearch} filters={activeFilters} onFilter={setFilters} priorityIds={priorityIds} onOpen={openTask} onAnnounce={setAnnouncement}/>}

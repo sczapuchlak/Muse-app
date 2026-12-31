@@ -3,65 +3,57 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, 
 import { MuseMark, type MuseMarkIcon, type MuseTone } from "@/components/design/MuseHeading";
 import { createMuseBrowserClient } from "@/lib/supabase/client";
 import { boardImageUrl, removeBoardImages, uploadBoardImage } from "@/lib/data/constellation-images";
-import { glanceRange, glanceTitle, shiftGlance } from "@/lib/insights/glance";
-import { canAddItem, guidedPrompts, hasContent, layoutById, layoutsFor, moduleType, periods, seedModules, switchLayout,
+import { canAddItem, featuredLayouts, guidedPrompts, hasContent, layoutById, layoutsFor, moduleType, moduleTypes, newModule, ratedPeriod, reviewExcerpt, reviewHasWords, reviewSummary, seedModules, switchLayout,
   type GuidedPrompt, type LayoutId, type LifeArea, type LifeRating, type ModuleContent, type ModuleType, type ReflectionImage, type ReflectionModule, type ReflectionPeriod } from "@/lib/reflections/model";
-import { clearRating, readLifeAreas, readRatings, readReview, saveLifeArea, saveRating, saveReview, type Review } from "@/lib/reflections/persistence";
+import { clearRating, readLifeAreas, readRatings, readReview, readReviews, saveLifeArea, saveRating, saveReview, type Review } from "@/lib/reflections/persistence";
 import Link from "next/link";
 import { hasIntentions } from "@/lib/intentions/persistence";
-import { intentionName, intentionRange } from "@/lib/intentions/periods";
+import { intentionName, intentionTense, intentionTitle, type IntentionRange } from "@/lib/intentions/periods";
+import { growthHref } from "@/lib/envision";
+import { EntryBar, GrowthHero, GrowthHistory, LayoutList, LayoutTiles, useLayoutChoice, type HistoryRow } from "../growth/Landing";
+import { PeriodNav } from "../growth/PeriodNav";
+import { usePeriod, type PeriodPageProps } from "../growth/usePeriod";
 import { MuseIcon } from "../../MuseIcon";
 import "../intentions/Intentions.css";
 import { MuseStar } from "../../MuseStar";
 import { MuseChoiceMenu } from "../../MuseChoiceMenu";
-import { PeriodTitle } from "../PeriodTitle";
 import "./Reflections.css";
 
 type Client = ReturnType<typeof createMuseBrowserClient>;
 const uid = () => crypto.randomUUID();
 const periodKey = "muse.reflections.period";
-const isPeriod = (v: unknown): v is ReflectionPeriod => periods.some((p) => p.id === v);
 
 /**
- * Envision → My Growth → Reflections (#99; moved from Planner Dec 30): a modular memory book for a week, month or year. Starts from one of two layouts per
- * period; every section is the person's own words and pictures. Autosaves; nothing here touches other modules.
+ * Life Atlas → Reflections (#99; opened from Overview since Dec 30): a modular memory book for a week, month, quarter or
+ * year. It opens on the period's own card: one tap starts the chosen layout, or reopens what's there. Every section is the
+ * person's own words and pictures. Autosaves; nothing here touches other modules, and a page nobody wrote on is never saved.
  */
-export function Reflections({ date, today, onDate, userId, requestedPeriod }: { date: string; today: string; onDate: (d: string) => void; userId: string; requestedPeriod?: string | null }) {
+export function Reflections({ date, today, onDate, userId, requestedPeriod, entry, onEntry }: PeriodPageProps & { userId: string }) {
   const clientRef = useRef<Client | null>(null), client = useCallback(() => clientRef.current ??= createMuseBrowserClient(), []);
-  const [period, setPeriodState] = useState<ReflectionPeriod>(isPeriod(requestedPeriod) ? requestedPeriod : "week");
-  // #117: a link's ?period= (from Intentions) wins; otherwise the last period used on this device.
-  useEffect(() => { const t = window.setTimeout(() => { try { if (isPeriod(requestedPeriod)) { setPeriodState(requestedPeriod); localStorage.setItem(periodKey, requestedPeriod); return; } const v = localStorage.getItem(periodKey); if (isPeriod(v)) setPeriodState(v); } catch { /* defaults */ } }, 0); return () => window.clearTimeout(t); }, [requestedPeriod]);
-  const setPeriod = (p: ReflectionPeriod) => { setPeriodState(p); try { localStorage.setItem(periodKey, p); } catch { /* this device */ } };
-  const range = useMemo(() => glanceRange(period, date || today), [period, date, today]);
+  const s = usePeriod({ storageKey: periodKey, fallback: "week", date, today, onDate, requestedPeriod });
   const upload = useCallback(async (file: File, reviewId: string): Promise<ReflectionImage> => { const img = await uploadBoardImage(userId, reviewId, file, { allowJpeg: true }); return { id: img.id, path: img.path, thumbnailPath: img.thumbnailPath, alt: "", width: img.width, height: img.height }; }, [userId]);
-  return <section className="muse-reflections" data-period={period} aria-label="Reflections">
-    <div className="muse-reflections-toolbar">
-      <PeriodTitle title={glanceTitle(range)} date={date || today} onChange={onDate} />
-      <div className="muse-reflections-tools">
-        <div className="muse-segmented" role="group" aria-label="Reflection period">{periods.map((p) => <button key={p.id} type="button" aria-pressed={period === p.id} onClick={() => setPeriod(p.id)}>{p.label}</button>)}</div>
-        <div className="muse-reflections-nav" role="group" aria-label={`Move by ${period}`}>
-          <button type="button" className="muse-button" aria-label={`Previous ${period}`} onClick={() => onDate(shiftGlance(period, date || today, -1))}>‹</button>
-          <button type="button" className="muse-button" onClick={() => onDate(today)}>Today</button>
-          <button type="button" className="muse-button" aria-label={`Next ${period}`} onClick={() => onDate(shiftGlance(period, date || today, 1))}>›</button>
-        </div>
-      </div>
-    </div>
-    <PeriodBook key={`${period}/${range.start}`} period={period} start={range.start} end={range.end} today={today} client={client} upload={upload} />
-    <IntentionsLink period={period} start={range.start} client={client} />
+  return <section className="muse-growth muse-reflections" data-entry={entry || undefined} data-period={s.range?.period} aria-label="Reflections">
+    <PeriodNav state={s} today={today} label="Reflection" />
+    {s.range ? <PeriodBook key={`${s.range.period}/${s.range.start}`} range={s.range} today={today} client={client} upload={upload} entry={entry} onEntry={(to) => onEntry(to === "here" ? { period: s.period, date: s.anchor } : to)} /> : <p className="muse-reflections-quiet" role="status">Opening your memory book…</p>}
   </section>;
 }
 
 /** #117: the same period's Intentions (the "before" to this "after"). Neither page needs the other to exist. */
-function IntentionsLink({ period, start, client }: { period: ReflectionPeriod; start: string; client: () => Client }) {
-  const [exists, setExists] = useState<boolean | null>(null);
+function IntentionsLink({ range, client }: { range: IntentionRange; client: () => Client }) {
+  const [exists, setExists] = useState<boolean | null>(null), { period, start } = range;
   useEffect(() => { let live = true; hasIntentions(client(), period, start).then((v) => { if (live) setExists(v); }).catch(() => { if (live) setExists(null); }); return () => { live = false; }; }, [client, period, start]);
-  const name = intentionName(intentionRange(period, start));
-  return <p className="muse-intentions-pair"><span className="muse-reflections-quiet">Before</span><Link className="muse-reflections-pill" href={`/envision?view=intentions&period=${period}&date=${start}`}>{exists ? `See your intentions for ${name}` : `Set intentions for ${name}`} <MuseIcon name="arrow" size={14} /></Link></p>;
+  return <p className="muse-growth-pair"><span>Before</span><Link href={growthHref("intentions", period, start, exists ? "open" : undefined)}>{exists ? `See your intentions for ${intentionName(range)}` : `Set intentions for ${intentionName(range)}`} <MuseIcon name="arrow" size={15} /></Link></p>;
 }
 
+const historyRow = (r: Review): HistoryRow => ({ id: r.id, period: r.period, start: r.start, line: [r.title.trim() || layoutById(r.layout)?.name || "Reflection", reviewSummary(r.modules)].filter(Boolean).join(" • ") });
+/** A first rating keeps its page even before any words. */
+const RATED = -1;
+/** The question each period asks. */
+const asks = (r: IntentionRange) => r.period === "week" ? "How did it feel?" : r.period === "month" ? `How did ${intentionName(r)} feel?` : r.period === "quarter" ? `How did ${intentionName(r)} unfold?` : `What did ${intentionName(r)} give you?`;
+
 /** One period's page. Keyed by period and start, so moving to another period starts fresh. */
-function PeriodBook({ period, start: periodStart, end, today, client, upload }: { period: ReflectionPeriod; start: string; end: string; today: string; client: () => Client; upload: (f: File, id: string) => Promise<ReflectionImage> }) {
-  const range = { start: periodStart, end };
+function PeriodBook({ range, today, client, upload, entry, onEntry }: { range: IntentionRange; today: string; client: () => Client; upload: (f: File, id: string) => Promise<ReflectionImage>; entry?: string | null; onEntry: (to: { period: ReflectionPeriod; date: string } | "here" | null) => void }) {
+  const period = range.period, tiles = layoutsFor(period), choice = useLayoutChoice("reflections", period, tiles);
   const [review, setReview] = useState<Review | null | undefined>(undefined), [error, setError] = useState(""), [status, setStatus] = useState("");
   const [editing, setEditing] = useState(false);
   const saved = useRef<Review | null>(null), pending = useRef<Review | null>(null), timer = useRef<number | null>(null), queue = useRef<Promise<void>>(Promise.resolve());
@@ -75,7 +67,9 @@ function PeriodBook({ period, start: periodStart, end, today, client, upload }: 
     catch (e) { setStatus(""); setError(e instanceof Error ? e.message : "That didn’t save. Your words are still here."); } }); }, [client]);
   /** Every change shows at once and saves shortly after, in order, against the last saved revision. */
   const change = useCallback((fn: (r: Review) => Review, delay = 700) => {
-    setReview((cur) => { if (!cur) return cur; const next = fn(cur); pending.current = next; if (timer.current) window.clearTimeout(timer.current);
+    setReview((cur) => { if (!cur) return cur; const next = fn(cur); if (timer.current) window.clearTimeout(timer.current);
+      if (!saved.current && delay !== RATED && !reviewHasWords(next)) { timer.current = null; pending.current = null; return next; }
+      pending.current = next;
       timer.current = window.setTimeout(() => { timer.current = null; pending.current = null; persist(next); }, delay);
       return next; });
   }, [persist]);
@@ -84,55 +78,54 @@ function PeriodBook({ period, start: periodStart, end, today, client, upload }: 
   // Leaving the page mid-sentence still saves what was typed.
   useEffect(() => () => saveNow(), [saveNow]);
 
-  async function start(layout: LayoutId) {
-    const r: Review = { id: uid(), period, start: range.start, end: range.end, layout, modules: seedModules(layout), status: "draft", title: "", revision: 0 };
-    setReview(r); setEditing(true); setStatus("Saving…");
-    try { const out = await saveReview(client(), r); saved.current = out; setReview(out); setStatus("Saved"); } catch (e) { setError(e instanceof Error ? e.message : "That didn’t save."); }
-  }
-  return <>
-    {error && <p className="muse-reflections-alert" role="alert">{error} <button type="button" className="muse-reflections-pill" onClick={() => setError("")}>Dismiss</button></p>}
-    {review === undefined ? <p className="muse-reflections-quiet" role="status">Opening your memory book…</p>
-      : review === null ? <LayoutPicker period={period} future={range.start > today} onPick={(id) => void start(id)} />
-      : <ReviewBook review={review} editing={editing} setEditing={setEditing} saveNow={saveNow} status={status} change={change} client={client} upload={upload} today={today} />}
+  /** A new page is only a page once something is on it: nothing is saved here, the first words (or rating) save it. */
+  const begin = useCallback((layout: LayoutId) => { setReview({ id: uid(), period, start: range.start, end: range.end, layout, modules: seedModules(layout, uid, period), status: "draft", title: "", revision: 0 }); setEditing(true); setStatus(""); }, [period, range.start, range.end]);
+  const start = () => { begin(choice.id as LayoutId); onEntry("here"); };
+  // A link that asks for a new page ("Write this week's reflection") starts it straight away.
+  const autoStart = entry === "new" && review === null && !error;
+  useEffect(() => { if (!autoStart) return; const t = window.setTimeout(() => begin(choice.id as LayoutId), 0); return () => window.clearTimeout(t); }, [autoStart, begin, choice.id]);
+  const close = () => { saveNow(); setEditing(false); if (!saved.current && !timer.current && review && !reviewHasWords(review)) setReview(null); onEntry(null); };
+  const loadHistory = useCallback(async () => { await queue.current; return (await readReviews(client())).filter(reviewHasWords).map(historyRow); }, [client]);
+  const alert = error && <p className="muse-reflections-alert" role="alert">{error} <button type="button" className="muse-reflections-pill" onClick={() => setError("")}>Dismiss</button></p>;
+  if (review === undefined || autoStart) return <>{alert}<p className="muse-reflections-quiet" role="status">Opening your memory book…</p></>;
+  if (review && entry) return <>{alert}<ReviewBook review={review} editing={editing} setEditing={setEditing} saveNow={saveNow} status={status} change={change} client={client} upload={upload} today={today} onBack={close} /></>;
+  const now = intentionTense(range, today), written = !!review && reviewHasWords(review), name = intentionTitle(range);
+  return <>{alert}
+    <GrowthHero art="reflections" eyebrow={now === "current" ? `This ${period}’s reflection` : `${name} · Reflection`} title={review?.title.trim() || asks(range)}
+      text={written ? reviewExcerpt(review.modules, 150) || reviewSummary(review.modules) : "Celebrate the wins, process the chaos, and be honest about what’s next."}
+      action={!review ? "Start Writing" : review.status === "complete" ? "View Reflection" : "Continue Writing"} icon={review?.status === "complete" ? "openbook" : "edit"}
+      note={now === "future" && !review ? "This hasn’t happened yet, but the page is yours whenever you want it." : review && [layoutById(review.layout)?.name, reviewSummary(review.modules), review.status === "complete" ? "Complete" : "Draft"].filter(Boolean).join(" · ")}
+      onAction={review ? () => { setEditing(review.status !== "complete"); onEntry("here"); } : start} />
+    {!review && <LayoutTiles featured={featuredLayouts(period)} all={tiles} choice={choice} />}
+    <GrowthHistory kind="reflections" load={loadHistory} exclude={`${period}/${range.start}`} onOpen={(r) => onEntry({ period: r.period, date: r.start })} />
+    <IntentionsLink range={range} client={client} />
   </>;
-}
-
-// ---------- Choosing a layout ----------
-function LayoutPreview({ id }: { id: LayoutId }) {
-  const l = layoutById(id)!;
-  return <div className="muse-reflections-mini" data-mood={l.mood} aria-hidden="true">{l.seeds.map((s, i) => <span key={i} data-size={s.size ?? moduleType(s.type).size}>{moduleType(s.type).emoji}</span>)}</div>;
-}
-function LayoutPicker({ period, future, onPick, current, onCancel }: { period: ReflectionPeriod; future?: boolean; onPick: (id: LayoutId) => void; current?: string; onCancel?: () => void }) {
-  return <div className="muse-reflections-picker">
-    {!current && <header><p className="muse-reflections-kicker">A fresh page <MuseStar size={14} prismatic /></p><h2>How would you like to remember this {period}?</h2>
-      <p className="muse-reflections-quiet">{future ? "This hasn’t happened yet, but you can set up the page now." : "Pick a starting layout. Each layout is a short, set page: three favorites, three wins and a few reflections."}</p></header>}
-    <div className="muse-reflections-layouts">{layoutsFor(period).map((l) => <button key={l.id} type="button" className="muse-reflections-layout" data-mood={l.mood} aria-pressed={current === l.id} onClick={() => onPick(l.id)}>
-      <LayoutPreview id={l.id} /><strong>{l.name}</strong><span>{l.tagline}</span><small>{l.seeds.map((s) => s.title ?? moduleType(s.type).defaultTitle).join(" · ")}</small></button>)}</div>
-    {onCancel && <button type="button" className="muse-reflections-pill" onClick={onCancel}>Keep my current layout</button>}
-  </div>;
 }
 
 // ---------- The review ----------
 type Change = (fn: (r: Review) => Review, delay?: number) => void;
-function ReviewBook({ review, editing, setEditing, saveNow, status, change, client, upload, today }: { review: Review; editing: boolean; setEditing: (v: boolean) => void; saveNow: () => void; status: string; change: Change; client: () => Client; upload: (f: File, id: string) => Promise<ReflectionImage>; today: string }) {
-  const layout = layoutById(review.layout), [switching, setSwitching] = useState<null | "pick" | LayoutId>(null);
+function ReviewBook({ review, editing, setEditing, saveNow, status, change, client, upload, today, onBack }: { onBack: () => void;  review: Review; editing: boolean; setEditing: (v: boolean) => void; saveNow: () => void; status: string; change: Change; client: () => Client; upload: (f: File, id: string) => Promise<ReflectionImage>; today: string }) {
+  const layout = layoutById(review.layout), [switching, setSwitching] = useState<null | "pick" | LayoutId>(null), [arranging, setArranging] = useState(false), [removing, setRemoving] = useState<string | null>(null);
   const setModules = (fn: (m: ReflectionModule[]) => ReflectionModule[], delay?: number) => change((r) => ({ ...r, modules: fn(r.modules) }), delay);
-  const visible = review.modules.filter((m) => editing || (!m.hidden && (hasContent(m) || m.type === "level10")));
-  const plan = typeof switching === "string" && switching !== "pick" ? switchLayout(review.modules, switching) : null;
-  return <article className="muse-reflections-book" data-mood={layout?.mood ?? "cozy"} data-editing={editing || undefined}>
+  const visible = review.modules.filter((m) => arranging || (!m.hidden && (editing || hasContent(m) || m.type === "level10"))), hidden = review.modules.filter((m) => m.hidden).length;
+  const plan = typeof switching === "string" && switching !== "pick" ? switchLayout(review.modules, switching, uid, review.period) : null;
+  const move = (id: string, by: -1 | 1) => setModules((list) => { const i = list.findIndex((m) => m.id === id), j = i + by; if (i < 0 || j < 0 || j >= list.length) return list; const next = [...list]; [next[i], next[j]] = [next[j], next[i]]; return next; }, 0);
+  const remove = (m: ReflectionModule, sure = false) => { if (!sure && hasContent(m)) { setRemoving(m.id); return; } setRemoving(null); setModules((list) => list.filter((x) => x.id !== m.id), 0); };
+  const add = (type: ModuleType, prompt?: GuidedPrompt) => setModules((list) => [...list, newModule(type, uid(), { prompt, ...(type === "guided" && prompt === "custom" ? { title: "My own question" } : {}) })], 0);
+  const finish = () => { change((r) => ({ ...r, status: r.status === "complete" ? "draft" : "complete" }), 0); if (review.status !== "complete") { setEditing(false); setArranging(false); } };
+  return <><EntryBar back="Reflections" onBack={onBack} status={status}>
+      {editing && <button type="button" className="muse-button" aria-expanded={!!switching} onClick={() => { setSwitching(switching ? null : "pick"); setArranging(false); }}>Layout</button>}
+      {editing && <button type="button" className="muse-button" aria-pressed={arranging} onClick={() => { setArranging(!arranging); setSwitching(null); setRemoving(null); }}>{arranging ? "Done" : "Arrange"}</button>}
+      <button type="button" className="muse-button button-primary" onClick={() => { if (editing) { saveNow(); setArranging(false); setSwitching(null); setRemoving(null); } setEditing(!editing); }}>{editing ? "Save" : "✎ Edit"}</button>
+    </EntryBar>
+  <article className="muse-reflections-book muse-growth-page" data-mood={layout?.mood ?? "cozy"} data-editing={editing || undefined}>
     <header className="muse-reflections-cover">
-      <div><p className="muse-reflections-kicker">{layout?.name ?? "Reflection"} <MuseStar size={14} prismatic />{review.status === "complete" && <span className="muse-reflections-badge">✓ Complete</span>}</p>
+      <div><p className="muse-reflections-kicker">{intentionTitle(review)} · {layout?.name ?? "Reflection"}{review.status === "complete" && <span className="muse-reflections-badge">✓ Complete</span>}</p>
         {editing ? <input className="muse-reflections-title-input" aria-label="Title for this reflection" maxLength={120} value={review.title} placeholder="Give this chapter a name…" onChange={(e) => change((r) => ({ ...r, title: e.target.value }))} />
-          : <h2>{review.title || (review.period === "week" ? "A week to remember" : review.period === "month" ? "This month, remembered" : "My year")}</h2>}</div>
-      <div className="muse-reflections-actions">
-        <span className="muse-reflections-quiet" role="status">{status}</span>
-        {editing && <button type="button" className="muse-reflections-pill" onClick={() => setSwitching("pick")}>Change layout</button>}
-        <button type="button" className="muse-reflections-pill" onClick={() => change((r) => ({ ...r, status: r.status === "complete" ? "draft" : "complete" }), 0)}>{review.status === "complete" ? "Reopen as draft" : "✓ Mark complete"}</button>
-        <button type="button" className="muse-button button-primary" onClick={() => { if (editing) saveNow(); setEditing(!editing); }}>{editing ? "Save" : "✎ Edit"}</button>
-      </div>
+          : <h2>{review.title || (review.period === "week" ? "A week to remember" : review.period === "month" ? "This month, remembered" : review.period === "quarter" ? "A season to remember" : "My year")}</h2>}</div>
     </header>
 
-    {switching === "pick" && <LayoutPicker period={review.period} current={review.layout} onPick={(id) => id === review.layout ? setSwitching(null) : setSwitching(id)} onCancel={() => setSwitching(null)} />}
+    {switching === "pick" && <div className="muse-reflections-confirm" role="group" aria-label="Change layout"><p><strong>Change the layout</strong> Everything you’ve written comes with you.</p><LayoutList layouts={layoutsFor(review.period)} current={review.layout} onPick={(id) => setSwitching(id === review.layout ? null : id as LayoutId)} /></div>}
     {plan && typeof switching === "string" && switching !== "pick" && <div className="muse-reflections-confirm" role="alertdialog" aria-label="Confirm layout change">
       <p><strong>Switch to {layoutById(switching)!.name}?</strong> Nothing you wrote is removed.</p>
       <ul>{plan.merged > 0 && <li>{plan.merged} {plan.merged === 1 ? "section moves" : "sections move"} into matching sections of the new layout.</li>}
@@ -144,14 +137,27 @@ function ReviewBook({ review, editing, setEditing, saveNow, status, change, clie
 
     <div className="muse-reflections-grid">
       {visible.map((m) => <ModuleFrame key={m.id} module={m} editing={editing}
+        arrange={arranging ? { first: review.modules[0].id === m.id, last: review.modules.at(-1)!.id === m.id, removing: removing === m.id, move: (by) => move(m.id, by), hide: () => setModules((list) => list.map((x) => x.id === m.id ? { ...x, hidden: !x.hidden || undefined } : x), 0), remove: (sure) => sure === false ? setRemoving(null) : remove(m, sure) } : undefined}
         onChange={(next, delay) => setModules((list) => list.map((x) => x.id === m.id ? next : x), delay)}
       >
         <ModuleBody module={m} editing={editing} review={review} client={client} upload={upload} today={today} onChange={(content, delay) => setModules((list) => list.map((x) => x.id === m.id ? { ...x, content } as ReflectionModule : x), delay)} />
       </ModuleFrame>)}
       {!editing && visible.length === 0 && <div className="muse-reflections-empty"><MuseStar size={20} prismatic /><p>This page is waiting for its first memory.</p><button type="button" className="muse-button button-primary" onClick={() => setEditing(true)}>Start writing</button></div>}
     </div>
+    {!arranging && editing && hidden > 0 && <p className="muse-reflections-quiet">{hidden} hidden {hidden === 1 ? "section keeps its" : "sections keep their"} words. Choose Arrange to show {hidden === 1 ? "it" : "them"}.</p>}
+    {arranging && review.modules.length < 40 && <AddSection period={review.period} modules={review.modules} onAdd={add} />}
+    {!arranging && (reviewHasWords(review) || review.status === "complete") && <div className="muse-reflections-finish"><button type="button" className="muse-reflections-pill" onClick={finish}>{review.status === "complete" ? "Reopen as draft" : "✓ Mark complete"}</button></div>}
+  </article></>;
+}
 
-  </article>;
+/** Every kind of section, plus each guided question on its own. Level 10 Life is offered once, where it's rated. */
+function AddSection({ period, modules, onAdd }: { period: ReflectionPeriod; modules: ReflectionModule[]; onAdd: (t: ModuleType, p?: GuidedPrompt) => void }) {
+  const [open, setOpen] = useState(false), kinds = moduleTypes.filter((t) => t.id !== "guided" && (t.repeatable || (ratedPeriod(period) && !modules.some((m) => m.type === t.id))));
+  if (!open) return <div className="muse-reflections-add"><button type="button" className="muse-reflections-add-trigger" onClick={() => setOpen(true)}><MuseIcon name="plus" size={16} />Add a section</button></div>;
+  return <div className="muse-reflections-add"><div className="muse-reflections-library" role="group" aria-label="Add a section">
+    {kinds.map((k) => <button key={k.id} type="button" onClick={() => { onAdd(k.id); setOpen(false); }}><MuseMark icon={k.glyph as MuseMarkIcon} tone={k.tone as MuseTone} size="sm" /><strong>{k.label}</strong><small>{k.hint}</small></button>)}
+    {guidedPrompts.map((p) => <button key={p.id} type="button" onClick={() => { onAdd("guided", p.id); setOpen(false); }}><MuseMark icon={guidedMarks[p.id][0]} tone={guidedMarks[p.id][1]} size="sm" /><strong>{p.label}</strong><small>{p.question || "Write the question yourself."}</small></button>)}
+  </div></div>;
 }
 
 /** #12: a gentle line for a section that's still empty while editing — an invitation, not a blank box. */
@@ -168,7 +174,8 @@ const isEmptyContent = (m: ReflectionModule) => m.type !== "level10" && m.type !
 
 /** Guided reflections each get their own tile, so a page of them never reads as one repeated icon. */
 const guidedMarks: Record<string, [MuseMarkIcon, MuseTone]> = { gratitude: ["heart", 2], growth: ["seedling", 1], lessons: ["lightbulb", 4], intentions: ["compass", 6], challenges: ["summit", 8], happy: ["smile", 3], custom: ["quill", 7] };
-function ModuleFrame({ module: m, editing, onChange, children }: { module: ReflectionModule; editing: boolean; onChange: (m: ReflectionModule, delay?: number) => void; children: ReactNode }) {
+type Arrange = { first: boolean; last: boolean; removing: boolean; move: (by: -1 | 1) => void; hide: () => void; /** true: yes, with its words. false: keep it. */ remove: (sure?: boolean) => void };
+function ModuleFrame({ module: m, editing, arrange, onChange, children }: { module: ReflectionModule; editing: boolean; arrange?: Arrange; onChange: (m: ReflectionModule, delay?: number) => void; children: ReactNode }) {
   const meta = moduleType(m.type), prompt = m.type === "guided" ? (m.content as ModuleContent["guided"]).prompt : undefined, [glyph, tone] = (prompt && guidedMarks[prompt]) || [meta.glyph as MuseMarkIcon, meta.tone as MuseTone];
   const invite = editing && isEmptyContent(m) ? invitations[m.type] : undefined;
   return <section className="muse-reflections-module" style={{"--aura":`var(--chart-${tone})`} as CSSProperties} data-type={m.type} data-prompt={prompt} data-size={m.size} data-hidden={m.hidden || undefined} data-empty={invite ? true : undefined} aria-label={m.title}>
@@ -176,9 +183,16 @@ function ModuleFrame({ module: m, editing, onChange, children }: { module: Refle
       <MuseMark icon={glyph} tone={tone} size="sm" className="muse-section-mark"/>
       {editing ? <input className="muse-reflections-module-title" aria-label="Section title" maxLength={60} value={m.title} onChange={(e) => onChange({ ...m, title: e.target.value })} />
         : <h3>{m.title}</h3>}
+      {arrange && <div className="muse-reflections-module-tools">
+        <button type="button" className="muse-reflections-icon" aria-label={`Move ${m.title} earlier`} disabled={arrange.first} onClick={() => arrange.move(-1)}>↑</button>
+        <button type="button" className="muse-reflections-icon" aria-label={`Move ${m.title} later`} disabled={arrange.last} onClick={() => arrange.move(1)}>↓</button>
+        <button type="button" className="muse-reflections-pill" aria-pressed={!!m.hidden} onClick={arrange.hide}>{m.hidden ? "Show" : "Hide"}</button>
+        <button type="button" className="muse-reflections-pill" onClick={() => arrange.remove()}>Remove</button>
+      </div>}
     </header>
-    {invite && <p className="muse-reflections-invite">{invite}</p>}
-    {children}
+    {arrange?.removing && <div className="muse-reflections-confirm" role="alertdialog" aria-label={`Remove ${m.title}`}><p><strong>Remove “{m.title}”?</strong> What you wrote in it goes too. Hiding it keeps your words.</p><div className="muse-reflections-actions"><button type="button" className="muse-button" data-destructive onClick={() => arrange.remove(true)}>Remove it</button><button type="button" className="muse-reflections-pill" onClick={() => arrange.remove(false)}>Keep it</button></div></div>}
+    {!arrange && invite && <p className="muse-reflections-invite">{invite}</p>}
+    {!arrange && children}
   </section>;
 }
 
@@ -229,7 +243,7 @@ function ModuleBody(p: Body) {
     case "highlights": return <Highlights {...p} />;
     case "guided": return <Guided {...p} />;
     case "writing": return <Writing {...p} />;
-    case "level10": return <Level10 review={p.review} client={p.client} editing={p.editing} />;
+    case "level10": return <Level10 review={p.review} client={p.client} editing={p.editing} onRated={() => { if (p.review.revision === 0) p.onChange({}, RATED); }} />;
   }
 }
 
@@ -352,16 +366,18 @@ function LifeWheel({ areas, ratings, avg }: { areas: LifeArea[]; ratings: LifeRa
     <figcaption><b>{avg ?? "—"}</b><small>{avg === null ? "not rated" : "average"}</small></figcaption>
   </figure>;
 }
-function Level10({ review, client, editing }: { review: Review; client: () => Client; editing: boolean }) {
+/** Rating saves on its own; `onRated` makes sure the page it was made on is kept too. */
+function Level10({ review, client, editing, onRated }: { review: Review; client: () => Client; editing: boolean; onRated: () => void }) {
+  const period = ratedPeriod(review.period) ? review.period : "month";
   const [areas, setAreas] = useState<LifeArea[] | null>(null), [ratings, setRatings] = useState<LifeRating[]>([]), [error, setError] = useState(""), [manage, setManage] = useState(false);
-  useEffect(() => { let live = true; Promise.all([readLifeAreas(client()), readRatings(client(), review.period, review.start)]).then(([a, r]) => { if (live) { setAreas(a); setRatings(r); } }).catch((e) => { if (live) setError(e instanceof Error ? e.message : "Level 10 Life couldn’t load."); }); return () => { live = false; }; }, [client, review.period, review.start]);
+  useEffect(() => { let live = true; Promise.all([readLifeAreas(client()), readRatings(client(), period, review.start)]).then(([a, r]) => { if (live) { setAreas(a); setRatings(r); } }).catch((e) => { if (live) setError(e instanceof Error ? e.message : "Level 10 Life couldn’t load."); }); return () => { live = false; }; }, [client, period, review.start]);
   async function rate(area: LifeArea, value: number | null, note?: string) {
     const cur = ratings.find((r) => r.areaId === area.id); setError("");
     try {
       if (value === null) { if (cur?.id) { await clearRating(client(), cur.id); setRatings((l) => l.filter((r) => r.areaId !== area.id)); } return; }
       const optimistic = { ...(cur ?? { areaId: area.id, note: "", revision: 0 }), rating: value, note: note ?? cur?.note ?? "" };
       setRatings((l) => [...l.filter((r) => r.areaId !== area.id), optimistic]);
-      const saved = await saveRating(client(), review.period, review.start, review.end, optimistic); setRatings((l) => [...l.filter((r) => r.areaId !== area.id), saved]);
+      const saved = await saveRating(client(), period, review.start, review.end, optimistic); setRatings((l) => [...l.filter((r) => r.areaId !== area.id), saved]); onRated();
     } catch (e) { setError(e instanceof Error ? e.message : "That rating didn’t save."); }
   }
   async function editArea(a: LifeArea) { try { const s = await saveLifeArea(client(), a); setAreas((l) => l ? l.map((x) => x.id === s.id ? s : x) : l); } catch (e) { setError(e instanceof Error ? e.message : "That didn’t save."); } }

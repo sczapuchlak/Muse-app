@@ -118,9 +118,10 @@ test('migration is owner-only and keeps aspiration links independent',()=>{
 
 test('#117: Envision has Aspirations | Vision Boards | Bucket List; Insights and export include the list',()=>{
  const E=load('lib/envision');
- assert.deepEqual(E.envisionTabs.map(t=>t.label),['Life Atlas','Visions','Bucket List','Intentions','Reflections','Inner Compass'],'ids and routes stay');assert.equal(E.envisionTabs[0].id,'aspirations');
- assert.deepEqual(E.visibleEnvisionTabs.map(t=>t.label),['Life Atlas','Visions','Bucket List','Intentions','Reflections'],'Inner Compass is hidden');assert.equal(E.parseEnvisionTab('inner-compass'),'inner-compass','and still opens');
- assert.equal(E.parseEnvisionTab('bucket'),'bucket');assert.equal(E.parseEnvisionTab('habits'),'aspirations','unknown views open Aspirations');
+ assert.deepEqual(E.envisionTabs.map(t=>t.label),['Overview','Level 10 Life','Visions','Bucket List','Inner Compass'],'ids and routes stay');assert.equal(E.envisionTabs[1].id,'aspirations');
+ assert.deepEqual(E.visibleEnvisionTabs.map(t=>t.label),['Overview','Level 10 Life','Visions','Bucket List'],'four tabs; Inner Compass is hidden');assert.equal(E.parseEnvisionTab('inner-compass'),'inner-compass','and still opens');
+ assert.equal(E.parseEnvisionTab('bucket'),'bucket');assert.equal(E.parseEnvisionTab('habits'),'overview','unknown views open Overview');
+ for(const v of ['intentions','reflections','story'])assert.equal(E.parseEnvisionTab(v),v,'pages opened from Overview keep their address');assert.equal(E.envisionView(null,'an-id'),'aspirations','older links to an aspiration still open it');
  assert.match(read('next.config.ts'),/key: "view", value: "bucket" \}\], destination: "\/envision"/,'old /rituals?view=bucket links still work');
  assert.match(read('components/insights/Insights.tsx'),/<BucketInsights range=\{range\} today=\{today\}\/>/);
  assert.match(read('app/api/account/export/route.ts'),/client\.from\('bucket_entries'\)\.select\('\*'\)/);

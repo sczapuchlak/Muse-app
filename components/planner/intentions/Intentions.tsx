@@ -6,10 +6,10 @@ import { createMuseBrowserClient } from "@/lib/supabase/client";
 import { createTask } from "@/lib/planner";
 import { projectEvents } from "@/lib/planner-occurrences";
 import { rhythmLabel } from "@/lib/rituals";
-import { intentionName, intentionPeriods, intentionRange, intentionTense, intentionTitle, isIntentionPeriod, shiftIntention, type IntentionPeriod, type IntentionRange } from "@/lib/intentions/periods";
-import { canAddItem, chosenIds, kindOf, listPrompts, MAX_SECTIONS, moveSection, newSection, pageHasContent, promptSection, refStatus, removeSection, sectionKinds, seedSections, templates, writingPrompts,
+import { intentionName, intentionTense, intentionTitle, type IntentionPeriod, type IntentionRange } from "@/lib/intentions/periods";
+import { canAddItem, chosenIds, featuredIntentionLayouts, intentionDetail, intentionHeadline, intentionLayouts, kindOf, listPrompts, MAX_SECTIONS, moveSection, newSection, pageHasContent, promptSection, refStatus, removeSection, sectionKinds, seedIntentionLayout, switchIntentionLayout, writingPrompts, type IntentionLayoutId,
   type IntentionSection, type LinkItem, type Ref, type SectionContent, type SectionKindKey, type SectionType } from "@/lib/intentions/model";
-import { deleteIntentions, missingTable, readIntentions, saveIntentions, type IntentionPage } from "@/lib/intentions/persistence";
+import { deleteIntentions, missingTable, readIntentionPages, readIntentions, saveIntentions, type IntentionPage } from "@/lib/intentions/persistence";
 import { readReview } from "@/lib/reflections/persistence";
 import { usePlanner } from "../../PlannerStore";
 import { useRitualView } from "../../rituals/ConnectedRituals";
@@ -24,8 +24,10 @@ import { MuseChoiceMenu } from "../../MuseChoiceMenu";
 import { PromptLibrary } from "./PromptLibrary";
 import { MuseIcon } from "../../MuseIcon";
 import { MuseStar } from "../../MuseStar";
-import { PeriodTitle } from "../PeriodTitle";
-import { PeriodGuide } from "./PeriodGuide";
+import { aspirationHref, growthHref } from "@/lib/envision";
+import { EntryBar, GrowthHero, GrowthHistory, LayoutList, LayoutTiles, useLayoutChoice, type HistoryRow } from "../growth/Landing";
+import { PeriodNav } from "../growth/PeriodNav";
+import { usePeriod, type PeriodPageProps } from "../growth/usePeriod";
 import "../reflections/Reflections.css";
 import "./Intentions.css";
 
@@ -34,39 +36,27 @@ const uid = () => crypto.randomUUID();
 const periodKey = "muse.intentions.period";
 
 /**
- * Envision → My Growth → Intentions (#117; moved from Planner Dec 30): the "before" to Reflections' "after". One page per week, month, quarter or year,
- * written before living it. Everything is optional; an empty period is simply an empty period.
+ * Life Atlas → Intentions (#117; opened from Overview since Dec 30): the "before" to Reflections' "after". One page per
+ * week, month, quarter or year. It opens on the period's own card: one tap starts the chosen layout, or reopens what was
+ * set. Everything is optional, and a page nobody wrote on is never saved.
  */
-export function Intentions({ date, today, onDate, requestedPeriod }: { date: string; today: string; onDate: (d: string) => void; requestedPeriod?: string | null }) {
+export function Intentions({ date, today, onDate, requestedPeriod, entry, onEntry }: PeriodPageProps) {
   const clientRef = useRef<Client | null>(null), client = useCallback(() => clientRef.current ??= createMuseBrowserClient(), []);
-  const [period, setPeriodState] = useState<IntentionPeriod>(isIntentionPeriod(requestedPeriod) ? requestedPeriod : "month");
-  // A link's ?period= wins; otherwise the last period used on this device.
-  // A linked period is remembered too, so the next date change (which drops ?period=) keeps it.
-  useEffect(() => { const t = window.setTimeout(() => { try { if (isIntentionPeriod(requestedPeriod)) { setPeriodState(requestedPeriod); localStorage.setItem(periodKey, requestedPeriod); return; } const v = localStorage.getItem(periodKey); if (isIntentionPeriod(v)) setPeriodState(v); } catch { /* defaults */ } }, 0); return () => window.clearTimeout(t); }, [requestedPeriod]);
-  const setPeriod = (p: IntentionPeriod) => { setPeriodState(p); try { localStorage.setItem(periodKey, p); } catch { /* this device */ } };
-  const anchor = date || today;
-  const range = useMemo(() => anchor ? intentionRange(period, anchor) : null, [period, anchor]);
-  const noun = period;
-  // Stepping lands on the period's start, or on today when today is inside it (so switching to Week shows this week).
-  const step = (by: number) => { const d = shiftIntention(period, anchor, by), r = intentionRange(period, d); onDate(today && today >= r.start && today <= r.end ? today : d); };
-  return <section className="muse-intentions" data-period={period} aria-label="Intentions">
-    <div className="muse-reflections-toolbar">
-      {range && <PeriodTitle title={intentionTitle(range)} date={anchor} onChange={onDate} />}
-      <div className="muse-reflections-tools">
-        <div className="muse-segmented" role="group" aria-label="Intention period">{intentionPeriods.map((p) => <button key={p.id} type="button" aria-pressed={period === p.id} onClick={() => setPeriod(p.id)}>{p.label}</button>)}</div>
-        <div className="muse-reflections-nav" role="group" aria-label={`Move by ${noun}`}>
-          <button type="button" className="muse-button" aria-label={`Previous ${noun}`} onClick={() => step(-1)}>‹</button>
-          <button type="button" className="muse-button" disabled={!today} onClick={() => onDate(today)}>This {noun}</button>
-          <button type="button" className="muse-button" aria-label={`Next ${noun}`} onClick={() => step(1)}>›</button>
-        </div>
-      </div>
-    </div>
-    {range ? <ChapterLoader key={`${period}/${range.start}`} range={range} today={today} client={client} go={(p, d) => { setPeriod(p); onDate(d); }} /> : <p className="muse-reflections-quiet" role="status">Opening your planner…</p>}
+  const s = usePeriod({ storageKey: periodKey, fallback: "month", date, today, onDate, requestedPeriod });
+  return <section className="muse-growth muse-intentions" data-entry={entry || undefined} data-period={s.range?.period} aria-label="Intentions">
+    <PeriodNav state={s} today={today} label="Intention" />
+    {s.range ? <ChapterLoader key={`${s.range.period}/${s.range.start}`} range={s.range} today={today} client={client} entry={entry} onEntry={(to) => onEntry(to === "here" ? { period: s.period, date: s.anchor } : to)} /> : <p className="muse-reflections-quiet" role="status">Opening your intentions…</p>}
   </section>;
 }
 
+const historyRow = (p: IntentionPage): HistoryRow => ({ id: p.id, period: p.period, start: p.start, line: intentionHeadline(p.sections) || "Your intentions" });
+/** The question each period opens with. */
+const asks = (r: IntentionRange) => r.period === "week" ? "What would make this week feel right?" : r.period === "month" ? `What do you want ${intentionName(r)} to feel like?` : r.period === "quarter" ? `Where is ${intentionName(r)} taking you?` : `What are you imagining for ${intentionName(r)}?`;
+const invites: Record<IntentionPeriod, string> = { week: "Choose what matters, what comes first, and one thing to look forward to.", month: "Set your focus, choose your priorities, and create the energy for what’s next.", quarter: "Name the season, choose where your energy goes, and what you can let go of.", year: "Pick a word, picture it going beautifully, and choose the dreams worth chasing." };
+
 /** One period's page. Keyed by period and start, so moving to another period starts fresh. */
-function ChapterLoader({ range, today, client, go }: { range: IntentionRange; today: string; client: () => Client; go: (period: IntentionPeriod, date: string) => void }) {
+function ChapterLoader({ range, today, client, entry, onEntry }: { range: IntentionRange; today: string; client: () => Client; entry?: string | null; onEntry: (to: { period: IntentionPeriod; date: string } | "here" | null) => void }) {
+  const choice = useLayoutChoice("intentions", range.period, featuredIntentionLayouts(range.period).concat(intentionLayouts));
   const [page, setPage] = useState<IntentionPage | null | undefined>(undefined), [error, setError] = useState(""), [status, setStatus] = useState("");
   const saved = useRef<IntentionPage | null>(null), pending = useRef<IntentionPage | null>(null), timer = useRef<number | null>(null), queue = useRef<Promise<void>>(Promise.resolve());
 
@@ -80,7 +70,9 @@ function ChapterLoader({ range, today, client, go }: { range: IntentionRange; to
     catch (e) { setStatus(""); setError(e instanceof Error ? e.message : "That didn’t save. Your words are still here."); } }); }, [client]);
   /** Every change shows at once and saves shortly after, in order, against the last saved revision. */
   const change = useCallback((fn: (p: IntentionPage) => IntentionPage, delay = 700) => {
-    setPage((cur) => { if (!cur) return cur; const next = fn(cur); pending.current = next; if (timer.current) window.clearTimeout(timer.current);
+    setPage((cur) => { if (!cur) return cur; const next = fn(cur); if (timer.current) window.clearTimeout(timer.current);
+      if (!saved.current && !pageHasContent(next.sections)) { timer.current = null; pending.current = null; return next; }
+      pending.current = next;
       timer.current = window.setTimeout(() => { timer.current = null; pending.current = null; persist(next); }, delay);
       return next; });
   }, [persist]);
@@ -89,57 +81,41 @@ function ChapterLoader({ range, today, client, go }: { range: IntentionRange; to
   // Moving to another period mid-sentence still saves what was typed.
   useEffect(() => () => { if (timer.current) { window.clearTimeout(timer.current); if (pending.current) persist(pending.current); } }, [persist]);
 
-  async function begin(blank: boolean) {
-    const p: IntentionPage = { id: uid(), period: range.period, start: range.start, end: range.end, sections: blank ? [] : seedSections(range.period), revision: 0 };
-    setPage(p); setStatus("Saving…");
-    try { const out = await saveIntentions(client(), p); saved.current = out; setPage(out); setStatus("Saved"); }
-    catch (e) { setError(e instanceof Error ? e.message : "That didn’t save."); const again = await readIntentions(client(), range.period, range.start).catch(() => null); if (again) { saved.current = again; setPage(again); } }
-  }
+  /** A new page is only a page once something is on it: nothing is saved here, the first words save it. */
+  const begin = useCallback((layout: IntentionLayoutId) => { setPage({ id: uid(), period: range.period, start: range.start, end: range.end, sections: seedIntentionLayout(layout), revision: 0 }); setStatus(""); }, [range.period, range.start, range.end]);
+  const autoStart = entry === "new" && page === null && !error;
+  useEffect(() => { if (!autoStart) return; const t = window.setTimeout(() => begin(choice.id as IntentionLayoutId), 0); return () => window.clearTimeout(t); }, [autoStart, begin, choice.id]);
+  const close = () => { saveNow(); if (!saved.current && page && !pageHasContent(page.sections)) setPage(null); onEntry(null); };
+  const loadHistory = useCallback(async () => { await queue.current; return (await readIntentionPages(client())).filter((p) => pageHasContent(p.sections)).map(historyRow); }, [client]);
   async function clear() {
     if (!page) return;
     if (timer.current) { window.clearTimeout(timer.current); timer.current = null; pending.current = null; }
-    try { await queue.current; if (saved.current) await deleteIntentions(client(), page.id); saved.current = null; setPage(null); setStatus(""); }
+    try { await queue.current; if (saved.current) await deleteIntentions(client(), page.id); saved.current = null; setPage(null); setStatus(""); onEntry(null); }
     catch (e) { setError(e instanceof Error ? e.message : "That page couldn’t be cleared."); }
   }
-  const tense = intentionTense(range, today);
-  return <>
-    {error && <p className="muse-reflections-alert" role="alert">{error} <button type="button" className="muse-reflections-pill" onClick={() => setError("")}>Dismiss</button></p>}
-    {page === undefined ? <p className="muse-reflections-quiet" role="status">Opening this chapter…</p>
-      : page === null ? <StartChapter range={range} tense={tense} onBegin={(blank) => void begin(blank)} />
-      : <Chapter key={`${range.period}/${range.start}`} page={page} range={range} today={today} tense={tense} status={status} change={change} saveNow={saveNow} client={client} go={go} onClear={() => void clear()} />}
+  const tense = intentionTense(range, today), name = intentionTitle(range), written = !!page && pageHasContent(page.sections);
+  const alert = error && <p className="muse-reflections-alert" role="alert">{error} <button type="button" className="muse-reflections-pill" onClick={() => setError("")}>Dismiss</button></p>;
+  if (page === undefined || autoStart) return <>{alert}<p className="muse-reflections-quiet" role="status">Opening this chapter…</p></>;
+  if (page && entry) return <>{alert}<Chapter page={page} range={range} today={today} tense={tense} status={status} change={change} saveNow={saveNow} client={client} onBack={close} onClear={() => void clear()} /></>;
+  return <>{alert}
+    <GrowthHero art="intentions" eyebrow={tense === "current" ? `This ${range.period}’s intention` : `${name} · Intention`} title={written ? intentionHeadline(page.sections, 90) : asks(range)}
+      text={written ? intentionDetail(page.sections) || "Set, and here whenever you want to come back to it." : invites[range.period]}
+      action={!page ? "Set My Intention" : written ? tense === "past" ? "View Intention" : "View or Edit Intention" : "Continue Writing"} icon={written ? "openbook" : "seedling"}
+      note={tense === "past" && !page ? "This has passed. You can still write down what you meant it to be." : undefined}
+      onAction={() => { if (!page) begin(choice.id as IntentionLayoutId); onEntry("here"); }} />
+    {!page && <LayoutTiles featured={featuredIntentionLayouts(range.period)} all={intentionLayouts} choice={choice} />}
+    <GrowthHistory kind="intentions" load={loadHistory} exclude={`${range.period}/${range.start}`} onOpen={(r) => onEntry({ period: r.period, date: r.start })} />
     <ReflectionsLink range={range} client={client} />
   </>;
 }
 
-// ---------- An empty period ----------
-function StartChapter({ range, tense, onBegin }: { range: IntentionRange; tense: "past" | "current" | "future"; onBegin: (blank: boolean) => void }) {
-  const t = templates[range.period];
-  return <div className="muse-intentions-start">
-    <div className="muse-intentions-start-art" aria-hidden="true"><span className="muse-intentions-tape"/><small>{range.period === "week" ? "This week" : range.period === "month" ? "This month" : range.period === "quarter" ? "This quarter" : "This year"}</small><b>{intentionName(range)}</b><i/><i/><i/><i/><span className="muse-intentions-sprig"/></div>
-    <p className="muse-reflections-kicker">{tense === "future" ? "Planning ahead" : tense === "past" ? "Looking back" : "A new chapter"} <MuseStar size={14} prismatic /></p>
-    <h2>{range.period === "week" ? "What would make this week feel right?" : range.period === "month" ? `What do you want ${intentionName(range)} to feel like?` : range.period === "quarter" ? `Where is ${intentionName(range)} taking you?` : `Imagine ${intentionName(range)}.`}</h2>
-    <p className="muse-reflections-quiet">{tense === "past" ? "This period has passed. You can still write down what you meant it to be." : "Nothing here is required. Start with the page below, or with a blank page and add only what helps."}</p>
-    <div className="muse-intentions-template">
-      <div className="muse-intentions-template-head"><strong>{t.name}</strong><span>{t.tagline}</span></div>
-      <ol>{t.seeds.map((s, i) => { const k = sectionKinds.find((x) => x.key === s.key)!; return <li key={i}><span aria-hidden="true">{k.emoji}</span>{s.title ?? k.title}</li>; })}</ol>
-    </div>
-    <div className="muse-reflections-actions">
-      <button type="button" className="muse-button button-primary" onClick={() => onBegin(false)}>Begin this {range.period}</button>
-      <button type="button" className="muse-reflections-pill" onClick={() => onBegin(true)}>Start with a blank page</button>
-    </div>
-  </div>;
-}
-
-/** Contextual link to the same period's Reflections (Reflections keep weeks, months and years). */
+/** The same period in Reflections, under the same dates. Neither page needs the other to exist. */
 function ReflectionsLink({ range, client }: { range: IntentionRange; client: () => Client }) {
   const [exists, setExists] = useState<boolean | null>(null);
-  const reflectable = range.period !== "quarter";
-  useEffect(() => { if (!reflectable) return; let live = true;
-    readReview(client(), range.period as "week" | "month" | "year", range.start).then((r) => { if (live) setExists(!!r); }).catch(() => { if (live) setExists(null); });
-    return () => { live = false; }; }, [client, range.period, range.start, reflectable]);
-  if (!reflectable) return <p className="muse-intentions-pair muse-reflections-quiet">Reflections are kept by week, month and year, so a quarter has no matching reflection.</p>;
-  const href = `/envision?view=reflections&period=${range.period}&date=${range.start}`;
-  return <p className="muse-intentions-pair"><span className="muse-reflections-quiet">After</span><Link className="muse-reflections-pill" href={href}>{exists ? `Read your ${intentionName(range)} reflection` : `Reflect on ${intentionName(range)}`} <MuseIcon name="arrow" size={14} /></Link></p>;
+  useEffect(() => { let live = true;
+    readReview(client(), range.period, range.start).then((r) => { if (live) setExists(!!r); }).catch(() => { if (live) setExists(null); });
+    return () => { live = false; }; }, [client, range.period, range.start]);
+  return <p className="muse-growth-pair"><span>After</span><Link href={growthHref("reflections", range.period, range.start, exists ? "open" : undefined)}>{exists ? `Read your ${intentionName(range)} reflection` : `Reflect on ${intentionName(range)}`} <MuseIcon name="arrow" size={15} /></Link></p>;
 }
 
 // ---------- The page ----------
@@ -175,34 +151,32 @@ function liveLabel(r: Ref, L: Lookups): { label: string } | undefined {
   if (r.kind === "task") { const t = L.task(r.id); return t && { label: t.title }; }
   const e = L.event(r.id); return e && { label: e.title };
 }
-const refHref = (r: Ref, range: IntentionRange) => r.kind === "aspiration" ? `/envision?open=${r.id}` : r.kind === "bucket" ? "/envision?view=bucket" : r.kind === "board" ? `/envision?view=vision-boards&board=${r.id}` : r.kind === "discovery" ? discoveryHref(r.id) : r.kind === "ritual" ? "/rituals"
+const refHref = (r: Ref, range: IntentionRange) => r.kind === "aspiration" ? aspirationHref(r.id) : r.kind === "bucket" ? "/envision?view=bucket" : r.kind === "board" ? `/envision?view=vision-boards&board=${r.id}` : r.kind === "discovery" ? discoveryHref(r.id) : r.kind === "ritual" ? "/rituals"
   : r.kind === "event" ? `/planner?view=agenda&date=${r.date ?? range.start}` : "/planner";
 const shortDate = (d: string) => new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(`${d}T12:00:00Z`));
 
-function Chapter({ page, range, today, tense, status, change, saveNow, client, go, onClear }: { page: IntentionPage; range: IntentionRange; today: string; tense: string; status: string; change: Change; saveNow: () => void; client: () => Client; go: (period: IntentionPeriod, date: string) => void; onClear: () => void }) {
+function Chapter({ page, range, today, tense, status, change, saveNow, client, onBack, onClear }: { onBack: () => void; page: IntentionPage; range: IntentionRange; today: string; tense: string; status: string; change: Change; saveNow: () => void; client: () => Client; onClear: () => void }) {
   const L = useLookups(range, today);
   // Read first, edit intentionally: a page with words opens as reading; Edit opens it, Save saves and returns to reading.
   const [editing, setEditing] = useState(() => !pageHasContent(page.sections));
   const [arranging, setArranging] = useState(false), [confirm, setConfirm] = useState<string | "page" | null>(null), [adding, setAdding] = useState(false);
-  const [promptAnchor, setPromptAnchor] = useState<HTMLElement | null>(null), [promptOpen, setPromptOpen] = useState(false);
+  const [promptAnchor, setPromptAnchor] = useState<HTMLElement | null>(null), [promptOpen, setPromptOpen] = useState(false), [layouts, setLayouts] = useState(false);
   const usedQuestions = useMemo(() => new Set(page.sections.flatMap((x) => { const q = (x.content as { question?: string }).question; return q ? [q] : []; })), [page.sections]);
   const setSections = (fn: (s: IntentionSection[]) => IntentionSection[], delay?: number) => change((p) => ({ ...p, sections: fn(p.sections) }), delay);
   const update = (id: string, fn: (s: IntentionSection) => IntentionSection, delay?: number) => setSections((list) => list.map((s) => s.id === id ? fn(s) : s), delay);
   const visible = page.sections.filter((s) => arranging || !s.hidden), hiddenCount = page.sections.filter((s) => s.hidden).length;
-  return <article className="muse-intentions-page" data-period={range.period} data-arranging={arranging || undefined} data-reading={!editing || undefined}>
+  return <><EntryBar back="Intentions" onBack={onBack} status={status}>
+      {editing && <button type="button" className="muse-button" disabled={page.sections.length >= MAX_SECTIONS} onClick={(e) => { setPromptAnchor(e.currentTarget); setPromptOpen(true); }}>Prompts</button>}
+      {editing && <button type="button" className="muse-button" aria-pressed={arranging} onClick={() => { setArranging(!arranging); setAdding(false); setConfirm(null); setLayouts(false); }}>{arranging ? "Done" : "Arrange"}</button>}
+      <button type="button" className="muse-button button-primary" onClick={() => { if (editing) { saveNow(); setArranging(false); setAdding(false); setConfirm(null); setLayouts(false); } setEditing(!editing); }}>{editing ? "Save" : "✎ Edit"}</button>
+    </EntryBar>
+  <article className="muse-intentions-page muse-growth-page" data-period={range.period} data-arranging={arranging || undefined} data-reading={!editing || undefined}>
     <header className="muse-intentions-cover">
-      <div>
-        <h2 className="muse-reflections-kicker">{templates[range.period].name} <MuseStar size={14} prismatic />{tense === "future" && <span className="muse-reflections-badge">Planned ahead</span>}</h2>
-      </div>
-      <div className="muse-reflections-actions">
-        <span className="muse-reflections-quiet" role="status">{status}</span>
-        {editing && <button type="button" className="muse-button" disabled={page.sections.length >= MAX_SECTIONS} onClick={(e) => { setPromptAnchor(e.currentTarget); setPromptOpen(true); }}><MuseIcon name="sparkle" size={15} />Prompts</button>}
-        {editing && <button type="button" className="muse-button" aria-pressed={arranging} onClick={() => { setArranging(!arranging); setAdding(false); setConfirm(null); }}>{arranging ? "Done arranging" : "Arrange sections"}</button>}
-        <button type="button" className="muse-button button-primary" onClick={() => { if (editing) { saveNow(); setArranging(false); setAdding(false); setConfirm(null); } setEditing(!editing); }}>{editing ? "Save" : "✎ Edit"}</button>
-      </div>
+      <h2>{intentionTitle(range)}</h2>{tense === "future" && <span className="muse-reflections-badge">Planned ahead</span>}
+      {editing && !arranging && <button type="button" className="muse-reflections-pill" aria-expanded={layouts} onClick={() => setLayouts(!layouts)}>Change layout</button>}
     </header>
 
-    <PeriodGuide range={range} today={today} go={go} />
+    {layouts && <div className="muse-reflections-confirm" role="group" aria-label="Change layout"><p><strong>Change the layout</strong> Everything you’ve written comes with you; empty sections are replaced.</p><LayoutList layouts={intentionLayouts} onPick={(id) => { setSections((list) => switchIntentionLayout(list, id as IntentionLayoutId).sections, 0); setLayouts(false); }} /></div>}
     <div className="muse-intentions-grid">
       {visible.map((s, i) => <SectionFrame key={s.id} section={s} arranging={arranging} first={i === 0} last={i === visible.length - 1}
         onTitle={(title) => update(s.id, (x) => ({ ...x, title }))}
@@ -228,7 +202,7 @@ function Chapter({ page, range, today, tense, status, change, saveNow, client, g
     </div>}
     {promptOpen && <PromptLibrary period={range.period} client={client} usedQuestions={usedQuestions} returnFocus={promptAnchor} onClose={() => setPromptOpen(false)}
       onAdd={(p) => setSections((list) => list.length >= MAX_SECTIONS ? list : [...list, promptSection(p, uid())], 0)} />}
-  </article>;
+  </article></>;
 }
 
 function SectionFrame({ section: s, arranging, first, last, onTitle, onCollapse, onMove, onHide, onRemove, confirming, onConfirm, children }: {
@@ -368,7 +342,7 @@ function Linked({ section: s, range, L, onChange }: BodyProps) {
   const options = pool.filter((o) => !taken.has(o.id));
   const noun = kind === "aspiration" ? "aspiration" : kind === "ritual" ? "ritual" : kind === "board" ? "board" : kind === "discovery" ? "value or quality" : "dream";
   const article = kind === "aspiration" ? "an" : "a";
-  const home = kind === "aspiration" ? { href: "/envision", label: "Aspirations in Envision" } : kind === "ritual" ? { href: "/rituals", label: "Rituals" } : kind === "board" ? { href: "/envision?view=vision-boards", label: "Vision Boards in Envision" } : kind === "discovery" ? { href: "/envision?view=inner-compass&space=collections&cat=values", label: "your Inner Compass" } : { href: "/envision?view=bucket", label: "your Bucket List" };
+  const home = kind === "aspiration" ? { href: "/envision?view=aspirations", label: "Level 10 Life" } : kind === "ritual" ? { href: "/rituals", label: "Rituals" } : kind === "board" ? { href: "/envision?view=vision-boards", label: "Visions" } : kind === "discovery" ? { href: "/envision?view=inner-compass&space=collections&cat=values", label: "your Inner Compass" } : { href: "/envision?view=bucket", label: "your Bucket List" };
   function summary(id: string): string | undefined {
     if (kind === "aspiration") { const a = L.aspiration(id); if (!a) return; const done = a.milestones.filter((m) => !!m.completedOn).length;
       return [a.status === "completed" ? "Completed" : a.status === "paused" ? "Paused" : undefined, a.milestones.length ? `${done} of ${a.milestones.length} milestones` : undefined, a.targetDate ? `target ${shortDate(a.targetDate)}` : undefined].filter(Boolean).join(" · ") || undefined; }
@@ -386,7 +360,7 @@ function Linked({ section: s, range, L, onChange }: BodyProps) {
         <input className="muse-intentions-line" aria-label={`Note about ${it.ref.label}`} maxLength={300} value={it.note} placeholder={kind === "ritual" ? "Why it matters this time…" : kind === "discovery" ? "This period, honoring it looks like…" : kind === "board" ? "What this board means for this period…" : "This period, I’ll…"} onChange={(e) => set(c.items.map((x) => x.id === it.id ? { ...x, note: e.target.value } : x))} />
       </li>; })}</ul>}
     {canAddItem(s.type, c.items.length) && (options.length > 0
-      ? <MuseChoiceMenu label={`Choose ${article} ${noun}`} valueLabel={`＋ Choose ${article} ${noun}`} variant="chip" searchable options={options} selectedIds={[]} onSelect={(id) => { const o = options.find((x) => x.id === id); if (o) set([...c.items, { id: uid(), ref: { kind, id, label: o.label }, note: "" }], 0); }} />
+      ? <MuseChoiceMenu label={`Choose ${article} ${noun}`} valueLabel={`Choose ${article} ${noun}`} variant="chip" searchable options={options} selectedIds={[]} onSelect={(id) => { const o = options.find((x) => x.id === id); if (o) set([...c.items, { id: uid(), ref: { kind, id, label: o.label }, note: "" }], 0); }} />
       : <p className="muse-reflections-quiet">{pool.length ? `Every ${noun} is already here.` : <>No {noun}s yet. <Link href={home.href}>Add one in {home.label}</Link>.</>}</p>)}
   </div>;
 }

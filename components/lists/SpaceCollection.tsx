@@ -170,9 +170,9 @@ function AspirationList({ linked, onPick }: { linked?: string; onPick: (v: strin
   const list = aspirations.filter((a) => a.status !== "archived" && a.title.toLowerCase().includes(q.trim().toLowerCase()));
   return <div className="muse-coll-aspirations">
     <label className="muse-search muse-edge"><MuseIcon name="search" size={14} /><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find an aspiration" aria-label="Find an aspiration" /></label>
-    {linked && <div className="muse-coll-linked"><Link href={`/envision?open=${linked}`}>Open in Life Atlas</Link><button type="button" className="text-button" onClick={() => onPick("")}>Unlink</button></div>}
+    {linked && <div className="muse-coll-linked"><Link href={`/envision?view=aspirations&open=${linked}`}>Open in Level 10 Life</Link><button type="button" className="text-button" onClick={() => onPick("")}>Unlink</button></div>}
     <ul>{list.map((a) => <li key={a.id}><button type="button" className="popover-choice" aria-pressed={a.id === linked} onClick={() => onPick(a.title.slice(0, 200), a.id)}><span>{a.title}</span></button></li>)}</ul>
-    {!list.length && <p className="small-label" role="status">{status.error || (!status.loaded ? "Loading…" : aspirations.length ? "None match." : "Your Life Atlas has no aspirations yet.")}</p>}
+    {!list.length && <p className="small-label" role="status">{status.error || (!status.loaded ? "Loading…" : aspirations.length ? "None match." : "Level 10 Life has no aspirations yet.")}</p>}
   </div>;
 }
 
