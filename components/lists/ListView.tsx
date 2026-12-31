@@ -43,6 +43,7 @@ import { ShareDialog } from "./ShareDialog";
 import { TileHead, type HeadChoice } from "./TileHead";
 import { sectionOpen } from "@/lib/lists/starterBuild";
 import { PageHero, PageTree, SpaceCrumbs, SubpageCards } from "./SpacePages";
+import "../design/MuseCanvas.css";
 import "./Spaces.css";
 import "./SpaceCollection.css";
 import "./SpaceShell.css";
@@ -135,9 +136,8 @@ export function ListView({ listId, pageId: askedPage = null, today, onBack, onOp
   return <section className="muse-list muse-space" style={style} data-paint={list.paint ? "" : undefined} aria-label={page ? `${page.title} · ${list.title}` : list.title}>
     {s.pagesReady ? <SpaceCrumbs list={list} folder={folder} pages={pages} pageId={pageId} onLibrary={onBack} onFolder={(id) => onFolder?.(id)} onPage={goPage} />
       : <button type="button" className="text-button muse-list-back" onClick={onBack}>← All spaces</button>}
-    <div className="muse-space-layout" data-tree={hasPages || undefined}>
-    {hasPages && <PageTree list={list} pages={pages} pageId={pageId} onPage={goPage} />}
-    <div className="muse-space-main">
+    <div className="muse-space-layout muse-canvas" data-tree={hasPages || undefined}>
+    {/* The header crosses the whole top; the page list and the content share the space under it. */}
     {page ? <PageHero list={list} pages={pages} page={page} onPage={goPage} today={today} onShare={list.isTemplate ? undefined : () => setSharing(true)} /> : <SpaceHead art={list.cover ? <span className="muse-look-photo" style={{ "--focus": `${list.cover.focus}%` } as CSSProperties}><SpaceImg image={list.cover.image} alt="" /></span> : list.scene !== undefined && list.scene !== NO_SCENE ? <LookArt scene={sceneFor(list, b.blocks)} seed={list.id} wide /> : null}
       icon={<div className="muse-list-icon" data-empty={!list.icon || undefined}><EmojiButton value={list.icon} onChange={(icon) => void updateList(list.id, { icon })} label="Space icon" /></div>}
       title={<InlineText className="muse-list-title" value={list.title} max={LIMITS.title} label="Space title" onSave={(title) => updateList(list.id, { title })} />}
@@ -155,6 +155,8 @@ export function ListView({ listId, pageId: askedPage = null, today, onBack, onOp
         </div>
       </GlassPopover>
     </SpaceHead>}
+    {hasPages && <PageTree list={list} pages={pages} pageId={pageId} onPage={goPage} />}
+    <div className="muse-space-main">
     {hasPages && list.pageTiles !== false && <SubpageCards auto={list.pageTiles == null} pages={pages} parentId={pageId} listId={list.id} onPage={goPage} heading={pageId ? undefined : list} onHeading={!pageId && list.pagesTitle !== undefined ? (t) => updateList(list.id, { pagesTitle: t || null }) : undefined} view={list.pageView} onView={list.pageView !== undefined ? (v) => void updateList(list.id, { pageView: v === "grid" ? null : v }) : undefined} />}
     {pageView && !page && <JourneyRibbon list={list} blocks={b.blocks} />}
     <div className="muse-list-viewbar">

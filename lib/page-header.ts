@@ -2,7 +2,7 @@
 export const pageMantras = {
   Planner: 'THE ART OF GETTING SH!T DONE',
   Rituals: 'ON REPEAT, BY DESIGN',
-  'Life Atlas': 'THE LIFE YOU’RE CREATING, AND THE ONE YOU’RE LIVING',
+  'Life Atlas': 'THE ART OF BECOMING',
   Intentions: 'SET THE TONE. MAKE IT YOURS.',
   Reflections: 'LOOK BACK. GROW FORWARD.',
   'Your Story': 'EVERYTHING YOU MEANT, MADE AND REMEMBERED',

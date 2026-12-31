@@ -109,7 +109,7 @@ function ListsLibrary({ today, onOpen, folder, onFolder }: { today: string; onOp
   const [folderConfirm, setFolderConfirm] = useState(false);
   const showFolders = s.pagesReady && scope === "active" && !query.trim() && !folder;
   return <section className="muse-lists" aria-label="Spaces">
-    <div className="muse-journal-archive muse-lists-archive">
+    <div className="muse-journal-archive muse-lists-archive muse-canvas">
     {folder ? <FolderHero folder={folder} count={inFolder(folder.id).length} onBack={() => onFolder(null)} onDelete={() => setFolderConfirm(true)} />
      : null}
     <div className="muse-lists-toolbar">

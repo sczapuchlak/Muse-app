@@ -1,5 +1,5 @@
 /* Life Atlas → Overview and Your Story. Four compact cards; the year card keeps its moonlit night in every theme. */
-.muse-atlas-overview,.muse-story{--g-edge:linear-gradient(115deg,var(--accent-pop,var(--accent-primary)),var(--accent-primary) 48%,var(--accent-secondary));--g-ground:color-mix(in srgb,var(--background) 90%,var(--accent-primary));--g-line:color-mix(in srgb,var(--accent-pop,var(--accent-primary)) 34%,var(--glass-border))}
+.muse-atlas-overview,.muse-story{--g-edge:linear-gradient(115deg,var(--accent-pop,var(--accent-primary)),var(--accent-primary) 48%,var(--accent-secondary));--g-card:var(--canvas-card,var(--glass-background));--g-line:var(--canvas-line,var(--glass-border));--g-inset:color-mix(in srgb,var(--foreground) 3.5%,transparent)}
 .muse-atlas-overview{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;min-width:0}
 .muse-atlas-quiet,.muse-atlas-alert{margin:0;color:var(--text-muted);font-size:.92rem;line-height:1.5}
 .muse-atlas-alert{color:var(--foreground)}
@@ -20,12 +20,12 @@
 .muse-atlas-hero li b{font-size:1.24rem;font-weight:700;line-height:1}
 .muse-atlas-hero li small{color:#e6d7ea;font-size:.76rem;line-height:1.2;text-align:center}
 
-.muse-atlas-card{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0;padding:18px 20px;border:1.5px solid transparent;border-radius:26px;background:linear-gradient(var(--g-ground),var(--g-ground)) padding-box,var(--g-edge) border-box}
+.muse-atlas-card{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0;padding:18px 20px;border:1px solid var(--g-line);border-radius:26px;background:var(--g-card)}
 .muse-atlas-card>header{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .muse-atlas-card h3{margin:0;font-family:var(--font-editorial);font-style:italic;font-weight:var(--type-display-weight);font-size:1.42rem;line-height:1.2}
 .muse-atlas-card>header>div{flex:none;color:var(--text-muted);font-size:.86rem}.muse-atlas-card>header>div b{color:var(--foreground)}
 .muse-atlas-card>header a{display:inline-flex;align-items:center;gap:3px;min-height:32px;color:var(--foreground);font-weight:600;text-decoration:none}.muse-atlas-card>header a svg{transform:rotate(-90deg)}
-.muse-atlas-week{display:grid;border:1px solid var(--g-line);border-radius:18px;background:color-mix(in srgb,var(--accent-pop,var(--accent-primary)) 7%,var(--background))}
+.muse-atlas-week{display:grid;border:1px solid var(--g-line);border-radius:18px;background:var(--g-inset)}
 .muse-atlas-row{display:flex;align-items:center;gap:13px;min-height:66px;padding:10px 13px;color:var(--foreground);text-decoration:none}
 .muse-atlas-row+.muse-atlas-row{border-top:1px solid var(--glass-border)}
 .muse-atlas-row>span:not(.muse-mark){flex:1;display:grid;gap:2px;min-width:0}
@@ -56,7 +56,7 @@
 .muse-atlas-trend svg{display:block;width:100%;height:100%;overflow:visible}.muse-atlas-trend path{fill:none;stroke:var(--accent-pop,var(--accent-primary));stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
 .muse-atlas-trend i{position:absolute;width:9px;height:9px;translate:-50% -50%;border:2px solid var(--background);border-radius:50%;background:var(--accent-pop,var(--accent-primary))}
 .muse-atlas-doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px}
-.muse-atlas-door{display:flex;align-items:flex-start;gap:11px;min-width:0;padding:12px 13px;border:1px solid var(--g-line);border-radius:18px;background:color-mix(in srgb,var(--accent-pop,var(--accent-primary)) 7%,var(--background));color:var(--foreground);text-decoration:none}
+.muse-atlas-door{display:flex;align-items:flex-start;gap:11px;min-width:0;padding:12px 13px;border:1px solid var(--g-line);border-radius:18px;background:var(--g-inset);color:var(--foreground);text-decoration:none}
 .muse-atlas-door:hover{border-color:var(--selected-border)}
 .muse-atlas-door>span:not(.muse-mark){display:grid;gap:2px;min-width:0}.muse-atlas-door b{overflow-wrap:anywhere;font-size:.92rem;font-weight:650;line-height:1.25}.muse-atlas-door small{color:var(--text-muted);font-size:.8rem;line-height:1.35}
 
@@ -66,7 +66,7 @@
 
 /* The story */
 .muse-story-list,.muse-story-chapter ol{display:grid;gap:8px;margin:0;padding:0;list-style:none}
-.muse-story-line a{display:flex;align-items:flex-start;gap:12px;padding:11px 13px;border:1px solid var(--g-line);border-radius:18px;background:color-mix(in srgb,var(--accent-pop,var(--accent-primary)) 6%,var(--background));color:var(--foreground);text-decoration:none}
+.muse-story-line a{display:flex;align-items:flex-start;gap:12px;padding:11px 13px;border:1px solid var(--g-line);border-radius:18px;background:var(--g-inset);color:var(--foreground);text-decoration:none}
 .muse-story-line a:hover{border-color:var(--selected-border)}
 .muse-story-line a>span:not(.muse-mark){flex:1;display:grid;gap:3px;min-width:0}
 .muse-story-line small{color:var(--text-muted);font-size:.77rem;font-weight:600}
@@ -81,7 +81,7 @@
 .muse-story-counts{display:flex;flex-wrap:wrap;gap:7px}
 .muse-story-counts button{min-height:40px;padding:0 13px;border:1px solid var(--glass-border);border-radius:999px;background:var(--surface-subtle);color:var(--text-muted);font:500 .84rem/1 var(--font-ui);cursor:pointer}.muse-story-counts b{color:var(--foreground)}
 .muse-story-counts button[aria-pressed=true]{border-color:var(--selected-border);background:var(--selected-background);color:var(--selected-text,var(--foreground))}
-.muse-story-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:hidden;border:1.5px solid transparent;border-radius:24px;background:linear-gradient(var(--g-ground),var(--g-ground)) padding-box,var(--g-edge) border-box}
+.muse-story-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:hidden;border:1px solid var(--g-line);border-radius:24px;background:var(--g-card)}
 .muse-story-pair a{display:grid;align-content:start;gap:5px;min-width:0;padding:16px;color:var(--foreground);text-decoration:none}.muse-story-pair a+a{border-left:1px solid var(--glass-border)}
 .muse-story-pair small{color:var(--text-muted);font-size:.78rem;font-weight:600}.muse-story-pair b{overflow-wrap:anywhere;font-family:var(--font-editorial);font-style:italic;font-weight:var(--type-display-weight);font-size:1.18rem;line-height:1.25}.muse-story-pair span{color:var(--text-muted);font-size:.88rem;line-height:1.42}
 .muse-story-pair [data-empty] b{color:var(--text-muted);font-family:var(--font-ui);font-size:.92rem;font-style:normal;font-weight:600}.muse-story-pair [data-empty] b{display:flex;align-items:center;gap:5px}.muse-story-pair [data-empty] svg{flex:none}
