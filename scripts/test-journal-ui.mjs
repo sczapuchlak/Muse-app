@@ -170,6 +170,8 @@ try{
  await click('.mj-live-compose .mj-composer-secondary','Finish entry');await click('.mj-finish button','Finish & save');
  await until(()=>!!document.querySelector('.mj-saved')&&!!document.querySelector('.mj-blank'),'fresh page after saving');
  check(true,'Finish & save turns to a fresh page and links the saved entry');
+ await evaluate(()=>document.querySelector('.mj-saved .mj-x').click());await until(()=>!document.querySelector('.mj-saved'),'the saved note to close');
+ check(await evaluate(()=>!!document.querySelector('.mj-blank')),'the saved note closes with its X and the page stays');
  await go(`/journal?entry=${convId}`,'!!document.querySelector(".mj-entry")','finished entry');
  check(!(await has('.mj-entry .mj-composer')),'a finished entry has no composer');
  check((await a.client.from('journal_messages').insert({user_id:a.id,conversation_id:convId,role:'user',body:'late',local_date:today})).error!=null,'the database refuses new messages on a finished entry');

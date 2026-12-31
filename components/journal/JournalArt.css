@@ -34,3 +34,12 @@
 .mj-sky .mj-constellation-star:nth-of-type(7n+6){--star:var(--star-2,var(--accent-pop))}
 .mj-sky .mj-constellation-star:nth-of-type(7n){--star:var(--star-3,var(--accent-primary))}
 .mj-sky-rule{stroke:color-mix(in srgb,var(--foreground) 14%,transparent);stroke-width:.6}
+
+/* WaitingScene: the picture above an unwritten weekly reflection. */
+.mj-waiting{display:block;width:100%;height:auto}
+.mj-waiting-a{stop-color:var(--accent-primary)}
+.mj-waiting-b{stop-color:var(--accent-secondary)}
+.mj-waiting-page{fill:color-mix(in srgb,var(--accent-primary) 9%,var(--mj-tile,var(--surface)));stroke-width:1.4;stroke-linejoin:round}
+.mj-waiting-line{fill:none;stroke:color-mix(in srgb,var(--foreground) 30%,transparent);stroke-width:1;stroke-linecap:round}
+.mj-waiting-star{fill:var(--accent-secondary)}
+.mj-waiting-star:nth-of-type(2n){fill:var(--accent-pop,var(--accent-primary))}

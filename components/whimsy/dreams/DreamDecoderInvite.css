@@ -22,15 +22,7 @@
 .muse-decoder-recent{display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));gap:12px;width:100%;margin:0;padding:0;list-style:none}
 .muse-decoder-recent[data-count="1"]{--cols:1;max-width:380px}.muse-decoder-recent[data-count="2"]{--cols:2;max-width:760px}
 .muse-decoder-recent>li{display:grid}
-.muse-decoder-dream{position:relative;isolation:isolate;overflow:hidden;display:grid;gap:6px;align-content:start;justify-items:start;padding:16px 18px;border:1px solid var(--glass-border);border-radius:20px;text-align:left;color:inherit;font:inherit;cursor:pointer;
- background:radial-gradient(100% 80% at 100% 0%,color-mix(in srgb,var(--chart-6) 18%,transparent),transparent 65%),color-mix(in srgb,var(--surface-control) 85%,transparent);transition:transform .4s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .4s}
-.muse-decoder-dream:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--chart-6) 60%,var(--glass-border));box-shadow:0 20px 34px -22px var(--chart-6)}
-.muse-decoder-dream strong{font-family:var(--font-editorial);font-weight:var(--type-editorial-weight,600);font-size:1.12rem;line-height:1.2}
-.muse-decoder-dream-symbols{display:flex;gap:6px;flex-wrap:wrap;min-height:30px}
-.muse-decoder-dream-symbols i{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;font-style:normal;font-size:.95rem;background:color-mix(in srgb,var(--chart-6) 18%,transparent);border:1px solid color-mix(in srgb,var(--chart-6) 35%,transparent)}
-.muse-decoder-dream-symbols em{font-size:.8rem;color:var(--text-muted)}
-.muse-decoder-dream-go{margin-top:4px;font-size:.84rem;font-weight:600;color:color-mix(in srgb,var(--chart-6) 75%,var(--foreground))}
-.muse-decoder-dream:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+.muse-decoder-dream-go{margin-top:auto;font-size:.84rem;font-weight:600;color:color-mix(in srgb,var(--chart-6) 75%,var(--foreground))}
 @media (prefers-reduced-motion:no-preference){:root:not([data-magic=quiet]){
  .muse-decoder-float{animation:muse-decoder-drift 5s ease-in-out 8 alternate;animation-delay:calc(var(--n) * -.7s)}
  .muse-decoder-moon{animation:muse-decoder-glow 4s ease-in-out 8 alternate}
@@ -49,7 +41,6 @@
 .muse-decoder-invite-copy{gap:4px}
 .muse-decoder-invite-copy h3{font-size:clamp(1.3rem,2.1vw,1.7rem)}
 .muse-decoder-recent-label{margin:2px 0 0}
-.muse-decoder-dream{padding:12px 16px;gap:4px}
 /* #214 (Nov 15): the studio follows the journal pattern: hero copy and stats on the left, the night scene on the right,
    then your latest dreams as three cards in one archive (an invite card fills a short row). */
 .muse-decoder-journal{--journal-a:var(--chart-6);--journal-b:var(--chart-3)}
@@ -64,7 +55,6 @@
 .muse-decoder-archive-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .muse-decoder-archive-head h4{margin:0;font-family:var(--font-editorial);font-style:italic;font-weight:var(--type-display-weight);font-size:1.4rem}
 .muse-decoder-journal .muse-decoder-recent{--cols:3!important;max-width:none!important}
-.muse-decoder-journal .muse-decoder-dream{min-height:170px}
 .muse-decoder-invite-slot{display:grid}
 .muse-decoder-invite-slot .muse-journal-invite{min-height:170px}
 @container muse-content (max-width:1000px){.muse-decoder-journal .muse-decoder-recent{--cols:2!important}.muse-decoder-invite-slot{grid-column:auto!important}}

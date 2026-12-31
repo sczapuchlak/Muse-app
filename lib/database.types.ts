@@ -5,6 +5,36 @@ export type Database = {
   
   "public": {
           Tables: {
+"atlas_ai_settings": {
+                  Row: {
+                    "agreed_at": string | null,"left_out": (string)[],"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "agreed_at"?: string | null,"left_out"?: (string)[],"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "agreed_at"?: string | null,"left_out"?: (string)[],"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },
+"atlas_themes": {
+                  Row: {
+                    "created_at": string,"data": NonNullable<Json>,"entries": number,"fingerprint": string,"id": string,"model": string,"period": string,"period_start": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"data": NonNullable<Json>,"entries"?: number,"fingerprint": string,"id"?: string,"model": string,"period": string,"period_start": string,"user_id"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"data"?: NonNullable<Json>,"entries"?: number,"fingerprint"?: string,"id"?: string,"model"?: string,"period"?: string,"period_start"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },
 "journal_ai_entitlements": {
                   Row: {
                     "daily_limit_usd": number,"enabled": boolean,"monthly_limit_usd": number,"note": string,"per_minute": number,"warn_at_usd": number,"updated_at": string,"user_id": string

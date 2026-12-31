@@ -14,6 +14,7 @@ import { QuietEmpty } from "./JournalArt";
 import { MuseDatePicker, MuseOptionalDatePicker } from "../MuseDatePicker";
 import { MuseIcon } from "../MuseIcon";
 import { MUSE_STAR_PATH } from "../MuseStar";
+import { weekRangeLabel } from "@/lib/journal/week-view";
 import { useJournal } from "./useJournal";
 import { dayNumber, formatMonth, formatShort, weekdayShort } from "./format";
 import * as P from "@/lib/journal/persistence";
@@ -88,12 +89,12 @@ export function HistoryView({ open, initialTag, initialJournal, onThisDay }: { o
     <div className="mj-shelf-head"><div><h2 id="mj-history-title" className="type-display mj-view-title">History</h2><p className="mj-note">Everything you’ve written, by day, person and theme.</p></div>
       <div className="mj-history-controls">
         <MuseSegmented label="Show" value={show} onChange={setShow} options={[{ id: "week", label: "Week" }, { id: "entries", label: "All" }, { id: "highlights", label: "Highlights" }, { id: "drafts", label: drafts.length ? `Drafts ${drafts.length}` : "Drafts" }]} />
-        <MuseDatePicker label="Jump to a date" triggerText="Jump to a date" date={focus} today={j.today} marked={written} onChange={(d) => { if (!d) return; setFocus(d > j.today ? j.today : d); setShow("week"); }} />
       </div></div>
     {show !== "highlights" && show !== "drafts" && <div className="mj-finder" data-open={filtersOpen || undefined}>
       <div className="mj-finder-top">
-        <MuseSearch label="Search your whole journal" value={query} onChange={setQuery} placeholder="Search names, #tags, words…" count={searching ? list.length : undefined} noun={["entry", "entries"]} />
-        <button type="button" className="muse-button mj-filters-toggle" aria-expanded={filtersOpen} aria-controls="mj-filter-panel" onClick={() => setFiltersOpen(!filtersOpen)}><MuseIcon name="filter" size={15} />Filters{activeCount ? <b className="mj-filter-count type-numeric">{activeCount}</b> : null}</button>
+        <MuseSearch label="Search your whole journal" value={query} onChange={setQuery} placeholder="Search your journal…" count={searching ? list.length : undefined} noun={["entry", "entries"]} />
+        <button type="button" className="muse-button mj-filters-toggle" aria-label={activeCount ? `Filters, ${activeCount} on` : "Filters"} aria-expanded={filtersOpen} aria-controls="mj-filter-panel" onClick={() => setFiltersOpen(!filtersOpen)}><MuseIcon name="filter" size={15} /><span>Filters</span>{activeCount ? <b className="mj-filter-count type-numeric">{activeCount}</b> : null}</button>
+        <MuseDatePicker label="Jump to a date" triggerText="Jump to a date" date={focus} today={j.today} marked={written} onChange={(d) => { if (!d) return; setFocus(d > j.today ? j.today : d); setShow("week"); }} />
       </div>
       {filtersOpen && <FilterPanel tagIds={tagIds} onTag={(id) => toggle(tagIds, setTagIds, id)} onClear={(ids) => setTagIds(tagIds.filter((x) => !ids.includes(x)))} onClose={() => setFiltersOpen(false)}>
         <MuseChoiceMenu label="Journals" icon="notes" multiple valueLabel={journalIds.length ? `${journalIds.length} journal${journalIds.length > 1 ? "s" : ""}` : "All journals"} selectedIds={journalIds} options={state.journals.map((x) => ({ id: x.id, label: x.name }))} onSelect={(id) => toggle(journalIds, setJournalIds, id)} onClear={() => setJournalIds([])} />
@@ -186,7 +187,7 @@ function Week({ focus, setFocus, today, list, snippets, open }: { focus: string;
   return <div className="mj-week">
     <div className="mj-period-bar">
       <nav className="muse-week-jump" aria-label="Week"><button className="muse-button" type="button" aria-label="Previous week" onClick={() => setFocus(addDays(start, -7))}>‹</button><button className="muse-button" type="button" disabled={current} onClick={() => setFocus(today)}>This week</button><button className="muse-button" type="button" aria-label="Next week" disabled={current} onClick={() => setFocus(addDays(start, 7) > today ? today : addDays(start, 7))}>›</button></nav>
-      <h3 className="mj-period-title type-editorial" aria-live="polite">{formatShort(days[0])} – {formatShort(days[6])}</h3>
+      <h3 className="mj-period-title type-editorial" aria-live="polite">{weekRangeLabel(days[0], days[6], today)}</h3>
       <span className="mj-period-count type-meta">{on.size} of 7 days · {items.length} {items.length === 1 ? "entry" : "entries"}</span>
     </div>
     <ol className="mj-strip" key={start} aria-label="Days this week">{days.map((d, i) => <li key={d}>

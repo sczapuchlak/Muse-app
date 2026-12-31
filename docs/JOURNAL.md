@@ -147,6 +147,7 @@ Prices are per million tokens.
 - Months and days are counted in UTC.
 - The owner can change the monthly budget, warning point and daily guard in Journal settings, up to `JOURNAL_AI_BUDGET_CEILING_USD` (default $25). Nothing ever buys credits.
 - When the budget is used up, the AI pauses. Writing, History, search, tags and saved analyses keep working.
+- Life Atlas themes share this budget and are logged as `themes` ([FEATURE_SPEC](FEATURE_SPEC.md)). They have their own agreement.
 
 ## Setup for Staging (needs approval)
 

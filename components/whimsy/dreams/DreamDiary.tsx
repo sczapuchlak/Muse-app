@@ -98,7 +98,7 @@ function DreamInviteArt(){
 function Intensity({value}:{value?:number}){if(value==null)return null;return <span className="muse-dream-intensity" title={`Intensity ${value} of 5`} aria-label={`Intensity ${value} of 5`}>{[1,2,3,4,5].map(n=><i key={n} data-on={n<=value}/>)}</span>;}
 
 /** One dream as a journal fragment. The title opens the whole entry; links and the menu stay independently usable. */
-function DreamCard({entry,series,symbolName,symbols,symbolHref,onOpen,onEdit,onDelete,onDecode}:{entry:DreamEntry;series:string;symbolName:(id:string)=>string;symbols:DreamSymbol[];symbolHref:(id:string,dreamId:string)=>string;onOpen:(d:DreamEntry)=>void;onEdit:(d:DreamEntry)=>void;onDelete:(d:DreamEntry)=>void;onDecode:(d:DreamEntry)=>void}){
+export function DreamCard({entry,series,symbolName,symbols,symbolHref,onOpen,onEdit,onDelete,onDecode,go}:{/** A closing line, for a card that leads somewhere (the Decoder's). */go?:string;entry:DreamEntry;series:string;symbolName:(id:string)=>string;symbols:DreamSymbol[];symbolHref:(id:string,dreamId:string)=>string;onOpen:(d:DreamEntry)=>void;onEdit:(d:DreamEntry)=>void;onDelete:(d:DreamEntry)=>void;onDecode:(d:DreamEntry)=>void}){
  const types=entry.classifications?.length?entry.classifications:entry.lucid?['Lucid']:[];
  return <article className="muse-dream-entry" data-type={types[0]?.toLowerCase()}><span className="muse-sky-field" aria-hidden="true"/>
   <div className="muse-dream-entry-head"><time dateTime={entry.date} className="muse-dream-stamp">{shortDate(entry.date)}</time><span className="muse-dream-entry-types">{types.slice(0,2).map(t=><DreamTypeBadge key={t} type={t}/>)}</span>
@@ -109,6 +109,7 @@ function DreamCard({entry,series,symbolName,symbols,symbolHref,onOpen,onEdit,onD
   {entry.symbolIds.length>0&&<div className="muse-dream-artifacts">{entry.symbolIds.slice(0,3).map(id=>{const s=symbols.find(x=>x.id===id);return <Link className="muse-dream-artifact" key={id} href={symbolHref(id,entry.id)}><span aria-hidden="true">{symbolGlyph(s)}</span>{symbolName(id)}</Link>;})}{entry.symbolIds.length>3&&<span className="small-label">+{entry.symbolIds.length-3} more</span>}</div>}
   <span className="muse-dream-crescent" aria-hidden="true"/>
   {(series||entry.notes||entry.interpretation)&&<div className="muse-dream-entry-foot">{series&&<span className="muse-dream-series-tag">↻ {series}</span>}{entry.interpretation&&<span className="small-label">✎ Reflection</span>}{entry.notes&&<span className="small-label">Private note</span>}</div>}
+  {go&&<span className="muse-decoder-dream-go" aria-hidden="true">{go}</span>}
  </article>;
 }
 
