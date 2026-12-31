@@ -92,7 +92,7 @@ export function HistoryView({ open, initialTag, initialJournal, onThisDay }: { o
       </div></div>
     {show !== "highlights" && show !== "drafts" && <div className="mj-finder" data-open={filtersOpen || undefined}>
       <div className="mj-finder-top">
-        <MuseSearch label="Search your whole journal" value={query} onChange={setQuery} placeholder="Search names, #tags, words…" count={searching ? list.length : undefined} noun={["entry", "entries"]} />
+        <MuseSearch label="Search your whole journal" value={query} onChange={setQuery} placeholder="Search your journal…" count={searching ? list.length : undefined} noun={["entry", "entries"]} />
         <button type="button" className="muse-button mj-filters-toggle" aria-label={activeCount ? `Filters, ${activeCount} on` : "Filters"} aria-expanded={filtersOpen} aria-controls="mj-filter-panel" onClick={() => setFiltersOpen(!filtersOpen)}><MuseIcon name="filter" size={15} /><span>Filters</span>{activeCount ? <b className="mj-filter-count type-numeric">{activeCount}</b> : null}</button>
         <MuseDatePicker label="Jump to a date" triggerText="Jump to a date" date={focus} today={j.today} marked={written} onChange={(d) => { if (!d) return; setFocus(d > j.today ? j.today : d); setShow("week"); }} />
       </div>
