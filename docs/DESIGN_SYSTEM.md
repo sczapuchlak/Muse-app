@@ -1003,3 +1003,12 @@ Her: "the actual space containers are kind of ugly … I want pretty images, eve
 - **Builder:** one typed line is one step ("Pigeon 60s each side", "Rest 15s"); details open per step. Drag handles work for mouse, pen and touch (placement comes from the pointer event, never the last painted frame); arrow keys on the handle and Move up/down are the alternatives. Unsaved work survives a reload of an existing routine.
 - **Runner:** the only immersive surface. The routine's inks are the sky; the ring is the clock, a star leads it, one bead per step. Motion stops under reduced motion and Quiet magic.
 - **Indicator:** a small pill above the phone menu or bottom right on desktop; it can be made smaller, never dismissed into loss.
+
+## Page rhythm, Spaces tiles and the period row (Dec 30, 2026) — acceptance pending
+
+- **Top of an iPhone screen:** the gaps from safe area to title, tagline, navigation and content come from `header` in `native/src/theme/tokens.ts`, applied by `Screen`. Never add a one-off top margin.
+- **One tile-title style:** small capitals in the UI font. A card's Large or Editorial title is a choice, never a default.
+- **Library covers** are tall on a computer and shallower on a phone. Folder tiles are one shallow row.
+- **View switch:** Grid, List, Compact. An odd last page tile fills its row on a phone.
+- **Period row:** `[ Week ▾ ] [ ‹ ] [ Jan 4–10 ] [ › ]`, always one row.
+- **Astral:** text set straight on the sky uses the sky inks with a soft dark edge; text on a card uses the card inks.
