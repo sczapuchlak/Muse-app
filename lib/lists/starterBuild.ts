@@ -15,7 +15,7 @@ export function buildStarter(o: StarterOptions): ListBundle {
     preset: o.preset ?? st.preset, isTemplate: false, pinned: false, archivedAt: null, startDate: null, endDate: null, fields: st.fields ?? [], tableView: false, columns: st.columns ?? 0, itemGroup: "section", itemSort: "manual",
     showInDaily: false, showInAgenda: false, aspirationId: null, position: o.position, createdAt: stamp, updatedAt: stamp,
     // Older databases don't have pages, looks or section tiles: only then are these left out.
-    ...(o.pages ? { pageView: null, pagesTitle: null } : {}), ...(o.pages && st.scene ? { scene: st.scene } : {}), ...(o.pages && st.paint ? { paint: st.paint } : {}), ...(o.pages && st.sectionTiles !== undefined ? { sectionTiles: st.sectionTiles } : {}) };
+    ...(o.pages ? { pageView: null, pagesTitle: null, pageTiles: null } : {}), ...(o.pages && st.scene ? { scene: st.scene } : {}), ...(o.pages && st.paint ? { paint: st.paint } : {}), ...(o.pages && st.sectionTiles !== undefined ? { sectionTiles: st.sectionTiles } : {}) };
   const sections: ListSection[] = [], items: ListItem[] = [], blocks: ListBlock[] = [], pages: SpacePage[] = [];
   const pageIds = new Map((o.pages ? made?.pages ?? [] : []).map((p) => [`page:${p.key}`, uuid()])), sets = new Map<string, string>();
   const set = (c: string) => sets.get(c) ?? (sets.set(c, uuid()), sets.get(c)!);

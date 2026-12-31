@@ -202,7 +202,7 @@ function Declare({year,atlas}:{year:number;atlas:LifeAtlasStore}){
    <span className="muse-ritual-letter-head"><MuseMark icon={l.glyph} tone={l.tone} size="sm"/><span>{l.question(year)}</span></span>
    <textarea rows={3} maxLength={l.max} value={words[l.key]} placeholder={l.hint} onChange={e=>setWords(w=>({...w,[l.key]:e.target.value}))} onBlur={()=>{if(words[l.key]!==(plan?.[l.key]??''))persist({[l.key]:words[l.key]});}}/></label>)}</div>
   <div className="muse-ritual-boardpick"><p><span className="muse-ritual-eyebrow">A vision board for {year}</span><small>optional</small></p>
-   {boards===null?<p className="small-label">Looking for your boards…</p>:boards.length===0&&!plan?.vision_board_name?<p className="small-label">No vision boards yet. You can make one in Envision → Vision Boards and link it here any time.</p>:
+   {boards===null?<p className="small-label">Looking for your boards…</p>:boards.length===0&&!plan?.vision_board_name?<p className="small-label">No vision boards yet. You can make one in Life Atlas → Visions and link it here any time.</p>:
    <div className="muse-ritual-boards" role="radiogroup" aria-label="Vision board">{boards.map(b=><button key={b.id} type="button" role="radio" aria-checked={plan?.vision_board_id===b.id} onClick={()=>persist(plan?.vision_board_id===b.id?{vision_board_id:null,vision_board_name:null}:{vision_board_id:b.id,vision_board_name:b.title.slice(0,120)})}><MuseMark icon="envision" tone={6} size="sm"/><span>{b.title}</span></button>)}
     {plan?.vision_board_name&&!plan.vision_board_id&&<p className="small-label">{plan.vision_board_name} is no longer available.</p>}</div>}</div>
  </section>;

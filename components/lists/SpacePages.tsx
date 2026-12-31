@@ -175,12 +175,12 @@ export const pageTone = (p: SpacePage, i: number) => p.paint ? { fill: paintCss(
  * space's choice. Each wears its own icon, colour or photo, never the space's header art. The heading is the owner's own
  * words, or comes from the page names.
  */
-export function SubpageCards({ pages, parentId, listId, heading, onHeading, view, onView, onPage }: { pages: SpacePage[]; parentId: string | null; listId: string; /** The space, on its overview. */ heading?: Pick<MuseList, "title" | "pagesTitle">; onHeading?: (t: string) => unknown; view?: PageView | null; onView?: (v: PageView) => void; onPage: (id: string) => void }) {
+export function SubpageCards({ auto, pages, parentId, listId, heading, onHeading, view, onView, onPage }: { /** Only where the page list isn't already beside the page (phones). */ auto?: boolean; pages: SpacePage[]; parentId: string | null; listId: string; /** The space, on its overview. */ heading?: Pick<MuseList, "title" | "pagesTitle">; onHeading?: (t: string) => unknown; view?: PageView | null; onView?: (v: PageView) => void; onPage: (id: string) => void }) {
   const kids = pages.filter((p) => p.listId === listId && p.parentId === parentId).sort((a, b) => a.position - b.position), mode = view ?? "grid", [q, setQ] = useState("");
   if (!kids.length) return null;
   const many = kids.length > 12, words = q.trim().toLowerCase(), shown = many && words ? kids.filter((p) => `${p.title} ${p.description ?? ""}`.toLowerCase().includes(words)) : kids;
   const title = pagesHeading(heading ?? { title: "" }, kids);
-  return <section className="muse-space-pages" aria-label={title}>
+  return <section className="muse-space-pages" data-auto={auto || undefined} aria-label={title}>
     <header>{onHeading ? <InlineText className="muse-space-pages-title" value={title} max={60} placeholder="Pages" label="Heading for these pages" onSave={onHeading} /> : <h3 className="muse-space-pages-title">{title}</h3>}
       {onView && <ViewSwitch label="Show pages as" value={mode} onChange={onView} />}
       {many && <label className="muse-search muse-edge"><MuseIcon name="search" size={13} /><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Find in ${kids.length} pages`} aria-label="Find a page" /></label>}</header>

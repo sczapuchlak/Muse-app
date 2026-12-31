@@ -113,7 +113,7 @@ export function WidgetBlock({ block, editing, onEditing, today, spaceStyle }: { 
   const [open, setOpen] = useState<Rec | null>(null);
   return <section className="muse-space-widget" data-type={w.type} aria-label={w.title || k.label}>
     <TileHead icon={w.icon} head={w.head} glyph={k.icon} tone={k.tone} title={w.title ?? ""} placeholder={k.label} label={`${k.label} name`} max={120} onHead={save} onTitle={(t) => save({ title: t || undefined })}>
-      <span className="muse-space-widget-scope">{w.type === "collection" ? `${rows} ${rows === 1 ? w.noun || "row" : `${w.noun || "row"}s`}`.replace(/hs$/, "hes").replace(/([^aeiou])ys$/, "$1ies") : ownContent(w.type) ? w.type === "weekly" ? "Kept in Reflections" : "Lives in Envision" : <>{w.scope === "space" ? "Whole space" : "This page"} · {recs.length} {recs.length === 1 ? "card" : "cards"}</>}</span>
+      <span className="muse-space-widget-scope">{w.type === "collection" ? `${rows} ${rows === 1 ? w.noun || "row" : `${w.noun || "row"}s`}`.replace(/hs$/, "hes").replace(/([^aeiou])ys$/, "$1ies") : ownContent(w.type) ? w.type === "weekly" ? "Kept in Reflections" : "Lives in Life Atlas" : <>{w.scope === "space" ? "Whole space" : "This page"} · {recs.length} {recs.length === 1 ? "card" : "cards"}</>}</span>
     </TileHead>
     {editing && (w.type === "collection" ? <CollectionSettings block={block} onSave={save} onDone={() => onEditing(false)} /> : <WidgetSettings w={w} recs={recs} onSave={save} onDone={() => onEditing(false)} />)}
     {w.type === "collection" ? <CollectionView block={block} blocks={blocks} edit spaceStyle={spaceStyle} />
