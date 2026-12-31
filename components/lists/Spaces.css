@@ -250,6 +250,9 @@
 .muse-space-field-label:focus{outline:1px solid var(--selected-border);background:var(--surface-control)}
 .muse-space-field :is(input:not(.muse-space-field-label),textarea){flex:1;min-width:0;min-height:36px;font:inherit;font-size:.88rem}
 .muse-space-field textarea{resize:vertical}
+/* A labelled text box always looks like one, whether or not its type is spelled out (a wish's title was invisible until tapped). */
+.muse-space-field>input:not([type],.muse-space-field-label){width:100%;box-sizing:border-box;padding:var(--space-2) var(--space-3);border:1px solid var(--glass-border);border-radius:var(--control-radius);background:var(--surface-control);color:var(--foreground)}
+.muse-space-field>input:not([type],.muse-space-field-label):focus{background:var(--surface-hover);border-color:var(--control-accent)}
 .muse-space-addfield{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px}
 .muse-space-addfield :is(input,select){min-height:36px;font:inherit;font-size:.84rem}
 .muse-space-edit-photo{display:inline-flex;align-items:center;gap:8px}
@@ -1019,7 +1022,7 @@ li[data-done]>.muse-card-check-box{background:var(--list-accent,var(--chart-1));
 
 /* Top-of-page tiles: each block is its own container on the page grid (no "Unsorted" box around them). */
 .muse-space-tile{min-width:0;display:grid;align-content:start}
-.muse-space-tile[data-wide]{grid-column:1/-1}
+.muse-space-tile[data-wide],.muse-list-sections>.muse-list-section[data-wide]{grid-column:1/-1}
 .muse-space-tile>.muse-space-cell{display:grid}
 /* Writing, checklists, photos and links get the section surface; cards and widgets already are containers. */
 .muse-space-tile:is([data-kind=note],[data-kind=checklist],[data-kind=images],[data-kind=link])>.muse-space-cell>.muse-space-block{padding:14px 16px;border:1px solid var(--glass-border);border-radius:18px;
@@ -1135,7 +1138,7 @@ button.muse-space-tile-icon{cursor:pointer}
 
 /* On the sheet every tile is one soft card with a thin line and an ordinary, readable name; no stripe down its side. A card or
    section given its own colour, outline or lettering keeps it. */
-.muse-canvas .muse-list-section:not([data-root]):not(#\#):not(#\#){border:1px solid var(--canvas-line);border-radius:20px;background:var(--canvas-card);box-shadow:none}
+.muse-canvas .muse-list-section:not([data-root]):not(#\#):not(#\#){border:1px solid var(--canvas-line);border-radius:20px;background:var(--canvas-card);box-shadow:0 14px 28px -22px var(--canvas-lift)}
 .muse-canvas .muse-list-section:not([data-root]):not(#\#):not(#\#)::before,.muse-canvas .muse-list-section:not([data-root]):not(#\#):not(#\#)::after{content:none}
 .muse-canvas .muse-list-section:not([style*="--section-accent"])>.muse-list-section-edge{display:none}
 .muse-canvas .muse-space-tile .muse-space-card:not([data-border]):not(#\#),.muse-canvas .muse-space-tile>.muse-space-cell .muse-space-widget:not(#\#),.muse-canvas .muse-space-tile>.muse-space-cell>.muse-space-block:is([data-kind=note],[data-kind=checklist],[data-kind=images],[data-kind=link]):not(#\#){border-color:var(--canvas-line);border-radius:20px;box-shadow:none}
@@ -1147,8 +1150,7 @@ button.muse-space-tile-icon{cursor:pointer}
 .muse-space .muse-canvas .muse-space-displaybtn:not(#\#){border-radius:999px}
 @media (min-width:821px){.muse-space .muse-space-addmenu:not(#\#):not(#\#){flex:0 0 auto;min-width:176px}}
 /* The library is a sheet of its own; the older box styling steps aside. */
-.muse-lists .muse-lists-archive.muse-canvas:not(#\#):not(#\#):not(#\#):not(#\#){padding:var(--canvas-pad);border:1px solid var(--canvas-edge);border-radius:var(--canvas-radius);background:var(--canvas-surface);-webkit-backdrop-filter:none;backdrop-filter:none}
-.muse-lists .muse-lists-archive.muse-canvas:not(#\#):not(#\#):not(#\#):not(#\#)::before,.muse-lists .muse-lists-archive.muse-canvas:not(#\#):not(#\#):not(#\#):not(#\#)::after{content:none}
+.muse-lists .muse-lists-archive.muse-canvas{gap:14px}
 @media (max-width:820px){.muse-space>.muse-space-crumbs{margin-inline:9px}}
-.muse-canvas .muse-lib-tabs button{white-space:nowrap}
-@media (max-width:420px){.muse-canvas .muse-lib-tabs button:not(#\#){padding-inline:5px;font-size:.8rem}}
+.muse-canvas .muse-spacelib-tabs button{white-space:nowrap}
+@media (max-width:420px){.muse-canvas .muse-spacelib-tabs button:not(#\#){padding-inline:5px;font-size:.8rem}}

@@ -109,9 +109,9 @@ The Expo shell embeds the existing Staging web application in one persistent Web
 ### Life Atlas overview and The Year Ahead (December 2026)
 
 1. **Owners.** Unchanged. Intentions, Reflections, Life Areas, aspirations, Visions and the Bucket List keep their tables. The Year Ahead owns its wishes, trips, list and months as Space cards.
-2. **Duplicates.** None. Overview and Your Story read saved records and store nothing. A Space's Highlights are the week's Reflection. Its board and Life Atlas panels store only an id, a name snapshot and a year.
+2. **Duplicates.** None. Overview and Your Year in Motion read saved records and store nothing: Level 10 Insights' own averages, Intentions, Reflections, milestones and Bucket List dates. A Space's Highlights are the week's Reflection. Its board and Life Atlas panels store only an id, a name snapshot and a year.
 3. **Optional.** No Space is needed for Life Atlas, and no board is needed for a Space. If a linked board is deleted, its saved name stays.
-4. **Place in the cycle.** Intend → Live → Reflect → look back in Your Story.
+4. **Place in the cycle.** Intend → Live → Reflect → look back in Your Year in Motion.
 
 ### Life Atlas 2.0 (#190)
 

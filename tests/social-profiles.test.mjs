@@ -100,7 +100,7 @@ test('money milestones are words only',()=>{
 
 test('profile sections, privacy defaults and the friend view',()=>{
  assert.deepEqual(model.normalizeSections([{id:'showcases',hidden:true},{id:'bogus'}]).map(s=>`${s.id}:${s.hidden}`),['showcases:true','about:false','badges:false']);
- assert.equal(model.defaultProfile('disco-damage').visibility,'private');assert.equal(model.defaultProfile('nope').theme,'iridescent');
+ assert.equal(model.defaultProfile('disco-damage').visibility,'private');assert.equal(model.defaultProfile('nope').theme,'issya-bday');
  const sql=read('supabase/migrations/20261109000200_profiles_showcases.sql');
  assert.match(sql,/visibility text not null default 'private'/);assert.match(sql,/visibility text not null default 'draft'/,'new Showcases start as drafts');
  assert.match(sql,/s\.visibility = 'friends'/);assert.match(sql,/i\.source_state = 'ok'/,'missing sources never reach friends');

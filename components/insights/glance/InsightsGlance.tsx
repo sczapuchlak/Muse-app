@@ -20,6 +20,7 @@ import { DayPriorities, DayStrip, EmotionSnapshot, GoodDays, IntentionsList, Mon
 import { DayPortrait } from "./DayPortrait";
 import { useMemoryRange } from "../../memories/useMemories";
 import { ReadingSection } from "./ReadingSection";
+import { MuseCanvas } from "../../design/MuseCanvas";
 import "../Insights.css";
 import "./Glance.css";
 import './GlanceGlow.css';
@@ -68,6 +69,7 @@ export function InsightsGlance() {
 
   return <main className="muse-page muse-insights-page muse-glance" data-period={period}>
     <MusePageHeader title="Insights" />
+    <MuseCanvas>
     <div className="muse-glance-toolbar">
       <PeriodTitle title={title} date={anchor} onChange={setDate} />
       <div className="muse-glance-tools">
@@ -146,6 +148,7 @@ export function InsightsGlance() {
         <div data-area="hero"><GoodDays daily={daily} days={snapshot.days} checkIns={checkIns} onOpen={(d) => open(d)} limit={6} /></div>
       </>}
     </div>
+    </MuseCanvas>
     <footer className="muse-footer">From your saved records · Missing days stay missing · Editing happens in Daily Edit, Mood, Wellness and Bookshelf</footer>
   </main>;
 }

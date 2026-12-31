@@ -10,7 +10,7 @@ import { dayLabel, placeBlocks, type CardData, type ChecklistData, type HeadingD
 import { pageOf, pageTrail, type ListItem, type ListSection } from "@/lib/lists/model";
 import type { SharedItem, SharedSpace as Shared } from "@/lib/lists/share";
 import { onlyPlaced } from "@/lib/lists/collections";
-import { sectionOpen } from "@/lib/lists/starterBuild";
+import { sectionOpen, sectionWide } from "@/lib/lists/starterBuild";
 import { CollectionView } from "./SpaceCollection";
 import { originalOf, recordsFor, type Rec } from "@/lib/lists/widgets";
 import { accentCss } from "@/lib/appearance-values";
@@ -70,7 +70,7 @@ export function SharedSpace({ shared, theme, today }: { shared: Shared; theme: s
           {list.pageTiles !== false && <SubpageCards auto={list.pageTiles == null && hasTree} pages={shared.pages} parentId={pageId} listId={list.id} heading={page ? undefined : list} view={list.pageView} onPage={go} />}
           {!page && <JourneyRibbon list={list} blocks={blocks} />}
           {sections.length > 0 && (list.sectionTiles ?? sections.length >= 3) && <SpaceNav sections={sections} blocks={blocks} items={items as unknown as ListItem[]} />}
-          <div ref={wall} className="muse-list-sections" data-columns={list.columns}>
+          <div ref={wall} className="muse-list-sections">
             <Tiles {...props} items={items.filter((i) => !i.sectionId || !sections.some((s) => s.id === i.sectionId))} />
             {sections.map((s) => <SharedSection key={s.id} {...props} section={s} items={items.filter((i) => i.sectionId === s.id)} />)}
           </div>
@@ -96,7 +96,7 @@ function Tiles(props: Props) {
 }
 function SharedSection({ section, ...props }: Props & { section: ListSection }) {
   const area = useArea(props, section.id), [shut, setShut] = useState(!sectionOpen(section, props.today)), done = props.items.filter((i) => i.done).length;
-  return <section id={sectionAnchor(section.id)} className="muse-list-section" style={section.accent ? { "--section-accent": accentCss(section.accent) } as CSSProperties : undefined}>
+  return <section id={sectionAnchor(section.id)} className="muse-list-section" data-wide={sectionWide(section, props.shared.list) || undefined} style={section.accent ? { "--section-accent": accentCss(section.accent) } as CSSProperties : undefined}>
     <i className="muse-list-section-edge" aria-hidden="true" />
     <header className="muse-list-section-head">
       {section.icon && <span className="muse-list-section-icon muse-shared-still" aria-hidden="true"><EmojiGlyph value={section.icon} /></span>}

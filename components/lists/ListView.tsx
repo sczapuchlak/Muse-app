@@ -41,7 +41,7 @@ import { CoverSettings, JourneyRibbon, SpaceNav, blockAnchor, countdown, section
 import { InlineText } from "./InlineText";
 import { ShareDialog } from "./ShareDialog";
 import { TileHead, type HeadChoice } from "./TileHead";
-import { sectionOpen } from "@/lib/lists/starterBuild";
+import { sectionOpen, sectionWide } from "@/lib/lists/starterBuild";
 import { PageHero, PageTree, SpaceCrumbs, SubpageCards } from "./SpacePages";
 import "../design/MuseCanvas.css";
 import "./Spaces.css";
@@ -175,7 +175,7 @@ export function ListView({ listId, pageId: askedPage = null, today, onBack, onOp
     {pageView && b.sections.length > 0 && (list.sectionTiles ?? b.sections.length >= 3) && <SpaceNav sections={b.sections} blocks={b.blocks} items={b.items} onHide={list.sectionTiles !== undefined ? () => void updateList(list.id, { sectionTiles: false }) : undefined} />}
     {view === "all" && <>
       {show.table && <TableView ctx={ctx} items={b.items} />}
-      <div ref={wall} className="muse-list-sections" data-columns={list.columns} data-dragging={drag ? true : undefined}>
+      <div ref={wall} className="muse-list-sections" data-dragging={drag ? true : undefined}>
         {!show.table && (show.group === "frequency" ? frequencyGroups(b.items).map((g) => <SectionBlock key={g.label} ctx={ctx} section={null} title={g.label} items={g.items} />)
           : show.group === "none" && <SectionBlock ctx={ctx} section={null} title="All items" items={b.items} />)}
         {blankPage ? <PageInvite page={!!page} onAdd={() => setAddingContent(true)} /> : <RootTiles ctx={rest} items={rest === ctx ? unsorted : []} lonely={!s.blocksReady && b.sections.length === 0} />}
@@ -224,7 +224,7 @@ function SectionBlock({ ctx, section, items, first, last, title, drag }: { ctx: 
   const style = { ...(section?.accent ? { "--section-accent": accentCss(section.accent) } : {}), ...(drag?.offset ? { transform: `translate(${drag.offset.x}px, ${drag.offset.y}px)` } : {}) } as CSSProperties;
   const done = prog.total > 0 && prog.done === prog.total;
   const rootAlone = !section && !title && !ctx.sections.length, pageMode = !title;
-  return <section ref={drag?.register} id={title ? undefined : sectionAnchor(section?.id ?? null)} className="muse-list-section" data-month={monthly || undefined} data-shut={collapsed || undefined} data-root={rootAlone || undefined} data-over={over || drag?.over || undefined} data-dragging={drag?.active || undefined} data-done={done || undefined} style={style}
+  return <section ref={drag?.register} id={title ? undefined : sectionAnchor(section?.id ?? null)} className="muse-list-section" data-wide={(section ? sectionWide(section, ctx.list) : undefined) || undefined} data-month={monthly || undefined} data-shut={collapsed || undefined} data-root={rootAlone || undefined} data-over={over || drag?.over || undefined} data-dragging={drag?.active || undefined} data-done={done || undefined} style={style}
     onDragOver={(e) => { if (ctx.manual && !title && e.dataTransfer.types.includes("text/muse-list-item")) { e.preventDefault(); setOver(true); } }} onDragLeave={() => setOver(false)} onDrop={onDrop}>
     <i className="muse-list-section-edge" aria-hidden="true" />
     <header className="muse-list-section-head">
@@ -259,6 +259,7 @@ function SectionBlock({ ctx, section, items, first, last, title, drag }: { ctx: 
           <button type="button" aria-pressed={!section.accent} aria-label="List colour" title="List colour" onClick={() => void updateSection(section.id, { accent: null })} />
           {listAccents.map((a) => <button key={a} type="button" aria-pressed={section.accent === a} aria-label={a} title={a} style={{ background: accentCss(a) }} onClick={() => void updateSection(section.id, { accent: a })} />)}
         </div>
+        <button type="button" className="popover-choice" data-act="section-width" onClick={() => { setMenu(false); void updateSection(section.id, { width: sectionWide(section, ctx.list) ? "half" : "full" }); }}><span><MuseIcon name="columns" size={15} />{sectionWide(section, ctx.list) ? "Side by side" : "Full width"}</span></button>
         {!first && <button type="button" className="popover-choice" onClick={() => { setMenu(false); void moveSection(section.id, -1); }}><span><span className="muse-list-icon-up" aria-hidden="true"><MuseIcon name="arrow" size={15} /></span>Move up</span></button>}
         {!last && <button type="button" className="popover-choice" onClick={() => { setMenu(false); void moveSection(section.id, 1); }}><span><span className="muse-list-icon-down" aria-hidden="true"><MuseIcon name="arrow" size={15} /></span>Move down</span></button>}
         {ctx.blocksReady && <>

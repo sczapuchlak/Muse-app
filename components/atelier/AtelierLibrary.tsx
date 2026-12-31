@@ -1,7 +1,7 @@
 "use client";
 import Link from 'next/link';
 import {useCallback,useEffect,useMemo,useRef,useState,useSyncExternalStore,type CSSProperties} from 'react';
-import {themes} from '@/lib/themes';
+import {shownThemes} from '@/lib/themes';
 import {readThemePreference,serverThemePreference,subscribeThemePreference,selectTheme} from '@/lib/theme-preference';
 import {readApplied,serverApplied,subscribeApplied,applyAtelier} from '@/lib/atelier/applied';
 import {emptyDefinition,exportTheme,importTheme,themeName,freezeDefinition,baseChanged,type AtelierTheme} from '@/lib/atelier/model';
@@ -30,7 +30,7 @@ export function AtelierLibrary(){
  useEffect(()=>{let cancelled=false;listAtelierThemes(client,userId).then(list=>{if(!cancelled)setMine(list);},()=>{if(!cancelled){setMine([]);setError('Your themes could not be loaded. Official themes are still here; try again in a moment.');}});return()=>{cancelled=true;};},[client,userId]);
  async function run(id:string,work:()=>Promise<void>,done?:string){setBusy(id);setError('');try{await work();await load();if(done)setNotice(done);}catch(cause){setError(cause instanceof Error&&cause.message.includes('200 themes')?cause.message:'That did not save. Please try again.');}finally{setBusy(null);}}
  /** A wearable snapshot of an official theme as it looks today, safe from future official updates. */
- const keepCopy=(id:typeof themes[number]['id'],name:string)=>run(id,()=>saveAtelierTheme(client,userId,{id:newId(),name:`${name} (${new Date().toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})})`.slice(0,60),status:'saved',definition:freezeDefinition(emptyDefinition(id))}).then(()=>undefined),`Kept a frozen copy of ${name}. It will look exactly like this even if ${name} changes.`);
+ const keepCopy=(id:typeof shownThemes[number]['id'],name:string)=>run(id,()=>saveAtelierTheme(client,userId,{id:newId(),name:`${name} (${new Date().toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})})`.slice(0,60),status:'saved',definition:freezeDefinition(emptyDefinition(id))}).then(()=>undefined),`Kept a frozen copy of ${name}. It will look exactly like this even if ${name} changes.`);
  const freeze=(theme:AtelierTheme)=>run(theme.id,()=>saveAtelierTheme(client,userId,{id:theme.id,name:theme.name,status:theme.status,definition:freezeDefinition(theme.definition)}).then(()=>undefined),`Froze ${theme.name}. Changes to ${themeName(theme.definition.base)} will no longer move it.`);
  const duplicate=(theme:AtelierTheme)=>run(theme.id,()=>saveAtelierTheme(client,userId,{id:newId(),name:`${theme.name} copy`.slice(0,60),status:'draft',definition:theme.definition}).then(()=>undefined),`Duplicated ${theme.name}.`);
  async function onImport(file:File){
@@ -50,7 +50,7 @@ export function AtelierLibrary(){
 
   <section aria-labelledby="atelier-official">
    <div className="muse-section-intro"><p className="muse-kicker">Official Muse themes</p><h2 id="atelier-official">Start from a Muse original</h2><p>Originals are never changed. Remixing one makes your own copy.</p></div>
-   <div className="muse-atelier-grid">{themes.map(theme=>{const isActive=!applied&&active===theme.id;return <article key={theme.id} className="muse-atelier-card muse-panel" data-active={isActive||undefined}>
+   <div className="muse-atelier-grid">{shownThemes.map(theme=>{const isActive=!applied&&active===theme.id;return <article key={theme.id} className="muse-atelier-card muse-panel" data-active={isActive||undefined}>
     <ThemeThumb definition={emptyDefinition(theme.id)} scope={`official-${theme.id}`}/>
     <div className="muse-atelier-card-copy"><h3>{theme.name}</h3><p>{theme.subtitle}</p>{isActive&&<span className="muse-tone-pill">Wearing now</span>}</div>
     <div className="muse-atelier-card-actions">

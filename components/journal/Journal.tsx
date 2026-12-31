@@ -15,6 +15,7 @@ import { MuseIcon } from "../MuseIcon";
 import { Sheet } from "./Sheet";
 import type { Journal as JournalRecord } from "@/lib/journal/model";
 import { JournalUiContext, type JournalUi } from "./ui";
+import { MuseCanvas } from "../design/MuseCanvas";
 import "./Journal.css";
 
 export const journalTabs = [{ id: "today", label: "Journal" }, { id: "history", label: "History" }, { id: "insights", label: "Insights" }] as const;
@@ -71,10 +72,7 @@ function JournalView() {
     <MusePageHeader title="Journal">
       <div className="mj-header-tools"><button type="button" className="muse-button button-ghost mj-tb-settings" onClick={() => setSettings(true)} aria-label="Journal preferences" title="Preferences"><MuseIcon name="gear" size={17} /><span className="mj-tb-label">Preferences</span></button></div>
     </MusePageHeader>
-    <div className="mj-navrow">
-      <MuseSectionNav label="Journal views" current={entry && conversation?.status === "completed" ? "" : entry ? "today" : view} items={journalTabs.map((t) => ({ id: t.id, label: t.label, href: t.id === "today" ? "/journal" : `/journal?view=${t.id}` }))} />
-      <div className="mj-header-slot" ref={setToolbarSlot} data-active={inWorkspace || undefined} />
-    </div>
+    <MuseCanvas nav={<MuseSectionNav label="Journal views" current={entry && conversation?.status === "completed" ? "" : entry ? "today" : view} items={journalTabs.map((t) => ({ id: t.id, label: t.label, href: t.id === "today" ? "/journal" : `/journal?view=${t.id}` }))} />} tools={<div className="mj-header-slot" ref={setToolbarSlot} data-active={inWorkspace || undefined} />}>
     {j.status.error && <p className="mj-error" role="alert"><span>{j.status.error}</span><button type="button" className="muse-button button-ghost" onClick={j.clearError}>Dismiss</button></p>}
     {body}
     {studio && j.status.loaded && <Sheet label="Companion Studio" onClose={() => go({ companion: null })}>
@@ -83,6 +81,7 @@ function JournalView() {
     {manager && <JournalManager onClose={() => setManager(false)} />}
     {editing && <JournalEditor journal={editing} onClose={() => setEditing(null)} />}
     {settings && <JournalSettings onClose={() => setSettings(false)} />}
+    </MuseCanvas>
     <footer className="muse-footer">Your journal is private to your account. Conversations save as you go.</footer>
   </main></JournalUiContext.Provider>;
 }
