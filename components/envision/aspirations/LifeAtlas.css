@@ -374,6 +374,6 @@
 .muse-lifeatlas-constellation[data-web] .muse-lifeatlas-star .muse-lifeatlas-star-shape{fill:var(--star-vivid);filter:drop-shadow(0 0 1px var(--star-vivid))}
 .muse-lifeatlas-constellation[data-web] .muse-lifeatlas-star[data-lit] .muse-lifeatlas-star-shape{filter:drop-shadow(0 0 1.6px var(--star-vivid))}
 .muse-lifeatlas-hero .muse-lifeatlas-counts{position:relative;border-color:transparent;background:var(--navigation-background);color:var(--navigation-text)}
-.muse-lifeatlas-hero .muse-lifeatlas-counts::before{content:"";position:absolute;inset:-1px;padding:1.5px;border-radius:inherit;pointer-events:none;background:var(--card-border-gradient,linear-gradient(var(--selected-border),var(--selected-border)));-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.muse-lifeatlas-hero .muse-lifeatlas-counts::before{content:"";position:absolute;inset:-1px;padding:1.5px;border-radius:inherit;pointer-events:none;background:var(--canvas-edge,linear-gradient(var(--selected-border),var(--selected-border)));-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 .muse-lifeatlas-hero .muse-lifeatlas-counts :is(dt,dd,dd small,svg):not(#\#){background:none;color:var(--navigation-text)}
 .muse-lifeatlas-hero .muse-lifeatlas-counts>div+div::before{background:color-mix(in srgb,var(--navigation-text) 28%,transparent)}

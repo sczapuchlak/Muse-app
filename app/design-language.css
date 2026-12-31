@@ -290,3 +290,9 @@
  .muse-page :is(.muse-section-nav,.muse-page-tabs):has(.muse-nav-mark):not(:has(>:nth-child(4)))>:is(a,button)>span{min-width:0;line-height:1.12;text-align:left;overflow-wrap:normal}
  .muse-page :is(.muse-section-nav,.muse-page-tabs):has(.muse-nav-mark):not(:has(>:nth-child(4))) .muse-nav-mark.muse-mark{width:26px;height:26px;border-radius:9px;flex:none}
 }
+
+/* ── The main container colour (Dec 30, Stephanie): one colour for every container that stands on the background, in every section.
+   Soft charcoal in the dark themes, the light sheet in the light ones. `.muse-canvas` wears it, and so do the loose cards of Daily
+   Edit, Planner and Rituals: nothing holds them, so they are containers themselves and keep their gradient edge. Cards INSIDE a
+   container are a step lighter (components/design/MuseCanvas.css). The colour itself, --sheet-ground, is in app/sky.css. ── */
+.muse-page:is(.muse-daily-page,.muse-planner-page,.muse-rituals-page){--glass-background:var(--sheet-ground);--planning-container-background:var(--sheet-ground)}

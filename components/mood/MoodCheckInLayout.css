@@ -15,15 +15,9 @@
 }
 .muse-mood-checkin-stack > .muse-card,
 .muse-mood-checkin-layout > .day-pulse-card { grid-column: auto; }
-.muse-mood-checkin-layout > .day-pulse-card { align-self: stretch; }
-.muse-mood-checkin-layout .muse-pulse-signals {
-  flex: 1;
-  align-content: space-between;
-  padding-bottom: var(--space-2);
-}
+.muse-mood-checkin-layout:not([data-layout]) > .muse-card { grid-column: auto; }
 @container muse-content (max-width: 880px) {
   .muse-mood-checkin-layout { grid-template-columns: minmax(0, 1fr); }
-  .muse-mood-checkin-layout .muse-pulse-signals { flex: none; }
 }
 /* Daily Edit reflection: Mood + Pulse, followed by Day in Three. Mood page is unchanged. */
 .muse-mood-checkin-layout[data-layout="reflection"] > .muse-card { grid-column:auto; }
@@ -31,9 +25,10 @@
 
 .muse-mood-checkin-layout[data-layout="reflection"] { align-items:start; }
 .muse-mood-checkin-layout[data-layout="reflection"] > .day-pulse-card { align-self:start; }
-/* #12: the left stack fills the row beside Day Pulse — Day in Three grows to meet it, so no awkward gap opens below. */
+/* Day Pulse keeps its own compact height (Dec 30, her note: it was stretched to match its neighbour); Day in Three sits under it and
+   grows to meet Mood, so the row still ends level. */
 .muse-mood-checkin-layout:not([data-layout]) .muse-mood-checkin-stack { grid-template-rows: auto 1fr; align-content: stretch; }
-/* #112 Day in Three keeps meeting Day Pulse (above), but its content now uses that height instead of sitting at the
+/* #112 Day in Three keeps meeting Mood beside it, but its content now uses that height instead of sitting at the
    top over empty space: the prompt and the three emojis are centred in the card and the chosen emojis read larger.
    No padding is added and Mood keeps its own spacing. Phones (one column) size naturally. */
 @container muse-content (min-width: 881px) {
@@ -42,3 +37,5 @@
   .muse-mood-checkin-layout:not([data-layout]) .day-in-three-card .muse-day-three-list { justify-content: center; margin-top: 0; }
   .muse-mood-checkin-layout:not([data-layout]) .day-in-three-card .muse-emoji-trigger { min-width: 56px; min-height: 56px; font-size: 1.9rem; }
 }
+/* Mood stands beside two cards now: its writing box takes the extra room instead of leaving it empty underneath. */
+@container muse-content (min-width: 881px) { .muse-mood-checkin-layout:not([data-layout]) > .mood-card textarea { min-height: 236px; } }
