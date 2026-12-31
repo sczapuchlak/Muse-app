@@ -1,12 +1,12 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { useColorScheme } from 'react-native';
+import { useColorScheme, type ViewStyle } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { defaultDarkTheme, defaultTheme, shownThemes } from '@/lib/themes';
 import { generatedThemes, type ThemeColors } from './themes.generated';
 import { linearSpec } from '@native/components/CssGradient';
 
 export type ThemeId = keyof typeof generatedThemes;
-export type MuseTheme = { /** Astral only: the page's own light inks for text sitting directly on the night sky (SkyColors). */ sky?: MuseTheme; id: ThemeId; name: string; subtitle: string; preview: string; dark: boolean; c: ThemeColors; cardBorder: readonly string[]; atmosphere: (typeof generatedThemes)[ThemeId]['atmosphere']; border: NonNullable<ReturnType<typeof linearSpec>>; selected: ReturnType<typeof linearSpec>; navigation: ReturnType<typeof linearSpec> };
+export type MuseTheme = { /** Spread on a card: the shadow that lifts it off the page's container. Nothing outside one. */ lift: ViewStyle; /** Inside the page's container: the page's own theme, for windows that open over it. */ page?: MuseTheme; /** Astral only: the page's own light inks for text sitting directly on the night sky (SkyColors). */ sky?: MuseTheme; id: ThemeId; name: string; subtitle: string; preview: string; dark: boolean; c: ThemeColors; cardBorder: readonly string[]; atmosphere: (typeof generatedThemes)[ThemeId]['atmosphere']; border: NonNullable<ReturnType<typeof linearSpec>>; selected: ReturnType<typeof linearSpec>; navigation: ReturnType<typeof linearSpec> };
 /** The themes to choose from, in the web's order. Hidden ones aren't offered, but anyone wearing one keeps it. */
 export const themeList: MuseTheme[] = shownThemes.map((t) => toTheme(generatedThemes[t.id as ThemeId]));
 /**
@@ -24,7 +24,7 @@ function toTheme(t: (typeof generatedThemes)[ThemeId]): MuseTheme {
 }
 function baseTheme(t: (typeof generatedThemes)[ThemeId]): MuseTheme {
   const border = linearSpec(t.cardBorderCss) ?? { colors: [...t.cardBorder] as [string, string, ...string[]], locations: t.cardBorder.map((_, i) => i / Math.max(1, t.cardBorder.length - 1)) as [number, number, ...number[]], start: { x: 0, y: 0 }, end: { x: 1, y: 1 } };
-  return { id: t.id as ThemeId, name: t.name, subtitle: t.subtitle, preview: t.preview, selected: linearSpec(t.selectedCss), navigation: linearSpec(t.navigationCss), dark: t.mode === 'dark', c: t.colors as ThemeColors, cardBorder: t.cardBorder, atmosphere: t.atmosphere, border };
+  return { id: t.id as ThemeId, name: t.name, subtitle: t.subtitle, preview: t.preview, selected: linearSpec(t.selectedCss), navigation: linearSpec(t.navigationCss), dark: t.mode === 'dark', c: t.colors as ThemeColors, cardBorder: t.cardBorder, atmosphere: t.atmosphere, border, lift: {} };
 }
 /** Same storage key as Muse Web's localStorage ("muse.theme"); the choice is per device on both. */
 export const THEME_KEY = 'muse.theme';
@@ -118,11 +118,63 @@ export function SkyColors({ children }: { children: React.ReactNode }) {
   const value = useMemo<Ctx>(() => (outer.theme.sky ? { ...outer, theme: outer.theme.sky } : outer), [outer]);
   return value === outer ? <>{children}</> : <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
-/** Inside the page's container nothing sits on the sky any more, so Astral's light page inks step aside. */
-export function SheetColors({ children }: { children: React.ReactNode }) {
+/** `a` at `p` mixed with `b`, both opaque (color-mix in srgb). */
+function mix(a: string, p: number, b: string) {
+  const A = rgba(a), B = rgba(b); if (!A || !B) return a;
+  const k = (i: number) => Math.round(A[i]! * p + B[i]! * (1 - p));
+  return `rgb(${k(0)},${k(1)},${k(2)})`;
+}
+/** Dark cards. Astral is a dark page with cream cards, so its containers follow the light rules. */
+const night = (theme: MuseTheme) => theme.dark && theme.id !== 'astral';
+/** Web --sheet-ground: the one container colour. Soft charcoal in the dark themes, the light sheet in the others (Astral's is its cream). */
+export const sheetGround = (theme: MuseTheme) => night(theme) ? mix(theme.c.background, 0.35, '#1d1d25') : over(theme.c.surface, theme.id === 'astral' ? '#f6efe2' : theme.c.background);
+const solidEdge = (color: string): MuseTheme['border'] => ({ colors: [color, color], locations: [0, 1], start: { x: 0, y: 0 }, end: { x: 1, y: 1 } });
+/**
+ * The theme as cards on the page's container see it (every section but Journal, web MuseCanvas.css "Plain cards"): a card is one quiet
+ * colour, a step lighter than the container in the dark, with a plain line for an edge and a dark shadow under it. The theme's own
+ * gradient edge stays on `page`.
+ */
+function plainTheme(t: MuseTheme): MuseTheme {
+  if (t.page) return t;
+  const base: MuseTheme = t.sky ? { ...t, sky: undefined } : t, dark = night(t), rim = alpha(t.c.text, dark ? 0.13 : 0.15);
+  return { ...base, page: base, border: solidEdge(rim),
+    lift: { boxShadow: dark ? '0px 3px 7px #000, 0px 14px 22px -2px #000' : `0px 1px 3px ${alpha(t.c.text, 0.09)}, 0px 10px 20px -8px ${alpha(t.c.text, 0.26)}` },
+    c: { ...base.c, border: rim, ...(dark ? { surface: mix(t.c.text, 0.045, mix(t.c.background, 0.35, '#20202a')) } : {}) } };
+}
+/** For a screen that draws its own cards into `<Screen canvas>`: its hooks run outside the container, so it asks for the container's theme. */
+export function useSheetTheme() { const { theme } = useContext(ThemeContext); return useMemo(() => plainTheme(theme), [theme]); }
+/** Inside the page's container nothing sits on the sky any more, so Astral's light page inks step aside; `plain` cards as above. */
+export function SheetColors({ children, plain = false }: { children: React.ReactNode; plain?: boolean }) {
   const outer = useContext(ThemeContext);
-  const value = useMemo<Ctx>(() => (outer.theme.sky ? { ...outer, theme: { ...outer.theme, sky: undefined } } : outer), [outer]);
+  const value = useMemo<Ctx>(() => (plain ? { ...outer, theme: plainTheme(outer.theme) } : outer.theme.sky ? { ...outer, theme: { ...outer.theme, sky: undefined } } : outer), [outer, plain]);
   return value === outer ? <>{children}</> : <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+}
+/** Cards inside a lifted card (web --canvas-inner, --canvas-shadow-inner): one more step of the same colour and a softer shadow. */
+export function InnerColors({ children }: { children: React.ReactNode }) {
+  const outer = useContext(ThemeContext);
+  const value = useMemo<Ctx>(() => {
+    const t = outer.theme; if (!t.page) return outer;
+    return { ...outer, theme: { ...t, lift: { boxShadow: night(t) ? '0px 2px 5px rgba(0,0,0,0.75), 0px 8px 14px -3px rgba(0,0,0,0.7)' : `0px 1px 3px ${alpha(t.c.text, 0.09)}, 0px 7px 14px -8px ${alpha(t.c.text, 0.26)}` }, c: { ...t.c, ...(night(t) ? { surface: mix(t.c.text, 0.05, t.c.surface) } : {}) } } };
+  }, [outer]);
+  return value === outer ? <>{children}</> : <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+}
+/** A window opened over the page wears the theme itself, not the plain cards of the container it was opened from. */
+export function PageColors({ children }: { children: React.ReactNode }) {
+  const outer = useContext(ThemeContext);
+  const value = useMemo<Ctx>(() => (outer.theme.page ? { ...outer, theme: outer.theme.page } : outer), [outer]);
+  return value === outer ? <>{children}</> : <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+}
+/** A card already lifts what's inside it, so nested cards cast nothing. */
+export function FlatColors({ children }: { children: React.ReactNode }) {
+  const outer = useContext(ThemeContext);
+  const value = useMemo<Ctx>(() => (outer.theme.page ? { ...outer, theme: { ...outer.theme, lift: {} } } : outer), [outer]);
+  return value === outer ? <>{children}</> : <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+}
+/** Daily Edit, Planner and Rituals (web design-language.css): no container holds their cards, so each card is one and wears its colour. */
+export function LooseColors({ children }: { children: React.ReactNode }) {
+  const outer = useContext(ThemeContext);
+  const value = useMemo<Ctx>(() => ({ ...outer, theme: { ...outer.theme, c: { ...outer.theme.c, surface: sheetGround(outer.theme), planningContainer: sheetGround(outer.theme) } } }), [outer]);
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 /** The page's light inks (Astral) for a component that paints directly on the sky; the theme itself elsewhere. */
 export const skyTheme = (theme: MuseTheme) => theme.sky ?? theme;

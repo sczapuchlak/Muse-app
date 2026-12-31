@@ -44,7 +44,7 @@ export function StreakHeart({ filled, size }: { filled: boolean; size: number })
 /** A glass panel with the theme's gradient edge (the Atlas panels' 1px border-image). */
 function Panel({ children, radius = 20, pad = [14, 16], gap = 8 }: { children: React.ReactNode; radius?: number; pad?: [number, number]; gap?: number }) {
   const { theme } = useTheme();
-  return <LinearGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{ borderRadius: radius, padding: 1 }}>
+  return <LinearGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{ ...theme.lift, borderRadius: radius, padding: 1 }}>
     <View style={{ borderRadius: radius - 1, backgroundColor: theme.c.surface, paddingVertical: pad[0], paddingHorizontal: pad[1], gap }}>{children}</View>
   </LinearGradient>;
 }
@@ -93,7 +93,7 @@ export function AtlasStreaks({ sessions, goals = [], today, onSaved }: { session
   return (
     <View style={{ gap: 12 }}>
       {/* .muse-streaks-hero */}
-      <LinearGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{ borderRadius: 20, padding: 1, boxShadow: `0 10px 30px ${mixColor(c.primary, 0.14)}` }}>
+      <LinearGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{ ...theme.lift, borderRadius: 20, padding: 1, boxShadow: `0 10px 30px ${mixColor(c.primary, 0.14)}` }}>
         <View onLayout={(e) => setHero({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })} style={{ borderRadius: 19, backgroundColor: c.surface, paddingVertical: 12, paddingHorizontal: 14, gap: 8, overflow: 'hidden' }}>
           {hero.w ? <Wash w={hero.w} h={hero.h} primary={c.primary} secondary={c.secondary} /> : null}
           <View style={{ gap: 2 }}>
@@ -234,7 +234,7 @@ function GoalHistory({ sessions, goals, today, onSaved }: { sessions: ReadingSes
   const read = useMemo(() => { try { return new Set(readingDates(sessions)); } catch { return new Set(sessions.filter((s) => (s.pages ?? 0) > 0 || s.activeSegments.length > 0).map((s) => s.date)); } }, [sessions]);
   const detail = useMemo(() => goalStreak(goal, seconds, read, today), [goal, seconds, read, today]);
   const months = useMemo(() => monthlyConsistency(goal, seconds, read, today, 12), [goal, seconds, read, today]);
-  const box = { borderRadius: 22, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, padding: 14 } as const;
+  const box = { ...theme.lift, borderRadius: 22, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, padding: 14 } as const;
   const sheetEl = sheet ? <DailyGoalSheet goals={goals} today={today} onClose={() => setSheet(false)} onSaved={() => { setSheet(false); onSaved?.(); }} /> : null;
   // .muse-goalhist-empty: one glass card, words on the left, Production's ordinary primary button on the right.
   if (!goal) return (
@@ -253,7 +253,7 @@ function GoalHistory({ sessions, goals, today, onSaved }: { sessions: ReadingSes
   // Production (GoalHistory.css, phone): two glass cards with the theme's gradient edge — the calendar with its key,
   // then the four stats (3px primary top edge) over the twelve month bars.
   const card = (children: React.ReactNode, key: string) => (
-    <LinearGradient key={key} colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{ borderRadius: 22, padding: 1 }}>
+    <LinearGradient key={key} colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{ ...theme.lift, borderRadius: 22, padding: 1 }}>
       <View style={{ borderRadius: 21, backgroundColor: c.surface, padding: 12, gap: 10 }}>{children}</View>
     </LinearGradient>
   );

@@ -32,7 +32,7 @@ export function DayPulseCard({ date }: { date: string }) {
     <DailyCard tone={6}>
       <CardHeading title="Day Pulse" icon="insights" actions={<TextButton label="Reset all Day Pulse values" disabled={!any} onPress={() => patch({ energy: null, stress: null, overall_day: null })}>Reset</TextButton>} />
       <Text style={{ marginTop: 4, fontFamily: fonts.ui, fontSize: rem(0.72), color: c.muted }}>{pulseDescription}</Text>
-      <View style={{ gap: 12, marginTop: 12 }}>{pulseSignals.map((s) => <PulseControl key={s.id} signal={s} value={values[s.id]} onChange={(v) => set(s.id, v)} />)}</View>
+      <View style={{ gap: 6, marginTop: 8 }}>{pulseSignals.map((s) => <PulseControl key={s.id} signal={s} value={values[s.id]} onChange={(v) => set(s.id, v)} />)}</View>
       <LittleMoment date={date} />
     </DailyCard>
   );
@@ -102,7 +102,7 @@ function LittleMoment({ date }: { date: string }) {
     </Pressable>
   );
   return (
-    <View accessibilityLabel="Little Moment" style={{ gap: 8, marginTop: 16, paddingTop: 12, paddingRight: 14, paddingBottom: 12, paddingLeft: 18, borderRadius: 16, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceSubtle, overflow: 'hidden' }}>
+    <View accessibilityLabel="Little Moment" style={{ gap: 8, marginTop: 10, paddingTop: 10, paddingRight: 14, paddingBottom: 10, paddingLeft: 18, borderRadius: 16, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceSubtle, overflow: 'hidden' }}>
       <LinearGradient colors={[mixColor(pop, 0.1), 'transparent']} locations={[0, 0.6]} start={{ x: 0, y: 0.3 }} end={{ x: 1, y: 0.7 }} style={{ position: 'absolute', inset: 0 }} />
       <LinearGradient colors={[c.primary, pop]} style={{ position: 'absolute', left: 0, top: 10, bottom: 10, width: 4, borderRadius: 999 }} />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>

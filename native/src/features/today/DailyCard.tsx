@@ -7,7 +7,7 @@ import { Text } from '@native/components/Text';
 import { IconTile } from '@native/components/Icon';
 import { tap } from '@native/components/Controls';
 import { rem, webRadius } from '@native/components/MusePrimitives';
-import { CardColors, useTheme, type MuseTheme } from '@native/theme/ThemeProvider';
+import { CardColors, FlatColors, useTheme, type MuseTheme } from '@native/theme/ThemeProvider';
 import { InCard, withAlpha } from '@native/theme/ink';
 import type { MuseTone } from '@native/theme/mark';
 import { fonts } from '@native/theme/tokens';
@@ -30,11 +30,11 @@ export function DailyCard({ tone, children, style, sky = true,fill=false }: { to
   const { theme } = useTheme(), inside = useInSheet(); // Stars belong to the page's container; a card inside it is plain.
   const c = theme.c;
   const [size, setSize] = useState({ w: 0, h: 0 });
-  const aura = tone ? chartOf(theme, tone) : undefined;
+  const aura = tone && !theme.page ? chartOf(theme, tone) : undefined; // On a container a card is plain: no washes, a dark shadow.
   const id = React.useId().replace(/:/g, '');
   return (
     <LinearGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end}
-      style={[{flex:fill?1:undefined, borderRadius: webRadius.card, padding: 1, shadowColor: theme.dark ? '#000' : '#4d4482', shadowOpacity: theme.dark ? 0.28 : 0.06, shadowRadius: 12, shadowOffset: { width: 0, height: 5 } }, style]}>
+      style={[{flex:fill?1:undefined, borderRadius: webRadius.card, padding: 1, ...(theme.page ? theme.lift : { shadowColor: theme.dark ? '#000' : '#4d4482', shadowOpacity: theme.dark ? 0.28 : 0.06, shadowRadius: 12, shadowOffset: { width: 0, height: 5 } }) }, style]}>
       <View onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
         style={{flex:fill?1:undefined, borderRadius: webRadius.card - 1, backgroundColor: c.surface, overflow: 'hidden', paddingHorizontal: CARD_PAD, paddingVertical: 14 }}>
         {size.w > 0 ? (
@@ -49,7 +49,7 @@ export function DailyCard({ tone, children, style, sky = true,fill=false }: { to
             {sky && !inside ? <SkyField w={size.w} h={size.h} ink={aura ?? c.secondary} text={c.text} /> : null}
           </Svg>
         ) : null}
-        <CardColors><InCard.Provider value>{children}</InCard.Provider></CardColors>
+        <FlatColors><CardColors><InCard.Provider value>{children}</InCard.Provider></CardColors></FlatColors>
       </View>
     </LinearGradient>
   );

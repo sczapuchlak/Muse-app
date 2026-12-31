@@ -25,7 +25,7 @@ export function ChartPanel({ title, sub, right, note, width, children }: { title
   const { theme } = useTheme();
   const c = theme.c;
   return (
-    <LinearGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{ width, borderRadius: 18, padding: 1 }}>
+    <LinearGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{ ...theme.lift, width, borderRadius: 18, padding: 1 }}>
       <View style={{ flex: 1, borderRadius: 17, backgroundColor: c.surface, paddingVertical: 14, paddingHorizontal: 16, gap: 10 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9 }}>
           <AtlasMark title={title} />

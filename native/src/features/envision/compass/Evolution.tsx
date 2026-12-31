@@ -42,7 +42,7 @@ export function Evolution({ onOpen, onEvolve }: { onOpen: (id: string) => void; 
   const wide = width >= 600, words = { fontFamily: fonts.editorial, fontSize: 16, lineHeight: 22, color: theme.c.text };
   return (
     <View style={{ gap: 14 }}>
-      <LinearGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{ borderRadius: 22, padding: 1 }}><View style={{ borderRadius: 21, overflow: 'hidden', backgroundColor: theme.c.surface }}>
+      <LinearGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{ ...theme.lift, borderRadius: 22, padding: 1 }}><View style={{ borderRadius: 21, overflow: 'hidden', backgroundColor: theme.c.surface }}>
         <Wash css={`radial-gradient(70% 100% at 100% 0%, ${mixColor(tone(2), 0.16)}, transparent 60%), radial-gradient(60% 80% at 0% 100%, ${mixColor(tone(6), 0.1)}, transparent 60%)`} style={{ padding: 17 }}>
           <View style={{ flexDirection: wide ? 'row' : 'column', gap: 16, alignItems: 'center' }}>
             <View style={{ flex: wide ? 1.15 : undefined, alignSelf: 'stretch', gap: 10 }}>

@@ -106,7 +106,7 @@ export function AstrologyLibrary({ onOpen, activity = [] }: { onOpen: (id: strin
     <SearchPill label="Search the library" value={query} onChange={setQuery} placeholder="Signs, houses, retrograde…" />
 
     {!showEntries && mode === 'learn' && <>
-      <View style={{ gap: 16, padding: 16, borderRadius: 22, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, overflow: 'hidden' }}>
+      <View style={{ gap: 16, padding: 16, ...theme.lift, borderRadius: 22, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, overflow: 'hidden' }}>
         <CssGradient css={`radial-gradient(110% 80% at 100% 0%, ${mixColor(chart(theme, 3), 0.1)}, transparent 62%)`} style={{ position: 'absolute', inset: 0 }} />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><Mark icon="lightbulb" tone={3} /><View style={{ flex: 1 }}><Kicker>A short learning path</Kicker><Text style={{ fontFamily: fonts.editorial, fontSize: 20, color: c.text }}>Astro 101</Text></View>
           <View accessibilityLabel={`Lesson ${step + 1} of ${astro101.length}`} style={{ width: 80, height: 6, borderRadius: 999, backgroundColor: mixColor(c.text, 0.12), overflow: 'hidden' }}><CssGradient css={`linear-gradient(90deg, ${chart(theme, 3)}, ${chart(theme, 5)})`} style={{ height: '100%', width: `${(step + 1) / astro101.length * 100}%`, borderRadius: 999 }} /></View></View>
@@ -128,7 +128,7 @@ export function AstrologyLibrary({ onOpen, activity = [] }: { onOpen: (id: strin
           <MuseButton height={40} label={`Explore ${libraryEntry(lesson.entry)!.title}`} onPress={() => onOpen(lesson.entry)} style={{ flexBasis: '100%', paddingHorizontal: 10 }} />
         </View>
       </View>
-      <View accessibilityLabel="More to explore" style={{ gap: 18, padding: 14, borderRadius: 22, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface }}>
+      <View accessibilityLabel="More to explore" style={{ gap: 18, padding: 14, ...theme.lift, borderRadius: 22, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface }}>
         <View style={{ gap: 10 }}><SmallHeading icon="sparkle" tone={8} title="Start with a spark" />{featuredIds.map((id) => { const e = libraryEntry(id); return e ? <SideRow key={id} entry={e} onOpen={onOpen} /> : null; })}</View>
         <View style={{ gap: 10 }}><SmallHeading icon="clock" tone={2} title="Recently explored" />{recent.length ? recent.map((e) => <SideRow key={e.id} entry={e} onOpen={onOpen} />) : <Small>Entries you open will appear here.</Small>}</View>
       </View>

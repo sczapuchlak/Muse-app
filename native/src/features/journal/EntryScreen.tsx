@@ -416,5 +416,5 @@ const clock24=(iso:string,timeZone:string)=>{try{return new Intl.DateTimeFormat(
 function RingFinish({children}:{children:React.ReactNode}){const {theme}=useTheme();return <View accessibilityLabel="Finish this entry" style={{borderRadius:18,padding:1,backgroundColor:theme.c.primary,shadowColor:theme.c.primary,shadowOpacity:.35,shadowRadius:22,shadowOffset:{width:0,height:12}}}><View style={{borderRadius:17,paddingVertical:18,paddingHorizontal:20,backgroundColor:theme.c.surface}}>{children}</View></View>;}
 
 /** Part of the page's one container (her Dec 30 mockup), never a panel inside it. Opened outside the Journal page, it brings the container. */
-function EntryFrame({embedded,top,children}:{embedded:boolean;top:number;children:React.ReactNode}){return embedded?<View style={{flex:1}}>{children}</View>:<View style={{flex:1,paddingTop:top}}><MuseSheet>{children}</MuseSheet></View>;}
+function EntryFrame({embedded,top,children}:{embedded:boolean;top:number;children:React.ReactNode}){return embedded?<View style={{flex:1}}>{children}</View>:<View style={{flex:1,paddingTop:top}}><MuseSheet plain={false}>{children}</MuseSheet></View>;}
 function ThreadFrame({saved,children}:{saved:boolean;children:React.ReactNode}){return saved?<View style={{gap:24}}>{children}</View>:<>{children}</>;}

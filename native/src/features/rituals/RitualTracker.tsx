@@ -210,7 +210,7 @@ function YearSheet({ ritual, sliceState, tracker, date, today, onMonth, card, he
   return <View style={card}>
     {head(ritual.name, year, tracker, chips)}
     {/* .muse-sheet: phones stack the sheet over its side panel (the 900px rule); 31 × 18px rows + the month row. */}
-    <LinearGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{ borderRadius: 14, padding: 1 }}>
+    <LinearGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{ ...theme.lift, borderRadius: 14, padding: 1 }}>
     <View accessibilityLabel={`${ritual.name}, ${year}: months across, days down`} style={{ borderRadius: 13, overflow: 'hidden', backgroundColor: c.planningContainer }}>
       <View style={{ position: 'absolute', inset: 0, backgroundColor: mixColor(c.surfaceSubtle, 0.6) }} />
       <CssGradient css={`radial-gradient(80% 60% at 70% 0%, ${mixColor(tracker, 0.1)}, transparent 70%)`} style={{ position: 'absolute', inset: 0 }} />

@@ -110,7 +110,7 @@ export function ProfileView({ data, toolbar, bannerAction, showcaseActions, empt
     </View>;
   };
   return <View accessibilityLabel={`${data.displayName}'s profile`} style={{ gap: 26 }}>
-    <View style={{ borderRadius: 24, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, overflow: 'hidden' }}>
+    <View style={{ ...theme.lift, borderRadius: 24, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, overflow: 'hidden' }}>
       <View style={{ height: 130, overflow: 'hidden' }}>
         <BannerPaint id={data.bannerGradient} style={fill} />
         {/* ::after — a soft top-right highlight and a fade into the page */}

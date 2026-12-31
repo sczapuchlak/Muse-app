@@ -12,7 +12,7 @@ import { solidTag, solidTone } from '@native/features/mindspace/MindspaceArchive
 /** .muse-panel */
 export function Panel({ children, gap = 12, style }: { children: React.ReactNode; gap?: number; style?: object }) {
   const { theme } = useTheme(), c = theme.c;
-  return <View style={[{ gap, padding: 16, borderRadius: 20, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface }, style]}>{children}</View>;
+  return <View style={[{ gap, padding: 16, ...theme.lift, borderRadius: 20, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface }, style]}>{children}</View>;
 }
 /** Her Dec 10 idea (not in Production): a Customize section whose kicker row expands and collapses it, chevron on the right. */
 export function SectionPanel({ title, children, defaultOpen = false }: { title: string; children: React.ReactNode; defaultOpen?: boolean }) {

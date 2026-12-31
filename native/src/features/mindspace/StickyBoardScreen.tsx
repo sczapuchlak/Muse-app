@@ -69,7 +69,7 @@ export function StickyBoardScreen() {
   const tile=(c:BoardCard)=><BoardTile key={c.id} card={c} store={store} paints={layout.layout.tagPaints} showDates={layout.layout.settings.showDates} compactText={layout.layout.settings.compactText||filter.layout==='compact'} size={sizeOf(c.id)} phone={phone} menu={menu(c)} onOpen={()=>setEditing(c)}/>;
   const create = () => { const c = newBoardCard(crypto.randomUUID(), new Date().toISOString()); setCreating(true); setEditing(c); };
   return (
-    <Screen title="Sticky Notes" back actions={<SaveStatus view={view} />} onRefresh={() => refresh(store)}>
+    <Screen title="Sticky Notes" canvas back actions={<SaveStatus view={view} />} onRefresh={() => refresh(store)}>
       {view.error ? <ErrorState message={view.error} onRetry={() => store.retry()} onDiscard={view.conflict ? () => void store.discard() : undefined} /> : null}
       {/* Constellations.tsx: one archive container — the Sticky Board hero, search with + beside it, the filter row, the tools, then the board */}
       <MindspaceArchive kicker="Sticky Board" title="Everything on your mind" wash={theme.c.warm ?? theme.c.chart4}>

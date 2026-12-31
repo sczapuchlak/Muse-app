@@ -7,7 +7,7 @@ import { Icon } from './Icon';
 import { tap } from './Controls';
 import { MuseButton, rem, webRadius } from './MusePrimitives';
 import { lastTouch, recordTouch } from './touchAnchor';
-import { CardColors, cardColors, useTheme } from '@native/theme/ThemeProvider';
+import { CardColors, PageColors, cardColors, useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
 import { placePopover, popoverBounds } from '@/lib/popover-layout';
 
@@ -21,7 +21,7 @@ import { placePopover, popoverBounds } from '@/lib/popover-layout';
  */
 export function GlassPopover({ visible, title, onClose, children, bare, onDone, doneLabel = 'Save', doneDisabled, scrollEnabled = true, blurBehind = true, placement = 'anchor', expected = 0 }: { /** Roughly how tall the content is, so a panel that wouldn't fit below its trigger opens above it instead of being squeezed. */ expected?: number; /** 'top': pinned under the status bar and kept above the keyboard (pickers with a search box). */ placement?: 'anchor' | 'top'; /** her Dec 10 ask for Notifications: blur and dim the page behind the panel so it doesn't blend in */ blurBehind?: boolean; visible: boolean; title?: string; onClose: () => void; children: React.ReactNode; bare?: boolean; onDone?: () => void; doneLabel?: string; doneDisabled?: boolean; scrollEnabled?: boolean }) {
   const { theme: page } = useTheme();
-  const theme = cardColors(page), c = theme.c;
+  const theme = cardColors(page.page ?? page), c = theme.c;
   const win = useWindowDimensions(), insets = useSafeAreaInsets();
   const [height, setHeight] = useState(0);
   const [anchor, setAnchor] = useState<{ y: number } | null>(null);
@@ -40,7 +40,7 @@ export function GlassPopover({ visible, title, onClose, children, bare, onDone, 
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         {blurBehind ? <BlurView pointerEvents="none" intensity={28} tint={theme.dark ? 'dark' : 'light'} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: theme.dark ? 'rgba(0,0,0,.28)' : 'rgba(30,20,40,.14)' }} /> : null}
         <Pressable accessibilityLabel={`Close ${title ?? 'menu'}`} onPress={onClose} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
-        <CardColors>
+        <PageColors><CardColors>
         <View accessibilityViewIsModal onStartShouldSetResponderCapture={recordTouch} onLayout={(e) => { const h = e.nativeEvent.layout.height; if (Math.abs(h - height) > 1 && h < maxHeight + 2) setHeight(h); }}
           style={{ position: 'absolute', left: bounds.left, width: bounds.right - bounds.left, top: height || placement === 'top' ? top : -10000, maxHeight, padding: 16, borderRadius: 16, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceRaised, shadowColor: '#000', shadowOpacity: theme.dark ? 0.45 : 0.16, shadowRadius: 22, shadowOffset: { width: 0, height: 10 }, elevation: 8, overflow: 'hidden' }}>
           {!bare ? (
@@ -60,7 +60,7 @@ export function GlassPopover({ visible, title, onClose, children, bare, onDone, 
             </View>
           ) : null}
         </View>
-        </CardColors>
+        </CardColors></PageColors>
       </KeyboardAvoidingView>
     </Modal>
   );

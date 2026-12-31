@@ -22,7 +22,8 @@ import { MenuButton } from '@native/features/books/Library';
 import { useBooks } from '@native/features/books/shared';
 import { useRitualView } from '@native/features/rituals/useRitualView';
 import { useModule, stores } from '@native/data/stores';
-import { useTheme } from '@native/theme/ThemeProvider';
+import { sheetGround, useTheme } from '@native/theme/ThemeProvider';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useInk, withAlpha } from '@native/theme/ink';
 import { fonts } from '@native/theme/tokens';
 import type { MuseTone } from '@native/theme/mark';
@@ -192,7 +193,7 @@ export function LifeAtlas({ today, openInsights, openAspiration, openYear, onOpe
         <AtlasToolbar year={year} lens={lens} years={years} onLens={setLens} search={search} onSearch={setSearch} status={statusFilter} onStatus={setStatusFilter} quarter={quarter} onQuarter={setQuarter}
           onInsights={() => setInsightsYear(Math.min(lensYear ?? year, year))} />
         {challengeView ? (
-          <View style={{ gap: 8, padding: 12, borderRadius: 18, borderWidth: 1, borderStyle: 'dashed', borderColor: theme.c.border, backgroundColor: theme.c.surfaceSubtle }}>
+          <View style={{ gap: 8, padding: 12, borderRadius: 18, borderWidth: 1, borderStyle: 'dashed', borderColor: theme.c.border, backgroundColor: theme.c.surface }}>
             <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
               <IconTile name="openbook" tone={3} />
               <View style={{ flex: 1 }}>
@@ -289,13 +290,13 @@ function Trophy({ a, onPress }: { a: Aspiration; onPress: () => void }) {
 // ── Hero, toolbar, welcome (AtlasHero.tsx) ────────────────────────────────────────────────────────────────────
 type RitualCall = { label: string; onPress: () => void; kind: 'design' | 'resume' | 'revisit' };
 /** The hero's surface: two theme-ink washes over the glass, and a faint starfield that fades in from the left. */
+/** The section's heading sits on the page's container, not in a box of its own (web MuseCanvas.css); a window over the page keeps its card. */
 function HeroSurface({ children, washes, radius = 26 }: { children: React.ReactNode; washes: string; radius?: number }) {
   const { theme } = useTheme();
-  const fg = theme.c.text;
+  if (theme.page) return <View>{children}</View>;
   return (
-    <View style={{ borderRadius: radius, borderWidth: 1, borderColor: theme.c.border, borderTopColor: theme.c.edge, overflow: 'hidden', shadowColor: theme.dark ? '#000' : '#4d4482', shadowOpacity: theme.dark ? 0.3 : 0.06, shadowRadius: 8, shadowOffset: { width: 0, height: 4 } }}>
+    <View style={{ borderRadius: radius, borderWidth: 1, borderColor: theme.c.border, borderTopColor: theme.c.edge, overflow: 'hidden' }}>
       <CssGradient css={`${washes}, ${theme.c.surface}`} style={{ position: 'absolute', inset: 0 }} />
-      <CssGradient css={[[12, 22, 1], [32, 78, 1], [54, 14, 1.4], [71, 64, 1], [88, 86, 1.2], [44, 48, 1], [6, 62, 1]].filter(([x]) => x! > 20).map(([x, y, r]) => `radial-gradient(${r}px ${r}px at ${x}% ${y}%, ${withAlpha(fg, 0.5)} 50%, transparent 51%)`).join(', ')} style={{ position: 'absolute', inset: 0 }} />
       {children}
     </View>
   );
@@ -304,11 +305,12 @@ function AtlasHero({ lens, plan, counts, stars, ritual, onAdd }: { lens: Lens; p
   const { theme } = useTheme();
   const { width } = useWindowDimensions();
   const fg = theme.c.text;
+  const ring = (theme.page ?? theme).border, strip = theme.navigation;
   const feelings = plan?.feelings?.filter(Boolean) ?? [];
   const router = useRouter();
   return (
     <HeroSurface washes={`radial-gradient(120% 90% at 92% 8%, ${mixColor(theme.c.chart2, 0.22)}, transparent 60%), radial-gradient(90% 80% at 0% 100%, ${mixColor(theme.c.chart6, 0.16)}, transparent 62%)`}>
-      <View style={{ padding: 14, gap: 8 }}>
+      <View style={{ paddingHorizontal: 5, paddingTop: 4, paddingBottom: 8, gap: 8 }}>
         <Text variant="eyebrow" tone="muted">The Art of Becoming</Text>
         {lens.kind === 'year' ? (
           <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 9 }}>
@@ -338,15 +340,20 @@ function AtlasHero({ lens, plan, counts, stars, ritual, onAdd }: { lens: Lens; p
             </Pressable>
           ) : null}
         </View>
-        <AtlasConstellation stars={stars} labelled web width={width - 24 - 28} />
-        <View style={{ flexDirection: 'row', gap: 7 }}>
-          {([['Aspirations', String(counts.total), ''], ['Achieved', String(counts.achieved), ''], ['Milestones', String(counts.milestonesDone), `/${counts.milestones}`]] as const).map(([label, n, small]) => (
-            <View key={label} style={{ flex: 1, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 14, borderWidth: 1, borderColor: theme.c.border, backgroundColor: mixColor(theme.c.surfaceSubtle, 0.8) }}>
-              <Text style={{ fontFamily: fonts.uiSemibold, fontSize: 10, letterSpacing: 1.2, textTransform: 'uppercase', color: theme.c.muted }}>{label}</Text>
-              <Text style={{ fontFamily: fonts.editorialNumeric, fontSize: 23, lineHeight: 28, letterSpacing: -0.4, color: fg, fontVariant: ['tabular-nums'] }}>{n}<Text style={{ fontFamily: fonts.ui, fontSize: 12, color: theme.c.muted }}>{small}</Text></Text>
-            </View>
-          ))}
-        </View>
+        <AtlasConstellation stars={stars} labelled web width={width - 24 - 10} />
+        {/* .muse-lifeatlas-counts: one strip in the selected section's gradient, with the theme's gradient round it */}
+        <LinearGradient colors={ring.colors} locations={ring.locations} start={ring.start} end={ring.end} style={{ borderRadius: 20, padding: 1.5 }}>
+          <View style={{ flexDirection: 'row', borderRadius: 18.5, overflow: 'hidden', backgroundColor: sheetGround(theme) }}>
+            {strip ? <LinearGradient colors={strip.colors} locations={strip.locations} start={strip.start} end={strip.end} style={{ position: 'absolute', inset: 0 }} /> : null}
+            {([['Aspirations', String(counts.total), ''], ['Achieved', String(counts.achieved), ''], ['Milestones', String(counts.milestonesDone), `/${counts.milestones}`]] as const).map(([label, n, small], i) => (
+              <View key={label} style={{ flex: 1, alignItems: 'center', paddingHorizontal: 4, paddingVertical: 8 }}>
+                {i ? <View style={{ position: 'absolute', left: 0, top: '18%', bottom: '18%', width: 1, backgroundColor: mixColor(theme.c.navText, 0.28) }} /> : null}
+                <Text style={{ fontSize: 12.8, color: theme.c.navText }}>{label}</Text>
+                <Text style={{ fontFamily: fonts.uiSemibold, fontSize: 20, lineHeight: 23, color: theme.c.navText, fontVariant: ['tabular-nums'] }}>{n}<Text style={{ fontFamily: fonts.ui, fontSize: 12.8, color: theme.c.navText }}>{small}</Text></Text>
+              </View>
+            ))}
+          </View>
+        </LinearGradient>
       </View>
     </HeroSurface>
   );
@@ -419,8 +426,8 @@ function AtlasWelcome({ year, stars, existing, draft, onDesign, onBuild }: { yea
   const fg = theme.c.text;
   return (
     <HeroSurface radius={28} washes={`radial-gradient(80% 90% at 20% 30%, ${mixColor(theme.c.chart2, 0.26)}, transparent 65%), radial-gradient(70% 80% at 85% 90%, ${mixColor(theme.c.chart5, 0.2)}, transparent 65%)`}>
-      <View style={{ padding: 18, gap: 10 }}>
-        <AtlasConstellation stars={stars.map((x, i) => ({ ...x, count: i % 3 === 0 ? 2 : 1, achieved: 0 }))} width={width - 24 - 36} />
+      <View style={{ paddingHorizontal: 5, paddingTop: 4, paddingBottom: 8, gap: 10 }}>
+        <AtlasConstellation stars={stars.map((x, i) => ({ ...x, count: i % 3 === 0 ? 2 : 1, achieved: 0 }))} width={width - 24 - 10} />
         <Text variant="eyebrow" tone="muted">Level 10 Life · The Art of Becoming</Text>
         <Text style={{ fontFamily: fonts.display, fontSize: 30, lineHeight: 34, letterSpacing: -0.5, color: fg }}>This is your space to imagine a life.</Text>
         <Text variant="body" tone="muted">Ten areas of life, and whatever you hope to experience, learn, nurture or become in each. You don’t need to have it figured out.</Text>

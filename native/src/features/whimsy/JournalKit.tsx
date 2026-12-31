@@ -17,7 +17,7 @@ import { fonts } from '@native/theme/tokens';
 export function JournalPanel({ children, glow, pad = 18 }: { children: React.ReactNode; glow?: [string, string]; pad?: number }) {
   const { theme } = useTheme();
   // .muse-journal-hero / .muse-journal-archive: glass panel inside the theme's gradient ring (radius 20; hero 18, archive 14 on phones).
-  return <LinearGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{ borderRadius: 20, padding: 1 }}>
+  return <LinearGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{ ...theme.lift, borderRadius: 20, padding: 1 }}>
     <View style={{ gap: pad === 14 ? 14 : 16, padding: pad - 1, borderRadius: 19, backgroundColor: theme.c.surface, overflow: 'hidden' }}>
       {glow ? <CssGradient css={`radial-gradient(70% 100% at 100% 0%, ${mixColor(glow[0], 0.16)}, transparent 60%), radial-gradient(60% 80% at 0% 100%, ${mixColor(glow[1], 0.1)}, transparent 60%)`} style={{ position: 'absolute', inset: 0 }} /> : null}
       {children}</View></LinearGradient>;
@@ -27,7 +27,7 @@ export function PageHead({ children, gap = 14 }: { children: React.ReactNode; ga
 /** A glass surface inside the theme's gradient ring (the card border every Production glass panel draws). */
 export function RingPanel({ radius, children, style, bg }: { radius: number; children: React.ReactNode; style?: object; bg?: string }) {
   const { theme } = useTheme();
-  return <LinearGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{ borderRadius: radius, padding: 1 }}>
+  return <LinearGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{ ...theme.lift, borderRadius: radius, padding: 1 }}>
     <View style={[{ borderRadius: radius - 1, backgroundColor: bg ?? theme.c.surface, overflow: 'hidden' }, style]}>{children}</View></LinearGradient>;
 }
 export function JournalHeroCopy({ kicker, title, body, stats, action, onAction, oneRow }: { kicker: string; title: string; body: string; stats?: { label: string; value: string; small?: string }[]; action?: string; onAction?: () => void; /** her Dream Diary call (Dec 10): stats hug their text in one row, the action takes the full row below */ oneRow?: boolean }) {
@@ -74,7 +74,7 @@ export function StatTile({ icon, tone, value, label, note }: { icon: string; ton
   const { theme } = useTheme();
   // .muse-stat-tile (MuseHeading.css): one per row on phones, radius 14, a soft mark wash and a 3px mark-a→mark-b foot.
   const c = theme.c, chart = c as unknown as Record<string, string>, a = chart[`chart${tone}`] ?? c.primary, b = chart[`chart${(tone % 8) + 1}`] ?? c.secondary;
-  return <View style={{ width: '100%', flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 14, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, overflow: 'hidden' }}>
+  return <View style={{ width: '100%', flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingHorizontal: 12, ...theme.lift, borderRadius: 14, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, overflow: 'hidden' }}>
     <CssGradient css={`radial-gradient(120% 140% at 100% 0%, ${mixColor(a, 0.13)}, transparent 62%)`} style={{ position: 'absolute', inset: 0 }} />
     <IconTile name={icon} size={34} glyph={17} tone={tone as 1} />
     <View style={{ flex: 1, minWidth: 0, gap: 1 }}>

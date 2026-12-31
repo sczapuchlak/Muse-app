@@ -42,21 +42,23 @@ export function PaintLayer({ paint, radius, opacity = 1, vertical }: { paint: Pa
 export function LookFrame({ look, radius = 16, style, children }: { look?: CardLook; radius?: number; style?: object; children: React.ReactNode }) {
   const { theme } = useTheme();
   const c = theme.c;
-  if (!look) return <View style={[{ borderRadius: radius, borderWidth: 1, borderColor: c.border, backgroundColor: mixColor(c.secondary, 0.025) }, style]}>{children}</View>;
+  // On a page's container a card is the plain card colour with its shadow; its owner's colours, outline and lettering win.
+  const ground = theme.page ? c.surface : mixColor(c.secondary, 0.025);
+  if (!look) return <View style={[{ ...theme.lift, borderRadius: radius, borderWidth: 1, borderColor: c.border, backgroundColor: ground }, style]}>{children}</View>;
   const strength = look.strength ?? 100, placement = look.border ? look.placement ?? 'left' : 'none';
   const stops = !look.bg ? [] : look.bg.kind === 'solid' ? [accentColor(theme, look.bg.color)] : (look.bg.gradient.colors.filter(Boolean) as AccentColor[]).map((x) => (isHexColor(x) ? x : accentColor(theme, x)));
   const ls = stops.map(lum).filter((x): x is number => x !== null), l = look.bg && strength >= 55 && ls.length ? ls.reduce((a, b) => a + b, 0) / ls.length : null;
   const ink: Ink = l === null ? null : l > 0.42 ? { ink: '#1d1828', soft: 'rgba(29,24,40,.66)', line: 'rgba(29,24,40,.16)' } : { ink: '#ffffff', soft: 'rgba(255,255,255,.76)', line: 'rgba(255,255,255,.24)' };
   const full = placement === 'full' && look.border;
   const body = (
-    <View style={[{ borderRadius: radius, overflow: 'hidden', borderWidth: full ? 0 : 1, borderColor: full ? 'transparent' : c.border, backgroundColor: look.bg ? c.surface : mixColor(c.secondary, 0.025), paddingLeft: placement === 'left' ? 6 : 0 }, full ? { margin: 2, borderRadius: radius - 2 } : null]}>
+    <View style={[{ ...(full ? null : theme.lift), borderRadius: radius, overflow: 'hidden', borderWidth: full ? 0 : 1, borderColor: full ? 'transparent' : c.border, backgroundColor: look.bg ? c.surface : ground, paddingLeft: placement === 'left' ? 6 : 0 }, full ? { margin: 2, borderRadius: radius - 2 } : null]}>
       {look.bg ? <PaintLayer paint={look.bg} radius={radius} opacity={strength / 100} /> : null}
       {placement === 'left' && look.border ? <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 5, overflow: 'hidden' }}><PaintLayer paint={look.border} radius={0} vertical /></View> : null}
       <InkContext.Provider value={ink}><View style={style}>{children}</View></InkContext.Provider>
     </View>
   );
   if (!full) return body;
-  return <View style={{ borderRadius: radius }}><PaintLayer paint={look.border!} radius={radius} />{body}</View>;
+  return <View style={{ ...theme.lift, borderRadius: radius }}><PaintLayer paint={look.border!} radius={radius} />{body}</View>;
 }
 function EmojiTile({ icon, size, bg }: { icon: string; size: number; bg?: Paint }) {
   const { theme: { c } } = useTheme();

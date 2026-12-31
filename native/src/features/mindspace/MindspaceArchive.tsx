@@ -20,6 +20,13 @@ export function MindspaceArchive({ kicker, title, wash, children }: { kicker: st
   const c = theme.c;
   const [w, setW] = useState(0);
   const edge = theme.border;
+  const head = (
+      <View style={{ gap: 6 }}>
+        <Text style={{ fontFamily: fonts.uiSemibold, fontSize: 11.5, lineHeight: 18.4, letterSpacing: 1.6, textTransform: 'uppercase', color: c.inkPrimary }}>{kicker}</Text>
+        <Text accessibilityRole="header" style={{ fontFamily: fonts.editorialItalic, fontSize: 21.6, lineHeight: 27, color: c.text }}>{title}<Text style={{ fontSize: 13, color: mixColor(wash, 0.7, c.text) }}>  ✦</Text></Text>
+      </View>
+  );
+  if (theme.page) return <View style={{ gap: 12 }}><View style={{ paddingHorizontal: 5, paddingTop: 2 }}>{head}</View>{children}</View>; // the page's container already holds it
   return (
     <LinearGradient colors={edge.colors} locations={edge.locations} start={edge.start} end={edge.end} style={{ borderRadius: 20, padding: 1, shadowColor: 'rgb(40,60,50)', shadowOpacity: 0.12, shadowRadius: 14, shadowOffset: { width: 0, height: 8 } }}>
     <View onLayout={(e) => setW(e.nativeEvent.layout.width)} style={{ borderRadius: 19, backgroundColor: withAlpha(c.surface, 0.9), overflow: 'hidden', padding: 14, gap: 12 }}>

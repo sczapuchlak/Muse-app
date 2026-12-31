@@ -73,6 +73,21 @@ const webDustThreads: [[number, number], [number, number]][] = [[[4, 34], [11, 1
 export type StarState = { id: string; label: string; count: number; achieved: number; tone: number };
 const sparkle = (x: number, y: number, r: number) => `M${x} ${y - r * 1.6}C${x + r * 0.18} ${y - r * 0.3} ${x + r * 0.3} ${y - r * 0.18} ${x + r * 1.6} ${y}C${x + r * 0.3} ${y + r * 0.18} ${x + r * 0.18} ${y + r * 0.3} ${x} ${y + r * 1.6}C${x - r * 0.18} ${y + r * 0.3} ${x - r * 0.3} ${y + r * 0.18} ${x - r * 1.6} ${y}C${x - r * 0.3} ${y - r * 0.18} ${x - r * 0.18} ${y - r * 0.3} ${x} ${y - r * 1.6}Z`;
 
+/** The web's oklch(from star clamp(.62,l,.8) max(c,.21) h): the area's own hue at its most vivid, eased back until the screen can show it. */
+export function vivid(hex: string) {
+  const m = /^#([0-9a-f]{6})$/i.exec(hex.trim()); if (!m) return hex;
+  const n = parseInt(m[1]!, 16), lin = (v: number) => { const x = v / 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; };
+  const [r, g, b] = [lin(n >> 16), lin((n >> 8) & 255), lin(n & 255)];
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), q = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  const L = Math.min(0.8, Math.max(0.62, 0.2104542553 * l + 0.793617785 * q - 0.0040720468 * s)), A = 1.9779984951 * l - 2.428592205 * q + 0.4505937099 * s, B = 0.0259040371 * l + 0.7827717662 * q - 0.808675766 * s;
+  const hue = Math.atan2(B, A), out = (C: number) => {
+    const a2 = C * Math.cos(hue), b2 = C * Math.sin(hue), x = (L + 0.3963377774 * a2 + 0.2158037573 * b2) ** 3, y = (L - 0.1055613458 * a2 - 0.0638541728 * b2) ** 3, z = (L - 0.0894841775 * a2 - 1.291485548 * b2) ** 3;
+    return [4.0767416621 * x - 3.3077115913 * y + 0.2309699292 * z, -1.2684380046 * x + 2.6097574011 * y - 0.3413193965 * z, -0.0041960863 * x - 0.7034186147 * y + 1.707614701 * z];
+  };
+  let C = Math.max(0.21, Math.hypot(A, B)), rgb = out(C);
+  while (C > 0.02 && rgb.some((v) => v < -0.002 || v > 1.002)) rgb = out(C -= 0.005);
+  return `#${rgb.map((v) => { const x = Math.min(1, Math.max(0, v)); return Math.round(255 * (x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055)).toString(16).padStart(2, '0'); }).join('')}`;
+}
 /** One star per Life Area: grows with its aspirations, turns golden once one is achieved; threads light between lit areas. */
 export function AtlasConstellation({ stars, labelled, web, width }: { stars: StarState[]; labelled?: boolean; web?: boolean; width: number }) {
   const { theme } = useTheme();
@@ -83,7 +98,7 @@ export function AtlasConstellation({ stars, labelled, web, width }: { stars: Sta
   const fg = theme.c.text, faint = mixColor(fg, 0.16), litLine = mixColor(theme.c.primary, 0.7, fg);
   return (
     <Svg width={width} height={(width * vh) / vw} viewBox={`0 0 ${vw} ${vh}`} accessibilityLabel={labelled ? `Your Level 10 Life: ${stars.filter((s) => s.count).map((s) => `${s.label}, ${s.count}`).join('; ') || 'no aspirations yet'}` : undefined}>
-      <Defs>{stars.map((s, i) => <RadialGradient key={i} id={`h${i}`}><Stop offset="0" stopColor={s.achieved ? theme.c.warm : tone(s.tone)} stopOpacity={0.55} /><Stop offset="1" stopColor={s.achieved ? theme.c.warm : tone(s.tone)} stopOpacity={0} /></RadialGradient>)}</Defs>
+      <Defs>{stars.map((s, i) => { const halo = web ? vivid(tone(s.tone)) : s.achieved ? theme.c.warm : tone(s.tone); return <RadialGradient key={i} id={`h${i}`}><Stop offset="0" stopColor={halo} stopOpacity={web ? 0.6 : 0.55} /><Stop offset="1" stopColor={halo} stopOpacity={0} /></RadialGradient>; })}</Defs>
       {web ? webDustThreads.map(([p1, p2], k) => <Line key={`dt${k}`} x1={p1[0]} y1={p1[1]} x2={p2[0]} y2={p2[1]} stroke={faint} strokeWidth={0.22} strokeDasharray="0.6 0.9" />) : null}
       {web ? webDust.map(([x, y, r], k) => <Path key={`d${k}`} d={sparkle(x, y, r)} fill={mixColor(fg, 0.5)} />) : null}
       {lines.filter(([a, b]) => a < stars.length && b < stars.length).map(([a, b], k) => {
@@ -91,11 +106,11 @@ export function AtlasConstellation({ stars, labelled, web, width }: { stars: Sta
         return <Line key={k} x1={points[a]![0]} y1={points[a]![1]} x2={points[b]![0]} y2={points[b]![1]} stroke={on ? litLine : faint} strokeWidth={on ? 0.32 : 0.22} strokeDasharray={on ? undefined : '0.6 0.9'} opacity={on ? 0.75 : 1} />;
       })}
       {stars.map((s, i) => {
-        const p = points[i % points.length]!, r = (s.count ? Math.min(2.6, 1.15 + Math.sqrt(s.count) * 0.5) : 0.85) * size;
-        const ink = tone(s.tone), fill = s.achieved ? theme.c.warm : s.count ? ink : mixColor(ink, 0.38, mixColor(fg, 0.14));
+        const p = points[i % points.length]!, r = (s.count ? Math.min(2.6, 1.15 + Math.sqrt(s.count) * 0.5) : web ? 1.1 : 0.85) * size;
+        const ink = web ? vivid(tone(s.tone)) : tone(s.tone), fill = web ? ink : s.achieved ? theme.c.warm : s.count ? ink : mixColor(ink, 0.38, mixColor(fg, 0.14));
         return (
           <G key={s.id} transform={`translate(${p[0]} ${p[1]})`}>
-            {s.count > 0 ? <Circle r={r * 3.4} fill={`url(#h${i})`} /> : null}
+            {web || s.count > 0 ? <Circle r={r * 3.4} fill={`url(#h${i})`} /> : null}
             <Path d={sparkle(0, 0, r)} fill={fill} />
             {labelled ? <SvgText y={web ? (webAbove[i % webAbove.length] ? -r * 2.1 - 1.2 : r * 2.1 + 3) : p[1] > mid ? -r * 2.1 - 1.6 : r * 2.1 + 3.2} textAnchor="middle" fontSize={web ? 3.1 : 2.3} fontFamily={fonts.ui} letterSpacing={0.1} fill={s.count ? fg : theme.c.muted}>{s.label}</SvgText> : null}
           </G>

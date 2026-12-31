@@ -118,7 +118,7 @@ export function SideQuestsScreen() {
     <Text style={{ fontSize: 14.5, lineHeight: 22, color: c.muted }}>{body}</Text>
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{stats.map((x) => <JournalStat key={x.label} {...x} />)}</View>
   </View>;
-  const archive = (children: React.ReactNode) => <View style={{ gap: 18, padding: 18, borderRadius: 24, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, overflow: 'hidden' }}>
+  const archive = (children: React.ReactNode) => <View style={{ gap: 18, padding: 18, ...theme.lift, borderRadius: 24, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, overflow: 'hidden' }}>
     <CssGradient css={`radial-gradient(circle at 85% 12%, ${mixColor(chart(theme, 3), 0.16)}, transparent 55%)`} style={{ position: 'absolute', inset: 0 }} />
     <CssGradient css={`radial-gradient(circle at 0% 60%, ${mixColor(chart(theme, 6), 0.1)}, transparent 60%)`} style={{ position: 'absolute', inset: 0 }} />
     {children}
@@ -133,7 +133,7 @@ export function SideQuestsScreen() {
     {!s.loaded ? <Text style={{ fontSize: 14, color: c.muted }}>Loading your private quest history…</Text> : null}
     {s.error || s.preferenceError ? <View accessibilityRole="alert" style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, padding: 12, borderRadius: 14, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceSubtle }}><Text style={{ flex: 1, fontSize: 14, color: c.text }}>{s.error || s.preferenceError}</Text><TextButton label="Retry" onPress={() => void reloadLatest()} /></View> : null}
 
-    {s.loaded && !s.error && preferenceLoaded && !week ? <View style={{ alignItems: 'center', gap: 12, padding: 20, borderRadius: 26, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, overflow: 'hidden' }}>
+    {s.loaded && !s.error && preferenceLoaded && !week ? <View style={{ alignItems: 'center', gap: 12, padding: 20, ...theme.lift, borderRadius: 26, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, overflow: 'hidden' }}>
       <CssGradient css={`radial-gradient(80% 100% at 0% 50%, ${mixColor(c.secondary, 0.18)}, transparent 70%)`} style={{ position: 'absolute', inset: 0 }} />
       <QuestDeckArt />
       {weekTag}
@@ -311,7 +311,7 @@ function Trail({ week, completions, done }: { week: QuestWeek; completions: Ques
       </View>
     </View>;
   };
-  return <View accessibilityLabel={`${done} of 3 quests complete`} style={{ gap: 16, padding: 18, borderRadius: 24, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, overflow: 'hidden' }}>
+  return <View accessibilityLabel={`${done} of 3 quests complete`} style={{ gap: 16, padding: 18, ...theme.lift, borderRadius: 24, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, overflow: 'hidden' }}>
     <CssGradient css={`radial-gradient(70% 120% at 0% 0%, ${mixColor(c.secondary, 0.12)}, transparent 60%)`} style={{ position: 'absolute', inset: 0 }} />
     <CssGradient css={`radial-gradient(60% 120% at 100% 100%, ${mixColor(chart(theme, 7), 0.14)}, transparent 60%)`} style={{ position: 'absolute', inset: 0 }} />
     {week.selectedIds.map((id, i) => { const complete = completions.some((x) => x.weekId === week.id && x.quest.contentId === id), quest = questById(id), mark = questMark(quest?.category ?? ''); return stop(id, complete ? 'checkmark' : mark.icon, mark.tone, complete, `Stop ${i + 1}`, quest?.title ?? 'A quest', complete ? 'Conquered' : 'Awaiting adventure', false); })}

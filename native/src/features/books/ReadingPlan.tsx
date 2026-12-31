@@ -21,7 +21,7 @@ import { MuseModal } from '@native/components/MuseModal';
 import { OverflowMenu, type OverflowAction } from '@native/components/OverflowMenu';
 import { DraggableList } from '@native/components/DraggableList';
 import { ChoiceMenu, GradientText, MuseButton, TOUCH, mixColor, rem } from '@native/components/MusePrimitives';
-import { useTheme } from '@native/theme/ThemeProvider';
+import { FlatColors, useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
 import { supabase } from '@native/lib/supabase';
 import { useProfile } from '@native/data/session';
@@ -122,10 +122,10 @@ function Glass({ children, radius = 22, pad = 16, padH, washes, glow, style }: {
   const c = theme.c;
   return (
     <LinearGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end}
-      style={{ borderRadius: radius, padding: 1, ...(glow ? { shadowColor: glow, shadowOpacity: 0.55, shadowRadius: 16, shadowOffset: { width: 0, height: 14 } } : null) }}>
+      style={{ ...theme.lift, borderRadius: radius, padding: 1, ...(glow ? { shadowColor: glow, shadowOpacity: 0.55, shadowRadius: 16, shadowOffset: { width: 0, height: 14 } } : null) }}>
       <View style={[{ gap: 12, paddingVertical: pad, paddingHorizontal: padH ?? pad, borderRadius: radius - 1, backgroundColor: c.surface, overflow: 'hidden' }, style]}>
         {washes ? <Washes layers={washes} /> : null}
-        {children}
+        <FlatColors>{children}</FlatColors>
       </View>
     </LinearGradient>
   );
@@ -321,11 +321,14 @@ export function ReadingPlan({ records, today, onAtlas }: { records: WhimsyRecord
       </LinearGradient>
     </Pressable>
   );
+  const ring = (theme.page ?? theme).border;
   const step = (dir: -1 | 1) => (
-    <Pressable accessibilityRole="button" accessibilityLabel={`${dir < 0 ? 'Previous' : 'Next'} ${kind}`} onPress={() => { tap(); go(shiftPeriod(kind, period, dir)); }}
-      style={({ pressed }) => ({ width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: c.border, backgroundColor: pressed ? c.washSecondary : c.surfaceControl })}>
-      <Text style={{ fontFamily: fonts.uiMedium, fontSize: rem(1.1), color: c.text }}>{dir < 0 ? '‹' : '›'}</Text>
-    </Pressable>
+    <LinearGradient colors={ring.colors} locations={ring.locations} start={ring.start} end={ring.end} style={{ borderRadius: 11.5, padding: 1.5 }}>
+      <Pressable accessibilityRole="button" accessibilityLabel={`${dir < 0 ? 'Previous' : 'Next'} ${kind}`} hitSlop={4} onPress={() => { tap(); go(shiftPeriod(kind, period, dir)); }}
+        style={({ pressed }) => ({ width: 34, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? mixColor(c.primary, 0.2, c.surfaceControl) : c.surfaceControl })}>
+        <Text style={{ fontFamily: fonts.uiMedium, fontSize: rem(1.1), color: c.text }}>{dir < 0 ? '‹' : '›'}</Text>
+      </Pressable>
+    </LinearGradient>
   );
   const intentItem = (icon: string, small: string, body: React.ReactNode, onPress?: () => void, first?: boolean) => (
     <Pressable accessibilityRole={onPress ? 'button' : undefined} disabled={!onPress} onPress={onPress} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10, paddingTop: first ? 0 : 8, borderTopWidth: first ? 0 : 1, borderColor: mixColor(c.text, 0.1) }}>
@@ -338,7 +341,7 @@ export function ReadingPlan({ records, today, onAtlas }: { records: WhimsyRecord
 
   const sideW = Math.round((win.width - 24) * 0.72);
   const sideHead = (emoji: string, t: string, chevron = true) => <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}><Text>{emoji}</Text><Text style={{ flex: 1, fontFamily: fonts.editorialItalic, fontSize: rem(1.02), color: c.text }}>{t}</Text>{chevron ? <View style={{ transform: [{ rotate: '-90deg' }] }}><Icon name="chevron" size={14} color={c.muted} /></View> : null}</View>;
-  const sideCard = (key: string, children: React.ReactNode, onPress?: () => void) => <Pressable key={key} accessibilityRole={onPress ? 'button' : undefined} disabled={!onPress} onPress={onPress} style={{ width: sideW, gap: 7, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 18, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface }}>{children}</Pressable>;
+  const sideCard = (key: string, children: React.ReactNode, onPress?: () => void) => <Pressable key={key} accessibilityRole={onPress ? 'button' : undefined} disabled={!onPress} onPress={onPress} style={{ width: sideW, gap: 7, paddingVertical: 12, paddingHorizontal: 14, ...theme.lift, borderRadius: 18, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface }}>{children}</Pressable>;
   const PER = 12, pages = Math.max(1, Math.ceil(yearReads.length / PER)), at = Math.min(readsPage, pages - 1);
   const coverW = Math.floor((sideW - 28 - 18) / 4);
 
@@ -405,7 +408,7 @@ export function ReadingPlan({ records, today, onAtlas }: { records: WhimsyRecord
   return (
     <View style={{ gap: 14 }}>
       {/* .muse-rp-head: ‹ the period › (tap for any month or year), Month/Year, then Spin to add and Add books */}
-      <Glass pad={14} style={{ gap: 10 }}>
+      <View style={{ gap: 10, paddingHorizontal: 5, paddingTop: 2 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           {step(-1)}
           <Pressable accessibilityRole="button" accessibilityLabel={`${label}. Jump to another period`} onPress={() => setJump(true)} style={{ flex: 1, minWidth: 0, alignItems: 'center' }}>
@@ -424,10 +427,10 @@ export function ReadingPlan({ records, today, onAtlas }: { records: WhimsyRecord
         </View>
         {/* Stephanie (Dec 8): Spin to add and Add books share the row equally */}
         <View style={{ flexDirection: 'row', gap: 8 }}>{spinBtn}{addBtn}</View>
-      </Glass>
+      </View>
 
       {/* .muse-rp-intent: Your reading intentions */}
-      <Glass pad={14} padH={18} washes={[{ color: c.primary, at: [0, 50], size: [60, 140], alpha: 0.2, stop: 0.7 }, { color: c.secondary, at: [30, 0], size: [40, 120], alpha: 0.12, stop: 0.7 }]} style={{ gap: 12 }}>
+      <View style={{ gap: 12, paddingHorizontal: 5, paddingBottom: 8 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <Text style={{ fontSize: rem(1.5), color: c.pop }}>✦</Text>
           <View style={{ flex: 1 }}>
@@ -444,7 +447,7 @@ export function ReadingPlan({ records, today, onAtlas }: { records: WhimsyRecord
           {intentItem('check', kind === 'month' ? 'Plan progress' : 'Year plan progress', <>{fraction(planDone, `/ ${all.length} read`)}<GoalMeter done={planDone} target={Math.max(1, all.length)} label={`${planPct}%`} /></>)}
         </View>
         <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.72), lineHeight: rem(0.72) * 1.45, color: c.muted }}>{kind === 'month' ? `Every book you finish in ${name} counts toward its goal, planned or not; plan progress counts only the books planned here.` : `Every book you finish in ${period} counts toward the year's goal; plan progress counts only planned books.`}</Text>
-      </Glass>
+      </View>
 
       {plans.error ? <Pressable onPress={plans.clearError}><Text accessibilityRole="alert" style={{ fontFamily: fonts.ui, fontSize: rem(0.82), color: c.urgency }}>{plans.error} · Dismiss</Text></Pressable> : null}
       {note ? <Text style={{ fontFamily: fonts.ui, fontSize: rem(0.82), color: c.muted }}>{note}</Text> : null}
@@ -470,7 +473,7 @@ export function ReadingPlan({ records, today, onAtlas }: { records: WhimsyRecord
             <Glass pad={12} padH={16} radius={20} style={{ gap: 8 }}>
               <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: rem(1.08), color: c.text }}>Other months</Text>
               {others.map((m) => { const list = monthBooks(m), mi = monthInk(c, m); return (
-                <Glass key={m} radius={14} pad={6} padH={10} washes={cardWash(mi.m, mi.m2)} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 58 }}>
+                <Glass key={m} radius={14} pad={6} padH={10} washes={theme.page ? undefined : cardWash(mi.m, mi.m2)} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 58 }}>
                   <Pressable accessibilityRole="button" onPress={() => go(m)} style={{ flex: 1, minWidth: 0 }}>
                     <Text style={{ fontFamily: fonts.display, fontSize: rem(1.08), color: mixColor(mi.m, 0.45, c.text) }}>{nameWithYear(m)}</Text>
                     <Text style={{ fontFamily: fonts.uiMedium, fontSize: rem(0.8), color: c.muted, fontVariant: ['tabular-nums'] }}>{list.length} planned{list.length ? ` · ${list.filter(done).length} read` : ''}</Text>

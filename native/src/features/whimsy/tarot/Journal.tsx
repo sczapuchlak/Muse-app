@@ -117,7 +117,7 @@ function Entry({ reading: r, followups, onPress }: { reading: TarotReading; foll
   const c = theme.c, ink = useInk(), { width } = useWindowDimensions();
   const names = r.cards.map((k) => tarotById(k.card.contentId)?.name).filter(Boolean) as string[], shown = r.cards.slice(0, 5), n = shown.length;
   const stars = useMemo(() => [[12, 22, 1], [84, 18, 1.4], [30, 60, 1], [70, 40, 1], [92, 70, 1]], []), sw = width - 32 - 36;
-  return <LinearGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{ borderRadius: 20, padding: 1 }}><Pressable accessibilityRole="button" accessibilityLabel={`${dateLabel(r.date)}, ${spreadById(r.spreadId)?.name ?? r.spreadId}: ${r.question || names.join(', ')}`} onPress={onPress}
+  return <LinearGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{ ...theme.lift, borderRadius: 20, padding: 1 }}><Pressable accessibilityRole="button" accessibilityLabel={`${dateLabel(r.date)}, ${spreadById(r.spreadId)?.name ?? r.spreadId}: ${r.question || names.join(', ')}`} onPress={onPress}
     style={({ pressed }) => ({ gap: 7, paddingHorizontal: 15, paddingBottom: 13, borderRadius: 19, backgroundColor: c.surface, overflow: 'hidden', opacity: pressed ? 0.9 : 1 })}>
     <View style={{ height: 150, marginHorizontal: -16, marginBottom: 6, flexDirection: 'row', justifyContent: 'center', alignItems: 'flex-end', zIndex: 1 }}>
       <CssGradient css={`radial-gradient(circle at 50% 105%, ${mixColor('#f2b44e', 0.26)}, transparent 70%), radial-gradient(circle at 50% 100%, ${mixColor(ink.a, 0.3)}, transparent 75%), linear-gradient(180deg, ${mixColor(ink.a, 0.1, c.surfaceSubtle)}, ${c.surface})`} style={{ position: 'absolute', inset: 0 }} />
@@ -153,7 +153,7 @@ function Calendar({ month, onMonth, onPick, picked, readings }: { month: string;
   const days = Math.ceil((last + Math.round((Date.parse(first) - Date.parse(start)) / 864e5)) / 7) * 7, counts = new Map<string, number>();
   for (const r of readings) counts.set(r.date, (counts.get(r.date) ?? 0) + 1);
   const move = (o: number) => { const n = new Date(`${first}T12:00:00Z`); n.setUTCMonth(n.getUTCMonth() + o); onMonth(n.toISOString().slice(0, 7)); };
-  return <View style={{ gap: 10, padding: 14, borderRadius: 18, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface }}>
+  return <View style={{ gap: 10, padding: 14, ...theme.lift, borderRadius: 18, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface }}>
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
       <MuseButton height={36} label="‹" accessibilityLabel="Previous month" onPress={() => move(-1)} style={{ width: 40, paddingHorizontal: 0 }} />
       <Text style={{ fontFamily: fonts.uiBold, fontSize: 15, color: c.text }}>{new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${first}T12:00:00Z`))}</Text>

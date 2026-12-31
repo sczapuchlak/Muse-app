@@ -29,11 +29,11 @@ const fmt = (d: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeForma
 /** --g-ground, --g-line and --g-edge. */
 export function useGrowthInks() { const { theme } = useTheme(), inside = useInSheet(), c = theme.c, pop = c.pop ?? c.primary;
   // On the page's container a card is plain (web --canvas-card): the container alone has colour and stars.
-  return { c, pop, ground: inside ? mixColor(c.surfaceControl ?? c.surfaceSubtle, 0.46, c.background) : mixColor(c.primary, 0.1, c.background), line: mixColor(pop, 0.38, c.border), row: mixColor(pop, 0.07, c.background), edge: `linear-gradient(115deg, ${pop}, ${c.primary} 48%, ${c.secondary})` }; }
+  return { c, pop, ground: theme.page ? c.surface : inside ? mixColor(c.surfaceControl ?? c.surfaceSubtle, 0.46, c.background) : mixColor(c.primary, 0.1, c.background), line: mixColor(pop, 0.38, c.border), row: mixColor(pop, 0.07, c.background), edge: theme.page ? `linear-gradient(${c.border}, ${c.border})` : `linear-gradient(115deg, ${pop}, ${c.primary} 48%, ${c.secondary})` }; }
 /** A card with the theme's gradient edge over a solid ground. */
 export function EdgeCard({ children, ground, edge, radius = 24, pad = 15, gap = 12, style }: { children: React.ReactNode; ground?: string; edge?: string; radius?: number; pad?: number; gap?: number; style?: StyleProp<ViewStyle> }) {
-  const g = useGrowthInks();
-  return <View style={[{ borderRadius: radius, padding: 1.5, overflow: 'hidden' }, style]}><CssGradient css={edge ?? g.edge} style={{ position: 'absolute', inset: 0 }} />
+  const g = useGrowthInks(), { theme } = useTheme();
+  return <View style={[{ ...theme.lift, borderRadius: radius, padding: 1.5, overflow: 'hidden' }, style]}><CssGradient css={edge ?? g.edge} style={{ position: 'absolute', inset: 0 }} />
     <View style={{ flexGrow: 1, gap, padding: pad, borderRadius: radius - 1.5, overflow: 'hidden', backgroundColor: ground ?? g.ground }}>{children}</View></View>;
 }
 export function GrowthHeading({ children, star = true, size = 20 }: { children: string; star?: boolean; size?: number }) {

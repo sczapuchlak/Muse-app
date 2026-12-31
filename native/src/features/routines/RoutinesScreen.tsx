@@ -43,7 +43,7 @@ export function RoutinesScreen() {
   const active = s.routines.filter(r => (filter==='archived'?!!r.archivedAt:!r.archivedAt) && (filter==='all'||filter==='archived'||r.kind===filter) && `${r.name} ${r.description??''}`.toLowerCase().includes(search.trim().toLowerCase()));
   const create=(kind:Routine['kind'])=>{setMaking(false);router.push({pathname:'/routines/edit',params:{kind}});};
   return (
-    <Screen title="Rituals" back
+    <Screen loose title="Rituals" back
       onRefresh={() => void loadRoutines(true)}>
       {/* One short panel (web MuseCanvas top): tabs, then the library's actions and filters. The routines follow it, loose. */}
       <MuseSheet top>

@@ -82,7 +82,7 @@ export function SignWheel({ sign, size, spin }: { sign: ZodiacSign; size: number
 /** The Observatory's surface panel (.muse-cosmic-panel on the atmosphere: the opaque card glass). */
 export function Panel({ children, style, glow }: { children: React.ReactNode; style?: StyleProp<ViewStyle>; glow?: string }) {
   const { theme } = useTheme();
-  return <View style={[{ gap: 12, padding: 16, borderRadius: 20, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surface, overflow: 'hidden' }, style]}>
+  return <View style={[{ gap: 12, padding: 16, ...theme.lift, borderRadius: 20, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surface, overflow: 'hidden' }, style]}>
     {glow ? <CssGradient css={`radial-gradient(110% 90% at 100% 0%, ${mixColor(glow, 0.14)}, transparent 62%)`} style={{ position: 'absolute', inset: 0 }} /> : null}
     {children}
   </View>;

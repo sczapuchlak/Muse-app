@@ -22,7 +22,7 @@ import {Empty,ErrorState,Loading} from '@native/components/Feedback';
 import {useToday} from '@native/data/hooks';
 import {stores,useModule} from '@native/data/stores';
 import {fonts,header as rhythm,layout} from '@native/theme/tokens';
-import {useTheme} from '@native/theme/ThemeProvider';
+import {InnerColors,useSheetTheme} from '@native/theme/ThemeProvider';
 import {accentColor} from '@native/theme/accent';
 import {spacePaint} from './paint';
 import {SpaceInformation} from './SpaceInformation';
@@ -67,7 +67,7 @@ function countdown(start:string|null|undefined,end:string|null|undefined,today:s
  * folding page tree, a page's own hero and subpage cards; "+ Add" holds content, cards, sections, pages and templates.
  */
 export function SpaceScreen(){
- const {id,page:asked}=useLocalSearchParams<{id:string;page?:string}>(),s=useSpaces(),today=useToday(),[planner,plannerStore]=useModule(stores.planner),{theme}=useTheme(),c=theme.c,insets=useSafeAreaInsets();
+ const {id,page:asked}=useLocalSearchParams<{id:string;page?:string}>(),s=useSpaces(),today=useToday(),[planner,plannerStore]=useModule(stores.planner),theme=useSheetTheme(),c=theme.c,insets=useSafeAreaInsets();
  const [templates,setTemplates]=useState(false),[view,setView]=useState<View_>('all'),[settings,setSettings]=useState(false),[manage,setManage]=useState(false),[section,setSection]=useState<ListSection|null>(null),[item,setItem]=useState<ListItem|null>(null),[block,setBlock]=useState<ListBlock|null>(null),[addBlock,setAddBlock]=useState<string|null|undefined>(undefined),[addInto,setAddInto]=useState(false),[moving,setMoving]=useState<ListBlock|null>(null),[templateFrom,setTemplateFrom]=useState<CardData|null>(null);
  const [widget,setWidget]=useState<string|null>(null),[mirroring,setMirroring]=useState<string|null>(null),[heading,setHeading]=useState<string|null>(null),[naming,setNaming]=useState(false),[library,setLibrary]=useState<string|null|undefined>(undefined),[usingTpl,setUsingTpl]=useState(false),[sharing,setSharing]=useState(false),[savingSection,setSavingSection]=useState<ListSection|null>(null);
  const [adding,setAdding]=useState<Record<string,string>>({}),[newSection,setNewSection]=useState(''),[links,setLinks]=useState<Record<string,string>>({}),[visit,setVisit]=useState<Record<string,boolean>>({});
@@ -161,10 +161,10 @@ export function SpaceScreen(){
   </View>;}
   if(b.kind==='link'){
    if(!d.url){const save=()=>{const url=links[b.id]?.trim();if(url&&!b.virtual)void saveBlock({...b,data:{...d,url},updatedAt:new Date().toISOString()});};
-    return <View key={b.id} style={{gap:8,paddingVertical:10,paddingHorizontal:12,borderRadius:16,borderWidth:1,borderColor:c.border,backgroundColor:mixColor(c.surface,.62),boxShadow:'inset 0 1px 0 rgba(255,255,255,.3)'}}>{tools(b)}
+    return <View key={b.id} style={{gap:8,paddingVertical:10,paddingHorizontal:12,borderRadius:16,borderWidth:1,borderColor:c.border,backgroundColor:c.surface,...theme.lift}}>{tools(b)}
      <View style={{flexDirection:'row',alignItems:'center',gap:8,minHeight:46,paddingHorizontal:12,borderRadius:12,borderWidth:1,borderColor:c.border,backgroundColor:c.surfaceControl,marginRight:30}}><Icon name="link" size={15} color={c.cardMuted}/>
       <TextInput accessibilityLabel="Paste a link" autoCapitalize="none" keyboardType="url" placeholder="Paste a link: Instagram, Pinterest, a shop…" placeholderTextColor={c.cardMuted} value={links[b.id]??''} onChangeText={t=>setLinks(x=>({...x,[b.id]:t}))} onSubmitEditing={save} onEndEditing={save} style={{flex:1,minHeight:44,fontFamily:fonts.ui,fontSize:14.08,color:c.cardInk}}/></View></View>;}
-   return <View key={b.id}><Pressable accessibilityRole="link" onPress={()=>{const url=safeHref(d.url);if(url)void Linking.openURL(url);}} style={{flexDirection:'row',alignItems:'center',gap:12,paddingVertical:10,paddingLeft:10,paddingRight:14,borderRadius:16,borderWidth:1,borderColor:c.border,backgroundColor:c.surfaceSubtle}}>
+   return <View key={b.id}><Pressable accessibilityRole="link" onPress={()=>{const url=safeHref(d.url);if(url)void Linking.openURL(url);}} style={{flexDirection:'row',alignItems:'center',gap:12,paddingVertical:10,paddingLeft:10,paddingRight:14,...theme.lift,borderRadius:16,borderWidth:1,borderColor:c.border,backgroundColor:c.surface}}>
     <View style={{flex:1,gap:2,paddingRight:40}}><Text numberOfLines={2} style={{fontFamily:fonts.editorial,fontSize:16,lineHeight:20,color:c.cardInk}}>{d.title||d.url}</Text>{d.note?<Text numberOfLines={2} style={{fontFamily:fonts.ui,fontSize:13.44,color:c.cardInk}}>{d.note}</Text>:null}<Text numberOfLines={1} style={{fontFamily:fonts.ui,fontSize:11.52,color:c.cardMuted}}>↗ {d.url}</Text></View></Pressable>{tools(b)}</View>;
   }
   if(b.kind==='note')return <View key={b.id} style={{gap:6}}>{d.title||d.icon?<TileHead icon={d.icon} head={d.head} glyph="quill" tone={6} title={d.title??''} placeholder="Name this note" label="Note name" onHead={head} onTitle={rename} menu={tools(b,true)}/>:tools(b)}{d.doc?<SpaceProse doc={d.doc} accent={accent} onEdit={()=>setBlock(b)}/>:d.text?.trim()?<Pressable accessibilityRole="button" accessibilityLabel="Edit note" onPress={()=>setBlock(b)}><Text style={{fontSize:15.2,lineHeight:25,color:c.cardInk}}>{d.text}</Text></Pressable>:<SpaceProse accent={accent} onEdit={()=>setBlock(b)}/>}</View>;
@@ -202,7 +202,7 @@ export function SpaceScreen(){
   const edgeA=sec?.accent?accentColor(theme,sec.accent):accent,edgeB=sec?.accent?mixColor(edgeA,.45,c.secondary):accent2,rootAlone=!sec&&!title&&!sections.length,pageMode=!title;
   const area=pageMode?areaView(list.id,sec?.id??null,rest,items,!grouped&&(!!sec||!sections.length)):null;
   return <View key={sec?.id??title??'root'} onLayout={e=>{if(sec)offsets.current.set(sec.id,e.nativeEvent.layout.y);}}>
-   <LinearGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{borderRadius:18,padding:1}}>
+   <LinearGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{...theme.lift, borderRadius:18,padding:1}}>
     <View style={{borderRadius:17,backgroundColor:c.surface,overflow:'hidden',paddingTop:rootAlone?6:12,paddingRight:12,paddingBottom:10,paddingLeft:rootAlone?12:20,gap:6}}>
      {rootAlone?null:<LinearGradient pointerEvents="none" colors={[edgeA,edgeB]} style={{position:'absolute',left:0,top:0,bottom:0,width:6}}/>}
      {rootAlone?null:<View style={{flexDirection:'row',alignItems:'center',gap:6,minHeight:36}}>
@@ -217,7 +217,7 @@ export function SpaceScreen(){
       {sec?sectionMenu(sec,i):null}
      </View>}
      {!collapsed?(area?<View style={{gap:8}}>
-      {area.blocks.length?<View style={{gap:10}}>{area.blocks.map(b=>renderBlock(b,area.itemsOf.get(b.id)??[]))}</View>:null}
+      {area.blocks.length?<InnerColors><View style={{gap:10}}>{area.blocks.map(b=>renderBlock(b,area.itemsOf.get(b.id)??[]))}</View></InnerColors>:null}
       {s.blocksReady&&!items.length&&area.blocks.every(x=>x.virtual)?addRow(sec?.id??null):null}
      </View>:<View>{sorted.map((it,k)=>itemRow(it,k===sorted.length-1))}{quickAdd(`g:${sec?.id??title}`,sec?.id??null)}</View>):null}
     </View>
@@ -232,7 +232,7 @@ export function SpaceScreen(){
   if(!shown.length)return null;
   return shown.map(b=>{const body=renderBlock(b,area.itemsOf.get(b.id)??[]);
    // Cards, widgets, mirrors and saved links are containers already; writing, checklists and photos get the section surface.
-   return ['note','checklist','images'].includes(b.kind)?<View key={b.id} style={{paddingVertical:14,paddingHorizontal:16,borderRadius:18,borderWidth:1,borderColor:c.border,backgroundColor:c.surface,overflow:'hidden'}}><View pointerEvents="none" style={{position:'absolute',left:0,top:0,bottom:0,width:3,backgroundColor:accent}}/>{body}</View>:body;});
+   return ['note','checklist','images'].includes(b.kind)?<View key={b.id} style={{paddingVertical:14,paddingHorizontal:16,...theme.lift, borderRadius:18,borderWidth:1,borderColor:c.border,backgroundColor:c.surface,overflow:'hidden'}}><View pointerEvents="none" style={{position:'absolute',left:0,top:0,bottom:0,width:3,backgroundColor:accent}}/>{body}</View>:body;});
  };
 
  const headed=heading?blocks.find(b=>b.id===heading):undefined;
@@ -287,7 +287,7 @@ export function SpaceScreen(){
    </View>
    :view==='week'?<View style={{gap:6}}>{weekDays.map(d=>{const on=allItems.filter(i=>i.schedule?plannedOn(i.schedule,eventsOf(i),d):i.dueDate===d);return <View key={d} accessibilityLabel={d} style={{gap:4,padding:8,borderWidth:1,borderColor:d===today?c.selectedBorder:c.border,borderRadius:12,backgroundColor:c.surface}}><Text style={{fontFamily:fonts.ui,fontSize:12,letterSpacing:.72,textTransform:'uppercase',color:c.muted}}>{weekdayShort(d)} {Number(d.slice(8))}</Text>{on.length?<View>{on.map((it,k)=>itemRow(it,k===on.length-1))}</View>:null}</View>;})}
     <View style={{gap:4,padding:8,borderWidth:1,borderColor:c.border,borderRadius:12,backgroundColor:c.surface}}><Text style={{fontFamily:fonts.ui,fontSize:12,letterSpacing:.72,textTransform:'uppercase',color:c.muted}}>Any day this week</Text>{anytime.length?<View>{anytime.map((it,k)=>itemRow(it,k===anytime.length-1))}</View>:<Text style={{fontFamily:fonts.ui,fontSize:11.52,color:c.muted}}>Nothing flexible this week.</Text>}</View></View>
-   :view==='due'?(dueGroups.length?<View style={{gap:12}}>{dueGroups.map(([name,g])=><LinearGradient key={name} colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{borderRadius:18,padding:1}}><View style={{borderRadius:17,backgroundColor:c.surface,padding:12,gap:6}}><View style={{flexDirection:'row',alignItems:'center',gap:6,minHeight:36}}><Text style={{fontFamily:fonts.uiBold,fontSize:12.8,lineHeight:19.2,letterSpacing:1.15,textTransform:'uppercase',color:c.cardInk}}>{name}</Text><Text style={{paddingVertical:1,paddingHorizontal:9,borderRadius:999,overflow:'hidden',backgroundColor:mixColor(accent,.14),fontFamily:fonts.ui,fontSize:11.52,lineHeight:17.28,color:c.cardMuted}}>{g.length}</Text></View><View>{g.map((it,k)=>itemRow(it,k===g.length-1))}</View></View></LinearGradient>)}</View>:<Text style={{textAlign:'center',paddingVertical:24,fontFamily:fonts.ui,fontSize:14,color:c.muted}}>Nothing due. Enjoy it.</Text>)
+   :view==='due'?(dueGroups.length?<View style={{gap:12}}>{dueGroups.map(([name,g])=><LinearGradient key={name} colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{...theme.lift, borderRadius:18,padding:1}}><View style={{borderRadius:17,backgroundColor:c.surface,padding:12,gap:6}}><View style={{flexDirection:'row',alignItems:'center',gap:6,minHeight:36}}><Text style={{fontFamily:fonts.uiBold,fontSize:12.8,lineHeight:19.2,letterSpacing:1.15,textTransform:'uppercase',color:c.cardInk}}>{name}</Text><Text style={{paddingVertical:1,paddingHorizontal:9,borderRadius:999,overflow:'hidden',backgroundColor:mixColor(accent,.14),fontFamily:fonts.ui,fontSize:11.52,lineHeight:17.28,color:c.cardMuted}}>{g.length}</Text></View><View>{g.map((it,k)=>itemRow(it,k===g.length-1))}</View></View></LinearGradient>)}</View>:<Text style={{textAlign:'center',paddingVertical:24,fontFamily:fonts.ui,fontSize:14,color:c.muted}}>Nothing due. Enjoy it.</Text>)
    :<View style={{gap:4}}>{historyRows.length?historyRows.map((r,k)=><View key={k} style={{flexDirection:'row',alignItems:'center',gap:6}}><Text style={{width:22,textAlign:'center',fontFamily:fonts.ui,fontSize:13.12,color:r.kind==='missed'?c.urgency:accent}}>{r.kind==='completed'?'✓':r.kind==='skipped'?'↷':'·'}</Text><View style={{flex:1,minWidth:0}}><Text style={{fontFamily:fonts.uiBold,fontSize:13.12,color:c.cardInk}}>{r.item.title}</Text><Text style={{fontFamily:fonts.ui,fontSize:11.5,color:c.muted}}>{r.kind==='completed'?`Done ${shortDay(r.date)}`:r.kind==='skipped'?`Skipped · ${shortDay(r.periodStart)}–${shortDay(r.periodEnd)}`:`Missed · ${shortDay(r.periodStart)}–${shortDay(r.periodEnd)}`}</Text></View>{r.kind!=='missed'&&r.item.linkKind!=='task'?<Pressable accessibilityRole="button" disabled={!ready} onPress={()=>void removeEvent(r.item.id,r.periodStart,r.kind as 'completed'|'skipped')} style={{minHeight:32,justifyContent:'center',paddingHorizontal:6}}><Text style={{fontFamily:fonts.uiSemibold,fontSize:13.12,color:c.link}}>Undo</Text></Pressable>:null}</View>):<Text style={{fontFamily:fonts.ui,fontSize:11.52,color:c.muted}}>No history yet. Completed, skipped and missed periods show up here.</Text>}</View>}
   </ScrollView>
   </KeyboardAvoidingView>

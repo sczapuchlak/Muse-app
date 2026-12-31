@@ -70,7 +70,7 @@ export function RitualsWeekScreen() {
     </Pressable>
   );
   return (
-    <Screen title="Rituals" refreshing={false} onRefresh={() => refresh(store)} contentGap={12}>
+    <Screen loose title="Rituals" refreshing={false} onRefresh={() => refresh(store)} contentGap={12}>
       {/* One short panel (web MuseCanvas top): tabs, the week and its actions, the week at a glance. The groups follow it, loose. */}
       <MuseSheet top>
       <RitualsNav current="rituals" />

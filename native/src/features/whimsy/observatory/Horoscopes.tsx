@@ -74,7 +74,7 @@ export function HoroscopeHero({ sign, savedSign, browsing, period, setPeriod, on
 export function SignPicker({ sign, onPick }: { sign: ZodiacSign | null; onPick: (s: ZodiacSign) => void }) {
   const { theme } = useTheme();
   const c = theme.c;
-  return <View accessibilityLabel="Browse zodiac signs" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, padding: 12, borderRadius: 22, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface }}>
+  return <View accessibilityLabel="Browse zodiac signs" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, padding: 12, ...theme.lift, borderRadius: 22, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface }}>
     {zodiacSigns.map((z) => {
       const on = sign === z, ink = signInk(theme, z);
       return <Pressable key={z} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={zodiacLabel(z)} onPress={() => onPick(z)}
@@ -120,7 +120,7 @@ function FullReading({ f }: { f: Horoscope }) {
   const { theme } = useTheme();
   const c = theme.c, ink = signInk(theme, f.sign);
   const blocks = f.sections ?? parseForecastContent(f.text), dateline = blocks.filter((b) => b.kind === 'dateline'), body = blocks.filter((b) => b.kind !== 'dateline');
-  return <View accessibilityLabel={`${zodiacLabel(f.sign)} ${f.period} horoscope`} style={{ gap: 18, padding: 16, borderRadius: 22, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, overflow: 'hidden' }}>
+  return <View accessibilityLabel={`${zodiacLabel(f.sign)} ${f.period} horoscope`} style={{ gap: 18, padding: 16, ...theme.lift, borderRadius: 22, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, overflow: 'hidden' }}>
     <CssGradient css={`radial-gradient(70% 50% at 18% 0%, ${mixColor(ink, 0.2)}, transparent 70%), radial-gradient(50% 40% at 100% 10%, ${mixColor(chart(theme, 6), 0.14)}, transparent 70%)`} style={{ position: 'absolute', inset: 0 }} />
     {dateline.map((b, i) => <Block key={`d${i}`} block={b} index={i} />)}
     <View style={{ gap: 12 }}>{body.map((b, i) => <Block key={i} block={b} index={i + dateline.length} />)}</View>

@@ -61,7 +61,7 @@ export function StreakPanel({ detail, celebrate, onPress }: { detail: StreakDeta
   const label = `Reading streak: ${detail.current} ${detail.current === 1 ? 'day' : 'days'}${detail.readToday ? '' : ', read today to keep it going'}. Personal best ${detail.longest} days.`;
   const countText = String(detail.current), w = 4 + countText.length * 16;
   return (
-    <ExpoGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{ borderRadius: 20, padding: 1 }}>
+    <ExpoGradient colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{ ...theme.lift, borderRadius: 20, padding: 1 }}>
     <Pressable accessibilityRole="link" accessibilityLabel={label} onPress={onPress}
       style={({ pressed }) => ({ borderRadius: 19, overflow: 'hidden', backgroundColor: c.surface, opacity: pressed ? 0.85 : 1, ...(celebrate ? { shadowColor: c.primary, shadowOpacity: 0.25, shadowRadius: 6 } : null) })}>
       {/* glitter (the web's ::after sprinkle) */}

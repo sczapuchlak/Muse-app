@@ -258,7 +258,7 @@ function ItemView({ type, it, n, sources, tools, onEdit, onSaveDiscovery, showRe
     {tools && onSaveDiscovery ? <SmallLink icon="sparkle" label="Save as discovery" onPress={onSaveDiscovery} /> : null}
     {tools ? <SmallLink icon="edit" label="Edit" onPress={onEdit} /> : null}
   </View> : null;
-  const wrap = type === 'rituals' ? { padding: 12, borderRadius: 14, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surface }
+  const wrap = type === 'rituals' ? { padding: 12, ...theme.lift, borderRadius: 14, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surface }
     : type === 'materials' ? { paddingHorizontal: 10, paddingVertical: 8, borderRadius: 12, borderWidth: 1, borderColor: theme.c.border, backgroundColor: theme.c.surface }
     : type === 'mantras' ? { paddingVertical: 10, paddingHorizontal: 4, borderBottomWidth: last ? 0 : 1, borderBottomColor: theme.c.border } : { paddingVertical: numbered ? 3 : 6 };
   const inner = <View style={[wrap, { gap: 6 }]}>

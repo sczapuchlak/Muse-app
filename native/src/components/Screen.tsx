@@ -6,7 +6,7 @@ import { Atmosphere, AuraLine } from './Surfaces';
 import { Text } from './Text';
 import { Icon } from './Icon';
 import { IconButton, tap } from './Controls';
-import { SkyColors, skyTheme, useTheme } from '@native/theme/ThemeProvider';
+import { LooseColors, SkyColors, skyTheme, useTheme } from '@native/theme/ThemeProvider';
 import { StarCluster } from './StarCluster';
 import { MuseModal } from './MuseModal';
 import { GlassPopover } from './GlassPopover';
@@ -32,6 +32,10 @@ type ScreenProps = {
   nav?: React.ReactNode;
   /** The container without tabs (Planner, Insights, Spaces). */
   canvas?: boolean;
+  /** Cards in the container keep the theme's gradient edge (Journal). */
+  richCards?: boolean;
+  /** Cards sit straight on the sky and wear the container colour (Daily Edit, Planner, Rituals). */
+  loose?: boolean;
   children?: React.ReactNode;
   refreshing?: boolean;
   onRefresh?: () => void;
@@ -46,7 +50,7 @@ type ScreenProps = {
 } & Pick<ScrollViewProps, 'keyboardShouldPersistTaps'>;
 
 /** Every Muse screen: atmosphere, a compact editorial header, one scroll. No duplicate native header. */
-export function Screen({ title, eyebrow, back, actions, toolbar, nav, canvas, children, refreshing = false, onRefresh, scroll = true, contentGap = layout.sectionGap, keyboardShouldPersistTaps = 'handled', bare, subtitle, compactMantra,scrollViewRef, onBack, backLabel = 'Back' }: ScreenProps) {
+export function Screen({ title, eyebrow, back, actions, toolbar, nav, canvas, richCards, loose, children, refreshing = false, onRefresh, scroll = true, contentGap = layout.sectionGap, keyboardShouldPersistTaps = 'handled', bare, subtitle, compactMantra,scrollViewRef, onBack, backLabel = 'Back' }: ScreenProps) {
   const insets = useSafeAreaInsets();
   const theme = skyTheme(useTheme().theme);
   const split = title.includes('\n') ? (title.split('\n', 2) as [string, string]) : null, plainTitle = title.replace(/\n/g, ' ');
@@ -95,7 +99,7 @@ export function Screen({ title, eyebrow, back, actions, toolbar, nav, canvas, ch
     </View>
   );
   // Theme background → title → one container → its tabs → a hairline → the content (web MuseCanvas).
-  const frame = (body: React.ReactNode) => inSheet ? <><View style={{ height: rhythm.nav }} /><MuseSheet>{nav || toolbar ? <View style={{ paddingHorizontal: gutter, gap: 10, paddingTop: nav ? 0 : 10 }}>{nav}{toolbar}</View> : null}{body}</MuseSheet></> : body;
+  const frame = (body: React.ReactNode) => inSheet ? <><View style={{ height: rhythm.nav }} /><MuseSheet plain={!richCards}>{nav || toolbar ? <View style={{ paddingHorizontal: gutter, gap: 10, paddingTop: nav ? 0 : 10 }}>{nav}{toolbar}</View> : null}{body}</MuseSheet></> : loose ? <LooseColors>{body}</LooseColors> : body;
   return (
     <View style={{ flex: 1 }}>
       <Atmosphere />

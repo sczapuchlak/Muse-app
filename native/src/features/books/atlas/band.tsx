@@ -47,8 +47,9 @@ export function BandArt({ kind }: { kind: BandArtKind }) {
 /** AtlasBand (.muse-dna-hero .muse-atlas-band) at the web's ≤520px arrangement: art + words, then the stats two by two. */
 export function AtlasBand({ art, kicker, title, line, stats, children }: { art: BandArtKind; kicker: string; title: string; line?: string; stats: BandStat[]; children?: React.ReactNode }) {
   const { theme } = useTheme(), c = theme.c, pop = c.pop ?? c.primary;
-  return <View style={{ overflow: 'hidden', borderRadius: 24, borderWidth: 1, borderColor: mixColor(c.primary, 0.4, c.border), padding: 16, gap: 14 }}>
-    <CssGradient css={`radial-gradient(60% 160% at 0% 50%, ${mixColor(c.primary, 0.26)}, transparent 65%), radial-gradient(50% 120% at 100% 0%, ${mixColor(c.secondary, 0.18)}, transparent 60%), ${c.surface}`} style={{ position: 'absolute', inset: 0 }} />
+  // The page's heading: open on the container (web MuseCanvas.css .muse-dna-hero), never in a box of its own.
+  return <View style={{ paddingHorizontal: 5, paddingTop: 4, paddingBottom: 10, gap: 14 }}>
+    {theme.page ? null : <CssGradient css={`radial-gradient(60% 160% at 0% 50%, ${mixColor(c.primary, 0.26)}, transparent 65%), radial-gradient(50% 120% at 100% 0%, ${mixColor(c.secondary, 0.18)}, transparent 60%), ${c.surface}`} style={{ position: 'absolute', inset: 0 }} />}
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
       <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><BandArt kind={art} /></View>
       <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
