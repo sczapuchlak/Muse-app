@@ -2,11 +2,13 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { createMuseBrowserClient } from "@/lib/supabase/client";
 import type { Json } from "@/lib/database.types";
-import { canMovePage, copyBundle, folderFromRow, pageDepth, PAGE_DEPTH, itemFromRow, listFromRow, pageFromRow, pageOf, pageSubtree, pageTree, sectionFromRow, starterCard, starters, type ListBundle, type ListItem, type ListPreset, type ListSection, type MuseList, type SpaceFolder, type SpacePage, type StarterItem } from "@/lib/lists/model";
-import { blockFromRow, imagesOfBlock, presetOf, templateFromRow, type CardTemplate, type BlockData, type BlockKind, type BlockWidth, type CardData, type ListBlock, type SpaceImage } from "@/lib/lists/blocks";
+import { canMovePage, copyBundle, folderFromRow, pageDepth, PAGE_DEPTH, itemFromRow, listFromRow, pageFromRow, pageOf, pageSubtree, pageTree, sectionFromRow, type ListBundle, type ListItem, type ListPreset, type ListSection, type MuseList, type SpaceFolder, type SpacePage } from "@/lib/lists/model";
+import { blockFromRow, imagesOfBlock, templateFromRow, type CardTemplate, type BlockData, type BlockKind, type BlockWidth, type CardData, type ListBlock, type SpaceImage, type WidgetData } from "@/lib/lists/blocks";
+import { buildStarter } from "@/lib/lists/starterBuild";
+import { collectionOf, heldRows, movedRows, newRow, onlyPlaced, rekey, rowShape, rowsOf, defaultRow, withoutRows } from "@/lib/lists/collections";
 import { areaView, blockOfItem, isVirtualId } from "@/lib/lists/areas";
 import { uploadBoardImage, boardImageBucket } from "@/lib/data/constellation-images";
-import { anchorFor, eventFromRow, periodFor, schedulePresets, type ListEvent, type ListSchedule } from "@/lib/lists/schedule";
+import { eventFromRow, periodFor, type ListEvent, type ListSchedule } from "@/lib/lists/schedule";
 import { shiftDate } from "@/lib/dates";
 import { blankData, capture, instantiate, spaceTemplateFromRow, standalone, templateHeight, templateImages, type SpaceTemplate, type TemplateKind } from "@/lib/lists/templates";
 
@@ -29,9 +31,9 @@ const now = () => new Date().toISOString();
 
 const listRow = (l: MuseList) => ({ id: l.id, title: l.title.trim(), description: l.description, icon: l.icon, accent: l.accent, preset: l.preset, is_template: l.isTemplate, pinned: l.pinned,
   archived_at: l.archivedAt, start_date: l.startDate, end_date: l.endDate, fields: l.fields, table_view: l.tableView, section_columns: l.columns, item_group: l.itemGroup, item_sort: l.itemSort, show_in_daily: l.showInDaily, show_in_agenda: l.showInAgenda,
-  aspiration_id: l.aspirationId, position: l.position, ...(l.folderId !== undefined ? { folder_id: l.folderId } : {}), ...(l.homeTitle !== undefined ? { home_title: l.homeTitle?.trim() || null } : {}), ...(l.cover !== undefined ? { cover: l.cover } : {}), ...(l.sectionTiles !== undefined ? { section_tiles: l.sectionTiles } : {}), ...(l.paint !== undefined ? { paint: l.paint as unknown as Json } : {}), ...(l.scene !== undefined ? { scene: l.scene } : {}) });
+  aspiration_id: l.aspirationId, position: l.position, ...(l.folderId !== undefined ? { folder_id: l.folderId } : {}), ...(l.homeTitle !== undefined ? { home_title: l.homeTitle?.trim() || null } : {}), ...(l.cover !== undefined ? { cover: l.cover } : {}), ...(l.sectionTiles !== undefined ? { section_tiles: l.sectionTiles } : {}), ...(l.pageTiles !== undefined ? { page_tiles: l.pageTiles } : {}), ...(l.pageView !== undefined ? { page_view: l.pageView } : {}), ...(l.pagesTitle !== undefined ? { pages_title: l.pagesTitle?.trim().slice(0, 60) || null } : {}), ...(l.paint !== undefined ? { paint: l.paint as unknown as Json } : {}), ...(l.scene !== undefined ? { scene: l.scene } : {}) });
 /** `description` is sent only when set, so a database without the Nov 25 column still saves every other section. */
-const sectionRow = (s: ListSection) => ({ id: s.id, list_id: s.listId, ...(s.pageId !== undefined ? { page_id: s.pageId } : {}), title: s.title.trim(), ...(s.description !== undefined ? { description: s.description?.trim() || null } : {}), icon: s.icon, accent: s.accent, position: s.position, collapsed: s.collapsed });
+const sectionRow = (s: ListSection) => ({ id: s.id, list_id: s.listId, ...(s.pageId !== undefined ? { page_id: s.pageId } : {}), title: s.title.trim(), ...(s.description !== undefined ? { description: s.description?.trim() || null } : {}), icon: s.icon, accent: s.accent, position: s.position, collapsed: s.collapsed, ...(s.opensMonth !== undefined ? { opens_month: s.opensMonth } : {}) });
 const itemRow = (i: ListItem) => ({ id: i.id, list_id: i.listId, section_id: i.sectionId, title: i.title.trim(), notes: i.notes, position: i.position, priority: i.priority, due_date: i.dueDate,
   completed_at: i.completedAt, completed_on: i.completedOn, schedule: i.schedule, field_values: i.fieldValues, link_kind: i.linkKind, link_id: i.linkId, ...(i.blockId !== undefined ? { block_id: i.blockId } : {}), ...(i.pageId !== undefined ? { page_id: i.pageId } : {}) });
 /** Originals before their mirrors, so a copied mirror's original exists when it's written. */
@@ -102,7 +104,7 @@ export const pageBundle = (s: Snap, listId: string, pageId: string | null): List
   const all = bundleOf(s, listId); if (!all) return null;
   const sections = all.sections.filter((x) => pageOf(x) === pageId), ids = new Set(sections.map((x) => x.id));
   const here = (x: { sectionId: string | null; pageId?: string | null }) => x.sectionId ? ids.has(x.sectionId) : pageOf(x) === pageId;
-  return { ...all, sections, blocks: all.blocks.filter(here), items: all.items.filter(here) };
+  return { ...all, sections, blocks: onlyPlaced(all.blocks.filter(here), all.blocks), items: all.items.filter(here) };
 };
 
 async function insertBundle(b: ListBundle) {
@@ -121,40 +123,8 @@ async function insertBundle(b: ListBundle) {
 }
 
 /** New space from a starter (or blank), already independent. */
-export async function createList(opts: { starterId: string; title?: string; preset?: ListPreset; today: string }) {
-  const st = starters.find((x) => x.id === opts.starterId) ?? starters[0], listId = uuid(), stamp = now();
-  const list: MuseList = { id: listId, title: (opts.title?.trim() || st.title).slice(0, 120), description: st.id === "blank" ? null : st.description, icon: st.icon, accent: st.accent,
-    preset: opts.preset ?? st.preset, isTemplate: false, pinned: false, archivedAt: null, startDate: null, endDate: null, fields: st.fields ?? [], tableView: false, columns: st.columns ?? 0, itemGroup: "section", itemSort: "manual",
-    showInDaily: false, showInAgenda: false, aspirationId: null, position: snap.lists.length, createdAt: stamp, updatedAt: stamp };
-  const sections: ListSection[] = [], items: ListItem[] = [], blocks: ListBlock[] = [];
-  const block = (sectionId: string | null, kind: BlockKind, data: BlockData, position: number, width: BlockWidth = "full"): string => {
-    const id = uuid(); blocks.push({ id, listId, sectionId, kind, position, width, data, createdAt: stamp, updatedAt: stamp }); return id; };
-  const addItems = (raw: StarterItem[], sectionId: string | null, blockId: string) => raw.forEach((r, ii) => {
-    const it = typeof r === "string" ? { title: r } : r, preset = schedulePresets.find((p) => p.id === it.repeat);
-    const mode = it.mode ?? "flexible", rule = preset?.rule(opts.today);
-    const dayAnchor = "day" in it && typeof it.day === "number" ? shiftDate(anchorFor({ freq: "weekly", interval: 1 }, "flexible", opts.today), (it.day + 6) % 7) : null;
-    const schedule: ListSchedule | null = rule ? { rule, anchor: dayAnchor ?? anchorFor(rule, mode, opts.today), mode, since: opts.today } : null;
-    items.push({ id: uuid(), listId, sectionId, blockId, title: it.title, notes: null, position: ii, priority: null, dueDate: null, completedAt: null, completedOn: null, schedule,
-      fieldValues: it.fields ?? {}, linkKind: null, linkId: null, createdAt: stamp, updatedAt: stamp });
-  });
-  if (st.rootItems) addItems(st.rootItems, null, block(null, "checklist", {}, 0));
-  st.sections.forEach((sec, si) => {
-    const sid = uuid(); sections.push({ id: sid, listId, title: sec.title, ...(sec.description ? { description: sec.description } : {}), icon: sec.icon ?? null, accent: null, position: si, collapsed: false });
-    let pos = 0;
-    if (sec.items) addItems(sec.items, sid, block(sid, "checklist", {}, pos++));
-    for (const b of sec.blocks ?? []) {
-      if (b.kind === "checklist") addItems(b.items, sid, block(sid, "checklist", { title: b.title }, pos++));
-      else if (b.kind === "note") block(sid, "note", { title: b.title, doc: b.doc, text: "" }, pos++, b.width);
-      else if (b.kind === "card") block(sid, "card", starterCard(b), pos++, b.width ?? presetOf(b.preset).width);
-      else if (b.kind === "images") block(sid, "images", { title: b.title, images: [] }, pos++, b.width);
-      else if (b.kind === "link") block(sid, "link", { url: "" }, pos++, b.width ?? "half");
-      else block(sid, "heading", { text: b.text, style: b.style ?? "title" }, pos++);
-    }
-  });
-  // On a database without blocks, items stay plain list items (the original Lists shape).
-  if (!snap.blocksReady) for (const it of items) it.blockId = undefined;
-  if (snap.pagesReady) { for (const x of sections) x.pageId = null; for (const x of blocks) x.pageId = null; for (const x of items) x.pageId = null; }
-  return insertBundle({ list, sections, items, blocks });
+export async function createList(opts: { starterId: string; title?: string; preset?: ListPreset; today: string; year?: number; board?: { id: string; name: string } | null }) {
+  return insertBundle(buildStarter({ ...opts, position: snap.lists.length, blocks: snap.blocksReady, pages: snap.pagesReady }));
 }
 
 export async function copyList(listId: string, opts: { title: string; isTemplate: boolean; today: string }) {
@@ -247,8 +217,10 @@ export async function moveItem(id: string, sectionId: string | null, index: numb
 
 /* ---------- Spaces: content blocks ---------- */
 
-/** The blocks of one area: a section, or the top area of a page (`page`, null = main page). */
-const areaBlocks = (listId: string, sectionId: string | null, page: string | null = null) => snap.blocks.filter((b) => b.listId === listId && b.sectionId === sectionId && (sectionId !== null || pageOf(b) === page)).sort((a, b) => a.position - b.position || a.createdAt.localeCompare(b.createdAt));
+/** The blocks of one area: a section, or the top area of a page (`page`, null = main page). Rows a collection holds come after everything on show, so a place on screen is a place here. */
+const areaBlocks = (listId: string, sectionId: string | null, page: string | null = null) => { const held = heldRows(snap.blocks.filter((b) => b.listId === listId)), last = (b: ListBlock) => held.has(b.id) ? 1 : 0; return snap.blocks.filter((b) => b.listId === listId && b.sectionId === sectionId && (sectionId !== null || pageOf(b) === page)).sort((a, b) => last(a) - last(b) || a.position - b.position || a.createdAt.localeCompare(b.createdAt)); };
+/** How many of them are on show. */
+const shownIn = (area: ListBlock[]) => { const held = heldRows(snap.blocks); return area.filter((b) => !held.has(b.id)).length; };
 async function saveBlocks(changed: ListBlock[]) { if (changed.length) await write(() => db().from("list_blocks").upsert(changed.map(blockRow))); }
 const renumber = (xs: ListBlock[]) => xs.map((x, k) => ({ ...x, position: k }));
 
@@ -259,7 +231,9 @@ export async function addBlock(listId: string, sectionId: string | null, kind: B
   if (kind !== "checklist") await ensureChecklist(listId, sectionId, false, page);
   const stamp = now(), b: ListBlock = { id: uuid(), listId, ...onPage(page), sectionId, ...(opts.sourceId ? { sourceId: opts.sourceId } : {}), kind, position: 0, width: opts.width ?? "full", data, createdAt: stamp, updatedAt: stamp };
   const area = areaBlocks(listId, sectionId, page), before = new Map(area.map((x) => [x.id, x.position]));
-  area.splice(Math.max(0, Math.min(opts.index ?? area.length, area.length)), 0, b);
+  // A new row goes to the end; anything else goes among what's on show.
+  const end = collectionOf(b) ? area.length : shownIn(area);
+  area.splice(Math.max(0, Math.min(opts.index ?? end, end)), 0, b);
   const re = renumber(area), mine = re.find((x) => x.id === b.id)!;
   emit({ blocks: [...snap.blocks.map((x) => re.find((r) => r.id === x.id) ?? x), mine] });
   await write(() => db().from("list_blocks").insert(blockRow(mine)));
@@ -319,6 +293,40 @@ export async function duplicateBlock(id: string) {
   return addBlock(cur.listId, cur.sectionId, cur.kind, structuredClone(cur.data), { width: cur.width, index, page: pageOf(cur) });
 }
 
+/* ---------- Spaces: collections (rows several widgets can show) ---------- */
+
+/** A new row at the end, beside the ones there are (or on the widget's own page when it's the first). */
+export async function addRow(widgetId: string, title: string, shape: (c: CardData) => CardData = (c) => c) {
+  const w = snap.blocks.find((b) => b.id === widgetId); if (w?.kind !== "widget") return null;
+  let data = w.data as WidgetData;
+  if (!data.collection) { data = { ...data, collection: uuid() }; await updateBlock(w.id, { data }); }
+  const rows = rowsOf(snap.blocks, w.listId, data.collection), at = rows[rows.length - 1] ?? w;
+  return addBlock(w.listId, at.sectionId, "card", shape(newRow(rows, data, title.trim().slice(0, 200))), { width: "half", page: pageOf(at) });
+}
+export async function moveRow(id: string, to: number) {
+  const cur = snap.blocks.find((b) => b.id === id), c = cur && collectionOf(cur); if (!cur || !c) return;
+  const at = new Map(movedRows(rowsOf(snap.blocks, cur.listId, c), id, to).map((p) => [p.id, p.position])); if (!at.size) return;
+  const changed = snap.blocks.filter((b) => at.has(b.id)).map((b) => ({ ...b, position: at.get(b.id)! }));
+  emit({ blocks: snap.blocks.map((b) => changed.find((x) => x.id === b.id) ?? b) });
+  await saveBlocks(changed);
+}
+/** Change every row of a widget's collection, and the empty row new ones start from (a column's choices, a new column). */
+export async function updateRows(widgetId: string, change: (c: CardData) => CardData) {
+  const w = snap.blocks.find((b) => b.id === widgetId), c = w?.kind === "widget" ? (w.data as WidgetData).collection : undefined; if (!w) return;
+  const changed = snap.blocks.flatMap((b): ListBlock[] => {
+    if (b.listId !== w.listId) return [];
+    if (c && collectionOf(b) === c) return [{ ...b, data: change(b.data as CardData) }];
+    const d = b.data as WidgetData; return b.id === w.id || (b.kind === "widget" && c && d.collection === c) ? [{ ...b, data: { ...d, row: change(d.row ?? rowShape((rowsOf(snap.blocks, w.listId, c)[0]?.data as CardData | undefined) ?? defaultRow())) } }] : [];
+  });
+  emit({ blocks: snap.blocks.map((b) => changed.find((x) => x.id === b.id) ?? b) });
+  await saveBlocks(changed);
+}
+/** Point a new space's vision board card at a board (the board itself stays in Vision Boards). */
+export async function connectBoard(listId: string, board: { id: string; title: string }) {
+  const b = snap.blocks.find((x) => x.listId === listId && x.kind === "widget" && (x.data as WidgetData).type === "connect" && (x.data as WidgetData).ref?.kind === "vision-board");
+  if (b) await updateBlock(b.id, { data: { ...b.data, ref: { ...(b.data as WidgetData).ref!, id: board.id, name: board.title.slice(0, 120) } } as WidgetData });
+}
+
 /** Show a card in another place: a mirror (same record; edits anywhere show everywhere). A mirror of a mirror shows its original. */
 export async function addMirror(sourceId: string, listId: string, sectionId: string | null, page: string | null) {
   let src = snap.blocks.find((b) => b.id === sourceId); if (src?.kind === "mirror") src = snap.blocks.find((b) => b.id === src!.sourceId);
@@ -333,7 +341,7 @@ export async function moveBlock(id: string, sectionId: string | null, index: num
   if (cur.sectionId !== sectionId || !samePage) await ensureChecklist(cur.listId, sectionId, false, page);
   const fromArea = areaBlocks(cur.listId, cur.sectionId, pageOf(cur)).filter((b) => b.id !== id);
   const toArea = cur.sectionId === sectionId && samePage ? fromArea : areaBlocks(cur.listId, sectionId, page);
-  toArea.splice(Math.max(0, Math.min(index, toArea.length)), 0, { ...cur, sectionId, ...(cur.pageId !== undefined || snap.pagesReady ? { pageId: page } : {}) });
+  toArea.splice(Math.max(0, Math.min(index, collectionOf(cur) ? toArea.length : shownIn(toArea))), 0, { ...cur, sectionId, ...(cur.pageId !== undefined || snap.pagesReady ? { pageId: page } : {}) });
   const moved = cur.sectionId !== sectionId || !samePage;
   const changed = [...renumber(toArea), ...(moved ? renumber(fromArea) : [])];
   const carried = cur.kind === "checklist" && moved ? snap.items.filter((i) => i.listId === cur.listId && blockOfItem(i, snap.blocks.filter((b) => b.listId === cur.listId)) === id) : [];
@@ -399,7 +407,7 @@ export async function duplicateSection(sectionId: string, withContent: boolean, 
   const shifted = sibs.slice(at).map((x, k) => ({ ...x, position: at + 1 + k }));
   const srcBlocks = areaBlocks(src.listId, sectionId), ids = new Map(srcBlocks.map((b) => [b.id, uuid()]));
   const blank = (b: ListBlock): BlockData => withContent ? structuredClone(b.data) : blankData(b);
-  const blocks: ListBlock[] = srcBlocks.map((b) => ({ ...b, id: ids.get(b.id)!, ...(b.sourceId ? { sourceId: ids.get(b.sourceId) ?? b.sourceId } : {}), ...(src.pageId !== undefined ? { pageId: pageOf(src) } : {}), sectionId: copy.id, data: blank(b), createdAt: stamp, updatedAt: stamp }));
+  const blocks: ListBlock[] = rekey((withContent ? srcBlocks : withoutRows(srcBlocks)).map((b) => ({ ...b, id: ids.get(b.id)!, ...(b.sourceId ? { sourceId: ids.get(b.sourceId) ?? b.sourceId } : {}), ...(src.pageId !== undefined ? { pageId: pageOf(src) } : {}), sectionId: copy.id, data: blank(b), createdAt: stamp, updatedAt: stamp })), { pages: new Map(), sameSpace: true, keepLinks: true });
   const listBlocks = snap.blocks.filter((b) => b.listId === src.listId);
   const items: ListItem[] = !withContent ? [] : snap.items.filter((i) => i.listId === src.listId && i.sectionId === sectionId).map((i) => {
     const shown = blockOfItem(i, listBlocks);
@@ -489,7 +497,7 @@ export async function duplicatePage(id: string, today: string) {
   const srcBlocks = snap.blocks.filter(on), blockIds = new Map(srcBlocks.map((b) => [b.id, uuid()]));
   const newPage = (x: { pageId?: string | null; sectionId: string | null }) => pageIds.get(x.sectionId ? pageOf(snap.sections.find((sec) => sec.id === x.sectionId)!) ?? "" : pageOf(x) ?? "") ?? null;
   const sections = secs.map((x) => ({ ...x, id: secIds.get(x.id)!, pageId: pageIds.get(pageOf(x)!)! }));
-  const blocks = srcBlocks.map((b) => ({ ...b, id: blockIds.get(b.id)!, ...(b.sourceId ? { sourceId: blockIds.get(b.sourceId) ?? b.sourceId } : {}), pageId: newPage(b), sectionId: b.sectionId ? secIds.get(b.sectionId)! : null, data: structuredClone(b.data), createdAt: stamp, updatedAt: stamp }));
+  const blocks = rekey(srcBlocks.map((b) => ({ ...b, id: blockIds.get(b.id)!, ...(b.sourceId ? { sourceId: blockIds.get(b.sourceId) ?? b.sourceId } : {}), pageId: newPage(b), sectionId: b.sectionId ? secIds.get(b.sectionId)! : null, data: structuredClone(b.data), createdAt: stamp, updatedAt: stamp })), { pages: pageIds, sameSpace: true, keepLinks: true });
   const listBlocks = snap.blocks.filter((b) => b.listId === cur.listId);
   const items = snap.items.filter(on).map((i) => { const shown = blockOfItem(i, listBlocks); return { ...i, id: uuid(), pageId: newPage(i), sectionId: i.sectionId ? secIds.get(i.sectionId)! : null, ...(i.blockId !== undefined || blockIds.has(shown) ? { blockId: blockIds.get(shown) ?? null } : {}),
     completedAt: null, completedOn: null, linkKind: null, linkId: null, schedule: i.schedule ? { ...i.schedule, anchor: today, since: today } : null, createdAt: stamp, updatedAt: stamp }; });

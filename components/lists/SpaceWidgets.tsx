@@ -7,13 +7,17 @@ import { GlassPopover } from "../GlassPopover";
 import { MuseProgressRing } from "@/components/MuseProgressRing";
 import { MusePaintPicker, paintSwatchStyle } from "../MusePaintPicker";
 import { CardEditor, CardIcon, SpaceCard } from "./SpaceCards";
-import { addMirror, updateBlock, useLists } from "./ListsStore";
+import { addMirror, patchBlock, updateBlock, useLists } from "./ListsStore";
 import { useSpacePalette } from "./useSpacePalette";
 import { blockAnchor } from "./SpaceHero";
 import { spacesHref } from "./Lists";
 import { paintCss } from "./cardLook";
 import { cardIsEmpty, clock, dayLabel, money, presetOf, type BoardColumn, type CardData, type ListBlock, type WidgetData, type WidgetType } from "@/lib/lists/blocks";
 import { TileHead } from "./TileHead";
+import { CollectionSettings, CollectionView } from "./SpaceCollection";
+import { WeeklyHighlights } from "./SpaceWeekly";
+import { ConnectView } from "./SpaceConnect";
+import { rowsOf } from "@/lib/lists/collections";
 import { NO_STATUS, boardColumns, boardLanes, budget, cardName, cellOf, countdownTo, itinerary, mirrorsOf, recordsFor, reorder, sortRecs, tableColumns, valueFor, withStatus, type Rec } from "@/lib/lists/widgets";
 
 export const widgetKinds: { type: WidgetType; label: string; detail: string; icon: string; tone: number }[] = [
@@ -22,8 +26,13 @@ export const widgetKinds: { type: WidgetType; label: string; detail: string; ico
   { type: "table", label: "Data table", detail: "Cards as sortable rows", icon: "checklist", tone: 5 },
   { type: "budget", label: "Budget", detail: "Adds up card costs", icon: "wallet", tone: 1 },
   { type: "countdown", label: "Countdown", detail: "Days to the next date", icon: "sparkle", tone: 2 },
+  { type: "collection", label: "Collection", detail: "Your own table, tiles or list with details", icon: "columns", tone: 4 },
+  { type: "weekly", label: "Weekly highlights", detail: "One win, memory and gratitude", icon: "sparkle", tone: 7 },
+  { type: "connect", label: "From Life Atlas", detail: "A Vision Board or a Life Atlas year", icon: "compass", tone: 6 },
 ];
-export const kindOf = (t: WidgetType) => widgetKinds.find((k) => k.type === t)!;
+export const kindOf = (t: WidgetType) => widgetKinds.find((k) => k.type === t) ?? { type: t, label: "Widget", detail: "", icon: "sparkle", tone: 6 };
+/** Widgets that keep their own content instead of reading the page's cards. */
+const ownContent = (t: WidgetType) => t === "collection" || t === "weekly" || t === "connect";
 
 /** Where a block lives, in words and as a link: "Portugal › Flights & Hotels". */
 function usePlace() {
@@ -43,7 +52,7 @@ export function MirrorBlock({ block, editing, onEditing, spaceStyle }: { block: 
   if (!src) return <p className="muse-space-mirror-gone"><MuseIcon name="link" size={13} />The original card isn’t available any more.</p>;
   const at = place(src);
   return <div className="muse-space-mirror">
-    <SpaceCard blockId={src.id} data={src.data as CardData} editing={editing} spaceStyle={spaceStyle} onEditing={onEditing} onSave={(d) => updateBlock(src.id, { data: d })} />
+    <SpaceCard live blockId={src.id} data={src.data as CardData} editing={editing} spaceStyle={spaceStyle} onEditing={onEditing} onSave={(d) => updateBlock(src.id, { data: d })} />
     <Link className="muse-space-mirror-tag" href={at.href} title="Go to the original card"><MuseIcon name="link" size={11} />Mirror · original in {at.text}</Link>
   </div>;
 }
@@ -98,16 +107,20 @@ export function CardFinder({ onPick }: { onPick: (cardId: string) => void }) {
 /** A widget: reads the cards on this page (or the whole space) through their roles. Settings open with Edit. */
 export function WidgetBlock({ block, editing, onEditing, today, spaceStyle }: { block: ListBlock; editing: boolean; onEditing: (v: boolean) => void; today: string; spaceStyle?: CSSProperties }) {
   const { blocks } = useLists(), w = block.data as WidgetData, k = kindOf(w.type);
-  const recs = useMemo(() => recordsFor(blocks, block, w.scope), [blocks, block, w.scope]);
-  const save = (patch: Partial<WidgetData>) => void updateBlock(block.id, { data: { ...w, ...patch } });
+  const recs = useMemo(() => ownContent(w.type) ? [] : recordsFor(blocks, block, w.scope), [blocks, block, w.scope, w.type]);
+  const rows = w.type === "collection" ? rowsOf(blocks, block.listId, w.collection).length : 0;
+  const save = (patch: Partial<WidgetData>) => void patchBlock(block.id, patch);
   const [open, setOpen] = useState<Rec | null>(null);
   return <section className="muse-space-widget" data-type={w.type} aria-label={w.title || k.label}>
     <TileHead icon={w.icon} head={w.head} glyph={k.icon} tone={k.tone} title={w.title ?? ""} placeholder={k.label} label={`${k.label} name`} max={120} onHead={save} onTitle={(t) => save({ title: t || undefined })}>
-      <span className="muse-space-widget-scope">{w.scope === "space" ? "Whole space" : "This page"} · {recs.length} {recs.length === 1 ? "card" : "cards"}</span>
+      <span className="muse-space-widget-scope">{w.type === "collection" ? `${rows} ${rows === 1 ? w.noun || "row" : `${w.noun || "row"}s`}`.replace(/hs$/, "hes").replace(/([^aeiou])ys$/, "$1ies") : ownContent(w.type) ? w.type === "weekly" ? "Kept in Reflections" : "Lives in Life Atlas" : <>{w.scope === "space" ? "Whole space" : "This page"} · {recs.length} {recs.length === 1 ? "card" : "cards"}</>}</span>
     </TileHead>
-    {editing && <WidgetSettings w={w} recs={recs} onSave={save} onDone={() => onEditing(false)} />}
-    <WidgetView block={block} recs={recs} today={today} onSave={save} onOpen={setOpen} />
-    {!recs.length && w.type !== "countdown" && <p className="muse-space-widget-empty">No cards {w.scope === "space" ? "in this space" : "on this page"} yet. Add cards (or mirrors of cards) and they appear here.</p>}
+    {editing && (w.type === "collection" ? <CollectionSettings block={block} onSave={save} onDone={() => onEditing(false)} /> : <WidgetSettings w={w} recs={recs} onSave={save} onDone={() => onEditing(false)} />)}
+    {w.type === "collection" ? <CollectionView block={block} blocks={blocks} edit spaceStyle={spaceStyle} />
+      : w.type === "weekly" ? <WeeklyHighlights year={w.year ?? Number(today.slice(0, 4))} today={today} />
+        : w.type === "connect" ? <ConnectView w={w} today={today} onSave={save} />
+          : <WidgetView block={block} recs={recs} today={today} onSave={save} onOpen={setOpen} />}
+    {!recs.length && !ownContent(w.type) && w.type !== "countdown" && <p className="muse-space-widget-empty">No cards {w.scope === "space" ? "in this space" : "on this page"} yet. Add cards (or mirrors of cards) and they appear here.</p>}
     {open && <CardEditor blockId={open.id} data={open.data} spaceStyle={spaceStyle} onSave={(d) => updateBlock(open.id, { data: d })} onDone={() => setOpen(null)} />}
   </section>;
 }
@@ -144,9 +157,10 @@ function WidgetSettings({ w, recs, onSave, onDone }: { w: WidgetData; recs: Rec[
   const labels = [...new Set(recs.flatMap((r) => r.data.fields.map((f) => f.label)))].slice(0, 30), chosen = tableColumns(recs, w.fields);
   return <div className="muse-space-widget-settings">
     <label className="muse-space-field"><span>Title</span><input defaultValue={w.title ?? ""} maxLength={120} placeholder={kindOf(w.type).label} onBlur={(e) => onSave({ title: e.target.value.trim() || undefined })} /></label>
-    <div className="muse-space-field"><span>Reads cards from</span><div className="muse-segmented" role="group" aria-label="Reads cards from">
+    {w.type === "weekly" && <label className="muse-space-field"><span>Year</span><input type="number" min={1901} max={2199} defaultValue={w.year ?? new Date().getFullYear()} onBlur={(e) => { const y = Number(e.target.value); if (Number.isInteger(y) && y > 1900 && y < 2200) onSave({ year: y }); }} /></label>}
+    {!ownContent(w.type) && <div className="muse-space-field"><span>Reads cards from</span><div className="muse-segmented" role="group" aria-label="Reads cards from">
       <button type="button" aria-pressed={w.scope !== "space"} onClick={() => onSave({ scope: undefined })}>This page</button>
-      <button type="button" aria-pressed={w.scope === "space"} onClick={() => onSave({ scope: "space" })}>Whole space</button></div></div>
+      <button type="button" aria-pressed={w.scope === "space"} onClick={() => onSave({ scope: "space" })}>Whole space</button></div></div>}
     {w.type === "budget" && <label className="muse-space-field"><span>Budget</span><input inputMode="decimal" defaultValue={w.budget ?? ""} placeholder="3200" onBlur={(e) => onSave({ budget: e.target.value.trim() || undefined })} /></label>}
     {w.type === "countdown" && <label className="muse-space-field"><span>Count down to</span><input type="date" defaultValue={w.target ?? ""} onChange={(e) => onSave({ target: e.target.value || undefined })} /><small className="small-label">Leave empty for the next dated card.</small></label>}
     {w.type === "table" && labels.length > 0 && <fieldset className="muse-space-widget-cols"><legend>Columns</legend>{labels.map((l) => <label key={l} className="muse-check-row"><input type="checkbox" checked={chosen.includes(l)}

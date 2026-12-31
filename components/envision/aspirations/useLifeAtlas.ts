@@ -17,7 +17,7 @@ export function useLifeAtlas(){
  useEffect(()=>{plans.current=data.plans;},[data.plans]);
  const reload=useCallback(async()=>{
   try{const next=await loadAtlas(client);plans.current=next.plans;setData(next);setError('');}
-  catch(e){const code=(e as {code?:string})?.code;setError(code==='PGRST205'||code==='42P01'||code==='42703'?'The Life Atlas isn’t available on this server yet. Your aspirations are safe.':e instanceof Error?e.message:'The Life Atlas couldn’t load.');}
+  catch(e){const code=(e as {code?:string})?.code;setError(code==='PGRST205'||code==='42P01'||code==='42703'?'Level 10 Life isn’t available on this server yet. Your aspirations are safe.':e instanceof Error?e.message:'The Life Atlas couldn’t load.');}
   finally{setLoaded(true);}
  },[client]);
  useEffect(()=>{const t=window.setTimeout(()=>void reload(),0);return ()=>window.clearTimeout(t);},[reload]);

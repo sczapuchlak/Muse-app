@@ -2,6 +2,7 @@ import type { JSONContent } from "@tiptap/react";
 import { cardIsEmpty, docText, presetOf, roleOf, safeHref, type CardData, type CardField, type CardFieldType, type CardPart, type HeadingData, type ImagesData, type LinkData, type ListBlock, type NoteData, type SpaceCover, type SpaceImage, type WidgetData } from "./blocks";
 import { DEFAULT_COLUMNS, boardColumns, recordsFor, tableColumns, valueFor } from "./widgets";
 import { pageOf, type ListItem, type ListSection, type MuseList, type SpacePage } from "./model";
+import { NAME, collectionOf, columnsOf, fieldNamed, heldRows, onlyPlaced, rowsOf } from "./collections";
 import type { Paint } from "../planner-customization";
 
 /**
@@ -120,6 +121,7 @@ export function shareSnapshot(src: ShareSource, scope: ShareScope, opts: ShareOp
       }
       case "checklist": return { ...base, kind: "checklist", items: p.items.map((i) => ({ id: i.id, text: i.text, done: i.done })) };
       case "gallery": { const g = images(p.images); return g.length ? { ...base, kind: "gallery", images: g } : null; }
+      case "compare": return p.columns.some((c) => c.items.some((i) => i.text.trim())) ? { ...base, kind: "compare", columns: p.columns.map((c) => ({ id: c.id, label: c.label, ...(c.paint ? { paint: structuredClone(c.paint) } : {}), items: c.items.filter((i) => i.text.trim()).map((i) => ({ id: i.id, text: i.text })) })) } : null;
       default: return null;
     }
   };
@@ -137,9 +139,15 @@ export function shareSnapshot(src: ShareSource, scope: ShareScope, opts: ShareOp
       ...(c.preview ? { preview: c.preview.filter((id) => ids.has(id)) } : {}), ...(c.aside && ids.has(c.aside) ? { aside: c.aside } : {}), ...(c.look ? { look: structuredClone(c.look) } : {}), ...(c.template ? { template: { id: "t", name: c.template.name } } : {}) };
   };
 
+  // Rows go wherever a widget that shows them is open, whichever page they're kept on (a trip shown on a shared
+  // Travel page may live on the overview), and only there: a row on an open page whose widget is private stays private.
+  const space = src.blocks.filter((b) => b.listId === list.id), held = heldRows(space), sets = new Map<string, string>();
+  for (const b of space) if (b.kind === "widget" && on(b)) { const w = b.data as WidgetData; if (w.type === "collection" && w.collection) sets.set(w.collection, rename("c", w.collection)); }
+  const openRows = space.filter((b) => held.has(b.id) && sets.has(collectionOf(b)!));
   // Cards first: mirrors and widgets may only ever point at a card that is itself shared.
-  const mine = src.blocks.filter((b) => b.listId === list.id && on(b)), cards = new Map<string, CardData>();
+  const mine = onlyPlaced(space, space).filter(on), cards = new Map<string, CardData>();
   for (const b of mine) if (b.kind === "card") { const c = card(b.data as CardData); if (!cardIsEmpty(c)) cards.set(b.id, c); }
+  for (const b of openRows) { const { collection, ...rest } = b.data as CardData, c = card(rest as CardData); if (!cardIsEmpty(c)) cards.set(b.id, { ...c, collection: sets.get(collection!)! }); }
   const frame = (b: ListBlock) => ({ id: rename("b", b.id), listId: "space", pageId: pid(pageFor(b) ?? null), sectionId: b.sectionId ? rename("s", b.sectionId) : null, position: b.position, width: b.width, createdAt: "", updatedAt: "" });
   const blocks: ListBlock[] = [];
   for (const b of mine) {
@@ -156,6 +164,9 @@ export function shareSnapshot(src: ShareSource, scope: ShareScope, opts: ShareOp
       default: withheld.other++;
     }
   }
+  // A row kept on a page that isn't shared arrives as if on the page that shows it, so that page is never named.
+  const showing = (c: string) => pageFor(mine.find((b) => b.kind === "widget" && (b.data as WidgetData).collection === c)!) ?? null;
+  for (const b of openRows) { const c = cards.get(b.id); if (c) blocks.push({ ...frame(b), ...(on(b) ? {} : { pageId: pid(showing(collectionOf(b)!)), sectionId: null }), kind: "card", data: c }); }
   // A board may have taken its columns from a card that isn't shared: only ones in use, or Muse's own, go out.
   const laneShown = (recs: ReturnType<typeof recordsFor>, label: string) => { const l = label.toLowerCase(); return DEFAULT_COLUMNS.some((d) => d.toLowerCase() === l) || recs.some((r) => valueFor(r.data, "status").toLowerCase() === l); };
   // Widgets are worked out from the filtered cards only, so nothing hidden can show up in a total, a column or a date.
@@ -163,6 +174,14 @@ export function shareSnapshot(src: ShareSource, scope: ShareScope, opts: ShareOp
   for (const b of mine) {
     if (b.kind !== "widget") continue;
     const w = b.data as WidgetData; if (w.type === "budget" && !scope.showCosts) { withheld.costs++; continue; }
+    // Weekly highlights are Reflections, and connected cards are Envision's own records: neither is ever shared from here.
+    if (!["itinerary", "budget", "countdown", "table", "board", "collection"].includes(w.type)) { withheld.other++; continue; }
+    if (w.type === "collection") {
+      const raw = rowsOf(space, list.id, w.collection), rows = cardsOnly.filter((x) => collectionOf(x) === sets.get(w.collection ?? "")).sort((x, y) => x.position - y.position); if (!rows.length) continue;
+      const all = columnsOf(raw, w).filter((c) => c.key !== NAME), fields = all.filter((c) => c.type === "dates" || c.type === "duration" || rows.some((x) => fieldNamed(x.data as CardData, c.key))).map((c) => c.key), to = w.page && open.ids.has(w.page) ? pid(w.page) : null;
+      blocks.push({ ...frame(b), kind: "widget", data: { type: "collection", collection: sets.get(w.collection!)!, ...(w.title ? { title: w.title } : {}), ...headKeys(w), ...(w.view ? { view: w.view } : {}), ...(w.numbered ? { numbered: true } : {}), ...(w.noun ? { noun: w.noun } : {}), ...(w.nameLabel ? { nameLabel: w.nameLabel } : {}), ...(fields.length ? { fields } : {}), ...(to ? { page: to, ...(w.pageLabel ? { pageLabel: w.pageLabel } : {}) } : {}) } });
+      continue;
+    }
     const base = frame(b), recs = recordsFor(cardsOnly, base, w.scope), known = new Set(recs.map((r) => r.id));
     blocks.push({ ...base, kind: "widget", data: { type: w.type, ...(w.title ? { title: w.title } : {}), ...headKeys(w), ...(w.scope === "space" ? { scope: "space" as const } : {}),
       ...(w.type === "board" ? { columns: boardColumns(recs, w.columns).filter((c) => laneShown(recs, c.label)).map((c) => ({ id: c.id, label: c.label, ...(c.paint ? { paint: structuredClone(c.paint) } : {}) })), order: (w.order ?? []).filter((id) => cards.has(id)).map((id) => rename("b", id)).filter((id) => known.has(id)) } : {}),
@@ -173,11 +192,11 @@ export function shareSnapshot(src: ShareSource, scope: ShareScope, opts: ShareOp
   const root = open.root ? src.pages.find((p) => p.id === open.root)! : null;
   const pages = src.pages.filter((p) => p.listId === list.id && open.ids.has(p.id)).map((p): SpacePage => ({ id: pid(p.id)!, listId: "space", parentId: p.id === open.root ? null : pid(p.parentId), title: p.title, icon: p.icon, description: p.description, cover: cover(p.cover), paint: paint(p.paint), position: p.position, createdAt: "", updatedAt: "" }));
   withheld.pages = src.pages.filter((p) => p.listId === list.id && !open.ids.has(p.id)).map((p) => p.title);
-  const sections = src.sections.filter((s) => s.listId === list.id && on(s)).map((s): ListSection => ({ id: rename("s", s.id), listId: "space", pageId: pid(pageOf(s)), title: s.title, description: s.description ?? null, icon: s.icon, accent: s.accent, position: s.position, collapsed: s.collapsed }));
+  const sections = src.sections.filter((s) => s.listId === list.id && on(s)).map((s): ListSection => ({ id: rename("s", s.id), listId: "space", pageId: pid(pageOf(s)), title: s.title, description: s.description ?? null, icon: s.icon, accent: s.accent, position: s.position, collapsed: s.collapsed, ...(s.opensMonth ? { opensMonth: s.opensMonth } : {}) }));
   const items = src.items.filter((i) => i.listId === list.id && on(i)).sort((a, b) => a.position - b.position).map((i): SharedItem => { if (i.notes?.trim()) withheld.notes++; return { id: rename("t", i.id), blockId: i.blockId ? rename("b", i.blockId) : null, sectionId: i.sectionId ? rename("s", i.sectionId) : null, pageId: pid(pageFor(i) ?? null), title: i.title, done: src.done(i) }; });
   // A page link says nothing about the space around it: only its colours.
   const shared: MuseList = { id: "space", title: root ? root.title : list.title, description: root ? null : list.description, icon: root ? root.icon : list.icon, accent: list.accent, preset: "project", isTemplate: false, pinned: false, archivedAt: null,
     startDate: root ? null : list.startDate, endDate: root ? null : list.endDate, fields: [], tableView: false, columns: list.columns, itemGroup: "section", itemSort: "manual", showInDaily: false, showInAgenda: false, aspirationId: null,
-    cover: root ? null : cover(list.cover), paint: paint(list.paint), scene: root ? null : list.scene ?? null, sectionTiles: list.sectionTiles ?? null, folderId: null, homeTitle: root ? null : list.homeTitle ?? null, position: 0, createdAt: "", updatedAt: "" };
+    cover: root ? null : cover(list.cover), paint: paint(list.paint), scene: root ? null : list.scene ?? null, sectionTiles: list.sectionTiles ?? null, pageView: list.pageView ?? null, pageTiles: list.pageTiles ?? null, pagesTitle: root ? null : list.pagesTitle ?? null, folderId: null, homeTitle: root ? null : list.homeTitle ?? null, position: 0, createdAt: "", updatedAt: "" };
   return { shared: { list: shared, root: pid(open.root), pages, sections, blocks, items }, withheld };
 }

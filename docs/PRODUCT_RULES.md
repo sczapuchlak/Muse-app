@@ -2,6 +2,18 @@
 
 Approved product direction. Implementation status lives in FEATURE_SPEC.md.
 
+## Native recovery — approved direction, December 6, 2026
+
+Muse iPhone preserves the actual existing web application's hierarchy, layouts, features, themes, artwork and interactions. It is not a redesign or simplified companion. Compact spacing is permitted; compactness must not remove or reorganize content. Stephanie explicitly approved omitting the top Muse logo in native and extending the theme atmosphere across the whole screen; controls still respect device safe areas. The native Daily Edit greeting is “You are magic, {first name}.” (Stephanie’s requested copy: “You are magic, Stephanie.”), with the existing editorial style, original greeting size and inline stars; do not shrink it to force one line. Native calendars that pair a date picker with the shared Monday–Sunday strip place one pair of date-step arrows alongside that strip instead of repeating them around the date. Native bottom navigation stays fixed while scrolling and spans the full screen width, with its home-indicator padding inside the bar. These adaptations are native-only; Muse Web and Production remain unchanged. Technical implementation and verification status: [MUSE_NATIVE_HANDOFF](MUSE_NATIVE_HANDOFF.md).
+
+### Native mobile density refinements — approved from Stephanie’s screenshots
+
+- Keep Muse’s themes, glass, gradients, typefaces, artwork, section names and data behavior. Use the Riot Club screenshot as a density reference only, never as a replacement visual language. Tighten container padding, navigation tracks and unused header space; keep the dashboard greeting at its original size.
+- Planner day cards use the remaining viewport down to the persistent nav, with a small gap. More tasks may grow the document; do not crop them to force a fixed height.
+- Journal preferences belongs in the same full-width toolbar as journal, companion and New entry. The purple journal selector visibly says Journals; journal and companion selectors share the available row width, instead of an icon-only journal selector beside an oversized companion dropdown. An empty workspace fits the remaining phone viewport; longer writing/conversations grow naturally. The Journal week constellation keeps its full-width web proportions; do not shrink the drawing with a height cap to make the container compact. Mic/photo/Send stay in normal card flow, not sticky over earlier words. Very short viewports may scroll rather than hide content or controls.
+- Other module settings belongs across from the title at top right. Cosmic Profile is a compact top-right zodiac control with a readable Profile label; full details remain in its accessible label/title and original profile modal, and the header stars sit directly beside “Your little corner of the cosmos.” The extra “Local sky. Personal meaning.” line and its empty row are omitted on native.
+- Books keeps one featured Current read and two Also reading cards side by side in the existing paged carousel, with swipe and previous/next access. The card must not grow taller as the reading list grows. Life Atlas’s phone hero stacks its copy, constellation and three count cells so labels never overlap.
+
 “Be the muse of your own life.”
 
 “Your plans, your rituals, your feelings, your future.”
@@ -908,7 +920,7 @@ A Little Moment is its own record (one per local date). It is never stored in Da
 - **One life, one system.** Each record has one home; other modules reference it by id. See the [Integration Map](INTEGRATION_MAP.md) and run its Cohesion Check before major features. Envision → Intend → Live → Reflect → Understand is the product model, not a required workflow.
 - **Envision** is a Life destination (first in Life) with **Aspirations | Vision Boards | Bucket List**. Aspirations and the Bucket List moved from Rituals unchanged (records, settings, order, links). `/rituals?view=aspirations` and `?view=bucket` redirect to Envision with the query kept. Vision Boards shows an empty state until its own feature is built; no placeholder editor. (Superseded by #118: Vision Boards is built; see below.)
 - **Rituals** is Habits only, with no section tabs. Nothing was added to fill the space.
-- **Planner tabs:** Tasks | Agenda. Intentions and Reflections moved to Envision (see *Envision: My Vision and My Growth*, Dec 2026).
+- **Planner tabs:** Tasks | Agenda. Intentions and Reflections moved to Envision (see *Life Atlas (was Envision)*, Dec 2026).
 - **Intentions = before, Reflections = after.** One page per person, period (week, month, quarter, year) and period start, enforced by the database. Weeks run Monday–Sunday; quarters are calendar quarters; "today" comes from the Muse timezone. Any period can be planned ahead, revisited or left empty without penalty.
 - **One default template per period**, each with its own emphasis (week: short and practical; month: the classic opening page; quarter: strategic; year: big picture). Every section is optional. Sections can be added, renamed, reordered, hidden, collapsed and removed. Hiding keeps content; removing a section with content needs confirmation. No page builder or template marketplace.
 - **References, not copies.** Aspirations, Rituals, Bucket List dreams, Tasks and Agenda events are chosen and stored as ids with a name (and date) snapshot. Renaming or deleting the record later never rewrites the page; it shows "now …" or "no longer there". Intentions never change those records.
@@ -1146,13 +1158,26 @@ The full approved design is [SPACES_2_ENVISION_PROPOSAL](SPACES_2_ENVISION_PROPO
 - **Sharing denies by default.** Only known, public content is sent. Private and cost fields, private labels, mirrors of other modules and links into Muse are never sent. Anything the share filter does not recognise is left out. New kinds of content must be added to the filter and its tests on purpose.
 - **New pages, and pages moved into a shared Space, start left out of the link** until the person includes them.
 - Shared pages carry no "made with Muse" footer. No collaboration or comments.
+- **Folders sit above Spaces,** as their own level, in their own row. A Space tile shows its cover, name and one line; never its contents.
+- **Page tiles on an overview are Automatic / Always / Hidden** (Space settings). Automatic hides them on a computer, where the page list is already beside the page, and shows them on phones.
+- **Display options change the view only.** They regroup or sort checklist items; cards, notes and photos never move or disappear. A choice that would do nothing is not offered.
+- **The Year Ahead** is a starter for any year. Its wishes are not goals: no progress, checkbox, date or status. One wish per row on a phone, two on a computer.
+- **A Space links to Life Atlas records; it never copies them.** Its weekly win, memory and gratitude are the week's Reflection, not a second history.
 
-## Envision: My Vision and My Growth — approved by Stephanie, December 2026
+## Life Atlas (was Envision) — direction approved by Stephanie, December 2026; on Staging and Muse Dev, acceptance pending
 
-- **Envision has two groups:** My Vision (Aspirations, Visions, Bucket List) and My Growth (Intentions, Reflections). Intentions and Reflections moved whole: same records, layouts and settings. `/planner?view=intentions` and `?view=reflections` redirect with their period and date.
-- **Planner is Tasks | Agenda.**
-- **Inner Compass is hidden, not removed.** It and its invitations leave navigation; its records, addresses and existing links keep working.
-- **Level 10 Insights** sits in the Life Atlas and is calculated from Reflections ratings. A missing rating is a gap, never a zero.
+Replaces "Envision: My Vision and My Growth".
+
+- **Names.** The destination is **Life Atlas**. The ten areas, aspirations, milestones and constellation are **Level 10 Life**. Addresses stay `/envision`.
+- **Four tabs:** Overview, Level 10 Life, Visions, Bucket List. Intentions and Reflections open from Overview; old links keep working. Planner is Tasks and Agenda.
+- **Overview is for living with intentions, not storing them.** It shows this week, the year in motion and looking back, from saved records only. **Your Story** gathers a month, quarter or year; every line opens its original.
+- **Write first.** One tap starts writing in the remembered layout. Choosing a layout never saves or overwrites anything, and opening a blank period never creates a record.
+- **One row for time:** period menu, back, the current period (tap to jump), forward. No second period bar.
+- **Same bones, different feeling.** Reflections looks back (moon); Intentions looks forward (sunrise). Each keeps its full history and links to its pair for the same period.
+- **Quarterly Reflections** exist and have no Level 10 ratings of their own. A missing rating is a gap, never a zero.
+- **Inner Compass is hidden, not removed.** Its records and links keep working.
+- **Loose cards in a Space are never wrapped in an "Unsorted" container.**
+- **Future, not built:** an AI yearly recap; pinning part of a page to a Space's overview (as a mirror of the same records).
 
 ## Stream is hidden for now — approved by Stephanie, December 2026
 

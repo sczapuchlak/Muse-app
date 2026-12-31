@@ -1,8 +1,10 @@
 "use client";
 import { SavePieceTemplate, UsePieceTemplate } from "./SpacePieceTemplates";
 import { useMasonry } from "./useMasonry";
-import { MuseChoiceMenu } from "../MuseChoiceMenu";
-import { frequencyGroups, itemGroups, itemSorts, sortItems, type ItemGroup, type ItemSort } from "@/lib/lists/order";
+import { frequencyGroups, sortItems } from "@/lib/lists/order";
+import { displayFor, standing, standingSections } from "@/lib/lists/display";
+import { DisplayMenu } from "./SpaceDisplay";
+import { SpaceHead } from "./SpaceHead";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type DragEvent, type FormEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { accentCss } from "@/lib/appearance-values";
 import { PAGE_DEPTH, pageDepth, listAccents, progress, LIMITS, type ListField, type ListItem, type ListSection, type MuseList } from "@/lib/lists/model";
@@ -39,8 +41,12 @@ import { CoverSettings, JourneyRibbon, SpaceNav, blockAnchor, countdown, section
 import { InlineText } from "./InlineText";
 import { ShareDialog } from "./ShareDialog";
 import { TileHead, type HeadChoice } from "./TileHead";
+import { sectionOpen } from "@/lib/lists/starterBuild";
 import { PageHero, PageTree, SpaceCrumbs, SubpageCards } from "./SpacePages";
+import "../design/MuseCanvas.css";
 import "./Spaces.css";
+import "./SpaceCollection.css";
+import "./SpaceShell.css";
 
 type View = "all" | "week" | "due" | "history";
 const weekdayShort = (d: string) => new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: "UTC" }).format(new Date(`${d}T12:00:00Z`));
@@ -55,7 +61,7 @@ export function ListView({ listId, pageId: askedPage = null, today, onBack, onOp
   const pages = useMemo(() => s.pages.filter((p) => p.listId === listId), [s.pages, listId]), page = pageId ? pages.find((p) => p.id === pageId)! : null;
   const folder = list.folderId ? s.folders.find((f) => f.id === list.folderId) ?? null : null;
   const goPage = (id: string | null) => { onPage?.(id); requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "smooth" })); };
-  const [view, setView] = useState<View>("all"), [settings, setSettings] = useState(false), settingsAnchor = useRef<HTMLButtonElement>(null);
+  const [view, setView] = useState<View>("all"), [settings, setSettings] = useState(false), [actions, setActions] = useState(false), settingsAnchor = useRef<HTMLButtonElement>(null);
   const [detail, setDetail] = useState<{ id: string; anchor: HTMLElement } | null>(null);
   const detailAnchor = useMemo(() => ({ current: detail?.anchor ?? null }), [detail]);
   const eventsOf = useMemo(() => { const m = new Map<string, ListEvent[]>(); for (const i of b.items) m.set(i.id, effectiveEvents(i, s.events, planner)); return m; }, [b, s.events, planner]);
@@ -76,8 +82,8 @@ export function ListView({ listId, pageId: askedPage = null, today, onBack, onOp
   const toggle = (item: ListItem) => linkedTask(item, planner) ? toggleViaPlanner(item, dispatch, today) : void toggleItem(item, today);
   const openDetail = (id: string, anchor: HTMLElement) => setDetail({ id, anchor });
   // #12: display-only grouping and sorting; "My order" by section is the saved manual order (and the only drag mode).
-  const manual = list.itemGroup === "section" && list.itemSort === "manual";
-  const order = (xs: ListItem[]) => sortItems(xs, list.itemSort, (id) => eventsOf.get(id) ?? [], today);
+  const show = displayFor(list, b.items), manual = show.group === "section" && show.sort === "manual";
+  const order = (xs: ListItem[]) => sortItems(xs, show.sort, (id) => eventsOf.get(id) ?? [], today);
   const [editing, setEditing] = useState<string | null>(null), [addingContent, setAddingContent] = useState(false), [usingTpl, setUsingTpl] = useState(false), [sharing, setSharing] = useState(false);
   // Blocks move by dragging their handle onto another block (or onto a section), on any section of the page.
   const blockEls = useRef(new Map<string, HTMLElement>()), blockOrigin = useRef({ x: 0, y: 0 });
@@ -105,13 +111,13 @@ export function ListView({ listId, pageId: askedPage = null, today, onBack, onOp
       })();
     },
   });
-  const ctx: RowCtx = { list, pageId, today, eventsOf, sections: b.sections, toggle, openDetail, order, manual, blocks: b.blocks, blocksReady: s.blocksReady, editing, setEditing, blockDrag };
+  const ctx: RowCtx = { list, pageId, today, eventsOf, bySection: show.group === "section", sections: b.sections, toggle, openDetail, order, manual, blocks: b.blocks, blocksReady: s.blocksReady, editing, setEditing, blockDrag };
   const unsorted = b.items.filter((i) => !i.sectionId || !b.sections.some((x) => x.id === i.sectionId));
   const style = spaceVars(list);
   // Sections reorder by dragging their handle (mouse or touch); the ⋯ menu keeps Move up / Move down as well (Nov 25).
   const cards = useRef(new Map<string, HTMLElement>()), origin = useRef({ x: 0, y: 0 }), wall = useRef<HTMLDivElement>(null);
   const [drag, setDrag] = useState<{ id: string; x: number; y: number; over: string | null } | null>(null), dragId = drag?.id ?? null;
-  useMasonry(wall, view === "all" && !(list.tableView && list.fields.length > 0));
+  useMasonry(wall, view === "all");
   useEffect(() => { if (!dragId) return; const stop = (e: Event) => e.preventDefault(); document.addEventListener("touchmove", stop, { passive: false }); return () => document.removeEventListener("touchmove", stop); }, [dragId]);
   const overAt = (x: number, y: number, self: string) => { for (const [id, el] of cards.current) { if (id === self) continue; const r = el.getBoundingClientRect(); if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return id; } return null; };
   const dragDown = (id: string) => (e: ReactPointerEvent) => { e.preventDefault(); (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); origin.current = { x: e.clientX, y: e.clientY }; setDrag({ id, x: 0, y: 0, over: null }); };
@@ -122,71 +128,60 @@ export function ListView({ listId, pageId: askedPage = null, today, onBack, onOp
   };
 
   const costs = cardCosts(b.blocks), when = countdown(list, today), rootBlocks = b.blocks.filter((x) => !x.sectionId);
-  const kinds = { cards: b.blocks.filter((x) => x.kind === "card").length, notes: b.blocks.filter((x) => x.kind === "note").length, photos: b.blocks.reduce((n, x) => n + (x.kind === "images" ? (x.data as ImagesData).images.length : 0), 0), links: b.blocks.filter((x) => x.kind === "link").length };
-  const pageView = view === "all" && list.itemGroup === "section" && !(list.tableView && list.fields.length > 0);
+  const pageView = view === "all" && show.group === "section" && !show.table, blankPage = s.blocksReady && !b.sections.length && !b.items.length && !b.blocks.length;
+  // Regrouped (or tabled) items leave everything else exactly where it was.
+  const rest: RowCtx = show.group === "section" && !show.table ? ctx : { ...ctx, blocks: standing(b.blocks) }, restSections = rest === ctx ? b.sections : standingSections(b.sections, b.blocks, b.items);
+  const itemsIn = (id: string) => rest === ctx ? b.items.filter((it) => it.sectionId === id) : [];
   const hasPages = s.pagesReady && pages.length > 0;
   return <section className="muse-list muse-space" style={style} data-paint={list.paint ? "" : undefined} aria-label={page ? `${page.title} · ${list.title}` : list.title}>
     {s.pagesReady ? <SpaceCrumbs list={list} folder={folder} pages={pages} pageId={pageId} onLibrary={onBack} onFolder={(id) => onFolder?.(id)} onPage={goPage} />
       : <button type="button" className="text-button muse-list-back" onClick={onBack}>← All spaces</button>}
-    <div className="muse-space-layout" data-tree={hasPages || undefined}>
+    <div className="muse-space-layout muse-canvas" data-tree={hasPages || undefined}>
+    {/* The header crosses the whole top; the page list and the content share the space under it. */}
+    {page ? <PageHero list={list} pages={pages} page={page} onPage={goPage} today={today} onShare={list.isTemplate ? undefined : () => setSharing(true)} /> : <SpaceHead art={list.cover ? <span className="muse-look-photo" style={{ "--focus": `${list.cover.focus}%` } as CSSProperties}><SpaceImg image={list.cover.image} alt="" /></span> : list.scene !== undefined && list.scene !== NO_SCENE ? <LookArt scene={sceneFor(list, b.blocks)} seed={list.id} wide /> : null}
+      icon={<div className="muse-list-icon" data-empty={!list.icon || undefined}><EmojiButton value={list.icon} onChange={(icon) => void updateList(list.id, { icon })} label="Space icon" /></div>}
+      title={<InlineText className="muse-list-title" value={list.title} max={LIMITS.title} label="Space title" onSave={(title) => updateList(list.id, { title })} />}
+      description={<InlineText className="muse-list-desc" value={list.description ?? ""} max={LIMITS.description} label="Description" placeholder="Add a description" onSave={(d) => updateList(list.id, { description: d || null })} />}
+      chips={list.startDate || costs.count > 0 || list.isTemplate ? <>{list.isTemplate && <span>Template</span>}
+        {list.startDate && <span data-tone="date"><MuseIcon name="calendar" size={12} />{shortDate(list.startDate)}{list.endDate && list.endDate !== list.startDate ? ` – ${shortDate(list.endDate)}` : ""}{when && <b>{when}</b>}</span>}
+        {costs.count > 0 && <span title="The amounts written on this space’s cards"><MuseIcon name="money" size={12} />{money(String(costs.total))} noted</span>}</> : null}
+      progress={prog}
+      actions={<button ref={settingsAnchor} type="button" className="muse-space-head-more" aria-label={`Options for ${list.title}`} aria-haspopup="dialog" aria-expanded={actions || settings} onClick={() => setActions(true)}><MuseIcon name="more" size={18} /></button>}>
+      <GlassPopover id="space-actions" label={`Options for ${list.title}`} open={actions} anchorRef={settingsAnchor} onClose={() => setActions(false)} width={230} align="end" bare>
+        <div className="popover-choice-list muse-list-section-menu">
+          <button type="button" className="popover-choice" data-act="settings" onClick={() => { setActions(false); setSettings(true); }}><span><MuseIcon name="settings" size={15} />Space settings</span></button>
+          {list.icon && <button type="button" className="popover-choice" onClick={() => { setActions(false); void updateList(list.id, { icon: null }); }}><span><MuseIcon name="close" size={15} />Remove icon</span></button>}
+          {!list.isTemplate && <button type="button" className="popover-choice" data-act="share" onClick={() => { setActions(false); setSharing(true); }}><span><MuseIcon name="share" size={15} />Share…</span></button>}
+        </div>
+      </GlassPopover>
+    </SpaceHead>}
     {hasPages && <PageTree list={list} pages={pages} pageId={pageId} onPage={goPage} />}
     <div className="muse-space-main">
-    {page ? <PageHero list={list} pages={pages} page={page} onPage={goPage} today={today} onShare={list.isTemplate ? undefined : () => setSharing(true)} /> : <div className="muse-list-hero" data-cover={list.cover || (list.scene !== undefined && list.scene !== NO_SCENE) ? true : undefined}>
-    {list.cover ? <div className="muse-space-cover" style={{ "--focus": `${list.cover.focus}%` } as CSSProperties} aria-hidden="true"><SpaceImg image={list.cover.image} alt="" /></div>
-      : list.scene !== undefined && list.scene !== NO_SCENE && <div className="muse-space-cover muse-space-cover-scene" style={spaceVars(list)} aria-hidden="true"><LookArt scene={sceneFor(list, b.blocks)} seed={list.id} wide /></div>}
-    <header className="muse-list-head">
-      {/* The icon fills its tile; clearing it is a small corner badge, so it never pushes the icon off centre (Nov 25). */}
-      <div className="muse-list-icon" data-empty={!list.icon || undefined}><EmojiButton value={list.icon} onChange={(icon) => void updateList(list.id, { icon })} label="Space icon" /></div>
-      <div className="muse-list-titles">
-        <InlineText className="muse-list-title" value={list.title} max={LIMITS.title} label="Space title" onSave={(title) => updateList(list.id, { title })} />
-        <InlineText className="muse-list-desc" value={list.description ?? ""} max={LIMITS.description} label="Description" placeholder="Add a description" onSave={(d) => updateList(list.id, { description: d || null })} />
-        <p className="small-label muse-list-meta">{list.isTemplate ? "Template · " : ""}{b.sections.length > 0 && `${b.sections.length} section${b.sections.length === 1 ? "" : "s"}${prog.total > 0 ? "" : " · "}`}{prog.total > 0 ? "" : "Nothing to tick off yet"}</p>
-        {(list.startDate || costs.count > 0 || kinds.cards + kinds.notes + kinds.photos + kinds.links > 0) && <p className="muse-space-chips">
-          {list.startDate && <span data-tone="date"><MuseIcon name="calendar" size={12} />{shortDate(list.startDate)}{list.endDate && list.endDate !== list.startDate ? ` – ${shortDate(list.endDate)}` : ""}{when && <b>{when}</b>}</span>}
-          {costs.count > 0 && <span title="The amounts written on this space’s cards"><MuseIcon name="money" size={12} />{money(String(costs.total))} noted</span>}
-          {kinds.cards > 0 && <span>{kinds.cards} card{kinds.cards === 1 ? "" : "s"}</span>}{kinds.notes > 0 && <span>{kinds.notes} note{kinds.notes === 1 ? "" : "s"}</span>}
-          {kinds.photos > 0 && <span>{kinds.photos} photo{kinds.photos === 1 ? "" : "s"}</span>}{kinds.links > 0 && <span>{kinds.links} link{kinds.links === 1 ? "" : "s"}</span>}
-        </p>}
-      </div>
-      {!list.isTemplate && <button type="button" className="muse-button muse-lists-icon muse-space-share" aria-label="Share this space" title="Share a read-only link" onClick={() => setSharing(true)}><MuseIcon name="share" size={16} /></button>}
-      <button ref={settingsAnchor} type="button" className="muse-button muse-lists-icon" aria-label="Space settings" aria-expanded={settings} onClick={() => setSettings(true)}><MuseIcon name="settings" size={16} /></button>
-    </header>
-    {/* Nov 30: the space's score (Rituals' week score style) replaces the corner star art and the loose bar. */}
-    {prog.total > 0 && !page && <div className="muse-space-score"><strong className="type-numeric">{Math.round(prog.pct)}%</strong><small className="type-numeric">{prog.done} of {prog.total} done</small><div className="muse-list-progress" role="progressbar" aria-valuenow={prog.pct} aria-valuemin={0} aria-valuemax={100} aria-label="List progress"><span style={{ width: `${prog.pct}%` }} /></div></div>}
-    </div>}
-    {hasPages && <SubpageCards pages={pages} parentId={pageId} listId={list.id} onPage={goPage} />}
+    {hasPages && list.pageTiles !== false && <SubpageCards auto={list.pageTiles == null} pages={pages} parentId={pageId} listId={list.id} onPage={goPage} heading={pageId ? undefined : list} onHeading={!pageId && list.pagesTitle !== undefined ? (t) => updateList(list.id, { pagesTitle: t || null }) : undefined} view={list.pageView} onView={list.pageView !== undefined ? (v) => void updateList(list.id, { pageView: v === "grid" ? null : v }) : undefined} />}
     {pageView && !page && <JourneyRibbon list={list} blocks={b.blocks} />}
     <div className="muse-list-viewbar">
       {scheduled ? <div className="muse-chip-row muse-list-views" role="group" aria-label="List view">
         {(["all", "week", "due", "history"] as View[]).map((v) => <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>{v === "all" ? "Page" : v === "week" ? "This week" : v === "due" ? "Due" : "History"}</button>)}
-      </div> : <span />}
+      </div> : null}
       {view === "all" && <AddMenu listId={list.id} pageId={pageId} canSubpage={!!pageId && pageDepth(s.pages, pageId) < PAGE_DEPTH} blocks={s.blocksReady} pages={s.pagesReady}
         onContent={() => setAddingContent(true)} onCard={(card) => void addBlock(list.id, null, "card", card, { width: card.display === "row" ? "full" : presetOf(card.preset).width, page: pageId }).then((id) => { setEditing(id); }).catch(() => undefined)}
         onPage={(parent) => void addPage(list.id, parent, "Untitled page").then((id) => goPage(id)).catch(() => undefined)}
         onTemplate={s.blocksReady && s.spaceTemplatesReady ? () => setUsingTpl(true) : undefined} />}
       {usingTpl && <UsePieceTemplate listId={list.id} pageId={pageId} canSubpage={!!pageId && pageDepth(s.pages, pageId) < PAGE_DEPTH} pages={s.pagesReady} today={today}
         onClose={() => setUsingTpl(false)} onDone={(made) => { setUsingTpl(false); if (made.kind === "page") goPage(made.id); }} />}
-      {view === "all" && !(list.tableView && list.fields.length > 0) && <div className="muse-list-arrange">
-        <MuseChoiceMenu label="Group by" valueLabel={`Group: ${itemGroups.find((g) => g.id === list.itemGroup)!.label}`} options={itemGroups} selectedIds={[list.itemGroup]} onSelect={(id) => void updateList(list.id, { itemGroup: id as ItemGroup })} />
-        <MuseChoiceMenu label="Sort by" valueLabel={`Sort: ${itemSorts.find((g) => g.id === list.itemSort)!.label}`} options={itemSorts} selectedIds={[list.itemSort]} onSelect={(id) => void updateList(list.id, { itemSort: id as ItemSort })} />
-      </div>}
-      {view === "all" && !(list.tableView && list.fields.length > 0) && <div className="muse-segmented muse-list-columns" role="group" aria-label="Section columns">
-        {([0, 1, 2, 3] as const).map((n) => <button key={n} type="button" aria-pressed={list.columns === n} title={n ? `${n} column${n > 1 ? "s" : ""}` : "As many as fit"} onClick={() => void updateList(list.id, { columns: n })}>{n ? n : "Auto"}</button>)}
-      </div>}
+      {view === "all" && <DisplayMenu list={list} display={show} />}
     </div>
 
     {pageView && b.sections.length > 0 && (list.sectionTiles ?? b.sections.length >= 3) && <SpaceNav sections={b.sections} blocks={b.blocks} items={b.items} onHide={list.sectionTiles !== undefined ? () => void updateList(list.id, { sectionTiles: false }) : undefined} />}
     {view === "all" && <>
-      {list.tableView && list.fields.length > 0 ? <TableView ctx={ctx} items={b.items} /> : <>
-        <div ref={wall} className="muse-list-sections" data-columns={list.columns} data-dragging={drag ? true : undefined}>
-        {list.itemGroup === "section" ? <>
-          <RootTiles ctx={ctx} items={unsorted} lonely={b.sections.length === 0} />
-          {b.sections.map((sec, i) => <SectionBlock key={sec.id} ctx={ctx} section={sec} items={b.items.filter((it) => it.sectionId === sec.id)} first={i === 0} last={i === b.sections.length - 1}
-            drag={{ active: drag?.id === sec.id, over: drag?.over === sec.id, offset: drag?.id === sec.id ? { x: drag.x, y: drag.y } : undefined, register: (el) => { if (el) cards.current.set(sec.id, el); else cards.current.delete(sec.id); }, down: dragDown(sec.id), move: dragMove(sec.id), up: dragUp(sec.id) }} />)}
-        </> : list.itemGroup === "frequency" ? frequencyGroups(b.items).map((g) => <SectionBlock key={g.label} ctx={ctx} section={null} title={g.label} items={g.items} />)
-          : <SectionBlock ctx={ctx} section={null} title="All items" items={b.items} />}
-        </div>
-      </>}
+      {show.table && <TableView ctx={ctx} items={b.items} />}
+      <div ref={wall} className="muse-list-sections" data-columns={list.columns} data-dragging={drag ? true : undefined}>
+        {!show.table && (show.group === "frequency" ? frequencyGroups(b.items).map((g) => <SectionBlock key={g.label} ctx={ctx} section={null} title={g.label} items={g.items} />)
+          : show.group === "none" && <SectionBlock ctx={ctx} section={null} title="All items" items={b.items} />)}
+        {blankPage ? <PageInvite page={!!page} onAdd={() => setAddingContent(true)} /> : <RootTiles ctx={rest} items={rest === ctx ? unsorted : []} lonely={!s.blocksReady && b.sections.length === 0} />}
+        {restSections.map((sec, i) => <SectionBlock key={sec.id} ctx={rest} section={sec} items={itemsIn(sec.id)} first={i === 0} last={i === restSections.length - 1}
+          drag={rest !== ctx ? undefined : { active: drag?.id === sec.id, over: drag?.over === sec.id, offset: drag?.id === sec.id ? { x: drag.x, y: drag.y } : undefined, register: (el) => { if (el) cards.current.set(sec.id, el); else cards.current.delete(sec.id); }, down: dragDown(sec.id), move: dragMove(sec.id), up: dragUp(sec.id) }} />)}
+      </div>
     </>}
     {view === "week" && <WeekView ctx={ctx} items={b.items} />}
     {view === "due" && <DueView ctx={ctx} items={b.items} />}
@@ -208,7 +203,7 @@ export function ListView({ listId, pageId: askedPage = null, today, onBack, onOp
   </section>;
 }
 
-type RowCtx = { list: MuseList; /** Spaces 2.0: the page shown (null = main page). */ pageId: string | null; today: string; eventsOf: Map<string, ListEvent[]>; sections: ListSection[]; toggle: (i: ListItem) => void; openDetail: (id: string, a: HTMLElement) => void; order: (items: ListItem[]) => ListItem[]; manual: boolean;
+type RowCtx = { list: MuseList; /** Spaces 2.0: the page shown (null = main page). */ pageId: string | null; today: string; eventsOf: Map<string, ListEvent[]>; /** Shown in sections (not regrouped). */ bySection: boolean; sections: ListSection[]; toggle: (i: ListItem) => void; openDetail: (id: string, a: HTMLElement) => void; order: (items: ListItem[]) => ListItem[]; manual: boolean;
   /** Spaces: this space's blocks, which one is open for editing, and how blocks drag. */ blocks: ListBlock[]; blocksReady: boolean; editing: string | null; setEditing: (id: string | null) => void; blockDrag: (b: ListBlock) => BlockDrag };
 
 type SectionDrag = { active: boolean; over: boolean; offset?: { x: number; y: number }; register: (el: HTMLElement | null) => void; down: (e: ReactPointerEvent) => void; move: (e: ReactPointerEvent) => void; up: (e: ReactPointerEvent) => void };
@@ -221,12 +216,15 @@ function SectionBlock({ ctx, section, items, first, last, title, drag }: { ctx: 
   const [over, setOver] = useState(false), [confirm, setConfirm] = useState<HTMLElement | null>(null);
   const [menu, setMenu] = useState(false), [picker, setPicker] = useState(false), [editDesc, setEditDesc] = useState(false), [addOpen, setAddOpen] = useState(false), [savingTpl, setSavingTpl] = useState(false), more = useRef<HTMLButtonElement>(null);
   const sorted = ctx.order(items), prog = progress(sorted, sorted.flatMap((i) => ctx.eventsOf.get(i.id) ?? []), ctx.today);
-  const collapsed = !!section?.collapsed;
+  // A month opens by itself in its month (or January, for a year ahead); opening or closing one lasts for this visit.
+  const [visit, setVisit] = useState<boolean | null>(null), monthly = !!section?.opensMonth;
+  const collapsed = section ? monthly ? !(visit ?? sectionOpen(section, ctx.today)) : section.collapsed : false;
+  const setCollapsed = (v: boolean) => { if (monthly) setVisit(!v); else if (section) void updateSection(section.id, { collapsed: v }); };
   const onDrop = (e: DragEvent) => { e.preventDefault(); setOver(false); const id = e.dataTransfer.getData("text/muse-list-item"); if (id) void moveItem(id, section?.id ?? null, sorted.length); };
   const style = { ...(section?.accent ? { "--section-accent": accentCss(section.accent) } : {}), ...(drag?.offset ? { transform: `translate(${drag.offset.x}px, ${drag.offset.y}px)` } : {}) } as CSSProperties;
   const done = prog.total > 0 && prog.done === prog.total;
-  const rootAlone = !section && !title && !ctx.sections.length, pageMode = !title && ctx.list.itemGroup === "section";
-  return <section ref={drag?.register} id={title ? undefined : sectionAnchor(section?.id ?? null)} className="muse-list-section" data-root={rootAlone || undefined} data-over={over || drag?.over || undefined} data-dragging={drag?.active || undefined} data-done={done || undefined} style={style}
+  const rootAlone = !section && !title && !ctx.sections.length, pageMode = !title;
+  return <section ref={drag?.register} id={title ? undefined : sectionAnchor(section?.id ?? null)} className="muse-list-section" data-month={monthly || undefined} data-shut={collapsed || undefined} data-root={rootAlone || undefined} data-over={over || drag?.over || undefined} data-dragging={drag?.active || undefined} data-done={done || undefined} style={style}
     onDragOver={(e) => { if (ctx.manual && !title && e.dataTransfer.types.includes("text/muse-list-item")) { e.preventDefault(); setOver(true); } }} onDragLeave={() => setOver(false)} onDrop={onDrop}>
     <i className="muse-list-section-edge" aria-hidden="true" />
     <header className="muse-list-section-head">
@@ -241,8 +239,9 @@ function SectionBlock({ ctx, section, items, first, last, title, drag }: { ctx: 
             onSave={(d) => updateSection(section.id, { description: d || null })} onDone={() => setEditDesc(false)} />}
         </div>
       </> : <h3 className="muse-list-section-title">{title ?? (ctx.sections.length ? "Unsorted" : ctx.blocks.some((x) => x.kind !== "checklist") ? "On this page" : "Items")}</h3>}
-      {collapsed && <small className="muse-list-collapsed-note">Collapsed</small>}
+      {collapsed && !monthly && <small className="muse-list-collapsed-note">Collapsed</small>}
       {prog.total > 0 ? <small className="muse-list-count" data-done={done || undefined}>{prog.done}/{prog.total}</small> : <span className="muse-list-section-spacer" />}
+      {monthly && section && <button type="button" className="muse-lists-mini muse-section-fold" aria-expanded={!collapsed} aria-label={`${collapsed ? "Open" : "Close"} ${section.title}`} onClick={() => setCollapsed(!collapsed)}><MuseIcon name="chevron" size={14} /></button>}
       {section && <button ref={more} type="button" className="muse-lists-mini muse-list-section-more" aria-label={`Options for ${section.title}`} aria-haspopup="dialog" aria-expanded={menu} onClick={() => setMenu((v) => !v)}><MuseIcon name="more" size={16} /></button>}
     </header>
     {!collapsed && (pageMode ? <AreaBlocks ctx={ctx} sectionId={section?.id ?? null} items={items} showEmpty={!!section || !ctx.sections.length} addOpen={addOpen} onAddOpen={setAddOpen} menuAnchor={section ? more : undefined} /> : <>
@@ -251,8 +250,8 @@ function SectionBlock({ ctx, section, items, first, last, title, drag }: { ctx: 
     </>)}
     {section && <GlassPopover id={`section-menu-${section.id}`} label={`Options for ${section.title}`} open={menu} anchorRef={more} onClose={() => setMenu(false)} width={250} align="end" bare>
       <div className="popover-choice-list muse-list-section-menu">
-        {pageMode && ctx.blocksReady && <button type="button" className="popover-choice" onClick={() => { setMenu(false); if (collapsed) void updateSection(section.id, { collapsed: false }); requestAnimationFrame(() => setAddOpen(true)); }}><span><MuseIcon name="plus" size={15} />Add content…</span></button>}
-        <button type="button" className="popover-choice" aria-expanded={!collapsed} onClick={() => { setMenu(false); void updateSection(section.id, { collapsed: !collapsed }); }}><span><MuseIcon name={collapsed ? "eye" : "eye-off"} size={15} />{collapsed ? "Expand section" : "Collapse section"}</span></button>
+        {pageMode && ctx.blocksReady && <button type="button" className="popover-choice" onClick={() => { setMenu(false); if (collapsed) setCollapsed(false); requestAnimationFrame(() => setAddOpen(true)); }}><span><MuseIcon name="plus" size={15} />Add content…</span></button>}
+        <button type="button" className="popover-choice" aria-expanded={!collapsed} onClick={() => { setMenu(false); setCollapsed(!collapsed); }}><span><MuseIcon name={collapsed ? "eye" : "eye-off"} size={15} />{collapsed ? "Expand section" : "Collapse section"}</span></button>
         <button type="button" className="popover-choice" onClick={() => { setMenu(false); setPicker(true); }}><span><MuseIcon name="sparkle" size={15} />{section.icon ? "Change icon" : "Add an icon"}</span></button>
         {section.icon && <button type="button" className="popover-choice" onClick={() => { setMenu(false); void updateSection(section.id, { icon: null }); }}><span><MuseIcon name="close" size={15} />Remove icon</span></button>}
         <button type="button" className="popover-choice" onClick={() => { setMenu(false); setEditDesc(true); }}><span><MuseIcon name="edit" size={15} />{section.description ? "Edit description" : "Add a description"}</span></button>
@@ -307,7 +306,7 @@ function QuickAdd({ listId, sectionId, blockId, pageId = null }: { listId: strin
 }
 
 /**
- * The one place to add (her Dec 30 ask): a "+" beside Group and Sort with content, a starter card, a section and pages.
+ * The one place to add (her Dec 30 ask): one wide "+ Add" with content, cards, a section and pages.
  * Sections keep their own "+ Add content" for adding right where you are.
  */
 function AddMenu({ listId, pageId, canSubpage, blocks, pages, onContent, onCard, onPage, onTemplate }: { listId: string; pageId: string | null; canSubpage: boolean; blocks: boolean; pages: boolean; onContent: () => void; onCard: (card: CardData) => void; onPage: (parent: string | null) => void; onTemplate?: () => void }) {
@@ -315,11 +314,11 @@ function AddMenu({ listId, pageId, canSubpage, blocks, pages, onContent, onCard,
   const done = () => { setOpen(false); setNaming(false); setText(""); };
   const section = (e: FormEvent) => { e.preventDefault(); const t = text.trim(); if (!t) return; done(); void addSection(listId, t, pageId); };
   return <>
-    <button ref={anchor} type="button" className="muse-button button-primary muse-space-addmenu" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}><MuseIcon name="plus" size={15} />Add</button>
+    <button ref={anchor} type="button" className="muse-button button-primary muse-space-addmenu" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}><MuseIcon name="plus" size={17} />Add</button>
     <GlassPopover id="space-add-menu" label="Add to this page" open={open} anchorRef={anchor} onClose={done} width={280} align="start">
       <div className="muse-space-addmenu-list" role="menu">
         {blocks && <button type="button" role="menuitem" className="popover-choice" data-add="content" onClick={() => { done(); onContent(); }}><MuseIcon name="plus" size={15} /><span><b>Content</b><small>Note, checklist, photos, link, heading</small></span></button>}
-        {blocks && <button type="button" role="menuitem" className="popover-choice" data-add="card" onClick={() => { done(); openCardLibrary(onCard); }}><MuseIcon name="layers" size={15} /><span><b>Card</b><small>Starter cards and your saved ones</small></span></button>}
+        {blocks && <button type="button" role="menuitem" className="popover-choice" data-add="card" onClick={() => { done(); openCardLibrary(onCard); }}><MuseIcon name="layers" size={15} /><span><b>Cards</b><small>Ready-made, yours and favourites</small></span></button>}
         {naming ? <form className="muse-space-addmenu-section" onSubmit={section}><input autoFocus value={text} maxLength={LIMITS.sectionTitle} onChange={(e) => setText(e.target.value)} placeholder="Section name: Monday, Kitchen…" aria-label="New section name" onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); setNaming(false); } }} /><button type="submit" className="muse-button" disabled={!text.trim()}>Add</button></form>
           : <button type="button" role="menuitem" className="popover-choice" data-add="section" onClick={() => setNaming(true)}><MuseIcon name="columns" size={15} /><span><b>Section</b><small>A titled group on this page</small></span></button>}
         {pages && <button type="button" role="menuitem" className="popover-choice" data-add="page" onClick={() => { done(); onPage(null); }}><MuseIcon name="page" size={15} /><span><b>Page</b><small>Itinerary, Packing, Memories…</small></span></button>}
@@ -417,6 +416,10 @@ function ListSettings({ list, today, onBack, onOpen, onClose }: { list: MuseList
       <div className="muse-segmented muse-space-tiles-choice" role="group" aria-label="Section tiles at the top">
         {([[null, "Automatic"], [true, "Always"], [false, "Hidden"]] as const).map(([v, label]) => <button key={label} type="button" aria-pressed={list.sectionTiles === v} title={v === null ? "Shown once there are three or more sections" : undefined} onClick={() => void updateList(list.id, { sectionTiles: v })}>{label}</button>)}
       </div></>}
+    {pagesReady && list.pageTiles !== undefined && <><p className="editor-label">Page tiles on the overview</p>
+      <div className="muse-segmented muse-space-tiles-choice" role="group" aria-label="Page tiles on the overview">
+        {([[null, "Automatic"], [true, "Always"], [false, "Hidden"]] as const).map(([v, label]) => <button key={label} type="button" aria-pressed={list.pageTiles === v} onClick={() => void updateList(list.id, { pageTiles: v })}>{label}</button>)}
+      </div><p className="small-label">Automatic shows them on phones only. On a computer, your pages are already listed on the left.</p></>}
     {/* Any colour or gradient (Muse's shared paint picker). A theme accent keeps using the original accent setting. */}
     {list.scene !== undefined ? null : list.paint !== undefined ? <MusePaintPicker label="Colour" value={list.paint ?? { kind: "solid", color: list.accent }}
       onChange={(p) => void updateList(list.id, !p || (p.kind === "solid" && (listAccents as readonly string[]).includes(p.color)) ? { paint: null, ...(p?.kind === "solid" ? { accent: p.color as MuseList["accent"] } : {}) } : { paint: p })} />
@@ -466,10 +469,15 @@ function AreaBlocks({ ctx, sectionId, items, showEmpty, addOpen, onAddOpen, menu
   </div>;
 }
 
+/** An empty page's one invitation. It goes as soon as there is anything to show. */
+function PageInvite({ page, onAdd }: { page: boolean; onAdd: () => void }) {
+  return <div className="muse-space-invite"><MuseIcon name="layers" size={30} /><h3>Add content to your {page ? "page" : "space"}</h3><p>A checklist, note, photo, link or info card.</p>
+    <button type="button" className="muse-button" onClick={onAdd}><MuseIcon name="plus" size={15} />Add content</button></div>;
+}
+
 /**
  * The top of a page (her Dec 30 ask: "the cards should be the containers"): each block is its own tile on the page grid,
  * beside the sections, never wrapped in an "Unsorted" box. Banners, boards, itineraries and tables take the full row.
- * An empty space keeps its invitation to add something.
  */
 function RootTiles({ ctx, items, lonely }: { ctx: RowCtx; items: ListItem[]; lonely: boolean }) {
   const view = areaView(ctx.list.id, null, ctx.blocks, items, false), shown = view.blocks.filter((x) => !x.virtual || (view.itemsOf.get(x.id) ?? []).length);
@@ -520,7 +528,7 @@ function BlockItem({ ctx, block, span, items, first, last, number }: { ctx: RowC
       onHead={(h) => patchBlock(block.id, h)} onTitle={(t) => patchBlock(block.id, { title: t || undefined })} />}
       <SpaceNote data={nd} editing={editing} label={`Note in ${ctx.list.title}`} onEditing={setEditing} onSave={(d) => patchBlock(block.id, { doc: d.doc, text: d.text })} /></>;
   }
-  else if (block.kind === "card") body = <><SpaceCard blockId={block.id} data={block.data as CardData} editing={editing} number={number} spaceStyle={spaceVars(ctx.list)} onEditing={setEditing} onSave={save} /><MirrorNote cardId={block.id} /></>;
+  else if (block.kind === "card") body = <><SpaceCard live blockId={block.id} data={block.data as CardData} editing={editing} number={number} spaceStyle={spaceVars(ctx.list)} onEditing={setEditing} onSave={save} /><MirrorNote cardId={block.id} /></>;
   else if (block.kind === "mirror") body = <MirrorBlock block={block} editing={editing} onEditing={setEditing} spaceStyle={spaceVars(ctx.list)} />;
   else if (block.kind === "widget") body = <WidgetBlock block={block} editing={editing} onEditing={setEditing} today={ctx.today} spaceStyle={spaceVars(ctx.list)} />;
   else if (block.kind === "images") body = <ImagesBlock blockId={block.id} data={block.data as ImagesData} editing={editing} onEditing={setEditing} onSave={save} />;

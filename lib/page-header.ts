@@ -2,7 +2,10 @@
 export const pageMantras = {
   Planner: 'THE ART OF GETTING SH!T DONE',
   Rituals: 'ON REPEAT, BY DESIGN',
-  Envision: 'MANIFESTING, BUT MAKE IT ORGANIZED',
+  'Life Atlas': 'THE ART OF BECOMING',
+  Intentions: 'SET THE TONE. MAKE IT YOURS.',
+  Reflections: 'LOOK BACK. GROW FORWARD.',
+  'Your Story': 'EVERYTHING YOU MEANT, MADE AND REMEMBERED',
   Wellness: "Take care of yourself. You've got places to be.",
   Mood: 'FEEL IT. NAME IT. TRACK IT.',
   Money: "REASONS WHY I'M NOT A MILLIONAIRE",

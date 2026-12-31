@@ -17,7 +17,7 @@ export function AtlasDetailPanel({a,all,atlas,today,years,busy,onSave,onOpen}:{a
  const related=relatedOf(a.id,atlas.related).map(id=>all.find(x=>x.id===id)).filter((x):x is Aspiration=>!!x);
  const thisYear=Number(today.slice(0,4)),due=targetYears(a);
  const working=busy||atlas.busy;
- return <section className="muse-lifeatlas-detail" aria-label="In your Life Atlas">
+ return <section className="muse-lifeatlas-detail" aria-label="In Level 10 Life">
   <div className="muse-lifeatlas-detail-block">
    <h3>Life Area</h3>
    <div className="muse-lifeatlas-detail-row">

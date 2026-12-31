@@ -55,7 +55,7 @@ test('templates and duplicates are independent copies without completion, histor
  assert.equal(b.items[0].completedAt,'x','the source is untouched');
 });
 test('starters: the original four ids are kept, plus checklist, groceries, trip, makeover and gifts (Spaces)',()=>{
- assert.deepEqual(M.starters.map(s=>s.id),['blank','checklist','grocery','travel','home','project','trip','makeover','gifts']);
+ assert.deepEqual(M.starters.map(s=>s.id),['blank','year-ahead','checklist','grocery','travel','home','project','trip','makeover','coven','gifts']);
  assert.equal(M.starters.find(s=>s.id==='blank').sections.length,0);
  assert.ok(M.starters.find(s=>s.id==='home').sections.every(s=>s.items.every(i=>typeof i!=='string'&&i.repeat)));
 });

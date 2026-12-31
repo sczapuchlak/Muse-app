@@ -4,17 +4,6 @@
 .muse-lists-search { flex: 1 1 240px; display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border: 1px solid var(--glass-border); border-radius: 999px; background: var(--surface-control); color: var(--text-muted); }
 .muse-lists-search input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--foreground); font: inherit; outline: none; }
 .muse-lists-new { gap: 6px; }
-.muse-lists-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: var(--space-3); }
-.muse-lists-card { position: relative; display: grid; gap: 6px; padding: 12px 12px 8px; border: 1px solid var(--glass-border); border-radius: 16px; background: var(--glass-background); box-shadow: var(--card-shadow); min-width: 0; }
-.muse-lists-card-open { all: unset; cursor: pointer; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; border-radius: 10px; }
-.muse-lists-card-open:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
-.muse-lists-card-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; font-size: 1.1rem; background: color-mix(in srgb, var(--list-accent, var(--accent-primary)) 16%, transparent); }
-.muse-lists-card-text { display: grid; gap: 2px; min-width: 0; }
-.muse-lists-card-text strong { font-size: .95rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.muse-lists-card-text small, .muse-lists-card-foot small { color: var(--text-muted); font-size: .72rem; }
-.muse-lists-ring { --pct: 0%; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: conic-gradient(var(--list-accent, var(--accent-primary)) var(--pct), color-mix(in srgb, var(--foreground) 12%, transparent) 0); }
-.muse-lists-ring b { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--glass-background); font-size: .6rem; font-variant-numeric: tabular-nums; }
-.muse-lists-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .muse-lists-mini { display: inline-grid; place-items: center; min-width: 28px; height: 28px; padding: 0 6px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--text-muted); cursor: pointer; font: inherit; }
 .muse-lists-mini:hover:not(:disabled) { background: var(--surface-hover); color: var(--foreground); }
 .muse-lists-mini[aria-pressed="true"] { color: var(--list-accent, var(--accent-primary)); }
@@ -39,8 +28,6 @@
 
 /* One list */
 .muse-list-back { justify-self: start; }
-.muse-list-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 10px; }
-.muse-list-titles { display: grid; gap: 2px; min-width: 0; }
 .muse-inline-text { all: unset; cursor: text; border-radius: 6px; overflow-wrap: anywhere; }
 .muse-inline-text:hover { background: var(--surface-subtle); }
 .muse-inline-text:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
@@ -48,17 +35,11 @@
 .muse-inline-input { min-width: 0; width: 100%; font: inherit; }
 .muse-list-title { font-family: var(--font-editorial, inherit); font-style: italic; font-size: clamp(1.4rem, 2.4vw, 1.9rem); line-height: 1.15; }
 .muse-list-desc { font-size: .85rem; color: var(--text-muted); }
-.muse-list-progress { height: 6px; border-radius: 999px; background: color-mix(in srgb, var(--foreground) 10%, transparent); overflow: hidden; }
-.muse-list-progress span { display: block; height: 100%; border-radius: inherit; background: var(--card-border-gradient, linear-gradient(90deg, var(--list-accent), var(--accent-secondary))); background: linear-gradient(90deg, var(--list-accent, var(--accent-primary)), var(--accent-secondary)); transition: width .3s ease; }
 .muse-list-section { display: grid; gap: 4px; padding: 10px 12px; border: 1px solid var(--glass-border); border-left: 3px solid var(--section-accent, var(--list-accent, var(--accent-primary))); border-radius: 14px; background: var(--glass-background); }
 .muse-list-section[data-over] { border-color: var(--selected-border); background: var(--selected-background); }
 .muse-list-section-head { display: flex; align-items: center; gap: 6px; min-height: 30px; }
 .muse-list-section-title { margin: 0; font-size: .78rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
 .muse-list-count { color: var(--text-muted); font-size: .72rem; font-variant-numeric: tabular-nums; margin-right: auto; }
-.muse-list-section-tools { display: inline-flex; gap: 2px; opacity: .65; }
-.muse-list-section:hover .muse-list-section-tools, .muse-list-section:focus-within .muse-list-section-tools { opacity: 1; }
-.muse-list-chevron { display: inline-block; transition: transform .15s; }
-.muse-list-chevron[data-open] { transform: rotate(90deg); }
 .muse-list-items { list-style: none; margin: 0; padding: 0; display: grid; }
 .muse-list-item { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 8px; padding: 3px 0; border-bottom: 1px dashed var(--divider); }
 .muse-list-item:last-child { border-bottom: 0; }
@@ -74,11 +55,10 @@
 .muse-list-chips small { padding: 1px 7px; border: 1px solid var(--glass-border); border-radius: 999px; color: var(--text-muted); font-size: .68rem; line-height: 1.5; }
 .muse-list-chips small[data-tone="due"] { border-color: var(--selected-border); color: var(--selected-text); }
 .muse-list-chips small[data-tone="warn"] { border-color: var(--urgency-ink, var(--ink-pink)); color: var(--urgency-ink, var(--ink-pink)); }
-.muse-list-quickadd, .muse-list-addsection { display: flex; align-items: center; gap: 8px; }
+.muse-list-quickadd { display: flex; align-items: center; gap: 8px; }
 .muse-list-quickadd span { width: 32px; text-align: center; color: var(--text-muted); }
-.muse-list-quickadd input, .muse-list-addsection input { flex: 1; min-width: 0; min-height: 34px; border: 0; border-bottom: 1px solid transparent; background: transparent; color: var(--foreground); font: inherit; font-size: .88rem; outline: none; }
-.muse-list-quickadd input:focus, .muse-list-addsection input:focus { border-bottom-color: var(--selected-border); }
-.muse-list-addsection input { padding: 8px 12px; border: 1px dashed var(--glass-border); border-radius: 12px; }
+.muse-list-quickadd input { flex: 1; min-width: 0; min-height: 34px; border: 0; border-bottom: 1px solid transparent; background: transparent; color: var(--foreground); font: inherit; font-size: .88rem; outline: none; }
+.muse-list-quickadd input:focus { border-bottom-color: var(--selected-border); }
 .muse-list-views { margin-top: -2px; }
 
 /* Table view (desktop); phones fall back to rows via the same data */
@@ -131,9 +111,7 @@
 @media (max-width: 760px) {
   .muse-list-week { grid-template-columns: minmax(0, 1fr); }
   .muse-list-day { min-height: 0; }
-  .muse-lists-grid { grid-template-columns: minmax(0, 1fr); }
 }
-@media (prefers-reduced-motion: reduce) { .muse-list-progress span, .muse-list-chevron { transition: none; } }
 
 /* Opt-in summaries elsewhere */
 .muse-lists-daily { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; margin-top: 6px; padding: 6px 10px; border: 1px dashed var(--glass-border); border-radius: 10px; color: var(--foreground); font-size: .8rem; text-decoration: none; }
@@ -147,7 +125,6 @@
 /* #12 follow-up: sections sit in columns instead of full-width rows — Auto fits as many as the width allows
    (each at least ~320px), or the list's chosen 1, 2 or 3 columns. Phones always stack. */
 .muse-list-viewbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); }
-.muse-list-columns button { min-width: 2.6em; }
 .muse-list-sections { display: grid; gap: var(--space-3); align-items: start; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
 .muse-list-sections[data-columns="1"] { grid-template-columns: minmax(0, 1fr); }
 .muse-list-sections[data-columns="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -157,9 +134,7 @@
 @container muse-content (max-width: 620px) { .muse-list-sections[data-columns] { grid-template-columns: minmax(0, 1fr); } }
 
 /* #12 follow-up: Group by / Sort by sit beside the columns picker and wrap neatly on phones. */
-.muse-list-arrange { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-left: auto; }
-.muse-list-arrange .muse-choice-trigger { min-height: 36px; font-size: .8rem; }
-@container muse-content (max-width: 620px) { .muse-list-viewbar { justify-content: flex-start; } .muse-list-arrange { margin-left: 0; } }
+@container muse-content (max-width: 620px) { .muse-list-viewbar { justify-content: flex-start; } }
 /* History's empty message spans the whole row (it was squeezed into the icon column). */
 .muse-list-history > .muse-list-history-empty { display: block; grid-column: 1 / -1; }
 /* Cards and sections let the theme's gradient ring run the full perimeter: list and section accents are drawn
@@ -167,104 +142,26 @@
 .muse-list-section { border-left-width: 1px; box-shadow: inset 3px 0 0 var(--section-accent, var(--list-accent, var(--accent-primary))); }
 
 /* ── Glow-up: lists as a collection. Taller editorial cards: cover art for the kind of list, title, what's next, progress. ── */
-.muse-lists .muse-lists-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 16px; align-items: stretch; }
-.muse-lists .muse-lists-card { display: flex; flex-direction: column; gap: 0; padding: 0; border-radius: 20px; overflow: hidden; transition: transform .22s cubic-bezier(.2,.8,.2,1), box-shadow .22s; }
-.muse-lists .muse-lists-card:hover { box-shadow: 0 16px 32px -18px color-mix(in srgb, var(--list-accent, var(--accent-primary)) 85%, transparent); transform: translateY(-3px); }
-.muse-lists .muse-lists-card-open { display: flex; flex-direction: column; align-items: stretch; gap: 10px; flex: 1 1 auto; border-radius: 20px 20px 0 0; }
-.muse-lists .muse-lists-card-open:focus-visible { outline-offset: -3px; }
-.muse-lists-cover { position: relative; display: block; height: 84px; color: var(--list-accent, var(--accent-primary)); background: linear-gradient(120deg, color-mix(in srgb, var(--list-accent, var(--accent-primary)) 26%, transparent), color-mix(in srgb, var(--accent-secondary) 12%, transparent) 70%, transparent); border-bottom: 1px solid var(--glass-border); overflow: hidden; }
-.muse-lists-cover > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.muse-lists .muse-lists-card-icon { position: absolute; left: 16px; bottom: -1px; translate: 0 35%; width: 52px; height: 52px; border-radius: 16px; font-size: 1.65rem; background: var(--glass-background); box-shadow: 0 0 0 1px color-mix(in srgb, var(--list-accent, var(--accent-primary)) 55%, transparent), 0 8px 18px -8px rgba(0,0,0,.5); }
-.muse-lists-cover { overflow: visible; }
-.muse-lists-cover > svg { border-radius: 20px 20px 0 0; }
-.muse-lists-pinned { position: absolute; left: 12px; top: 10px; display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; background: var(--glass-background); color: var(--foreground); font-size: .64rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-.muse-lists .muse-lists-card-text { gap: 3px; padding: 24px 16px 0; }
-.muse-lists-kind { color: var(--text-muted); font-size: .66rem; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
-.muse-lists .muse-lists-card-text strong { font-family: var(--font-editorial); font-weight: var(--type-title-weight); font-size: 1.22rem; line-height: 1.25; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-.muse-lists-desc { color: var(--text-muted); font-size: .82rem; line-height: 1.4; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-.muse-lists-next { display: grid; gap: 5px; padding: 0 16px; font-size: .86rem; line-height: 1.35; }
-.muse-lists-next > span { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; align-items: center; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.muse-lists-next i { width: 13px; height: 13px; border: 1.500px solid color-mix(in srgb, var(--list-accent, var(--accent-primary)) 70%, var(--glass-border)); border-radius: 4px; }
-.muse-lists-next small, .muse-lists-next[data-empty] { color: var(--text-muted); font-size: .76rem; }
-.muse-lists-next[data-empty] { font-style: italic; }
-.muse-lists-meta { display: grid; gap: 8px; margin-top: auto; padding: 4px 16px 12px; }
-.muse-lists-progress-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; }
-.muse-lists-progress-row .muse-list-progress { display: block; height: 6px; border-radius: 999px; background: color-mix(in srgb, var(--foreground) 12%, transparent); overflow: hidden; }
-.muse-lists-progress-row b { font: 700 .76rem var(--font-ui); font-variant-numeric: tabular-nums; color: var(--text-muted); }
-.muse-lists-chips { display: flex; flex-wrap: wrap; gap: 5px; }
-.muse-lists-chips:empty { display: none; }
-.muse-lists-chips > span { padding: 2px 8px; border-radius: 999px; background: var(--surface-control); color: var(--text-muted); font-size: .7rem; font-weight: 600; }
-.muse-lists-chips > span[data-tone=due] { background: color-mix(in srgb, var(--accent-pop, var(--accent-primary)) 22%, var(--surface-control)); color: var(--foreground); }
-.muse-lists .muse-lists-card-foot { padding: 6px 10px 8px 16px; border-top: 1px solid var(--glass-border); }
 .muse-lists .muse-lists-empty { padding: clamp(28px, 5vw, 48px) 16px; }
 .muse-lists-empty-art { display: flex; justify-content: center; }
 .muse-lists-empty-art .muse-mark { margin-inline: -5px; }
 .muse-lists-empty-art .muse-mark:nth-child(1) { rotate: -10deg; } .muse-lists-empty-art .muse-mark:nth-child(2) { translate: 0 -6px; z-index: 1; } .muse-lists-empty-art .muse-mark:nth-child(3) { rotate: 10deg; }
-@media (prefers-reduced-motion: reduce) { .muse-lists .muse-lists-card { transition: none; } .muse-lists .muse-lists-card:hover { transform: none; } }
 
 /* Lists, round 2 (#214 round 5, Nov 15: "Sticky board and lists still have old UIs"). The shared journal pattern: a
    hero (how much is ticked off, what's due, and a clipboard carrying your newest list's next items) above one archive
    panel holding search, sort, scopes and the grid. */
 .muse-lists{--journal-a:var(--chart-1);--journal-b:var(--chart-3);display:grid;gap:clamp(12px,1.6vw,18px)}
 .muse-lists-archive{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
-.muse-lists-hero-art{position:relative;display:grid;place-items:center;min-height:250px;max-width:320px;width:100%}
-.muse-lists-clipboard{position:relative;display:grid;align-content:start;gap:9px;width:min(100%,230px);min-height:230px;padding:34px 18px 18px;border-radius:14px;transform:rotate(3deg);
- background:linear-gradient(170deg,color-mix(in srgb,var(--journal-a) 14%,var(--glass-background)),var(--glass-background));border:1px solid color-mix(in srgb,var(--journal-a) 40%,var(--glass-border));
- box-shadow:inset 0 0 0 6px var(--glass-background),inset 0 0 0 7px color-mix(in srgb,var(--journal-a) 25%,transparent),0 26px 40px -26px rgba(0,0,0,.7),0 0 34px -18px var(--journal-a);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
-.muse-lists-hero:hover .muse-lists-clipboard{transform:rotate(1deg) translateY(-4px)}
-.muse-lists-clip{position:absolute;top:-12px;left:50%;width:70px;height:24px;margin-left:-35px;border-radius:8px 8px 12px 12px;background:linear-gradient(180deg,color-mix(in oklab,#d6a84c 80%,var(--foreground)),color-mix(in oklab,#a97b2a 80%,var(--foreground)));box-shadow:0 4px 8px rgba(0,0,0,.35)}
-.muse-lists-clip::after{content:"";position:absolute;top:5px;left:50%;width:18px;height:8px;margin-left:-9px;border-radius:5px;background:var(--glass-background)}
-.muse-lists-clipboard>small{color:var(--dl-kicker,var(--journal-a));font:700 .62rem/1.2 var(--font-ui);letter-spacing:.14em;text-transform:uppercase;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.muse-lists-clip-row{display:flex;align-items:center;gap:9px;min-width:0;font-family:var(--font-editorial);font-size:.95rem;line-height:1.25;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.muse-lists-clip-row>b{flex:0 0 auto;width:15px;height:15px;border:1.5px solid color-mix(in srgb,var(--journal-a) 70%,var(--foreground));border-radius:4px}
-.muse-lists-clip-row[data-done]{color:var(--text-muted);font-style:italic}
-.muse-lists-clip-row[data-done]>b{background:var(--journal-a);border-color:var(--journal-a);-webkit-mask:none;position:relative}
-.muse-lists-clip-row[data-done]>b::after{content:"";position:absolute;inset:-7px;background:color-mix(in srgb,var(--journal-a) 50%,#fff);-webkit-mask:var(--sky-star) 100% 0/9px no-repeat;mask:var(--sky-star) 100% 0/9px no-repeat}
-@container muse-content (max-width:640px){.muse-lists-hero-art{display:grid;order:-1;min-height:190px;margin:0 auto}.muse-lists-clipboard{min-height:170px;width:200px}}
-@media (prefers-reduced-motion:reduce){.muse-lists-clipboard{transition:none}}
 /* Three across, then two, then one; an invite card ("New list") finishes a short row (no orphan cards). */
-.muse-lists .muse-lists-archive .muse-lists-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-.muse-lists-grid>.muse-journal-invite{min-height:100%}
-@container muse-content (max-width:1000px){.muse-lists .muse-lists-archive .muse-lists-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@container muse-content (max-width:640px){.muse-lists .muse-lists-archive .muse-lists-grid{grid-template-columns:minmax(0,1fr)}}
-.muse-lists-clip-row[data-done]>b::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:700 11px/1 var(--font-ui);background:none;-webkit-mask:none;mask:none}
-.muse-lists-invite-slot{display:grid;grid-column:span var(--ghost-3,1)}
-.muse-lists-invite-slot>.muse-journal-invite{grid-column:auto}
-@container muse-content (max-width:1000px){.muse-lists-invite-slot{grid-column:span var(--ghost-2,1)}}
-@container muse-content (max-width:640px){.muse-lists-invite-slot{display:none}}
 /* One list, round 2: the header becomes a hero band in the list's accent (big icon tile, editorial title, a progress
    ring with a twinkle), with the bar along its foot. */
-.muse-list-hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px 24px;padding:clamp(18px,3vw,30px);border:1px solid color-mix(in srgb,var(--list-accent,var(--chart-1)) 34%,var(--glass-border));border-radius:var(--card-radius,22px);
- background:radial-gradient(60% 120% at 100% 0%,color-mix(in srgb,var(--list-accent,var(--chart-1)) 20%,transparent),transparent 62%),radial-gradient(40% 90% at 0% 100%,color-mix(in srgb,var(--accent-secondary) 10%,transparent),transparent 65%),var(--glass-background);box-shadow:var(--card-shadow)}
-.muse-list-hero>.muse-list-head{grid-column:1;align-items:center;gap:16px}
-.muse-list-hero>.muse-list-progress{grid-column:1/-1;grid-row:2}
-.muse-list-hero .muse-list-title{font-family:var(--font-editorial);font-style:italic;font-weight:var(--type-display-weight);font-size:clamp(2rem,4vw,2.9rem)!important;line-height:1.05}
-.muse-list-hero .muse-list-head>:first-child{font-size:2rem;min-width:64px;min-height:64px;border-radius:18px;background:color-mix(in srgb,var(--list-accent,var(--chart-1)) 18%,var(--surface-subtle));box-shadow:0 0 0 1px color-mix(in srgb,var(--list-accent,var(--chart-1)) 40%,transparent),0 10px 24px -14px var(--list-accent,var(--chart-1))}
 /* Compact hero (Nov 15): the clipboard becomes a miniature with two rows. */
-.muse-lists-hero[data-compact] .muse-lists-hero-art{min-height:0;height:74px;margin:0;place-items:center end}
-.muse-lists-hero[data-compact] .muse-lists-clipboard{width:150px;min-height:0;height:66px;gap:3px;padding:13px 10px 6px;border-radius:9px;overflow:hidden;transform:rotate(2deg);box-shadow:inset 0 0 0 3px var(--glass-background),inset 0 0 0 4px color-mix(in srgb,var(--journal-a) 25%,transparent),0 14px 22px -16px rgba(0,0,0,.7),0 0 20px -12px var(--journal-a)}
-.muse-lists-hero[data-compact] .muse-lists-clip{top:-7px;width:40px;height:13px;margin-left:-20px;border-radius:5px 5px 7px 7px}
-.muse-lists-hero[data-compact] .muse-lists-clip::after{top:3px;width:10px;height:4px;margin-left:-5px}
-.muse-lists-hero[data-compact] .muse-lists-clipboard>small{font-size:.48rem}
-.muse-lists-hero[data-compact] .muse-lists-clip-row{gap:5px;font-size:.66rem}
-.muse-lists-hero[data-compact] .muse-lists-clip-row>b{width:9px;height:9px;border-radius:2px;border-width:1px}
-.muse-lists-hero[data-compact] .muse-lists-clip-row:nth-of-type(n+3):not([data-done]){display:none}
-.muse-lists-hero[data-compact] .muse-lists-clip-row[data-done]>b::after{font-size:7px}
-@container muse-content (max-width:640px){.muse-lists-hero[data-compact] .muse-lists-hero-art{min-height:0;height:64px;margin:0}.muse-lists-hero[data-compact] .muse-lists-clipboard{width:106px;height:58px}}
 
 /* ---- List page glow-up (Nov 25) --------------------------------------------------------------------------------
    Hero: the icon fills its tile (clearing it is a small corner badge), a drawn notepad in the list's colour on the
    right that ticks off as the list does, the progress ring tucked onto it, settings in the corner. Sections: drag
    handle, optional icon and one-line description, a count pill, and one ⋯ menu instead of arrows and a bin on every card. */
 /* Compact band: the hero is about half the old height; the icon fills a 60px tile and the title is a size down. */
-.muse-list-hero{grid-template-columns:minmax(0,1fr) minmax(200px,46%);gap:10px 20px;min-height:0;padding:14px 22px 14px 16px;overflow:hidden}
-.muse-list-hero .muse-list-title{font-size:clamp(1.55rem,2.6vw,2.05rem)!important}
-.muse-list-hero>.muse-list-head{grid-template-columns:auto minmax(0,1fr);gap:14px}
-.muse-list-hero .muse-list-titles{gap:1px}
-.muse-list-hero .muse-list-desc{font-size:.9rem}
-.muse-list-hero .muse-list-head>.muse-lists-icon{position:absolute;top:10px;right:10px;z-index:3;min-height:32px;min-width:32px;width:32px;height:32px;padding:0}
-.muse-list-hero .muse-list-head>.muse-list-icon{min-width:0;min-height:0;border-radius:0;background:none;box-shadow:none;font-size:inherit}
-.muse-list-hero>.muse-list-progress{margin-top:2px;height:4px}
 .muse-list-icon{position:relative;flex:none}
 .muse-list-icon .muse-emoji-button-group{position:relative;display:block}
 .muse-list-icon .muse-emoji-trigger{width:62px;height:62px;padding:0;border-radius:19px;font-size:2.1rem;line-height:1;
@@ -277,22 +174,8 @@
  border:1px solid var(--glass-border);background:var(--floating-background,var(--glass-background));box-shadow:0 3px 10px rgba(0,0,0,.18);color:var(--text-muted);font-size:.85rem;line-height:1;opacity:0;transition:opacity .15s ease}
 .muse-list-icon:is(:hover,:focus-within) .muse-emoji-clear{opacity:1}
 @media (hover:none){.muse-list-icon .muse-emoji-clear{opacity:1}}
-.muse-list-meta{margin-top:2px}
 /* The list's constellation: one star per section, lit when the section is done, half lit while under way. */
-.muse-list-artwrap{position:relative;grid-column:2;grid-row:1;align-self:stretch;display:grid;align-items:center;min-width:0;margin:-6px 30px -6px 0;
- background:radial-gradient(60% 80% at 55% 50%,color-mix(in srgb,var(--list-accent,var(--chart-1)) 16%,transparent),transparent 72%)}
-.muse-list-art{display:block;width:100%;height:auto;max-height:110px;overflow:visible}
-.muse-list-art-dust{fill:color-mix(in srgb,var(--list-accent,var(--chart-1)) 45%,var(--foreground))}
-.muse-list-art-thread{stroke:color-mix(in srgb,var(--list-accent,var(--chart-1)) 40%,transparent);stroke-width:1;stroke-dasharray:2 3}
-.muse-list-art-thread[data-lit]{stroke:var(--list-accent,var(--chart-1));stroke-dasharray:none;stroke-width:1.3}
-.muse-list-art-star path{fill:none;stroke:color-mix(in srgb,var(--list-accent,var(--chart-1)) 60%,var(--foreground));stroke-width:1.5;stroke-linejoin:round;fill:color-mix(in srgb,var(--glass-background) 70%,transparent)}
-.muse-list-art-star[data-state="half"] path{fill:color-mix(in srgb,var(--list-accent,var(--chart-1)) 45%,transparent);stroke:var(--list-accent,var(--chart-1))}
-.muse-list-art-star[data-state="lit"] path{fill:var(--list-accent,var(--chart-1));stroke:color-mix(in srgb,var(--list-accent,var(--chart-1)) 70%,#fff);filter:drop-shadow(0 0 4px var(--list-accent,var(--chart-1)))}
-.muse-list-art-glow-in{stop-color:var(--list-accent,var(--chart-1));stop-opacity:.55}
-.muse-list-art-glow-out{stop-color:var(--list-accent,var(--chart-1));stop-opacity:0}
 @media (prefers-reduced-motion:no-preference){:root:not([data-magic="quiet"]){
- & .muse-list-art-star[data-state="lit"] .muse-list-art-halo{animation:muse-list-glow 9s ease-in-out infinite;animation-delay:inherit;transform-box:fill-box;transform-origin:center}
- & .muse-list-art-dust{animation:muse-list-sparkle 12s linear infinite;transform-box:fill-box;transform-origin:center}
 }}
 @container muse-content (max-width:640px){
  .muse-list-icon .muse-emoji-trigger{width:52px;height:52px;border-radius:16px;font-size:1.8rem}
@@ -324,20 +207,7 @@
 .muse-list-section-swatches>button[aria-pressed="true"]{border-color:var(--background);box-shadow:0 0 0 2px var(--selected-border)}
 .muse-list-icon-up,.muse-list-icon-down{display:inline-grid;place-items:center}
 .muse-list-icon-up svg{transform:rotate(-90deg)}.muse-list-icon-down svg{transform:rotate(90deg)}
-
-.muse-list-addsection input{min-height:52px;padding:14px 18px 14px 44px;border:1.5px dashed color-mix(in srgb,var(--list-accent,var(--accent-primary)) 45%,var(--glass-border));border-radius:18px;
- background:color-mix(in srgb,var(--glass-background) 60%,transparent);font-size:.92rem}
-.muse-list-addsection{position:relative}
-.muse-list-addsection::before{content:"+";position:absolute;left:18px;top:50%;transform:translateY(-52%);font-size:1.2rem;font-weight:600;color:var(--list-accent,var(--accent-primary));pointer-events:none}
-.muse-list-addsection input::placeholder{color:var(--text-muted)}
-.muse-list-addsection input:focus{border-style:solid;border-color:var(--selected-border)}
 .muse-list-section-menu .popover-choice>span{display:inline-flex;align-items:center;gap:10px}
-@container muse-content (max-width:640px){
- .muse-list-hero{grid-template-columns:minmax(0,1fr)}
- .muse-list-hero .muse-list-artwrap{display:none}
- .muse-list-hero .muse-list-titles{padding-right:44px}
- .muse-list-hero .muse-list-title{font-size:clamp(1.7rem,7.5vw,2.2rem)!important}
-}
 .muse-list-collapsed-note{flex:none;font-size:.7rem;color:var(--text-muted);font-style:italic}
 
 /* Space header sky (Nov 26, third pass): dots rest and sparkle briefly every 12s, each at its own moment (a slow
