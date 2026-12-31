@@ -12,7 +12,7 @@ export const allDestinations: NavItem[] = [
   { id: "journal", label: "Journal", href: "/journal", icon: "journal", group: "Everyday", description: "A place to think out loud: conversations that remember, and an archive you can search." },
   { id: "nourish", label: "Wellness", href: "/nourish", icon: "heart-pulse", group: "Everyday", description: "Take care of yourself. You've got places to be." },
   { id: "insights", label: "Insights", href: "/insights", icon: "chart", group: "Everyday", description: "A place to explore your patterns over time." },
-  { id: "envision", label: "Envision", href: "/envision", icon: "envision", group: "Life", description: "The life you're imagining, and how you're growing into it: aspirations, Visions, your bucket list, intentions and reflections." },
+  { id: "envision", label: "Life Atlas", href: "/envision", icon: "envision", group: "Life", description: "The life you're imagining, and how you're growing into it: aspirations, Visions, your bucket list, intentions and reflections." },
   { id: "money", label: "Money", href: "/money", icon: "money", group: "Life", description: "A calmer view of your everyday finances." },
   { id: "spaces", label: "Spaces", href: "/spaces", icon: "layers", group: "Life", description: "Folders, spaces and pages for everything you’re planning: trips, rooms, gatherings, projects." },
   { id: "notes", label: "Sticky Notes", href: "/notes", icon: "notes", group: "Life", description: "Quick thoughts, lists and reminders, on colourful notes." },

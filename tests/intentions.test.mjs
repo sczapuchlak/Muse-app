@@ -101,8 +101,8 @@ test('#117 Intentions stay independent: no writes to other modules, Daily Edit i
 test('#117 Envision tabs and Reflections ↔ Intentions pairing',()=>{
  const envision=read('components/envision/Envision.tsx'),reflections=read('components/planner/reflections/Reflections.tsx'),ui=read('components/planner/intentions/Intentions.tsx');
  assert.match(envision,/view === "intentions" \? <Intentions /);
- assert.match(ui,/\/envision\?view=reflections&period=\$\{range\.period\}&date=\$\{range\.start\}/);
- assert.match(reflections,/\/envision\?view=intentions&period=\$\{period\}&date=\$\{start\}/);
+ assert.match(ui,/growthHref\("reflections", range\.period, range\.start/);
+ assert.match(reflections,/growthHref\("intentions", period, start/);
  assert.match(reflections,/hasIntentions\(/,'Reflections only reads whether intentions exist');
- assert.match(ui,/Reflections are kept by week, month and year/,'quarters say why there is no matching reflection');
+ assert.doesNotMatch(ui,/Reflections are kept by week, month and year/,'quarters have a Reflection too');
 });

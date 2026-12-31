@@ -16,3 +16,6 @@
 /* Standard module identity is two lines; editorial Daily Edit retains its own rhythm. */
 .muse-module-header { min-height:0; }
 .muse-module-header .muse-mantra { margin:var(--header-copy-gap) 0 0; max-width:58ch; color:var(--text-muted); font-family:var(--font-ui); font-size:var(--header-mantra-size); font-weight:500; line-height:1.5; letter-spacing:.11em; text-transform:uppercase; }
+.muse-header-back { display:grid; place-items:center; flex:none; width:40px; height:44px; margin:0 -12px 0 -10px; border-radius:12px; color:var(--foreground); }
+.muse-header-back svg { transform:rotate(90deg); }
+.muse-header-back:focus-visible { outline:2px solid var(--focus-ring,var(--accent-primary)); outline-offset:-2px; }

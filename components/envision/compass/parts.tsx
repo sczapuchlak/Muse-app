@@ -77,7 +77,7 @@ export function TagInput({ tags, onChange }: { tags: string[]; onChange: (t: str
 
 /** Pick none, one or several of the person's Life Areas. Optional, and never a score. */
 export function AreaPicker({ areas, value, onChange, legend = true }: { areas: LifeAreaLite[]; value: string[]; onChange: (ids: string[]) => void; legend?: boolean }) {
-  if (!areas.length) return <p className="muse-compass-quiet">Life Areas come from your <a href="/envision">Life Atlas</a>. Once you have some, you can connect discoveries to them here.</p>;
+  if (!areas.length) return <p className="muse-compass-quiet">Life Areas come from your <a href="/envision?view=aspirations">Level 10 Life</a>. Once you have some, you can connect discoveries to them here.</p>;
   return <fieldset className="muse-compass-areas"><legend className={legend ? undefined : "sr-only"}>Life Atlas areas <small className="small-label">· optional</small></legend>
     <div className="muse-chip-row" data-scroll>{areas.map((a) => <button key={a.id} type="button" aria-pressed={value.includes(a.id)} onClick={() => onChange(value.includes(a.id) ? value.filter((x) => x !== a.id) : [...value, a.id])}>
       <span className="muse-compass-area-dot" style={{ background: a.color }} aria-hidden="true" />{a.label}</button>)}</div>

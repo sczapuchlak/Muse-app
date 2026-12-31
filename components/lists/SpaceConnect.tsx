@@ -57,7 +57,7 @@ function AtlasLink({ year }: { year: number }) {
     {plan?.theme && <p className="muse-connect-theme">{plan.theme}</p>}
     {!ready ? <p className="muse-space-widget-empty" role="status">Opening your Life Atlas…</p> : mine.length ? <>
       <p className="small-label">{mine.length} {mine.length === 1 ? "aspiration" : "aspirations"}{done ? ` · ${done} achieved` : ""}</p>
-      <ul>{top.map((a) => <li key={a.id}><Link href={`/envision?open=${a.id}`}><MuseIcon name={a.status === "completed" ? "check" : "compass"} size={13} /><span>{a.title}</span></Link></li>)}</ul></>
+      <ul>{top.map((a) => <li key={a.id}><Link href={`/envision?view=aspirations&open=${a.id}`}><MuseIcon name={a.status === "completed" ? "check" : "compass"} size={13} /><span>{a.title}</span></Link></li>)}</ul></>
       : <p className="muse-space-widget-empty">Nothing is set for {year} yet. What you add there shows here.</p>}
     <Link className="muse-button" href={atlasHref(year)}>Open {year} in Life Atlas<MuseIcon name="arrow" size={14} /></Link>
   </div>;

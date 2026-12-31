@@ -3,7 +3,7 @@ import type {createMuseBrowserClient} from '@/lib/supabase/client';
 import type {Json} from '@/lib/database.types';
 import {weekHome} from './level10';
 import {reviewWithNote,weeksOf,type WeeklyNote} from './weekly-notes';
-import {defaultLifeAreas,parseModules,type LifeArea,type LifeRating,type ReflectionModule,type ReflectionPeriod} from './model';
+import {defaultLifeAreas,parseModules,type LifeArea,type LifeRating,type RatingPeriod,type ReflectionModule,type ReflectionPeriod} from './model';
 
 type Client=ReturnType<typeof createMuseBrowserClient>;
 export type Review={id:string;period:ReflectionPeriod;start:string;end:string;layout:string;modules:ReflectionModule[];status:'draft'|'complete';title:string;revision:number;updatedAt?:string};
@@ -19,6 +19,11 @@ export async function readReview(client:Client,period:ReflectionPeriod,start:str
 export async function reviewedStarts(client:Client,period:ReflectionPeriod,from:string,to:string):Promise<{start:string;status:string}[]>{
  const {data,error}=await client.from('reflection_reviews').select('period_start,status').eq('period',period).gte('period_start',from).lte('period_start',to);
  if(error)throw error;return data.map(r=>({start:r.period_start,status:r.status}));
+}
+/** Saved reviews that start in a span of days (or every one), newest first. Row access is the owner's alone. */
+export async function readReviews(client:Client,span?:{from:string;to:string}):Promise<Review[]>{
+ let q=client.from('reflection_reviews').select(reviewColumns);if(span)q=q.gte('period_start',span.from).lte('period_start',span.to);
+ const {data,error}=await q.order('period_start',{ascending:false}).limit(500);if(error)throw error;return (data as ReviewRow[]).map(fromRow);
 }
 export async function saveReview(client:Client,r:Review):Promise<Review>{
  const row={period:r.period,period_start:r.start,period_end:r.end,layout:r.layout,modules:parseModules(r.modules) as unknown as NonNullable<Json>,status:r.status,title:r.title.slice(0,120)};
@@ -62,12 +67,12 @@ export async function saveLifeArea(client:Client,a:LifeArea):Promise<LifeArea>{
  if(res.error)throw res.error;if(!res.data)throw Error('This area changed on another device. Reload to see it.');
  return areaFrom(res.data as AreaRow);
 }
-export async function readRatings(client:Client,period:ReflectionPeriod,start:string):Promise<LifeRating[]>{
+export async function readRatings(client:Client,period:RatingPeriod,start:string):Promise<LifeRating[]>{
  const {data,error}=await client.from('life_ratings').select('id,area_id,rating,note,revision').eq('period',period).eq('period_start',start);
  if(error)throw error;return data.map(r=>({id:r.id,areaId:r.area_id,rating:r.rating,note:r.note,revision:r.revision}));
 }
 /** One rating per area and period, saved on its own (independent of the review document). */
-export async function saveRating(client:Client,period:ReflectionPeriod,start:string,end:string,r:LifeRating):Promise<LifeRating>{
+export async function saveRating(client:Client,period:RatingPeriod,start:string,end:string,r:LifeRating):Promise<LifeRating>{
  const rating=Math.max(1,Math.min(10,Math.round(r.rating))),note=r.note.slice(0,500);
  const res=r.revision===0
   ?await client.from('life_ratings').insert({area_id:r.areaId,period,period_start:start,period_end:end,rating,note}).select('id,area_id,rating,note,revision').single()
@@ -83,7 +88,7 @@ export async function readFirstRatingYear(client:Client):Promise<number|null>{
  const {data,error}=await client.from('life_ratings').select('period,period_start').order('period_start').limit(1);
  if(error)throw error;const r=data[0];return r?Number((r.period==='week'?weekHome(r.period_start):r.period_start).slice(0,4)):null;
 }
-export async function readRatingsForYear(client:Client,year:number):Promise<{areaId:string;period:ReflectionPeriod;start:string;rating:number;note:string}[]>{
+export async function readRatingsForYear(client:Client,year:number):Promise<{areaId:string;period:RatingPeriod;start:string;rating:number;note:string}[]>{
  const {data,error}=await client.from('life_ratings').select('area_id,period,period_start,rating,note').gte('period_start',`${year-1}-12-28`).lte('period_start',`${year}-12-31`).order('period_start').limit(1000);
- if(error)throw error;return data.map(r=>({areaId:r.area_id,period:r.period as ReflectionPeriod,start:r.period_start,rating:r.rating,note:r.note}));
+ if(error)throw error;return data.map(r=>({areaId:r.area_id,period:r.period as RatingPeriod,start:r.period_start,rating:r.rating,note:r.note}));
 }

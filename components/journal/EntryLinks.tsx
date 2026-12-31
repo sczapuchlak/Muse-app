@@ -10,7 +10,7 @@ type Option = { id: string; label: string };
 const kinds: { kind: LinkKind; title: string; href: (id: string) => string }[] = [
   { kind: "chapter", title: "Chapters", href: (id) => `/envision?view=inner-compass&realm=chapters&chapter=${id}` },
   { kind: "experience", title: "Experiences", href: (id) => `/envision?view=inner-compass&realm=experiences&experience=${id}` },
-  { kind: "area", title: "Life Atlas areas", href: (id) => `/envision#atlas-area-${id}` },
+  { kind: "area", title: "Life Atlas areas", href: (id) => `/envision?view=aspirations#atlas-area-${id}` },
 ];
 
 /**

@@ -93,7 +93,7 @@ function AgendaBody({ date, today, onDate, onOpen, workspaceId, prefs, update, s
   function openSource(source: FutureSource, anchor: HTMLElement) {
     if (source.kind === "task") { const task = state.tasks.find((t) => t.id === source.id); if (task) { setEditor(null); onOpen(task, anchor); } return; }
     if (source.kind === "event") { const ev = eventsShown.find((e) => e.id === source.id || e.id.split("::")[0] === source.id) ?? state.events.find((e) => e.id === source.id); if (ev) setEditor({ kind: "event", date: ev.date, event: ev }); return; }
-    if (source.kind === "aspiration" || source.kind === "milestone") { router.push(`/envision?open=${encodeURIComponent(source.id.split(":")[0])}`); return; }
+    if (source.kind === "aspiration" || source.kind === "milestone") { router.push(`/envision?view=aspirations&open=${encodeURIComponent(source.id.split(":")[0])}`); return; }
     router.push("/envision?view=bucket");
   }
   const open = (day: string, v: AgendaView) => { onDate(day); update({ view: v }); setSelected(null); };
