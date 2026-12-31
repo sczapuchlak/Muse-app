@@ -17,7 +17,7 @@ await withSpaceQa(async({client,check,wait,evaluate,until,viewport,shoot,go,ins,
  const bar='!!document.querySelector(".muse-canvas-bar [aria-current=page]")',sheet='!!document.querySelector(".muse-canvas")';
  const pages=[['books','/collections','!!document.querySelector(".muse-dv4,.muse-dv3-goal")'],['library','/collections?tab=library','!!document.querySelector(".muse-collections-overview")'],['plan','/collections/plans',bar],['atlas','/collections/reading-atlas',bar],
   ['life','/envision','!!document.querySelector(".muse-lifeyear-card")'],['level10','/envision?view=aspirations',bar],['visions','/envision?view=vision-boards',bar],['bucket','/envision?view=bucket',bar],['reflections','/envision?view=reflections',sheet],
-  ['spaces','/spaces','!!document.querySelector(".muse-spacelib-tile")'],['coven',`/spaces?list=${coven}`,'!!document.querySelector(".muse-space-main")'],
+  ['notes','/notes',sheet],['spaces','/spaces','!!document.querySelector(".muse-spacelib-tile")'],['coven',`/spaces?list=${coven}`,'!!document.querySelector(".muse-space-main")'],
   ['planner','/planner','!!document.querySelector("main .muse-planner,main [class*=planner]")'],['journal','/journal',bar],['entries','/journal?view=entries',bar],['mood','/nourish?view=mood',bar],['goals','/nourish?view=goals',bar],['meals','/nourish?view=plan',bar],['grocery','/nourish?view=grocery',bar],
   ['money','/money',bar],['spending','/money?view=spending',bar],['cards','/money?view=cards',bar],['rituals','/rituals',bar],['routines','/rituals?view=routines',bar],['insights','/insights',sheet],['tarot','/whimsy/tarot',bar],['dreams','/whimsy/dreamscapes',bar],['astrology','/whimsy/observatory',bar]].filter(([n])=>!only||only.includes(n));
  const bad=[];

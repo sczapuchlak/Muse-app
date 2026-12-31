@@ -1094,7 +1094,7 @@
  /* The composer waits at the container's foot, however little is written yet. */
  .muse-canvas:has(>.mj-workspace){display:flex;flex-direction:column}
  .muse-canvas>.mj-workspace:not(#\#){flex:1 0 auto;min-height:0}
- .muse-canvas>.mj-workspace .mj-live-compose:not(#\#){margin:0 calc(var(--canvas-pad)*-1 + 2px) calc(var(--canvas-pad)*-1 + 2px);padding:8px calc(var(--canvas-pad) - 2px);border-top-color:var(--canvas-line);border-radius:0 0 calc(var(--canvas-radius) - 2px) calc(var(--canvas-radius) - 2px);background:var(--canvas-solid)}
+ .muse-canvas>.mj-workspace .mj-live-compose:not(#\#){margin:0 calc(var(--canvas-pad)*-1 + 2px) calc(var(--canvas-pad)*-1 + 2px);padding:8px calc(var(--canvas-pad) - 2px);border-top-color:var(--canvas-line);border-radius:0 0 calc(var(--canvas-radius) - 2px) calc(var(--canvas-radius) - 2px);background:var(--canvas-ground)}
 }
 /* A phone: every tab shows beside the journal's controls (icons alone, no arrows), and Preferences sits by the title. */
 @media (max-width:640px){

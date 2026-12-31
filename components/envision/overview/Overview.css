@@ -1,5 +1,5 @@
 /* Life Atlas → Overview and Your Story. Four compact cards; the year card keeps its moonlit night in every theme. */
-.muse-lifeyear-overview,.muse-story{--g-edge:linear-gradient(115deg,var(--accent-pop,var(--accent-primary)),var(--accent-primary) 48%,var(--accent-secondary));--g-card:var(--canvas-card,var(--glass-background));--g-line:var(--canvas-line,var(--glass-border));--g-inset:color-mix(in srgb,var(--foreground) 3.5%,transparent)}
+.muse-lifeyear-overview,.muse-story{--g-edge:linear-gradient(115deg,var(--accent-pop,var(--accent-primary)),var(--accent-primary) 48%,var(--accent-secondary));--g-card:var(--canvas-card,var(--glass-background));--g-line:var(--canvas-line,var(--glass-border));--g-inset:var(--surface-subtle)}
 .muse-lifeyear-overview{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;min-width:0}
 .muse-lifeyear-quiet,.muse-lifeyear-alert{margin:0;color:var(--text-muted);font-size:.92rem;line-height:1.5}
 .muse-lifeyear-alert{color:var(--foreground)}
@@ -104,8 +104,9 @@
 @media(max-width:600px){.muse-lifeyear-hero-top h2{gap:6px;font-size:clamp(1.35rem,6.6vw,1.75rem);white-space:nowrap}.muse-lifeyear-hero-top h2 svg{width:14px;height:14px}.muse-lifeyear-hero-top .muse-choice-trigger{min-height:44px;padding:0 10px;font-size:.88rem}.muse-lifeyear-hero-art{right:-4%}}
 
 /* Light themes (Dec 30, her ask): the same banner in daylight, for every light theme there is or will be. The moon and its clouds
-   come up in rainbow pastels on a morning sky; type and tiles turn dark on light. A theme says it's light with --color-scheme. */
-@container style(--color-scheme:light){
+   come up in rainbow pastels on a morning sky; type and tiles turn dark on light. The light themes are named, not asked with a style query: Firefox and older
+   Safari ignore those, and showed the night one (tests/light-themes.test.mjs keeps the list complete). */
+:root:is([data-theme="iridescent"],[data-theme="solstice"],[data-theme="issya-bday"],[data-theme="bubblegum-baby"],[data-theme="nightbloom"],[data-theme="all-american-girl"]){
  .muse-lifeyear-hero{background:radial-gradient(60% 120% at 74% 20%,rgb(255 255 255/.85),transparent 70%) padding-box,linear-gradient(100deg,#ffdcec,#ffe6cf 27%,#fff6c9 43%,#d9f6dd 58%,#cdecff 76%,#e4d8ff) padding-box,var(--g-edge) border-box;color:#2a1838}
  .muse-lifeyear-hero-art{background-image:url(/life-atlas/overview-day.webp)}
  .muse-lifeyear-hero h2{width:fit-content;color:#8d1e6d;text-shadow:0 1px 14px rgb(255 255 255/.75)}
