@@ -66,8 +66,8 @@ export function BlockEditor({block,onClose}:{block:ListBlock;onClose:()=>void}){
  * (mark, editorial title, two-line description, the first sections as a peek) with the selected ring and check; your
  * own templates after the starters. The name is optional: a blank one takes the starter's title.
  */
-export function NewSpace({today,onClose,onCreated}:{today:string;onClose:()=>void;onCreated:(id:string)=>void}){
- const s=useSpaces(),{theme}=useTheme(),ink=useInk(),c=theme.c,[title,setTitle]=useState(''),[pick,setPick]=useState('starter:checklist'),[year,setYear]=useState(String(suggestedYear(today))),[choice,setChoice]=useState<BoardChoice>({kind:'later'}),[busy,setBusy]=useState(false),[error,setError]=useState('');
+export function NewSpace({today,initial,onClose,onCreated}:{today:string;/** From a link: which starter, and for which year. */initial?:{starter:string;year?:string};onClose:()=>void;onCreated:(id:string)=>void}){
+ const s=useSpaces(),{theme}=useTheme(),ink=useInk(),c=theme.c,[title,setTitle]=useState(''),[pick,setPick]=useState(`starter:${starters.some(x=>x.id===initial?.starter)?initial!.starter:'checklist'}`),[year,setYear]=useState(/^\d{4}$/.test(initial?.year??'')?initial!.year!:String(suggestedYear(today))),[choice,setChoice]=useState<BoardChoice>({kind:'later'}),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const mine=s.lists.filter(l=>l.isTemplate&&!l.archivedAt),win=useWindowDimensions();
  const submit=async()=>{if(busy)return;setBusy(true);setError('');try{const [kind,id]=pick.split(':');const src=mine.find(t=>t.id===id);let board:{id:string;name:string}|null=null;
   if(asks&&badYear){setError('Choose a year first.');return;}

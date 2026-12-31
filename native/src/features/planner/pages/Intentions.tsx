@@ -1,5 +1,5 @@
 import { isHidden } from '@/lib/module-visibility';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, View, useWindowDimensions } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Svg, { Defs, LinearGradient as SvgLG, Stop, Text as SvgText } from 'react-native-svg';
@@ -7,11 +7,11 @@ import { createTask } from '@/lib/planner';
 import { projectEvents } from '@/lib/planner-occurrences';
 import { rhythmLabel } from '@/lib/rituals';
 import { shiftDate, weekDates } from '@/lib/dates';
-import { intentionName, intentionPeriods, intentionRange, intentionTense, intentionTitle, isIntentionPeriod, shiftIntention, type IntentionPeriod, type IntentionRange } from '@/lib/intentions/periods';
-import { canAddItem, chosenIds, kindOf, listPrompts, MAX_SECTIONS, moveSection, newSection, pageHasContent, promptSection, refStatus, removeSection, sectionKinds, seedSections, templates, writingPrompts,
-  type IntentionSection, type LinkItem, type Ref, type SectionContent, type SectionKindKey, type SectionType } from '@/lib/intentions/model';
-import { deleteIntentions, missingTable, readIntentions, saveIntentions, type IntentionPage } from '@/lib/intentions/persistence';
-import { readReview } from '@/lib/reflections/persistence';
+import { intentionName, intentionTense, intentionTitle, type IntentionPeriod, type IntentionRange } from '@/lib/intentions/periods';
+import { aspirationHref, growthHref } from '@/lib/envision';
+import { canAddItem, chosenIds, featuredIntentionLayouts, intentionDetail, intentionHeadline, intentionLayouts, kindOf, listPrompts, MAX_SECTIONS, moveSection, newSection, pageHasContent, promptSection, refStatus, removeSection, sectionKinds, seedIntentionLayout, switchIntentionLayout, writingPrompts,
+  type IntentionLayoutId, type IntentionSection, type LinkItem, type Ref, type SectionContent, type SectionKindKey, type SectionType } from '@/lib/intentions/model';
+import { missingTable, type IntentionPage } from '@/lib/intentions/persistence';
 import { categoryInfo, choiceLabel, type Category } from '@/lib/inner-compass/categories';
 import { periodLabel } from '@/lib/vision-boards/model';
 import { Text } from '@native/components/Text';
@@ -30,129 +30,92 @@ import { useVisionBoards } from '@native/features/envision/vision/store';
 import { CardPreview } from '@native/features/envision/vision/VisionBoards';
 import { useCompass } from '@native/features/envision/compass/store';
 import { PickerChip, go } from '@native/features/envision/compass/stories/parts';
-import { AddItem, AddTrigger, Confirm, EmptyPage, IconBtn, Kicker, Library, Line, PagePanel, PageToolbar, Pill, Quiet, Writing, sectionPalette, useRGrad } from './kit';
+import { AddItem, AddTrigger, Confirm, EmptyPage, IconBtn, Library, Line, Pill, Quiet, Writing, sectionPalette, useRGrad } from './kit';
+import { BarButton, EntryBar, GrowthHero, GrowthHistory, LayoutList, LayoutTiles, PairLink, PeriodNav, useLayoutChoice, usePeriod, type HistoryRow, type PeriodPageProps } from './growth';
+import { intentionStore, reviewStore } from './records';
 import { PromptLibrary } from './PromptLibrary';
-import { previewIntentions } from './preview-data';
 
 const uid = () => (globalThis.crypto?.randomUUID?.() ?? 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => Math.floor(Math.random() * 16).toString(16)));
 const periodKey = 'muse.intentions.period';
 const shortDate = (d: string) => new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`));
 const fmt = (d: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-US', { ...o, timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`));
 
-/** Preview mode keeps pages in memory, so every write works without a server. */
-const memory = new Map<string, IntentionPage>();
-const read = (period: IntentionPeriod, start: string) => PREVIEW ? Promise.resolve(memory.get(`${period}/${start}`) ?? previewIntentions(period, start)) : readIntentions(supabase(), period, start);
-const save = async (p: IntentionPage) => { if (!PREVIEW) return saveIntentions(supabase(), p); const out = { ...p, revision: p.revision + 1 }; memory.set(`${p.period}/${p.start}`, out); return out; };
-const remove = async (p: IntentionPage) => { if (PREVIEW) { memory.set(`${p.period}/${p.start}`, null as never); memory.delete(`${p.period}/${p.start}`); return; } await deleteIntentions(supabase(), p.id); };
-
 /**
- * Planner → Intentions (components/planner/intentions/Intentions.tsx): the "before" to Reflections' "after". One page
- * per week, month, quarter or year, written before living it. Everything is optional.
+ * Life Atlas → Intentions (components/planner/intentions/Intentions.tsx): the "before" to Reflections' "after". One page per
+ * week, month, quarter or year. It opens on the period's own card: one tap starts the chosen layout, or reopens what was
+ * set. Everything is optional, and a page nobody wrote on is never saved.
  */
-export function Intentions({ date, today, onDate, requestedPeriod }: { date: string; today: string; onDate: (d: string) => void; requestedPeriod?: string | null }) {
-  const [period, setPeriodState] = useState<IntentionPeriod>(isIntentionPeriod(requestedPeriod) ? requestedPeriod : 'month');
-  useEffect(() => { if (isIntentionPeriod(requestedPeriod)) { setPeriodState(requestedPeriod); void AsyncStorage.setItem(periodKey, requestedPeriod); return; } void AsyncStorage.getItem(periodKey).then((v) => { if (isIntentionPeriod(v)) setPeriodState(v); }); }, [requestedPeriod]);
-  const setPeriod = (p: IntentionPeriod) => { setPeriodState(p); void AsyncStorage.setItem(periodKey, p).catch(() => undefined); };
-  const anchor = date || today, range = useMemo(() => intentionRange(period, anchor), [period, anchor]);
-  const step = (by: number) => { const d = shiftIntention(period, anchor, by), r = intentionRange(period, d); onDate(today >= r.start && today <= r.end ? today : d); };
-  return <View style={{ gap: 12 }}>
-    <PageToolbar title={intentionTitle(range)} date={anchor} onDate={onDate} periods={intentionPeriods} period={period} onPeriod={setPeriod} noun={period} onStep={step} onToday={() => onDate(today)} />
-    <ChapterLoader key={`${period}/${range.start}`} range={range} today={today} go={(p, d) => { setPeriod(p); onDate(d); }} />
+export function Intentions({ date, today, onDate, requestedPeriod, entry, onEntry }: PeriodPageProps) {
+  const s = usePeriod({ storageKey: periodKey, fallback: 'month', date, today, onDate, requestedPeriod });
+  return <View style={{ gap: 15 }}>
+    <PeriodNav state={s} today={today} label="Intention" />
+    <ChapterLoader key={`${s.range.period}/${s.range.start}`} range={s.range} today={today} entry={entry} onEntry={(to) => onEntry(to === 'here' ? { period: s.period, date: s.anchor } : to)} />
   </View>;
 }
 
+const historyRow = (p: IntentionPage): HistoryRow => ({ id: p.id, period: p.period, start: p.start, line: intentionHeadline(p.sections) || 'Your intentions' });
+/** The question each period opens with. */
+const asks = (r: IntentionRange) => (r.period === 'week' ? 'What would make this week feel right?' : r.period === 'month' ? `What do you want ${intentionName(r)} to feel like?` : r.period === 'quarter' ? `Where is ${intentionName(r)} taking you?` : `What are you imagining for ${intentionName(r)}?`);
+const invites: Record<IntentionPeriod, string> = { week: 'Choose what matters, what comes first, and one thing to look forward to.', month: 'Set your focus, choose your priorities, and create the energy for what’s next.', quarter: 'Name the season, choose where your energy goes, and what you can let go of.', year: 'Pick a word, picture it going beautifully, and choose the dreams worth chasing.' };
+
 /** One period's page. Every change shows at once and saves shortly after, in order, against the last saved revision. */
-function ChapterLoader({ range, today, go: goTo }: { range: IntentionRange; today: string; go: (period: IntentionPeriod, date: string) => void }) {
+function ChapterLoader({ range, today, entry, onEntry }: { range: IntentionRange; today: string; entry?: string | null; onEntry: (to: { period: IntentionPeriod; date: string } | 'here' | null) => void }) {
+  const choice = useLayoutChoice('intentions', range.period, featuredIntentionLayouts(range.period).concat(intentionLayouts));
   const { theme } = useTheme();
-  const [page, setPage] = useState<IntentionPage | null | undefined>(undefined), [error, setError] = useState(''), [status, setStatus] = useState('');
+  const [held, setPage] = useState<IntentionPage | null | undefined>(undefined), [error, setError] = useState(''), [status, setStatus] = useState('');
   const saved = useRef<IntentionPage | null>(null), pending = useRef<IntentionPage | null>(null), timer = useRef<ReturnType<typeof setTimeout> | null>(null), queue = useRef<Promise<void>>(Promise.resolve());
   useEffect(() => { let live = true;
-    read(range.period, range.start).then((p) => { if (live) { saved.current = p; setPage(p); } })
+    intentionStore.read(range.period, range.start).then((p) => { if (live) { saved.current = p; setPage(p); } })
       .catch((e) => { if (live) { setPage(null); setError(missingTable(e) ? 'Intentions isn’t available on this server yet. Your tasks and reflections are unaffected.' : e instanceof Error ? e.message : 'Intentions couldn’t load.'); } });
     return () => { live = false; }; }, [range.period, range.start]);
   const persist = useCallback((next: IntentionPage) => { queue.current = queue.current.then(async () => { setStatus('Saving…');
-    try { const out = await save({ ...next, revision: saved.current?.revision ?? 0 }); saved.current = out; setPage((c) => c && c.id === out.id ? { ...c, revision: out.revision } : c); setStatus('Saved'); }
+    try { const out = await intentionStore.save({ ...next, revision: saved.current?.revision ?? 0 }); saved.current = out; setPage((c) => c && c.id === out.id ? { ...c, revision: out.revision } : c); setStatus('Saved'); }
     catch (e) { setStatus(''); setError(e instanceof Error ? e.message : 'That didn’t save. Your words are still here.'); } }); }, []);
   const change = useCallback((fn: (p: IntentionPage) => IntentionPage, delay = 700) => {
-    setPage((cur) => { if (!cur) return cur; const next = fn(cur); pending.current = next; if (timer.current) clearTimeout(timer.current);
+    setPage((cur) => { if (!cur) return cur; const next = fn(cur); if (timer.current) clearTimeout(timer.current);
+      if (!saved.current && !pageHasContent(next.sections)) { timer.current = null; pending.current = null; return next; }
+      pending.current = next;
       timer.current = setTimeout(() => { timer.current = null; pending.current = null; persist(next); }, delay);
       return next; });
   }, [persist]);
   const saveNow = useCallback(() => { if (timer.current) { clearTimeout(timer.current); timer.current = null; } if (pending.current) { const next = pending.current; pending.current = null; persist(next); } }, [persist]);
   useEffect(() => () => { if (timer.current) { clearTimeout(timer.current); if (pending.current) persist(pending.current); } }, [persist]);
-  async function begin(blank: boolean) {
-    const p: IntentionPage = { id: uid(), period: range.period, start: range.start, end: range.end, sections: blank ? [] : seedSections(range.period, uid), revision: 0 };
-    setPage(p); setStatus('Saving…');
-    try { const out = await save(p); saved.current = out; setPage(out); setStatus('Saved'); }
-    catch (e) { setError(e instanceof Error ? e.message : 'That didn’t save.'); const again = await read(range.period, range.start).catch(() => null); if (again) { saved.current = again; setPage(again); } }
-  }
+  // A page left before anything was put on it was never a page.
+  const page = held && !entry && held.revision === 0 && !pageHasContent(held.sections) ? null : held;
+  /** A new page is only a page once something is on it: nothing is saved here, the first words save it. */
+  const begin = useCallback((layout: IntentionLayoutId) => { setPage({ id: uid(), period: range.period, start: range.start, end: range.end, sections: seedIntentionLayout(layout, uid), revision: 0 }); setStatus(''); }, [range.period, range.start, range.end]);
+  const autoStart = entry === 'new' && page === null && !error;
+  useEffect(() => { if (autoStart) begin(choice.id as IntentionLayoutId); }, [autoStart, begin, choice.id]);
+  // Back (the screen's) closes the page: what was just typed goes now, before the history below reads it.
+  useLayoutEffect(() => { if (!entry) saveNow(); }, [entry, saveNow]);
+  const loadHistory = useCallback(async () => { await queue.current; return (await intentionStore.list()).filter((p) => pageHasContent(p.sections)).map(historyRow); }, []);
   async function clear() {
     if (!page) return;
     if (timer.current) { clearTimeout(timer.current); timer.current = null; pending.current = null; }
-    try { await queue.current; if (saved.current) await remove(page); saved.current = null; setPage(null); setStatus(''); }
+    try { await queue.current; if (saved.current) await intentionStore.remove(page); saved.current = null; setPage(null); setStatus(''); onEntry(null); }
     catch (e) { setError(e instanceof Error ? e.message : 'That page couldn’t be cleared.'); }
   }
-  const tense = intentionTense(range, today);
-  return <>
-    {error ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}><Text style={{ fontSize: 13.5, color: theme.c.text }}>{error}</Text><Pill label="Dismiss" onPress={() => setError('')} /></View> : null}
-    {page === undefined ? <Quiet>Opening this chapter…</Quiet>
-      : page === null ? <StartChapter range={range} tense={tense} onBegin={(blank) => void begin(blank)} />
-      : <Chapter key={`${range.period}/${range.start}`} page={page} range={range} today={today} tense={tense} status={status} change={change} saveNow={saveNow} go={goTo} onClear={() => void clear()} />}
+  const tense = intentionTense(range, today), name = intentionTitle(range), written = !!page && pageHasContent(page.sections);
+  const alert = error ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}><Text style={{ flexShrink: 1, fontSize: 13.5, color: theme.c.text }}>{error}</Text><Pill label="Dismiss" onPress={() => setError('')} /></View> : null;
+  if (page === undefined || autoStart) return <>{alert}<Quiet>Opening this chapter…</Quiet></>;
+  if (page && entry) return <>{alert}<Chapter page={page} range={range} tense={tense} status={status} change={change} saveNow={saveNow} onClear={() => void clear()} /></>;
+  return <>{alert}
+    <GrowthHero kind="intentions" eyebrow={tense === 'current' ? `This ${range.period}’s intention` : `${name} · Intention`} title={written ? intentionHeadline(page.sections, 90) : asks(range)}
+      text={written ? intentionDetail(page.sections) || 'Set, and here whenever you want to come back to it.' : invites[range.period]}
+      action={!page ? 'Set My Intention' : written ? (tense === 'past' ? 'View Intention' : 'View or Edit Intention') : 'Continue Writing'} icon={written ? 'openbook' : 'seedling'}
+      note={tense === 'past' && !page ? 'This has passed. You can still write down what you meant it to be.' : undefined}
+      onAction={() => { if (!page) begin(choice.id as IntentionLayoutId); onEntry('here'); }} />
+    {!page && <LayoutTiles featured={featuredIntentionLayouts(range.period)} all={intentionLayouts} choice={choice} />}
+    <GrowthHistory kind="intentions" load={loadHistory} exclude={`${range.period}/${range.start}`} onOpen={(r) => onEntry({ period: r.period, date: r.start })} />
     <ReflectionsLink range={range} />
   </>;
 }
 
-// ---------- An empty period ----------
-function StartChapter({ range, tense, onBegin }: { range: IntentionRange; tense: 'past' | 'current' | 'future'; onBegin: (blank: boolean) => void }) {
-  const { theme } = useTheme();
-  const c = theme.c, t = templates[range.period], { width } = useWindowDimensions(), wide = width >= 860;
-  const question = range.period === 'week' ? 'What would make this week feel right?' : range.period === 'month' ? `What do you want ${intentionName(range)} to feel like?` : range.period === 'quarter' ? `Where is ${intentionName(range)} taking you?` : `Imagine ${intentionName(range)}.`;
-  return <PagePanel pad={18} gap={12}>
-    <View style={{ flexDirection: wide ? 'row' : 'column', gap: 24 }}>
-      <View style={{ flex: wide ? 1.35 : undefined, gap: 12 }}>
-        <Kicker>{tense === 'future' ? 'Planning ahead' : tense === 'past' ? 'Looking back' : 'A new chapter'}</Kicker>
-        <Text style={{ fontFamily: fonts.display, fontSize: 25, lineHeight: 30, color: c.text }}>{question}</Text>
-        <Quiet>{tense === 'past' ? 'This period has passed. You can still write down what you meant it to be.' : 'Nothing here is required. Start with the page below, or with a blank page and add only what helps.'}</Quiet>
-        <View style={{ gap: 8, padding: 13, borderRadius: 18, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceSubtle }}>
-          <View style={{ gap: 2 }}><Text style={{ fontFamily: fonts.display, fontSize: 17, color: c.text }}>{t.name}</Text><Text style={{ fontSize: 13, color: c.muted }}>{t.tagline}</Text></View>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{t.seeds.map((s, i) => { const k = sectionKinds.find((x) => x.key === s.key)!; return <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, backgroundColor: c.surfaceControl }}><Text style={{ fontSize: 12 }}>{k.emoji}</Text><Text style={{ fontSize: 12.5, color: c.text }}>{s.title ?? k.title}</Text></View>; })}</View>
-        </View>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
-          <MuseButton primary height={38} label={`Begin this ${range.period}`} onPress={() => onBegin(false)} style={{ paddingHorizontal: 14 }} />
-          <Pill label="Start with a blank page" onPress={() => onBegin(true)} />
-        </View>
-      </View>
-      {wide && <JournalArt range={range} />}
-    </View>
-  </PagePanel>;
-}
-/** .muse-intentions-start-art: a taped journal page with the period's name, ruled lines and a sprig. */
-function JournalArt({ range }: { range: IntentionRange }) {
-  const { theme } = useTheme();
-  const c = theme.c, g = useRGrad();
-  return <View style={{ flex: 0.75, minHeight: 300, alignSelf: 'center', gap: 14, paddingTop: 44, paddingHorizontal: 28, paddingBottom: 28, borderTopLeftRadius: 6, borderBottomLeftRadius: 6, borderTopRightRadius: 18, borderBottomRightRadius: 18, transform: [{ rotate: '2.5deg' }], backgroundColor: c.surface, shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 18, shadowOffset: { width: 0, height: 14 } }}>
-    <CssGradient css={`linear-gradient(90deg, ${mixColor(c.primary, 0.1)} 0 10px, transparent 10px)`} style={{ position: 'absolute', inset: 0, borderRadius: 6 }} />
-    <View style={{ position: 'absolute', top: -12, left: '50%', marginLeft: -55, width: 110, height: 26, transform: [{ rotate: '-4deg' }], backgroundColor: mixColor(c.pop ?? c.primary, 0.4), opacity: 0.85 }} />
-    <Text style={{ fontFamily: fonts.uiBold, fontSize: 10.5, letterSpacing: 1.7, textTransform: 'uppercase', color: c.muted }}>{range.period === 'week' ? 'This week' : range.period === 'month' ? 'This month' : range.period === 'quarter' ? 'This quarter' : 'This year'}</Text>
-    <Text style={{ fontFamily: fonts.display, fontSize: 38, lineHeight: 40, color: mixColor(g[0], 0.8, c.text) }}>{intentionName(range)}</Text>
-    {['100%', '82%', '100%', '60%'].map((w, i) => <View key={i} style={{ height: 1, width: w as `${number}%`, marginTop: 18, backgroundColor: mixColor(c.secondary, 0.4) }} />)}
-  </View>;
-}
-
-/** Contextual link to the same period's Reflections (Reflections keep weeks, months and years). */
+/** The same period in Reflections, under the same dates. Neither page needs the other to exist. */
 function ReflectionsLink({ range }: { range: IntentionRange }) {
-  const { theme } = useTheme();
-  const [exists, setExists] = useState<boolean | null>(null), reflectable = range.period !== 'quarter';
-  useEffect(() => { if (!reflectable || PREVIEW) return; let live = true;
-    readReview(supabase(), range.period as 'week' | 'month' | 'year', range.start).then((r) => { if (live) setExists(!!r); }).catch(() => { if (live) setExists(null); });
-    return () => { live = false; }; }, [range.period, range.start, reflectable]);
-  if (!reflectable) return <Quiet style={{ textAlign: 'center' }}>Reflections are kept by week, month and year, so a quarter has no matching reflection.</Quiet>;
-  return <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
-    <Quiet>After</Quiet>
-    <Pill onPress={() => go(`/envision?view=reflections&period=${range.period}&date=${range.start}`)}>
-      <Text style={{ fontFamily: fonts.uiSemibold, fontSize: 13, color: theme.c.text }}>{exists ? `Read your ${intentionName(range)} reflection` : `Reflect on ${intentionName(range)}`}</Text><Icon name="arrow" size={14} color={theme.c.text} />
-    </Pill>
-  </View>;
+  const [exists, setExists] = useState<boolean | null>(null), name = intentionName(range);
+  useEffect(() => { let live = true; reviewStore.read(range.period, range.start).then((r) => { if (live) setExists(!!r); }).catch(() => { if (live) setExists(null); }); return () => { live = false; }; }, [range.period, range.start]);
+  return <PairLink word="After" label={exists ? `Read your ${name} reflection` : `Reflect on ${name}`} onPress={() => go(growthHref('reflections', range.period, range.start, exists ? 'open' : undefined))} />;
 }
 
 // ---------- The page ----------
@@ -186,33 +149,33 @@ function liveLabel(r: Ref, L: Lookups): { label: string } | undefined {
   if (r.kind === 'task') { const t = L.task(r.id); return t && { label: t.title }; }
   const e = L.event(r.id); return e && { label: e.title };
 }
-const refHref = (r: Ref, range: IntentionRange) => r.kind === 'aspiration' ? `/envision?open=${r.id}` : r.kind === 'bucket' ? '/envision?view=bucket' : r.kind === 'board' ? `/envision?view=vision-boards&board=${r.id}` : r.kind === 'discovery' ? `/envision?view=inner-compass&d=${r.id}` : r.kind === 'ritual' ? '/rituals'
+const refHref = (r: Ref, range: IntentionRange) => r.kind === 'aspiration' ? aspirationHref(r.id) : r.kind === 'bucket' ? '/envision?view=bucket' : r.kind === 'board' ? `/envision?view=vision-boards&board=${r.id}` : r.kind === 'discovery' ? `/envision?view=inner-compass&d=${r.id}` : r.kind === 'ritual' ? '/rituals'
   : r.kind === 'event' ? `/planner?view=agenda&date=${r.date ?? range.start}` : '/planner';
 
-function Chapter({ page, range, today, tense, status, change, saveNow, go: goTo, onClear }: { page: IntentionPage; range: IntentionRange; today: string; tense: string; status: string; change: Change; saveNow: () => void; go: (period: IntentionPeriod, date: string) => void; onClear: () => void }) {
+function Chapter({ page, range, tense, status, change, saveNow, onClear }: { page: IntentionPage; range: IntentionRange; tense: string; status: string; change: Change; saveNow: () => void; onClear: () => void }) {
   const { theme } = useTheme();
   const c = theme.c, L = useLookups(range), { width } = useWindowDimensions();
   // Read first, edit intentionally: a page with words opens as reading; Edit opens it, Save saves and returns to reading.
   const [editing, setEditing] = useState(() => !pageHasContent(page.sections));
-  const [arranging, setArranging] = useState(false), [confirm, setConfirm] = useState<string | 'page' | null>(null), [adding, setAdding] = useState(false), [prompts, setPrompts] = useState(false);
+  const [arranging, setArranging] = useState(false), [confirm, setConfirm] = useState<string | 'page' | null>(null), [adding, setAdding] = useState(false), [prompts, setPrompts] = useState(false), [layouts, setLayouts] = useState(false), sky = (theme.sky ?? theme).c;
   const usedQuestions = useMemo(() => new Set(page.sections.flatMap((x) => { const q = (x.content as { question?: string }).question; return q ? [q] : []; })), [page.sections]);
   const setSections = (fn: (s: IntentionSection[]) => IntentionSection[], delay?: number) => change((p) => ({ ...p, sections: fn(p.sections) }), delay);
   const update = (id: string, fn: (s: IntentionSection) => IntentionSection, delay?: number) => setSections((list) => list.map((s) => s.id === id ? fn(s) : s), delay);
   const visible = page.sections.filter((s) => arranging || !s.hidden), hiddenCount = page.sections.filter((s) => s.hidden).length;
   const cols = width >= 900 ? (range.period === 'month' || range.period === 'quarter' ? 3 : 2) : 1;
   const span = (s: IntentionSection) => cols === 1 ? 1 : spanOf(range.period, s, cols);
-  return <PagePanel pad={range.period === 'week' ? 13 : 15} gap={range.period === 'week' ? 12 : 14}>
-    <View style={{ gap: 8, paddingBottom: 10, borderBottomWidth: 1, borderColor: c.border }}>
-      <Kicker badge={tense === 'future' ? 'Planned ahead' : undefined}>{templates[range.period].name}</Kicker>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}>
-        <PeriodMenu range={range} today={today} go={goTo} />
-        {status ? <Text style={{ fontSize: 12.5, color: c.muted, marginRight: 'auto' }}>{status}</Text> : <View style={{ marginRight: 'auto' }} />}
-        {editing && <MuseButton height={34} disabled={page.sections.length >= MAX_SECTIONS} onPress={() => setPrompts(true)} style={{ paddingHorizontal: 10 }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><Icon name="sparkle" size={14} color={c.text} /><Text style={{ fontFamily: fonts.uiSemibold, fontSize: 13, color: c.text }}>Prompts</Text></View></MuseButton>}
-        {editing && <MuseButton height={34} selected={arranging} label={arranging ? 'Done arranging' : 'Arrange sections'} onPress={() => { setArranging(!arranging); setAdding(false); setConfirm(null); }} style={{ paddingHorizontal: 10 }} textStyle={{ fontSize: 13 }} />}
-        <MuseButton primary height={34} label={editing ? 'Save' : '✎ Edit'} onPress={() => { if (editing) { saveNow(); setArranging(false); setAdding(false); setConfirm(null); } setEditing(!editing); }} style={{ paddingHorizontal: 12 }} textStyle={{ fontSize: 13 }} />
-      </View>
+  const done = () => { setArranging(false); setAdding(false); setConfirm(null); setLayouts(false); };
+  return <View style={{ gap: 13 }}>
+    <EntryBar status={status}>
+      {editing ? <BarButton label="Prompts" disabled={page.sections.length >= MAX_SECTIONS} onPress={() => setPrompts(true)} /> : null}
+      {editing ? <BarButton label={arranging ? 'Done' : 'Arrange'} selected={arranging} onPress={() => { const on = !arranging; done(); setArranging(on); }} /> : null}
+      <BarButton primary label={editing ? 'Save' : '✎ Edit'} onPress={() => { if (editing) { saveNow(); done(); } setEditing(!editing); }} />
+    </EntryBar>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingBottom: 9, borderBottomWidth: 1, borderColor: c.border }}>
+      <Text style={{ flex: 1, fontFamily: fonts.uiSemibold, fontSize: 14.5, color: sky.text }}>{intentionTitle(range)}{tense === 'future' ? ' · Planned ahead' : ''}</Text>
+      {editing && !arranging ? <Pill label="Change layout" onPress={() => setLayouts(!layouts)} /> : null}
     </View>
-    <PeriodGuide range={range} today={today} go={goTo} />
+    {layouts ? <View style={{ gap: 8, padding: 12, borderRadius: 18, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface }}><Text style={{ fontSize: 13.5, lineHeight: 19, color: c.text }}><Text style={{ fontFamily: fonts.uiBold }}>Change the layout</Text> Everything you’ve written comes with you; empty sections are replaced.</Text><LayoutList layouts={intentionLayouts} onPick={(id) => { setSections((list) => switchIntentionLayout(list, id as IntentionLayoutId, uid).sections, 0); setLayouts(false); }} /></View> : null}
     <Grid cols={cols} items={visible} span={span} render={(s, i) => <SectionFrame key={s.id} section={s} index={i} period={range.period} arranging={arranging} first={i === 0} last={i === visible.length - 1}
       onTitle={(title) => update(s.id, (x) => ({ ...x, title }))}
       onCollapse={() => update(s.id, (x) => ({ ...x, collapsed: !x.collapsed }), 0)}
@@ -233,7 +196,7 @@ function Chapter({ page, range, today, tense, status, change, saveNow, go: goTo,
       </Confirm> : <Text onPress={() => setConfirm('page')} style={{ fontSize: 13.5, color: c.muted, textDecorationLine: 'underline' }}>Clear this page…</Text>}
     </View>}
     {prompts && <PromptLibrary period={range.period} usedQuestions={usedQuestions} onClose={() => setPrompts(false)} onAdd={(p) => setSections((list) => list.length >= MAX_SECTIONS ? list : [...list, promptSection(p, uid())], 0)} />}
-  </PagePanel>;
+  </View>;
 }
 /** The period layouts (#119 Option A): which sections take the full row or two of three columns on a wide screen. */
 function spanOf(period: IntentionPeriod, s: IntentionSection, cols: number): number {
@@ -429,7 +392,7 @@ function Linked({ section: s, range, L, reading, onChange }: BodyProps) {
   const options = pool.filter((o) => !taken.has(o.id));
   const noun = kind === 'aspiration' ? 'aspiration' : kind === 'ritual' ? 'ritual' : kind === 'board' ? 'board' : kind === 'discovery' ? 'value or quality' : 'dream';
   const article = kind === 'aspiration' ? 'an' : 'a';
-  const home = kind === 'aspiration' ? { href: '/envision', label: 'Aspirations in Envision' } : kind === 'ritual' ? { href: '/rituals', label: 'Rituals' } : kind === 'board' ? { href: '/envision?view=vision-boards', label: 'Vision Boards in Envision' } : kind === 'discovery' ? { href: '/envision?view=inner-compass&space=collections&cat=values', label: 'your Inner Compass' } : { href: '/envision?view=bucket', label: 'your Bucket List' };
+  const home = kind === 'aspiration' ? { href: '/envision?view=aspirations', label: 'Level 10 Life' } : kind === 'ritual' ? { href: '/rituals', label: 'Rituals' } : kind === 'board' ? { href: '/envision?view=vision-boards', label: 'Vision Boards in Envision' } : kind === 'discovery' ? { href: '/envision?view=inner-compass&space=collections&cat=values', label: 'your Inner Compass' } : { href: '/envision?view=bucket', label: 'your Bucket List' };
   function summary(id: string): string | undefined {
     if (kind === 'aspiration') { const a = L.aspiration(id); if (!a) return; const done = a.milestones.filter((m) => !!m.completedOn).length;
       return [a.status === 'completed' ? 'Completed' : a.status === 'paused' ? 'Paused' : undefined, a.milestones.length ? `${done} of ${a.milestones.length} milestones` : undefined, a.targetDate ? `target ${shortDate(a.targetDate)}` : undefined].filter(Boolean).join(' · ') || undefined; }
@@ -454,68 +417,5 @@ function Linked({ section: s, range, L, reading, onChange }: BodyProps) {
       ? <PickerChip label={`＋ Choose ${article} ${noun}`} title={`Choose ${article} ${noun}`} icon="plus" options={options} onSelect={(id) => { const o = options.find((x) => x.id === id); if (o) set([...c.items, { id: uid(), ref: { kind, id, label: o.label }, note: '' }], 0); }} />
       : <Text style={{ fontSize: 13.5, color: theme.c.muted }}>{pool.length ? `Every ${noun} is already here.` : <>No {noun}s yet. <Text style={{ color: theme.c.text, textDecorationLine: 'underline' }} onPress={() => go(home.href)}>Add one in {home.label}</Text>.</>}</Text>)}
     {reading && !c.items.length ? <Quiet>Nothing chosen for this period.</Quiet> : null}
-  </View>;
-}
-
-// ---------- The period guide ----------
-/**
- * Stephanie (Dec 7): on iPhone the month's weeks, the quarter's months and the year's quarters are a dropdown beside
- * Edit, not a grid of large pills; the day-of-period bar stays below. Choosing one opens that period, as the pills did.
- */
-function PeriodMenu({ range, today, go: goTo }: { range: IntentionRange; today: string; go: (period: IntentionPeriod, date: string) => void }) {
-  if (range.period === 'week') return null;
-  const inside = (r: IntentionRange) => today >= r.start && today <= r.end;
-  let child: IntentionPeriod, options: { id: string; label: string }[];
-  if (range.period === 'month') {
-    child = 'week'; options = [];
-    for (let st = weekDates(range.start)[0]!, i = 1; st <= range.end; st = shiftDate(st, 7), i++) { const en = shiftDate(st, 6); options.push({ id: st, label: `Week ${i} · ${fmt(st, { month: 'short', day: 'numeric' })} – ${fmt(en, en.slice(0, 7) === st.slice(0, 7) ? { day: 'numeric' } : { month: 'short', day: 'numeric' })}` }); }
-  } else if (range.period === 'quarter') {
-    child = 'month'; options = [0, 1, 2].map((i) => { const m = `${range.start.slice(0, 4)}-${String(Number(range.start.slice(5, 7)) + i).padStart(2, '0')}-01`; return { id: m, label: `Month ${i + 1} · ${fmt(m, { month: 'long' })}` }; });
-  } else {
-    child = 'quarter'; options = [1, 4, 7, 10].map((m, i) => ({ id: `${range.start.slice(0, 4)}-${String(m).padStart(2, '0')}-01`, label: `Q${i + 1} · ${['Jan – Mar', 'Apr – Jun', 'Jul – Sep', 'Oct – Dec'][i]}` }));
-  }
-  const current = options.find((o) => inside(intentionRange(child, o.id)))?.id ?? '';
-  const label = child === 'week' ? 'Weeks' : child === 'month' ? 'Months' : 'Quarters';
-  return <ChoiceMenu label={label} value={current} options={current ? options : [{ id: '', label }, ...options]} style={{ flex: 1, minWidth: 0 }}
-    onSelect={(id) => { if (!id) return; const r = intentionRange(child, id); goTo(child, inside(r) ? today : r.start); }} />;
-}
-
-const daysBetween = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86400000);
-/**
- * PeriodGuide: the week as seven days, the month as its weeks, the quarter as three months, the year as four quarters,
- * with a day-of-period progress bar. Derived from the range only: nothing is stored.
- */
-function PeriodGuide({ range, today, go: goTo }: { range: IntentionRange; today: string; go: (period: IntentionPeriod, date: string) => void }) {
-  const { theme } = useTheme();
-  const c = theme.c;
-  const inside = (r: IntentionRange) => today >= r.start && today <= r.end;
-  const jump = (period: IntentionPeriod, anchor: string) => { const r = intentionRange(period, anchor); goTo(period, inside(r) ? today : r.start); };
-  const total = daysBetween(range.start, range.end) + 1, elapsed = today < range.start ? 0 : today > range.end ? total : daysBetween(range.start, today) + 1;
-  const pct = Math.round(100 * elapsed / total);
-  const cell = (key: string, on: boolean, small: string, strong: string, size: number, onPress?: () => void, top?: string) => <Pressable key={key} disabled={!onPress} accessibilityRole={onPress ? 'button' : undefined} onPress={onPress}
-    style={{ flex: 1, alignItems: 'center', gap: 2, paddingVertical: 9, paddingHorizontal: 4, borderRadius: 16, borderWidth: on ? 2 : 1, borderColor: on ? c.primary : c.border, borderTopWidth: top ? 3 : on ? 2 : 1, borderTopColor: top ?? (on ? c.primary : c.border), backgroundColor: on ? mixColor(c.primary, 0.26, c.background) : c.surfaceSubtle }}>
-    <Text style={{ fontFamily: fonts.uiBold, fontSize: 10, letterSpacing: 1, textTransform: 'uppercase', color: c.muted }}>{small}</Text>
-    <Text numberOfLines={1} adjustsFontSizeToFit style={{ fontFamily: fonts.editorial, fontSize: size, lineHeight: size * 1.15, color: c.text }}>{strong}</Text>
-  </Pressable>;
-  let cells: React.ReactNode, wrap = false;
-  if (range.period === 'week') cells = weekDates(range.start).map((d) => cell(d, d === today, fmt(d, { weekday: 'short' }), String(Number(d.slice(8))), 20));
-  else if (range.period === 'month') {
-    const weeks: { start: string; end: string }[] = [];
-    for (let s = weekDates(range.start)[0]!; s <= range.end; s = shiftDate(s, 7)) weeks.push({ start: s, end: shiftDate(s, 6) });
-    wrap = true;
-    cells = weeks.map((w, i) => <View key={w.start} style={{ width: '48.6%' }}>{cell(w.start, today >= w.start && today <= w.end, `Week ${i + 1}`, `${fmt(w.start, { month: 'short', day: 'numeric' })} – ${fmt(w.end, w.end.slice(0, 7) === w.start.slice(0, 7) ? { day: 'numeric' } : { month: 'short', day: 'numeric' })}`, 14.5, () => jump('week', w.start))}</View>);
-  } else if (range.period === 'quarter') {
-    const months = [0, 1, 2].map((i) => `${range.start.slice(0, 4)}-${String(Number(range.start.slice(5, 7)) + i).padStart(2, '0')}-01`);
-    cells = months.map((m, i) => cell(m, inside(intentionRange('month', m)), `Month ${i + 1}`, fmt(m, { month: 'long' }), 18, () => jump('month', m)));
-  } else {
-    const year = range.start.slice(0, 4), colors = ['#7bd957', '#2fc7e8', '#ff9f3d', '#b57cff'];
-    cells = [1, 4, 7, 10].map((m, i) => { const start = `${year}-${String(m).padStart(2, '0')}-01`; return cell(start, inside(intentionRange('quarter', start)), ['Jan – Mar', 'Apr – Jun', 'Jul – Sep', 'Oct – Dec'][i]!, `Q${i + 1}`, 26, () => jump('quarter', start), colors[i]); });
-  }
-  return <View style={{ gap: 10 }}>
-    {range.period === 'week' ? <View style={{ flexDirection: 'row', flexWrap: wrap ? 'wrap' : 'nowrap', gap: 5 }}>{cells}</View> : null}
-    <View accessibilityLabel={elapsed === 0 ? `This ${range.period} hasn’t started` : elapsed >= total ? `This ${range.period} is complete` : `Day ${elapsed} of ${total}`} style={{ height: 22, borderRadius: 999, overflow: 'hidden', backgroundColor: mixColor(c.text, 0.12, c.background), justifyContent: 'center' }}>
-      <CssGradient css="linear-gradient(90deg, #7bd957, #2fc7e8, #b57cff, #ff5fae)" style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${Math.max(pct, 2)}%`, minWidth: 6, borderRadius: 999 }} />
-      <Text style={{ paddingHorizontal: 12, fontFamily: fonts.uiMedium, fontSize: 11, letterSpacing: 0.6, color: c.text, textShadowColor: 'rgba(0,0,0,.25)', textShadowRadius: 2, textShadowOffset: { width: 0, height: 1 } }}>{elapsed === 0 ? `Starts ${fmt(range.start, { month: 'short', day: 'numeric' })}` : elapsed >= total ? `${total} days · complete` : `Day ${elapsed} of ${total}`}</Text>
-    </View>
   </View>;
 }

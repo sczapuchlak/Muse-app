@@ -41,7 +41,7 @@ export async function reloadCompass() {
       manifesto: w.manifesto ?? emptyManifesto(), manifestoVersions: w.manifestoVersions,
       areas: a.error ? [] : (a.data ?? []).map((x) => ({ id: x.id, label: x.label, color: x.color, position: x.position })), loaded: true, error: '' });
   } catch (e) {
-    set({ loaded: true, error: missing(e) ? 'Inner Compass isn’t available on this server yet. Everything else in Envision is unaffected.' : e instanceof Error ? e.message : 'Your Inner World couldn’t load.' });
+    set({ loaded: true, error: missing(e) ? 'Inner Compass isn’t available on this server yet. Everything else in Life Atlas is unaffected.' : e instanceof Error ? e.message : 'Your Inner World couldn’t load.' });
   }
 }
 export function useCompass() {

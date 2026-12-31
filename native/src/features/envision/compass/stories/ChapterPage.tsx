@@ -56,7 +56,7 @@ export function ChapterPage({ c, today, onBack, onOpenChapter, onOpenExperience 
     {c.isPrimary || c.showOnDaily || areas.length || c.carriedFromTitle ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
       {c.isPrimary ? <Chip label="Primary chapter" ink={theme.c.secondary} /> : null}
       {c.showOnDaily ? <Chip label="On the Daily Edit" /> : null}
-      {areas.map((a) => <Belong key={a.id} kind="Life Atlas" label={a.label} dot={a.color} onPress={() => go(`/envision?view=aspirations&area=${a.id}`)} />)}
+      {areas.map((a) => <Belong key={a.id} kind="Level 10 Life" label={a.label} dot={a.color} onPress={() => go(`/envision?view=aspirations&area=${a.id}`)} />)}
       {c.carriedFrom ? <TextLink label={`Carried forward from ${c.carriedFromTitle}`} onPress={() => onOpenChapter(c.carriedFrom!)} /> : c.carriedFromTitle ? <Quiet>Carried forward from {c.carriedFromTitle}</Quiet> : null}
     </View> : null}
     {c.meaning ? <Text style={{ fontFamily: fonts.editorial, fontSize: 16.5, lineHeight: 28, color: theme.c.text }}>{c.meaning}</Text> : null}

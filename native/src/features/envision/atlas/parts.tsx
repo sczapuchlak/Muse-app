@@ -82,7 +82,7 @@ export function AtlasConstellation({ stars, labelled, web, width }: { stars: Sta
   const lit = (i: number) => (stars[i]?.count ?? 0) > 0;
   const fg = theme.c.text, faint = mixColor(fg, 0.16), litLine = mixColor(theme.c.primary, 0.7, fg);
   return (
-    <Svg width={width} height={(width * vh) / vw} viewBox={`0 0 ${vw} ${vh}`} accessibilityLabel={labelled ? `Your Life Atlas: ${stars.filter((s) => s.count).map((s) => `${s.label}, ${s.count}`).join('; ') || 'no aspirations yet'}` : undefined}>
+    <Svg width={width} height={(width * vh) / vw} viewBox={`0 0 ${vw} ${vh}`} accessibilityLabel={labelled ? `Your Level 10 Life: ${stars.filter((s) => s.count).map((s) => `${s.label}, ${s.count}`).join('; ') || 'no aspirations yet'}` : undefined}>
       <Defs>{stars.map((s, i) => <RadialGradient key={i} id={`h${i}`}><Stop offset="0" stopColor={s.achieved ? theme.c.warm : tone(s.tone)} stopOpacity={0.55} /><Stop offset="1" stopColor={s.achieved ? theme.c.warm : tone(s.tone)} stopOpacity={0} /></RadialGradient>)}</Defs>
       {web ? webDustThreads.map(([p1, p2], k) => <Line key={`dt${k}`} x1={p1[0]} y1={p1[1]} x2={p2[0]} y2={p2[1]} stroke={faint} strokeWidth={0.22} strokeDasharray="0.6 0.9" />) : null}
       {web ? webDust.map(([x, y, r], k) => <Path key={`d${k}`} d={sparkle(x, y, r)} fill={mixColor(fg, 0.5)} />) : null}

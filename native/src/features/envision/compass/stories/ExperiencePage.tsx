@@ -67,7 +67,7 @@ export function ExperiencePage({ e, today, onBack, onOpenChapter, onOpenCollecti
     <View accessibilityLabel="Where this experience appears" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
       {chapters.map((c) => <Belong key={c.id} kind="Chapter" label={c.title} onPress={() => onOpenChapter(c.id)} />)}
       {collections.map((c) => <Belong key={c.id} kind="Collection" label={c.name} onPress={() => onOpenCollection(c.id)} />)}
-      {areas.map((a) => <Belong key={a.id} kind="Life Atlas" label={a.label} dot={a.color} onPress={() => go('/envision?view=aspirations')} />)}
+      {areas.map((a) => <Belong key={a.id} kind="Level 10 Life" label={a.label} dot={a.color} onPress={() => go('/envision?view=aspirations')} />)}
       {e.event ? <Belong kind="Agenda" label={`${e.event.title} · ${shortDate(e.event.date)}`} onPress={() => go(`/planner?view=agenda&date=${e.event!.date}`)} /> : null}
       {discoveries.map((d) => <Belong key={d.id} kind="Discovery" label={d.title} onPress={() => go(`/envision?view=inner-compass&d=${d.id}`)} />)}
       {!chapters.length && !collections.length && !areas.length && !e.event ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}><Quiet>Standing on its own.</Quiet><TextLink label="Add it to a chapter or collection" onPress={() => setDialog('details')} /></View> : null}

@@ -82,7 +82,7 @@ export function DiscoveryDetail({ d, today, onClose, onOpen, initialMode = 'view
           {connectable.length ? <MenuButton label="Connect a discovery" icon="link" trigger="＋ Connect" value={'' as string} style={{ alignSelf: 'flex-start' }} options={connectable.map((x) => ({ id: x.id, label: `${categoryInfo[x.category].title.replace('My ', '')} · ${x.title}` }))} onSelect={(id) => void C.connect(d.id, id)} /> : null}
         </Section>
 
-        <Section title="Life Atlas areas">
+        <Section title="Life Areas">
           <AreaPicker legend={false} areas={s.areas} value={areaIds} onChange={(ids) => void C.setDiscoveryAreas(d.id, ids)} />
           {areas.length === 0 && s.areas.length > 0 ? <Quiet>An association is only a link, never a rating.</Quiet> : null}
         </Section>

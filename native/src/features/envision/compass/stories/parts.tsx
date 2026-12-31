@@ -191,7 +191,7 @@ export function useRefSources(today: string): Sources {
     return {
       today,
       discovery: { options: discoveries, live: by(discoveries), href: (r) => `/envision?view=inner-compass&d=${r.id}`, noun: 'Connect a discovery', empty: 'No discoveries yet. They live in My Inner World.' },
-      vision: { options: visions, live: by(visions), href: (r) => `/envision?view=vision-boards&board=${r.id}`, noun: 'Link a Vision', empty: 'No Visions yet. Make one in Envision → Visions.' },
+      vision: { options: visions, live: by(visions), href: (r) => `/envision?view=vision-boards&board=${r.id}`, noun: 'Link a Vision', empty: 'No Visions yet. Make one in Life Atlas → Visions.' },
       exploration: { options: explorations, live: by(explorations), href: () => '/envision?view=inner-compass&space=explore', noun: 'Link an exploration', empty: 'Answer an exploration in My Inner World, then link it here.' },
       tarot: { options: tarot, live: by(tarot), href: () => '/whimsy/tarot', noun: 'Link a reading', empty: 'No saved Tarot readings yet.' },
       dream: { options: dreams, live: by(dreams), href: () => '/whimsy/dreamscapes', noun: 'Link a dream', empty: 'No saved dreams yet.' },

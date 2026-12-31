@@ -32,7 +32,7 @@ function Value({f}:{f:CardField}){
  if(f.type==='tags')return <View style={{flexDirection:'row',flexWrap:'wrap',gap:5,marginTop:2}}>{tagsOf(v).map(t=><StatusChip key={t} f={f} value={t}/>)}</View>;
  if(f.type==='rating'){const n=Math.max(0,Math.min(5,Math.round(Number(v)||0)));return <CardText accessibilityLabel={`${n} of 5`} style={{fontSize:15,lineHeight:20,letterSpacing:1.2,color:c.primary}}>{'★'.repeat(n)}<CardText style={{color:mixColor(c.cardMuted,.35)}}>{'★'.repeat(5-n)}</CardText></CardText>;}
  if(f.type==='url'){const href=safeHref(v);return href?link(`${siteName(href)} ↗`,href):<CardText style={body}>{v}</CardText>;}
- if(f.type==='aspiration')return f.ref?<CardText accessibilityRole="link" onPress={()=>openEnvision(`/envision?open=${f.ref}`)} style={[body,{color:c.link}]}>{v}</CardText>:<CardText style={body}>{v}</CardText>;
+ if(f.type==='aspiration')return f.ref?<CardText accessibilityRole="link" onPress={()=>openEnvision(`/envision?view=aspirations&open=${f.ref}`)} style={[body,{color:c.link}]}>{v}</CardText>:<CardText style={body}>{v}</CardText>;
  if(f.type==='location')return <View><CardText selectable style={body}>{v}</CardText>{link('Open in Maps ↗',`https://maps.apple.com/?q=${encodeURIComponent(v)}`)}</View>;
  if(f.type==='phone'&&/\d/.test(v))return link(v,`tel:${v.replace(/[^\d+]/g,'')}`);
  if(f.type==='email'&&/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v))return link(v,`mailto:${v}`);

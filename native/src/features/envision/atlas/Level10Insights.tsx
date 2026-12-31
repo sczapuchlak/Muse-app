@@ -3,7 +3,7 @@ import { ActivityIndicator, Pressable, ScrollView, View, type GestureResponderEv
 import Svg, { Circle, Line, Path } from 'react-native-svg';
 import { areaTone, areaVoice } from '@/lib/aspirations/atlas';
 import { growthHref } from '@/lib/envision';
-import { readFirstRatingYear, readRatingsForYear } from '@/lib/reflections/persistence';
+import { readFirstRatingYear } from '@/lib/reflections/persistence';
 import { level10History, level10Year, overallPoints, spansOf, type Level10Year, type Point, type RatingRow } from '@/lib/reflections/level10';
 import { Text } from '@native/components/Text';
 import { Icon, IconTile } from '@native/components/Icon';
@@ -17,6 +17,7 @@ import { fonts } from '@native/theme/tokens';
 import type { MuseTone } from '@native/theme/mark';
 import { useTone } from './parts';
 import { openEnvision } from '../openEnvision';
+import { ratingsFor } from '../overview/useAtlasYear';
 
 type Area = { id: string; label: string; position: number; archived_at?: string | null; archived?: boolean };
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -38,7 +39,7 @@ export function Level10Insights({ initialYear, today, areas, onClose }: { initia
   useEffect(() => { let live = true; readFirstRatingYear(supabase()).then((y) => { if (live) setFirst(y); }, () => undefined); return () => { live = false; }; }, [profile.id]);
   useEffect(() => {
     let live = true;
-    readRatingsForYear(supabase(), year).then((r) => { if (live) { setLoaded((l) => ({ ...l, [key]: r })); setFailed(''); } }, () => { if (live) setFailed(key); });
+    ratingsFor(year).then((r) => { if (live) { setLoaded((l) => ({ ...l, [key]: r })); setFailed(''); } }, () => { if (live) setFailed(key); });
     return () => { live = false; };
   }, [key, year, attempt]);
   const data = useMemo(() => (rows ? level10Year(rows, areas.filter((a) => !gone(a)).map((a) => a.id), year) : null), [rows, year, areas]);
@@ -46,7 +47,7 @@ export function Level10Insights({ initialYear, today, areas, onClose }: { initia
   const step = (by: -1 | 1, enabled: boolean) => <Pressable accessibilityRole="button" accessibilityLabel={by < 0 ? 'Earlier year' : 'Later year'} accessibilityState={{ disabled: !enabled }} disabled={!enabled} hitSlop={4} onPress={() => { tap(); setYear(year + by); }}
     style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center', opacity: enabled ? 1 : 0.3 }}><Chevron to={by < 0 ? 'left' : 'right'} size={18} color={c.text} /></Pressable>;
   return <MuseModal visible size="tall" title="Level 10 Insights" onClose={onClose}
-    footer={year === current && data?.latest ? <MuseButton primary label="Rate this week" onPress={() => leave(growthHref('reflections', 'week', today))} /> : undefined}>
+    footer={year === current && data?.latest ? <MuseButton primary label="Rate this week" onPress={() => leave(growthHref('reflections', 'week', today, 'new'))} /> : undefined}>
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
       {step(-1, year > (first ?? year))}
       <Text accessibilityLiveRegion="polite" style={{ minWidth: 70, textAlign: 'center', fontFamily: fonts.editorial, fontSize: 24, lineHeight: 30, color: c.text, ...num }}>{year}</Text>
@@ -58,7 +59,7 @@ export function Level10Insights({ initialYear, today, areas, onClose }: { initia
       : <View style={{ alignItems: 'center', gap: 10, paddingVertical: 36, paddingHorizontal: 12 }}><IconTile name="chart" tone={4} size={44} />
         <Text style={{ textAlign: 'center', fontFamily: fonts.editorialItalic, fontSize: 21, lineHeight: 27, color: c.text }}>{year === current ? 'Your first rating starts the story.' : `Nothing was rated in ${year}.`}</Text>
         {year === current ? <><Text style={{ textAlign: 'center', fontFamily: fonts.ui, fontSize: 13.8, lineHeight: 20, color: c.muted }}>Rate your Life Areas from 1 to 10 in Reflections. Weekly, monthly and quarterly changes gather here.</Text>
-          <MuseButton primary label="Rate your areas" onPress={() => leave(growthHref('reflections', 'week', today))} style={{ paddingHorizontal: 18 }} /></> : null}</View>}
+          <MuseButton primary label="Rate your areas" onPress={() => leave(growthHref('reflections', 'week', today, 'new'))} style={{ paddingHorizontal: 18 }} /></> : null}</View>}
   </MuseModal>;
 }
 
@@ -119,7 +120,7 @@ function YearView({ data, rows: ratings, year, current, areas, onOpen }: { data:
             <View style={{ flex: 1 }}><Text style={{ fontFamily: fonts.uiSemibold, fontSize: 13.6, color: c.text }}>{h.period === 'year' ? `The year ${h.start.slice(0, 4)}` : h.period === 'month' ? `${when(h.period, h.start)}, as a month` : when(h.period, h.start)}</Text></View>
             <Text style={{ fontFamily: fonts.ui, fontSize: 12, color: c.muted }}>{list.length} {list.length === 1 ? 'area' : 'areas'}</Text><Chevron to={on ? 'down' : 'right'} size={14} color={c.muted} /></Pressable>
           {on ? <View style={{ gap: 5, paddingHorizontal: 13, paddingBottom: 12 }}>{list.map((r) => <View key={r.areaId}><View style={{ flexDirection: 'row', gap: 8 }}><Text style={{ flex: 1, fontFamily: fonts.ui, fontSize: 13.4, color: c.text }}>{known.get(r.areaId)!.label}</Text><Text style={{ fontFamily: fonts.uiBold, fontSize: 13.4, color: c.text, ...num }}>{r.rating}</Text></View>{r.note ? <Text style={{ fontFamily: fonts.ui, fontSize: 12.4, lineHeight: 18, color: c.muted }}>{r.note}</Text> : null}</View>)}
-            <Text accessibilityRole="link" onPress={() => onOpen(growthHref('reflections', h.period, h.start))} style={{ paddingTop: 6, fontFamily: fonts.uiSemibold, fontSize: 13, color: c.link }}>Open in Reflections</Text></View> : null}
+            <Text accessibilityRole="link" onPress={() => onOpen(growthHref('reflections', h.period, h.start, 'open'))} style={{ paddingTop: 6, fontFamily: fonts.uiSemibold, fontSize: 13, color: c.link }}>Open in Reflections</Text></View> : null}
         </View>; })}
         {history.length > 5 ? <Text accessibilityRole="button" onPress={() => setAllHistory(!allHistory)} style={{ paddingVertical: 6, fontFamily: fonts.uiSemibold, fontSize: 13.5, color: c.link }}>{allHistory ? 'Show fewer' : `Show all ${history.length} ratings`}</Text> : null}
       </View>

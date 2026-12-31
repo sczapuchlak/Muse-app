@@ -25,7 +25,7 @@ const Link=({label,onPress}:{label:string;onPress:()=>void})=>{const {theme:{c}}
 export function ConnectView({w,today,onSave}:{w:WidgetData;today:string;onSave:Save}){
  const {theme:{c}}=useTheme(),ref=w.ref??{kind:'vision-board' as const},year=ref.year??Number(today.slice(0,4)),[typed,setTyped]=useState(String(year));
  return <View style={{gap:10}}>{ref.kind==='vision-board'?<BoardLink w={w} onSave={onSave}/>:<AtlasLink year={year}/>}
-  {!ref.id&&!w.title?ref.kind==='vision-board'?<Link label="Show a Life Atlas year instead" onPress={()=>void onSave({ref:{kind:'life-atlas',year}})}/>
+  {!ref.id&&!w.title?ref.kind==='vision-board'?<Link label="Show a Level 10 Life year instead" onPress={()=>void onSave({ref:{kind:'life-atlas',year}})}/>
    :<View style={{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:10}}><FieldLabel>Year</FieldLabel><TextInput accessibilityLabel="Life Atlas year" keyboardType="number-pad" maxLength={4} value={typed} onChangeText={setTyped} onEndEditing={()=>{const y=Number(typed);if(Number.isInteger(y)&&y>1900&&y<2200)void onSave({ref:{...ref,year:y}});else setTyped(String(year));}} style={[fieldInput(c),{width:84,minHeight:38}]}/><Link label="Show a Vision Board instead" onPress={()=>void onSave({ref:{kind:'vision-board'}})}/></View>:null}</View>;
 }
 function BoardLink({w,onSave}:{w:WidgetData;onSave:Save}){
@@ -46,8 +46,8 @@ function BoardLink({w,onSave}:{w:WidgetData;onSave:Save}){
 function AtlasLink({year}:{year:number}){
  const {theme:{c}}=useTheme(),s=useAtlas(),plan=s.plans.find(p=>p.year===year),mine=s.aspirations.filter(a=>a.status!=='archived'&&inLens(a,{kind:'year',year},s.priorities)),chosen=(id:string)=>yearsOf(id,s.priorities).includes(year)?0:1,top=[...mine].sort((a,b)=>chosen(a.id)-chosen(b.id)).slice(0,4),done=mine.filter(a=>a.status==='completed').length;
  return <View style={{gap:8}}>{plan?.theme?<Text style={{fontFamily:fonts.editorialItalic,fontSize:21,lineHeight:26,color:c.cardInk}}>{plan.theme}</Text>:null}
-  {!s.loaded||!s.atlasLoaded?<Quiet>Opening your Life Atlas…</Quiet>:mine.length?<><Quiet>{mine.length} {mine.length===1?'aspiration':'aspirations'}{done?` · ${done} achieved`:''}</Quiet><View>{top.map(a=><Pressable key={a.id} accessibilityRole="link" onPress={()=>openEnvision(`/envision?open=${a.id}`)} style={({pressed})=>({flexDirection:'row',alignItems:'center',gap:9,minHeight:42,paddingVertical:5,borderBottomWidth:1,borderColor:c.divider,opacity:pressed?.6:1})}><Icon name={a.status==='completed'?'check':'compass'} size={13} color={c.cardMuted}/><Text numberOfLines={2} style={{flex:1,fontFamily:fonts.ui,fontSize:14,lineHeight:18.5,color:c.cardInk}}>{a.title}</Text></Pressable>)}</View></>:<Quiet>Nothing is set for {year} yet. What you add there shows here.</Quiet>}
-  <Go label={`Open ${year} in Life Atlas`} onPress={()=>openEnvision(atlasHref(year))}/></View>;
+  {!s.loaded||!s.atlasLoaded?<Quiet>Opening Level 10 Life…</Quiet>:mine.length?<><Quiet>{mine.length} {mine.length===1?'aspiration':'aspirations'}{done?` · ${done} achieved`:''}</Quiet><View>{top.map(a=><Pressable key={a.id} accessibilityRole="link" onPress={()=>openEnvision(`/envision?open=${a.id}`)} style={({pressed})=>({flexDirection:'row',alignItems:'center',gap:9,minHeight:42,paddingVertical:5,borderBottomWidth:1,borderColor:c.divider,opacity:pressed?.6:1})}><Icon name={a.status==='completed'?'check':'compass'} size={13} color={c.cardMuted}/><Text numberOfLines={2} style={{flex:1,fontFamily:fonts.ui,fontSize:14,lineHeight:18.5,color:c.cardInk}}>{a.title}</Text></Pressable>)}</View></>:<Quiet>Nothing is set for {year} yet. What you add there shows here.</Quiet>}
+  <Go label={`Open ${year} in Level 10 Life`} onPress={()=>openEnvision(atlasHref(year))}/></View>;
 }
 
 /** YearSetup.tsx: which year a new space is for, and what to do about its Vision Board. */

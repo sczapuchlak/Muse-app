@@ -630,7 +630,7 @@ function BucketEditor({ initial, list, today, categories, aspirations, busy, err
           <MenuButton label="Linked aspiration" trigger={linked?.title ?? 'None'} value={e.aspirationId ?? ''} options={[{ id: '', label: 'None' }, ...aspirations.filter((a) => a.status !== 'archived' || a.id === e.aspirationId).map((a) => ({ id: a.id, label: a.title }))]} onSelect={(id) => patch({ aspirationId: id || null })} style={{ flexShrink: 1 }} />
           {!e.aspirationId && !isNew ? <Button compact kind="secondary" label="Turn into an aspiration" disabled={busy} onPress={() => onPromote({ ...e, tags: tagsOf() })} /> : null}
         </View>
-        {linked ? <Text variant="meta" tone="muted">Linked to “{linked.title}” in Life Atlas{linked.status === 'completed' ? ' · completed' : ''}</Text> : null}
+        {linked ? <Text variant="meta" tone="muted">Linked to “{linked.title}” in Level 10 Life{linked.status === 'completed' ? ' · completed' : ''}</Text> : null}
       </> : null}
       {done ? <View style={{ gap: 8, padding: 10, borderRadius: 14, borderWidth: 1, borderColor: theme.c.border }}>
         <Text variant="label">Completed</Text>

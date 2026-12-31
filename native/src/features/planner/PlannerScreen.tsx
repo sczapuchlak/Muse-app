@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams, useFocusEffect } from 'expo-router';
 import { View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useBarHeight } from '@native/navigation/barHeight';
@@ -24,8 +24,6 @@ import { PlannerDay } from './PlannerDay';
 import { TaskListSheet } from './TaskListSheet';
 import { BoardSettings } from './BoardSettings';
 import { RunningWeek } from './RunningWeek';
-import { Intentions } from './pages/Intentions';
-import { Reflections } from './pages/Reflections';
 
 const TASKS_VIEW_KEY = 'muse.planner.tasksView';
 
@@ -45,7 +43,7 @@ export function PlannerScreen() {
   const params = useLocalSearchParams<{ view?: string; period?: string; date?: string }>();
   const sel = useSelectedDate();
   useEffect(() => { if (params.date && /^\d{4}-\d{2}-\d{2}$/.test(params.date)) sel.set(params.date); }, [params.view, params.date]); // eslint-disable-line react-hooks/exhaustive-deps
-  // Intentions and Reflections live in Envision now; links kept from before still arrive with their period and date.
+  // Intentions and Reflections live in Life Atlas now; links kept from before still arrive with their period and date.
   // `?view=agenda` (hidden, as on the web) opens the Agenda's Future Log, the part ported to native.
   useEffect(() => {
     if (movedToEnvision(params.view ?? null)) router.replace(growthHref(params.view as 'intentions' | 'reflections', params.period, params.date) as never);
@@ -130,14 +128,11 @@ function TasksTab() {
   );
 }
 
-/** The standalone Intentions and Reflections routes show the same native pages as Planner, with a back button. */
-function StandalonePage({ kind }: { kind: 'intentions' | 'reflections' }) {
+/** The old Intentions and Reflections addresses open their pages in Life Atlas, keeping the period and date. */
+function MovedPage({ kind }: { kind: 'intentions' | 'reflections' }) {
   const params = useLocalSearchParams<{ period?: string; date?: string }>();
-  const sel = useSelectedDate();
-  useEffect(() => { if (params.date && /^\d{4}-\d{2}-\d{2}$/.test(params.date)) sel.set(params.date); }, [params.date]); // eslint-disable-line react-hooks/exhaustive-deps
-  return <Screen title={kind === 'intentions' ? 'Intentions' : 'Reflections'} back>
-    {kind === 'intentions' ? <Intentions date={sel.date} today={sel.today} onDate={sel.set} requestedPeriod={params.period} /> : <Reflections date={sel.date} today={sel.today} onDate={sel.set} requestedPeriod={params.period} />}
-  </Screen>;
+  useFocusEffect(React.useCallback(() => { router.replace(growthHref(kind, params.period, params.date) as never); }, [kind, params.period, params.date]));
+  return <Screen title={kind === 'intentions' ? 'Intentions' : 'Reflections'} back>{null}</Screen>;
 }
-export const IntentionsScreen = () => <StandalonePage kind="intentions" />;
-export const ReflectionsScreen = () => <StandalonePage kind="reflections" />;
+export const IntentionsScreen = () => <MovedPage kind="intentions" />;
+export const ReflectionsScreen = () => <MovedPage kind="reflections" />;

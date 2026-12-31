@@ -85,7 +85,7 @@ export function ChapterCard() {
       {view.word && view.word !== view.title ? <Text style={{ marginTop: 4, fontFamily: fonts.uiSemibold, fontSize: rem(0.85), letterSpacing: rem(0.85) * 0.38, textTransform: 'uppercase', color: c.secondary }}>{view.word}</Text> : null}
       {mantra ? <Text style={{ marginTop: 10, marginBottom: 2, paddingLeft: 12, borderLeftWidth: 2, borderLeftColor: c.secondary, fontFamily: fonts.displayRegular, fontSize: rem(1), lineHeight: rem(1) * 1.5, color: c.text }}>“{mantra}”</Text> : null}
       <CardDescription>{rangeLabel(view.startsOn, view.endsOn)}</CardDescription>
-      <View style={{ marginTop: 8 }}><GhostButton label="Open the chapter →" href="/envision" /></View>
+      <View style={{ marginTop: 8 }}><GhostButton label="Open the chapter →" href="/envision?view=inner-compass&realm=chapters" /></View>
     </DailyCard>
   );
 }

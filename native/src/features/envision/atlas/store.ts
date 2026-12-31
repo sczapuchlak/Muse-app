@@ -41,7 +41,7 @@ export async function reloadAtlas() {
     loadAspirations(c, uid()).then((n) => set({ aspirations: n.aspirations, updates: n.updates, loaded: true, error: '' }))
       .catch((e) => { const code = (e as { code?: string })?.code; set({ loaded: true, error: code === 'PGRST205' || code === '42P01' ? 'Aspirations isn’t available on this server yet. Your habits are unaffected.' : e instanceof Error ? e.message : 'Aspirations couldn’t load.' }); }),
     loadAtlas(c).then((d) => set({ ...d, atlasLoaded: true, atlasError: '' }))
-      .catch((e) => { const code = (e as { code?: string })?.code; set({ atlasLoaded: true, atlasError: code === 'PGRST205' || code === '42P01' || code === '42703' ? 'The Life Atlas isn’t available on this server yet. Your aspirations are safe.' : e instanceof Error ? e.message : 'The Life Atlas couldn’t load.' }); }),
+      .catch((e) => { const code = (e as { code?: string })?.code; set({ atlasLoaded: true, atlasError: code === 'PGRST205' || code === '42P01' || code === '42703' ? 'Level 10 Life isn’t available on this server yet. Your aspirations are safe.' : e instanceof Error ? e.message : 'Level 10 Life couldn’t load.' }); }),
     loadStories().catch(() => undefined),
   ]);
 }

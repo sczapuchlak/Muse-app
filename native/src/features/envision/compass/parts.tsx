@@ -127,9 +127,9 @@ export function TagInput({ tags, onChange }: { tags: string[]; onChange: (t: str
 /** Pick none, one or several of the person's Life Areas. Optional, and never a score. */
 export function AreaPicker({ areas, value, onChange, legend = true }: { areas: LifeAreaLite[]; value: string[]; onChange: (ids: string[]) => void; legend?: boolean }) {
   const { theme } = useTheme();
-  if (!areas.length) return <Text style={{ fontSize: 13.5, lineHeight: 20, color: theme.c.muted }}>Life Areas come from your Life Atlas. Once you have some, you can connect discoveries to them here.</Text>;
+  if (!areas.length) return <Text style={{ fontSize: 13.5, lineHeight: 20, color: theme.c.muted }}>Life Areas come from Level 10 Life. Once you have some, you can connect discoveries to them here.</Text>;
   return <View style={{ gap: 6 }}>
-    {legend ? <Label>Life Atlas areas<Opt /></Label> : null}
+    {legend ? <Label>Life Areas<Opt /></Label> : null}
     <ChipRow>{areas.map((a) => <MuseButton key={a.id} height={34} selected={value.includes(a.id)} accessibilityLabel={a.label} onPress={() => onChange(value.includes(a.id) ? value.filter((x) => x !== a.id) : [...value, a.id])}>
       <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: a.color }} /><Text style={{ fontFamily: fonts.uiMedium, fontSize: 13 }}>{a.label}</Text>
     </MuseButton>)}</ChipRow>

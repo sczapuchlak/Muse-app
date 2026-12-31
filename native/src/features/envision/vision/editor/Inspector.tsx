@@ -236,7 +236,7 @@ function LinkSection({ e, patch, linkOptions, live }: Props & { e: BoardElement 
         style={{ height: 36, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceControl, fontFamily: fonts.ui, fontSize: 14, color: c.text }} />
       {q ? matches.map((o) => <Pressable key={o.id} accessibilityRole="button" onPress={() => { const [kind, rid] = o.id.split(/:(.+)/); patch(() => ({ link: { kind: kind as ElementLink['kind'], id: rid!, label: o.label.replace(/^\S+ /, '') } })); setQ(''); }}
         style={{ minHeight: 34, justifyContent: 'center', paddingHorizontal: 8 }}><Text numberOfLines={1} style={{ fontSize: 14, color: c.text }}>{o.label}</Text></Pressable>) : null}
-    </> : <Small>No aspirations or dreams yet. Add one in Envision.</Small>}
+    </> : <Small>No aspirations or dreams yet. Add one in Life Atlas.</Small>}
   </Section>;
 }
 

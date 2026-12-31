@@ -39,14 +39,14 @@ export const previewAreas = (): LifeArea[] => defaultLifeAreas.map((a, i) => ({ 
 /** This week and this month come with ratings; other periods start unrated. */
 export function previewRatings(period: ReflectionPeriod, start: string, areas: LifeArea[]): LifeRating[] {
   const today = new Date().toISOString().slice(0, 10);
-  if (period === 'year' || start !== glanceRange(period, today).start) return [];
+  if (period === 'year' || start !== intentionRange(period, today).start) return [];
   const values = period === 'week' ? [7, 6, 5, 9, 8, 6, 7, 8, 5, 6] : [8, 7, 6, 8, 7, 7, 8, 6, 7, 5];
   return areas.map((a, i) => ({ id: `rt-${period}-${i}`, areaId: a.id, rating: values[i] ?? 6, note: i === 0 ? 'Three long walks and yoga twice.' : '', revision: 1 }));
 }
 /** This week is a filled "Little Moments" page; this month is a filled "Monthly Edit". */
 export function previewReview(period: ReflectionPeriod, start: string): Review | null {
   if(sampleMode==='empty')return null;
-  const today = new Date().toISOString().slice(0, 10), range = glanceRange(period, today);
+  const today = new Date().toISOString().slice(0, 10), range = intentionRange(period, today);
   if (period === 'year' || start !== range.start) return null;
   let n = 0;
   const id = () => `pr${period}${++n}`;

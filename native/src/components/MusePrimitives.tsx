@@ -79,7 +79,7 @@ export function MuseButton({ label, children, onPress, selected, primary, disabl
  * MuseChoiceMenu: the trigger reads "value ⌄" across the full cell (planning-control background); choosing opens the
  * same glass list of options, the selected one checked.
  */
-export function ChoiceMenu<T extends string>({ label, value, options, onSelect, style, chip, icon, variant, searchable, small, valueLabel }: { label: string; value: T; options: readonly { id: T; label: string; /** resolved colour: a tinted dot before the label (ColorLabel) and a tinted chip when chosen */ accent?: string }[]; /** MuseChoiceMenu searchable: a "Find…" field (default when there are more than 6 options) */ searchable?: boolean; /** the small inline chip of Recurring details and plan rows (28px, .78rem; 36 for touch) */ small?: boolean; /** trigger text when it differs from the chosen option's label */ valueLabel?: string; onSelect: (id: T) => void; style?: StyleProp<ViewStyle>; /** MuseChoiceMenu variant="chip": a pill on the control surface, smaller type */ chip?: boolean; /** the icon before the value (MuseChoiceMenu `icon`) */ icon?: string; /** MuseChoiceMenu variant="icon": a 40px square-ish button showing only the icon (Spaces sort); "tool": the 34px default trigger in a tool row (Sticky Board) */ variant?: 'icon' | 'ghost' | 'tool' }) {
+export function ChoiceMenu<T extends string>({ label, value, options, onSelect, style, triggerStyle, triggerInk, chip, icon, variant, searchable, small, valueLabel }: { /** Dress the default trigger (a pill on a picture, the period row). */ triggerStyle?: StyleProp<ViewStyle>; triggerInk?: string; label: string; value: T; options: readonly { id: T; label: string; /** resolved colour: a tinted dot before the label (ColorLabel) and a tinted chip when chosen */ accent?: string }[]; /** MuseChoiceMenu searchable: a "Find…" field (default when there are more than 6 options) */ searchable?: boolean; /** the small inline chip of Recurring details and plan rows (28px, .78rem; 36 for touch) */ small?: boolean; /** trigger text when it differs from the chosen option's label */ valueLabel?: string; onSelect: (id: T) => void; style?: StyleProp<ViewStyle>; /** MuseChoiceMenu variant="chip": a pill on the control surface, smaller type */ chip?: boolean; /** the icon before the value (MuseChoiceMenu `icon`) */ icon?: string; /** MuseChoiceMenu variant="icon": a 40px square-ish button showing only the icon (Spaces sort); "tool": the 34px default trigger in a tool row (Sticky Board) */ variant?: 'icon' | 'ghost' | 'tool' }) {
   const { theme } = useTheme();
   const c = theme.c, ink=useInk();
   const window=useWindowDimensions(),insets=useSafeAreaInsets();
@@ -116,10 +116,10 @@ export function ChoiceMenu<T extends string>({ label, value, options, onSelect, 
           <Icon name="chevron" size={13} color={c.text} />
         </Pressable>
       ) : <MuseButton accessibilityLabel={`${label}: ${current}`} selected={open} align="space-between" onPress={() => ref.current?.measureInWindow((x, y, w, h) => { setAnchor({ x, y, w, h }); setOpen(true); })}
-        style={chip ? { borderRadius: 999, backgroundColor: c.surfaceControl } : undefined}>
-        {icon ? <Icon name={icon} size={14} color={open ? (ink.inCard?ink.text:c.selectedText) : ink.text} /> : null}
-        <Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: fonts.uiMedium, fontSize: chip ? rem(0.73) : rem(0.8), color: open ? (ink.inCard?ink.text:c.selectedText) : ink.text }}>{current}</Text>
-        <View style={{ transform: [{ rotate: open ? '180deg' : '0deg' }] }}><Icon name="chevron" size={14} color={ink.muted} /></View>
+        style={[chip ? { borderRadius: 999, backgroundColor: c.surfaceControl } : undefined, triggerStyle]}>
+        {icon ? <Icon name={icon} size={14} color={triggerInk ?? (open ? (ink.inCard?ink.text:c.selectedText) : ink.text)} /> : null}
+        <Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: fonts.uiMedium, fontSize: triggerStyle ? 14 : chip ? rem(0.73) : rem(0.8), color: triggerInk ?? (open ? (ink.inCard?ink.text:c.selectedText) : ink.text) }}>{current}</Text>
+        <View style={{ transform: [{ rotate: open ? '180deg' : '0deg' }] }}><Icon name="chevron" size={14} color={triggerInk ?? ink.muted} /></View>
       </MuseButton>}
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
         <Pressable style={{ flex: 1 }} onPress={() => setOpen(false)} accessibilityLabel="Close menu">

@@ -353,7 +353,7 @@ function RitualReveal({ year, stars, mantra, feelings, onDone }: { year: number;
   return (
     <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', alignItems: 'center', gap: 10, paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24, paddingHorizontal: 16 }}>
       <AtlasConstellation stars={stars} labelled width={width - 32} />
-      <Text variant="eyebrow" tone="muted">Your Life Atlas</Text>
+      <Text variant="eyebrow" tone="muted">Your Level 10 Life</Text>
       <Text style={{ fontFamily: fonts.display, fontSize: 72, lineHeight: 76, color: theme.c.text, fontVariant: ['lining-nums'] }}>{year}</Text>
       {mantra ? <Lede center>“{mantra}”</Lede> : null}
       {feelings.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, justifyContent: 'center' }}>{feelings.map((f) => (

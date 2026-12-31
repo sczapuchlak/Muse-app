@@ -35,7 +35,7 @@ export const widgetKinds:{type:WidgetType;label:string;detail:string;icon:IconNa
  {type:'countdown',label:'Countdown',detail:'Days to the next date',icon:'sparkle',tone:2},
  {type:'collection',label:'Collection',detail:'Your own table or tiles',icon:'columns',tone:4},
  {type:'weekly',label:'Weekly highlights',detail:'One win, memory, gratitude',icon:'sparkle',tone:7},
- {type:'connect',label:'From Envision',detail:'A board or Atlas year',icon:'compass',tone:6},
+ {type:'connect',label:'From Life Atlas',detail:'A board or a Level 10 year',icon:'compass',tone:6},
 ];
 /** Widgets with content of their own: they don't read the page's cards. */
 const ownContent=(t:WidgetType)=>t==='collection'||t==='weekly'||t==='connect';

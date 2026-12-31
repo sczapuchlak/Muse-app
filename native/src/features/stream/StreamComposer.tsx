@@ -25,7 +25,7 @@ import { FriendPicker, StreamPostCard, TagChip, streamInput } from './StreamPost
 export type ShareSource = { kind: StreamSourceKind; id: string; category?: StreamCategory };
 type Tone = 'auto' | 'react' | 'love' | 'joy';
 /** Native homes for each shortcut's `home` (lib/stream/model.ts names the web paths). */
-const homeRoutes: Partial<Record<StreamCategory, string>> = { reading: '/books', watching: '/books', listening: '/books', feeling: '/mood', dreaming: '/dreams', celebrating: '/envision', tarot: '/tarot', 'side-quests': '/side-quests', rituals: '/rituals', fortunes: '/fortunes', astrology: '/observatory' };
+const homeRoutes: Partial<Record<StreamCategory, string>> = { reading: '/books', watching: '/books', listening: '/books', feeling: '/mood', dreaming: '/dreams', celebrating: '/envision?view=aspirations', tarot: '/tarot', 'side-quests': '/side-quests', rituals: '/rituals', fortunes: '/fortunes', astrology: '/observatory' };
 
 /** .muse-panel with Muse's gradient edge (the composer's frame). */
 export function StreamPanel({ children, label }: { children: React.ReactNode; label: string }) {

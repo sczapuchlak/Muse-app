@@ -142,7 +142,7 @@ export function LifeAtlas({ today, openInsights, openAspiration, openYear, onOpe
     <View style={{ gap: 8 }}>
       {s.error || s.atlasError ? <Text accessibilityRole="alert" style={{ color: theme.c.urgency }}>{s.error || s.atlasError}</Text> : null}
       <View accessibilityRole="progressbar" style={{ flexDirection: 'row', gap: 10, alignItems: 'center', justifyContent: 'center', minHeight: 200 }}>
-        <Icon name="sparkle" size={14} color={theme.c.primary} /><Text style={{ fontFamily: fonts.editorialItalic, fontSize: 16, color: ink.muted }}>Opening your Life Atlas…</Text>
+        <Icon name="sparkle" size={14} color={theme.c.primary} /><Text style={{ fontFamily: fonts.editorialItalic, fontSize: 16, color: ink.muted }}>Opening Level 10 Life…</Text>
       </View>
     </View>
   );
@@ -421,7 +421,7 @@ function AtlasWelcome({ year, stars, existing, draft, onDesign, onBuild }: { yea
     <HeroSurface radius={28} washes={`radial-gradient(80% 90% at 20% 30%, ${mixColor(theme.c.chart2, 0.26)}, transparent 65%), radial-gradient(70% 80% at 85% 90%, ${mixColor(theme.c.chart5, 0.2)}, transparent 65%)`}>
       <View style={{ padding: 18, gap: 10 }}>
         <AtlasConstellation stars={stars.map((x, i) => ({ ...x, count: i % 3 === 0 ? 2 : 1, achieved: 0 }))} width={width - 24 - 36} />
-        <Text variant="eyebrow" tone="muted">Life Atlas · The Art of Becoming</Text>
+        <Text variant="eyebrow" tone="muted">Level 10 Life · The Art of Becoming</Text>
         <Text style={{ fontFamily: fonts.display, fontSize: 30, lineHeight: 34, letterSpacing: -0.5, color: fg }}>This is your space to imagine a life.</Text>
         <Text variant="body" tone="muted">Ten areas of life, and whatever you hope to experience, learn, nurture or become in each. You don’t need to have it figured out.</Text>
         {([['Imagine boldly.', 'Start with one aspiration or fifty.'], ['Skip freely.', 'Not every area needs something this year.'], ['Return whenever.', 'Nothing is locked, and your Atlas changes as you do.']] as const).map(([b, t]) => (

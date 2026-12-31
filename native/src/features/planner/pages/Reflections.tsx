@@ -1,14 +1,14 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, Linking, Platform, Pressable, TextInput, View, useWindowDimensions } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Image } from 'expo-image';
 import Svg, { Circle, Defs, Path, Polygon, RadialGradient, LinearGradient as SvgLG, Stop, Text as SvgText } from 'react-native-svg';
-import { glanceRange, glanceTitle, shiftGlance } from '@/lib/insights/glance';
-import { canAddItem, guidedPrompts, hasContent, layoutById, layoutsFor, moduleType, periods, seedModules, switchLayout,
-  type GuidedPrompt, type LayoutId, type LifeArea, type LifeRating, type ModuleContent, type ModuleType, type ReflectionImage, type ReflectionModule, type ReflectionPeriod } from '@/lib/reflections/model';
-import { clearRating, readLifeAreas, readRatings, readReview, saveLifeArea, saveRating, saveReview, type Review } from '@/lib/reflections/persistence';
+import { canAddItem, featuredLayouts, guidedPrompts, hasContent, layoutById, layoutsFor, moduleType, moduleTypes, newModule, ratedPeriod, reviewExcerpt, reviewHasWords, reviewSummary, seedModules, switchLayout,
+  type GuidedPrompt, type LayoutId, type LifeArea, type LifeRating, type ModuleContent, type ModuleType, type ReflectionImage, type ReflectionModule, type RatingPeriod, type ReflectionPeriod } from '@/lib/reflections/model';
+import { clearRating, readLifeAreas, readRatings, saveLifeArea, saveRating, type Review } from '@/lib/reflections/persistence';
 import { hasIntentions } from '@/lib/intentions/persistence';
-import { intentionName, intentionRange } from '@/lib/intentions/periods';
+import { intentionName, intentionTense, intentionTitle, type IntentionRange } from '@/lib/intentions/periods';
+import { growthHref } from '@/lib/envision';
 import { Text } from '@native/components/Text';
 import { Icon, IconTile } from '@native/components/Icon';
 import { DateField } from '@native/components/DateField';
@@ -21,73 +21,66 @@ import { useTheme } from '@native/theme/ThemeProvider';
 import { fonts } from '@native/theme/tokens';
 import { useBoardImage } from '@native/features/envision/vision/BoardPreview';
 import { go } from '@native/features/envision/compass/stories/parts';
-import { AddItem, Confirm, IconBtn, Kicker, PageToolbar, Pill, Quiet } from './kit';
+import { AddItem, AddTrigger, Confirm, IconBtn, Pill, Quiet } from './kit';
+import { BarButton, EntryBar, GrowthHero, GrowthHistory, LayoutList, LayoutTiles, PairLink, PeriodNav, useLayoutChoice, usePeriod, type HistoryRow, type PeriodPageProps } from './growth';
+import { reviewStore } from './records';
 import { useFocusEffect } from 'expo-router';
-import { previewReviews } from '../weeklyReviews';
 import { previewAreas, previewRatings, previewReview } from './preview-data';
 import { useAddPhotos } from '@native/features/private-images/useAddPhotos';
 import { removePrivateImages } from '@native/features/private-images/pickPrivateImages';
 
 /**
- * Native port of components/planner/reflections/Reflections.tsx (#99, #104, #12 and the Nov 2026 glow-up): a memory
- * book for a week, month or year. One of two layouts per period; every section is the person's own words and
+ * Native port of components/planner/reflections/Reflections.tsx (#99, #104, #12, the Nov 2026 glow-up and Dec 30): a
+ * memory book for a week, month, quarter or year, opening on that period's own card. Every section is the person's own words and
  * pictures; changes save shortly after typing. Level 10 Life ratings are saved on their own, per area and period.
  * Photos upload from the iPhone library (or come from an https link, as on the web), and saved pictures show.
  */
 const uid = () => (globalThis.crypto?.randomUUID?.() ?? 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => Math.floor(Math.random() * 16).toString(16)));
 const periodKey = 'muse.reflections.period';
-const isPeriod = (v: unknown): v is ReflectionPeriod => periods.some((p) => p.id === v);
+/** A first rating keeps its page even before any words. */
+const RATED = -1;
 const fmtShort = (d: string) => new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`));
 
 // Preview keeps every write in memory.
-const reviews = previewReviews;
 let areasMem: LifeArea[] | null = null;
 const ratingsMem = new Map<string, LifeRating[]>();
 const api = {
-  read: (period: ReflectionPeriod, start: string) => PREVIEW ? Promise.resolve(reviews.has(`${period}/${start}`) ? reviews.get(`${period}/${start}`)! : previewReview(period, start)) : readReview(supabase(), period, start),
-  save: async (r: Review) => { if (!PREVIEW) return saveReview(supabase(), r); const out = { ...r, revision: r.revision + 1 }; reviews.set(`${r.period}/${r.start}`, out); return out; },
+  read: reviewStore.read,
+  save: reviewStore.save,
   areas: async () => PREVIEW ? (areasMem ??= previewAreas()) : readLifeAreas(supabase()),
-  ratings: async (period: ReflectionPeriod, start: string) => PREVIEW ? (ratingsMem.get(`${period}/${start}`) ?? previewRatings(period, start, areasMem ??= previewAreas())) : readRatings(supabase(), period, start),
-  saveRating: async (period: ReflectionPeriod, start: string, end: string, r: LifeRating) => {
+  ratings: async (period: RatingPeriod, start: string) => PREVIEW ? (ratingsMem.get(`${period}/${start}`) ?? previewRatings(period, start, areasMem ??= previewAreas())) : readRatings(supabase(), period, start),
+  saveRating: async (period: RatingPeriod, start: string, end: string, r: LifeRating) => {
     if (!PREVIEW) return saveRating(supabase(), period, start, end, r);
     const out = { ...r, id: r.id ?? uid(), revision: r.revision + 1 }, key = `${period}/${start}`, list = ratingsMem.get(key) ?? previewRatings(period, start, areasMem ??= previewAreas());
     ratingsMem.set(key, [...list.filter((x) => x.areaId !== r.areaId), out]); return out;
   },
-  clearRating: async (period: ReflectionPeriod, start: string, id: string) => { if (!PREVIEW) return clearRating(supabase(), id); const key = `${period}/${start}`; ratingsMem.set(key, (ratingsMem.get(key) ?? []).filter((x) => x.id !== id)); },
+  clearRating: async (period: RatingPeriod, start: string, id: string) => { if (!PREVIEW) return clearRating(supabase(), id); const key = `${period}/${start}`; ratingsMem.set(key, (ratingsMem.get(key) ?? []).filter((x) => x.id !== id)); },
   saveArea: async (a: LifeArea) => { if (!PREVIEW) return saveLifeArea(supabase(), a); const out = { ...a, revision: a.revision + 1 }; areasMem = (areasMem ?? []).map((x) => x.id === a.id ? out : x); return out; },
 };
 
-export function Reflections({ date, today, onDate, requestedPeriod }: { date: string; today: string; onDate: (d: string) => void; requestedPeriod?: string | null }) {
-  const [period, setPeriodState] = useState<ReflectionPeriod>(isPeriod(requestedPeriod) ? requestedPeriod : 'week');
-  // #117: a link's period (from Intentions) wins; otherwise the last period used on this device.
-  useEffect(() => { if (isPeriod(requestedPeriod)) { setPeriodState(requestedPeriod); void AsyncStorage.setItem(periodKey, requestedPeriod); return; } void AsyncStorage.getItem(periodKey).then((v) => { if (isPeriod(v)) setPeriodState(v); }); }, [requestedPeriod]);
-  const setPeriod = (p: ReflectionPeriod) => { setPeriodState(p); void AsyncStorage.setItem(periodKey, p).catch(() => undefined); };
-  const anchor = date || today, range = useMemo(() => glanceRange(period, anchor), [period, anchor]);
-  return <View style={{ gap: 12 }}>
-    <PageToolbar title={glanceTitle(range)} date={anchor} onDate={onDate} periods={periods} period={period} onPeriod={setPeriod} noun={period} todayLabel="Today"
-      onStep={(by) => onDate(shiftGlance(period, anchor, by))} onToday={() => onDate(today)} />
-    <PeriodBook key={`${period}/${range.start}`} period={period} start={range.start} end={range.end} today={today} />
-    <IntentionsLink period={period} start={range.start} />
+export function Reflections({ date, today, onDate, requestedPeriod, entry, onEntry }: PeriodPageProps) {
+  const s = usePeriod({ storageKey: periodKey, fallback: 'week', date, today, onDate, requestedPeriod });
+  return <View style={{ gap: 15 }}>
+    <PeriodNav state={s} today={today} label="Reflection" />
+    <PeriodBook key={`${s.range.period}/${s.range.start}`} range={s.range} today={today} entry={entry} onEntry={(to) => onEntry(to === 'here' ? { period: s.period, date: s.anchor } : to)} />
   </View>;
 }
 
 /** #117: the same period's Intentions (the "before" to this "after"). Neither page needs the other to exist. */
-function IntentionsLink({ period, start }: { period: ReflectionPeriod; start: string }) {
-  const { theme } = useTheme();
-  const [exists, setExists] = useState<boolean | null>(null);
+function IntentionsLink({ range }: { range: IntentionRange }) {
+  const [exists, setExists] = useState<boolean | null>(null), { period, start } = range, name = intentionName(range);
   useEffect(() => { if (PREVIEW) { setExists(period === 'month'); return; } let live = true; hasIntentions(supabase(), period, start).then((v) => { if (live) setExists(v); }).catch(() => { if (live) setExists(null); }); return () => { live = false; }; }, [period, start]);
-  const name = intentionName(intentionRange(period, start));
-  return <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
-    <Quiet>Before</Quiet>
-    <Pill onPress={() => go(`/envision?view=intentions&period=${period}&date=${start}`)}>
-      <Text style={{ fontFamily: fonts.uiSemibold, fontSize: 13, color: theme.c.text }}>{exists ? `See your intentions for ${name}` : `Set intentions for ${name}`}</Text><Icon name="arrow" size={14} color={theme.c.text} />
-    </Pill>
-  </View>;
+  return <PairLink word="Before" label={exists ? `See your intentions for ${name}` : `Set intentions for ${name}`} onPress={() => go(growthHref('intentions', period, start, exists ? 'open' : undefined))} />;
 }
 
+const historyRow = (r: Review): HistoryRow => ({ id: r.id, period: r.period, start: r.start, line: [r.title.trim() || layoutById(r.layout)?.name || 'Reflection', reviewSummary(r.modules)].filter(Boolean).join(' • ') });
+/** The question each period asks. */
+const asks = (r: IntentionRange) => (r.period === 'week' ? 'How did it feel?' : r.period === 'month' ? `How did ${intentionName(r)} feel?` : r.period === 'quarter' ? `How did ${intentionName(r)} unfold?` : `What did ${intentionName(r)} give you?`);
+
 /** One period's page. Keyed by period and start, so moving to another period starts fresh. */
-function PeriodBook({ period, start: periodStart, end, today }: { period: ReflectionPeriod; start: string; end: string; today: string }) {
-  const [review, setReview] = useState<Review | null | undefined>(undefined), [error, setError] = useState(''), [status, setStatus] = useState('');
+function PeriodBook({ range, today, entry, onEntry }: { range: IntentionRange; today: string; entry?: string | null; onEntry: (to: { period: ReflectionPeriod; date: string } | 'here' | null) => void }) {
+  const period = range.period, periodStart = range.start, tiles = layoutsFor(period), choice = useLayoutChoice('reflections', period, tiles);
+  const [held, setReview] = useState<Review | null | undefined>(undefined), [error, setError] = useState(''), [status, setStatus] = useState('');
   const [editing, setEditing] = useState(false);
   const saved = useRef<Review | null>(null), pending = useRef<Review | null>(null), timer = useRef<ReturnType<typeof setTimeout> | null>(null), queue = useRef<Promise<void>>(Promise.resolve());
 
@@ -103,7 +96,9 @@ function PeriodBook({ period, start: periodStart, end, today }: { period: Reflec
     catch (e) { setStatus(''); setError(e instanceof Error ? e.message : 'That didn’t save. Your words are still here.'); } }); }, []);
   /** Every change shows at once and saves shortly after, in order, against the last saved revision. */
   const change = useCallback((fn: (r: Review) => Review, delay = 700) => {
-    setReview((cur) => { if (!cur) return cur; const next = fn(cur); pending.current = next; if (timer.current) clearTimeout(timer.current);
+    setReview((cur) => { if (!cur) return cur; const next = fn(cur); if (timer.current) clearTimeout(timer.current);
+      if (!saved.current && delay !== RATED && !reviewHasWords(next)) { timer.current = null; pending.current = null; return next; }
+      pending.current = next;
       timer.current = setTimeout(() => { timer.current = null; pending.current = null; persist(next); }, delay);
       return next; });
   }, [persist]);
@@ -111,95 +106,88 @@ function PeriodBook({ period, start: periodStart, end, today }: { period: Reflec
   const saveNow = useCallback(() => { if (timer.current) { clearTimeout(timer.current); timer.current = null; } if (pending.current) { const next = pending.current; pending.current = null; persist(next); } }, [persist]);
   useEffect(() => () => saveNow(), [saveNow]);
 
-  async function start(layout: LayoutId) {
-    const r: Review = { id: uid(), period, start: periodStart, end, layout, modules: seedModules(layout, uid), status: 'draft', title: '', revision: 0 };
-    setReview(r); setEditing(true); setStatus('Saving…');
-    try { const out = await api.save(r); saved.current = out; setReview(out); setStatus('Saved'); } catch (e) { setError(e instanceof Error ? e.message : 'That didn’t save.'); }
-  }
-  return <>
-    {error ? <View accessibilityRole="alert" style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}><Text style={{ flexShrink: 1, fontSize: 13.5 }}>{error}</Text><Pill label="Dismiss" onPress={() => setError('')} /></View> : null}
-    {review === undefined ? <Quiet>Opening your memory book…</Quiet>
-      : review === null ? <LayoutPicker period={period} future={periodStart > today} onPick={(id) => void start(id)} />
-      : <ReviewBook review={review} editing={editing} setEditing={setEditing} saveNow={saveNow} status={status} change={change} />}
+  // A page left before anything was put on it was never a page.
+  const review = held && !entry && held.revision === 0 && !reviewHasWords(held) ? null : held;
+  /** A new page is only a page once something is on it: nothing is saved here, the first words (or rating) save it. */
+  const begin = useCallback((layout: LayoutId) => { setReview({ id: uid(), period, start: range.start, end: range.end, layout, modules: seedModules(layout, uid, period), status: 'draft', title: '', revision: 0 }); setEditing(true); setStatus(''); }, [period, range.start, range.end]);
+  // A link that asks for a new page ("Write this week's reflection") starts it straight away.
+  const autoStart = entry === 'new' && review === null && !error;
+  useEffect(() => { if (autoStart) begin(choice.id as LayoutId); }, [autoStart, begin, choice.id]);
+  // Back (the screen's) closes the page: what was just typed goes now, before the history below reads it.
+  useLayoutEffect(() => { if (!entry) saveNow(); }, [entry, saveNow]);
+  const loadHistory = useCallback(async () => { await queue.current; return (await reviewStore.list()).filter(reviewHasWords).map(historyRow); }, []);
+  const alert = error ? <View accessibilityRole="alert" style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}><Text style={{ flexShrink: 1, fontSize: 13.5 }}>{error}</Text><Pill label="Dismiss" onPress={() => setError('')} /></View> : null;
+  if (review === undefined || autoStart) return <>{alert}<Quiet>Opening your memory book…</Quiet></>;
+  if (review && entry) return <>{alert}<ReviewBook review={review} editing={editing} setEditing={setEditing} saveNow={saveNow} status={status} change={change} /></>;
+  const now = intentionTense(range, today), written = !!review && reviewHasWords(review), name = intentionTitle(range);
+  return <>{alert}
+    <GrowthHero kind="reflections" eyebrow={now === 'current' ? `This ${period}’s reflection` : `${name} · Reflection`} title={review?.title.trim() || asks(range)}
+      text={written ? reviewExcerpt(review.modules, 150) || reviewSummary(review.modules) : 'Celebrate the wins, process the chaos, and be honest about what’s next.'}
+      action={!review ? 'Start Writing' : review.status === 'complete' ? 'View Reflection' : 'Continue Writing'} icon={review?.status === 'complete' ? 'openbook' : 'edit'}
+      note={now === 'future' && !review ? 'This hasn’t happened yet, but the page is yours whenever you want it.' : review ? [layoutById(review.layout)?.name, reviewSummary(review.modules), review.status === 'complete' ? 'Complete' : 'Draft'].filter(Boolean).join(' · ') : undefined}
+      onAction={() => { if (review) setEditing(review.status !== 'complete'); else begin(choice.id as LayoutId); onEntry('here'); }} />
+    {!review && <LayoutTiles featured={featuredLayouts(period)} all={tiles} choice={choice} />}
+    <GrowthHistory kind="reflections" load={loadHistory} exclude={`${period}/${range.start}`} onOpen={(r) => onEntry({ period: r.period, date: r.start })} />
+    <IntentionsLink range={range} />
   </>;
 }
 
-// ---------- Choosing a layout ----------
-/** .muse-reflections-mini: a six-column sketch of the layout's sections, tinted in the theme's three accents. */
-function LayoutPreview({ id }: { id: LayoutId }) {
-  const { theme } = useTheme();
-  const c = theme.c, l = layoutById(id)!, span = { full: 6, wide: 4, half: 3, third: 2 } as const;
-  const tint = (i: number) => mixColor(i % 3 === 1 ? c.secondary : i % 3 === 2 ? c.pop ?? c.primary : c.primary, 0.22);
-  return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 5, padding: 10, borderRadius: 14, minHeight: 120, alignContent: 'flex-start', backgroundColor: c.surfaceSubtle }}>
-    {l.seeds.map((s, i) => { const n = span[s.size ?? moduleType(s.type).size]; return <View key={i} style={{ width: `${(n / 6) * 100 - (n === 6 ? 0 : 2.2)}%`, minHeight: 30, borderRadius: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: tint(i + 1) }}><Text style={{ fontSize: 14 }}>{moduleType(s.type).emoji}</Text></View>; })}
-  </View>;
-}
-function LayoutPicker({ period, future, onPick, current, onCancel }: { period: ReflectionPeriod; future?: boolean; onPick: (id: LayoutId) => void; current?: string; onCancel?: () => void }) {
-  const { theme } = useTheme();
-  const c = theme.c;
-  return <View style={{ gap: 16, padding: 18, borderRadius: 26, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface }}>
-    {!current && <View style={{ gap: 4 }}><Kicker>A fresh page</Kicker>
-      <Text style={{ fontFamily: fonts.editorialItalic, fontSize: 24, lineHeight: 29, color: c.text }}>How would you like to remember this {period}?</Text>
-      <Quiet>{future ? 'This hasn’t happened yet, but you can set up the page now.' : 'Pick a starting layout. Each layout is a short, set page: three favorites, three wins and a few reflections.'}</Quiet></View>}
-    {layoutsFor(period).map((l) => { const on = current === l.id; return <Pressable key={l.id} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => { tap(); onPick(l.id); }}
-      style={({ pressed }) => ({ borderRadius: 22, padding: on || pressed ? 1.5 : 1, overflow: 'hidden', backgroundColor: c.border })}>
-      {({ pressed }) => <>
-        {(on || pressed) && <CssGradient css={`linear-gradient(135deg, ${c.primary}, ${c.pop ?? c.secondary})`} style={{ position: 'absolute', inset: 0 }} />}
-        <View style={{ gap: 8, padding: 15, borderRadius: 21, backgroundColor: c.surfaceSubtle }}>
-          <LayoutPreview id={l.id} />
-          <Text style={{ fontFamily: fonts.editorialItalic, fontSize: 18.5, color: c.text }}>{l.name}</Text>
-          <Text style={{ fontSize: 14, color: c.muted }}>{l.tagline}</Text>
-          <Text style={{ fontSize: 12, lineHeight: 17, color: c.muted }}>{l.seeds.map((s) => s.title ?? moduleType(s.type).defaultTitle).join(' · ')}</Text>
-        </View>
-      </>}
-    </Pressable>; })}
-    {onCancel && <Pill label="Keep my current layout" onPress={onCancel} />}
-  </View>;
+/** Every kind of section, plus each guided question on its own. Level 10 Life is offered once, where it's rated. */
+function AddSection({ period, modules, onAdd }: { period: ReflectionPeriod; modules: ReflectionModule[]; onAdd: (t: ModuleType, p?: GuidedPrompt) => void }) {
+  const { theme } = useTheme(), c = theme.c, [open, setOpen] = useState(false);
+  if (!open) return <AddTrigger label="Add a section" onPress={() => setOpen(true)} />;
+  const kinds = moduleTypes.filter((t) => t.id !== 'guided' && (t.repeatable || (ratedPeriod(period) && !modules.some((m) => m.type === t.id))));
+  const tiles = [...kinds.map((k) => ({ key: k.id as string, glyph: k.glyph, tone: k.tone, title: k.label, hint: k.hint, add: () => onAdd(k.id) })), ...guidedPrompts.map((p) => ({ key: `g:${p.id}`, glyph: guidedMarks[p.id]![0], tone: guidedMarks[p.id]![1], title: p.label, hint: p.question || 'Write the question yourself.', add: () => onAdd('guided', p.id) }))];
+  return <View accessibilityLabel="Add a section" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{tiles.map((k) => <Pressable key={k.key} accessibilityRole="button" onPress={() => { tap(); k.add(); setOpen(false); }} style={({ pressed }) => ({ width: '48.6%', flexGrow: 1, flexDirection: 'row', gap: 9, padding: 10, borderRadius: 16, borderWidth: 1, borderColor: pressed ? c.selectedBorder ?? c.primary : c.border, backgroundColor: c.surface })}>
+    <IconTile name={k.glyph as 'heart'} tone={k.tone as 1} size={28} /><View style={{ flex: 1, gap: 1 }}><Text numberOfLines={2} style={{ fontFamily: fonts.uiBold, fontSize: 13, lineHeight: 16, color: c.text }}>{k.title}</Text><Text numberOfLines={3} style={{ fontSize: 11.5, lineHeight: 15, color: c.muted }}>{k.hint}</Text></View></Pressable>)}</View>;
 }
 
 // ---------- The review ----------
 type Change = (fn: (r: Review) => Review, delay?: number) => void;
 function ReviewBook({ review, editing, setEditing, saveNow, status, change }: { review: Review; editing: boolean; setEditing: (v: boolean) => void; saveNow: () => void; status: string; change: Change }) {
   const { theme } = useTheme();
-  const c = theme.c, { width } = useWindowDimensions();
-  const layout = layoutById(review.layout), [switching, setSwitching] = useState<null | 'pick' | LayoutId>(null);
+  const c = theme.c, sky = (theme.sky ?? theme).c, { width } = useWindowDimensions();
+  const layout = layoutById(review.layout), [switching, setSwitching] = useState<null | 'pick' | LayoutId>(null), [arranging, setArranging] = useState(false), [removing, setRemoving] = useState<string | null>(null);
   const setModules = (fn: (m: ReflectionModule[]) => ReflectionModule[], delay?: number) => change((r) => ({ ...r, modules: fn(r.modules) }), delay);
-  const visible = review.modules.filter((m) => editing || (!m.hidden && (hasContent(m) || m.type === 'level10')));
-  const plan = switching && switching !== 'pick' ? switchLayout(review.modules, switching, uid) : null;
-  const two = width >= 820;
-  return <View style={{ gap: 16, padding: 16, borderRadius: 22, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, overflow: 'hidden' }}><ReviewId.Provider value={review.id}>
-    <View style={{ gap: 12, paddingBottom: 16, borderBottomWidth: 1, borderColor: c.border }}>
+  const visible = review.modules.filter((m) => arranging || (!m.hidden && (editing || hasContent(m) || m.type === 'level10'))), hidden = review.modules.filter((m) => m.hidden).length;
+  const plan = switching && switching !== 'pick' ? switchLayout(review.modules, switching, uid, review.period) : null;
+  const move = (id: string, by: -1 | 1) => setModules((list) => { const i = list.findIndex((m) => m.id === id), j = i + by; if (i < 0 || j < 0 || j >= list.length) return list; const next = [...list]; [next[i], next[j]] = [next[j]!, next[i]!]; return next; }, 0);
+  const remove = (m: ReflectionModule, sure = false) => { if (!sure && hasContent(m)) { setRemoving(m.id); return; } setRemoving(null); setModules((list) => list.filter((x) => x.id !== m.id), 0); };
+  const two = width >= 820, done = () => { setArranging(false); setSwitching(null); setRemoving(null); };
+  const finish = () => { change((r) => ({ ...r, status: r.status === 'complete' ? 'draft' : 'complete' }), 0); if (review.status !== 'complete') { setEditing(false); done(); } };
+  return <View style={{ gap: 13 }}><ReviewId.Provider value={review.id}>
+    <EntryBar status={status}>
+      {editing ? <BarButton label="Layout" selected={!!switching} onPress={() => { setSwitching(switching ? null : 'pick'); setArranging(false); }} /> : null}
+      {editing ? <BarButton label={arranging ? 'Done' : 'Arrange'} selected={arranging} onPress={() => { setArranging(!arranging); setSwitching(null); setRemoving(null); }} /> : null}
+      <BarButton primary label={editing ? 'Save' : '✎ Edit'} onPress={() => { if (editing) { saveNow(); done(); } setEditing(!editing); }} />
+    </EntryBar>
+    <View style={{ gap: 5, paddingBottom: 11, borderBottomWidth: 1, borderColor: c.border }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-        <Text style={{ fontFamily: fonts.uiBold, fontSize: 11, letterSpacing: 1.6, textTransform: 'uppercase', color: mixColor(c.primary, 0.55, c.text) }}>{layout?.name ?? 'Reflection'}</Text><MuseStar size={14} />
-        {review.status === 'complete' && <View style={{ marginLeft: 4, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, backgroundColor: mixColor(c.success ?? c.secondary, 0.2) }}><Text style={{ fontSize: 11.5, color: c.text }}>✓ Complete</Text></View>}
+        <Text style={{ fontFamily: fonts.uiBold, fontSize: 11, letterSpacing: 1.4, textTransform: 'uppercase', color: sky.muted }}>{intentionTitle(review)} · {layout?.name ?? 'Reflection'}</Text>
+        {review.status === 'complete' && <View style={{ marginLeft: 4, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, backgroundColor: mixColor(c.success ?? c.secondary, 0.2) }}><Text style={{ fontSize: 11.5, color: sky.text }}>✓ Complete</Text></View>}
       </View>
-      {editing ? <TextInput accessibilityLabel="Title for this reflection" maxLength={120} value={review.title} placeholder="Give this chapter a name…" placeholderTextColor={c.muted} onChangeText={(t) => change((r) => ({ ...r, title: t }))}
-          style={{ fontFamily: fonts.editorialItalic, fontSize: 26, color: c.text, borderBottomWidth: 1, borderStyle: 'dashed', borderColor: c.border, paddingVertical: 2 }} />
-        : <Text style={{ fontFamily: fonts.editorialItalic, fontSize: 28, lineHeight: 32, color: c.text }}>{review.title || (review.period === 'week' ? 'A week to remember' : review.period === 'month' ? 'This month, remembered' : 'My year')}</Text>}
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
-        {status ? <Quiet>{status}</Quiet> : null}
-        {editing && <Pill label="Change layout" onPress={() => setSwitching('pick')} />}
-        <Pill label={review.status === 'complete' ? 'Reopen as draft' : '✓ Mark complete'} onPress={() => change((r) => ({ ...r, status: r.status === 'complete' ? 'draft' : 'complete' }), 0)} />
-        <MuseButton primary height={36} label={editing ? 'Save' : '✎ Edit'} onPress={() => { if (editing) saveNow(); setEditing(!editing); }} style={{ paddingHorizontal: 14, marginLeft: 'auto' }} />
-      </View>
+      {editing ? <TextInput accessibilityLabel="Title for this reflection" maxLength={120} value={review.title} placeholder="Give this chapter a name…" placeholderTextColor={sky.muted} onChangeText={(t) => change((r) => ({ ...r, title: t }))} style={{ fontFamily: fonts.editorialItalic, fontSize: 23, color: sky.text, paddingVertical: 2 }} />
+        : review.title ? <Text style={{ fontFamily: fonts.editorialItalic, fontSize: 26, lineHeight: 31, color: sky.text }}>{review.title}</Text> : null}
     </View>
-
-    {switching === 'pick' && <LayoutPicker period={review.period} current={review.layout} onPick={(id) => id === review.layout ? setSwitching(null) : setSwitching(id)} onCancel={() => setSwitching(null)} />}
+    {switching === 'pick' && <View style={{ gap: 8, padding: 12, borderRadius: 18, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface }}><Text style={{ fontSize: 13.5, lineHeight: 19, color: c.text }}><Text style={{ fontFamily: fonts.uiBold }}>Change the layout</Text> Everything you’ve written comes with you.</Text><LayoutList layouts={layoutsFor(review.period)} current={review.layout} onPick={(id) => setSwitching(id === review.layout ? null : (id as LayoutId))} /></View>}
     {plan && switching && switching !== 'pick' && <Confirm title={`Switch to ${layoutById(switching)!.name}?`} actions={[{ label: 'Switch layout', onPress: () => { change((r) => ({ ...r, layout: switching, modules: plan.modules }), 0); setSwitching(null); } }, { label: 'Cancel', onPress: () => setSwitching(null) }]}>
       {`Nothing you wrote is removed.${plan.merged > 0 ? `\n• ${plan.merged} ${plan.merged === 1 ? 'section moves' : 'sections move'} into matching sections of the new layout.` : ''}${plan.carried.length ? `\n• Kept after the new sections: ${plan.carried.join(', ')}.` : ''}\n• Empty sections from the old layout are replaced. Level 10 Life ratings are always kept.`}
     </Confirm>}
-
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16 }}>
-      {visible.map((m) => { const full = !two || m.size === 'full' || m.type === 'level10' || m.type === 'writing';
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 13 }}>
+      {visible.map((m) => { const full = !two || m.size === 'full' || m.type === 'level10' || m.type === 'writing', at = review.modules.findIndex((x) => x.id === m.id);
         return <View key={m.id} style={{ width: full ? '100%' : '48.5%', flexGrow: full ? 0 : 1 }}>
-          <ModuleFrame module={m} editing={editing} onChange={(next, delay) => setModules((list) => list.map((x) => x.id === m.id ? next : x), delay)}>
+          <ModuleFrame module={m} editing={editing} onChange={(next, delay) => setModules((list) => list.map((x) => x.id === m.id ? next : x), delay)}
+            arrange={arranging ? { first: at === 0, last: at === review.modules.length - 1, removing: removing === m.id, move: (by) => move(m.id, by), hide: () => { setRemoving(null); setModules((list) => list.map((x) => x.id === m.id ? { ...x, hidden: !x.hidden || undefined } as ReflectionModule : x), 0); }, remove: (sure) => remove(m, sure), keep: () => setRemoving(null) } : undefined}>
             <ModuleBody module={m} editing={editing} review={review} onChange={(content, delay) => setModules((list) => list.map((x) => x.id === m.id ? { ...x, content } as ReflectionModule : x), delay)} />
           </ModuleFrame>
         </View>; })}
       {!editing && visible.length === 0 && <View style={{ width: '100%', alignItems: 'center', gap: 10, paddingVertical: 36 }}><MuseStar size={20} />
-        <Text style={{ fontFamily: fonts.editorialItalic, fontSize: 19, color: c.text, textAlign: 'center' }}>This page is waiting for its first memory.</Text>
+        <Text style={{ fontFamily: fonts.editorialItalic, fontSize: 19, color: sky.text, textAlign: 'center' }}>This page is waiting for its first memory.</Text>
         <MuseButton primary height={38} label="Start writing" onPress={() => setEditing(true)} style={{ paddingHorizontal: 14 }} /></View>}
     </View>
+    {!arranging && editing && hidden > 0 && <Text style={{ fontSize: 13.5, lineHeight: 20, color: sky.muted }}>{hidden} hidden {hidden === 1 ? 'section keeps its' : 'sections keep their'} words. Choose Arrange to show {hidden === 1 ? 'it' : 'them'}.</Text>}
+    {arranging && review.modules.length < 40 && <AddSection period={review.period} modules={review.modules} onAdd={(type, prompt) => setModules((list) => [...list, newModule(type, uid(), { prompt, ...(type === 'guided' && prompt === 'custom' ? { title: 'My own question' } : {}) })], 0)} />}
+    {!arranging && (reviewHasWords(review) || review.status === 'complete') && <View style={{ alignItems: 'center' }}><Pill label={review.status === 'complete' ? 'Reopen as draft' : '✓ Mark complete'} onPress={finish} /></View>}
   </ReviewId.Provider></View>;
 }
 
@@ -225,7 +213,8 @@ function useChart() { const { theme } = useTheme(); const chart = theme.c as unk
  * .muse-reflections-module after round 3: frosted card with an aura in the section's tone, a 3px ink bar along the
  * top, the shared heading (gradient tile, editorial title, a fine gradient rule) and a drawn object in the corner.
  */
-function ModuleFrame({ module: m, editing, onChange, children }: { module: ReflectionModule; editing: boolean; onChange: (m: ReflectionModule, delay?: number) => void; children: React.ReactNode }) {
+type Arranging = { first: boolean; last: boolean; removing: boolean; move: (by: -1 | 1) => void; hide: () => void; remove: (sure?: boolean) => void; keep: () => void };
+function ModuleFrame({ module: m, editing, onChange, children, arrange }: { module: ReflectionModule; editing: boolean; onChange: (m: ReflectionModule, delay?: number) => void; children: React.ReactNode; arrange?: Arranging }) {
   const { theme } = useTheme();
   const c = theme.c, chart = useChart();
   const meta = moduleType(m.type), prompt = m.type === 'guided' ? (m.content as ModuleContent['guided']).prompt : undefined, [glyph, tone] = (prompt && guidedMarks[prompt]) || [meta.glyph, meta.tone];
@@ -244,8 +233,12 @@ function ModuleFrame({ module: m, editing, onChange, children }: { module: Refle
           : <Text style={{ flex: 1, fontFamily: fonts.editorial, fontSize: 20, lineHeight: 24, color: c.text }}>{m.title}</Text>}
         <CssGradient css={`linear-gradient(90deg, ${mixColor(aura, 0.7)}, ${mixColor(c.border, 0.8)} 40%, transparent)`} style={{ position: 'absolute', left: 0, right: 0, bottom: -8, height: 1 }} />
       </View>
-      {invite ? <Text style={{ fontFamily: fonts.editorialItalic, fontSize: 16, lineHeight: 23, color: mixColor(ink, 0.3, c.muted) }}>{invite}</Text> : null}
-      <InkContext.Provider value={ink}>{children}</InkContext.Provider>
+      {arrange ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
+        <IconBtn label={`Move ${m.title} earlier`} glyph="↑" disabled={arrange.first} onPress={() => arrange.move(-1)} /><IconBtn label={`Move ${m.title} later`} glyph="↓" disabled={arrange.last} onPress={() => arrange.move(1)} />
+        <View style={{ flex: 1 }} /><Pill label={m.hidden ? 'Show' : 'Hide'} onPress={arrange.hide} /><Pill label="Remove" onPress={() => arrange.remove()} /></View> : null}
+      {arrange?.removing ? <Confirm title={`Remove “${m.title}”?`} actions={[{ label: 'Remove section', destructive: true, onPress: () => arrange.remove(true) }, { label: 'Hide instead', onPress: arrange.hide }, { label: 'Keep it', onPress: arrange.keep }]}>What you wrote in it goes too. Hiding it keeps your words.</Confirm> : null}
+      {!arrange && invite ? <Text style={{ fontFamily: fonts.editorialItalic, fontSize: 16, lineHeight: 23, color: mixColor(ink, 0.3, c.muted) }}>{invite}</Text> : null}
+      {arrange ? null : <InkContext.Provider value={ink}>{children}</InkContext.Provider>}
     </View>
   </View>;
 }
@@ -357,7 +350,7 @@ function ModuleBody(p: Body) {
     case 'highlights': return <Highlights {...p} />;
     case 'guided': return <Guided {...p} />;
     case 'writing': return <Writing {...p} />;
-    case 'level10': return <Level10 review={p.review} editing={p.editing} />;
+    case 'level10': return <Level10 review={p.review} editing={p.editing} onRated={() => { if (p.review.revision === 0) p.onChange({} as never, RATED); }} />;
   }
 }
 
@@ -535,18 +528,18 @@ function LifeWheel({ areas, ratings, avg, size }: { areas: LifeArea[]; ratings: 
     </View>
   </View>;
 }
-function Level10({ review, editing }: { review: Review; editing: boolean }) {
+function Level10({ review, editing, onRated }: { review: Review; editing: boolean; /** The first rating keeps the page it was made on. */ onRated: () => void }) {
   const { theme } = useTheme();
-  const c = theme.c, { width } = useWindowDimensions();
+  const c = theme.c, { width } = useWindowDimensions(), period = review.period as RatingPeriod;
   const [areas, setAreas] = useState<LifeArea[] | null>(null), [ratings, setRatings] = useState<LifeRating[]>([]), [error, setError] = useState(''), [manage, setManage] = useState(false);
-  useEffect(() => { let live = true; Promise.all([api.areas(), api.ratings(review.period, review.start)]).then(([a, r]) => { if (live) { setAreas(a); setRatings(r); } }).catch((e) => { if (live) setError(e instanceof Error ? e.message : 'Level 10 Life couldn’t load.'); }); return () => { live = false; }; }, [review.period, review.start]);
+  useEffect(() => { let live = true; Promise.all([api.areas(), api.ratings(period, review.start)]).then(([a, r]) => { if (live) { setAreas(a); setRatings(r); } }).catch((e) => { if (live) setError(e instanceof Error ? e.message : 'Level 10 Life couldn’t load.'); }); return () => { live = false; }; }, [review.period, review.start]);
   async function rate(area: LifeArea, value: number | null, note?: string) {
     const cur = ratings.find((r) => r.areaId === area.id); setError('');
     try {
-      if (value === null) { if (cur?.id) { await api.clearRating(review.period, review.start, cur.id); setRatings((l) => l.filter((r) => r.areaId !== area.id)); } return; }
+      if (value === null) { if (cur?.id) { await api.clearRating(period, review.start, cur.id); setRatings((l) => l.filter((r) => r.areaId !== area.id)); } return; }
       const optimistic = { ...(cur ?? { areaId: area.id, note: '', revision: 0 }), rating: value, note: note ?? cur?.note ?? '' };
       setRatings((l) => [...l.filter((r) => r.areaId !== area.id), optimistic]);
-      const saved = await api.saveRating(review.period, review.start, review.end, optimistic); setRatings((l) => [...l.filter((r) => r.areaId !== area.id), saved]);
+      const saved = await api.saveRating(period, review.start, review.end, optimistic); setRatings((l) => [...l.filter((r) => r.areaId !== area.id), saved]); onRated();
     } catch (e) { setError(e instanceof Error ? e.message : 'That rating didn’t save.'); }
   }
   async function editArea(a: LifeArea) { try { const s = await api.saveArea(a); setAreas((l) => l ? l.map((x) => x.id === s.id ? s : x) : l); } catch (e) { setError(e instanceof Error ? e.message : 'That didn’t save.'); } }
