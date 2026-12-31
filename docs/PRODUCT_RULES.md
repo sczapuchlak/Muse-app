@@ -1177,7 +1177,7 @@ Replaces "Envision: My Vision and My Growth".
 - **Quarterly Reflections** exist and have no Level 10 ratings of their own. A missing rating is a gap, never a zero.
 - **Inner Compass is hidden, not removed.** Its records and links keep working.
 - **Loose cards in a Space are never wrapped in an "Unsorted" container.**
-- **Future, not built:** an AI yearly recap; pinning part of a page to a Space's overview (as a mirror of the same records).
+- **Future, not built:** an AI-written yearly recap; pinning part of a page to a Space's overview (as a mirror of the same records).
 
 ## Stream is hidden for now — approved by Stephanie, December 2026
 
@@ -1189,4 +1189,4 @@ Stream leaves navigation, and no module offers "Share to Stream". Nothing is del
 - **A folder isn't a space.** New folder sits by the filters (beside + on a phone). New space has its own tile.
 - **Default themes:** ISSYA BDAY! in light and Northern Lights Out! in dark, following the device until someone chooses. That default is never saved as their choice.
 - **Hidden, not deleted:** Midnight Ballerina!, Pretty Toxic!, Malibu Mugshot! and All-American Girl! (`hidden` in `lib/themes.ts`). They aren't offered, but anyone wearing one keeps it.
-- **Your Year in Motion** (Your Year in Review once the year is over) replaces the Your Story page. It opens from Overview and is never a tab. It counts and quotes saved records; it uses no AI and says so where matching is by exact words. Every sentence opens its source. A low rating is how an area felt, not a missed goal.
+- **Your Year in Motion** (Your Year in Review once the year is over) replaces the Your Story page. It opens from Overview and is never a tab. It counts and quotes saved records; its own maths uses no AI and says so where matching is by exact words. **Themes across your words** is the one AI part: it runs only on a tap, needs its own agreement, shares the Journal AI budget, and shows no theme without the entries behind it (approved December 30, 2026). Every sentence opens its source. A low rating is how an area felt, not a missed goal.

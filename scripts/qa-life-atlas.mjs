@@ -2,7 +2,7 @@
 import {withSpaceQa} from './space-qa.mjs';
 import {load} from '../tests/helpers.mjs';
 const P=load('lib/intentions/periods'),I=load('lib/intentions/model'),R=load('lib/reflections/model');
-// PART=reflections|intentions|year|phones runs one part, so they can run side by side; none runs them all.
+// PART=reflections|intentions|year|phones|themes runs one part, so they can run side by side; none runs them all.
 const part=process.env.PART,on=p=>!part||part===p;
 await withSpaceQa(async({sql,check,wait,evaluate,until,viewport,shoot,overflow,go,click,rows,ins,setValue,userId})=>{
  const uid=()=>crypto.randomUUID(),today=new Date().toISOString().slice(0,10),year=+today.slice(0,4),j=v=>`'${JSON.stringify(v).replace(/'/g,"''")}'::jsonb`,q=v=>`'${String(v).replace(/'/g,"''")}'`;
@@ -48,7 +48,7 @@ await withSpaceQa(async({sql,check,wait,evaluate,until,viewport,shoot,overflow,g
  const editing=await evaluate(()=>!!document.querySelector('.muse-growth-page[data-editing]'));if(!editing)await evaluate(()=>[...document.querySelectorAll('.muse-growth-bar button')].find(b=>/Edit/.test(b.textContent)).click());await wait(200);
  await click('.muse-growth-bar button','Layout');await wait(200);await evaluate(()=>[...document.querySelectorAll('.muse-growth-layoutlist button')].find(b=>b.getAttribute('aria-pressed')==='false').click());await wait(300);await click('.muse-reflections-confirm button','Switch layout').catch(()=>{});await wait(1500);
  check(JSON.stringify((await rows('reflection_reviews',{period:'week'}))[0].modules).includes('Words for the week'),'changing the layout keeps the words');}
- if(!on('year')&&!on('phones'))return;
+ if(!on('year')&&!on('phones')&&!on('themes'))return;
  // ---- a year of life
  sql(`delete from public.intention_pages where user_id='${userId}';delete from public.reflection_reviews where user_id='${userId}'`);
  const areas=(await rows('life_areas')).sort((a,b)=>a.position-b.position);
@@ -71,6 +71,29 @@ await withSpaceQa(async({sql,check,wait,evaluate,until,viewport,shoot,overflow,g
  const vals=[];for(let m=1;m<=11;m++){const r=P.intentionRange('week',`${year}-${String(m).padStart(2,'0')}-12`);if(m!==4)areas.forEach((a,i)=>vals.push(`('${userId}','${a.id}','week','${r.start}','${r.end}',${/Financ|Money/i.test(a.label)?2:Math.max(1,Math.min(10,Math.round(5+m/4+2*Math.sin(m/2+i))))},'')`));}
  sql(`insert into public.life_ratings (user_id,area_id,period,period_start,period_end,rating,note) values ${vals.join(',')}`);
  const space=uid();sql(`insert into public.lists (id,user_id,title) values ('${space}','${userId}','${year}: The Year Ahead')`);
+ // ---- themes: AI only when asked (needs the server's stand-in provider, JOURNAL_AI_PROVIDER=mock)
+ if(on('themes')){
+  const T='.muse-year-themes',story=`/envision?view=story&period=year&date=${today}`,there=`!!document.querySelector('${T} button')`,used=async()=>(await rows('journal_ai_usage')).filter(r=>r.kind==='themes'),seen=()=>text(T);
+  const press=async t=>{await until(({T,t})=>[...document.querySelectorAll(T+' button')].some(b=>b.textContent.startsWith(t)&&!b.disabled),`button ${t}`,{T,t});await evaluate(({T,t})=>[...document.querySelectorAll(T+' button')].find(b=>b.textContent.startsWith(t)).click(),{T,t});};
+  const ask=()=>evaluate(async start=>{const r=await fetch('/api/life-atlas/themes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({period:'year',start})});return {status:r.status,...await r.json()};},`${year}-01-01`);
+  await go(story,'!!document.querySelector(".muse-story-line")','story without AI');await wait(1200);check(!(await seen()),'an account without AI sees no themes section');
+  sql(`insert into public.journal_ai_entitlements (user_id,enabled) values ('${userId}',true) on conflict (user_id) do update set enabled=true`);
+  check((await ask()).status===403,'the server refuses before the person agrees');
+  await go(story,there,'themes offered');check(/sent to OpenAI/.test(await seen())&&/only when you tap/.test(await seen()),'what is sent, and when, is said first');check(!(await used()).length,'opening the page asks nothing');await shoot('themes-before',true);
+  await press('Choose what');await until(T=>!!document.querySelector(T+' .muse-year-picks input'),'choices',T);const total=await evaluate(T=>document.querySelectorAll(T+' .muse-year-picks li').length,T);
+  await evaluate(T=>document.querySelector(T+' .muse-year-picks input').click(),T);await wait(900);const kept=await rows('atlas_ai_settings');check(kept[0].left_out.length===1&&!kept[0].agreed_at,'leaving an entry out is saved, without agreeing');await press('Done');
+  await press('Agree');await until(T=>/Mock slower evenings/.test(document.querySelector(T).innerText),'themes shown',T);await wait(300);
+  const u=await used(),saved=await rows('atlas_themes');check(u.length===1&&u[0].status==='ok','one request, on the shared budget');check(saved.length===1&&saved[0].entries===total-1,'the entry left out was not read');
+  check(!/without sources/.test(await seen()),'a theme without real sources is not shown');check(!JSON.stringify(saved).includes(kept[0].left_out[0]),'and it is nowhere in the result');
+  await evaluate(T=>document.querySelectorAll(T+' summary').forEach(x=>x.click()),T);check(await evaluate(T=>{const a=[...document.querySelectorAll(T+' details[open] li a')];return a.length>=5&&a.every(x=>/view=(intentions|reflections)/.test(x.href));},T),'every theme opens the entries behind it');await shoot('themes-after',true);
+  await go(story,there,'reload');await until(T=>/Mock slower evenings/.test(document.querySelector(T).innerText),'kept',T);check((await ask()).status===200&&(await used()).length===1,'an unchanged year is never paid for twice');check(!/Look again/.test(await seen()),'and nothing offers to');
+  page('week',`${year}-11-24`,'One more quiet evening');await go(story,there,'after writing');await until(T=>/have changed/.test(document.querySelector(T).innerText),'change noticed',T);check((await used()).length===1,'a new entry does not run it');await press('Look again');await until(T=>!/have changed/.test(document.querySelector(T).innerText),'read again',T);check((await used()).length===2,'looking again is one more request');
+  const both=await evaluate(async start=>{const go=()=>fetch('/api/life-atlas/themes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({period:'month',start})}).then(r=>r.status);return Promise.all([go(),go()]);},`${year}-12-01`);check((await used()).length===3&&both.includes(200),'two taps at once are paid for once');
+  await press('Turn off');await until(T=>!/Mock slower/.test(document.querySelector(T).innerText),'removed',T);check(!(await rows('atlas_themes')).length&&!(await rows('atlas_ai_settings'))[0].agreed_at,'turning it off removes every result');
+  await press('Agree');await until(T=>/Mock slower evenings/.test(document.querySelector(T).innerText),'on again',T);check(true,'and it can be turned on again');
+  for(const w of [390,320]){await viewport(w,844,true);await go(story,there,`phone ${w}`);await wait(600);check(!(await overflow()),`${w}: fits`);await evaluate(T=>document.querySelector(T).scrollIntoView(),T);await shoot(`themes-${w}`);}
+  await viewport(1440,1000);
+ }
  if(on('year')){
  await go('/envision',`!!document.querySelector('.muse-lifeyear-door[href*="${space}"]')`,'populated');await wait(600);await shoot('overview',true);
  const o=await text('.muse-lifeyear-overview');check(/Make space for the things that matter/.test(o),'this week’s intention shows');check(/Slow, warm and lit from within/.test(o),'the month’s theme shows');check(/4\s*milestones done/.test(o)&&/3\s*in progress/.test(o),'milestones are counted');check(/The Year Ahead/.test(o),'the year’s Space is found');check(/latest average/.test(o),'Level 10 draws its line');

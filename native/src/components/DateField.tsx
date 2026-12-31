@@ -61,12 +61,12 @@ export { label as dateChipLabel };
  * MuseDatePicker with `triggerText` (`.muse-button.muse-date-picker-trigger`): a calendar button with its own words that
  * opens the month in a popover; picking a day closes it. Days after `max` stay off.
  */
-export function DateJumpButton({ label: title, triggerText, value, max, onChange }: { label: string; triggerText: string; value: string; max?: string; onChange: (v: string) => void }) {
+export function DateJumpButton({ label: title, triggerText, value, max, onChange }: { label: string; /** Left out: just the calendar, in a round button. */ triggerText?: string; value: string; max?: string; onChange: (v: string) => void }) {
   const ink = useInk(), { theme } = useTheme(), [open, setOpen] = useState(false);
   return <>
     <Pressable accessibilityRole="button" accessibilityLabel={`${title}: ${label(value)}`} accessibilityState={{ expanded: open }} onPress={() => setOpen(true)}
-      style={({ pressed }) => ({ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 40, paddingHorizontal: 14, borderRadius: 12, borderWidth: 1, borderColor: theme.c.border, backgroundColor: pressed ? theme.c.surfaceSubtle : (theme.c.surfaceControl ?? theme.c.surface) })}>
-      <Icon name="calendar" size={17} color={ink.text} /><Text style={{ fontSize: 14, color: ink.text }}>{triggerText}</Text>
+      style={({ pressed }) => ({ alignSelf: triggerText ? 'flex-start' : 'center', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: triggerText ? 40 : 44, width: triggerText ? undefined : 44, paddingHorizontal: triggerText ? 14 : 0, borderRadius: triggerText ? 12 : 22, borderWidth: 1, borderColor: theme.c.border, backgroundColor: pressed ? theme.c.surfaceSubtle : (theme.c.surfaceControl ?? theme.c.surface) })}>
+      <Icon name="calendar" size={17} color={ink.text} />{triggerText ? <Text style={{ fontSize: 14, color: ink.text }}>{triggerText}</Text> : null}
     </Pressable>
     <Sheet popover visible={open} title={title} onClose={() => setOpen(false)}>
       <DateTimePicker value={fromIso(value)} mode="date" display="inline" maximumDate={max ? fromIso(max) : undefined} accentColor={theme.c.focus} themeVariant={theme.dark ? 'dark' : 'light'} onChange={(_, d) => { if (d) { onChange(toIso(d)); setOpen(false); } }} />

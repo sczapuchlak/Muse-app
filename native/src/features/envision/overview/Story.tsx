@@ -17,6 +17,7 @@ import type { MuseTone } from '@native/theme/mark';
 import { GrowthHeading, PeriodNav, useGrowthInks, usePeriod } from '@native/features/planner/pages/growth';
 import { go } from '@native/features/envision/compass/stories/parts';
 import { useAtlasYear } from './useAtlasYear';
+import { Themes } from './Themes';
 import { YearRatings } from './YearRatings';
 
 export const Quiet = ({ children }: { children: React.ReactNode }) => { const { theme } = useTheme(); return <Text style={{ fontSize: 14.5, lineHeight: 21.5, color: theme.c.muted }}>{children}</Text>; };
@@ -64,7 +65,7 @@ export function YearLines({ lines, onLine, most = 5, size = 18.5 }: { lines: Lin
 
 /**
  * Your Year in Motion, or in Review once a year is over (web: overview/Story.tsx, its phone values): what a month, quarter
- * or year adds up to, from the records other sections own. Plain counting and dates, no AI; every line opens its source.
+ * or year adds up to, from the records other sections own. Plain counting and dates; only Themes uses AI, on a tap. Every line opens its source.
  */
 type StoryProps = { date: string; today: string; onDate: (d: string) => void; requestedPeriod?: string | null; /** Opens at one part, when a sentence on Overview was tapped. */ spot?: string | null; onSpot?: (y: number) => void };
 export function Story(p: StoryProps) { return <SkyColors><Pages {...p} /></SkyColors>; }
@@ -88,6 +89,7 @@ function Body({ found: f, range, src, areas, today, name, onPlace, onLine }: { f
     {empty ? <Quiet>{range.start > today ? `${name} hasn’t been written yet.` : `Nothing was saved in ${name}. Intentions, reflections, ratings, finished milestones and lived experiences gather here on their own.`}</Quiet> : null}
     <Part title={live ? 'What you’re focusing on' : 'What you focused on'} onY={at('focus')}><Pair range={range} src={src} today={today} />{f.focus.length ? <Focus f={f} /> : null}</Part>
     {f.repeats.length ? <Part title="What keeps coming up" note="Counted when you use the same words or link the same record. Similar ideas in different words aren’t matched."><More noun="repeats" most={6} items={f.repeats.map((r) => <RepeatRow key={r.key} r={r} dots={range.period === 'year' || range.period === 'quarter'} />)} /></Part> : null}
+    <Themes range={range} src={src} name={name} />
     {f.ratings.length && f.areas.length ? <Part title={live ? 'How life is feeling' : 'How life felt'} onY={at('areas')}><YearRatings insights={f} range={range} ratings={src.ratings} areas={areas} today={today} /></Part>
       : !empty && range.start <= today ? <Part title="How life felt" onY={at('areas')}><Text style={{ fontSize: 14.5, lineHeight: 21.5, color: c.muted }}>No Life Areas were rated in {name}. <Text accessibilityRole="link" onPress={open(growthHref('reflections', range.period === 'quarter' ? 'week' : range.period, range.period === 'quarter' ? today : range.start, 'new'))} style={{ color: c.link ?? c.primary, textDecorationLine: 'underline' }}>Rate them in a reflection</Text> and their lines are drawn here.</Text></Part> : null}
     {f.done.length ? <Part title="Finished and lived" onY={at('done')}><More noun="moments" most={5} items={f.done.map((i) => <StoryLine key={i.id} item={i} />)} /></Part> : null}

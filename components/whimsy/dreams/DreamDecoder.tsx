@@ -6,11 +6,11 @@ import type {DreamEntry} from '@/lib/whimsy/models';
 import type {DreamMeaning} from '@/lib/whimsy/dream-persistence';
 import {dreamDisplayTitle,type DreamSymbol} from '@/lib/whimsy/dreams';
 import {dateLabel} from '@/lib/dates';
-import {categoryGlyph,symbolGlyph} from './DreamDiary';
+import {DreamCard,categoryGlyph,symbolGlyph} from './DreamDiary';
 import {DreamTypeBadge,emotionName} from './parts';
 import './DreamDecoderInvite.css';
 
-type Props={dream:DreamEntry|undefined;dreams:DreamEntry[];symbols:DreamSymbol[];meanings:DreamMeaning[];symbolCounts:Map<string,number>;symbolHref:(id:string,dreamId:string)=>string;onChoose:()=>void;onEdit:(dream:DreamEntry)=>void;onOpen:(dream:DreamEntry)=>void;onDecode?:(dream:DreamEntry)=>void;reflection:string;setReflection:(value:string)=>void;onSaveReflection:()=>void;busy:boolean};
+type Props={dream:DreamEntry|undefined;dreams:DreamEntry[];symbols:DreamSymbol[];meanings:DreamMeaning[];symbolCounts:Map<string,number>;symbolHref:(id:string,dreamId:string)=>string;onChoose:()=>void;onEdit:(dream:DreamEntry)=>void;onOpen:(dream:DreamEntry)=>void;onDecode:(dream:DreamEntry)=>void;onDelete:(dream:DreamEntry)=>void;seriesName:(id:string)=>string;reflection:string;setReflection:(value:string)=>void;onSaveReflection:()=>void;busy:boolean};
 
 /**
  * Dream Decoder, the Interpretation Studio: a guided reading from the dream, to its atmosphere, to the symbols found
@@ -36,10 +36,7 @@ export function DreamDecoder(p:Props){
      {['♞','≈','⌂','✿','◇','♡','☾'].map((g,i)=><i key={i} className="muse-decoder-float" style={{'--n':i} as CSSProperties}>{g}</i>)}</div>
    </div>
    {recent.length>0&&<section className="muse-journal-archive muse-decoder-archive" aria-labelledby="decoder-recent-title"><header className="muse-decoder-archive-head"><h4 id="decoder-recent-title">Your latest dreams</h4>{p.dreams.length>3&&<button type="button" className="muse-button button-ghost" onClick={p.onChoose}>Choose another dream</button>}</header>
-    <ul className="muse-decoder-recent" data-count={recent.length}>{recent.map(d=><li key={d.id}><button type="button" className="muse-decoder-dream" onClick={()=>p.onDecode?p.onDecode(d):p.onChoose()}>
-     <span className="muse-decoder-dream-date small-label">{dateLabel(d.date)}</span><strong>{dreamDisplayTitle(d)}</strong>
-     <span className="muse-decoder-dream-symbols" aria-label={`${d.symbolIds.length} symbols`}>{d.symbolIds.slice(0,5).map(id=><i key={id}>{symbolGlyph(p.symbols.find(s=>s.id===id))}</i>)}{!d.symbolIds.length&&<em>No symbols yet</em>}</span>
-     <span className="muse-decoder-dream-go">Decode this dream →</span></button></li>)}
+    <ul className="muse-decoder-recent" data-count={recent.length}>{recent.map(d=><li key={d.id}><DreamCard entry={d} series={p.seriesName(d.id)} symbols={p.symbols} symbolName={id=>p.symbols.find(s=>s.id===id)?.name??'Unavailable symbol'} symbolHref={p.symbolHref} onOpen={p.onDecode} onDecode={p.onDecode} onEdit={p.onEdit} onDelete={p.onDelete} go="Decode this dream →"/></li>)}
      {recent.length<3&&<li className="muse-decoder-invite-slot" style={{gridColumn:`span ${3-recent.length}`}}><MuseInviteCard count={recent.length} title="Decode any dream" note="Every dream in your Diary can come into the studio." cta="Choose" art={<DecoderInviteArt/>} onClick={p.onChoose}/></li>}</ul>
    </section>}
   </div></section>;}

@@ -1440,14 +1440,16 @@ A single systemSmall Reading widget and a Lock Screen/Dynamic Island Live Activi
 
 **Checks:** `tests/life-atlas-insights.test.mjs`, `tests/space-container-width.test.mjs`, `scripts/qa-canvas-tour.mjs`, `scripts/qa-space-canvas.mjs`, `scripts/qa-life-atlas.mjs`.
 
-### Assessment only: AI theme analysis (not built, not enabled)
+### Themes across your words (AI) — approved by Stephanie, December 30, 2026; awaiting acceptance on Staging
 
-**What it would add.** Today "What keeps coming up" matches the same words or the same linked record. A model could group "rest", "slow down" and "protect my evenings", and compare what was intended with what was written afterwards.
+**What it adds.** "What keeps coming up" matches the same words or the same linked record. This groups similar ideas in different words, and compares what was intended with what was written afterwards. It sits below that section on the Year page (`Themes.tsx`).
 
-**How it could work.** The Journal AI route already has the pieces: a server-only key, a per-person switch that is off by default, a reserved monthly budget, usage logging and `store: false`. A yearly analysis would be a new action on it, run only when asked, returning themes with the ids of the entries behind each one. Any theme without a real id would be dropped, so every insight stays traceable. Results would need one small table holding the period, themes, source ids and a fingerprint of the entries, so an unchanged year is never paid for twice.
+**When it runs.** Only when the person taps. Opening the page, changing period or saving an entry never runs it. An unchanged period returns the saved result at no cost.
 
-**Privacy.** It would send the words of intentions and reflections to OpenAI, which Journal AI doesn't do today. It needs its own consent, separate from Journal's, and a way to leave entries out. The provider's published policy is in [JOURNAL](JOURNAL.md): no training by default, abuse logs for up to 30 days.
+**How it works.** `POST /api/life-atlas/themes` checks sign-in, the person's agreement, at least four entries and the shared Journal AI budget, then sends the intentions and reflections of that period (`lib/life-atlas/themes.ts`). A theme needs real entries behind it; anything without a valid source is dropped. Results live in `atlas_themes` with a fingerprint; the agreement and the entries left out live in `atlas_ai_settings`. Migration `20270130000100_atlas_themes.sql` must run before the web release.
 
-**Cost.** At the prices in [JOURNAL](JOURNAL.md), a full year of about 35,000 input tokens and 3,000 output tokens would cost about $0.05 per run with `gpt-6.1-terra`. That size is an estimate, not a measurement; count a real year's tokens before setting a budget. It should share the existing monthly limit rather than add a second one.
+**Privacy.** It has its own agreement, separate from Journal's, said before anything is sent. Any entry can be left out. "Turn off and remove" deletes every result. Requests use `store: false`; the provider's policy is in [JOURNAL](JOURNAL.md). Accounts without AI access never see it.
 
-**Recommendation.** Wait until a few months of entries exist, then try one on-request yearly summary. Stephanie approves the processing and the cost first.
+**Cost.** It shares the Journal AI budget and is logged there as `themes`. A full year is estimated at about $0.05 a run; fewer entries cost less.
+
+**Checks.** `tests/atlas-themes.test.mjs`, `PART=themes node scripts/qa-life-atlas.mjs`.

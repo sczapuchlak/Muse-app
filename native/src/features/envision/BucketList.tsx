@@ -24,7 +24,6 @@ import { ErrorState, Loading } from '@native/components/Feedback';
 import { Icon } from '@native/components/Icon';
 import { CssGradient } from '@native/components/CssGradient';
 import { MuseButton, mixColor } from '@native/components/MusePrimitives';
-import { Card } from '@native/components/Surfaces';
 import { LinearGradient } from 'expo-linear-gradient';
 import { solidTag } from '@native/features/mindspace/MindspaceArchive';
 import { useCelebrate } from '@native/components/NativeCelebrations';
@@ -426,7 +425,8 @@ export function BucketList({ today }: { today: string }) {
   const quickAdd = filter.archived ? null : <QuickAdd list={list} entries={entries} busy={s.saving} onAdd={async (title) => !!(await save({ ...blankEntry(nextNumber(entries), nextPosition(entries)), title: title.slice(0, 200) }))} />;
 
   return (
-    <Card pad={12}><View style={{ gap: 12 }}>
+    // The list sits on the page's container itself: no box in a box (Stephanie, Dec 31).
+    <View style={{ gap: 12, paddingHorizontal: 5, paddingTop: 4, paddingBottom: 8 }}>
       {/* .muse-bucket-titlebar: title, then the gentle summary (wraps below it on a phone). */}
       <View>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
@@ -508,7 +508,7 @@ export function BucketList({ today }: { today: string }) {
         onSave={(e) => void (async () => { const before = entries.find((x) => x.id === e.id); const saved = await save(e); if (!saved) return; setModal(null); if (e.status === 'completed' && before && before.status !== 'completed') cheer(e); })()} /> : null}
       {modal?.kind === 'complete' ? <CompleteSheet entry={modal.entry} list={list} today={today} busy={s.saving} error={s.error} onClose={() => setModal(null)} onDone={(e) => void finish(e)} /> : null}
       {modal?.kind === 'settings' ? <BucketSettings list={list} entries={entries} busy={s.saving} error={s.error} onClose={() => setModal(null)} onSave={(l) => void B.saveList(today, l).then((x) => { if (x) setModal(null); })} /> : null}
-    </View></Card>
+    </View>
   );
 }
 
