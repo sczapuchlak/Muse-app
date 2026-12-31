@@ -294,5 +294,5 @@
 /* ── The main container colour (Dec 30, Stephanie): one colour for every container that stands on the background, in every section.
    Soft charcoal in the dark themes, the light sheet in the light ones. `.muse-canvas` wears it, and so do the loose cards of Daily
    Edit, Planner and Rituals: nothing holds them, so they are containers themselves and keep their gradient edge. Cards INSIDE a
-   container are a step lighter (components/design/MuseCanvas.css). The colour itself, --sheet-ground, is in app/atmosphere.css. ── */
+   container are a step lighter (components/design/MuseCanvas.css). The colour itself, --sheet-ground, is in app/sky.css. ── */
 .muse-page:is(.muse-daily-page,.muse-planner-page,.muse-rituals-page){--glass-background:var(--sheet-ground);--planning-container-background:var(--sheet-ground)}
