@@ -70,7 +70,7 @@ function PrivacyAndUsage({ onImport }: { onImport: () => void }) {
         {a.exhausted ? <p className="mj-note">The budget is used up, so new AI requests are paused. Writing, History, search, tags and saved analyses all keep working.</p> : a.warning ? <p className="mj-note">You’ve passed the {formatUsd(a.warnAt)} warning.</p> : null}
       </div>}
       {a && <dl className="mj-usage"><div><dt>Today</dt><dd>{formatUsd(a.spentToday)} of {formatUsd(a.dailyLimit)}</dd></div>
-        {Object.entries(a.byKind).filter(([, v]) => v.requests).map(([k, v]) => <div key={k}><dt>{({ reply: "Replies", opening: "Openings", analysis: "Analyses", report: "Weekly reflections", test: "Studio tests" } as Record<string, string>)[k] ?? k}</dt><dd>{v.requests} · {formatUsd(v.cost)}</dd></div>)}</dl>}
+        {Object.entries(a.byKind).filter(([, v]) => v.requests).map(([k, v]) => <div key={k}><dt>{({ reply: "Replies", opening: "Openings", analysis: "Analyses", report: "Weekly reflections", test: "Studio tests", themes: "Life Atlas themes" } as Record<string, string>)[k] ?? k}</dt><dd>{v.requests} · {formatUsd(v.cost)}</dd></div>)}</dl>}
       <p className="mj-note">Costs are Muse’s estimate from token counts. Replies, openings, analyses, weekly reflections and Studio tests share this budget; each request reserves a generous estimate before it starts. These limits are Muse’s own (UTC day and month), not a billing cap at OpenAI, so set a budget alert in your OpenAI project too.</p>
       {a && (editing ? <form className="mj-form" onSubmit={(e) => { e.preventDefault(); void saveBudget(); }}>
         <div className="mj-form-row">

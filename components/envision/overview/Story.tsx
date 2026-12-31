@@ -15,6 +15,7 @@ import { homeYear, storyChapters, storyCounts, storyKind, type StoryItem, type S
 import { reviewExcerpt, reviewHasWords } from "@/lib/reflections/model";
 import { useLifeAtlas } from "../aspirations/useLifeAtlas";
 import { useAtlasYear } from "./useAtlasYear";
+import { Themes } from "./Themes";
 import { YearRatings } from "./YearRatings";
 import "./Overview.css";
 import "./Story.css";
@@ -45,7 +46,8 @@ export function YearLines({ lines, href, most = 5 }: { lines: Line[]; href?: str
 
 /**
  * Your Year in Motion, or in Review once a year is over (Life Atlas): what a month, quarter or year adds up to, from the
- * records other sections own. Plain counting and dates, no AI; every sentence, repeat and line opens what it was read from.
+ * records other sections own. Plain counting and dates; every sentence, repeat and line opens what it was read from. The one
+ * part that uses AI is Themes, which runs only when asked and says so.
  */
 export function Story({ date, today, onDate, requestedPeriod }: { date: string; today: string; onDate: (d: string) => void; requestedPeriod?: string | null }) {
   const s = usePeriod({ storageKey: "muse.year.period", fallback: "year", date, today, onDate, requestedPeriod }), range = s.range ?? { period: "year" as const, start: `${today.slice(0, 4)}-01-01`, end: `${today.slice(0, 4)}-12-31` };
@@ -66,6 +68,7 @@ function Body({ found: f, range, src, areas, today, name }: { found: Insights; r
     {empty && <p className="muse-lifeyear-quiet">{range.start > today ? `${name} hasn’t been written yet.` : `Nothing was saved in ${name}. Intentions, reflections, ratings, finished milestones and lived experiences gather here on their own.`}</p>}
     <Part id="year-focus" title={live ? "What you’re focusing on" : "What you focused on"}><Pair range={range} src={src} today={today} />{f.focus.length > 0 && <Focus f={f} by={range.period === "month" ? "week" : "month"} />}</Part>
     {f.repeats.length > 0 && <Part id="year-repeats" title="What keeps coming up" note="Counted when you use the same words or link the same record. Similar ideas in different words aren’t matched."><Repeats list={f.repeats} dots={range.period === "year" || range.period === "quarter"} /></Part>}
+    {!empty && range.start <= today && <Themes range={range} src={src} name={name} />}
     {f.ratings.length > 0 && f.areas.length > 0 ? <Part id="year-felt" title={live ? "How life is feeling" : "How life felt"}><YearRatings insights={f} range={range} ratings={src.ratings} areas={areas} today={today} /></Part>
       : !empty && range.start <= today && <Part id="year-felt" title="How life felt"><p className="muse-lifeyear-quiet">No Life Areas were rated in {name}. <Link href={growthHref("reflections", range.period === "quarter" ? "week" : range.period, range.period === "quarter" ? today : range.start, "new")}>Rate them in a reflection</Link> and their lines are drawn here.</p></Part>}
     <div className="muse-year-two">

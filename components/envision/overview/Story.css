@@ -57,6 +57,13 @@
 .muse-story-chapter h4{display:flex;align-items:center;gap:7px;margin:6px 0 0;font-family:var(--font-editorial);font-style:italic;font-weight:var(--type-display-weight);font-size:1.22rem}
 .muse-story .muse-story-line a{padding:11px 2px;border:0;border-radius:0;background:none}.muse-story :is(.muse-story-list,.muse-story-chapter ol){gap:0}.muse-story .muse-story-line+.muse-story-line{border-top:1px solid var(--g-line)}
 .muse-lifeyear-card .muse-year-lines{gap:7px;margin:0}.muse-lifeyear-card .muse-year-lines a{font-size:1.06rem;font-weight:400;line-height:1.42}
+/* Themes: the one AI part. */
+.muse-year-themes .muse-year-note{max-width:70ch}
+.muse-year-themes .muse-year-repeats em{flex:none;color:var(--text-muted);font-size:.82rem;font-style:normal;white-space:nowrap}
+.muse-year-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}.muse-year-actions .text-button{min-height:44px}
+.muse-year-picks{display:grid;margin:0;padding:0;list-style:none}.muse-year-picks>li+li{border-top:1px solid var(--g-line)}
+.muse-year-picks label{display:flex;align-items:flex-start;gap:12px;min-height:44px;padding:9px 2px;cursor:pointer}.muse-year-picks input{flex:none;width:18px;height:18px;margin:2px 0 0;accent-color:var(--accent-primary)}
+.muse-year-picks span{display:grid;gap:1px;min-width:0}.muse-year-picks b{overflow-wrap:anywhere;font-weight:600;line-height:1.35}.muse-year-picks small{color:var(--text-muted);font-size:.82rem}
 @media(min-width:1000px){.muse-year-two{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 40px}.muse-year-two>:only-child{grid-column:1/-1}}
 @media(max-width:600px){
  .muse-growth.muse-story{gap:20px}.muse-year-two{gap:20px}

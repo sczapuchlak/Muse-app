@@ -355,7 +355,7 @@ function Page({ initialId, onRouteClear, continueFrom, onCreated }: { initialId:
         </div>
       </MuseModal>}
       {greetNote && !shown.length && <p className="mj-note mj-greet-note" role="status">{greetNote}</p>}
-      {saved && <p className="mj-saved" role="status"><MuseIcon name="check" size={15} /> Saved “{entryTitle(saved)}”. <Link href={`/journal?entry=${saved.id}`}>Open it</Link>{saved.analysisStatus === "pending" && " · the analysis is on its way"}</p>}
+      {saved && <p className="mj-saved" role="status"><MuseIcon name="check" size={15} /> Saved “{entryTitle(saved)}”. <Link href={`/journal?entry=${saved.id}`}>Open it</Link>{saved.analysisStatus === "pending" && " · the analysis is on its way"}<button type="button" className="mj-x" aria-label="Dismiss" title="Dismiss" onClick={() => setSaved(null)}>×</button></p>}
       {guide ? <>
         <GuidedEntry guide={guide} state={gState} onState={updateGuide} messages={shown} stream={stream ? { text: stream.text, messageId: stream.pending.kind === "reply" ? stream.pending.messageId : null } : null}
           companion={companion ? { name: companion.name, icon: companion.icon, tone: companion.tone } : null} canTalk={guide.companion && aiOn} busy={sending || streaming} dock={dock}
