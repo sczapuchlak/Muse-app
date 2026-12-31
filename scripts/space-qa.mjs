@@ -47,7 +47,7 @@ try{
  const magic=must(await admin.auth.admin.generateLink({type:'magiclink',email:link0.user.email}));
  await send('Page.navigate',{url:`${origin}/auth/confirm?token_hash=${magic.properties.hashed_token}&type=email&next=/`});await until(()=>location.pathname==='/'&&!!document.querySelector('main'),'signed in');
  const ins=(t,o)=>sql(`insert into public.${t} (${Object.keys(o).join(',')}) values (${Object.values(o).map(v=>typeof v==='object'&&v!==null?lit(JSON.stringify(v))+'::jsonb':lit(v)).join(',')})`);
- await run({origin,admin,sql,check,wait,send,evaluate,until,viewport,shoot,overflow,go,setValue,enter,click,param,lit,rows,ins,userId,shots});
+ await run({origin,admin,client,sql,check,wait,send,evaluate,until,viewport,shoot,overflow,go,setValue,enter,click,param,lit,rows,ins,userId,shots});
  check(!errors.length,'no page errors'+(errors.length?': '+errors.join(' | '):''));
  console.log(`\n${passed} checks passed. Screenshots: ${shots}`);
 }finally{

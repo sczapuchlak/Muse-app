@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { pageTree, pageSubtree, isDone, type MuseList } from "@/lib/lists/model";
 import { shareSnapshot } from "@/lib/lists/share";
 import { readThemePreference } from "@/lib/theme-preference";
-import { allThemes } from "@/lib/themes";
+import { allThemes, shownThemes } from "@/lib/themes";
 import { MuseChoiceMenu } from "../MuseChoiceMenu";
 import { MuseIcon } from "../MuseIcon";
 import { MuseModal } from "../MuseModal";
@@ -47,7 +47,7 @@ export function ShareDialog({ list, pageId, today, onClose }: { list: MuseList; 
         {choices.map(({ page: p, depth }) => <label key={p.id} className="muse-check-row" style={{ paddingInlineStart: `${(depth - 1) * 16}px` }}><input type="checkbox" checked={!p.shareHidden} onChange={(e) => void updatePage(p.id, { shareHidden: !e.target.checked })} />{p.title}</label>)}
         <small className="small-label">A page left out takes its subpages with it. Pages you add or move in later start left out until you tick them here.</small></fieldset>}
       <label className="muse-check-row"><input type="checkbox" checked={costs} onChange={(e) => setCosts(e.target.checked)} />Show costs and budgets</label>
-      <div className="muse-share-theme"><span className="small-label">Theme visitors see</span><MuseChoiceMenu label="Theme" icon="themes" valueLabel={allThemes.find((t) => t.id === theme)?.name ?? "Muse"} options={allThemes.map((t) => ({ id: t.id, label: t.name }))} selectedIds={[theme]} onSelect={setTheme} /></div>
+      <div className="muse-share-theme"><span className="small-label">Theme visitors see</span><MuseChoiceMenu label="Theme" icon="themes" valueLabel={allThemes.find((t) => t.id === theme)?.name ?? "Muse"} options={shownThemes.map((t) => ({ id: t.id, label: t.name }))} selectedIds={[theme]} onSelect={setTheme} /></div>
       {!preview ? <p className="muse-share-kept" data-warn>This page is left out of shared links, or sits under one that is. Include it above (All of {list.title}) to share it.</p>
         : <div className="muse-share-kept"><strong><MuseIcon name="eye-off" size={14} />Stays private</strong>{kept.length ? <ul>{kept.map((k) => <li key={k}>{k}</li>)}</ul> : <p>Nothing here is marked private, so everything {whole ? "in this space" : "on this page"} will show.</p>}<small className="small-label">Muse can’t tell what’s private inside notes and free text, so give those a quick read.</small></div>}
       <button type="button" className="muse-button button-primary" disabled={busy || !preview} onClick={() => void make()}><MuseIcon name="share" size={15} />{busy ? "Making your link…" : "Make a link"}</button>

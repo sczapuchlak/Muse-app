@@ -9,6 +9,7 @@ import { spaceVars } from "./cardLook";
 import { SpaceScene } from "./SpaceScene";
 import type { MuseMarkIcon } from "@/components/design/MuseHeading";
 import { scheduleState } from "@/lib/lists/schedule";
+import { usePhoneLayout } from "../usePhoneLayout";
 import { useDailyData } from "../daily/DailyData";
 import { usePlanner } from "../PlannerStore";
 import { GlassPopover } from "../GlassPopover";
@@ -107,27 +108,29 @@ function ListsLibrary({ today, onOpen, folder, onFolder }: { today: string; onOp
 
   const folders = [...s.folders].sort((a, b) => a.position - b.position), inFolder = (id: string) => s.lists.filter((l) => l.folderId === id && !l.isTemplate && !l.archivedAt);
   const [folderConfirm, setFolderConfirm] = useState(false);
+  const phone = usePhoneLayout(), canFolder = s.pagesReady && scope === "active" && !folder;
   const showFolders = s.pagesReady && scope === "active" && !query.trim() && !folder;
   return <section className="muse-lists" aria-label="Spaces">
-    <div className="muse-journal-archive muse-lists-archive muse-canvas">
+    <div className="muse-lists-archive muse-canvas">
     {folder ? <FolderHero folder={folder} count={inFolder(folder.id).length} onBack={() => onFolder(null)} onDelete={() => setFolderConfirm(true)} />
      : null}
     <div className="muse-lists-toolbar">
       <label className="muse-search muse-edge muse-lists-search"><MuseIcon name="search" size={15} /><input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search spaces…" aria-label="Search spaces" /></label>
+      {canFolder && phone && <NewFolder icon />}
       <button ref={newAnchor} type="button" className="muse-button button-primary muse-lists-new" aria-label="New space" title="New space" aria-haspopup="dialog" aria-expanded={creating} onClick={() => openNew()}><MuseIcon name="plus" size={16} /></button>
     </div>
-    <div className="muse-lib-bar">
-      <div className="muse-lib-tabs" role="group" aria-label="Show">
+    <div className="muse-spacelib-bar">
+      <div className="muse-spacelib-tabs" role="group" aria-label="Show">
         {(["active", "templates", "archived"] as Scope[]).map((x) => <button key={x} type="button" aria-pressed={scope === x} onClick={() => setScope(x)}>{x === "active" ? "Spaces" : x === "templates" ? "Templates" : "Archived"} <small>{counts[x]}</small></button>)}
       </div>
-      <ViewSwitch label="Show spaces as" value={mode} onChange={setLibraryView}><LibraryOptions mode={mode} sort={sort} onSort={setSort} /></ViewSwitch>
+      <div className="muse-spacelib-tools">{canFolder && !phone && <NewFolder />}<ViewSwitch label="Show spaces as" value={mode} onChange={setLibraryView}><LibraryOptions mode={mode} sort={sort} onSort={setSort} /></ViewSwitch></div>
     </div>
     {!s.loaded ? <p className="small-label">Loading your spaces…</p> : s.error && !s.lists.length ? <p className="small-label" role="alert">{s.error}</p>
-      : shown.length || (showFolders && folders.length) ? <div className="muse-lib-shelves">
-        {showFolders && folders.length > 0 && <ul className="muse-lib-grid muse-lib-folders" aria-label="Folders"><FolderTiles folders={folders} inFolder={inFolder} onOpen={(id) => onFolder(id)} /><li className="muse-lib-new"><NewFolder /></li></ul>}
-        <ul className="muse-lib-grid" data-view={mode} aria-label="Spaces">
+      : shown.length || (showFolders && folders.length) ? <div className="muse-spacelib-shelves">
+        {showFolders && folders.length > 0 && <ul className="muse-spacelib-grid muse-spacelib-folders" aria-label="Folders"><FolderTiles folders={folders} inFolder={inFolder} onOpen={(id) => onFolder(id)} /></ul>}
+        <ul className="muse-spacelib-grid" data-view={mode} aria-label="Spaces">
         {shown.map((l) => <ListCard key={l.id} list={l} stat={stats.get(l.id)!} onOpen={() => onOpen(l.id)} />)}
-        {scope === "active" && !query.trim() && <NewTile folders={s.pagesReady && !folder && !folders.length} onNew={() => openNew()} />}
+        {scope === "active" && !query.trim() && <li className="muse-spacelib-new"><button type="button" className="muse-spacelib-new-space" onClick={() => openNew()}><MuseIcon name="plus" size={24} /><span>New space</span></button></li>}
       </ul></div>
       : scope === "templates" && !query.trim() && s.spaceTemplates.length ? <p className="small-label muse-space-piece-note">Whole-space templates show here too. Open a space’s <b>⋯</b> menu and choose <b>Save as template</b>.</p>
       : folder && scope === "active" && !query.trim() ? <div className="muse-empty-state muse-lists-empty muse-space-folder-empty" data-variant="editorial"><h3>Nothing in {folder.title} yet.</h3><p>Start a space here, or move one in from its ⋯ menu (or drag it onto the folder in the library).</p><button type="button" className="muse-button" onClick={() => openNew()}><MuseIcon name="plus" size={14} />New space in {folder.title}</button></div>
@@ -166,14 +169,14 @@ function ListCard({ list, stat, onOpen }: { list: MuseList; stat: CardStat; onOp
   const { folders, pagesReady } = useLists();
   const [folderName, setFolderName] = useState<string | null>(null);
   const line = stat.pages ? pageCountLabel(stat.pages) : list.description || (list.isTemplate ? "Template" : list.preset === "scheduled" ? "Routine" : list.preset === "checklist" ? "Checklist" : "Space");
-  return <li className="muse-lib-tile muse-ring" style={spaceVars(list)} draggable={pagesReady && !list.isTemplate && folders.length > 0} onDragStart={(e) => { e.dataTransfer.setData("text/muse-space", list.id); e.dataTransfer.effectAllowed = "move"; }}>
-    <button type="button" className="muse-lib-open" onClick={onOpen} aria-label={`Open ${list.title}${stat.pages ? `, ${pageCountLabel(stat.pages)}` : ""}${list.pinned ? ", pinned" : ""}`}>
-      <span className="muse-lib-art" aria-hidden="true"><LookArt cover={list.cover} scene={stat.scene} seed={list.id} thumb /></span>
-      <span className="muse-lib-icon" aria-hidden="true">{list.icon ? <EmojiGlyph value={list.icon} /> : <MuseIcon name="layers" size={18} />}</span>
-      <span className="muse-lib-text"><strong>{list.title}</strong><small>{line}</small></span>
-      {list.pinned && <span className="muse-lib-pin" aria-hidden="true"><MuseIcon name="pin" size={12} /></span>}
+  return <li className="muse-spacelib-tile muse-ring" style={spaceVars(list)} draggable={pagesReady && !list.isTemplate && folders.length > 0} onDragStart={(e) => { e.dataTransfer.setData("text/muse-space", list.id); e.dataTransfer.effectAllowed = "move"; }}>
+    <button type="button" className="muse-spacelib-open" onClick={onOpen} aria-label={`Open ${list.title}${stat.pages ? `, ${pageCountLabel(stat.pages)}` : ""}${list.pinned ? ", pinned" : ""}`}>
+      <span className="muse-spacelib-art" aria-hidden="true"><LookArt cover={list.cover} scene={stat.scene} seed={list.id} thumb /></span>
+      <span className="muse-spacelib-icon" aria-hidden="true">{list.icon ? <EmojiGlyph value={list.icon} /> : <MuseIcon name="layers" size={18} />}</span>
+      <span className="muse-spacelib-text"><strong>{list.title}</strong><small>{line}</small></span>
+      {list.pinned && <span className="muse-spacelib-pin" aria-hidden="true"><MuseIcon name="pin" size={12} /></span>}
     </button>
-    <button ref={anchor} type="button" className="muse-lib-more" aria-label={`More for ${list.title}`} aria-expanded={menu} onClick={() => setMenu(true)}><MuseIcon name="more" size={18} /></button>
+    <button ref={anchor} type="button" className="muse-spacelib-more" aria-label={`More for ${list.title}`} aria-expanded={menu} onClick={() => setMenu(true)}><MuseIcon name="more" size={18} /></button>
     <GlassPopover id={`list-menu-${list.id}`} label={`${list.title} options`} open={menu} anchorRef={anchor} onClose={() => setMenu(false)} width={220}>
       <div className="muse-lists-menu">
         <button type="button" onClick={() => { setMenu(false); onOpen(); }}>Open</button>
@@ -200,17 +203,14 @@ function ListCard({ list, stat, onOpen }: { list: MuseList; stat: CardStat; onOp
   </li>;
 }
 
-/** The last tile: a new space, and (until there are folders, which have their own row) a new folder. */
-function NewTile({ folders, onNew }: { folders: boolean; onNew: () => void }) {
-  return <li className="muse-lib-new">
-    <button type="button" className="muse-lib-new-space" onClick={onNew}><MuseIcon name="plus" size={24} /><span>New space</span></button>
-    {folders && <NewFolder />}
-  </li>;
-}
-function NewFolder() {
-  const [naming, setNaming] = useState<string | null>(null);
-  return naming === null ? <button type="button" className="muse-lib-new-folder" onClick={() => setNaming("")}><MuseIcon name="folder" size={14} />New folder</button>
-    : <form onSubmit={(e) => { e.preventDefault(); const t = naming.trim(); setNaming(null); if (t) void createFolder(t); }}><input autoFocus value={naming} maxLength={80} placeholder="Folder name" aria-label="New folder name" onChange={(e) => setNaming(e.target.value)} onBlur={(e) => e.currentTarget.form?.requestSubmit()} onKeyDown={(e) => { if (e.key === "Escape") setNaming(null); }} /></form>;
+/** Beside the filters: a folder is a place for spaces, not another space, so it never shares the New space tile. */
+function NewFolder({ icon = false }: { icon?: boolean }) {
+  const [open, setOpen] = useState(false), [name, setName] = useState(""), anchor = useRef<HTMLButtonElement>(null);
+  const close = () => { setOpen(false); setName(""); };
+  return <><button ref={anchor} type="button" className="muse-spacelib-new-folder" data-icon={icon || undefined} aria-label="New folder" title="New folder" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(!open)}><MuseIcon name="folder" size={17} />{!icon && "New folder"}</button>
+    <GlassPopover id="spaces-new-folder" label="New folder" open={open} anchorRef={anchor} onClose={close} width={300} align="end">
+      <form className="muse-spacelib-folder-form" onSubmit={(e) => { e.preventDefault(); const t = name.trim(); if (!t) return; close(); void createFolder(t); }}><input autoFocus value={name} maxLength={80} placeholder="Folder name" aria-label="Folder name" onChange={(e) => setName(e.target.value)} /><button type="submit" className="muse-button button-primary" disabled={!name.trim()}>Create</button></form>
+    </GlassPopover></>;
 }
 
 /**

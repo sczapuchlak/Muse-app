@@ -17,7 +17,8 @@ import { PlannerCapture } from "../PlannerStore";
 import { useMuseDate } from "../MuseSession";
 import { validDate } from "@/lib/planner";
 import { atlasPages, envisionTabs, envisionView, isAtlasPage, tabHref, visibleEnvisionTabs } from "@/lib/envision";
-import "../design/MuseCanvas.css";
+import { yearTitle } from "@/lib/life-atlas/insights";
+import { MuseCanvas } from "../design/MuseCanvas";
 import "./Envision.css";
 
 /**
@@ -43,9 +44,8 @@ function LifeAtlasView() {
   const day = dated && validDate(requested) && applied !== requested ? requested : date || today, tabs = page || visibleEnvisionTabs.some((t) => t.id === view) ? visibleEnvisionTabs : [...visibleEnvisionTabs, ...envisionTabs.filter((t) => t.id === view)];
   const loading = <p className="small-label" role="status">Loading…</p>;
   return <main className="muse-page muse-envision-page" data-view={view}>
-    <MusePageHeader title={page?.label ?? "Life Atlas"} back={page ? { href: "/envision", label: "Life Atlas" } : undefined} />
-    <div className="muse-canvas" data-tabs={!page || undefined}>
-    {!page && <MuseSectionNav label="Life Atlas views" ns="envision" current={view} items={tabs.map((t) => ({ id: t.id, label: t.label, href: tabHref(t.id) }))} />}
+    <MusePageHeader title={view === "story" && day ? yearTitle(Number(day.slice(0, 4)), today) : page?.label ?? "Life Atlas"} back={page ? { href: "/envision", label: "Life Atlas" } : undefined} />
+    <MuseCanvas nav={!page && <MuseSectionNav label="Life Atlas views" ns="envision" current={view} items={tabs.map((t) => ({ id: t.id, label: t.label, href: tabHref(t.id) }))} />}>
     {view === "overview" && (today ? <Overview today={today} /> : loading)}
     {view === "aspirations" && <Aspirations />}
     {view === "vision-boards" && (today ? <VisionBoards today={today} /> : loading)}
@@ -53,7 +53,7 @@ function LifeAtlasView() {
     {view === "story" && (today ? <Story date={day} today={today} onDate={changeDate} requestedPeriod={period} /> : loading)}
     {(view === "intentions" || view === "reflections") && <PlannerCapture>{view === "intentions" ? <Intentions date={day} today={today} onDate={changeDate} requestedPeriod={period} entry={entry} onEntry={changeEntry} /> : <Reflections date={day} today={today} onDate={changeDate} userId={profile.id} requestedPeriod={period} entry={entry} onEntry={changeEntry} />}</PlannerCapture>}
     {view === "inner-compass" && (today ? <InnerCompass today={today} /> : loading)}
-    </div>
+    </MuseCanvas>
     <footer className="muse-footer">Everything in Life Atlas is private and saves to your account.</footer>
   </main>;
 }

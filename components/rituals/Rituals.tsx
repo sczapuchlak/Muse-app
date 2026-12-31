@@ -23,13 +23,14 @@ import { RitualEntryEditor } from "./RitualEntryEditor";
 import { RitualTracker } from "./RitualTracker";
 import { MuseChoiceMenu } from "../MuseChoiceMenu";
 import { relativePeriod, shiftPeriod, type TrackerLayout, type TrackerPeriod } from "@/lib/ritual-tracker";
+import { MuseCanvas } from "../design/MuseCanvas";
 import "./Rituals.css";
 import "./RitualsWeek.css";
 
 type Editor = { kind: "ritual"; ritual?: RitualDefinition; groupId?: string; anchor: HTMLElement } | { kind: "groups"; anchor: HTMLElement } | { kind: "entry"; ritual: RitualDefinition; date: string; anchor: HTMLElement; apply: (value: number | null) => void };
 /** Rituals = did I do it? Routines = help me do it. One destination, two views. */
 function RitualSections({ current }: { current: "rituals" | "routines" }) { return <MuseSectionNav label="Rituals views" current={current} items={[{ id: "rituals", label: "Rituals", href: "/rituals" }, { id: "routines", label: "Routines", href: "/rituals?view=routines" }]} />; }
-function RitualsPage() { const routines = useSearchParams()?.get("view") === "routines"; return routines ? <main className="muse-page muse-rituals-page muse-routines-page"><MusePageHeader title="Rituals" /><RitualSections current="routines" /><Routines /><footer className="muse-footer">Routines and sessions save to your account.</footer></main> : <RitualsView />; }
+function RitualsPage() { const routines = useSearchParams()?.get("view") === "routines"; return routines ? <main className="muse-page muse-rituals-page muse-routines-page"><MusePageHeader title="Rituals" /><MuseCanvas nav={<RitualSections current="routines" />}><Routines /></MuseCanvas><footer className="muse-footer">Routines and sessions save to your account.</footer></main> : <RitualsView />; }
 function RitualsView() {
   const {profile}=useDailyData();
   // Envision (#117): Aspirations and the Bucket List moved to /envision; old ?view= links redirect there (next.config).
@@ -55,7 +56,7 @@ function RitualsView() {
     {/* Rituals V2 (Nov 30): one way through time again. ‹ This week › moves the period and the days of the week at a
         glance pick the day, so the header has no date picker (it replaces the week strip and Today's sky). */}
     <MusePageHeader title="Rituals" />
-    <RitualSections current="rituals" />
+    <MuseCanvas nav={<RitualSections current="rituals" />}>
     <RitualCapture>
     <div className="muse-rituals-toolbar"><nav className="muse-rituals-period" aria-label={`Ritual ${noun} navigation`}><button className="muse-ww-round" type="button" aria-label={`Previous ${noun}`} onClick={() => setDate(shiftPeriod(period, date, -1))}><MuseIcon name="chevron" size={16} /></button>
       <MuseChoiceMenu label="Period" icon="calendar" valueLabel={relativePeriod(period, date, today)} options={[{ id: "week", label: "This week" }, { id: "month", label: "This month" }, { id: "year", label: "This year" }]} selectedIds={[]} onSelect={(id) => { changeTracker({ period: id as TrackerPeriod }); if (today) setDate(today); }} />
@@ -73,7 +74,7 @@ function RitualsView() {
     {editor?.kind === "ritual" && <RitualEditor key={editor.ritual?.id ?? `new-${editor.groupId ?? ""}`} initial={editor.ritual} groupId={editor.groupId} date={date} returnFocus={editor.anchor} onClose={() => setEditor(null)} />}
     {editor?.kind === "groups" && <RitualGroupManager returnFocus={editor.anchor} onClose={() => setEditor(null)} />}
     {editor?.kind === "entry" && <RitualEntryEditor ritual={editor.ritual} date={editor.date} current={entryFor(state, editor.ritual.id, editor.date)?.value ?? null} returnFocus={editor.anchor} onApply={editor.apply} onClose={() => setEditor(null)} />}
-    </RitualCapture><footer className="muse-footer"><RitualSaveStatus/>Rituals and your recorded progress save to your account.</footer>
+    </RitualCapture></MuseCanvas><footer className="muse-footer"><RitualSaveStatus/>Rituals and your recorded progress save to your account.</footer>
   </main>;
 }
 export function Rituals() { return <Suspense fallback={<main className="muse-page muse-rituals-page" aria-busy="true"><h1>Rituals</h1></main>}><RitualsPage /></Suspense>; }

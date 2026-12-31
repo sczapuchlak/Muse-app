@@ -22,6 +22,7 @@ import { SavedMealLibrary } from "./SavedMealLibrary";
 import { MealIdeas } from "./MealIdeas";
 import { Mood } from "../mood/Mood";
 import { WellnessGoals } from "./WellnessGoals";
+import { MuseCanvas } from "../design/MuseCanvas";
 import "./Nourish.css";
 
 type Editor={kind:"meal";date:string;slot:Slot;initial?:DailyMealAssignment;anchor:HTMLElement;onSaved:()=>void}|{kind:"place";meal:DailyMealAssignment;mode:"move"|"copy";anchor:HTMLElement};
@@ -40,7 +41,7 @@ export function Nourish() {const {profile}=useDailyData();
   const onPlace:MealPlace=(meal,mode,anchor)=>setEditor({kind:"place",meal,mode,anchor});
   return <main className="muse-page muse-nourish-page">
     <MusePageHeader title="Wellness"><DateNavigator date={date} onChange={changeDate}/></MusePageHeader>
-    <MuseSectionNav label="Wellness sections" current={view} items={[{id:"mood",label:"Mood"},{id:"goals",label:"Goals"},{id:"plan",label:"Meals"},{id:"grocery",label:"Grocery List"}].map((item)=>({...item,href:`/nourish?date=${date}&view=${item.id}`}))}/>
+    <MuseCanvas nav={<MuseSectionNav label="Wellness sections" current={view} items={[{id:"mood",label:"Mood"},{id:"goals",label:"Goals"},{id:"plan",label:"Meals"},{id:"grocery",label:"Grocery List"}].map((item)=>({...item,href:`/nourish?date=${date}&view=${item.id}`}))}/>}>
     {view==="mood"?<Mood embedded onDateChange={changeDate}/>:<><WellnessCapture>
     {view==="plan"&&<>
     <MealWeek date={date} today={today} onDate={changeDate} onOpen={onOpen} onPlace={onPlace} spark={spark}/>
@@ -52,5 +53,6 @@ export function Nourish() {const {profile}=useDailyData();
     {editor?.kind==="meal"&&<MealEditor date={editor.date} slot={editor.slot} initial={editor.initial} anchor={editor.anchor} onSaved={editor.onSaved} onClose={()=>setEditor(null)}/>}
     {editor?.kind==="place"&&<MealPlacementEditor meal={editor.meal} mode={editor.mode} anchor={editor.anchor} onSaved={trigger} onClose={()=>setEditor(null)}/>}
     </WellnessCapture><footer className="muse-footer"><WellnessSaveStatus/>{view==="goals"?"Goals and their history save to your account.":"Meals and groceries save to your account."}</footer></>}
+    </MuseCanvas>
   </main>;
 }

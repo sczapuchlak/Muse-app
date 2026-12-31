@@ -15,7 +15,7 @@ export const envisionTabs = [
 export const atlasPages = [
   { id: "intentions", label: "Intentions" },
   { id: "reflections", label: "Reflections" },
-  { id: "story", label: "Your Story" },
+  { id: "story", label: "Your Year in Motion" },
 ] as const;
 export type AtlasPage = typeof atlasPages[number]["id"];
 export type EnvisionTab = typeof envisionTabs[number]["id"] | AtlasPage;

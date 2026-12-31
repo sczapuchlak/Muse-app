@@ -78,3 +78,8 @@ export function sectionOpen(s: Pick<ListSection, "opensMonth" | "collapsed">, to
   const year = s.opensMonth.slice(0, 4), now = today.slice(0, 4);
   return year === now ? s.opensMonth === today.slice(0, 7) : year > now && s.opensMonth.endsWith("-01");
 }
+
+/** Whether a section takes the whole row. Each one decides for itself; a space once set to one column keeps its look until then. */
+export function sectionWide(s: Pick<ListSection, "width">, list: { columns: number }): boolean {
+  return s.width ? s.width === "full" : list.columns === 1;
+}
