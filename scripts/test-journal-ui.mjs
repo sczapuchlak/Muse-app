@@ -451,7 +451,7 @@ try{
  check(await count('journal_memories',a.id,{body:'I started a new role at Birch in January',status:'confirmed'})===1,'a suggestion can be corrected before it is approved');
  await press('Coffee every morning','Dismiss');
  for(let i=0;i<30&&await count('journal_memories',a.id,{body:'Coffee every morning'});i++)await wait(150);
- const dismissedList=must(await admin.from('journal_analyses').select('dismissed').eq('conversation_id',convId).single()).dismissed;
+ let dismissedList=[];for(let i=0;i<30&&!dismissedList.includes('memory:coffee every morning');i++){dismissedList=must(await admin.from('journal_analyses').select('dismissed').eq('conversation_id',convId).single()).dismissed??[];await wait(150);}
  check(await count('journal_memories',a.id,{body:'Coffee every morning'})===0&&dismissedList.includes('memory:coffee every morning'),'dismissing removes it and stops that entry suggesting the same words again');
  check(await has('#mj-settings .mj-mem-hint','Close to something Muse already knows'),'a suggestion close to a known memory says so');
  await evaluate(()=>[...document.querySelectorAll('#mj-settings .mj-mem-hint button')].find(b=>b.textContent.includes('Replace it with this')).click());

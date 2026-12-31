@@ -5,24 +5,33 @@
  * No backdrop-filter, transform or overflow here: they would trap fixed menus, sticky rows and dragging inside it.
  */
 /* The ground is Muse's own night sky (Dec 30: "look at sticky notes … that's a cool background, that should be the container"):
-   the theme's card surface at full strength, a little colour in the top right corner, a starfield that slowly breathes, and the
-   theme's gradient round the edge. It's painted on two pseudo-elements behind the content, inside the page's own layer. */
+   one deep quiet colour, a starfield that slowly breathes, and the theme's gradient round the edge. It's painted on two pseudo-elements behind the content, inside the page's own layer. */
 .muse-canvas{
  --canvas-solid:color-mix(in srgb,var(--glass-background) 90%,var(--background));
- --canvas-tint:var(--chart-6,var(--accent-secondary));/* the Dream Diary's blue (Dec 30, her pick over the coral) */
+ /* The container itself: almost black, with stars and no colour of its own (Dec 30, her call: the page behind it already has plenty).
+    Light themes keep a light sheet, below. */
+ --canvas-ground:color-mix(in srgb,var(--background) 25%,#050507);
  --canvas-line:color-mix(in srgb,var(--foreground) 13%,transparent);
  --canvas-lift:color-mix(in srgb,var(--background) 40%,#000);
- /* Cards on the sky: a clear step lighter than it, washed with the theme's colours, so they stand out. */
- --canvas-card-tint:linear-gradient(transparent,transparent);/* plain: the container is the one with colour and stars */
- --canvas-card-lift:color-mix(in srgb,var(--surface-control) 46%,transparent);
- --canvas-card:var(--canvas-card-tint),linear-gradient(var(--canvas-card-lift),var(--canvas-card-lift)),linear-gradient(var(--canvas-solid),var(--canvas-solid));
+ /* Cards on it are the theme's own card colour, the same one in every section, and plain. Three layers, because cards list
+    three clips. */
+ --canvas-card:linear-gradient(transparent,transparent),linear-gradient(var(--glass-background),var(--glass-background)),linear-gradient(var(--background),var(--background));
+ /* The quiet line and lifting shadow for plain cards. On trial in Insights only (below) until she's seen it there. */
+ --canvas-rim:color-mix(in srgb,var(--foreground) 17%,transparent);
+ --canvas-shadow:inset 0 1px 0 color-mix(in srgb,var(--foreground) 9%,transparent),inset 0 0 26px -14px color-mix(in srgb,var(--foreground) 34%,transparent),0 12px 28px -12px color-mix(in srgb,var(--foreground) 22%,transparent);
  --canvas-card-edge:var(--card-border-gradient,linear-gradient(var(--canvas-line),var(--canvas-line)));
  --canvas-pad:16px;--canvas-radius:28px;
  position:relative;padding:var(--canvas-pad);border:1px solid transparent;border-radius:var(--canvas-radius);background:none;box-shadow:none}
-.muse-page:has(.muse-canvas){position:relative;isolation:isolate}
+/* Named, not a style query: Firefox and older Safari ignore those and would show a black sheet under dark ink. */
+:root:is([data-theme="iridescent"],[data-theme="solstice"],[data-theme="issya-bday"],[data-theme="bubblegum-baby"],[data-theme="nightbloom"],[data-theme="all-american-girl"]) .muse-canvas{--canvas-ground:color-mix(in srgb,var(--glass-background) 90%,var(--background));
+ --canvas-rim:color-mix(in srgb,var(--foreground) 15%,transparent);
+ --canvas-shadow:0 1px 3px color-mix(in srgb,var(--foreground) 9%,transparent),0 12px 24px -10px color-mix(in srgb,var(--foreground) 26%,transparent)}
+/* Midnight Ballerina is a dark theme with paper cards and dark ink: its sheet stays paper. */
+:root[data-theme="astral"] .muse-canvas{--canvas-ground:color-mix(in srgb,var(--glass-background) 90%,var(--background))}
+.muse-page:has(.muse-canvas){--canvas-edge:var(--card-border-gradient);position:relative;isolation:isolate}
 .muse-page .muse-canvas:not(#\#):not(#\#):not(#\#)::before,.muse-page .muse-canvas:not(#\#):not(#\#):not(#\#)::after{content:"";position:absolute;z-index:-1;box-sizing:border-box;inset:-1px;border:1.5px solid transparent;border-radius:var(--canvas-radius);pointer-events:none}
 .muse-page .muse-canvas:not(#\#):not(#\#):not(#\#)::before{padding:0;opacity:1;animation:none;-webkit-mask:none;mask:none;
- background:radial-gradient(var(--canvas-glow,440px 210px) at 100% 0,color-mix(in srgb,var(--canvas-tint) 20%,transparent),transparent 100%) padding-box,linear-gradient(var(--glass-background),var(--glass-background)) padding-box,linear-gradient(var(--background),var(--background)) padding-box,var(--canvas-card-edge) border-box;
+ background:linear-gradient(var(--canvas-ground),var(--canvas-ground)) padding-box,var(--canvas-edge,linear-gradient(var(--canvas-line),var(--canvas-line))) border-box;
  box-shadow:0 28px 60px -38px color-mix(in srgb,var(--canvas-lift) 62%,transparent)}
 .muse-page .muse-canvas:not(#\#):not(#\#):not(#\#)::after{--sky-ink:var(--accent-secondary);padding:0;opacity:.85;
  background:radial-gradient(2.2px 2.2px at 72% 16%,color-mix(in srgb,var(--sky-ink) 60%,#fff) 40%,transparent 60%),radial-gradient(1.8px 1.8px at 16% 26%,#ffe39a 40%,transparent 60%),radial-gradient(1.2px 1.2px at 7% 14%,color-mix(in srgb,var(--foreground) 75%,transparent) 50%,transparent 52%),radial-gradient(1px 1px at 22% 6%,color-mix(in srgb,var(--foreground) 55%,transparent) 50%,transparent 52%),radial-gradient(1.6px 1.6px at 46% 10%,color-mix(in srgb,var(--sky-ink) 80%,#fff) 50%,transparent 52%),radial-gradient(1px 1px at 63% 22%,color-mix(in srgb,var(--foreground) 55%,transparent) 50%,transparent 52%),radial-gradient(1.4px 1.4px at 81% 8%,#ffe39a 50%,transparent 52%),radial-gradient(1px 1px at 93% 30%,color-mix(in srgb,var(--foreground) 60%,transparent) 50%,transparent 52%),radial-gradient(1.2px 1.2px at 34% 34%,color-mix(in srgb,var(--sky-ink) 70%,#fff) 50%,transparent 52%),radial-gradient(1px 1px at 88% 62%,color-mix(in srgb,var(--foreground) 45%,transparent) 50%,transparent 52%),radial-gradient(1px 1px at 12% 78%,color-mix(in srgb,var(--foreground) 40%,transparent) 50%,transparent 52%);
@@ -35,7 +44,7 @@
    when there's more. The page and any plain wrapper around the sheet become a column that hands it the spare height. */
 .muse-page:has(.muse-canvas){box-sizing:border-box;display:flex;flex-direction:column;min-height:var(--canvas-screen,100dvh);padding-bottom:var(--canvas-foot,22px)}
 .muse-page:has(.muse-canvas)>*{flex:none}
-.muse-page :has(.muse-canvas){flex:1 0 auto;display:flex;flex-direction:column;min-width:0}
+.muse-page :has(.muse-canvas):not([hidden]){flex:1 0 auto;display:flex;flex-direction:column;min-width:0}
 .muse-page .muse-canvas{flex:1 0 auto;box-sizing:border-box;align-content:start;width:100%;min-width:0}
 
 /* A compact panel at the head of a page (Rituals): only as tall as what it holds; the page's cards follow it, loose on the sky. */
@@ -60,10 +69,12 @@
 .muse-page .muse-canvas-bar>nav:not(#\#):not(#\#) .muse-nav-mark.muse-mark::before,.muse-page .muse-canvas-bar>nav:not(#\#):not(#\#) .muse-nav-mark.muse-mark::after{content:none}
 .muse-page .muse-canvas-bar>nav:not(#\#):not(#\#) .muse-nav-mark.muse-mark svg{width:19px;height:19px;color:inherit;stroke:currentColor}
 
-/* The first section of a page is its heading: it sits on the container, not in a box of its own (Dec 30, her ask: Dreamscapes, Tarot
-   and Astrology). What follows it keeps its cards. */
-.muse-canvas :is(.muse-dream-hero,.muse-decoder-invite,.muse-dream-library-hero,.muse-tarot-ritual,.muse-tarot-journal-hero,.muse-horoscope-hero,.muse-chart-hero,.muse-cal-hero,.muse-cosmic-journal-hero):not(#\#):not(#\#){padding:clamp(6px,1vw,14px) clamp(4px,1vw,14px) clamp(14px,1.8vw,24px);border:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-.muse-canvas :is(.muse-dream-hero,.muse-decoder-invite,.muse-dream-library-hero,.muse-tarot-ritual,.muse-tarot-journal-hero,.muse-horoscope-hero,.muse-chart-hero,.muse-cal-hero,.muse-cosmic-journal-hero):not(#\#):not(#\#)::before,.muse-canvas :is(.muse-dream-hero,.muse-decoder-invite,.muse-dream-library-hero,.muse-tarot-ritual,.muse-tarot-journal-hero,.muse-horoscope-hero,.muse-chart-hero,.muse-cal-hero,.muse-cosmic-journal-hero):not(#\#):not(#\#)::after{content:none}
+/* The first section of a page is its heading: it sits on the container, not in a box of its own (Dec 30, her ask: Dreamscapes, Tarot,
+   Astrology, Level 10 Life, and Books' Reading Plan and Reading Atlas). What follows it keeps its cards. */
+.muse-canvas :is(.muse-dream-hero,.muse-decoder-invite,.muse-dream-library-hero,.muse-tarot-ritual,.muse-tarot-journal-hero,.muse-horoscope-hero,.muse-chart-hero,.muse-cal-hero,.muse-cosmic-journal-hero,.muse-lifeatlas-hero,.muse-board-hero,.muse-rp-head,.muse-rp-intent,.muse-dna-hero):not(#\#):not(#\#){padding:clamp(6px,1vw,14px) clamp(4px,1vw,14px) clamp(14px,1.8vw,24px);border:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.muse-canvas :is(.muse-dream-hero,.muse-decoder-invite,.muse-dream-library-hero,.muse-tarot-ritual,.muse-tarot-journal-hero,.muse-horoscope-hero,.muse-chart-hero,.muse-cal-hero,.muse-cosmic-journal-hero,.muse-lifeatlas-hero,.muse-board-hero,.muse-rp-head,.muse-rp-intent,.muse-dna-hero):not(#\#):not(#\#)::before,.muse-canvas :is(.muse-dream-hero,.muse-decoder-invite,.muse-dream-library-hero,.muse-tarot-ritual,.muse-tarot-journal-hero,.muse-horoscope-hero,.muse-chart-hero,.muse-cal-hero,.muse-cosmic-journal-hero,.muse-lifeatlas-hero,.muse-board-hero,.muse-rp-head,.muse-rp-intent,.muse-dna-hero):not(#\#):not(#\#)::after{content:none}
+/* The month and its intentions read as one heading. */
+.muse-canvas .muse-rp-head:not(#\#):not(#\#):not(#\#){padding-bottom:0}
 
 .muse-canvas .muse-chart-views>.muse-chart-empty:not(#\#):not(#\#):not(#\#){padding:14px!important;border:0!important;border-radius:0;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none}
 .muse-canvas .muse-chart-views>.muse-chart-empty:not(#\#):not(#\#):not(#\#)::before,.muse-canvas .muse-chart-views>.muse-chart-empty:not(#\#):not(#\#):not(#\#)::after{content:none!important}
@@ -71,6 +82,16 @@
  .muse-canvas .muse-chart-views>.muse-chart-empty:not(#\#):not(#\#):not(#\#){grid-template-columns:minmax(0,1fr)!important;grid-template-rows:none!important;padding:6px 2px!important}
  .muse-canvas .muse-chart-views>.muse-chart-empty:not(#\#):not(#\#):not(#\#)>*{grid-column:1!important;grid-row:auto!important}
 }
+
+/* Plain cards, on trial in Insights (Dec 30, her ask: see it there before it goes everywhere). The theme's own card colour with no
+   washes, one quiet line instead of a coloured edge, and a shadow that lifts it off the sheet. To roll it out, drop the page class. */
+.muse-insights-page .muse-canvas{--card-border-gradient:linear-gradient(var(--canvas-rim),var(--canvas-rim));--tone-card-border:var(--card-border-gradient);--card-shadow:var(--canvas-shadow)}
+.muse-insights-page .muse-canvas :is(.muse-card,.muse-insight-panel,.muse-glance-mini):not(.muse-today-ring,[data-today],[aria-pressed=true]):not(#\#):not(#\#):not(#\#):not(#\#){background-color:var(--glass-background);background-image:none;box-shadow:var(--canvas-shadow)}
+.muse-insights-page .muse-canvas .muse-glance-card[data-tone]:not(#\#)::before{content:none}
+
+/* The container starts the same distance under every page's subtitle. */
+.muse-page:has(.muse-canvas):is(.muse-whimsy-page,.muse-collections){gap:0}
+.muse-whimsy-page:has(.muse-canvas)>:not(.muse-canvas,.muse-header-layout,dialog):not(:last-child){margin-bottom:14px}
 
 /* A box that only wrapped a whole section opens up: the sheet is its container now. Cards that hold one thing keep theirs. */
 .muse-canvas :is(.muse-collections-overview,.muse-bucket,.muse-envision-empty,.muse-lifeatlas-welcome,.muse-grocery-desk,.muse-glance-week,.muse-rt-first,.muse-journal-archive.mj-setup):not(#\#):not(#\#){padding:0;border:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -80,7 +101,7 @@
  /* A phone: nearly edge to edge and light. Less line, less curve, no shadow; the same sky. */
  .muse-page:has(>.muse-canvas,.muse-canvas):not(#\#){width:auto;max-width:none;margin-inline:5px;padding-inline:0}
  .muse-page:has(.muse-canvas)>:not(:has(.muse-canvas),.muse-canvas){margin-inline:11px}
- .muse-canvas{--canvas-pad:10px;--canvas-radius:20px;--canvas-glow:230px 170px}
+ .muse-canvas{--canvas-pad:10px;--canvas-radius:20px}
  .muse-page .muse-canvas:not(#\#):not(#\#):not(#\#)::before{border-width:1px;box-shadow:none}
  .muse-canvas-bar{margin:-4px -2px 12px;gap:6px}
  .muse-page .muse-canvas-bar>nav:not(#\#):not(#\#)>:is(a,button){gap:7px;padding:6px 9px 10px;font-size:.92rem}
