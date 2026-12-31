@@ -10,12 +10,12 @@ import {MuseButton} from '@native/components/MusePrimitives';
 import {Empty,ErrorState,Loading} from '@native/components/Feedback';
 import {useToday} from '@native/data/hooks';
 import {stores,useModule} from '@native/data/stores';
-import {useTheme} from '@native/theme/ThemeProvider';
+import {skyTheme,useTheme} from '@native/theme/ThemeProvider';
 import {fonts} from '@native/theme/tokens';
 import {SearchPlus} from './MindspaceArchive';
-import {OptionPills,SwitchButton,TileGrid,useColumns,ViewSwitch} from './SpaceHead';
+import {OptionPills,skyGlow,SwitchButton,TileGrid,useColumns,ViewSwitch} from './SpaceHead';
 import {setLibraryView,useLibraryView} from './libraryView';
-import {FolderHero,FolderTile,NewTile} from './SpaceFolders';
+import {FolderHero,FolderTile,NewFolder,NewTile} from './SpaceFolders';
 import {SpaceLibraryCard,spaceStat} from './SpacePresentation';
 import {SpaceSettings} from './SpaceSettings';
 import {TemplateManager} from './SpaceTemplateManager';
@@ -27,7 +27,7 @@ export {loadSpaces} from './spacesStore';
 const sorts=[{id:'updated',label:'Recently updated'},{id:'name',label:'Name'},{id:'due',label:'Most due'}] as const;type Sort=typeof sorts[number]['id'];
 /** Lists.tsx ListsLibrary: search with + beside it, underlined tabs, one view switch, then every space, folder and "New space" as even tiles. */
 export function SpacesScreen(){
- const s=useSpaces(),today=useToday(),[planner]=useModule(stores.planner),{theme}=useTheme(),c=theme.c,view=useLibraryView(),cols=useColumns(view),[query,setQuery]=useState(''),[scope,setScope]=useState<'active'|'templates'|'archived'>('active'),[sort,setSort]=useState<Sort>('updated'),[options,setOptions]=useState(false),[editing,setEditing]=useState<string|null>(null),[details,setDetails]=useState(false),[templates,setTemplates]=useState(false),[confirm,setConfirm]=useState(false),[gone,setGone]=useState<string|null>(null);
+ const s=useSpaces(),today=useToday(),[planner]=useModule(stores.planner),{theme}=useTheme(),c=theme.c,sky=skyTheme(theme).c,view=useLibraryView(),cols=useColumns(view),[query,setQuery]=useState(''),[scope,setScope]=useState<'active'|'templates'|'archived'>('active'),[sort,setSort]=useState<Sort>('updated'),[options,setOptions]=useState(false),[editing,setEditing]=useState<string|null>(null),[details,setDetails]=useState(false),[templates,setTemplates]=useState(false),[confirm,setConfirm]=useState(false),[gone,setGone]=useState<string|null>(null);
  // Folders (Spaces 2.0): the library shows loose spaces and folder tiles; a folder shows its own spaces. Search looks everywhere.
  const params=useLocalSearchParams<{folder?:string;new?:string;year?:string}>(),folder=s.folders.find(f=>f.id===params.folder)??null,setFolder=(id:string|null)=>router.setParams({folder:id??''}),folders=[...s.folders].sort((a,b)=>a.position-b.position),inFolder=(id:string)=>s.lists.filter(l=>l.folderId===id&&!l.isTemplate&&!l.archivedAt),searching=!!query.trim(),chosen=s.lists.find(l=>l.id===editing),going=s.lists.find(l=>l.id===gone);
  // /spaces?new=year-ahead&year=2027 (Life Atlas → Overview) opens the form with that starter chosen.
@@ -46,19 +46,21 @@ export function SpacesScreen(){
   {id:'set',icon:'settings',label:s.pagesReady&&!l.isTemplate?'Folder, cover and settings…':'Settings…',onSelect:()=>{setDetails(false);setEditing(l.id);}},
   {id:'arch',icon:'archive',label:l.archivedAt?'Restore':'Archive',onSelect:()=>change(l,{archivedAt:l.archivedAt?null:new Date().toISOString()})},
   {id:'del',icon:'trash',label:'Delete…',onSelect:()=>setGone(l.id)}];
- const tiles=[...lists.map(l=><SpaceLibraryCard key={l.id} list={l} stat={stats.get(l.id)!} view={view} onOpen={()=>open(l.id)} menu={menu(l)}/>),...(showFolders?folders.map(f=><FolderTile key={f.id} folder={f} count={inFolder(f.id).length} view={view} onOpen={()=>setFolder(f.id)}/>):[])];
+ const tiles=[...lists.map(l=><SpaceLibraryCard key={l.id} list={l} stat={stats.get(l.id)!} view={view} onOpen={()=>open(l.id)} menu={menu(l)}/>)];
  return <Screen title="Spaces" back onRefresh={()=>void loadSpaces()}>
   {s.error?<ErrorState message={s.error} onRetry={()=>void loadSpaces()}/>:null}
   <View style={{gap:14}}>
    {folder?<FolderHero key={folder.id} folder={folder} count={inFolder(folder.id).length} onBack={()=>setFolder(null)} onDelete={()=>setConfirm(true)}/>:null}
    <SearchPlus label="Search spaces" placeholder="Search spaces…" value={query} onChangeText={setQuery} plusLabel="New space" onPlus={()=>setEditing('new')}/>
    <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8}}>
-    <View accessibilityRole="tablist" style={{flexShrink:1,flexDirection:'row',borderBottomWidth:1,borderColor:c.divider}}>{(['active','templates','archived'] as const).map(x=>{const on=scope===x;return <Pressable key={x} accessibilityRole="tab" accessibilityState={{selected:on}} accessibilityLabel={`${x==='active'?'Spaces':x==='templates'?'Templates':'Archived'}, ${counts[x]}`} onPress={()=>{tap();setScope(x);}} style={{minHeight:44,paddingHorizontal:5,justifyContent:'center'}}><Text numberOfLines={1} maxFontSizeMultiplier={1.15} style={{fontFamily:fonts.uiSemibold,fontSize:12.6,color:on?c.text:c.muted}}>{x==='active'?'Spaces':x==='templates'?'Templates':'Archived'} <Text style={{fontFamily:fonts.uiMedium,fontSize:11.4,color:on?c.text:c.muted}}>{counts[x]}</Text></Text>{on?<View style={{position:'absolute',left:4,right:4,bottom:-2,height:3,borderRadius:3,backgroundColor:c.primary}}/>:null}</Pressable>;})}</View>
+    <View accessibilityRole="tablist" style={{flexShrink:1,flexDirection:'row',borderBottomWidth:1,borderColor:c.divider}}>{(['active','templates','archived'] as const).map(x=>{const on=scope===x;return <Pressable key={x} accessibilityRole="tab" accessibilityState={{selected:on}} accessibilityLabel={`${x==='active'?'Spaces':x==='templates'?'Templates':'Archived'}, ${counts[x]}`} onPress={()=>{tap();setScope(x);}} style={{minHeight:44,paddingHorizontal:5,justifyContent:'center'}}><Text numberOfLines={1} maxFontSizeMultiplier={1.15} style={{fontFamily:fonts.uiSemibold,fontSize:12.6,color:on?sky.text:sky.muted,...skyGlow(theme)}}>{x==='active'?'Spaces':x==='templates'?'Templates':'Archived'} <Text style={{fontFamily:fonts.uiMedium,fontSize:11.4,color:on?sky.text:sky.muted,...skyGlow(theme)}}>{counts[x]}</Text></Text>{on?<View style={{position:'absolute',left:4,right:4,bottom:-2,height:3,borderRadius:3,backgroundColor:c.primary}}/>:null}</Pressable>;})}</View>
     <ViewSwitch label="Show spaces as" value={view} onChange={setLibraryView}><SwitchButton icon="filter" label="View and sort" onPress={()=>setOptions(true)}/></ViewSwitch>
    </View>
    {!s.loaded&&!s.error?<Loading/>:null}
-   {s.loaded&&tiles.length?<TileGrid cols={cols} gap={view==='grid'?12:8} label="Spaces">{tiles}{scope==='active'&&!searching?<NewTile key="new" folders={s.pagesReady&&!folder} view={view} onNew={()=>setEditing('new')}/>:null}</TileGrid>:null}
-   {s.loaded&&!tiles.length&&!(scope==='templates'&&s.spaceTemplates.length)?<Empty icon="notes" title={folder&&!searching&&scope==='active'?`Nothing in ${folder.title} yet.`:query?'Nothing by that name':scope==='active'?'A space for everything you’re planning.':scope==='templates'?'No templates yet':'Nothing archived'} action={scope==='active'&&!query?{label:folder?`New space in ${folder.title}`:'Create a space',onPress:()=>setEditing('new')}:undefined}/>:null}
+   {/* Folders hold spaces, so they sit in their own shallow row above them. */}
+   {s.loaded&&showFolders&&folders.length?<TileGrid cols={Math.max(2,cols)>3?4:2} gap={8} label="Folders">{folders.map(f=><FolderTile key={f.id} folder={f} count={inFolder(f.id).length} onOpen={()=>setFolder(f.id)}/>)}<NewFolder key="new"/></TileGrid>:null}
+   {s.loaded&&(tiles.length||showFolders&&folders.length)?<TileGrid cols={cols} gap={view==='grid'?12:8} label="Spaces">{tiles}{scope==='active'&&!searching?<NewTile key="new" folders={s.pagesReady&&!folder&&!folders.length} view={view} onNew={()=>setEditing('new')}/>:null}</TileGrid>:null}
+   {s.loaded&&!tiles.length&&!(showFolders&&folders.length)&&!(scope==='templates'&&s.spaceTemplates.length)?<Empty icon="notes" title={folder&&!searching&&scope==='active'?`Nothing in ${folder.title} yet.`:query?'Nothing by that name':scope==='active'?'A space for everything you’re planning.':scope==='templates'?'No templates yet':'Nothing archived'} action={scope==='active'&&!query?{label:folder?`New space in ${folder.title}`:'Create a space',onPress:()=>setEditing('new')}:undefined}/>:null}
    {scope==='templates'&&s.loaded?<PieceTemplateShelf/>:null}
   </View>
   <Sheet popover visible={options} title="View and sort" onClose={()=>setOptions(false)}><View style={{gap:14}}><OptionPills label="View" options={[{id:'grid',label:'Grid'},{id:'list',label:'List'},{id:'compact',label:'Compact'}] as const} value={view} onPick={setLibraryView}/><OptionPills label="Sort by" options={sorts} value={sort} onPick={setSort}/></View></Sheet>

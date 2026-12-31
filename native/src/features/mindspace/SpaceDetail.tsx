@@ -255,7 +255,8 @@ export function SpaceScreen(){
     menu={[{id:'settings',icon:'settings',label:'Space settings',onSelect:()=>setManage(true)},...(list.icon?[{id:'noicon',icon:'close' as IconName,label:'Remove icon',onSelect:()=>void saveList({...list,icon:null,updatedAt:new Date().toISOString()})}]:[]),...(list.isTemplate?[]:[{id:'share',icon:'share' as IconName,label:'Share…',onSelect:()=>setSharing(true)}])]}/>}
    {/* 2: views (only for scheduled spaces), then Group and Sort sharing one row */}
    <View style={{gap:14}}>
-    <SubpageCards key={pageId??'home'} list={list} pages={pages} parentId={pageId} onPage={goPage}/>
+    {/* Automatic shows them here: an iPhone has no page list beside the page. */}
+    {pageId===null&&list.pageTiles===false?null:<SubpageCards key={pageId??'home'} list={list} pages={pages} parentId={pageId} onPage={goPage}/>}
     {scheduled?<View style={{flexDirection:'row',gap:6}}>{(['all','week','due','history'] as View_[]).map((v,k)=><SolidChip key={v} index={k} on={view===v} label={v==='all'?'Page':v==='week'?'This week':v==='due'?'Due':'History'} onPress={()=>setView(v)}/>)}</View>:null}
     {view==='all'?<View style={{flexDirection:'row',gap:8}}>
      <View style={{flex:1}}><OverflowMenu label="this page" width={270} actions={[

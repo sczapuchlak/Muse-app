@@ -101,14 +101,14 @@ function CellEditor({row,col,onClose}:{row:ListBlock;col:Column;onClose:()=>void
  </Sheet>;
 }
 
-/* ── Small cards ── two across; an odd last one takes the whole row. */
+/* ── Small cards ── one row each, so a whole wish can be read; two across once there's room (an odd last one takes the whole row). */
 function Tiles({rows,numbered,noun,onOpen}:{rows:ListBlock[];numbered:boolean;noun:string;onOpen:(r:ListBlock)=>void}){
- const {theme}=useTheme(),c=theme.c,pairs:ListBlock[][]=[];for(let i=0;i<rows.length;i+=2)pairs.push(rows.slice(i,i+2));
- return <View style={{gap:8}}>{pairs.map((p,k)=><View key={p[0].id} style={{flexDirection:'row',gap:8}}>{p.map((r,j)=>{const d=r.data as CardData,n=k*2+j+1,blank=isBlank(d),tone=d.look?.border??d.look?.bg,ink=spacePaint(theme,'primary',tone),line=d.fields.find(f=>f.value.trim());
-  return <Pressable key={r.id} accessibilityRole="button" accessibilityLabel={`${numbered?`${cap(noun)} ${n}: `:''}${d.title||(blank?'not written yet':'untitled')}. Open`} onPress={()=>{tap();onOpen(r);}} style={({pressed})=>({flex:1,minWidth:0,flexDirection:'row',alignItems:'center',gap:9,minHeight:68,padding:10,borderRadius:16,borderWidth:1,borderColor:pressed?c.selectedBorder:mixColor(ink[0],.42,c.border),overflow:'hidden'})}>
+ const {theme}=useTheme(),c=theme.c,[width,setWidth]=useState(0),cols=width>=620?2:1,pairs:ListBlock[][]=[];for(let i=0;i<rows.length;i+=cols)pairs.push(rows.slice(i,i+cols));
+ return <View onLayout={e=>setWidth(e.nativeEvent.layout.width)} style={{gap:8}}>{pairs.map((p,k)=><View key={p[0].id} style={{flexDirection:'row',gap:8}}>{p.map((r,j)=>{const d=r.data as CardData,n=k*cols+j+1,blank=isBlank(d),tone=d.look?.border??d.look?.bg,ink=spacePaint(theme,'primary',tone),line=d.fields.find(f=>f.value.trim());
+  return <Pressable key={r.id} accessibilityRole="button" accessibilityLabel={`${numbered?`${cap(noun)} ${n}: `:''}${d.title||(blank?'not written yet':'untitled')}. Open`} onPress={()=>{tap();onOpen(r);}} style={({pressed})=>({flex:1,minWidth:0,flexDirection:'row',alignItems:'center',gap:12,minHeight:60,paddingVertical:10,paddingHorizontal:12,borderRadius:16,borderWidth:1,borderColor:pressed?c.selectedBorder:mixColor(ink[0],.42,c.border),overflow:'hidden'})}>
    <LinearGradient colors={[mixColor(ink[0],.2,c.surfaceControl),mixColor(ink[0],.05,c.surfaceControl)]} start={{x:0,y:0}} end={{x:1,y:1}} style={{position:'absolute',top:0,right:0,bottom:0,left:0}}/>
    {numbered?<LinearGradient colors={ink} start={{x:0,y:0}} end={{x:1,y:1}} style={{width:34,height:34,borderRadius:17,alignItems:'center',justifyContent:'center'}}><Text style={{fontFamily:fonts.editorialSemibold,fontSize:16,lineHeight:20,color:'#fff',textShadowColor:'rgba(0,0,0,.42)',textShadowRadius:3,textShadowOffset:{width:0,height:1}}}>{n}</Text></LinearGradient>:null}
-   <View style={{flex:1,minWidth:0,gap:2}}><Text numberOfLines={2} style={{fontFamily:blank?fonts.editorialItalic:fonts.editorialSemibold,fontSize:14.6,lineHeight:18.2,color:blank?c.cardMuted:c.cardInk}}>{d.title||(blank?`Write ${noun}${numbered?` ${n}`:''}`:`${cap(noun)}${numbered?` ${n}`:''}`)}</Text>{line?<Text numberOfLines={2} style={{fontFamily:fonts.ui,fontSize:12.2,lineHeight:16,color:c.cardMuted}}>{line.type==='date'?dayLabel(line.value):line.value}</Text>:null}</View>
+   <View style={{flex:1,minWidth:0,gap:2}}><Text numberOfLines={4} style={{fontFamily:blank?fonts.editorialItalic:fonts.editorialSemibold,fontSize:16,lineHeight:20.8,color:blank?c.cardMuted:c.cardInk}}>{d.title||(blank?`Write ${noun}${numbered?` ${n}`:''}`:`${cap(noun)}${numbered?` ${n}`:''}`)}</Text>{line?<Text numberOfLines={3} style={{fontFamily:fonts.ui,fontSize:13.5,lineHeight:18.9,color:c.cardMuted}}>{line.type==='date'?dayLabel(line.value):line.value}</Text>:null}</View>
   </Pressable>;})}</View>)}</View>;
 }
 

@@ -11,9 +11,9 @@ import {useProfile} from '@native/data/session';
 import {pageCountLabel,pagesHeading} from '@/lib/lists/display';
 import {pickPrivatePhoto,PrivatePhoto} from './media';
 import {spacePaint} from './paint';
-import {OptionPills,SpaceHead,TileGrid,useColumns,ViewSwitch} from './SpaceHead';
+import {OptionPills,skyGlow,SpaceHead,TileGrid,useColumns,ViewSwitch} from './SpaceHead';
 import {MuseButton,mixColor} from '@native/components/MusePrimitives';
-import {useTheme} from '@native/theme/ThemeProvider';
+import {skyTheme,useTheme} from '@native/theme/ThemeProvider';
 import {fonts} from '@native/theme/tokens';
 import {SavePieceTemplate} from './SpaceTemplates';
 import {addPage,deletePage,duplicatePage,movePage,movePageBy,pageDeletion,saveList,updatePage,useSpaces} from './spacesStore';
@@ -23,9 +23,9 @@ export const homeTitle=(list:MuseList)=>list.homeTitle?.trim()||'Overview';
 const plural=(n:number,one:string)=>`${n} ${one}${n===1?'':'s'}`;
 
 export function SpaceCrumbs({list,folder,pages,pageId,onLibrary,onFolder,onPage}:{list:MuseList;folder:SpaceFolder|null;pages:SpacePage[];pageId:string|null;onLibrary:()=>void;onFolder:(id:string)=>void;onPage:(id:string|null)=>void}){
- const {theme:{c}}=useTheme(),page=pages.find(p=>p.id===pageId),steps:{key:string;label:string;go?:()=>void}[]=[{key:'all',label:'Spaces',go:onLibrary},...(folder?[{key:folder.id,label:`${folder.icon?`${folder.icon} `:''}${folder.title}`,go:()=>onFolder(folder.id)}]:[]),{key:list.id,label:list.title,go:page?()=>onPage(null):undefined},...(page?pageTrail(pages,page.id).map(p=>({key:p.id,label:p.title,go:()=>onPage(p.id)})):[]),...(page?[{key:page.id,label:page.title}]:[])];
- return <View accessibilityLabel="Breadcrumb" style={{flexDirection:'row',flexWrap:'wrap',alignItems:'center',columnGap:6}}>{steps.map((x,i)=><View key={x.key} style={{flexDirection:'row',alignItems:'center',gap:6,maxWidth:'70%'}}>{i?<Text style={{fontSize:13,color:c.muted}}>›</Text>:null}
-  <Pressable accessibilityRole={x.go?'link':'text'} disabled={!x.go} onPress={x.go} hitSlop={{top:8,bottom:8,left:3,right:3}} style={{minHeight:30,justifyContent:'center',flexShrink:1}}><Text numberOfLines={1} style={{fontFamily:x.go?fonts.uiMedium:fonts.uiSemibold,fontSize:13,color:x.go?c.muted:c.text}}>{x.label}</Text></Pressable></View>)}</View>;
+ const {theme}=useTheme(),c=skyTheme(theme).c,page=pages.find(p=>p.id===pageId),steps:{key:string;label:string;go?:()=>void}[]=[{key:'all',label:'Spaces',go:onLibrary},...(folder?[{key:folder.id,label:`${folder.icon?`${folder.icon} `:''}${folder.title}`,go:()=>onFolder(folder.id)}]:[]),{key:list.id,label:list.title,go:page?()=>onPage(null):undefined},...(page?pageTrail(pages,page.id).map(p=>({key:p.id,label:p.title,go:()=>onPage(p.id)})):[]),...(page?[{key:page.id,label:page.title}]:[])];
+ return <View accessibilityLabel="Breadcrumb" style={{flexDirection:'row',flexWrap:'wrap',alignItems:'center',columnGap:6}}>{steps.map((x,i)=><View key={x.key} style={{flexDirection:'row',alignItems:'center',gap:6,maxWidth:'70%'}}>{i?<Text style={{fontSize:13,color:c.muted,...skyGlow(theme)}}>›</Text>:null}
+  <Pressable accessibilityRole={x.go?'link':'text'} disabled={!x.go} onPress={x.go} hitSlop={{top:8,bottom:8,left:3,right:3}} style={{minHeight:30,justifyContent:'center',flexShrink:1}}><Text numberOfLines={1} style={{fontFamily:x.go?fonts.uiMedium:fonts.uiSemibold,fontSize:13,color:x.go?c.muted:c.text,...skyGlow(theme)}}>{x.label}</Text></Pressable></View>)}</View>;
 }
 
 /** The page tree in its folded form: "Pages · N", and which one is open. Press and hold a page to rename it (double-click on the web). */
@@ -85,7 +85,7 @@ const TONES:ListAccent[]=['primary','warm','info','secondary','pop'];
 export function SubpageCards({list,pages,parentId,onPage}:{list:MuseList;pages:SpacePage[];parentId:string|null;onPage:(id:string)=>void}){
  const {theme}=useTheme(),c=theme.c,view=list.pageView??'grid',cols=useColumns(view),[q,setQ]=useState(''),[naming,setNaming]=useState<string|null>(null),kids=pages.filter(p=>p.listId===list.id&&p.parentId===parentId).sort((a,b)=>a.position-b.position);if(!kids.length)return null;
  const many=kids.length>12,words=q.trim().toLowerCase(),shown=many&&words?kids.filter(p=>`${p.title} ${p.description??''}`.toLowerCase().includes(words)):kids,title=pagesHeading(parentId?{title:''}:list,kids),canName=!parentId&&list.pagesTitle!==undefined,save=(patch:Partial<MuseList>)=>void saveList({...list,...patch,updatedAt:new Date().toISOString()});
- const named=()=>{const t=naming?.trim();setNaming(null);if(t!==undefined&&t!==title)save({pagesTitle:t||null});},head={flex:1,fontFamily:fonts.editorialItalic,fontSize:22.4,lineHeight:27,color:c.text} as const;
+ const named=()=>{const t=naming?.trim();setNaming(null);if(t!==undefined&&t!==title)save({pagesTitle:t||null});},head={flex:1,fontFamily:fonts.editorialItalic,fontSize:22.4,lineHeight:27,color:skyTheme(theme).c.text,...skyGlow(theme)} as const;
  const tile=(p:SpacePage)=>{const n=pages.filter(x=>x.parentId===p.id).length,line=p.description||(n?plural(n,'subpage'):''),tone=spacePaint(theme,TONES[kids.indexOf(p)%TONES.length],p.paint),compact=view==='compact',row=view==='list',size=compact?32:38;
   return <LinearGradient key={p.id} colors={theme.border.colors} locations={theme.border.locations} start={theme.border.start} end={theme.border.end} style={{flex:1,borderRadius:compact||row?15:18,padding:1}}><Pressable accessibilityRole="button" accessibilityLabel={`Open ${p.title}${line?`, ${line}`:''}`} onPress={()=>{tap();onPage(p.id);}} style={({pressed})=>({flex:1,flexDirection:compact?'column':'row',alignItems:'center',justifyContent:compact?'center':'flex-start',gap:compact?6:10,minHeight:row?54:82,padding:row?7:compact?8:11,borderRadius:compact||row?14:17,overflow:'hidden',backgroundColor:mixColor(tone[0],pressed?.2:.1,c.surface)})}>
    <View style={{width:size,height:size,borderRadius:size*.32,overflow:'hidden',alignItems:'center',justifyContent:'center'}}><LinearGradient colors={p.paint?tone:[tone[0],tone[0]]} start={{x:0,y:0}} end={{x:1,y:1}} style={{position:'absolute',top:0,right:0,bottom:0,left:0}}/>{p.cover?<PrivatePhoto backdrop path={p.cover.image.thumbnailPath} focus={p.cover.focus}/>:p.icon?<Text style={{fontSize:size*.55,lineHeight:size*.7}}>{p.icon}</Text>:<Icon name="page" size={size*.46} color="#fff"/>}</View>
@@ -93,11 +93,11 @@ export function SubpageCards({list,pages,parentId,onPage}:{list:MuseList;pages:S
    {row?<View style={{transform:[{rotate:'-90deg'}],marginRight:6}}><Icon name="chevron" size={13} color={c.cardMuted}/></View>:null}
   </Pressable></LinearGradient>;};
  return <View accessibilityLabel={title} style={{gap:10}}>
-  <View style={{flexDirection:'row',alignItems:'center',gap:10}}>{naming!==null?<TextInput autoFocus accessibilityLabel="Heading for these pages" value={naming} maxLength={60} placeholder="Pages" placeholderTextColor={c.muted} returnKeyType="done" onChangeText={setNaming} onSubmitEditing={named} onBlur={named} style={[head,{lineHeight:undefined,minHeight:42,paddingHorizontal:10,borderRadius:10,borderWidth:1,borderColor:c.selectedBorder,backgroundColor:c.surfaceControl}]}/>
+  <View style={{flexDirection:'row',alignItems:'center',gap:10}}>{naming!==null?<TextInput autoFocus accessibilityLabel="Heading for these pages" value={naming} maxLength={60} placeholder="Pages" placeholderTextColor={c.muted} returnKeyType="done" onChangeText={setNaming} onSubmitEditing={named} onBlur={named} style={[head,{color:c.text,textShadowRadius:0,lineHeight:undefined,minHeight:42,paddingHorizontal:10,borderRadius:10,borderWidth:1,borderColor:c.selectedBorder,backgroundColor:c.surfaceControl}]}/>
     :canName?<Pressable accessibilityRole="button" accessibilityLabel={`${title}. Rename this heading`} onPress={()=>setNaming(title)} style={{flex:1,minHeight:40,justifyContent:'center'}}><Text accessibilityRole="header" numberOfLines={1} style={[head,{flex:undefined}]}>{title}</Text></Pressable>:<Text accessibilityRole="header" style={head}>{title}</Text>}
    {list.pageView!==undefined?<ViewSwitch label="Show pages as" value={view} onChange={v=>save({pageView:v==='grid'?null:v})}/>:null}</View>
   {many?<View style={{flexDirection:'row',alignItems:'center',gap:8,height:42,paddingHorizontal:12,borderRadius:14,borderWidth:1,borderColor:c.border,backgroundColor:c.surfaceControl}}><Icon name="search" size={14} color={c.muted}/><TextInput accessibilityLabel="Find a page" value={q} onChangeText={setQ} placeholder={`Find in ${kids.length} pages`} placeholderTextColor={c.muted} clearButtonMode="while-editing" style={{flex:1,height:40,fontFamily:fonts.ui,fontSize:14,color:c.text}}/></View>:null}
-  <TileGrid cols={cols} gap={view==='grid'?10:8}>{shown.map(tile)}</TileGrid>
+  <TileGrid cols={cols} gap={view==='grid'?10:8} fill={view==='grid'&&cols===2}>{shown.map(tile)}</TileGrid>
   {many&&!shown.length?<Text variant="meta" tone="muted">No page matches.</Text>:null}
  </View>;
 }

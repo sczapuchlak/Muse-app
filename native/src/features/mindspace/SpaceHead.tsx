@@ -12,7 +12,7 @@ import {tap} from '@native/components/Controls';
 import {OverflowMenu,type OverflowAction} from '@native/components/OverflowMenu';
 import {mixColor} from '@native/components/MusePrimitives';
 import {EmojiButton} from '@native/features/today/controls';
-import {useTheme} from '@native/theme/ThemeProvider';
+import {useTheme,type MuseTheme} from '@native/theme/ThemeProvider';
 import {withAlpha} from '@native/theme/ink';
 import {fonts} from '@native/theme/tokens';
 import {PrivatePhoto} from './media';
@@ -56,10 +56,12 @@ export function ViewSwitch({value,onChange,label,children}:{value:PageView;onCha
 export function SwitchButton({icon,label,on,onPress,role='button'}:{icon:IconName;label:string;on?:boolean;onPress:()=>void;role?:'radio'|'button'}){const {theme:{c}}=useTheme();
  return <Pressable accessibilityRole={role} accessibilityLabel={label} accessibilityState={role==='radio'?{checked:!!on}:undefined} hitSlop={{top:5,bottom:5}} onPress={()=>{tap();onPress();}} style={({pressed})=>({width:33,height:34,borderRadius:11,borderWidth:1.5,borderColor:on?c.selectedBorder:'transparent',backgroundColor:on||pressed?c.washSecondary:'transparent',alignItems:'center',justifyContent:'center'})}><Icon name={icon} size={17} color={on?c.text:c.muted}/></Pressable>;}
 
+/** Text set straight on the page: Astral's night sky runs from black to cream, so its light inks carry a soft dark edge there. */
+export const skyGlow=(theme:MuseTheme)=>theme.sky?{textShadowColor:'rgba(8,10,34,.9)',textShadowRadius:7,textShadowOffset:{width:0,height:0}}:{};
 /** Tiles in even columns: every row the same height, every gap the same, whatever the count. */
-export function TileGrid({cols,gap,label,children}:{cols:number;gap:number;label?:string;children:React.ReactNode}){
+export function TileGrid({cols,gap,label,fill,children}:{cols:number;gap:number;label?:string;/** A lone last tile takes the whole row. */fill?:boolean;children:React.ReactNode}){
  const all=React.Children.toArray(children),rows:React.ReactNode[][]=[];for(let i=0;i<all.length;i+=cols)rows.push(all.slice(i,i+cols));
- return <View accessibilityLabel={label} style={{gap}}>{rows.map((r,i)=><View key={i} style={{flexDirection:'row',gap}}>{r.map((x,k)=><View key={k} style={{flex:1,minWidth:0}}>{x}</View>)}{Array.from({length:cols-r.length},(_,k)=><View key={`e${k}`} style={{flex:1}}/>)}</View>)}</View>;}
+ return <View accessibilityLabel={label} style={{gap}}>{rows.map((r,i)=><View key={i} style={{flexDirection:'row',gap}}>{r.map((x,k)=><View key={k} style={{flex:1,minWidth:0}}>{x}</View>)}{Array.from({length:fill&&r.length===1?0:cols-r.length},(_,k)=><View key={`e${k}`} style={{flex:1}}/>)}</View>)}</View>;}
 /** How many across: two on an iPhone (three when compact), more as the window widens. */
 export function useColumns(view:PageView){const {width}=useWindowDimensions();return view==='list'?width>=760?2:1:Math.max(view==='compact'?3:2,Math.min(view==='compact'?7:4,Math.floor(width/(view==='compact'?136:236))));}
 
