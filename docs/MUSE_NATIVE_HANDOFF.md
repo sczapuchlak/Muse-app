@@ -559,3 +559,10 @@ Not run: any device/simulator session, signed-in CRUD against Staging, `next bui
 3. **Health migration (approved for Staging, not yet applied):** the Supabase CLI on this Mac is logged into an account that gets 403 on muse-staging, and the repo's `node_modules` CLI binary is broken (`npm rebuild supabase` leaves only `supabase-go`). Stephanie: `supabase login` with the Muse account, reinstall the CLI, then (`(sleep 20; echo staging) | npm run db:push:staging` — check pending migrations first), then build the HealthKit adapter after Apple Developer enrollment (HealthKit section).
 4. Port next: Agenda month + repeat-scope editing; Journal settings (greetOnNew, analysisAuto) and memories; Books catalog search (needs the `/api/books/*` routes to accept bearer auth like Journal); Vision Boards (read-only viewer first); Astrology/Tarot/Dreams.
 5. Keep ports in step: `features/routines/store.ts` ↔ `lib/routines/store.ts`, `features/mindspace/SpacesScreen.tsx` ↔ `components/lists/ListsStore.ts`, `features/journal/data.ts` selectors ↔ `components/journal/useJournal.tsx`.
+
+## December 31: Journal rows, themes, Bucket List
+
+- Journal History: search, filter and calendar share one row; the week range and count sit beside ‹ This week ›. Insights uses the same period row. The repeated page headings are gone (the tab names the page).
+- `WaitingScene` (shapes in `lib/journal/week-view.ts`, shared with the web) replaces the second week constellation above an unwritten weekly reflection. Month and year keep their skies.
+- Life Atlas → Your Year in Motion has "Themes across your words", a port of the web's `Themes.tsx`. It calls the same server route and only on a tap.
+- Bucket List has no second box inside the container.
