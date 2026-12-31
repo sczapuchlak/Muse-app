@@ -41,10 +41,10 @@ export function SelectionHighlighter({ root, messages, onSave }: { root: HTMLEle
       while (s < e && /\s/.test(msg.body[s])) s++;
       while (e > s && /\s/.test(msg.body[e - 1])) e--;
       if (e - s < 2) { setPick(null); return; }
-      // Page coordinates (it scrolls with the words): in the empty gutter beside the conversation, level with the
-      // top of the selection; on a narrow screen with no gutter, just under the selection.
+      // Page coordinates (it scrolls with the words): in the empty space beside the message, level with the
+      // top of the selection; where the message reaches the edge, just under the selection.
       const first = range.getClientRects()[0] ?? range.getBoundingClientRect(), all = range.getBoundingClientRect();
-      const column = (a.closest(".mj-thread") ?? a).getBoundingClientRect(), card = root.getBoundingClientRect();
+      const column = (a.closest(".mj-message") ?? a).getBoundingClientRect(), card = root.getBoundingClientRect();
       const PILL = 168, SIDE = 88, gutter = card.right - column.right;
       const side = gutter >= SIDE + 12;
       const left = side ? column.right + 10 : Math.min(Math.max(all.left + all.width / 2 - PILL / 2, 8), window.innerWidth - PILL - 8);
