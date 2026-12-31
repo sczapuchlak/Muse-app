@@ -1138,12 +1138,15 @@ button.muse-space-tile-icon{cursor:pointer}
 
 /* On the sheet every tile is one soft card with a thin line and an ordinary, readable name; no stripe down its side. A card or
    section given its own colour, outline or lettering keeps it. */
-.muse-canvas .muse-list-section:not([data-root]):not(#\#):not(#\#){border:1px solid var(--canvas-line);border-radius:20px;background:var(--canvas-card);box-shadow:0 14px 28px -22px var(--canvas-lift)}
+.muse-canvas .muse-list-section:not([data-root]):not(#\#):not(#\#){border:1px solid var(--canvas-rim);border-radius:20px;background:var(--canvas-card);box-shadow:var(--canvas-shadow)}
 .muse-canvas .muse-list-section:not([data-root]):not(#\#):not(#\#)::before,.muse-canvas .muse-list-section:not([data-root]):not(#\#):not(#\#)::after{content:none}
 .muse-canvas .muse-list-section:not([style*="--section-accent"])>.muse-list-section-edge{display:none}
-.muse-canvas .muse-space-tile .muse-space-card:not([data-border]):not(#\#),.muse-canvas .muse-space-tile>.muse-space-cell .muse-space-widget:not(#\#),.muse-canvas .muse-space-tile>.muse-space-cell>.muse-space-block:is([data-kind=note],[data-kind=checklist],[data-kind=images],[data-kind=link]):not(#\#){border-color:var(--canvas-line);border-radius:20px;box-shadow:none}
+.muse-canvas .muse-space-tile .muse-space-card:not([data-border]):not(#\#),.muse-canvas .muse-space-tile>.muse-space-cell .muse-space-widget:not(#\#),.muse-canvas .muse-space-tile>.muse-space-cell>.muse-space-block:is([data-kind=note],[data-kind=checklist],[data-kind=images],[data-kind=link]):not(#\#){border-color:var(--canvas-rim);border-radius:20px;box-shadow:var(--canvas-shadow)}
 .muse-canvas .muse-space-tile .muse-space-card:not([data-border],[data-ink],[data-paint],[data-look]),.muse-canvas .muse-space-tile>.muse-space-cell .muse-space-widget,.muse-canvas .muse-space-tile:is([data-kind=note],[data-kind=checklist],[data-kind=images],[data-kind=link])>.muse-space-cell>.muse-space-block:not([data-ink],[data-paint],[data-look]):not(#\#){background:var(--canvas-card)}
-.muse-canvas .muse-list-section .muse-space-tile .muse-space-card:not([data-border],[data-ink],[data-paint],[data-look]){background:color-mix(in srgb,var(--foreground) 4%,transparent)}
+.muse-canvas .muse-list-section .muse-space-tile .muse-space-card:not([data-border],[data-ink],[data-paint],[data-look]){background:var(--canvas-inner,var(--glass-background))}
+/* Inside a section a card lifts a little less than the section itself. A card with its own outline still casts a shadow. */
+.muse-canvas .muse-list-section:not([data-root]) .muse-space-tile :is(.muse-space-card,.muse-space-widget,.muse-space-block):not([data-border]):not(#\#):not(#\#){box-shadow:var(--canvas-shadow-inner,0 1px 3px color-mix(in srgb,var(--foreground) 9%,transparent),0 7px 14px -8px color-mix(in srgb,var(--foreground) 26%,transparent))}
+.muse-canvas .muse-space-tile .muse-space-card[data-border]:not([data-border=none]):not(#\#){filter:none;box-shadow:var(--canvas-shadow)}
 .muse-canvas .muse-list-section-title,.muse-canvas .muse-space-card:not([data-head=large],[data-titlestyle]) .muse-space-card-titles strong:only-child{font-size:1.02rem;font-weight:650;letter-spacing:0;line-height:1.3;text-transform:none}
 .muse-canvas .muse-space-tile:is([data-kind=card],[data-kind=mirror]) .muse-space-card-titles small{letter-spacing:0;text-transform:none;font-size:.9rem}
 .muse-space .muse-canvas .muse-space-addmenu:not(#\#){border-radius:999px;border:0;background:linear-gradient(100deg,var(--accent-primary),color-mix(in srgb,var(--accent-primary) 45%,var(--accent-pop,var(--accent-secondary))) 60%,var(--accent-pop,var(--accent-secondary)))}
