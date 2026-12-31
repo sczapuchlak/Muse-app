@@ -1,4 +1,6 @@
+import { useId } from "react";
 import { MUSE_STAR_PATH } from "../MuseStar";
+import { waitingScene as scene } from "@/lib/journal/week-view";
 import { weekdayShort } from "./format";
 import "./JournalArt.css";
 
@@ -87,4 +89,22 @@ export function QuietEmpty({ title, line, kicker, children }: { title: string; l
     <p className="mj-quiet-line">{line}</p>
     {children && <div className="mj-quiet-action">{children}</div>}
   </div>;
+}
+
+/** The weekly reflection before it's written: a crescent moon rising from an open journal, in the theme's colours. */
+export function WaitingScene() {
+  const id = useId().replace(/[^a-z0-9]/gi, "");
+  return <svg className="mj-waiting" viewBox={`0 0 ${scene.box.join(" ")}`} aria-hidden="true">
+    <defs>
+      <radialGradient id={`${id}g`}><stop offset="0" className="mj-waiting-a" stopOpacity=".38" /><stop offset="1" className="mj-waiting-b" stopOpacity="0" /></radialGradient>
+      <linearGradient id={`${id}m`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" className="mj-waiting-a" /><stop offset="1" className="mj-waiting-b" /></linearGradient>
+      <linearGradient id={`${id}c`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="mj-waiting-b" stopOpacity=".42" /><stop offset="1" className="mj-waiting-a" stopOpacity=".06" /></linearGradient>
+    </defs>
+    <circle {...scene.glow} fill={`url(#${id}g)`} />
+    <path d={scene.cloud} fill={`url(#${id}c)`} /><path d={scene.cloud} transform={scene.cloudFar} fill={`url(#${id}c)`} />
+    <path d={scene.moon} fill={`url(#${id}m)`} />
+    {scene.pages.map((d) => <path key={d} d={d} className="mj-waiting-page" stroke={`url(#${id}m)`} />)}
+    {scene.lines.map((d) => <path key={d} d={d} className="mj-waiting-line" />)}
+    {scene.stars.map(({ x, y, h }) => <path key={`${x}`} className="mj-waiting-star" d={MUSE_STAR_PATH} transform={`translate(${x - h * 0.3} ${y - h / 2}) scale(${h / 40})`} />)}
+  </svg>;
 }

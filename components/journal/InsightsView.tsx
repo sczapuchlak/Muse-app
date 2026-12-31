@@ -9,7 +9,8 @@ import { aiAction, AiError } from "@/lib/journal/ai-client";
 import { isListed, tagKindLabel, tagKinds, type Report, type ReportSection } from "@/lib/journal/model";
 import { periodEnd, periodStart, rangeStats, reviewLock, shiftPeriod, sourceSignature, streak, weekStats, type Period } from "@/lib/journal/stats";
 import { costUsd, formatUsd, prices } from "@/lib/journal/pricing";
-import { MonthSky, WeekConstellation, YearSky } from "./JournalArt";
+import { MonthSky, WaitingScene, WeekConstellation, YearSky } from "./JournalArt";
+import { weekRangeLabel } from "@/lib/journal/week-view";
 import { MUSE_STAR_PATH } from "../MuseStar";
 
 const at = (d: string) => new Date(`${d}T12:00:00Z`);
@@ -72,7 +73,7 @@ export function InsightsView({ open, initialWeek }: { open: (id: string) => void
         <div className="mj-history-controls"><MuseSegmented label="Period" value={kind} onChange={(k) => { setKind(k); setError(""); }} options={[{ id: "week", label: "Week" }, { id: "month", label: "Month" }, { id: "year", label: "Year" }]} /></div></div>
       <div className="mj-period-bar">
         <nav className="muse-week-jump" aria-label={noun[kind]}><button className="muse-button" type="button" aria-label={`Previous ${noun[kind]}`} onClick={() => setStart(shiftPeriod(kind, start, -1))}>‹</button><button className="muse-button" type="button" disabled={isCurrent} onClick={() => setStart(current)}>This {noun[kind]}</button><button className="muse-button" type="button" aria-label={`Next ${noun[kind]}`} disabled={isCurrent} onClick={() => setStart(shiftPeriod(kind, start, 1))}>›</button></nav>
-        <h3 id="mj-period-title" className="mj-period-title type-editorial" aria-live="polite">{periodTitle(kind, start, end)}</h3>
+        <h3 id="mj-period-title" className="mj-period-title type-editorial" aria-live="polite">{kind === "week" ? weekRangeLabel(start, end, today) : periodTitle(kind, start, end)}</h3>
       </div>
       <MuseStatRow label={`This ${noun[kind]} in numbers`}>
         <MuseStatTile icon="journal" tone={5} value={stats.entries} label="Entries" />
@@ -151,7 +152,7 @@ function ReportBody({ report, kind }: { report: Report; kind: Period }) {
 type CardState = "locked" | "ready" | "empty" | "no-ai";
 const daysBetween = (a: string, b: string) => Math.round((at(b).getTime() - at(a).getTime()) / 86400000);
 /**
- * The review card when there's no saved review yet: a small sky for the period (the week's arc, the month's calendar of
+ * The review card when there's no saved review yet: a small picture for the period (the week's moonrise, the month's calendar of
  * stars, the year's twelve), a kicker, one editorial line, a countdown while it's locked, and the button when it's
  * ready. One design for week, month and year, so none is ever just two columns of text.
  */
@@ -161,7 +162,7 @@ function ReviewCard({ kind, start, end, today, written, counts, entries, state, 
 }) {
   const name = kind === "week" ? "this week" : kind === "month" ? monthName(start).split(" ")[0] : start.slice(0, 4);
   const toGo = daysBetween(today, end), isCurrent = today >= start && today <= end;
-  const sky = kind === "week" ? <WeekConstellation days={Array.from({ length: 7 }, (_, i) => addDaysLocal(start, i))} written={written} today={today} />
+  const sky = kind === "week" ? <WaitingScene />
     : kind === "month" ? <MonthSky start={start} end={end} written={written} today={today} goal={state === "locked"} />
       : <YearSky year={start.slice(0, 4)} counts={counts} today={today} goal={state === "locked"} />;
   const kicker = state === "locked" ? (kind === "week" ? "Opens Sunday" : kind === "month" ? `Opens ${formatShort(end).replace(/, \d{4}$/, "")}` : "Opens December 31")
@@ -185,4 +186,3 @@ function ReviewCard({ kind, start, end, today, written, counts, entries, state, 
     {state === "no-ai" && <p className="mj-note">The numbers above are always here.</p>}
   </div>;
 }
-const addDaysLocal = (d: string, n: number) => new Date(at(d).getTime() + n * 86400000).toISOString().slice(0, 10);
