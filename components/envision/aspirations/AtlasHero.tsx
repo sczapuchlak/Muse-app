@@ -56,7 +56,7 @@ export function AtlasToolbar({year,onInsights,lens,years,onLens,search,onSearch,
   ...(lens.kind==='year'?[{id:'quarter' as const,label:'Due',value:quarter?`Q${quarter}`:'Any quarter',options:[0,1,2,3,4].map(q=>({id:String(q),label:q?`Q${q}`:'Any quarter',on:(quarter??0)===q,pick:()=>onQuarter(q||null)}))}]:[]),
  ];
  const close=()=>{setOpen(false);anchor.current?.focus();};
- return <div className="muse-lifeatlas-toolbar" role="group" aria-label="Life Atlas view">
+ return <div className="muse-lifeatlas-toolbar" role="group" aria-label="Level 10 Life view">
   <label className="muse-lifeatlas-search"><span className="sr-only">Search aspirations</span><MuseIcon name="search" size={15}/><input type="search" value={search} placeholder="Search" onChange={e=>onSearch(e.target.value)}/></label>
   <button type="button" className="muse-lifeatlas-tool" aria-haspopup="dialog" aria-label="Level 10 Insights" onClick={e=>onInsights(e.currentTarget)}><MuseIcon name="chart" size={15}/><span>Level 10</span></button>
   <button ref={anchor} type="button" className="muse-lifeatlas-tool" data-icon data-active={active||undefined} aria-haspopup="dialog" aria-expanded={open} title="Filter" aria-label={`Filter aspirations. Showing ${[lensLabel(lens),statusLabel,quarter?`due in Q${quarter}`:''].filter(Boolean).join(', ')}`} onClick={()=>{setPart('year');setOpen(!open);}}><MuseIcon name="filter" size={16}/></button>
@@ -75,7 +75,7 @@ export function AtlasWelcome({year,stars,existing,draft,onDesign,onBuild}:{year:
  return <section className="muse-lifeatlas-welcome" aria-labelledby="muse-lifeatlas-welcome-title">
   <div className="muse-lifeatlas-welcome-sky" aria-hidden="true"><AtlasConstellation stars={stars.map((s,i)=>({...s,count:i%3===0?2:1,achieved:0}))} reveal/></div>
   <div className="muse-lifeatlas-welcome-copy">
-   <p className="muse-kicker">Life Atlas · The Art of Becoming</p>
+   <p className="muse-kicker">Level 10 Life · The Art of Becoming</p>
    <h2 id="muse-lifeatlas-welcome-title">This is your space to imagine a life.</h2>
    <p className="muse-lifeatlas-welcome-lede">Ten areas of life, and whatever you hope to experience, learn, nurture or become in each. You don’t need to have it figured out.</p>
    <ul className="muse-lifeatlas-welcome-notes">

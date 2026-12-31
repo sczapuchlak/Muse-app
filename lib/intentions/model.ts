@@ -79,10 +79,10 @@ export const sectionKinds = [
   { key: "theme", glyph: "sparkle", tone: 2, type: "theme", title: "Theme", emoji: "✨", hint: "A word or theme to carry with you." },
   { key: "priorities", glyph: "target", tone: 1, type: "priorities", title: "Top priorities", emoji: "🎯", hint: "Three to five areas of focus." },
   { key: "forward", glyph: "gift", tone: 4, type: "forward", title: "Things I'm looking forward to", emoji: "🎟️", hint: "Plans, events and little excitements." },
-  { key: "aspirations", glyph: "seedling", tone: 3, type: "aspirations", title: "Aspirations I'm nurturing", emoji: "🌱", hint: "Choose from your Aspirations in Envision." },
+  { key: "aspirations", glyph: "seedling", tone: 3, type: "aspirations", title: "Aspirations I'm nurturing", emoji: "🌱", hint: "Choose from your aspirations in Level 10 Life." },
   { key: "rituals", glyph: "repeat", tone: 6, type: "rituals", title: "Habits & rituals to focus on", emoji: "🔁", hint: "Choose rituals to give extra care." },
   { key: "bucket", glyph: "map", tone: 5, type: "bucket", title: "Bucket List experiences", emoji: "🗺️", hint: "Dreams from your Bucket List to chase." },
-  { key: "boards", glyph: "palette", tone: 8, type: "boards", title: "Vision board", emoji: "🖼️", hint: "Show a board from Envision." },
+  { key: "boards", glyph: "palette", tone: 8, type: "boards", title: "Vision board", emoji: "🖼️", hint: "Show one of your Visions." },
   { key: "compass", glyph: "compass", tone: 6, type: "compass", title: "Values & qualities to honor", emoji: "🧭", hint: "Choose from your Inner Compass." },
   { key: "try", glyph: "potion", tone: 2, type: "list", prompt: "try", title: "Things I want to try", emoji: "🧪", hint: "Experiments and new experiences." },
   { key: "promise", glyph: "key", tone: 7, type: "writing", prompt: "promise", title: "A promise to myself", emoji: "🤞", hint: "A mantra or a commitment." },
@@ -145,6 +145,33 @@ export const templates: Record<IntentionPeriod, { name: string; tagline: string;
     { key: "bucket", title: "Bucket List experiences" }, { key: "areas" }, { key: "promise" },
   ] },
 };
+// ---------- Layouts: a period's own page, and three that work for any of them ----------
+export type IntentionLayoutId = "week-ahead" | "new-chapter" | "season-ahead" | "year-imagined" | "focus-flourish" | "essentials" | "blank";
+export type IntentionLayout = { id: IntentionLayoutId; name: string; tagline: string; glyph: string; tone: number; seeds: Seed[] };
+export const intentionLayouts: IntentionLayout[] = [
+  { id: "week-ahead", glyph: "calendar", tone: 6, ...templates.week }, { id: "new-chapter", glyph: "openbook", tone: 2, ...templates.month },
+  { id: "season-ahead", glyph: "leaf", tone: 1, ...templates.quarter }, { id: "year-imagined", glyph: "telescope", tone: 7, ...templates.year },
+  { id: "focus-flourish", name: "Focus & Flourish", tagline: "Where your energy goes, and what helps you bloom.", glyph: "seedling", tone: 3, seeds: [
+    { key: "theme", title: "My focus" }, { key: "priorities" }, { key: "aspirations" }, { key: "growth", title: "How I want to flourish" }, { key: "rituals" }] },
+  { id: "essentials", name: "The Essentials", tagline: "One intention, a few priorities. Done.", glyph: "checklist", tone: 5, seeds: [{ key: "intention" }, { key: "priorities" }, { key: "matters" }] },
+  { id: "blank", name: "Blank Canvas", tagline: "Start empty and add only what helps.", glyph: "plus", tone: 8, seeds: [] },
+];
+export const ownLayout: Record<IntentionPeriod, IntentionLayoutId> = { week: "week-ahead", month: "new-chapter", quarter: "season-ahead", year: "year-imagined" };
+export const intentionLayout = (id: string) => intentionLayouts.find((l) => l.id === id);
+/** The four on show: the period's own page first. Every other layout is in All layouts. */
+export const featuredIntentionLayouts = (period: IntentionPeriod) => [ownLayout[period], "focus-flourish", "essentials", "blank"].map((id) => intentionLayout(id)!);
+export const seedIntentionLayout = (id: IntentionLayoutId, makeId: () => string = () => crypto.randomUUID()) => intentionLayout(id)!.seeds.map((s) => newSection(s.key, makeId(), s.title));
+/** Changing layout keeps every section with words in it: each fills the matching empty section, or follows the new ones. */
+export function switchIntentionLayout(current: IntentionSection[], to: IntentionLayoutId, makeId: () => string = () => crypto.randomUUID()) {
+  const next = seedIntentionLayout(to, makeId), used = new Set<string>(), kept: IntentionSection[] = [];
+  for (const s of current) {
+    if (!hasContent(s)) continue;
+    const i = (s.content as { question?: string }).question ? -1 : next.findIndex((n) => !used.has(n.id) && kindOf(n).key === kindOf(s).key);
+    if (i >= 0) { next[i] = s; used.add(s.id); } else kept.push(s);
+  }
+  return { sections: [...next, ...kept].slice(0, Math.max(MAX_SECTIONS, used.size + kept.length)), carried: kept.map((s) => s.title), merged: used.size };
+}
+
 export function seedSections(period: IntentionPeriod, makeId: () => string = () => crypto.randomUUID()): IntentionSection[] {
   return templates[period].seeds.map((s) => newSection(s.key, makeId(), s.title));
 }
@@ -218,3 +245,16 @@ export function refStatus(r: Ref, live: { label: string } | undefined): { label:
   if (!live) return { label: r.label, note: "no longer there", missing: true };
   return live.label.trim() && live.label !== r.label ? { label: r.label, note: `now “${live.label}”`, missing: false } : { label: r.label, missing: false };
 }
+
+// ---------- Reading a page at a glance (history, Overview, Your Story) ----------
+const clip = (t: string, max: number) => { const x = t.replace(/\s+/g, " ").trim(); return x.length > max ? `${x.slice(0, max - 1).trimEnd()}…` : x; };
+const shownSections = (sections: IntentionSection[]) => sections.filter((s) => !s.hidden && hasContent(s));
+/** The page's own theme word, when it has one. */
+export const intentionTheme = (sections: IntentionSection[]) => shownSections(sections).filter((s) => s.type === "theme").map((s) => (s.content as SectionContent["theme"]).word.trim()).find(Boolean) ?? "";
+const intentionWriting = (sections: IntentionSection[]) => { const w = shownSections(sections).filter((s) => s.type === "writing"), first = w.find((s) => (s.content as SectionContent["writing"]).prompt === "intention") ?? w[0]; return first ? (first.content as SectionContent["writing"]).text : ""; };
+const firstItems = (sections: IntentionSection[]) => { for (const type of ["priorities", "list", "forward", "aspirations", "rituals", "bucket", "boards", "compass"] as SectionType[]) for (const s of shownSections(sections)) if (s.type === type) {
+  const xs = (s.content as { items: { text?: string; ref?: Ref; event?: Ref }[] }).items.map((i) => (i.text?.trim() || i.ref?.label || i.event?.label || "")).filter(Boolean); if (xs.length) return xs.slice(0, 3).map((x) => clip(x, 40)).join(" · "); } return ""; };
+/** One line from what was really written: the theme, else the intention itself, else the first few priorities. */
+export const intentionHeadline = (sections: IntentionSection[], max = 120) => clip(intentionTheme(sections) || intentionWriting(sections) || shownSections(sections).filter((s) => s.type === "theme").map((s) => (s.content as SectionContent["theme"]).text).find(Boolean) || firstItems(sections), max);
+/** A second line that doesn't repeat the headline. */
+export const intentionDetail = (sections: IntentionSection[], max = 160) => { const head = intentionHeadline(sections, 9999); return [intentionWriting(sections), firstItems(sections)].map((x) => clip(x, max)).find((x) => x && x !== clip(head, max)) ?? ""; };

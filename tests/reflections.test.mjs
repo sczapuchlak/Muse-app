@@ -6,14 +6,13 @@ import {load,root} from './helpers.mjs';
 const R=load('lib/reflections/model'),read=f=>readFileSync(resolve(root,f),'utf8');
 let n=0;const ids=()=>`id-${n++}`;
 
-test('#99 six starter layouts: two per period, genuinely different compositions',()=>{
- for(const p of ['week','month','year']){const ls=R.layoutsFor(p);assert.equal(ls.length,2,p);
+test('starter layouts: the first two of each period differ, the big four lead, and a quarter has its own (Dec 30)',()=>{
+ for(const p of ['week','month','quarter','year']){const ls=R.layoutsFor(p);assert.ok(ls.length>=4,p);assert.equal(R.featuredLayouts(p).length,4);
   const sig=l=>l.seeds.map(s=>`${s.type}:${s.size}`).join(',');assert.notEqual(sig(ls[0]),sig(ls[1]),`${p} layouts differ`);assert.notEqual(ls[0].mood,ls[1].mood);}
- assert.equal(new Set(R.layouts.map(l=>l.mood)).size,6,'six personalities');
- for(const l of R.layouts){assert.ok(l.seeds.some(s=>s.type==='level10'),`${l.id} offers Level 10 Life`);const mods=R.seedModules(l.id,ids);assert.equal(mods.length,l.seeds.length);assert.ok(mods.every(m=>!R.hasContent(m)));}
- const little=R.seedModules('little-moments',ids);assert.equal(little.find(m=>m.type==='guided'&&m.content.prompt==='intentions').title,'Next week’s intentions');
+ assert.deepEqual(R.featuredLayouts('week').map(l=>l.name),['Little Moments','Weekly Favorites','The Big Picture','Gratitude Check-In']);
+ for(const l of R.layouts)for(const p of l.periods){const mods=R.seedModules(l.id,ids,p);assert.ok(mods.length);assert.ok(mods.every(m=>!R.hasContent(m)));if(p==='quarter')assert.ok(!mods.some(m=>m.type==='level10'),'a quarter keeps no ratings of its own');}
+ const little=R.seedModules('little-moments',ids,'week');assert.equal(little.find(m=>m.type==='guided'&&m.content.prompt==='intentions').title,'Next week’s intentions');
 });
-
 test('#99 parsing keeps content it understands, drops junk, bounds sizes and allows one Level 10 Life',()=>{
  const mods=R.parseModules([
   {id:'a',type:'music',title:'On repeat',size:'third',content:{items:[{id:'s1',title:'Midnight Sky',artist:'Miley Cyrus',note:'',link:'http://insecure',art:{id:'x',url:'https://example.com/a.jpg',alt:''}},{bad:true}]}},

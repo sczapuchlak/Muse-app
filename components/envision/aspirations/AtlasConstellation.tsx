@@ -27,7 +27,7 @@ export function AtlasConstellation({stars,labelled=false,current,reveal=false,cl
  const glow=`atlas-glow-${useId().replace(/[^a-zA-Z0-9]/g,'')}`;
  const lit=(i:number)=>(stars[i]?.count??0)>0;
  return <svg className={`muse-lifeatlas-constellation ${className}`.trim()} viewBox={web?"0 0 180 46":"0 0 100 56"} data-web={web||undefined} data-reveal={reveal||undefined} role={labelled?'img':undefined} aria-hidden={labelled?undefined:true}
-  aria-label={labelled?`Your Life Atlas: ${stars.filter(s=>s.count).map(s=>`${s.label}, ${s.count}`).join('; ')||'no aspirations yet'}`:undefined}>
+  aria-label={labelled?`Your Level 10 Life: ${stars.filter(s=>s.count).map(s=>`${s.label}, ${s.count}`).join('; ')||'no aspirations yet'}`:undefined}>
   <defs><radialGradient id={glow}><stop offset="0" stopColor="currentColor" stopOpacity=".55"/><stop offset="1" stopColor="currentColor" stopOpacity="0"/></radialGradient></defs>
   {web&&webDustThreads.map(([p1,p2],k)=><line key={`dt${k}`} className="muse-lifeatlas-thread" data-dust x1={p1[0]} y1={p1[1]} x2={p2[0]} y2={p2[1]} pathLength={1} style={{'--k':k} as CSSProperties}/>)}
   {web&&webDust.map(([x,y,r],k)=><path key={`d${k}`} className="muse-lifeatlas-dust" style={{'--i':k} as CSSProperties} d={`M${x} ${y-r*1.6}C${x+r*.18} ${y-r*.3} ${x+r*.3} ${y-r*.18} ${x+r*1.6} ${y}C${x+r*.3} ${y+r*.18} ${x+r*.18} ${y+r*.3} ${x} ${y+r*1.6}C${x-r*.18} ${y+r*.3} ${x-r*.3} ${y+r*.18} ${x-r*1.6} ${y}C${x-r*.3} ${y-r*.18} ${x-r*.18} ${y-r*.3} ${x} ${y-r*1.6}Z`}/>)}

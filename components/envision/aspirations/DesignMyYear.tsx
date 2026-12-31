@@ -214,7 +214,7 @@ function RitualReveal({year,stars,mantra,feelings,onDone}:{year:number;stars:{id
  return <section className="muse-ritual-reveal" aria-labelledby="muse-ritual-reveal-title">
   <AtlasConstellation stars={stars} labelled reveal className="muse-ritual-reveal-sky"/>
   <div className="muse-ritual-reveal-words">
-   <p className="muse-kicker">Your Life Atlas</p>
+   <p className="muse-kicker">Your Level 10 Life</p>
    <h2 id="muse-ritual-reveal-title" className="type-numeric">{year}</h2>
    {mantra&&<p className="muse-ritual-reveal-mantra"><q>{mantra}</q></p>}
    {feelings.length>0&&<ul className="muse-lifeatlas-feelings">{feelings.map(f=><li key={f}>{f}</li>)}</ul>}

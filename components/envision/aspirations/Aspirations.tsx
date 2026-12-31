@@ -131,9 +131,9 @@ export function Aspirations(){
   {keepsake&&<CompletionSheet a={keepsake} today={today} busy={status.saving} error={status.error} onSave={save} onClose={()=>setKeepsakeId(null)}/>}
  </>;
 
- if(!status.loaded||!atlas.loaded||!lens)return <section className="muse-aspirations muse-life-atlas" aria-label="Life Atlas">
+ if(!status.loaded||!atlas.loaded||!lens)return <section className="muse-aspirations muse-life-atlas" aria-label="Level 10 Life">
   {(status.error||atlas.error)&&<p role="alert" className="muse-aspiration-error">{status.error||atlas.error}</p>}
-  <div className="muse-lifeatlas-loading" role="status"><span className="muse-lifeatlas-loading-star" aria-hidden="true"/>Opening your Life Atlas…</div></section>;
+  <div className="muse-lifeatlas-loading" role="status"><span className="muse-lifeatlas-loading-star" aria-hidden="true"/>Opening your Level 10 Life…</div></section>;
 
  // ---------- What the lens shows ----------
  const visible=aspirations.filter(a=>inLens(a,lens,atlas.priorities)&&matchesStatus(a,statusFilter)&&matchesSearch(a,search)&&(!quarter||(lens.kind==='year'&&quarterIn(a,lens.year)===quarter)));
@@ -175,7 +175,7 @@ export function Aspirations(){
  const toggle=(id:string)=>setExpanded(e=>e===id?null:id);
  const openPage=(label:string,id:string)=>{setOpenedEmpty(o=>[...o,id]);window.setTimeout(()=>document.querySelector<HTMLInputElement>(`input[placeholder="Add to ${CSS.escape(label)}…"]`)?.focus(),80);};
 
- return <section className="muse-aspirations muse-life-atlas" aria-label="Life Atlas">
+ return <section className="muse-aspirations muse-life-atlas" aria-label="Level 10 Life">
   <AlmanacWhisper surface={surfaces.aspirations} signals={signals} today={today}/>
   {(status.error||atlas.error)&&!editing&&!open&&!ritualYear&&<p role="alert" className="muse-aspiration-error">{status.error||atlas.error}</p>}
   {notice&&<p role="status" className="muse-lifeatlas-notice">{notice} <button type="button" className="text-button" onClick={()=>setNotice('')}>Dismiss</button></p>}

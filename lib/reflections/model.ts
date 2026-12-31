@@ -6,8 +6,11 @@
  * Safety: parsing drops unknown fields but never content it understands; switching layouts keeps every module that
  * has content (merging into a matching module or carrying it over), so nothing is silently lost.
  */
-export const periods=[{id:'week',label:'Week'},{id:'month',label:'Month'},{id:'year',label:'Year'}] as const;
+export const periods=[{id:'week',label:'Week'},{id:'month',label:'Month'},{id:'quarter',label:'Quarter'},{id:'year',label:'Year'}] as const;
 export type ReflectionPeriod=typeof periods[number]['id'];
+/** Level 10 Life is rated by week, month or year. A quarter shows the average of its ratings in Insights, never its own. */
+export type RatingPeriod=Exclude<ReflectionPeriod,'quarter'>;
+export const ratedPeriod=(p:ReflectionPeriod):p is RatingPeriod=>p!=='quarter';
 
 // ---------- Images (private Muse storage, or an https artwork link) ----------
 export type ReflectionImage={id:string;path:string;thumbnailPath:string;alt:string;width:number;height:number}|{id:string;url:string;alt:string};
@@ -116,52 +119,70 @@ export function moduleImages(m:ReflectionModule):ReflectionImage[]{
 }
 
 // ---------- Layouts ----------
-export type LayoutId='little-moments'|'weekly-favorites'|'monthly-highlights'|'monthly-edit'|'year-in-moments'|'yearbook';
+export type LayoutId='little-moments'|'weekly-favorites'|'monthly-highlights'|'monthly-edit'|'season-highlights'|'season-edit'|'year-in-moments'|'yearbook'|'big-picture'|'gratitude-check-in'|'blank-page';
 type Seed={type:ModuleType;title?:string;size?:ModuleSize;prompt?:GuidedPrompt;variant?:'single'|'pair'|'gallery'};
 /**
  * #104: every layout is a fixed, concise page — one full-width story, two pairs, then Level 10 Life — so the page
  * reads as a whole with no gaps. Wins and memories hold three each (see MAX_ITEMS). Older pages keep their sections.
  */
-export const layouts:{id:LayoutId;period:ReflectionPeriod;name:string;tagline:string;mood:string;seeds:Seed[]}[]=[
- {id:'little-moments',period:'week',name:'Little Moments',tagline:'Three moments, three wins, one week.',mood:'cozy',seeds:[
+export type Layout={id:LayoutId;periods:readonly ReflectionPeriod[];name:string;tagline:string;mood:string;/** Its tile. */ glyph:string;tone:number;seeds:Seed[]};
+const every=['week','month','quarter','year'] as const;
+export const layouts:Layout[]=[
+ {id:'little-moments',periods:['week'],name:'Little Moments',tagline:'Three moments, three wins, one week.',mood:'cozy',glyph:'sparkle',tone:7,seeds:[
   {type:'memories',title:'Favorite moments',size:'full'},{type:'highlights',title:'Weekly wins',size:'half'},{type:'guided',prompt:'gratitude',size:'half'},
   {type:'guided',prompt:'lessons',size:'half'},{type:'guided',prompt:'intentions',title:'Next week’s intentions',size:'half'},{type:'level10',size:'full'}]},
- {id:'weekly-favorites',period:'week',name:'Weekly Favorites',tagline:'The week in pictures and favorites.',mood:'playful',seeds:[
+ {id:'weekly-favorites',periods:['week'],name:'Weekly Favorites',tagline:'The week in pictures and favorites.',mood:'playful',glyph:'gem',tone:4,seeds:[
   {type:'photos',title:'This week in pictures',variant:'gallery',size:'full'},{type:'highlights',title:'Weekly wins',size:'half'},{type:'favorites',title:'Things that made me happy',size:'half'},
   {type:'music',title:'Song of the week',size:'half'},{type:'books',title:'What I read',size:'half'},{type:'level10',size:'full'}]},
- {id:'monthly-highlights',period:'month',name:'Monthly Highlights',tagline:'Three memories, three wins, one month.',mood:'editorial',seeds:[
+ {id:'monthly-highlights',periods:['month'],name:'Monthly Highlights',tagline:'Three memories, three wins, one month.',mood:'editorial',glyph:'trophy',tone:4,seeds:[
   {type:'memories',title:'Favorite memories',size:'full'},{type:'highlights',title:'Biggest wins',size:'half'},{type:'guided',prompt:'gratitude',title:'Things I’m grateful for',size:'half'},
   {type:'guided',prompt:'challenges',title:'Challenges & lessons',size:'half'},{type:'favorites',title:'Favorite discoveries',size:'half'},{type:'level10',size:'full'}]},
- {id:'monthly-edit',period:'month',name:'The Monthly Edit',tagline:'What you listened to, read and loved.',mood:'magazine',seeds:[
+ {id:'monthly-edit',periods:['month'],name:'The Monthly Edit',tagline:'What you listened to, read and loved.',mood:'magazine',glyph:'palette',tone:6,seeds:[
   {type:'photos',title:'Favorite photos',variant:'gallery',size:'full'},{type:'music',title:'Songs on repeat',size:'half'},{type:'books',title:'Books & stories',size:'half'},
   {type:'watching',title:'Movies & shows',size:'half'},{type:'memories',title:'Memorable moments',size:'half'},{type:'level10',size:'full'}]},
- {id:'year-in-moments',period:'year',name:'My Year in Moments',tagline:'The year, in its best three of everything.',mood:'sentimental',seeds:[
+ {id:'year-in-moments',periods:['year'],name:'My Year in Moments',tagline:'The year, in its best three of everything.',mood:'sentimental',glyph:'keepsake',tone:2,seeds:[
   {type:'memories',title:'Favorite moments of the year',size:'full'},{type:'highlights',title:'Biggest milestones',size:'half'},{type:'guided',prompt:'growth',size:'half'},
   {type:'guided',prompt:'gratitude',size:'half'},{type:'guided',prompt:'intentions',title:'Carrying forward',size:'half'},{type:'level10',size:'full'}]},
- {id:'yearbook',period:'year',name:'The Yearbook',tagline:'Favorites of the year.',mood:'yearbook',seeds:[
+ {id:'yearbook',periods:['year'],name:'The Yearbook',tagline:'Favorites of the year.',mood:'yearbook',glyph:'openbook',tone:4,seeds:[
   {type:'photos',title:'The year in pictures',variant:'gallery',size:'full'},{type:'music',title:'Songs & albums of the year',size:'half'},{type:'books',title:'Favorite books',size:'half'},
   {type:'watching',title:'Movies & shows',size:'half'},{type:'highlights',title:'Biggest wins',size:'half'},{type:'level10',size:'full'}]},
+ {id:'season-highlights',periods:['quarter'],name:'The Season in Review',tagline:'The moments and wins that defined it.',mood:'sentimental',glyph:'trophy',tone:4,seeds:[
+  {type:'memories',title:'Moments that defined the season',size:'full'},{type:'highlights',title:'Biggest wins',size:'half'},{type:'guided',prompt:'growth',size:'half'},
+  {type:'guided',prompt:'lessons',size:'half'},{type:'guided',prompt:'intentions',title:'Carrying into next season',size:'half'}]},
+ {id:'season-edit',periods:['quarter'],name:'The Season Edit',tagline:'What you listened to, read and loved.',mood:'magazine',glyph:'palette',tone:6,seeds:[
+  {type:'photos',title:'The season in pictures',variant:'gallery',size:'full'},{type:'music',title:'Songs on repeat',size:'half'},{type:'books',title:'Books & stories',size:'half'},
+  {type:'watching',title:'Movies & shows',size:'half'},{type:'favorites',title:'Favorite discoveries',size:'half'}]},
+ {id:'big-picture',periods:every,name:'The Big Picture',tagline:'How it went, what was hard, what’s next.',mood:'editorial',glyph:'telescope',tone:5,seeds:[
+  {type:'writing',title:'The big picture',size:'full'},{type:'highlights',title:'What went well',size:'half'},{type:'guided',prompt:'challenges',title:'What was hard',size:'half'},
+  {type:'guided',prompt:'lessons',title:'What I learned',size:'half'},{type:'guided',prompt:'intentions',title:'What’s next',size:'half'},{type:'level10',size:'full'}]},
+ {id:'gratitude-check-in',periods:every,name:'Gratitude Check-In',tagline:'What you’re thankful for, and why.',mood:'cozy',glyph:'heart',tone:2,seeds:[
+  {type:'guided',prompt:'gratitude',title:'What I’m grateful for',size:'half'},{type:'guided',prompt:'happy',size:'half'},{type:'memories',title:'A moment I’m thankful for',size:'full'},
+  {type:'writing',title:'A thank-you note',size:'full'},{type:'level10',size:'full'}]},
+ {id:'blank-page',periods:every,name:'Blank Page',tagline:'One open page. Add only what helps.',mood:'cozy',glyph:'quill',tone:7,seeds:[{type:'writing',title:'My reflection',size:'full'}]},
 ];
 /** #104: a set, concise page — wins and memories hold three each. Older pages with more keep them; only adding stops. */
 export const MAX_ITEMS:Partial<Record<ModuleType,number>>={highlights:3,memories:3,music:3,books:3,watching:3,favorites:3,guided:3,photos:6};
 export const canAddItem=(type:ModuleType,count:number)=>count<(MAX_ITEMS[type]??Infinity);
-export const layoutsFor=(p:ReflectionPeriod)=>layouts.filter(l=>l.period===p);
+export const layoutsFor=(p:ReflectionPeriod)=>layouts.filter(l=>l.periods.includes(p));
+/** The four on show; the rest are in All layouts. */
+export const featuredLayouts=(p:ReflectionPeriod)=>layoutsFor(p).slice(0,4);
 export const layoutById=(id:string)=>layouts.find(l=>l.id===id);
-export function seedModules(layout:LayoutId,makeId:()=>string=()=>crypto.randomUUID()):ReflectionModule[]{
- return layoutById(layout)!.seeds.map(s=>newModule(s.type,makeId(),{title:s.title,size:s.size,prompt:s.prompt,variant:s.variant}));
+export function seedModules(layout:LayoutId,makeId:()=>string=()=>crypto.randomUUID(),period?:ReflectionPeriod):ReflectionModule[]{
+ return layoutById(layout)!.seeds.filter(s=>s.type!=='level10'||period!=='quarter').map(s=>newModule(s.type,makeId(),{title:s.title,size:s.size,prompt:s.prompt,variant:s.variant}));
 }
 /**
  * Switching layouts never drops content. The new layout's modules come first; any old module with content fills an
  * empty new module of the same type (and same guided prompt), otherwise it is carried over after them, marked.
  * Returns the new modules plus what moved, for a preview before confirming.
  */
-export function switchLayout(current:ReflectionModule[],to:LayoutId,makeId:()=>string=()=>crypto.randomUUID()){
- const next=seedModules(to,makeId),kept:ReflectionModule[]=[],merged:string[]=[];
+export function switchLayout(current:ReflectionModule[],to:LayoutId,makeId:()=>string=()=>crypto.randomUUID(),period?:ReflectionPeriod){
+ const next=seedModules(to,makeId,period),kept:ReflectionModule[]=[],merged:string[]=[];
  for(const m of current){if(!hasContent(m))continue;
   const slot=next.find(n=>n.type===m.type&&!hasContent(n)&&!merged.includes(n.id)&&(m.type!=='guided'||(n.content as ModuleContent['guided']).prompt===(m.content as ModuleContent['guided']).prompt));
   if(slot){const i=next.indexOf(slot);next[i]={...m,size:slot.size};merged.push(m.id);}else kept.push(m);}
- const level10=current.some(m=>m.type==='level10')&&!next.some(m=>m.type==='level10');
- return {modules:[...next,...kept],carried:kept.map(m=>m.title),merged:merged.length,level10Kept:level10};
+ const rated=current.find(m=>m.type==='level10'),level10=!!rated&&!next.some(m=>m.type==='level10');
+ if(level10)kept.push(rated);// its ratings live elsewhere, but the section that shows them stays
+ return {modules:[...next,...kept].slice(0,40),carried:kept.filter(m=>m.type!=='level10').map(m=>m.title),merged:merged.length,level10Kept:level10};
 }
 
 // ---------- Level 10 Life ----------
@@ -172,3 +193,22 @@ export const defaultLifeAreas=[
 ];
 export type LifeArea={id:string;label:string;color:string;position:number;archived:boolean;revision:number};
 export type LifeRating={id?:string;areaId:string;rating:number;note:string;revision:number};
+
+// ---------- Reading a review at a glance (history, Overview, Your Story) ----------
+const count=(n:number,one:string,many=`${one}s`)=>`${n} ${n===1?one:many}`;
+const words=(m:ReflectionModule):string[]=>{const c=m.content as Record<string,unknown>;
+ if(m.type==='writing')return [(c.text as string).trim()].filter(Boolean);
+ if(m.type==='guided')return (c.entries as Entry[]).map(e=>e.text.trim()).filter(Boolean);
+ return ((c.items as Record<string,unknown>[])??[]).map(i=>[i.title,i.name,i.text,i.caption].find((x):x is string=>typeof x==='string'&&!!x.trim())?.trim()??'').filter(Boolean);};
+const filled=(ms:ReflectionModule[],t:ModuleType)=>ms.filter(m=>m.type===t).reduce((n,m)=>n+((m.content as {items?:unknown[]}).items??[]).filter(i=>hasContent({...m,content:{...m.content,items:[i]}} as ReflectionModule)).length,0);
+/** What a review really holds, counted: "3 highlights · 2 memories". Two kinds at most; never a guess. */
+export function reviewSummary(modules:ReflectionModule[]):string{
+ const guided=modules.filter(m=>m.type==='guided').reduce((n,m)=>n+words(m).length,0),notes=modules.filter(m=>m.type==='writing'&&hasContent(m)).length;
+ return [[filled(modules,'highlights'),'highlight'],[filled(modules,'memories'),'memory','memories'],[guided,'reflection'],[notes,'note'],[filled(modules,'photos'),'photo'],[filled(modules,'favorites'),'favorite'],[filled(modules,'music'),'song'],[filled(modules,'books'),'book'],[filled(modules,'watching'),'watch','watches']]
+  .filter(([n])=>!!n).slice(0,2).map(([n,one,many])=>count(n as number,one as string,many as string|undefined)).join(' · ');
+}
+/** Their own first words, for a preview. A hidden section stays hidden. */
+export function reviewExcerpt(modules:ReflectionModule[],max=140):string{
+ const text=modules.filter(m=>!m.hidden).flatMap(words)[0]?.replace(/\s+/g,' ')??'';return text.length>max?`${text.slice(0,max-1).trimEnd()}…`:text;
+}
+export const reviewHasWords=(r:{title:string;modules:ReflectionModule[]})=>!!r.title.trim()||r.modules.some(hasContent);

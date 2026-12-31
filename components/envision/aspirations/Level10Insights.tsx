@@ -29,7 +29,7 @@ export function Level10Insights({ initialYear, today, areas, returnFocus, onClos
   useEffect(() => { let live = true; readFirstRatingYear(client).then((v) => { if (live) setFirst(v); }, () => undefined); return () => { live = false; }; }, [client]);
   useEffect(() => { let live = true; readRatingsForYear(client, year).then((r) => { if (live) { setLoaded((l) => ({ ...l, [year]: r })); setFailed(null); } }, () => { if (live) setFailed(year); }); return () => { live = false; }; }, [client, year, attempt]);
   const rows = loaded[year], data = useMemo(() => rows ? level10Year(rows, areas.filter((a) => !a.archived).map((a) => a.id), year) : null, [rows, year, areas]);
-  const rate = <Link className="muse-button button-primary" href={growthHref("reflections", "week", today)} onClick={onClose}>{data?.latest ? "Rate this week" : "Rate your areas"}</Link>;
+  const rate = <Link className="muse-button button-primary" href={growthHref("reflections", "week", today, "new")} onClick={onClose}>{data?.latest ? "Rate this week" : "Rate your areas"}</Link>;
   return <MuseModal id="muse-level10" label="Level 10 Insights" title="Level 10 Insights" returnFocus={returnFocus} onClose={onClose}>
     <div className="muse-l10-insights">
       <div className="muse-l10-year" role="group" aria-label="Year">
@@ -83,7 +83,7 @@ function YearView({ data, ratings, year, current, areas, onLeave, rate }: { data
         <ul className="muse-l10-history">{shownHistory.map((h) => { const list = h.ratings.filter((r) => known.has(r.areaId)).sort((a, b) => known.get(a.areaId)!.position - known.get(b.areaId)!.position); return <li key={`${h.period}/${h.start}`}><details name="muse-l10-history">
           <summary><b className="type-numeric">{h.average}</b><span>{h.period === "year" ? `The year ${h.start.slice(0, 4)}` : h.period === "month" ? `${when(h.period, h.start)}, as a month` : when(h.period, h.start)}</span><small>{list.length} {list.length === 1 ? "area" : "areas"}</small><MuseIcon name="chevron" size={14} /></summary>
           <dl>{list.map((r) => <div key={r.areaId}><dt>{known.get(r.areaId)!.label}</dt><dd className="type-numeric">{r.rating}</dd>{r.note && <dd data-note>{r.note}</dd>}</div>)}</dl>
-          <Link href={growthHref("reflections", h.period, h.start)} onClick={onLeave}>Open in Reflections</Link></details></li>; })}</ul>
+          <Link href={growthHref("reflections", h.period, h.start, "open")} onClick={onLeave}>Open in Reflections</Link></details></li>; })}</ul>
         {history.length > 5 && <button type="button" className="text-button" onClick={() => setAllHistory(!allHistory)}>{allHistory ? "Show fewer" : `Show all ${history.length} ratings`}</button>}</section>
       {notes.length > 0 && <section aria-labelledby="muse-l10-notes"><h3 id="muse-l10-notes">{area ? `Your notes on ${area.label}` : "Your notes"}</h3>
         <ul className="muse-l10-notes">{shown.map((n, i) => { const a = known.get(n.areaId)!; return <li key={i} style={{ "--area": ink(a) } as CSSProperties}><p>{n.note}</p><small>{a.label} · {n.rating} of 10 · {when(n.period, n.start)}</small></li>; })}</ul>

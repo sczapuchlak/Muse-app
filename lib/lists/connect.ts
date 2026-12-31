@@ -8,4 +8,4 @@ export function boardsForYear<T extends Board>(boards: T[], year: number, atlasB
 }
 export const boardHref = (id: string) => `/envision?view=vision-boards&board=${id}`;
 export const atlasHref = (year: number) => `/envision?view=aspirations&year=${year}`;
-export const reflectionHref = (week: string) => `/envision?view=reflections&period=week&date=${week}`;
+export const reflectionHref = (week: string) => `/envision?view=reflections&period=week&date=${week}&entry=open`;
