@@ -24,8 +24,7 @@ export function Composer({ storageKey, initial = "", placeholder, disabled, busy
   onSend: (text: string, attachments: Attachment[]) => Promise<boolean>; onDraft?: (text: string) => void;
   /** A second action paired with Send as two equal buttons (the workspace's "Finish entry" beside "Go deeper"). */
   secondary?: { label: string; onClick: () => void; disabled?: boolean };
-  /** Where the mic, status and buttons sit (the bottom of the workspace). The words themselves stay in the page, right
-   *  after the conversation, so nothing walls off the bottom of the screen. */
+  /** Where the composer sits: the foot of the workspace, always in reach. It grows with the words, then scrolls. */
   dock: HTMLElement | null;
   /** Photos for the next message (held by the page, so an earlier photo can be attached again). Omit to hide photos. */
   attachments?: Attachment[]; onAttachments?: (next: Attachment[]) => void;
@@ -38,8 +37,8 @@ export function Composer({ storageKey, initial = "", placeholder, disabled, busy
   if (prevKey !== storageKey) { const next = readLocalDraft(storageKey) || initial; setPrevKey(storageKey); setText(next); }
   useEffect(() => { latest.current = text; }, [text]);
 
-  const grow = useCallback(() => { const el = ref.current; if (!el) return; el.style.height = "auto"; el.style.height = `${Math.min(el.scrollHeight, Math.round(window.innerHeight * 0.5))}px`; }, []);
-  useLayoutEffect(grow, [text, grow]);
+  const grow = useCallback(() => { const el = ref.current; if (!el) return; el.style.height = "auto"; el.style.height = `${Math.min(el.scrollHeight, Math.round(window.innerHeight * 0.4))}px`; }, []);
+  useLayoutEffect(grow, [text, grow, dock]);
 
   // The latest draft callback, kept in a ref so saving on leave never re-runs just because a parent re-rendered.
   const onDraftRef = useRef(onDraft);
@@ -87,32 +86,30 @@ export function Composer({ storageKey, initial = "", placeholder, disabled, busy
   const desktop = () => typeof window !== "undefined" && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   const words = wordCount(text);
   const status = photoError ? photoError : voice.listening ? "Listening… tap the mic again to stop." : voice.error ? voice.error : words ? `${words} ${words === 1 ? "word" : "words"} · saved on this device` : hint ?? (voice.supported ? "Type, or tap the mic to speak." : "Type, or tap the keyboard’s microphone to dictate.");
-  const formId = `mj-composer-${storageKey}-form`;
-  return <>
-    <form id={formId} className="mj-composer" data-listening={voice.listening || undefined} onSubmit={(e) => { e.preventDefault(); void send(); }}>
+  // One anchored field at the foot of the page: photos to send, then mic and photo, the words, and the buttons on one line.
+  return dock && createPortal(<form className="mj-compose" data-listening={voice.listening || undefined} data-paired={secondary ? true : undefined} onSubmit={(e) => { e.preventDefault(); void send(); }}>
       <label className="sr-only" htmlFor={`mj-composer-${storageKey}`}>{label}</label>
+      <div className="mj-compose-field" onPointerDown={(e) => { if (e.target === e.currentTarget) { e.preventDefault(); ref.current?.focus(); } }}>
       {photos.length > 0 && <ul className="mj-attach-strip" aria-label="Photos to send">{photos.map((a) => <li key={a.key}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={a.preview} alt="" />
         <button type="button" className="mj-attach-x" aria-label="Remove this photo" onClick={() => removePhoto(a)}>×</button>
       </li>)}</ul>}
-      <textarea ref={ref} onPaste={(e) => { const files = Array.from(e.clipboardData?.files ?? []).filter((f) => f.type.startsWith("image/")); if (files.length && onAttachments) { e.preventDefault(); addFiles(files); } }} id={`mj-composer-${storageKey}`} value={text} rows={2} placeholder={placeholder} disabled={disabled} enterKeyHint="enter" autoCapitalize="sentences" autoCorrect="on" spellCheck
-        onChange={(e) => { voice.cancel(); change(e.target.value); }}
-        onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && desktop()) { e.preventDefault(); void send(); } }} />
-    </form>
-    {dock && createPortal(<div className="mj-composer-dock" data-paired={secondary ? true : undefined}>
       <div className="mj-composer-tools" data-voice={voice.supported || undefined}>
         {voice.supported && <button type="button" className="mj-mic" data-listening={voice.listening || undefined} aria-pressed={voice.listening} disabled={disabled}
           aria-label={voice.listening ? "Stop voice typing" : "Voice typing"} title={voice.listening ? "Stop voice typing" : "Tap to speak"}
           onPointerDown={(e) => e.preventDefault() /* keep the caret where it is */} onClick={toggleVoice}><MuseIcon name="mic" size={18} /></button>}
         {onAttachments && <><button type="button" className="mj-mic mj-attach" aria-label={`Add photos (${photos.length} of ${MAX_MESSAGE_IMAGES})`} title="Add photos" disabled={disabled || photos.length >= MAX_MESSAGE_IMAGES} onClick={() => fileInput.current?.click()}><MuseIcon name="photo" size={18} />{photos.length > 0 && <b className="mj-attach-count type-numeric">{photos.length}</b>}</button>
           <input ref={fileInput} type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden onChange={(e) => { addFiles(Array.from(e.target.files ?? [])); e.target.value = ""; }} /></>}
-        <small className="mj-composer-hint" aria-live="polite" data-alert={voice.error || photoError ? true : undefined} data-live={voice.listening || voice.error || photoError ? true : undefined}>{status}</small>
       </div>
+      <textarea ref={ref} onPaste={(e) => { const files = Array.from(e.clipboardData?.files ?? []).filter((f) => f.type.startsWith("image/")); if (files.length && onAttachments) { e.preventDefault(); addFiles(files); } }} id={`mj-composer-${storageKey}`} value={text} rows={1} placeholder={placeholder} disabled={disabled} enterKeyHint="enter" autoCapitalize="sentences" autoCorrect="on" spellCheck
+        onChange={(e) => { voice.cancel(); change(e.target.value); }}
+        onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && desktop()) { e.preventDefault(); void send(); } }} />
       <div className="mj-composer-bar">
         {secondary && <button type="button" className="muse-button mj-composer-secondary" disabled={secondary.disabled} onClick={() => { voice.cancel(); secondary.onClick(); }}>{secondary.label}</button>}
-        <button type="submit" form={formId} className="muse-button button-primary mj-send" disabled={disabled || busy || (!text.trim() && !photos.length)}>{busy ? "Sending…" : sendLabel}<MuseIcon name="arrow" size={16} /></button>
+        <button type="submit" className="muse-button button-primary mj-send" disabled={disabled || busy || (!text.trim() && !photos.length)}>{busy ? "Sending…" : sendLabel}<MuseIcon name="arrow" size={16} /></button>
       </div>
-    </div>, dock)}
-  </>;
+      </div>
+        <small className="mj-composer-hint" aria-live="polite" data-alert={voice.error || photoError ? true : undefined} data-live={voice.listening || voice.error || photoError ? true : undefined}>{status}</small>
+    </form>, dock);
 }
