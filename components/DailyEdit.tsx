@@ -63,7 +63,7 @@ export function DailyEdit() {
     journal: <JournalDayviewWidget date={selectedDate}/>,
   };
   return (
-    <main className="muse-page">
+    <main className="muse-page muse-daily-page">
       <DailyEditHeader date={day.date} greeting={day.greeting} profile={profile} onDateChange={setSelectedDate} />
       <Suspense fallback={null}><WelcomeOrientation /></Suspense>
       <div className="muse-daily-title-row"><h1 className="muse-daily-section-title" id="daily-edit">The Daily Edit</h1>

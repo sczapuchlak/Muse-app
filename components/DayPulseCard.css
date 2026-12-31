@@ -25,3 +25,15 @@
 .muse-pulse-endpoints {order:1;}
 
 .muse-pulse-value {display:inline-flex;align-items:center;gap:10px;}.muse-pulse-value .muse-pulse-clear {margin:0;min-height:32px;}.muse-pulse-signal legend {min-height:32px;}
+
+/* Compact (Dec 30, her note: "everything is so spaced out"). The steps keep a tall touch area that reaches over the words above and
+   below them, so only the empty space goes. */
+.day-pulse-card .muse-pulse-signals{gap:12px;margin-top:10px}
+.day-pulse-card .muse-pulse-signal legend{min-height:22px}
+.day-pulse-card .muse-pulse-value .muse-pulse-clear{min-height:22px;padding-block:0}
+.day-pulse-card .muse-pulse-track{position:relative;margin:-7px 0 -9px}
+.day-pulse-card .muse-pulse-segment{min-height:36px}
+.day-pulse-card .muse-pulse-endpoints{line-height:1.2}
+.day-pulse-card .muse-little-moment{margin-top:12px;padding-block:9px;gap:6px}
+@media (pointer:coarse){.day-pulse-card .muse-pulse-segment{min-height:44px}.day-pulse-card .muse-pulse-track{margin:-8px 0 -15px}.day-pulse-card .muse-pulse-value{position:relative;z-index:1}.day-pulse-card .muse-pulse-value .muse-pulse-clear{min-height:30px;margin-block:-4px}}
+.day-pulse-card .muse-little-moment-input{flex-basis:130px}
