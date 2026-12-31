@@ -13,8 +13,8 @@ test('Envision Back: going to and fro never builds a long way back, and staying 
  let t=T.remember([],{view:'aspirations'},'reflections');t=T.remember(t,{view:'reflections'},'aspirations');assert.deepEqual(views(t),['reflections']);t=T.remember(t,{view:'aspirations'},'reflections');assert.deepEqual(views(t),['aspirations']);
  assert.equal(T.remember(t,{view:'reflections'},'reflections'),t);
 });
-test('Envision links: view, period and date are read; no view is Life Atlas; other pages are left alone',()=>{
+test('Envision links: view, period and date are read; no view is the Overview; other pages are left alone',()=>{
  assert.deepEqual(T.parseEnvisionHref('/envision?view=reflections&period=week&date=2026-12-28'),{view:'reflections',params:{view:'reflections',period:'week',date:'2026-12-28'}});
- assert.equal(T.parseEnvisionHref('/envision').view,'aspirations');assert.equal(T.parseEnvisionHref('/books?tab=atlas'),null);
+ assert.equal(T.parseEnvisionHref('/envision').view,'overview');assert.equal(T.parseEnvisionHref('/books?tab=atlas'),null);
 });
 test('A Space page never gathers loose cards into an Unsorted section',()=>{assert.doesNotMatch(readFileSync('native/src/features/mindspace/SpaceDetail.tsx','utf8').replace(/\/\/.*$/gm,''),/Unsorted/);});
