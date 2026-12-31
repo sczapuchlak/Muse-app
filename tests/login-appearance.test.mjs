@@ -12,9 +12,10 @@ test('entry dark fallback is read-only and preserves every valid saved theme wit
  try{
   const {readLoginTheme,serverLoginTheme}=load('lib/auth/login-appearance'),{readThemePreference,serverThemePreference}=load('lib/theme-preference'),{themes}=load('lib/themes');
   assert.equal(serverLoginTheme(),'disco-damage');assert.equal(readLoginTheme(),'disco-damage');
-  assert.equal(readThemePreference(),'iridescent');assert.equal(serverThemePreference(),'iridescent');
+  assert.equal(readThemePreference(),'issya-bday');assert.equal(serverThemePreference(),'issya-bday');
+  globalThis.window.matchMedia=()=>({matches:true});assert.equal(readThemePreference(),'northern-lights-out','a dark device starts in the dark default');assert.equal(writes,0);delete globalThis.window.matchMedia;
   for(const theme of themes){saved=theme.id;assert.equal(readLoginTheme(),theme.id);assert.equal(readThemePreference(),theme.id);}
-  saved='invalid';assert.equal(readLoginTheme(),'disco-damage');assert.equal(readThemePreference(),'iridescent');
+  saved='invalid';assert.equal(readLoginTheme(),'disco-damage');assert.equal(readThemePreference(),'issya-bday');
   globalThis.window.localStorage.getItem=()=>{throw Error('Storage unavailable');};assert.equal(readLoginTheme(),'disco-damage');assert.equal(writes,0);
  }finally{globalThis.window=previous;}
 });

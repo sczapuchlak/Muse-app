@@ -80,7 +80,8 @@ test('#12 Future Log: ranges highlight every covered day; only Future Log entrie
 
 test('#12 small pieces: list columns, Allocation label, Crystal hidden, shared toolbar',()=>{
  assert.match(read('supabase/migrations/20261130000300_list_columns.sql'),/section_columns smallint not null default 0 check \(section_columns between 0 and 3\)/);
- assert.match(read('components/lists/ListView.tsx'),/data-columns=\{list\.columns\}/);
+ // Dec 30: columns are no longer space-wide. Each container keeps its own width.
+ assert.doesNotMatch(read('components/lists/ListView.tsx'),/data-columns/);assert.match(read('components/lists/ListView.tsx'),/sectionWide\(section, ctx\.list\)/);
  assert.doesNotMatch(read('components/money/MoneyPaychecks.tsx'),/Add allocation|Allocation \/ category/);
  assert.match(read('components/money/PlanFromPaycheck.tsx'),/Planned from this paycheck/);
  assert.match(read('lib/material-preference.ts'),/offeredMaterials: readonly Material\[\] = \["frosted"\]/);

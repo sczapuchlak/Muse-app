@@ -1,0 +1,69 @@
+/* Life Atlas → Your Year in Motion / in Review. Open on the sheet: type, space and hairlines, not cards. */
+.muse-growth.muse-story{display:grid;grid-template-columns:minmax(0,1fr);gap:26px;width:100%;max-width:1180px;min-width:0}
+.muse-year-lines{display:grid;gap:9px;max-width:900px;margin:2px 0 0;padding:0;list-style:none}
+.muse-year-lines a{display:inline;color:var(--foreground);font-family:var(--font-editorial);font-size:clamp(1.12rem,1rem + .5vw,1.42rem);line-height:1.42;text-decoration:none;overflow-wrap:anywhere}
+.muse-year-lines a svg{display:inline;margin-left:5px;vertical-align:-1px;color:var(--text-muted);transform:rotate(-90deg)}
+.muse-year-lines a:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.muse-story .muse-year-part{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:12px;min-width:0;padding-top:20px;border-top:1px solid var(--g-line);scroll-margin-top:20px}
+.muse-story .muse-year-part>h3{margin:0;font-family:var(--font-editorial);font-style:italic;font-weight:var(--type-display-weight);font-size:clamp(1.35rem,1.2rem + .6vw,1.7rem);line-height:1.2}
+.muse-year-part h4{margin:4px 0 0;font:650 .92rem/1.3 var(--font-ui)}
+.muse-year-part>.text-button{justify-self:start}
+.muse-year-note{margin:0;color:var(--text-muted);font-size:.84rem;line-height:1.45}
+.muse-year-two{display:grid;grid-template-columns:minmax(0,1fr);gap:26px}.muse-year-two:empty{display:none}
+.muse-year-said{display:grid;gap:4px;margin:0;padding:0;list-style:none;font-size:1rem;line-height:1.45}
+.muse-year-part a{color:var(--foreground)}
+
+.muse-year-focus{display:grid;margin:0;padding:0;list-style:none}
+.muse-year-focus>li{display:grid;grid-template-columns:104px minmax(0,1fr);gap:4px 16px;padding:12px 0;border-top:1px solid var(--g-line)}.muse-year-focus>li:first-child{border-top:0}
+.muse-year-focus h4{margin:0;color:var(--text-muted);font-weight:600;font-size:.86rem;line-height:1.5}
+.muse-year-focus>li>div{display:grid;gap:6px;min-width:0}
+.muse-year-focus a{overflow-wrap:anywhere;font-weight:600;line-height:1.4;text-decoration:none}.muse-year-focus a:hover{text-decoration:underline}
+.muse-year-focus>li>div>span{color:var(--text-muted)}
+.muse-year-focus .muse-year-felt{display:flex;flex-wrap:wrap;gap:1px 8px;font-weight:400;color:var(--foreground)}
+.muse-year-focus small{color:var(--text-muted);font-size:.82rem;font-weight:500}
+.muse-year-focus summary{cursor:pointer;font-weight:600;line-height:1.4;overflow-wrap:anywhere}.muse-year-focus summary small{margin-left:8px}
+.muse-year-focus details ul{display:grid;gap:7px;margin:8px 0 2px;padding:0 0 0 14px;border-left:2px solid var(--g-line);list-style:none}.muse-year-focus details li{display:grid;gap:1px}
+
+.muse-year-repeats{display:grid;margin:0;padding:0;list-style:none}
+.muse-year-repeats>li+li{border-top:1px solid var(--g-line)}
+.muse-year-repeats summary{display:flex;align-items:center;gap:14px;min-height:56px;padding:8px 2px;cursor:pointer;list-style:none}.muse-year-repeats summary::-webkit-details-marker{display:none}
+.muse-year-repeats summary>span{flex:1;display:grid;gap:2px;min-width:0}.muse-year-repeats b{overflow-wrap:anywhere;font-size:1rem;font-weight:650;line-height:1.3}.muse-year-repeats small{color:var(--text-muted);font-size:.82rem;line-height:1.4}
+.muse-year-repeats summary>svg{flex:none;color:var(--text-muted);transition:transform .18s}.muse-year-repeats details[open] summary>svg{transform:rotate(180deg)}
+.muse-year-dots{display:flex;flex:none;gap:4px;font-style:normal}.muse-year-dots i{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;color:var(--text-muted);font:600 .62rem/1 var(--font-ui)}
+.muse-year-dots i[data-on]{background:var(--selected-background);box-shadow:inset 0 0 0 1px var(--selected-border);color:var(--selected-text,var(--foreground))}
+:is(.muse-year-repeats,.muse-year-sources) details>ul,.muse-year-sources>ul{display:grid;margin:0 0 10px;padding:0 0 0 14px;border-left:2px solid var(--g-line);list-style:none}
+:is(.muse-year-repeats details>ul,.muse-year-sources>ul) a{display:grid;gap:1px;padding:7px 0;text-decoration:none}:is(.muse-year-repeats details>ul,.muse-year-sources>ul) a:hover b{text-decoration:underline}:is(.muse-year-repeats details>ul,.muse-year-sources>ul) b{font-size:.9rem;font-weight:600}
+.muse-year-sources summary{min-height:36px;color:var(--text-muted);font-size:.86rem;cursor:pointer}.muse-year-sources small{color:var(--text-muted);font-size:.82rem}
+
+.muse-year-areas{display:flex;flex-wrap:wrap;gap:7px}
+.muse-year-areas button{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 13px;border:1px solid var(--g-line);border-radius:999px;background:none;color:var(--text-muted);font:500 .86rem/1 var(--font-ui);cursor:pointer}
+.muse-year-areas i{width:9px;height:9px;border:1.5px solid var(--area);border-radius:50%}
+.muse-year-areas button[aria-pressed=true]{border-color:color-mix(in srgb,var(--foreground) 38%,transparent);background:var(--g-inset);color:var(--foreground);font-weight:600}.muse-year-areas [aria-pressed=true] i{background:var(--area)}
+.muse-year-chart{margin:0}.muse-year-chart .muse-l10-plot{height:210px}
+.muse-year-chart figcaption{display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:16px;font-size:.86rem;font-weight:600}.muse-year-chart figcaption span{display:inline-flex;align-items:center;gap:8px}.muse-year-chart figcaption svg{width:26px;height:6px}
+.muse-year-chart .muse-l10-canvas .muse-year-line,.muse-year-chart figcaption path{fill:none;stroke:var(--area);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.muse-year-chart :is(.muse-year-line[data-slot="1"],figcaption [data-slot="1"] path){stroke-dasharray:7 6}.muse-year-chart :is(.muse-year-line[data-slot="2"],figcaption [data-slot="2"] path){stroke-dasharray:1 6}
+.muse-year-chart .muse-year-dot{width:8px;height:8px;margin:-4px 0 0 -4px}.muse-year-chart .muse-year-dot[data-on]{width:12px;height:12px;margin:-6px 0 0 -6px}
+.muse-year-chart .muse-l10-tip{display:grid;gap:2px}
+.muse-year-ticks{position:relative;height:18px;margin:8px 0 0 26px;color:var(--text-muted);font-size:.72rem}.muse-year-ticks span{position:absolute;translate:-50% 0;white-space:nowrap}
+.muse-year-table{overflow-x:auto}.muse-year-table table{width:100%;border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums}
+.muse-year-table :is(th,td){padding:9px 8px;border-top:1px solid var(--g-line);text-align:right;font-weight:400;white-space:nowrap}.muse-year-table thead th{border-top:0;color:var(--text-muted);font-size:.78rem;font-weight:600}.muse-year-table :is(th,td):first-child{padding-left:0;text-align:left}.muse-year-table tbody th{font-weight:600;white-space:normal}.muse-year-table [data-empty]{color:var(--text-muted)}
+
+.muse-year-quotes,.muse-year-toward{display:grid;margin:0;padding:0;list-style:none}
+.muse-year-quotes>li{display:grid;gap:6px;padding:11px 0}.muse-year-quotes>li+li,.muse-year-toward>li+li{border-top:1px solid var(--g-line)}
+.muse-year-quotes a{display:grid;gap:3px;text-decoration:none}.muse-year-quotes q{overflow-wrap:anywhere;font-family:var(--font-editorial);font-size:1.08rem;font-style:italic;line-height:1.45}.muse-year-quotes a:hover q{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}.muse-year-quotes small{color:var(--text-muted);font-size:.8rem}
+.muse-year-quotes .muse-year-next{display:flex;align-items:flex-start;gap:8px;color:var(--text-muted);font-size:.86rem;line-height:1.4}.muse-year-next svg{flex:none;margin-top:3px}.muse-year-next b{display:block;color:var(--foreground);font-weight:600}
+.muse-year-toward a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:12px 0;text-decoration:none}.muse-year-toward b{overflow-wrap:anywhere;font-weight:650;line-height:1.3}.muse-year-toward em{font-style:normal;font-weight:600}.muse-year-toward .muse-lifeyear-bar{grid-column:1/-1;height:7px}.muse-year-toward small{grid-column:1/-1;color:var(--text-muted);font-size:.84rem}
+.muse-story-chapter h4{display:flex;align-items:center;gap:7px;margin:6px 0 0;font-family:var(--font-editorial);font-style:italic;font-weight:var(--type-display-weight);font-size:1.22rem}
+.muse-story .muse-story-line a{padding:11px 2px;border:0;border-radius:0;background:none}.muse-story :is(.muse-story-list,.muse-story-chapter ol){gap:0}.muse-story .muse-story-line+.muse-story-line{border-top:1px solid var(--g-line)}
+.muse-lifeyear-card .muse-year-lines{gap:7px;margin:0}.muse-lifeyear-card .muse-year-lines a{font-size:1.06rem;font-weight:400;line-height:1.42}
+@media(min-width:1000px){.muse-year-two{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 40px}.muse-year-two>:only-child{grid-column:1/-1}}
+@media(max-width:600px){
+ .muse-growth.muse-story{gap:20px}.muse-year-two{gap:20px}
+ .muse-year-focus>li{grid-template-columns:minmax(0,1fr)}
+ .muse-year-dots i{width:auto;min-width:0;height:auto;font-size:0}.muse-year-dots{gap:3px}.muse-year-dots i{width:7px;height:7px;background:color-mix(in srgb,var(--foreground) 14%,transparent)}.muse-year-dots i[data-on]{background:var(--accent-pop,var(--accent-primary));box-shadow:none}
+ .muse-year-areas{flex-wrap:nowrap;margin-inline:-2px;padding:2px;overflow-x:auto;scrollbar-width:none}.muse-year-areas button{flex:none}
+ .muse-year-ticks [data-odd]{display:none}.muse-year-chart .muse-l10-plot{height:180px}
+ .muse-year-table :is(th,td){padding-inline:5px;font-size:.82rem}
+}
+@media(max-width:600px){.muse-envision-page[data-view=story] .muse-page-title,.muse-envision-page[data-view=story] h1{font-size:clamp(1.5rem,7.2vw,1.9rem);white-space:nowrap}}

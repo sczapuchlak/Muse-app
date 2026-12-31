@@ -363,3 +363,4 @@ a.muse-dv3-title:hover h3{text-decoration:underline;text-underline-offset:4px;te
 .muse-dv3-yearbooks li[data-empty]{align-content:center}
 .muse-dv4>.muse-dv3-last30 .muse-dv3-stats dt:not(#\#){overflow:visible;white-space:normal;letter-spacing:.02em;line-height:1.2}
 @container muse-content (min-width:901px) and (max-width:1060px){.muse-dv4>.muse-dv3-last30:not(#\#){height:auto!important;overflow:visible}}
+@media(max-width:480px){.muse-dv4-goals .muse-streak-meta>span:not(.muse-streak-chevron){display:none!important}}

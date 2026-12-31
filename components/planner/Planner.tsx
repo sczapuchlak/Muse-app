@@ -30,6 +30,7 @@ import "./Planner.css";
 import {usePlannerHeight} from "./usePlannerHeight";
 import { projectTasks } from "@/lib/planner-occurrences";
 import {MuseMilestone} from "../MuseMilestone";
+import { MuseCanvas } from "../design/MuseCanvas";
 
 export function Planner() {
   const { state,status } = usePlanner();
@@ -87,7 +88,7 @@ export function Planner() {
   return <main className="muse-page muse-planner-page" data-task-density={density}>
     <MusePageHeader title="Planner"/>
     {/* With only Tasks on offer there is nothing to switch between; Agenda (hidden, still linked) shows the way back. */}
-    {tab === "agenda" && <MuseSectionNav label="Planner views" current={tab} items={plannerTabs.map((t) => ({ id: t.id, label: t.label, href: `/planner?${t.id === "tasks" ? "" : `view=${t.id}&`}date=${date}` }))}/>}
+    <MuseCanvas nav={tab === "agenda" && <MuseSectionNav label="Planner views" current={tab} items={plannerTabs.map((t) => ({ id: t.id, label: t.label, href: `/planner?${t.id === "tasks" ? "" : `view=${t.id}&`}date=${date}` }))}/>}>
     <PlannerCapture>{tab === "agenda" && <Agenda date={date} today={today} onDate={changeDate} onOpen={openTask} workspaceId={workspaceFilter || undefined}/>}
     {moved && <p className="small-label" role="status">Opening Life Atlas…</p>}
     {tab === "tasks" && !moved && <>{utilities()}
@@ -123,5 +124,5 @@ export function Planner() {
     {mobileView==="inbox"&&<MuseDrawer title="Task List" returnFocus={inboxAnchor} onClose={()=>setMobileView("day")}><div className="muse-planner-sheet-body">{rail()}</div></MuseDrawer>}
     <div className="muse-sr-only" role="status">{announcement}</div>
     {detail && <TaskDetails key={`${detail.id}/${status?.discarded??0}`} taskId={detail.id} returnFocus={detail.anchor} onClose={() => { setDetail(null); setAnnouncement("Task details closed. Check the Planner save status for pending changes."); }} />}
-  </PlannerCapture><footer className="muse-footer"><PlannerPersistenceStatus/></footer></main>;
+  </PlannerCapture></MuseCanvas><footer className="muse-footer"><PlannerPersistenceStatus/></footer></main>;
 }

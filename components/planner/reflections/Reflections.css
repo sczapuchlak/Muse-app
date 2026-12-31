@@ -322,3 +322,5 @@ input.muse-reflections-l10-note{min-height:32px;padding:4px 10px}
 .muse-reflections-module-icon,.muse-intentions-section-icon{display:none!important}
 :is(.muse-reflections-module,.muse-intentions-section){align-content:start!important}
 :root .muse-reflections-book .muse-reflections-module .muse-reflections-module-head h3,:root .muse-intentions-page .muse-intentions-section .muse-intentions-section-head h3{color:var(--foreground)!important;font-family:var(--font-editorial)!important}
+/* Dec 30: on a phone the ten marks share whatever width their card has, so the number beside them is never pushed out. */
+@media (max-width:640px){.muse-reflections-l10-grid li{min-width:0}.muse-reflections-l10-bar{min-width:0;gap:2px}.muse-reflections-l10-bar>*{flex:1 1 0;min-width:0;max-width:26px}}

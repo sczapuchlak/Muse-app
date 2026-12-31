@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import {useRouter} from 'next/navigation';
 import {useEffect,useState,type CSSProperties} from 'react';
-import {themes,type ThemeId} from '@/lib/themes';
+import {shownThemes,type ThemeId} from '@/lib/themes';
 import {useThemeOverride} from '@/lib/theme-override';
 import {changeUsername,updateIdentity,usernameStatus,usernameHint,localUsernameStatus,type UsernameStatus} from '@/lib/social/identity';
 import {saveProfileDetails} from '@/lib/profile/persistence';
@@ -61,7 +61,7 @@ export function ProfileCustomizer(){
      <label className="muse-field-label"><span className="small-label">About me</span><textarea rows={4} maxLength={600} value={draft.bio} placeholder="A few lines for your friends." onChange={e=>set({bio:e.target.value})}/><small className="muse-atelier-hint">{draft.bio.length}/600</small></label>
     </section>
     <section className="muse-panel"><h2 className="muse-kicker">Profile theme</h2><p className="muse-atelier-hint">Friends see your profile in this theme; your own Muse keeps its theme.</p>
-     <div className="muse-customizer-themes" role="radiogroup" aria-label="Profile theme">{themes.map(t=><button key={t.id} type="button" role="radio" aria-checked={draft.theme===t.id} onClick={()=>set({theme:t.id as ThemeId})}><span className="muse-customizer-orb" style={{background:t.preview}} aria-hidden="true"/><span>{t.name}</span></button>)}</div>
+     <div className="muse-customizer-themes" role="radiogroup" aria-label="Profile theme">{shownThemes.map(t=><button key={t.id} type="button" role="radio" aria-checked={draft.theme===t.id} onClick={()=>set({theme:t.id as ThemeId})}><span className="muse-customizer-orb" style={{background:t.preview}} aria-hidden="true"/><span>{t.name}</span></button>)}</div>
     </section>
     <section className="muse-panel"><h2 className="muse-kicker">Banner</h2>
      <div className="muse-gradient-gallery" role="radiogroup" aria-label="Banner gradient">{families.map(f=><div key={f} className="muse-gradient-family"><p className="small-label">{familyLabels[f]}</p><div>{offeredGradients.filter(g=>g.family===f).map(g=><button key={g.id} type="button" role="radio" aria-checked={draft.bannerGradient===g.id} aria-label={g.name} title={g.name} style={{'--swatch':gradientCss(g.id)} as CSSProperties} onClick={()=>set({bannerGradient:g.id})}/>)}</div></div>)}{me.identity.creator&&<div className="muse-gradient-family muse-gradient-exclusive"><p className="small-label"><span aria-hidden="true">✦</span> Creator exclusives · only you have these</p><div>{creatorGradients.map(g=><button key={g.id} type="button" role="radio" aria-checked={draft.bannerGradient===g.id} aria-label={`${g.name}, creator exclusive`} title={`${g.name} ✦ Creator exclusive`} style={{'--swatch':gradientCss(g.id)} as CSSProperties} onClick={()=>set({bannerGradient:g.id})}/>)}</div></div>}</div>

@@ -17,24 +17,24 @@ await withSpaceQa(async({sql,check,wait,evaluate,until,viewport,shoot,overflow,g
  for(let i=0;i<26;i++)P(many,`Gathering ${i+1}`,{icon:i%2?'🌕':'🌑',position:i,description:i%3?'':'A quiet night by candlelight'});
  const tiles=()=>evaluate(()=>[...document.querySelectorAll('.muse-list-sections [id^="space-block"],.muse-list-sections .muse-space-block,.muse-list-sections .muse-list-item-title>span:first-child,.muse-list-sections .muse-list-section-title')].map(x=>x.classList.contains('muse-space-block')?x.dataset.kind:x.textContent).length);
  const has=words=>evaluate(words=>{const t=document.querySelector('.muse-space-main').textContent;return words.filter(w=>!t.includes(w));},words);
- const library=()=>go('/spaces','document.querySelectorAll(".muse-lib-tile").length>=4','library');
+ const library=()=>go('/spaces','document.querySelectorAll(".muse-spacelib-tile").length>=4','library');
  const space=(id,p)=>go(`/spaces?list=${id}${p?`&page=${p}`:''}`,'!!document.querySelector(".muse-space-head")&&!!document.querySelector(".muse-space-displaybtn")','space');
  await library();await wait(2500);await shoot('d-library');
- check(await evaluate(()=>{const f=document.querySelector('.muse-lib-folders').getBoundingClientRect(),t=document.querySelector('.muse-lib-tile').getBoundingClientRect();return f.bottom<=t.top&&t.height>t.width;}),'folders sit above, and spaces are tall cards');
+ check(await evaluate(()=>{const f=document.querySelector('.muse-spacelib-folders').getBoundingClientRect(),t=document.querySelector('.muse-spacelib-tile').getBoundingClientRect();return f.bottom<=t.top&&t.height>t.width;}),'folders sit above, and spaces are tall cards');
  await space(coven);await wait(1200);await shoot('d-coven');const tilesShown=()=>evaluate(()=>!!document.querySelector('.muse-space-pages')?.checkVisibility());check(!(await tilesShown()),'on a computer the page list is enough');
  const setTiles=async v=>{sql(`update public.lists set page_tiles=${v} where id='${coven}'`);await space(coven);await wait(1000);};await setTiles('true');check(await tilesShown(),'Always shows them there too');await setTiles('null');
  check(await evaluate(()=>{const a=[...document.querySelectorAll('.muse-list-sections .muse-list-section-title,.muse-space-card-titles strong:only-child')].map(x=>{const c=getComputedStyle(x);return [c.fontFamily.split(',')[0],c.fontWeight,c.textTransform,c.letterSpacing].join();});return new Set(a).size===1;}),'every tile’s name uses one lettering');
  for(const[w,n]of[[390,'p'],[375,'s'],[430,'l'],[1024,'i']]){await viewport(w,w===1024?1366:844,w<1024);await library();await wait(1200);check(!(await overflow()),`library fits ${w}px`);
-  if(w<1024)check(await evaluate(()=>{const r=[...document.querySelectorAll('.muse-lib-tile')].slice(0,2).map(x=>x.getBoundingClientRect());return r[0].top===r[1].top&&r[0].height<230;}),`two compact tiles across at ${w}px`);
+  if(w<1024)check(await evaluate(()=>{const r=[...document.querySelectorAll('.muse-spacelib-tile')].slice(0,2).map(x=>x.getBoundingClientRect());return r[0].top===r[1].top&&r[0].height<230;}),`two compact tiles across at ${w}px`);
   await shoot(`${n}-library`,true);
   await space(coven);await wait(1200);check(!(await overflow()),`The Coven fits ${w}px`);await shoot(`${n}-coven`,true);
   if(w<1024)check(await evaluate(()=>document.querySelector('.muse-space-head').getBoundingClientRect().height<175),`header is compact at ${w}px`);}
  await viewport(390,844,true);await library();
  for(const v of['List','Compact']){await click('.muse-view-switch button','View and sort');await wait(300);if(v==='List')await shoot('p-library-options');await click('#spaces-options button',v);await evaluate(()=>document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})));await wait(400);check(!(await overflow()),`${v} fits`);await shoot(`p-library-${v}`,true);}
- await library();await wait(600);check(await evaluate(()=>document.querySelector('.muse-lib-grid[data-view]').dataset.view==='compact'),'the library remembers its view');await click('.muse-view-switch button','Grid');
- check(await evaluate(()=>!document.querySelector('.muse-lib-grid').textContent.match(/candle|words/)),'tiles never show what is inside');
- await click('.muse-lib-more','More for The Coven');await wait(400);await shoot('p-library-menu');await click('.muse-lists-menu button','Pin to the top');await wait(600);check((await rows('lists',{id:coven}))[0].pinned===true,'pinning lives in the ⋯ menu');
- await go(`/spaces?folder=${f}`,'document.querySelectorAll(".muse-lib-tile").length===2','folder');await wait(900);await shoot('p-folder',true);
+ await library();await wait(600);check(await evaluate(()=>document.querySelector('.muse-spacelib-grid[data-view]').dataset.view==='compact'),'the library remembers its view');await click('.muse-view-switch button','Grid');
+ check(await evaluate(()=>!document.querySelector('.muse-spacelib-grid').textContent.match(/candle|words/)),'tiles never show what is inside');
+ await click('.muse-spacelib-more','More for The Coven');await wait(400);await shoot('p-library-menu');await click('.muse-lists-menu button','Pin to the top');await wait(600);check((await rows('lists',{id:coven}))[0].pinned===true,'pinning lives in the ⋯ menu');
+ await go(`/spaces?folder=${f}`,'document.querySelectorAll(".muse-spacelib-tile").length===2','folder');await wait(900);await shoot('p-folder',true);
  // Pages
  await space(coven);await wait(900);check((await evaluate(()=>document.querySelector('.muse-space-pages-title').textContent))==='Gatherings','the heading comes from the space');check((await evaluate(()=>document.querySelector('.muse-space-tree-fold summary').textContent)).includes('3 pages'),'the selector counts pages');
  await evaluate(()=>document.querySelector('.muse-space-tree-fold summary').click());await wait(400);await shoot('p-tree');await click('.muse-space-tree-fold .muse-space-tree-open','Altar');await until(()=>document.querySelector('.muse-page-hero .muse-list-title')?.textContent==='Altar','nested page opens');await wait(700);

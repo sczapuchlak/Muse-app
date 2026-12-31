@@ -22,8 +22,7 @@ export function DisplayMenu({ list, display }: { list: MuseList; display: Displa
         {display.sorts.length > 1 ? choices("Sort by", display.sorts, display.sort, (v) => void updateList(list.id, { itemSort: v }))
           : <p className="small-label"><b>My order.</b> {display.table ? "Items show as a table, by section." : "Everything stays where you put it. Drag a card by its handle to move it."}</p>}
         {display.sorts.length > 1 && <p className="small-label">Only checklist items regroup. Cards, notes and photos stay put.</p>}
-        <div className="muse-display-group muse-display-columns"><p className="editor-label">Columns</p>
-          <div className="muse-segmented" role="group" aria-label="Columns">{([0, 1, 2, 3] as const).map((n) => <button key={n} type="button" aria-pressed={list.columns === n} title={n ? `${n} column${n > 1 ? "s" : ""}` : "As many as fit"} onClick={() => void updateList(list.id, { columns: n })}>{n || "Auto"}</button>)}</div></div>
+        <p className="small-label">To make one container wider or narrower, open its ⋯ menu.</p>
       </div>
     </GlassPopover>
   </>;

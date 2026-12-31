@@ -1,72 +1,72 @@
 /* Life Atlas → Overview and Your Story. Four compact cards; the year card keeps its moonlit night in every theme. */
-.muse-atlas-overview,.muse-story{--g-edge:linear-gradient(115deg,var(--accent-pop,var(--accent-primary)),var(--accent-primary) 48%,var(--accent-secondary));--g-ground:color-mix(in srgb,var(--background) 90%,var(--accent-primary));--g-line:color-mix(in srgb,var(--accent-pop,var(--accent-primary)) 34%,var(--glass-border))}
-.muse-atlas-overview{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;min-width:0}
-.muse-atlas-quiet,.muse-atlas-alert{margin:0;color:var(--text-muted);font-size:.92rem;line-height:1.5}
-.muse-atlas-alert{color:var(--foreground)}
-:is(.muse-atlas-overview,.muse-story) :is(a,button):focus-visible{outline:2px solid var(--focus-ring,var(--accent-primary));outline-offset:2px}
+.muse-lifeyear-overview,.muse-story{--g-edge:linear-gradient(115deg,var(--accent-pop,var(--accent-primary)),var(--accent-primary) 48%,var(--accent-secondary));--g-card:var(--canvas-card,var(--glass-background));--g-line:var(--canvas-line,var(--glass-border));--g-inset:color-mix(in srgb,var(--foreground) 3.5%,transparent)}
+.muse-lifeyear-overview{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;min-width:0}
+.muse-lifeyear-quiet,.muse-lifeyear-alert{margin:0;color:var(--text-muted);font-size:.92rem;line-height:1.5}
+.muse-lifeyear-alert{color:var(--foreground)}
+:is(.muse-lifeyear-overview,.muse-story) :is(a,button):focus-visible{outline:2px solid var(--focus-ring,var(--accent-primary));outline-offset:2px}
 
-.muse-atlas-hero{position:relative;isolation:isolate;display:grid;gap:8px;padding:20px 22px;overflow:hidden;border:1.5px solid transparent;border-radius:26px;background:linear-gradient(120deg,#0a0510,#150817) padding-box,var(--g-edge) border-box;color:#fff}
-.muse-atlas-hero-art{position:absolute;z-index:-1;top:0;right:7%;width:min(58%,380px);aspect-ratio:356/206;background:url(/life-atlas/overview.webp) center/cover no-repeat;-webkit-mask:linear-gradient(90deg,transparent,#000 34%,#000 84%,transparent),linear-gradient(#000 60%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 34%,#000 84%,transparent),linear-gradient(#000 60%,transparent);mask-composite:intersect}
-.muse-atlas-hero-top{display:flex;align-items:center;justify-content:space-between}
-.muse-atlas-hero-top p{margin:0;color:#f4e9f7;font:650 .7rem/1.3 var(--font-ui);letter-spacing:.13em;text-transform:uppercase}
-.muse-atlas-hero-top .muse-choice-lead{display:inline-flex;align-items:center;gap:7px}
-.muse-atlas-hero-top .muse-choice-trigger{display:inline-flex;align-items:center;gap:7px;width:auto;min-width:0;min-height:42px;padding:0 13px;border:1px solid rgb(255 180 225/.5);border-radius:999px;background:rgb(18 6 22/.82);color:#fff;font:600 .94rem/1 var(--font-ui)}
-.muse-atlas-hero h2{display:flex;align-items:center;gap:9px;margin:0;color:#ffb3d6;font-family:var(--font-editorial);font-style:italic;font-weight:var(--type-display-weight);font-size:clamp(2rem,1.5rem + 2vw,2.9rem);line-height:1.08;text-shadow:0 1px 16px rgb(8 2 14/.8)}
-.muse-atlas-hero-text{max-width:min(62%,440px);margin:0;color:#efe3f2;font-size:.94rem;line-height:1.42;text-shadow:0 1px 12px rgb(8 2 14/.9)}
-.muse-atlas-hero ul{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:10px 0 0;padding:0;list-style:none}
-.muse-atlas-hero li a{display:grid;justify-items:center;align-content:center;gap:5px;min-height:68px;padding:8px 2px;border:1px solid rgb(255 170 220/.34);border-radius:16px;background:rgb(26 10 30/.86);color:#fff;text-decoration:none}
-.muse-atlas-hero li a:hover{border-color:rgb(255 190 230/.75)}
-.muse-atlas-hero li span:not(.muse-mark){display:flex;align-items:center;gap:7px}
-.muse-atlas-hero li b{font-size:1.24rem;font-weight:700;line-height:1}
-.muse-atlas-hero li small{color:#e6d7ea;font-size:.76rem;line-height:1.2;text-align:center}
+.muse-lifeyear-hero{position:relative;isolation:isolate;display:grid;gap:8px;padding:20px 22px;overflow:hidden;border:1.5px solid transparent;border-radius:26px;background:linear-gradient(120deg,#0a0510,#150817) padding-box,var(--g-edge) border-box;color:#fff}
+.muse-lifeyear-hero-art{position:absolute;z-index:-1;top:0;right:17%;width:min(58%,380px);aspect-ratio:356/206;background:url(/life-atlas/overview.webp) center/cover no-repeat;-webkit-mask:linear-gradient(90deg,transparent,#000 34%,#000 84%,transparent),linear-gradient(#000 60%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 34%,#000 84%,transparent),linear-gradient(#000 60%,transparent);mask-composite:intersect}
+.muse-lifeyear-hero-top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}.muse-lifeyear-hero-top>:not(h2){flex:none}.muse-lifeyear-hero-top h2{min-width:0}
+.muse-lifeyear-hero-top .muse-choice-lead{display:inline-flex;align-items:center;gap:7px}
+.muse-lifeyear-hero-top .muse-choice-trigger{display:inline-flex;align-items:center;gap:7px;width:auto;min-width:0;min-height:42px;padding:0 13px;border:1px solid rgb(255 180 225/.5);border-radius:999px;background:rgb(18 6 22/.82);color:#fff;font:600 .94rem/1 var(--font-ui)}
+.muse-lifeyear-hero h2{display:flex;align-items:center;gap:9px;margin:0;color:#ffb3d6;font-family:var(--font-editorial);font-style:italic;font-weight:var(--type-display-weight);font-size:clamp(2rem,1.5rem + 2vw,2.9rem);line-height:1.08;text-shadow:0 1px 16px rgb(8 2 14/.8)}
+.muse-lifeyear-hero-text{max-width:min(62%,440px);margin:0;color:#efe3f2;font-size:.94rem;line-height:1.42;text-shadow:0 1px 12px rgb(8 2 14/.9)}
+.muse-lifeyear-hero-open{display:inline-flex;align-items:center;gap:8px;justify-self:start;min-height:42px;margin-top:4px;padding:0 17px;border-radius:999px;background:#ffd3e8;color:#2a0a24;font:650 .9rem/1 var(--font-ui);text-decoration:none}.muse-lifeyear-hero-open:hover{background:#fff}
+.muse-lifeyear-hero ul{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:10px 0 0;padding:0;list-style:none}
+.muse-lifeyear-hero li a{display:grid;justify-items:center;align-content:center;gap:5px;min-height:68px;padding:8px 2px;border:1px solid rgb(255 170 220/.34);border-radius:16px;background:rgb(26 10 30/.86);color:#fff;text-decoration:none}
+.muse-lifeyear-hero li a:hover{border-color:rgb(255 190 230/.75)}
+.muse-lifeyear-hero li span:not(.muse-mark){display:flex;align-items:center;gap:7px}
+.muse-lifeyear-hero li b{font-size:1.24rem;font-weight:700;line-height:1}
+.muse-lifeyear-hero li small{color:#e6d7ea;font-size:.76rem;line-height:1.2;text-align:center}
 
-.muse-atlas-card{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0;padding:18px 20px;border:1.5px solid transparent;border-radius:26px;background:linear-gradient(var(--g-ground),var(--g-ground)) padding-box,var(--g-edge) border-box}
-.muse-atlas-card>header{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-.muse-atlas-card h3{margin:0;font-family:var(--font-editorial);font-style:italic;font-weight:var(--type-display-weight);font-size:1.42rem;line-height:1.2}
-.muse-atlas-card>header>div{flex:none;color:var(--text-muted);font-size:.86rem}.muse-atlas-card>header>div b{color:var(--foreground)}
-.muse-atlas-card>header a{display:inline-flex;align-items:center;gap:3px;min-height:32px;color:var(--foreground);font-weight:600;text-decoration:none}.muse-atlas-card>header a svg{transform:rotate(-90deg)}
-.muse-atlas-week{display:grid;border:1px solid var(--g-line);border-radius:18px;background:color-mix(in srgb,var(--accent-pop,var(--accent-primary)) 7%,var(--background))}
-.muse-atlas-row{display:flex;align-items:center;gap:13px;min-height:66px;padding:10px 13px;color:var(--foreground);text-decoration:none}
-.muse-atlas-row+.muse-atlas-row{border-top:1px solid var(--glass-border)}
-.muse-atlas-row>span:not(.muse-mark){flex:1;display:grid;gap:2px;min-width:0}
-.muse-atlas-row b{font-size:.98rem;font-weight:650;line-height:1.25}
-.muse-atlas-row small{display:-webkit-box;overflow:hidden;color:var(--text-muted);font-size:.86rem;line-height:1.38;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.muse-atlas-row em{flex:none;padding:8px 13px;border:1px solid var(--accent-pop,var(--accent-primary));border-radius:999px;font:600 .82rem/1 var(--font-ui)}
-.muse-atlas-row em[data-done]{border-color:color-mix(in srgb,var(--success-primary) 75%,transparent);background:color-mix(in srgb,var(--success-primary) 20%,transparent)}
-.muse-atlas-theme{display:flex;align-items:baseline;gap:10px;padding:0 3px;color:var(--foreground);text-decoration:none}
-.muse-atlas-theme small{flex:none;color:var(--text-muted);font-size:.84rem}.muse-atlas-theme b{font-family:var(--font-editorial);font-style:italic;font-weight:var(--type-display-weight);font-size:1.22rem;line-height:1.25}
-.muse-atlas-checks{display:grid;gap:7px;margin:0;padding:0;list-style:none}
-.muse-atlas-checks li{display:grid;grid-template-columns:minmax(0,1fr) minmax(96px,132px) minmax(96px,132px);align-items:center;gap:8px;padding-left:3px}
-.muse-atlas-checks b{font-size:.92rem;font-weight:600}
-.muse-atlas-checks a{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:40px;border:1px solid var(--glass-border);border-radius:12px;background:var(--surface-subtle);color:var(--text-muted);font-size:.83rem;font-weight:600;text-decoration:none}
-.muse-atlas-checks a[data-done]{border-color:color-mix(in srgb,var(--success-primary) 60%,transparent);color:var(--foreground)}
-.muse-atlas-checks a:hover{border-color:var(--selected-border)}
+.muse-lifeyear-card{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:12px;min-width:0;padding:18px 20px;border:1px solid transparent;border-radius:26px;background:var(--g-card),var(--canvas-card-edge,var(--g-edge));background-origin:border-box;background-clip:padding-box,padding-box,padding-box,border-box;box-shadow:0 18px 34px -26px var(--canvas-lift,#000)}
+.muse-lifeyear-card>header{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.muse-lifeyear-card h3{margin:0;font-family:var(--font-editorial);font-style:italic;font-weight:var(--type-display-weight);font-size:1.42rem;line-height:1.2}
+.muse-lifeyear-card>header>div{flex:none;color:var(--text-muted);font-size:.86rem}.muse-lifeyear-card>header>div b{color:var(--foreground)}
+.muse-lifeyear-card>header a{display:inline-flex;align-items:center;gap:3px;min-height:32px;color:var(--foreground);font-weight:600;text-decoration:none}.muse-lifeyear-card>header a svg{transform:rotate(-90deg)}
+.muse-lifeyear-week{display:grid;border:1px solid var(--g-line);border-radius:18px;background:var(--g-inset)}
+.muse-lifeyear-row{display:flex;align-items:center;gap:13px;min-height:66px;padding:10px 13px;color:var(--foreground);text-decoration:none}
+.muse-lifeyear-row+.muse-lifeyear-row{border-top:1px solid var(--glass-border)}
+.muse-lifeyear-row>span:not(.muse-mark){flex:1;display:grid;gap:2px;min-width:0}
+.muse-lifeyear-row b{font-size:.98rem;font-weight:650;line-height:1.25}
+.muse-lifeyear-row small{display:-webkit-box;overflow:hidden;color:var(--text-muted);font-size:.86rem;line-height:1.38;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.muse-lifeyear-row em{flex:none;padding:8px 13px;border:1px solid var(--accent-pop,var(--accent-primary));border-radius:999px;font:600 .82rem/1 var(--font-ui)}
+.muse-lifeyear-row em[data-done]{border-color:color-mix(in srgb,var(--success-primary) 75%,transparent);background:color-mix(in srgb,var(--success-primary) 20%,transparent)}
+.muse-lifeyear-theme{display:flex;align-items:baseline;gap:10px;padding:0 3px;color:var(--foreground);text-decoration:none}
+.muse-lifeyear-theme small{flex:none;color:var(--text-muted);font-size:.84rem}.muse-lifeyear-theme b{font-family:var(--font-editorial);font-style:italic;font-weight:var(--type-display-weight);font-size:1.22rem;line-height:1.25}
+.muse-lifeyear-checks{display:grid;gap:7px;margin:0;padding:0;list-style:none}
+.muse-lifeyear-checks li{display:grid;grid-template-columns:minmax(0,1fr) minmax(96px,132px) minmax(96px,132px);align-items:center;gap:8px;padding-left:3px}
+.muse-lifeyear-checks b{font-size:.92rem;font-weight:600}
+.muse-lifeyear-checks a{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:40px;border:1px solid var(--glass-border);border-radius:12px;background:var(--surface-subtle);color:var(--text-muted);font-size:.83rem;font-weight:600;text-decoration:none}
+.muse-lifeyear-checks a[data-done]{border-color:color-mix(in srgb,var(--success-primary) 60%,transparent);color:var(--foreground)}
+.muse-lifeyear-checks a:hover{border-color:var(--selected-border)}
 
-.muse-atlas-bar{height:12px;overflow:hidden;border-radius:999px;background:color-mix(in srgb,var(--foreground) 14%,var(--background))}
-.muse-atlas-bar i{display:block;height:100%;min-width:6px;border-radius:inherit;background:linear-gradient(90deg,#ff3d9a,#c267ee 55%,#4aa8ff)}
-.muse-atlas-motion{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.muse-atlas-steps{display:grid;align-content:center;gap:8px;color:var(--foreground);font-size:.9rem;text-decoration:none}
-.muse-atlas-steps span{display:flex;align-items:center;gap:7px;line-height:1.25}.muse-atlas-steps span i{display:grid;flex:none;place-items:center;width:19px;height:19px;border:1.5px solid var(--text-muted);border-radius:50%}
-.muse-atlas-steps [data-s=done] i{border-color:transparent;background:var(--success-primary);color:var(--background)}.muse-atlas-steps [data-s=now] i{border-color:var(--accent-pop,var(--accent-primary));background:radial-gradient(circle,var(--accent-pop,var(--accent-primary)) 0 34%,transparent 38%)}
-.muse-atlas-steps[data-empty] span{display:inline;color:var(--text-muted)}
-.muse-atlas-l10{display:grid;align-content:center;gap:4px;min-width:0;min-height:96px;padding:10px 13px;border:1px solid var(--glass-border);border-radius:16px;background:var(--surface-subtle);color:var(--foreground);font:inherit;text-align:left;cursor:pointer}
-.muse-atlas-l10:hover{border-color:var(--selected-border)}
-.muse-atlas-l10 small{color:var(--text-muted);font-size:.78rem;font-weight:600}.muse-atlas-l10>span:not(.muse-atlas-trend){color:var(--text-muted);font-size:.8rem;line-height:1.35}.muse-atlas-l10 b{color:var(--foreground);font-size:.94rem;line-height:1.25}
-.muse-atlas-trend{position:relative;display:block;height:38px;margin:2px 5px}
-.muse-atlas-trend svg{display:block;width:100%;height:100%;overflow:visible}.muse-atlas-trend path{fill:none;stroke:var(--accent-pop,var(--accent-primary));stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
-.muse-atlas-trend i{position:absolute;width:9px;height:9px;translate:-50% -50%;border:2px solid var(--background);border-radius:50%;background:var(--accent-pop,var(--accent-primary))}
-.muse-atlas-doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px}
-.muse-atlas-door{display:flex;align-items:flex-start;gap:11px;min-width:0;padding:12px 13px;border:1px solid var(--g-line);border-radius:18px;background:color-mix(in srgb,var(--accent-pop,var(--accent-primary)) 7%,var(--background));color:var(--foreground);text-decoration:none}
-.muse-atlas-door:hover{border-color:var(--selected-border)}
-.muse-atlas-door>span:not(.muse-mark){display:grid;gap:2px;min-width:0}.muse-atlas-door b{overflow-wrap:anywhere;font-size:.92rem;font-weight:650;line-height:1.25}.muse-atlas-door small{color:var(--text-muted);font-size:.8rem;line-height:1.35}
+.muse-lifeyear-bar{height:12px;overflow:hidden;border-radius:999px;background:color-mix(in srgb,var(--foreground) 14%,var(--background))}
+.muse-lifeyear-bar i{display:block;height:100%;min-width:6px;border-radius:inherit;background:linear-gradient(90deg,#ff3d9a,#c267ee 55%,#4aa8ff)}
+.muse-lifeyear-motion{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.muse-lifeyear-steps{display:grid;align-content:center;gap:8px;color:var(--foreground);font-size:.9rem;text-decoration:none}
+.muse-lifeyear-steps span{display:flex;align-items:center;gap:7px;line-height:1.25}.muse-lifeyear-steps span i{display:grid;flex:none;place-items:center;width:19px;height:19px;border:1.5px solid var(--text-muted);border-radius:50%}
+.muse-lifeyear-steps [data-s=done] i{border-color:transparent;background:var(--success-primary);color:var(--background)}.muse-lifeyear-steps [data-s=now] i{border-color:var(--accent-pop,var(--accent-primary));background:radial-gradient(circle,var(--accent-pop,var(--accent-primary)) 0 34%,transparent 38%)}
+.muse-lifeyear-steps[data-empty] span{display:inline;color:var(--text-muted)}
+.muse-lifeyear-l10{display:grid;align-content:center;gap:4px;min-width:0;min-height:96px;padding:10px 13px;border:1px solid var(--glass-border);border-radius:16px;background:var(--surface-subtle);color:var(--foreground);font:inherit;text-align:left;cursor:pointer}
+.muse-lifeyear-l10:hover{border-color:var(--selected-border)}
+.muse-lifeyear-l10 small{color:var(--text-muted);font-size:.78rem;font-weight:600}.muse-lifeyear-l10>span:not(.muse-lifeyear-trend){color:var(--text-muted);font-size:.8rem;line-height:1.35}.muse-lifeyear-l10 b{color:var(--foreground);font-size:.94rem;line-height:1.25}
+.muse-lifeyear-trend{position:relative;display:block;height:38px;margin:2px 5px}
+.muse-lifeyear-trend svg{display:block;width:100%;height:100%;overflow:visible}.muse-lifeyear-trend path{fill:none;stroke:var(--accent-pop,var(--accent-primary));stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.muse-lifeyear-trend i{position:absolute;width:9px;height:9px;translate:-50% -50%;border:2px solid var(--background);border-radius:50%;background:var(--accent-pop,var(--accent-primary))}
+.muse-lifeyear-doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px}
+.muse-lifeyear-door{display:flex;align-items:flex-start;gap:11px;min-width:0;padding:12px 13px;border:1px solid var(--g-line);border-radius:18px;background:var(--g-inset);color:var(--foreground);text-decoration:none}
+.muse-lifeyear-door:hover{border-color:var(--selected-border)}
+.muse-lifeyear-door>span:not(.muse-mark){display:grid;gap:2px;min-width:0}.muse-lifeyear-door b{overflow-wrap:anywhere;font-size:.92rem;font-weight:650;line-height:1.25}.muse-lifeyear-door small{color:var(--text-muted);font-size:.8rem;line-height:1.35}
 
-.muse-atlas-lived{margin:0;color:var(--text-muted);font-size:.9rem}.muse-atlas-lived b{color:var(--foreground)}
-.muse-atlas-card>nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.muse-atlas-card>nav a{display:grid;place-items:center;min-height:44px;border:1px solid var(--glass-border);border-radius:14px;background:var(--surface-subtle);color:var(--foreground);font-size:.88rem;font-weight:600;text-decoration:none}
+.muse-lifeyear-lived{margin:0;color:var(--text-muted);font-size:.9rem}.muse-lifeyear-lived b{color:var(--foreground)}
+.muse-lifeyear-card>nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.muse-lifeyear-card>nav a{display:grid;place-items:center;min-height:44px;border:1px solid var(--glass-border);border-radius:14px;background:var(--surface-subtle);color:var(--foreground);font-size:.88rem;font-weight:600;text-decoration:none}
 
 /* The story */
 .muse-story-list,.muse-story-chapter ol{display:grid;gap:8px;margin:0;padding:0;list-style:none}
-.muse-story-line a{display:flex;align-items:flex-start;gap:12px;padding:11px 13px;border:1px solid var(--g-line);border-radius:18px;background:color-mix(in srgb,var(--accent-pop,var(--accent-primary)) 6%,var(--background));color:var(--foreground);text-decoration:none}
+.muse-story-line a{display:flex;align-items:flex-start;gap:12px;padding:11px 13px;border:1px solid var(--g-line);border-radius:18px;background:var(--g-inset);color:var(--foreground);text-decoration:none}
 .muse-story-line a:hover{border-color:var(--selected-border)}
 .muse-story-line a>span:not(.muse-mark){flex:1;display:grid;gap:3px;min-width:0}
 .muse-story-line small{color:var(--text-muted);font-size:.77rem;font-weight:600}
@@ -75,28 +75,30 @@
 .muse-story-line em{color:var(--text-muted);font-size:.8rem;font-style:normal}
 .muse-story-line dl{display:grid;gap:4px;margin:2px 0}.muse-story-line dl div{display:grid;grid-template-columns:70px minmax(0,1fr);gap:8px;font-size:.88rem;line-height:1.4}.muse-story-line dt{color:var(--text-muted)}.muse-story-line dd{margin:0;overflow-wrap:anywhere}
 .muse-story-line a>svg{flex:none;align-self:center;transform:rotate(-90deg);color:var(--text-muted)}
-.muse-atlas-card .muse-story-line :is(q,b){display:-webkit-box;overflow:hidden;-webkit-line-clamp:2;-webkit-box-orient:vertical}.muse-atlas-card .muse-story-line dl div:nth-child(n+2){display:none}
+.muse-lifeyear-card .muse-story-line :is(q,b){display:-webkit-box;overflow:hidden;-webkit-line-clamp:2;-webkit-box-orient:vertical}.muse-lifeyear-card .muse-story-line dl div:nth-child(n+2){display:none}
 .muse-story-chapter{display:grid;gap:10px}
 .muse-story-chapter h3{display:flex;align-items:center;gap:7px;margin:4px 0 0;font-family:var(--font-editorial);font-style:italic;font-weight:var(--type-display-weight);font-size:1.4rem}
 .muse-story-counts{display:flex;flex-wrap:wrap;gap:7px}
 .muse-story-counts button{min-height:40px;padding:0 13px;border:1px solid var(--glass-border);border-radius:999px;background:var(--surface-subtle);color:var(--text-muted);font:500 .84rem/1 var(--font-ui);cursor:pointer}.muse-story-counts b{color:var(--foreground)}
 .muse-story-counts button[aria-pressed=true]{border-color:var(--selected-border);background:var(--selected-background);color:var(--selected-text,var(--foreground))}
-.muse-story-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:hidden;border:1.5px solid transparent;border-radius:24px;background:linear-gradient(var(--g-ground),var(--g-ground)) padding-box,var(--g-edge) border-box}
+.muse-story-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:hidden;border:1px solid var(--g-line);border-radius:24px;background:var(--g-card)}
 .muse-story-pair a{display:grid;align-content:start;gap:5px;min-width:0;padding:16px;color:var(--foreground);text-decoration:none}.muse-story-pair a+a{border-left:1px solid var(--glass-border)}
 .muse-story-pair small{color:var(--text-muted);font-size:.78rem;font-weight:600}.muse-story-pair b{overflow-wrap:anywhere;font-family:var(--font-editorial);font-style:italic;font-weight:var(--type-display-weight);font-size:1.18rem;line-height:1.25}.muse-story-pair span{color:var(--text-muted);font-size:.88rem;line-height:1.42}
 .muse-story-pair [data-empty] b{color:var(--text-muted);font-family:var(--font-ui);font-size:.92rem;font-style:normal;font-weight:600}.muse-story-pair [data-empty] b{display:flex;align-items:center;gap:5px}.muse-story-pair [data-empty] svg{flex:none}
 
-@media(min-width:1000px){.muse-atlas-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.muse-atlas-overview>:is(.muse-atlas-hero,.muse-atlas-quiet,.muse-atlas-alert,.muse-atlas-card:last-of-type){grid-column:1/-1}.muse-atlas-hero{padding:26px 30px}.muse-atlas-card>.muse-story-list{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}.muse-atlas-card>.muse-story-list a{height:100%;box-sizing:border-box}}
+@media(min-width:1000px){.muse-lifeyear-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.muse-lifeyear-overview>:is(.muse-lifeyear-hero,.muse-lifeyear-quiet,.muse-lifeyear-alert,.muse-lifeyear-card:last-of-type){grid-column:1/-1}.muse-lifeyear-hero{padding:26px 30px}.muse-lifeyear-card>.muse-story-list{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}.muse-lifeyear-card>.muse-story-list a{height:100%;box-sizing:border-box}}
 @media(max-width:600px){
-  .muse-atlas-overview{gap:16px}
-  .muse-atlas-hero{padding:16px}.muse-atlas-hero-art{right:0;width:74%}
-  .muse-atlas-hero ul{gap:5px}.muse-atlas-hero li a{border-radius:13px}.muse-atlas-hero li a{padding-inline:0}.muse-atlas-hero li small{font-size:.64rem;letter-spacing:-.01em;white-space:nowrap}.muse-atlas-hero li b{font-size:1.1rem}.muse-atlas-hero li span:not(.muse-mark){gap:4px}
-  .muse-atlas-hero li .muse-mark{width:20px;height:20px;border-radius:7px}.muse-atlas-hero li .muse-mark svg{width:11px;height:11px}
-  .muse-atlas-card{padding:15px}
-  .muse-atlas-row{gap:10px;padding-inline:11px}.muse-atlas-row em{padding:8px 11px}
-  .muse-atlas-checks li{grid-template-columns:minmax(0,1fr) 98px 98px;gap:6px}
-  .muse-atlas-steps{font-size:.84rem}
-  .muse-atlas-door{flex-direction:column;gap:8px}
+  .muse-lifeyear-overview{gap:16px}
+  .muse-lifeyear-hero{padding:16px}.muse-lifeyear-hero-art{right:0;width:74%}
+  .muse-lifeyear-hero ul{gap:5px}.muse-lifeyear-hero li a{border-radius:13px}.muse-lifeyear-hero li a{padding-inline:0}.muse-lifeyear-hero li small{font-size:.64rem;letter-spacing:-.01em;white-space:nowrap}.muse-lifeyear-hero li b{font-size:1.1rem}.muse-lifeyear-hero li span:not(.muse-mark){gap:4px}
+  .muse-lifeyear-hero li .muse-mark{width:20px;height:20px;border-radius:7px}.muse-lifeyear-hero li .muse-mark svg{width:11px;height:11px}
+  .muse-lifeyear-card{padding:15px}
+  .muse-lifeyear-row{gap:10px;padding-inline:11px}.muse-lifeyear-row em{padding:8px 11px}
+  .muse-lifeyear-checks li{grid-template-columns:minmax(0,1fr) 98px 98px;gap:6px}
+  .muse-lifeyear-steps{font-size:.84rem}
+  .muse-lifeyear-door{flex-direction:column;gap:8px}
 }
-@media(max-width:480px){.muse-atlas-theme{flex-direction:column;gap:1px}}
-@media(max-width:374px){.muse-atlas-hero{padding:14px 12px}.muse-atlas-hero ul{gap:4px}.muse-atlas-hero li small{font-size:.56rem}.muse-atlas-hero li b{font-size:1rem}.muse-atlas-hero li .muse-mark{display:none}.muse-atlas-card{padding:13px}.muse-atlas-checks li{grid-template-columns:minmax(0,1fr) 84px 84px;gap:5px}.muse-atlas-checks a{font-size:.76rem}.muse-atlas-checks b{font-size:.84rem}}
+@media(max-width:480px){.muse-lifeyear-theme{flex-direction:column;gap:1px}}
+@media(max-width:374px){.muse-lifeyear-hero{padding:14px 12px}.muse-lifeyear-hero ul{gap:4px}.muse-lifeyear-hero li small{font-size:.56rem}.muse-lifeyear-hero li b{font-size:1rem}.muse-lifeyear-hero li .muse-mark{display:none}.muse-lifeyear-card{padding:13px}.muse-lifeyear-checks li{grid-template-columns:minmax(0,1fr) 84px 84px;gap:5px}.muse-lifeyear-checks a{font-size:.76rem}.muse-lifeyear-checks b{font-size:.84rem}}
+.muse-lifeyear-steps[data-empty] svg{display:inline;vertical-align:-.12em}
+@media(max-width:600px){.muse-lifeyear-hero-top h2{gap:6px;font-size:clamp(1.35rem,6.6vw,1.75rem);white-space:nowrap}.muse-lifeyear-hero-top h2 svg{width:14px;height:14px}.muse-lifeyear-hero-top .muse-choice-trigger{min-height:44px;padding:0 10px;font-size:.88rem}.muse-lifeyear-hero-art{right:-4%}}

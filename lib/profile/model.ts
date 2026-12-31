@@ -2,7 +2,7 @@ import {hiddenShowcaseKinds} from "@/lib/module-visibility";
 /** Personal Profiles & Showcase Studio (#26): profile shape, sections, badges, layouts and starter ideas. */
 import type {MuseIconName} from '@/components/MuseIcon';
 import type {ThemeId} from '@/lib/themes';
-import {isThemeId} from '@/lib/themes';
+import {defaultTheme,isThemeId} from '@/lib/themes';
 
 export type SectionId='about'|'badges'|'showcases';
 export type ProfileSection={id:SectionId;hidden:boolean};
@@ -46,4 +46,4 @@ export const starterIdeas:StarterIdea[]=[
  {id:'current',title:'Currently Reading & Watching',line:'What is on the nightstand and the screen.',icon:'bookshelf',gradient:'midnight-prism',layout:'shelf',suggest:['book','media']},
 ];
 
-export const defaultProfile=(theme:string):ProfileDetails=>({tagline:'',bio:'',bannerGradient:'midnight-prism',theme:isThemeId(theme)?theme:'iridescent',sections:defaultSections,badges:[],visibility:'private'});
+export const defaultProfile=(theme:string):ProfileDetails=>({tagline:'',bio:'',bannerGradient:'midnight-prism',theme:isThemeId(theme)?theme:defaultTheme.id,sections:defaultSections,badges:[],visibility:'private'});

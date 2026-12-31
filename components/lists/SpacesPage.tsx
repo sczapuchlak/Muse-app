@@ -2,6 +2,7 @@
 import { useSearchParams } from "next/navigation";
 import { MusePageHeader } from "../MusePageHeader";
 import { Lists, ListsSaveStatus } from "./Lists";
+import "../design/MuseCanvas.css";
 
 /** Spaces 2.0: Spaces is its own destination (it used to be a tab of Mindspace). Same records, ids and behaviour. */
 export function SpacesPage() {

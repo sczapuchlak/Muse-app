@@ -1764,14 +1764,14 @@ isOneToOne: false
                   ]
                 },"list_sections": {
                   Row: {
-                    "page_id": string | null,"accent": string | null,"collapsed": boolean,"description": string | null,"icon": string | null,"id": string,"list_id": string,"opens_month": string | null,"position": number,"title": string,"user_id": string
+                    "page_id": string | null,"accent": string | null,"collapsed": boolean,"description": string | null,"icon": string | null,"id": string,"list_id": string,"opens_month": string | null,"position": number,"title": string,"width": string | null,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "page_id"?: string | null,"accent"?: string | null,"collapsed"?: boolean,"description"?: string | null,"icon"?: string | null,"id": string,"list_id": string,"opens_month"?: string | null,"position"?: number,"title": string,"user_id"?: string
+                    "page_id"?: string | null,"accent"?: string | null,"collapsed"?: boolean,"description"?: string | null,"icon"?: string | null,"id": string,"list_id": string,"opens_month"?: string | null,"position"?: number,"title": string,"width"?: string | null,"user_id"?: string
                   }
                   Update: {
-                    "page_id"?: string | null,"accent"?: string | null,"collapsed"?: boolean,"description"?: string | null,"icon"?: string | null,"id"?: string,"list_id"?: string,"opens_month"?: string | null,"position"?: number,"title"?: string,"user_id"?: string
+                    "page_id"?: string | null,"accent"?: string | null,"collapsed"?: boolean,"description"?: string | null,"icon"?: string | null,"id"?: string,"list_id"?: string,"opens_month"?: string | null,"position"?: number,"title"?: string,"width"?: string | null,"user_id"?: string
                   }
                   Relationships: [
                     {
