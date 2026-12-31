@@ -86,6 +86,7 @@ Staging verification: `supabase db query --linked --project-ref deazpeyomcwjplik
 |---|---|---|---|---|
 | `muse-beta-1` | `28d2c04` | 0.1.0 (2) | `676c3f9b-e804-4fea-b09b-ed0e9a8ac5ce` | 2026-12-18. First TestFlight beta, Production data, channel `beta`, runtime `0.1.0`. App Store Connect app `6849423537` (store name got an automatic suffix because "Muse" is taken; the home-screen name is Muse). |
 | — | `a1a7649` | 0.2.0 (3) | `c73e7eed-1223-4eb9-82e9-b4d3e65e8bd6` | 2026-12-18. Built successfully and uploaded to App Store Connect (submission `23de672b-b5c0-4da1-aaa4-09d88b29d9e1`); Rejected during Apple processing with ITMS-90683 (missing `NSHealthUpdateUsageDescription`); not available in TestFlight. Approved fox icon and read-only Apple Health; both database environments verified. Device acceptance pending; no source push or public App Store release. |
+| — | `1f16649` | 0.3.0 (4), over the air | update group `74ebeca7-71f6-4c7f-83e2-4e884e7de7fd` | 2026-12-30. The Year Ahead, the Spaces library and Life Atlas, published with Stephanie's approval alongside Production PR #290. |
 
 ## Reading widget / Live Activity — prepared, not submitted
 
