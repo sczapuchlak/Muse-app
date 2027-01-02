@@ -9,12 +9,15 @@ import { backgroundPresets, boardFieldsValid, boardPeriods, boardSizes, canvasOf
 import { coverBoard, coverPresetInfo } from "@/lib/vision-boards/covers";
 import { newPage } from "@/lib/vision-boards/book";
 import { LazyPreview } from "./BoardThumb";
+import { RealBoardPhoto } from "./RealBoardPhoto";
+import type { RealPhoto } from "./realPhoto";
 
 const months = Array.from({ length: 12 }, (_, i) => ({ id: String(i + 1).padStart(2, "0"), label: new Intl.DateTimeFormat("en-US", { month: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2026, i, 15))) }));
 export const backgroundCss = (b: Background) => b.kind === "solid" ? b.color : b.kind === "gradient" ? customGradientCss(b.gradient) : paintCss(b.paint);
 
+export type NewVision = "board" | "book" | "real";
 /** Create a board, or change its name, description, theme and period. Size and starting background are chosen once. */
-export function BoardDetails({ initial, today, busy, error, onSave, onClose }: { initial: VisionBoard; today: string; busy: boolean; error: string; onSave: (b: VisionBoard) => void; onClose: () => void }) {
+export function BoardDetails({ initial, start, today, busy, error, onSave, onClose }: { initial: VisionBoard; start?: NewVision; today: string; busy: boolean; error: string; onSave: (b: VisionBoard, photo?: RealPhoto) => void; onClose: () => void }) {
   const [b, setB] = useState(initial);
   const formRef = useRef<HTMLFormElement>(null);
   // iOS keyboards resize/pan the visual viewport without necessarily changing dvh.
@@ -30,10 +33,12 @@ export function BoardDetails({ initial, today, busy, error, onSave, onClose }: {
     return () => { viewport.removeEventListener('resize', sync); viewport.removeEventListener('scroll', sync); dialog.style.removeProperty('--vision-visible-height'); dialog.style.removeProperty('--vision-viewport-top'); };
   }, []);
   const isNew = initial.revision === 0;
-  // New Visions: a Vision Board (one canvas) or a Book (a cover and pages). The choice can be changed later.
-  const [format, setFormat] = useState<"board" | "book">(initial.format === "book" ? "book" : "board"), [preset, setPreset] = useState<CoverPreset>("classic");
+  // New Visions: a Vision Board (one canvas), a Book (a cover and pages), or a photo of a board made in real life (an
+  // ordinary Vision Board whose canvas is that photo). Board and Book can be swapped later.
+  const [format, setFormat] = useState<NewVision>(start ?? (initial.format === "book" ? "book" : "board")), [photo, setPhoto] = useState<RealPhoto | null>(null), [preset, setPreset] = useState<CoverPreset>("classic");
   const submit = () => {
     const base = { ...b, title: b.title.trim() };
+    if (isNew && format === "real") return onSave({ ...base, background: backgroundPresets.find((p) => p.id === "paper")!.background }, photo ?? undefined);
     if (!isNew || format === "board") return onSave(base);
     onSave({ ...base, format: "book", pages: [newPage(crypto.randomUUID(), 1, base.background)], cover: { preset, title: base.title, palette: 0 } });
   };
@@ -44,9 +49,10 @@ export function BoardDetails({ initial, today, busy, error, onSave, onClose }: {
   const setPeriod = (p: BoardPeriod | "none") => p === "none" ? set({ period: null, periodStart: null }) : set({ period: p, periodStart: periodStartFor(p, anchor) });
   const setStart = (y: string, m: string) => b.period && set({ periodStart: periodStartFor(b.period, `${y}-${m}-01`) });
   const problem = boardFieldsValid(b);
+  const blocked = !!problem || (isNew && format === "real" && !photo);
   const thing = format === "book" ? "book" : "board";
   return <MuseModal id="vision-board-details" label={isNew ? "New Vision" : `${thing === "book" ? "Book" : "Board"} details`} title={isNew ? "A new Vision" : `${thing === "book" ? "Book" : "Board"} details`} returnFocus={null} onClose={onClose} size="tall">
-    <form ref={formRef} className="muse-aspiration-form muse-vision-details" onSubmit={(e) => { e.preventDefault(); if (!problem) submit(); }}>
+    <form ref={formRef} className="muse-aspiration-form muse-vision-details" onSubmit={(e) => { e.preventDefault(); if (!blocked && !busy) submit(); }}>
       <div className="muse-vision-details-body">
       {isNew && <div className="muse-vision-formats" role="radiogroup" aria-label="What would you like to make?">
         <button type="button" role="radio" aria-checked={format === "board"} className="muse-vision-format-card" onClick={() => setFormat("board")}>
@@ -55,7 +61,11 @@ export function BoardDetails({ initial, today, busy, error, onSave, onClose }: {
         <button type="button" role="radio" aria-checked={format === "book"} className="muse-vision-format-card" onClick={() => setFormat("book")}>
           <span className="muse-vision-format-art" data-art="book" aria-hidden="true"><i /><i /></span>
           <strong>Book</strong><span>A collection of beautiful pages for stories, plans, memories and creative exploration.</span></button>
+        <button type="button" role="radio" aria-checked={format === "real"} className="muse-vision-format-card" onClick={() => setFormat("real")}>
+          <span className="muse-vision-format-art" data-art="real" aria-hidden="true"><i /><i /><i /><i /></span>
+          <strong>Made in real life</strong><span>Already made a board by hand? Upload a photo and keep adding to it here.</span></button>
       </div>}
+      {isNew && format === "real" && <RealBoardPhoto photo={photo} onChange={setPhoto} disabled={busy} />}
       <label>Name<input required maxLength={LIMITS.title} value={b.title} placeholder={format === "book" ? "Paris in the Spring" : "My 2027 Vision"} autoFocus onChange={(e) => set({ title: e.target.value })} /></label>
       <label><span>Theme or chapter <small className="small-label">· optional</small></span><input maxLength={LIMITS.theme} value={b.theme} placeholder="Becoming Her" onChange={(e) => set({ theme: e.target.value })} /></label>
       <label><span>Description <small className="small-label">· optional</small></span><textarea rows={2} maxLength={LIMITS.description} value={b.description} placeholder={`What this ${thing} is about…`} onChange={(e) => set({ description: e.target.value })} /></label>
@@ -68,7 +78,7 @@ export function BoardDetails({ initial, today, busy, error, onSave, onClose }: {
           <span className="small-label">{periodLabel(b.period, b.periodStart)}</span>
         </div>}
       </fieldset>
-      {isNew && <>
+      {isNew && format !== "real" && <>
         {format === "book" && <fieldset><legend>Cover</legend>
           <ul className="muse-cover-presets muse-cover-presets-new" aria-label="Cover styles">{coverPresets.map((p) => <li key={p}><button type="button" aria-pressed={preset === p} onClick={() => setPreset(p)}>
             <span className="muse-cover-mini" style={{ aspectRatio: String(canvasOf(b).w / canvasOf(b).h) }}><LazyPreview board={{ size: b.size, canvas: b.canvas, ...coverBoard({ preset: p, title: b.title.trim() || "Your Title", palette: 0 }, canvasOf(b)) }} /></span>
@@ -86,7 +96,7 @@ export function BoardDetails({ initial, today, busy, error, onSave, onClose }: {
       </>}
       {(problem && b.title) || error ? <p role="alert" className="muse-aspiration-error">{error || problem}</p> : null}
       </div>
-      <div className="muse-aspiration-actions"><button type="submit" className="muse-button button-primary" disabled={busy || !!problem}>{isNew ? `Create ${thing}` : "Save"}</button><button type="button" className="text-button" onClick={onClose}>Cancel</button></div>
+      <div className="muse-aspiration-actions"><button type="submit" className="muse-button button-primary" disabled={busy || blocked}>{isNew ? (busy && format === "real" ? "Uploading…" : `Create ${thing}`) : "Save"}</button><button type="button" className="text-button" onClick={onClose}>Cancel</button></div>
     </form>
   </MuseModal>;
 }

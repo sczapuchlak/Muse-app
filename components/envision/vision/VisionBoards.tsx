@@ -12,7 +12,7 @@ import { MuseStar } from "../../MuseStar";
 import { MuseSearch } from "../../design/MuseSearch";
 import { useAspirations } from "../aspirations/useAspirations";
 import { useBucketList } from "../bucket/useBucketList";
-import { BoardDetails } from "./BoardDetails";
+import { BoardDetails, type NewVision } from "./BoardDetails";
 import { BookObject, LazyPreview } from "./BoardThumb";
 import { useVisionBoards } from "./useVisionBoards";
 import "./VisionBoards.css";
@@ -37,7 +37,7 @@ export function VisionBoards({ today }: { today: string }) {
   useEffect(() => { const t = window.setTimeout(() => { try { const v = JSON.parse(localStorage.getItem(prefsKey) ?? "{}"); setPrefs({ sort: boardSorts.some((s) => s.id === v.sort) ? v.sort : "updated", period: periodFilters.some((p) => p.id === v.period) ? v.period : "all", format: formatFilters.some((f) => f.id === v.format) ? v.format : "all" }); } catch { /* defaults */ } }, 0); return () => window.clearTimeout(t); }, []);
   const changePrefs = (p: Partial<Prefs>) => setPrefs((v) => { const next = { ...v, ...p }; try { localStorage.setItem(prefsKey, JSON.stringify(next)); } catch { /* this device only */ } return next; });
   const [query, setQuery] = useState("");
-  const [modal, setModal] = useState<{ kind: "details"; board: VisionBoard } | { kind: "delete"; board: VisionBoard } | null>(null);
+  const [modal, setModal] = useState<{ kind: "details"; board: VisionBoard; start?: NewVision } | { kind: "delete"; board: VisionBoard } | null>(null);
   const visible = useMemo(() => libraryView(lib.boards, query, prefs.period, prefs.sort).filter((b) => prefs.format === "all" || (prefs.format === "book") === isBook(b)), [lib.boards, query, prefs]);
   const open = lib.boards.find((b) => b.id === openId);
 
@@ -45,16 +45,16 @@ export function VisionBoards({ today }: { today: string }) {
     if (!open) return <section className="muse-vision-library muse-planner-surface"><p>This Vision isn’t here any more. It may have been deleted on another device.</p><Link className="muse-button" href={href()}>Back to Visions</Link></section>;
     return <EditorHost key={open.id} board={open} today={today} lib={lib} onBack={() => router.push(href())} />;
   }
-  const create = () => setModal({ kind: "details", board: blankBoard(crypto.randomUUID(), new Date().toISOString()) });
+  const create = (start?: NewVision) => setModal({ kind: "details", start, board: blankBoard(crypto.randomUUID(), new Date().toISOString()) });
 
   return <section className="muse-vision-library" aria-labelledby="vision-library-title">
     <h2 id="vision-library-title" className="sr-only">Visions</h2>
     {lib.status.error && <p role="alert" className="muse-aspiration-error">{lib.status.error}</p>}
-    {!lib.status.loaded ? <p className="small-label" role="status">Loading your Visions…</p> : lib.status.unavailable ? null : !lib.boards.length ? <EmptyLibrary onCreate={create} /> : <>
+    {!lib.status.loaded ? <p className="small-label" role="status">Loading your Visions…</p> : lib.status.unavailable ? null : !lib.boards.length ? <EmptyLibrary onCreate={() => create()} onUpload={() => create("real")} /> : <>
       <div className="muse-vision-tools">
         <div className="muse-search-row">
           <MuseSearch label="Search your Visions" value={query} onChange={setQuery} placeholder="Search Visions, themes, periods…" count={visible.length} noun={["Vision", "Visions"]} />
-          <button type="button" className="muse-button button-primary muse-search-add" onClick={create}><MuseIcon name="plus" size={14} /><span className="muse-search-add-label">New Vision</span></button>
+          <button type="button" className="muse-button button-primary muse-search-add" onClick={() => create()}><MuseIcon name="plus" size={14} /><span className="muse-search-add-label">New Vision</span></button>
         </div>
         <div className="muse-control-row">
           <MuseChoiceMenu label="Show" valueLabel={formatFilters.find((f) => f.id === prefs.format)!.label} options={formatFilters} selectedIds={[prefs.format]} onSelect={(id) => changePrefs({ format: id as FormatFilter })} />
@@ -66,8 +66,8 @@ export function VisionBoards({ today }: { today: string }) {
         : <ul className="muse-vision-grid">{visible.map((b) => <li key={b.id}><BoardCard board={b} href={href(b.id)} busy={lib.status.saving} onOpen={() => router.push(href(b.id))}
           onDetails={() => setModal({ kind: "details", board: b })} onDuplicate={() => void lib.duplicate(b)} onDelete={() => setModal({ kind: "delete", board: b })} /></li>)}</ul>}
     </>}
-    {modal?.kind === "details" && <BoardDetails initial={modal.board} today={today} busy={lib.status.saving} error={lib.status.error} onClose={() => setModal(null)}
-      onSave={(b) => void lib.save(b).then((saved) => { if (!saved) return; setModal(null); if (modal.board.revision === 0) router.push(href(saved.id)); })} />}
+    {modal?.kind === "details" && <BoardDetails initial={modal.board} start={modal.start} today={today} busy={lib.status.saving} error={lib.status.error} onClose={() => setModal(null)}
+      onSave={(b, photo) => void (photo ? lib.createFromPhoto(b, photo) : lib.save(b)).then((saved) => { if (!saved) return; setModal(null); if (modal.board.revision === 0) router.push(href(saved.id)); })} />}
     {modal?.kind === "delete" && <MuseModal id="vision-delete" label="Delete Vision" title={`Delete “${modal.board.title}”?`} returnFocus={null} onClose={() => setModal(null)}>
       <div className="muse-vision-confirm">
         <p>{isBook(modal.board) ? "The book, its cover and pages" : "The board, its arrangement"} and the photos only it uses are deleted for good. Linked Aspirations, Bucket List dreams and Intentions are not touched.</p>
@@ -97,7 +97,7 @@ function BoardCard({ board: b, href, busy, onOpen, onDetails, onDuplicate, onDel
     </div>
   </article>;
 }
-function EmptyLibrary({ onCreate }: { onCreate: () => void }) {
+function EmptyLibrary({ onCreate, onUpload }: { onCreate: () => void; onUpload: () => void }) {
   return <section className="muse-envision-empty" aria-labelledby="muse-vision-boards-title">
     <div className="muse-envision-collage" aria-hidden="true">
       <span data-tile="sky" /><span data-tile="word">dream</span><span data-tile="bloom" /><span data-tile="photo" /><span data-tile="word" data-alt>bold</span><span data-tile="sun" />
@@ -108,7 +108,7 @@ function EmptyLibrary({ onCreate }: { onCreate: () => void }) {
       <h2 id="muse-vision-boards-title">A canvas for the life you’re imagining</h2>
       <p>Collage photos, words and stickers into a Vision Board, or make a Book of beautiful pages for a trip, a season or a story. Nothing in a Vision becomes a task or a goal unless you decide it should.</p>
       <p className="muse-envision-quiet">Pieces can point at your <Link href="/envision?view=aspirations">Aspirations</Link> or <Link href="/envision?view=bucket">Bucket List</Link>, and <Link href="/envision?view=intentions">Intentions</Link> in Planner can show a board for the period.</p>
-      <p className="muse-vision-empty-action"><button type="button" className="muse-button button-primary" onClick={onCreate}><MuseIcon name="plus" size={14} /> Create your first Vision</button></p>
+      <p className="muse-vision-empty-action"><button type="button" className="muse-button button-primary" onClick={onCreate}><MuseIcon name="plus" size={14} /> Create your first Vision</button> <button type="button" className="muse-button" onClick={onUpload}>I made one in real life</button></p>
     </div>
   </section>;
 }

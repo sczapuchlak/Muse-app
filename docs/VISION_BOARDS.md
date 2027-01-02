@@ -174,7 +174,20 @@ The feature is called **Visions** in the product (the Envision tab). Routes, tab
 - **Add a photo inside.** A frame's panel can fit a photo exactly into the window, behind the frame, turned with it and grouped with it.
 - **More art.** 8 sparkle stickers and 3 more washi tapes.
 
+## A board made in real life
+
+Implemented on `feat/vision-real-life-board`. Staging acceptance is pending. Requested by Stephanie (2027-01-01): upload a photo of a vision board made by hand, have it fill the canvas, and keep adding to it.
+
+- **Ways in.** "Made in real life" is the third choice in New Vision. The empty library has "I made one in real life", a blank Vision Board offers "Made one in real life? Upload it", and every Vision Board (not a Book page) has **Real-life board** beside Details.
+- **An existing board.** The photo replaces the canvas. If pieces are there, choose "Keep on top" (same relative spots, same size) or "Clear the board". Uploading again replaces the earlier real-life photo.
+- **Straighten.** Drag four corners to the board's edges; Muse corrects the angle and leaves out the wall around it. Leaving the corners alone uses the whole photo. Turn rotates it a quarter. Everything happens on the device; only the finished picture is uploaded, to the board's private folder.
+- **What it becomes.** An ordinary Vision Board: a `custom` canvas in the photo's proportions, and one ordinary photo filling it, locked at the bottom. No new field, format or migration. The photo is kept up to 2800px (other photos: 1600px) because it is the whole board.
+- **On the canvas.** A locked photo at the very bottom that covers at least half the board behaves like empty board: dragging pans, tapping deselects, Select draws a box over it. Layers, double-click and right-click still reach it, to unlock, crop or remove it.
+- **Undo.** One Undo restores the board as it was, with its pieces and size.
+
 ## Tests
+
+- `tests/vision-real-board.test.mjs` (straightening, corners, canvas size, the element it becomes) and `npm run test:vision-real-board:ui` (local browser journey: desktop and phone).
 
 - `tests/vision-boards.test.mjs` (model, crop math, layers, history, migration, integrations) and `tests/vision-studio.test.mjs` and `tests/visions-books.test.mjs` (Books: pages, limit, conversions, combine, covers, PDF, storage) (#187: back-compat parsing, paints, new kinds, storage paths, shapes, canvas expansion, groups/align/distribute/snapping, copy and style paste, library registry, SVG sanitizing, fonts).
 - `npm run test:vision-boards:db` (local Supabase: RLS, revisions, exact reopen, derived paths, own-folder rule, PNG, shared-file guard, period rules).

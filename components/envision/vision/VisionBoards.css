@@ -21,7 +21,7 @@
 .muse-vision-card-head h3 a:hover{text-decoration:underline;text-decoration-color:var(--accent-secondary);text-underline-offset:3px}
 .muse-vision-card .small-label{margin:0}
 .muse-vision-theme{margin:0;font-size:.74rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text-muted)}
-.muse-vision-empty-action{margin:16px 0 0}
+.muse-vision-empty-action{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 0}
 .muse-vision-confirm{display:grid;gap:12px;max-width:440px}
 .muse-vision-confirm p{margin:0;line-height:1.5}
 .muse-vision-confirm [data-destructive]{color:var(--urgency-ink)}
@@ -58,7 +58,9 @@
   background:repeating-conic-gradient(color-mix(in srgb,var(--foreground) 4%,transparent) 0 25%,transparent 0 50%) 0 0/22px 22px,var(--surface-subtle);border:1px solid var(--glass-border)}
 .muse-vision-canvas:focus-visible{outline:2px solid var(--accent-primary);outline-offset:2px}
 .muse-vision-canvas[data-dropping]{outline:2px dashed var(--accent-secondary);outline-offset:-6px}
-.muse-vision-canvas-empty{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;text-align:center}
+.muse-vision-canvas-empty{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;pointer-events:none;text-align:center}
+/* On the board itself, which keeps its own light paper in every theme. */
+.muse-vision-canvas-empty .muse-button{pointer-events:auto;border-color:rgba(74,61,92,.28);background:#fff;color:#4a3d5c}
 .muse-vision-canvas-empty p{margin:0;padding:10px 16px;border-radius:14px;background:color-mix(in srgb,#fff 72%,transparent);color:#4a3d5c;font:500 .9rem/1.5 var(--font-ui)}
 .muse-vision-paste-anchor{position:absolute;width:1px;height:1px;pointer-events:none}
 
@@ -326,7 +328,7 @@
 .muse-vision-wide input{width:100%}
 .muse-cover-note{margin:0 4px}
 /* New Vision: board or book */
-.muse-vision-formats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.muse-vision-formats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .muse-vision-format-card{display:grid;gap:6px;align-content:start;padding:14px;border:1px solid var(--glass-border);border-radius:16px;background:var(--surface-control);color:inherit;text-align:left;cursor:pointer;font:400 .84rem/1.4 var(--font-ui)}
 .muse-vision-format-card strong{font:italic 600 1.15rem/1.2 var(--font-editorial)}
 .muse-vision-format-card span:last-child{color:var(--text-muted)}
@@ -341,6 +343,37 @@
 .muse-vision-format-art[data-art=book] i:nth-child(1){left:26%;border-radius:4px 1px 1px 4px;background:linear-gradient(90deg,#f3eadb,#fffaf2)}
 .muse-vision-format-art[data-art=book] i:nth-child(2){left:50%;border-radius:1px 4px 4px 1px;background:linear-gradient(90deg,#fffaf2,#f3eadb)}
 /* Library: a Book as a small physical book */
+.muse-vision-format-art[data-art=real]{background:linear-gradient(135deg,#c99a6b,#dcb68a)}
+.muse-vision-format-art[data-art=real] i{position:absolute;background:#fffaf2;box-shadow:0 2px 5px rgba(60,30,10,.3)}
+.muse-vision-format-art[data-art=real] i::before{content:"";position:absolute;top:2px;left:calc(50% - 3px);width:6px;height:6px;border-radius:50%;background:#e85d75;box-shadow:0 1px 2px rgba(0,0,0,.35)}
+.muse-vision-format-art[data-art=real] i:nth-child(1){left:10%;top:16%;width:24%;height:62%;rotate:-5deg}
+.muse-vision-format-art[data-art=real] i:nth-child(2){left:39%;top:12%;width:26%;height:42%;rotate:3deg;background:#d7f9f1}
+.muse-vision-format-art[data-art=real] i:nth-child(3){left:41%;top:62%;width:22%;height:28%;rotate:-3deg;background:#fff3b0}
+.muse-vision-format-art[data-art=real] i:nth-child(4){left:70%;top:20%;width:21%;height:58%;rotate:6deg;background:#ffd6e0}
+/* Three choices read as compact rows on a phone: the picture beside its words. */
+@media(max-width:680px){.muse-vision-formats{grid-template-columns:1fr;gap:8px}.muse-vision-format-card{grid-template-columns:84px minmax(0,1fr);column-gap:12px;row-gap:2px;padding:10px}.muse-vision-format-art{grid-row:1/3;align-self:center}}
+
+/* A board made in real life: its photo, with a handle on each corner to pull to the board's edges. */
+.muse-real-board{display:grid;gap:10px;min-width:0}
+.muse-real-board-sheet{display:grid;gap:14px;padding:4px 2px 2px}
+.muse-real-board-keep{display:grid;gap:8px}
+.muse-real-board-keep p{margin:0}
+.muse-real-board-sheet .muse-real-board-stage{width:min(100%,calc(34vh * var(--ratio)))}
+.muse-real-board-drop{display:grid;justify-items:center;gap:6px;padding:28px 20px;border:1.5px dashed color-mix(in srgb,var(--accent-primary) 55%,transparent);border-radius:16px;background:color-mix(in srgb,var(--accent-primary) 7%,transparent);color:inherit;text-align:center;cursor:pointer;font:400 .84rem/1.45 var(--font-ui)}
+.muse-real-board-drop strong{font:italic 600 1.15rem/1.2 var(--font-editorial)}
+.muse-real-board-drop span{max-width:34ch;color:var(--text-muted)}
+.muse-real-board-frame{padding:16px;border-radius:16px;background:var(--surface-control)}
+.muse-real-board-stage{position:relative;width:min(100%,calc(46vh * var(--ratio)));aspect-ratio:var(--ratio);margin:auto}
+.muse-real-board-stage :is(canvas,svg){position:absolute;inset:0;display:block;width:100%;height:100%}
+.muse-real-board-stage canvas{border-radius:4px}
+.muse-real-board-stage path{fill:rgba(16,10,28,.55)}
+.muse-real-board-stage polygon{fill:none;stroke:#fff;stroke-width:2;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 1px rgba(0,0,0,.6))}
+.muse-real-board-corner{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;border:0;background:none;touch-action:none;cursor:grab}
+.muse-real-board-corner::after{content:"";position:absolute;inset:11px;border:3px solid #fff;border-radius:50%;background:color-mix(in srgb,var(--accent-primary) 70%,transparent);box-shadow:0 1px 6px rgba(0,0,0,.45)}
+.muse-real-board-corner:active{cursor:grabbing}
+.muse-real-board-corner:focus-visible{outline:none}
+.muse-real-board-corner:focus-visible::after{outline:3px solid var(--accent-primary);outline-offset:2px}
+.muse-real-board-tools{display:flex;flex-wrap:wrap;gap:8px}
 .muse-vision-format{display:inline-block;margin-right:6px;padding:0 7px;border-radius:999px;background:color-mix(in srgb,var(--accent-primary) 14%,transparent);color:var(--foreground);font:700 .64rem/1.7 var(--font-ui);letter-spacing:.1em;text-transform:uppercase}
 .muse-book-shelf{display:grid;place-items:center;aspect-ratio:4/3;padding:8% 0;border-radius:12px;background:radial-gradient(120% 80% at 50% 100%,color-mix(in srgb,var(--accent-primary) 10%,transparent),transparent 70%),var(--surface-subtle)}
 .muse-book{position:relative;height:100%;max-width:86%;border-radius:3px 8px 8px 3px;box-shadow:0 22px 30px -18px rgba(20,10,40,.7),0 4px 8px -2px rgba(20,10,40,.25),6px 0 0 -1px #f4efe6,7px 1px 0 -1px #e0d8ca,10px 1px 0 -2px #f4efe6,11px 2px 0 -2px #d6cdbd;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
@@ -377,12 +410,14 @@
 }}
 @keyframes muse-turn-next{from{opacity:0;transform:translateX(24px) perspective(1600px) rotateY(-6deg)}to{opacity:1;transform:none}}
 @keyframes muse-turn-prev{from{opacity:0;transform:translateX(-24px) perspective(1600px) rotateY(6deg)}to{opacity:1;transform:none}}
-@container muse-content (max-width:640px){.muse-vision-formats{grid-template-columns:1fr}.muse-cover-presets-new{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@container muse-content (max-width:640px){.muse-cover-presets-new{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 /* ---------- The studio: no nested card. A slim header, a floating tool dock, and the canvas as its own desk. ---------- */
 .muse-vision-studio{gap:12px;padding:0;background:none;border:0;box-shadow:none}
 .muse-vision-studio .muse-vision-editor-head{position:relative;padding:12px 14px 12px 12px;border-radius:22px;background:var(--glass-background);border:1px solid var(--glass-border);box-shadow:0 14px 40px -28px rgba(30,15,50,.45)}
 .muse-vision-studio .muse-vision-editor-title h2{font-size:clamp(1.4rem,2.6vw,2rem)}
+/* Phone: the save state, Real-life board and Details share one row. */
+@media(max-width:680px){.muse-vision-studio[data-format=board] .muse-vision-editor-head{column-gap:8px}.muse-vision-studio[data-format=board] .muse-save-indicator{order:1;flex:1 1 110px;min-width:0;white-space:normal}.muse-vision-studio[data-format=board] .muse-save-indicator~.muse-button{padding-inline:10px}.muse-vision-studio[data-format=board] .muse-save-indicator~.muse-button svg{display:none}}
 .muse-vision-studio .muse-vision-editor-title h2::after{content:"";display:inline-block;width:.55em;height:.55em;margin-left:.3em;vertical-align:.35em;background:var(--accent-primary);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Cpath d='M0-10Q1.4-1.4 10 0 1.4 1.4 0 10-1.4 1.4-10 0-1.4-1.4 0-10Z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Cpath d='M0-10Q1.4-1.4 10 0 1.4 1.4 0 10-1.4 1.4-10 0-1.4-1.4 0-10Z'/%3E%3C/svg%3E") center/contain no-repeat;opacity:.8}
 .muse-vision-studio[data-format=book] .muse-vision-editor-title h2::before{content:"Book";display:inline-block;margin-right:10px;padding:2px 9px;border-radius:999px;vertical-align:.3em;background:color-mix(in srgb,var(--accent-primary) 14%,transparent);font:700 .62rem/1.6 var(--font-ui);font-style:normal;letter-spacing:.14em;text-transform:uppercase;color:var(--foreground)}
 /* The dock floats and stays in reach while you scroll a tall canvas. */

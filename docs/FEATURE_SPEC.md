@@ -1284,6 +1284,8 @@ Detail: [VISION_BOARDS](VISION_BOARDS.md) § "Vision Boards 2.0" and [VISION_ASS
 ## Visions: Vision Boards and Books — implemented on feature branch, Staging acceptance pending
 
 Envision's Vision Boards is now **Visions**: freeform Vision Boards and Books (a cover plus up to 8 named pages), in one editor. See [VISION_BOARDS](VISION_BOARDS.md) § "Visions".
+
+**Made in real life** (implemented on feature branch, Staging acceptance pending): a photo of a board made by hand is straightened and becomes a new Vision Board's canvas, locked, ready to decorate. See [VISION_BOARDS](VISION_BOARDS.md) § "A board made in real life".
 - **Books:** a Pages menu, two-page spreads, five cover presets with customization, and a reader with Contents.
 - **Library:** board/book filtering.
 - **Conversions:** in place when lossless; combining a multi-page book always makes a new copy.

@@ -9,8 +9,9 @@ export const boardImageBucket='constellation-images';
 /**
  * `keepTransparency` (Vision Boards): an image with transparent pixels never falls back to JPEG, which would flatten it;
  * where WebP isn't available it uploads a PNG instead. The result then carries `alpha: true`.
+ * `maxEdge`: the longest side kept (a photo that fills a whole board keeps more detail).
  */
-export async function uploadBoardImage(userId:string,cardId:string,file:File,{allowJpeg=false,keepTransparency=false}:{allowJpeg?:boolean;keepTransparency?:boolean}={}):Promise<BoardImage&{alpha?:boolean}>{
+export async function uploadBoardImage(userId:string,cardId:string,file:File,{allowJpeg=false,keepTransparency=false,maxEdge=1600}:{allowJpeg?:boolean;keepTransparency?:boolean;maxEdge?:number}={}):Promise<BoardImage&{alpha?:boolean}>{
  if(!['image/png','image/jpeg','image/webp','image/gif'].includes(file.type)||file.size>8388608||!file.size)throw Error('Choose a PNG, JPEG, WebP or GIF image under 8 MB.');
  const bitmap=await createImageBitmap(file);try{
  if(bitmap.width*bitmap.height>40000000)throw Error('Choose an image under 40 megapixels.');
@@ -19,7 +20,7 @@ export async function uploadBoardImage(userId:string,cardId:string,file:File,{al
  const alpha=keepTransparency&&hasTransparency(bitmap);
  if(!webp&&!allowJpeg&&!alpha)throw Error('This browser can’t prepare images for Constellations yet. Try Chrome or Firefox for photos here.');
  const type=webp?'image/webp' as const:alpha?'image/png' as const:'image/jpeg' as const,ext=webp?'webp':alpha?'png':'jpg';
- const image=await encode(1600,type),thumb=await encode(400,type),digest=async(blob:Blob)=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer()))).map(n=>n.toString(16).padStart(2,'0')).join(''),hash=await digest(image.blob),id=`${hash.slice(0,8)}-${hash.slice(8,12)}-${hash.slice(12,16)}-${hash.slice(16,20)}-${hash.slice(20,32)}`,path=`${userId}/${cardId}/${id}.${ext}`,thumbnailPath=`${userId}/${cardId}/${id}.thumb.${ext}`,storage=createMuseBrowserClient().storage.from(boardImageBucket);
+ const image=await encode(maxEdge,type),thumb=await encode(400,type),digest=async(blob:Blob)=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer()))).map(n=>n.toString(16).padStart(2,'0')).join(''),hash=await digest(image.blob),id=`${hash.slice(0,8)}-${hash.slice(8,12)}-${hash.slice(12,16)}-${hash.slice(16,20)}-${hash.slice(20,32)}`,path=`${userId}/${cardId}/${id}.${ext}`,thumbnailPath=`${userId}/${cardId}/${id}.thumb.${ext}`,storage=createMuseBrowserClient().storage.from(boardImageBucket);
  const uploadOrVerify=async(name:string,blob:Blob)=>{const result=await storage.upload(name,blob,{contentType:type,upsert:false});if(!result.error)return;const existing=await storage.download(name);if(existing.error||!existing.data||await digest(existing.data)!==await digest(blob))throw Error('Image upload was not confirmed. Retry the same image.');};
  await uploadOrVerify(path,image.blob);try{await uploadOrVerify(thumbnailPath,thumb.blob);}catch{await storage.remove([path]);throw Error('Thumbnail upload failed. Please retry.');}
  return {id,path,thumbnailPath,name:file.name.slice(0,200),alt:file.name.slice(0,200),width:image.width,height:image.height,mime:type,...(alpha?{alpha:true}:{})};
