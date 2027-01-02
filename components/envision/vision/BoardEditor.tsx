@@ -28,6 +28,8 @@ import { SaveIndicator } from "../../SaveIndicator";
 import { BoardEditorStage, fitView, fontFamily, measureText, prefersReducedMotion, textWeight, type Patch, type View } from "./BoardCanvas";
 import { BoardDetails } from "./BoardDetails";
 import { CropSheet } from "./CropSheet";
+import { RealBoardSheet } from "./RealBoardPhoto";
+import { uploadRealBoard, type RealPhoto } from "./realPhoto";
 import { CutoutHint, CutoutTools, useAppleTouch, useCutoutHint } from "./CutoutHelp";
 import { AssetLibrary, type LibraryPick } from "./AssetLibrary";
 import { Inspector, type InspectorActions } from "./Inspector";
@@ -81,7 +83,7 @@ export default function BoardEditor({ initial, userId, today, lookups, onSaved, 
   const [save, setSave] = useState({ dirty: false, saving: false, error: "", conflict: false });
   const [uploads, setUploads] = useState<{ total: number; done: number; errors: string[] }>({ total: 0, done: 0, errors: [] });
   const [panel, setPanel] = useState<"" | "library" | "layers" | "style" | "text" | "pages">("");
-  const [sheet, setSheet] = useState<"" | "crop" | "details">("");
+  const [sheet, setSheet] = useState<"" | "crop" | "details" | "real">("");
   const [recovery, setRecovery] = useState<Draft | null>(null);
   const [announce, setAnnounce] = useState("");
   // Right-click: a context menu at the pointer (piece actions on a piece, board actions on empty space), and Style
@@ -382,6 +384,12 @@ export default function BoardEditor({ initial, userId, today, lookups, onSaved, 
         setUploads((u) => ({ ...u, done: u.done + 1, errors: [...u.errors, `${file.name}: ${err instanceof Error ? err.message : "couldn’t upload"}`] }));
       }
     }
+  }
+  /** A photo of a board made in real life becomes this blank board's canvas, in its own proportions (one undo step). */
+  async function placeRealBoard(photo: RealPhoto) {
+    const { canvas, element } = await uploadRealBoard(userId, board.id, photo);
+    apply((s) => ({ ...s, size: "custom", canvas, elements: [element, ...s.elements] }));
+    setSelectedIds([]); autoFit.current = true; setAnnounce("Your board fills the canvas. Add anything on top.");
   }
   /** An image uploaded to use as a pattern (kept with the board's files; it appears under "Your uploads"). */
   const requestUpload = (then: (a: Asset) => void) => { patternThen.current = then; patternFileRef.current?.click(); };
@@ -695,7 +703,8 @@ export default function BoardEditor({ initial, userId, today, lookups, onSaved, 
         </>}
         {size.width > 0 && view && !(book && page < 0) && <BoardEditorStage board={board} width={size.width} height={size.height} editing={{ selectedIds, onSelect, onChangeMany, view, onView: moveView, snapping, selectMode, reducedMotion, onEdit: (id) => { const e = boardRef.current.elements.find((x) => x.id === id); if (e?.kind === "text" && !e.locked) { setSelectedIds([id]); setEditingText(id); } else openEditor(id); }, onContextTarget: (id) => { ctxTarget.current = id; }, hiddenId: editingText ?? undefined }} />}
         {editingText && view && <InlineText e={board.elements.find((x) => x.id === editingText) as TextElement | undefined} view={view} onChange={(text) => { const t = boardRef.current.elements.find((x) => x.id === editingText) as TextElement | undefined; if (t) onChangeMany([{ id: t.id, patch: { text, h: measureText({ ...t, text }) } as Partial<TextElement> }], `text:${t.id}`); }} onDone={() => { setEditingText(null); wrapRef.current?.focus({ preventScroll: true }); }} />}
-        {!board.elements.length && <div className="muse-vision-canvas-empty" aria-hidden="true"><p>Add photos, words, shapes and library pieces.<br />Drag, resize and turn them anywhere.</p></div>}
+        {!board.elements.length && <div className="muse-vision-canvas-empty"><p aria-hidden="true">Add photos, words, shapes and library pieces.<br />Drag, resize and turn them anywhere.</p>
+          {!book && <button type="button" className="muse-button" onClick={() => setSheet("real")}>Made one in real life? Upload it</button>}</div>}
         {cursorAt && <span ref={pasteAnchor} className="muse-vision-paste-anchor" aria-hidden="true" style={{ left: cursorAt.x, top: cursorAt.y }} />}
         <span className="muse-vision-size-chip" aria-hidden="true">{c.w} × {c.h}</span>
       </div>
@@ -757,6 +766,7 @@ export default function BoardEditor({ initial, userId, today, lookups, onSaved, 
     </GlassPopover>
 
     {sheet === "crop" && selected[0]?.kind === "image" && <CropSheet element={selected[0]} onClose={() => setSheet("")} onApply={(e) => { onChangeMany([{ id: e.id, patch: { w: e.w, h: e.h, crop: e.crop } }]); setSheet(""); }} />}
+    {sheet === "real" && <RealBoardSheet onPlace={placeRealBoard} onClose={() => setSheet("")} />}
     {sheet === "details" && <BoardDetails initial={{ ...board, revision: Math.max(1, rev.current) }} today={today} busy={save.saving} error="" onClose={() => setSheet("")}
       onSave={(b) => { const next = { ...boardRef.current, title: b.title, description: b.description, theme: b.theme, period: b.period, periodStart: b.periodStart }; boardRef.current = next; setBoard(next); seq.current++; setSave((s) => ({ ...s, dirty: true })); setSheet(""); }} />}
   </section>

@@ -59,7 +59,7 @@ try{
 
  // ---- Library: empty state → create ----
  await go('/envision?view=vision-boards','!!document.querySelector(".muse-envision-empty button")','empty library');
- check(await evaluate(()=>document.querySelector('[aria-label="Envision views"]')?.textContent.includes('Visions')),'Visions sits in Envision’s tabs');
+ check(await evaluate(()=>document.querySelector('[aria-label="Life Atlas views"]')?.textContent.includes('Visions')),'Visions sits in Envision’s tabs');
  await shoot('01-empty');
  await click('.muse-envision-empty button','Create your first Vision');
  await until(()=>!!document.querySelector('#vision-board-details input'),'details form');
@@ -206,7 +206,7 @@ try{
 
  // ---- Intentions shows the board ----
  must(await client.from('intention_pages').insert({period:'year',period_start:'2027-01-01',period_end:'2027-12-31',sections:[{id:'sec1',type:'boards',title:'Vision board',content:{items:[{id:'it1',ref:{kind:'board',id:row.id,label:'My 2027 Vision'},note:''}]}}]}));
- await go('/planner?view=intentions&period=year&date=2027-01-01','!!document.querySelector(".muse-intentions-board canvas")','Intentions preview');
+ await go('/envision?view=intentions&period=year&date=2027-01-01&entry=open','!!document.querySelector(".muse-intentions-board canvas")','Intentions preview');
  check(await evaluate(id=>document.querySelector('.muse-intentions-board').getAttribute('href').includes(id),row.id),'Intentions links to the board in Envision');
  await shoot('06-intentions');
 

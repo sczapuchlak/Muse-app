@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createMuseBrowserClient } from "@/lib/supabase/client";
 import { boardImageBucket } from "@/lib/data/constellation-images";
 import { usedPaths, type VisionBoard } from "@/lib/vision-boards/model";
+import { uploadRealBoard, type RealPhoto } from "./realPhoto";
 import { deleteBoard, loadBoards, missingTable, saveBoard } from "@/lib/vision-boards/persistence";
 
 /**
@@ -38,6 +39,12 @@ export function useVisionBoards() {
   /** Keeps the library in step with a board saved elsewhere (the editor). */
   const put = useCallback((b: VisionBoard) => setBoards((list) => [b, ...list.filter((x) => x.id !== b.id)]), []);
   const save = (b: VisionBoard) => run(async () => { const saved = await saveBoard(client, b); put(saved); return saved; });
+  /** A new board from a photo of one made in real life: the photo becomes the canvas, in its own proportions. */
+  const createFromPhoto = (b: VisionBoard, photo: RealPhoto) => run(async () => {
+    const { canvas, element } = await uploadRealBoard(userId, b.id, photo);
+    try { const saved = await saveBoard(client, { ...b, size: "custom", canvas, elements: [element] }); put(saved); return saved; }
+    catch (e) { await sweepFiles(b.id, usedPaths(boardsRef.current)).catch(() => undefined); throw e; }
+  });
   const duplicate = (b: VisionBoard) => run(async () => {
     const now = new Date().toISOString();
     const copy = await saveBoard(client, { ...b, id: crypto.randomUUID(), title: `${b.title} (copy)`.slice(0, 120), revision: 0, createdAt: now, updatedAt: now });
@@ -67,6 +74,6 @@ export function useVisionBoards() {
   }
   const sweep = (boardId: string, extra: Set<string> = new Set()) => sweepFiles(boardId, new Set([...usedPaths(boardsRef.current), ...extra])).catch(() => undefined);
 
-  return { client, userId, boards, status, reload, save, put, duplicate, remove, sweep };
+  return { client, userId, boards, status, reload, save, createFromPhoto, put, duplicate, remove, sweep };
 }
 export const draftKey = (id: string) => `muse.vision.draft.${id}`;

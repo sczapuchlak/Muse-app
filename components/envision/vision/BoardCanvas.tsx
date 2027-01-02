@@ -8,6 +8,7 @@ import { cropShapes, sticker as stickerDef } from "@/lib/vision-boards/shapes";
 import { decorPath, decorShapes, evenOddShapes, seedOf } from "@/lib/vision-boards/decor";
 import { libraryItem } from "@/lib/vision-boards/library";
 import { catalogFont, ensureFont, familyCss, nearestWeight } from "@/lib/vision-boards/fonts";
+import { backdropId } from "@/lib/vision-boards/realBoard";
 import { snapBox, type Box, type Guide } from "@/lib/vision-boards/editing";
 import { useBoardImage, usePublicImage } from "./images";
 import { iconPathData, markIconFor } from "./icons";
@@ -381,7 +382,9 @@ export function BoardEditorStage({ board, width, height, editing, stageRef }: { 
     : one?.kind === "text";
   const keepRatio = !one || !freeShape;
   const toBoard = (p: { x: number; y: number }) => ({ x: (p.x - view.x) / view.scale, y: (p.y - view.y) / view.scale });
-  const emptyTarget = (t: Konva.Node) => t === t.getStage() || t.name() === "board-bg";
+  // A locked photo filling the board (one made in real life) is the board: dragging it pans, tapping it deselects.
+  const backdrop = backdropId(board.elements, box);
+  const emptyTarget = (t: Konva.Node) => t === t.getStage() || t.name() === "board-bg" || (!!backdrop && !!nodes.current.get(backdrop)?.isAncestorOf(t));
   const pick = (id: string, additive: boolean) => onSelect([id], additive ? "toggle" : "replace");
 
   return <Stage ref={stage} width={width} height={height} x={view.x} y={view.y} scaleX={view.scale} scaleY={view.scale}
@@ -419,15 +422,15 @@ export function BoardEditorStage({ board, width, height, editing, stageRef }: { 
     onPointerUp={() => {
       const m = marquee; marqueeStart.current = null; setMarquee(null);
       if (!m || (m.w < 4 && m.h < 4)) return;
-      const hit = board.elements.filter((e) => { const n = nodes.current.get(e.id); if (!n) return false; const r = rectOf(n); return r.x < m.x + m.w && r.x + r.w > m.x && r.y < m.y + m.h && r.y + r.h > m.y; }).map((e) => e.id);
+      const hit = board.elements.filter((e) => { if (e.id === backdrop) return false; const n = nodes.current.get(e.id); if (!n) return false; const r = rectOf(n); return r.x < m.x + m.w && r.x + r.w > m.x && r.y < m.y + m.h && r.y + r.h > m.y; }).map((e) => e.id);
       if (hit.length) onSelect(hit, "toggle");
     }}>
     <Layer ref={layerRef}>
       <BoardBackground bg={board.background} w={box.w} h={box.h} quality="auto" editing />
       {board.elements.map((e) => <Group key={e.id} ref={(n) => { if (n) nodes.current.set(e.id, n); else nodes.current.delete(e.id); }}
         x={e.x} y={e.y} offsetX={e.w / 2} offsetY={e.h / 2} rotation={e.rotation} opacity={e.opacity ?? 1} draggable={!e.locked && !selectMode} dragBoundFunc={bound(e.id)}
-        onMouseDown={(ev) => { if (!selectedIds.includes(e.id) || ev.evt.shiftKey || ev.evt.metaKey) pick(e.id, ev.evt.shiftKey || ev.evt.metaKey); }}
-        onTap={() => { if (selectMode) pick(e.id, true); else if (!selectedIds.includes(e.id)) pick(e.id, false); }}
+        onMouseDown={(ev) => { if (e.id === backdrop) return; if (!selectedIds.includes(e.id) || ev.evt.shiftKey || ev.evt.metaKey) pick(e.id, ev.evt.shiftKey || ev.evt.metaKey); }}
+        onTap={() => { if (e.id === backdrop) return; if (selectMode) pick(e.id, true); else if (!selectedIds.includes(e.id)) pick(e.id, false); }}
         onDblClick={() => { if (e.groupId && selectedIds.length > 1) onSelect([e.id], "only"); else editing.onEdit?.(e.id); }} onDblTap={() => { if (e.groupId && selectedIds.length > 1) onSelect([e.id], "only"); else editing.onEdit?.(e.id); }}
         onDragStart={() => { if (!selectedIds.includes(e.id)) pick(e.id, false); beginDrag(e.id); }}
         onDragEnd={endDrag} onContextMenu={() => editing.onContextTarget?.(e.id)}>
