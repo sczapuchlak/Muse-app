@@ -43,3 +43,9 @@ test('it saves as an ordinary board: one locked photo filling the canvas',()=>{
  assert.equal(R.backdropId([{...e,locked:undefined}],canvas),undefined,'unlocking makes it an ordinary piece');
  assert.equal(R.backdropId([{...e,w:200,h:200}],canvas),undefined,'a small locked photo is not the board');
 });
+test('an existing board: pieces stay at the same spots or are cleared, and an earlier photo is replaced',()=>{
+ const from={w:1600,h:1200},to={w:1200,h:1600},old=R.realBoardElement('old',asset,from),photo=R.realBoardElement('new',asset,to);
+ const heart={id:'h1',kind:'sticker',x:400,y:600,w:180,h:160,rotation:0,sticker:'heart',color:'#ffffff'};
+ assert.deepEqual(R.placeRealBoard([old,heart],from,photo,to,true),[photo,{...heart,x:300,y:800}]);
+ assert.deepEqual(R.placeRealBoard([old,heart],from,photo,to,false),[photo]);
+});

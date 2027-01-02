@@ -178,11 +178,12 @@ The feature is called **Visions** in the product (the Envision tab). Routes, tab
 
 Implemented on `feat/vision-real-life-board`. Staging acceptance is pending. Requested by Stephanie (2027-01-01): upload a photo of a vision board made by hand, have it fill the canvas, and keep adding to it.
 
-- **Ways in.** "Made in real life" is the third choice in New Vision. The empty library has "I made one in real life", and a blank Vision Board (not a Book page) offers "Made one in real life? Upload it".
+- **Ways in.** "Made in real life" is the third choice in New Vision. The empty library has "I made one in real life", a blank Vision Board offers "Made one in real life? Upload it", and every Vision Board (not a Book page) has **Real-life board** beside Details.
+- **An existing board.** The photo replaces the canvas. If pieces are there, choose "Keep on top" (same relative spots, same size) or "Clear the board". Uploading again replaces the earlier real-life photo.
 - **Straighten.** Drag four corners to the board's edges; Muse corrects the angle and leaves out the wall around it. Leaving the corners alone uses the whole photo. Turn rotates it a quarter. Everything happens on the device; only the finished picture is uploaded, to the board's private folder.
 - **What it becomes.** An ordinary Vision Board: a `custom` canvas in the photo's proportions, and one ordinary photo filling it, locked at the bottom. No new field, format or migration. The photo is kept up to 2800px (other photos: 1600px) because it is the whole board.
 - **On the canvas.** A locked photo at the very bottom that covers at least half the board behaves like empty board: dragging pans, tapping deselects, Select draws a box over it. Layers, double-click and right-click still reach it, to unlock, crop or remove it.
-- **Undo.** From a blank canvas, one Undo restores the blank board and its size.
+- **Undo.** One Undo restores the board as it was, with its pieces and size.
 
 ## Tests
 

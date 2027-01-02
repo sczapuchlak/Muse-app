@@ -80,3 +80,11 @@ export function backdropId(elements: BoardElement[], canvas: Canvas): string | u
   const e = elements[0];
   return e?.kind === "image" && e.locked && e.w * e.h >= canvas.w * canvas.h * 0.5 ? e.id : undefined;
 }
+/**
+ * Puts a real board's photo under an existing board. An earlier real-board photo is replaced. With `keep`, the other
+ * pieces stay on top at the same relative spots and their own size; otherwise the photo starts the board afresh.
+ */
+export function placeRealBoard(elements: BoardElement[], from: Canvas, photo: ImageElement, to: Canvas, keep: boolean): BoardElement[] {
+  const old = backdropId(elements, from);
+  return [photo, ...(keep ? elements.filter((e) => e.id !== old).map((e) => ({ ...e, x: Math.round((e.x / from.w) * to.w), y: Math.round((e.y / from.h) * to.h) })) : [])];
+}

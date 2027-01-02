@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } fr
 import { cornerNames, fullPhoto, moveCorner } from "@/lib/vision-boards/realBoard";
 import { MuseIcon } from "../../MuseIcon";
 import { MuseModal } from "../../MuseModal";
+import { MuseSegmented } from "../../design/MuseSegmented";
 import { openRealPhoto, turnRealPhoto, type RealPhoto } from "./realPhoto";
 
 /**
@@ -62,17 +63,19 @@ export function RealBoardPhoto({ photo, onChange, disabled }: { photo: RealPhoto
   </div>;
 }
 
-/** The same step from a blank canvas: the photo becomes this board's canvas. */
-export function RealBoardSheet({ onPlace, onClose }: { onPlace: (p: RealPhoto) => Promise<void>; onClose: () => void }) {
-  const [photo, setPhoto] = useState<RealPhoto | null>(null), [busy, setBusy] = useState(false), [error, setError] = useState("");
+/** The same step for a board that already exists: the photo becomes its canvas. `pieces` is how much is on it now. */
+export function RealBoardSheet({ pieces, onPlace, onClose }: { pieces: number; onPlace: (p: RealPhoto, keep: boolean) => Promise<void>; onClose: () => void }) {
+  const [photo, setPhoto] = useState<RealPhoto | null>(null), [keep, setKeep] = useState(true), [busy, setBusy] = useState(false), [error, setError] = useState("");
   async function place() {
     if (!photo) return;
     setBusy(true); setError("");
-    try { await onPlace(photo); onClose(); } catch (e) { setError(e instanceof Error ? e.message : "Your board didn’t upload. Try again."); setBusy(false); }
+    try { await onPlace(photo, keep); onClose(); } catch (e) { setError(e instanceof Error ? e.message : "Your board didn’t upload. Try again."); setBusy(false); }
   }
   return <MuseModal id="vision-real-board" label="Your real-life board" title="Your real-life board" returnFocus={null} onClose={() => { if (!busy) onClose(); }}>
     <div className="muse-real-board-sheet">
       <RealBoardPhoto photo={photo} onChange={setPhoto} disabled={busy} />
+      {pieces > 0 && <div className="muse-real-board-keep"><p>{pieces === 1 ? "One piece is" : `${pieces} pieces are`} on this board now. Undo brings everything back.</p>
+        <MuseSegmented label="What’s on this board now" value={keep ? "keep" : "clear"} options={[{ id: "keep", label: "Keep on top" }, { id: "clear", label: "Clear the board" }]} onChange={(v) => setKeep(v === "keep")} /></div>}
       {error && <p role="alert" className="muse-aspiration-error">{error}</p>}
       <div className="muse-aspiration-actions"><button type="button" className="muse-button button-primary" disabled={!photo || busy} onClick={() => void place()}>{busy ? "Uploading…" : "Fill the canvas"}</button><button type="button" className="text-button" disabled={busy} onClick={onClose}>Cancel</button></div>
     </div>

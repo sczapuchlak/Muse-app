@@ -29,6 +29,7 @@ import { BoardEditorStage, fitView, fontFamily, measureText, prefersReducedMotio
 import { BoardDetails } from "./BoardDetails";
 import { CropSheet } from "./CropSheet";
 import { RealBoardSheet } from "./RealBoardPhoto";
+import { backdropId, placeRealBoard } from "@/lib/vision-boards/realBoard";
 import { uploadRealBoard, type RealPhoto } from "./realPhoto";
 import { CutoutHint, CutoutTools, useAppleTouch, useCutoutHint } from "./CutoutHelp";
 import { AssetLibrary, type LibraryPick } from "./AssetLibrary";
@@ -385,10 +386,10 @@ export default function BoardEditor({ initial, userId, today, lookups, onSaved, 
       }
     }
   }
-  /** A photo of a board made in real life becomes this blank board's canvas, in its own proportions (one undo step). */
-  async function placeRealBoard(photo: RealPhoto) {
+  /** A photo of a board made in real life becomes this board's canvas, in its own proportions (one undo step). */
+  async function replaceWithRealBoard(photo: RealPhoto, keep: boolean) {
     const { canvas, element } = await uploadRealBoard(userId, board.id, photo);
-    apply((s) => ({ ...s, size: "custom", canvas, elements: [element, ...s.elements] }));
+    apply((s) => ({ ...s, size: "custom", canvas, elements: placeRealBoard(s.elements, canvasOf(boardRef.current), element, canvas, keep) }));
     setSelectedIds([]); autoFit.current = true; setAnnounce("Your board fills the canvas. Add anything on top.");
   }
   /** An image uploaded to use as a pattern (kept with the board's files; it appears under "Your uploads"). */
@@ -637,6 +638,7 @@ export default function BoardEditor({ initial, userId, today, lookups, onSaved, 
       </div>
       <SaveIndicator label={book ? "Book" : "Board"} loaded pending={save.dirty} saving={save.saving} error={save.error ? "Not saved yet" : ""} />
       {book && <button type="button" className="muse-button" onClick={() => setReading(true)}><MuseIcon name="bookmark" size={14} /> Read</button>}
+      {!book && <button type="button" className="muse-button" disabled={uploading} title="Upload a photo of a board you made in real life; it becomes this board’s canvas" onClick={() => setSheet("real")}><MuseIcon name="photo" size={14} /> Real-life board</button>}
       <button type="button" className="muse-button" onClick={() => setSheet("details")}><MuseIcon name="edit" size={14} /> Details</button>
     </header>
 
@@ -766,7 +768,7 @@ export default function BoardEditor({ initial, userId, today, lookups, onSaved, 
     </GlassPopover>
 
     {sheet === "crop" && selected[0]?.kind === "image" && <CropSheet element={selected[0]} onClose={() => setSheet("")} onApply={(e) => { onChangeMany([{ id: e.id, patch: { w: e.w, h: e.h, crop: e.crop } }]); setSheet(""); }} />}
-    {sheet === "real" && <RealBoardSheet onPlace={placeRealBoard} onClose={() => setSheet("")} />}
+    {sheet === "real" && <RealBoardSheet pieces={board.elements.filter((e) => e.id !== backdropId(board.elements, box)).length} onPlace={replaceWithRealBoard} onClose={() => setSheet("")} />}
     {sheet === "details" && <BoardDetails initial={{ ...board, revision: Math.max(1, rev.current) }} today={today} busy={save.saving} error="" onClose={() => setSheet("")}
       onSave={(b) => { const next = { ...boardRef.current, title: b.title, description: b.description, theme: b.theme, period: b.period, periodStart: b.periodStart }; boardRef.current = next; setBoard(next); seq.current++; setSave((s) => ({ ...s, dirty: true })); setSheet(""); }} />}
   </section>

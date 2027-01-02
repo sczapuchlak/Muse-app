@@ -105,6 +105,14 @@ try{
  await click('.muse-vision-toolbar button','Undo');await saved();row=(await boards())[1];
  check(row.size==='landscape'&&row.elements.length===0,'one Undo brings the blank board back');
 
+ // ---- An existing board with a leftover piece: the toolbar button replaces the canvas ----
+ await click('.muse-vision-toolbar button','Library');await until(()=>!!document.querySelector('.muse-asset-tabs'),'library again');
+ await click('.muse-asset-tabs button','Doodles');await until(()=>!!document.querySelector('[aria-label="Add Heart"]'),'doodles again');await click('[aria-label="Add Heart"]');await saved();
+ const real=async choice=>{await click('.muse-vision-editor-head button','Real-life board');await until(()=>!!document.querySelector('#vision-real-board'),'sheet from the toolbar');await upload('#vision-real-board input[type=file]');await click('#vision-real-board .muse-segmented button',choice);await shoot(`11-${choice.split(' ')[0]}`);check(await evaluate(()=>{const b=[...document.querySelectorAll('#vision-real-board button')].find(x=>x.textContent==='Fill the canvas').getBoundingClientRect(),d=document.querySelector('#vision-real-board').getBoundingClientRect();return b.bottom<=d.bottom;}),'the button to finish is in view');await click('#vision-real-board button','Fill the canvas');await until(()=>!document.querySelector('#vision-real-board'),'replaced');await saved();return (await boards())[1].elements.map(x=>x.kind).join();};
+ check(await real('Keep on top')==='image,sticker','a board with pieces: the photo goes underneath');
+ await shoot('12-toolbar');
+ check(await real('Clear the board')==='image','or the board is cleared, and the earlier photo replaced');
+
  // ---- Phone ----
  await viewport(390,844,true);
  await go('/envision?view=vision-boards','!!document.querySelector(".muse-search-add")','phone library');
@@ -112,6 +120,8 @@ try{
  await evaluate(()=>[...document.querySelectorAll('.muse-vision-format-card')].at(-1).click());await shoot('09-phone-choice');
  await upload('#vision-board-details input[type=file]');await evaluate(()=>document.querySelector('.muse-real-board-stage').scrollIntoView({block:'center'}));await shoot('10-phone-corners');
  check(!await overflow(),'no sideways scroll on a phone');
+ await go(`/envision?view=vision-boards&board=${row.id}`,'!!document.querySelector(".muse-vision-canvas canvas")','phone editor');await wait(800);await shoot('13-phone-editor');check(!await overflow(),'the phone editor fits too');
+ check(await evaluate(()=>{const h=document.querySelector('.muse-vision-editor-head'),box=h.getBoundingClientRect(),b=[...h.querySelectorAll(':scope>.muse-button')].slice(1).map(x=>x.getBoundingClientRect()),t=h.querySelector('.muse-save-indicator').getBoundingClientRect(),mid=r=>r.top+r.height/2;return b.length===2&&Math.abs(b[0].top-b[1].top)<2&&Math.abs(mid(t)-mid(b[0]))<4&&t.right<=box.right&&t.height<=44;}),'Real-life board, Details and the save state share one row on a phone, unclipped');
  check(!errors.length,`no page errors ${errors.join(' | ')}`);
  console.log(`${passed} checks passed. Screenshots: ${shots}`);
 }finally{

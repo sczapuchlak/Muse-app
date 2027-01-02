@@ -356,6 +356,9 @@
 /* A board made in real life: its photo, with a handle on each corner to pull to the board's edges. */
 .muse-real-board{display:grid;gap:10px;min-width:0}
 .muse-real-board-sheet{display:grid;gap:14px;padding:4px 2px 2px}
+.muse-real-board-keep{display:grid;gap:8px}
+.muse-real-board-keep p{margin:0}
+.muse-real-board-sheet .muse-real-board-stage{width:min(100%,calc(34vh * var(--ratio)))}
 .muse-real-board-drop{display:grid;justify-items:center;gap:6px;padding:28px 20px;border:1.5px dashed color-mix(in srgb,var(--accent-primary) 55%,transparent);border-radius:16px;background:color-mix(in srgb,var(--accent-primary) 7%,transparent);color:inherit;text-align:center;cursor:pointer;font:400 .84rem/1.45 var(--font-ui)}
 .muse-real-board-drop strong{font:italic 600 1.15rem/1.2 var(--font-editorial)}
 .muse-real-board-drop span{max-width:34ch;color:var(--text-muted)}
@@ -413,6 +416,8 @@
 .muse-vision-studio{gap:12px;padding:0;background:none;border:0;box-shadow:none}
 .muse-vision-studio .muse-vision-editor-head{position:relative;padding:12px 14px 12px 12px;border-radius:22px;background:var(--glass-background);border:1px solid var(--glass-border);box-shadow:0 14px 40px -28px rgba(30,15,50,.45)}
 .muse-vision-studio .muse-vision-editor-title h2{font-size:clamp(1.4rem,2.6vw,2rem)}
+/* Phone: the save state, Real-life board and Details share one row. */
+@media(max-width:680px){.muse-vision-studio[data-format=board] .muse-vision-editor-head{column-gap:8px}.muse-vision-studio[data-format=board] .muse-save-indicator{order:1;flex:1 1 110px;min-width:0;white-space:normal}.muse-vision-studio[data-format=board] .muse-save-indicator~.muse-button{padding-inline:10px}.muse-vision-studio[data-format=board] .muse-save-indicator~.muse-button svg{display:none}}
 .muse-vision-studio .muse-vision-editor-title h2::after{content:"";display:inline-block;width:.55em;height:.55em;margin-left:.3em;vertical-align:.35em;background:var(--accent-primary);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Cpath d='M0-10Q1.4-1.4 10 0 1.4 1.4 0 10-1.4 1.4-10 0-1.4-1.4 0-10Z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Cpath d='M0-10Q1.4-1.4 10 0 1.4 1.4 0 10-1.4 1.4-10 0-1.4-1.4 0-10Z'/%3E%3C/svg%3E") center/contain no-repeat;opacity:.8}
 .muse-vision-studio[data-format=book] .muse-vision-editor-title h2::before{content:"Book";display:inline-block;margin-right:10px;padding:2px 9px;border-radius:999px;vertical-align:.3em;background:color-mix(in srgb,var(--accent-primary) 14%,transparent);font:700 .62rem/1.6 var(--font-ui);font-style:normal;letter-spacing:.14em;text-transform:uppercase;color:var(--foreground)}
 /* The dock floats and stays in reach while you scroll a tall canvas. */
